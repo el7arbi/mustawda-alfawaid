@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مستودع الفوائد | يحيى الحربي</title>
+<meta name="theme-color" content="#1f2f55">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مستودع الفوائد">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1f2f55;--brown:#9a5a2b;--cream:#f7f2e6;--card:#fffdf7;--line:#e4dcc8;--gold:#f3dc9a;--ink:#2a2a2a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'Amiri','Noto Naskh Arabic',serif;font-size:19px;line-height:1.8;padding-bottom:84px}
+header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:23px}
+header small{color:var(--gold);font-size:14px}
+.search{width:100%;margin-top:10px;padding:10px 14px;border-radius:12px;border:0;font:inherit;font-size:17px}
+main{max-width:720px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.card .txt{white-space:pre-wrap}
+.meta{font-size:14px;color:#7a6a50;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.tag{background:#efe6cf;border-radius:20px;padding:0 10px;font-size:13px}
+.hl{background:var(--gold)}
+.btn{font:inherit;font-size:16px;border:0;border-radius:12px;padding:8px 16px;background:var(--navy);color:#fff;cursor:pointer}
+.btn.alt{background:var(--brown)}.btn.ghost{background:#efe6cf;color:var(--navy)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.big div{border-radius:16px;padding:16px;cursor:pointer;font-size:20px}
+.big .a{background:var(--navy);color:#fff;grid-column:1/-1}.big .b{background:var(--card);border:1px solid var(--line)}.big .c{background:var(--brown);color:#fff}
+.big small{display:block;font-size:14px;opacity:.8}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:14px;color:#777;padding:4px}
+nav button.on{color:var(--navy);font-weight:700}
+nav button span{display:block;font-size:22px;line-height:1.2}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:4px 0 10px}
+textarea{min-height:130px}
+label{font-size:15px;color:#7a6a50}
+.tree ul{list-style:none;padding-right:18px;margin:4px 0;border-right:2px solid var(--line)}
+.tree>ul{border:0;padding:0}
+.tree li>b{cursor:pointer;display:block;background:var(--navy);color:#fff;border-radius:10px;padding:2px 12px;margin:4px 0}
+.tree li li>b{background:#fff;color:var(--navy);border:1px solid var(--gold)}
+.empty{text-align:center;color:#8a7a60;padding:30px 10px}
+.star{cursor:pointer;font-size:22px;color:var(--brown)}
+</style>
+</head>
+<body>
+<header>
+  <h1>مستودع الفوائد</h1><small>يحيى الحربي</small>
+  <input id="q" class="search" placeholder="ابحث في كل الفوائد…" type="search">
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const KEY='mustawda_alfawaid_v1';
+const TYPES=['كتاب','تغريدة','محادثة','محاضرة','تجربة','أخرى'];
+let S={items:[],tab:'home',filterType:'',filterTopic:'',edit:null,review:null};
+try{S.items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){alert('تعذّر الحفظ على هذا المتصفح')}};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
+const topics=()=>[...new Set(S.items.map(i=>i.topic).filter(Boolean))].sort();
+const q=document.getElementById('q');
+q.oninput=()=>{if(q.value&&S.tab!=='library')S.tab='library';render()};
+function hl(t,term){t=esc(t);if(!term)return t;const w=term.trim().split(/\s+/)[0];if(!w)return t;try{return t.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),m=>`<span class="hl">${m}</span>`)}catch(e){return t}}
+function card(i,term){return `<div class="card"><div class="txt">${hl(i.text,term)}</div>
+<div class="meta"><span class="star" onclick="fav('${i.id}')">${i.fav?'★':'☆'}</span>
+<span class="tag">${esc(i.type)}</span>${i.source?`<span>${esc(i.source)}</span>`:''}${i.topic?`<span class="tag">${esc(i.topic)}</span>`:''}
+<span style="margin-right:auto"></span>
+<a href="#" onclick="editI('${i.id}');return false">تعديل</a>
+<a href="#" onclick="copyI('${i.id}');return false">نسخ</a>
+<a href="#" onclick="del('${i.id}');return false" style="color:#a33">حذف</a></div></div>`}
+function fav(id){const i=S.items.find(x=>x.id===id);i.fav=!i.fav;save();render()}
+function del(id){if(confirm('حذف هذه الفائدة؟')){S.items=S.items.filter(x=>x.id!==id);save();render()}}
+function editI(id){S.edit=S.items.find(x=>x.id===id);S.tab='add';render()}
+function copyI(id){const i=S.items.find(x=>x.id===id);const t=`${i.text}\n— ${i.source||i.type}${i.topic?' | '+i.topic:''}`;navigator.clipboard?navigator.clipboard.writeText(t).then(()=>alert('نُسخت')):prompt('انسخ:',t)}
+function home(){
+ const due=S.items.filter(i=>!i.next||i.next<=Date.now()).length;
+ return `<div class="big"><div class="a" onclick="go('review')">↻ راجع اليوم<small>${due} فائدة تنتظرك</small></div>
+ <div class="b" onclick="go('add')">＋ أضف فائدة<small>اكتبها بسرعة</small></div>
+ <div class="c" onclick="go('library')">📖 المكتبة<small>${S.items.length} فائدة</small></div></div>`+
+ (S.items.length?`<h3>آخر ما أُضيف</h3>`+S.items.slice(-3).reverse().map(i=>card(i)).join(''):`<div class="empty">ابدأ بإضافة أول فائدة لك.</div>`)}
+function library(){
+ const term=q.value.trim(),nt=norm(term);
+ let l=S.items.filter(i=>(!S.filterType||i.type===S.filterType)&&(!S.filterTopic||i.topic===S.filterTopic)&&(!nt||norm([i.text,i.source,i.topic,i.tags].join(' ')).includes(nt)));
+ return `<div class="row"><select onchange="S.filterType=this.value;render()" style="width:auto"><option value="">كل الأنواع</option>${TYPES.map(t=>`<option ${S.filterType===t?'selected':''}>${t}</option>`).join('')}</select>
+ <select onchange="S.filterTopic=this.value;render()" style="width:auto"><option value="">كل الموضوعات</option>${topics().map(t=>`<option ${S.filterTopic===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+ <div style="font-size:14px;color:#7a6a50">${l.length} نتيجة</div>`+(l.length?l.slice().reverse().map(i=>card(i,term)).join(''):'<div class="empty">لا نتائج.</div>')}
+function add(){const e=S.edit||{};
+ return `<div class="card"><label>نص الفائدة</label><textarea id="f_text">${esc(e.text)}</textarea>
+ <label>النوع</label><select id="f_type">${TYPES.map(t=>`<option ${e.type===t?'selected':''}>${t}</option>`).join('')}</select>
+ <label>المصدر (اسم الكتاب والصفحة، أو السورة والآية…)</label><input id="f_source" value="${esc(e.source)}">
+ <label>الموضوع (يمكنك تفريعه بـ «>» مثل: التفسير > معاني الآيات)</label><input id="f_topic" list="tl" value="${esc(e.topic)}"><datalist id="tl">${topics().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+ <label>وسوم (اختياري، تفصل بينها فاصلة)</label><input id="f_tags" value="${esc(e.tags)}">
+ <div class="row"><button class="btn" onclick="saveI()">حفظ</button><button class="btn ghost" onclick="S.edit=null;go('home')">إلغاء</button></div></div>`}
+function saveI(){const text=f_text.value.trim();if(!text){alert('اكتب الفائدة أولاً');return}
+ const d={text,type:f_type.value,source:f_source.value.trim(),topic:f_topic.value.trim(),tags:f_tags.value.trim()};
+ if(S.edit)Object.assign(S.edit,d);else S.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),fav:false,created:Date.now(),next:0,step:0,...d});
+ S.edit=null;save();go('library')}
+function review(){
+ const due=S.items.filter(i=>!i.next||i.next<=Date.now());
+ if(!due.length)return '<div class="empty">لا فوائد للمراجعة الآن. أحسنت 🌿</div>';
+ const i=S.review&&due.find(x=>x.id===S.review)||due[0];S.review=i.id;
+ return `<div class="card"><div class="txt">${esc(i.text)}</div><div class="meta">${esc(i.source)} ${i.topic?'· '+esc(i.topic):''}</div></div>
+ <div class="row"><button class="btn" onclick="rev('${i.id}',1)">أحفظها ✓</button><button class="btn alt" onclick="rev('${i.id}',0)">أعدها غداً</button></div>
+ <div style="color:#7a6a50;font-size:14px">باقٍ للمراجعة: ${due.length}</div>`}
+function rev(id,ok){const i=S.items.find(x=>x.id===id);const gaps=[1,3,7,14,30,60,120];
+ i.step=ok?Math.min((i.step||0)+1,gaps.length-1):0;i.next=Date.now()+gaps[ok?i.step:0]*864e5;S.review=null;save();render()}
+function tree(){
+ const root={};S.items.forEach(i=>{const p=(i.topic||'بلا موضوع').split('>').map(s=>s.trim()).filter(Boolean);let n=root;p.forEach(k=>{n[k]=n[k]||{_c:0,_k:{}};n[k]._c++;n=n[k]._k})});
+ const ul=o=>'<ul>'+Object.keys(o).map(k=>`<li><b onclick="S.filterTopic='${esc(k).replace(/'/g,"\\'")}';S.tab='library';render()">${esc(k)} (${o[k]._c})</b>${Object.keys(o[k]._k).length?ul(o[k]._k):''}</li>`).join('')+'</ul>';
+ return S.items.length?'<div class="tree">'+ul(root)+'</div><div style="font-size:13px;color:#8a7a60">ملاحظة: الضغط على فرع يصفّي بالموضوع كما كُتب كاملاً في الفائدة.</div>':'<div class="empty">لا موضوعات بعد.</div>'}
+function more(){return `<div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3>
+ <p style="font-size:16px">فوائدك محفوظة داخل هذا الجهاز فقط. صدّر نسخة احتياطية بين حين وآخر، واستورد الملف على أي جهاز آخر.</p>
+ <div class="row"><button class="btn" onclick="exp()">تصدير الفوائد</button><button class="btn ghost" onclick="document.getElementById('imp').click()">استيراد</button></div>
+ <input type="file" id="imp" accept=".json" style="display:none" onchange="imp(this.files[0])"></div>
+ <div class="card"><h3 style="margin-top:0">إضافة سريعة بالجملة</h3><p style="font-size:16px">الصق عدة فوائد، كل فائدة في سطر.</p>
+ <textarea id="bulk"></textarea><button class="btn alt" onclick="bulkAdd()">إضافة</button></div>`}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.items,null,1)],{type:'application/json'}));a.download='mustawda-alfawaid-backup.json';a.click()}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const ids=new Set(S.items.map(i=>i.id));d.forEach(i=>{if(!ids.has(i.id))S.items.push(i)});save();render();alert('تم الاستيراد')}catch(e){alert('ملف غير صالح')}};r.readAsText(f)}
+function bulkAdd(){bulk.value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(t=>S.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:t,type:'أخرى',source:'',topic:'',tags:'',fav:false,created:Date.now(),next:0,step:0}));save();go('library')}
+function go(t){S.tab=t;if(t!=='library'){q.value=''}window.scrollTo(0,0);render()}
+function render(){
+ const v={home,library,add,review,tree,more}[S.tab]();document.getElementById('app').innerHTML=v;
+ const tabs=[['home','⌂','الرئيسية'],['library','📖','المكتبة'],['add','＋','أضف'],['tree','🌳','الموضوعات'],['more','⋯','المزيد']];
+ document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')}
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
