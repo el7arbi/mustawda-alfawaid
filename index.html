@@ -372,6 +372,7 @@ async function login(signup){
  if(!email||password.length<6){toast('أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف فأكثر');return}
  const r=signup?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}}):await sb.auth.signInWithPassword({email,password});
  if(r.error){const m=r.error.message||'';const ar=/already registered|already exists/i.test(m)?'هذا البريد مسجّل من قبل. اضغط «دخول» بكلمة المرور نفسها، وإن لم يُؤكَّد بعد فاضغط «أعد إرسال رسالة التأكيد».':/not confirmed/i.test(m)?'لم يُؤكَّد بريدك بعد. افتح رسالة التأكيد في بريدك (وانظر في Spam)، أو اضغط «أعد إرسال رسالة التأكيد».':/invalid login|invalid credentials/i.test(m)?'البريد أو كلمة المرور غير صحيحة.':/rate limit|too many|security purposes/i.test(m)?'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم حاول.':/password/i.test(m)?'كلمة المرور ضعيفة: اجعلها 6 أحرف فأكثر.':m;authMsg(ar,true);return}
+ if(signup&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){authMsg('هذا البريد له حساب من قبل. اضغط «دخول» بكلمة المرور نفسها.',true);return}
  if(!r.data.session){authMsg('أُنشئ حسابك ✓ وأرسلنا رسالة تأكيد إلى '+email+'. افتحها واضغط الرابط (وانظر في Spam إن لم تجدها)، ثم ارجع هنا واضغط «دخول».');return}
  user=r.data.session.user;await pull();await probeAI();render()
 }
