@@ -371,10 +371,12 @@ async function login(signup){
  const email=$('#a_email').value.trim(),password=$('#a_pass').value;
  if(!email||password.length<6){toast('أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف فأكثر');return}
  const r=signup?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}}):await sb.auth.signInWithPassword({email,password});
- if(r.error){toast(r.error.message);return}
- if(!r.data.session){toast('أُنشئ الحساب. أكّد بريدك ثم سجّل الدخول');return}
+ if(r.error){const m=r.error.message||'';const ar=/already registered|already exists/i.test(m)?'هذا البريد مسجّل من قبل. اضغط «دخول» بكلمة المرور نفسها، وإن لم يُؤكَّد بعد فاضغط «أعد إرسال رسالة التأكيد».':/not confirmed/i.test(m)?'لم يُؤكَّد بريدك بعد. افتح رسالة التأكيد في بريدك (وانظر في Spam)، أو اضغط «أعد إرسال رسالة التأكيد».':/invalid login|invalid credentials/i.test(m)?'البريد أو كلمة المرور غير صحيحة.':/rate limit|too many|security purposes/i.test(m)?'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم حاول.':/password/i.test(m)?'كلمة المرور ضعيفة: اجعلها 6 أحرف فأكثر.':m;authMsg(ar,true);return}
+ if(!r.data.session){authMsg('أُنشئ حسابك ✓ وأرسلنا رسالة تأكيد إلى '+email+'. افتحها واضغط الرابط (وانظر في Spam إن لم تجدها)، ثم ارجع هنا واضغط «دخول».');return}
  user=r.data.session.user;await pull();await probeAI();render()
 }
+function authMsg(t,err){const el=$('#a_msg');if(el){el.textContent=t;el.style.display='block';el.style.borderColor=err?'#f87171':'#34d399'}else toast(t)}
+async function resendConf(){const email=$('#a_email').value.trim();if(!email){authMsg('اكتب بريدك أولاً',true);return}const r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin}});authMsg(r.error?(/rate|security/i.test(r.error.message)?'انتظر دقيقة ثم أعد المحاولة.':r.error.message):'أُعيد إرسال رسالة التأكيد إلى '+email+'.',!!r.error)}
 async function logout(){await sb.auth.signOut();user=null;S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
 /* ---------- AI (via /api/ai) ---------- */
 async function probeAI(){try{const r=await fetch('/api/ai');const j=await r.json();S.aiOn=!!(j&&j.configured&&cloud&&user)}catch(e){S.aiOn=false}}
@@ -697,7 +699,7 @@ function chrome(){
 function authView(){return `<div style="padding:30px 0 10px;text-align:center"><div style="width:72px;height:72px;margin:0 auto 14px;border-radius:22px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center">${ic('lib').replace('class="i"','class="i" style="width:36px;height:36px"')}</div><div style="font-size:24px;font-weight:700">معين المعرفة</div><div style="color:var(--muted)">ومداد العقل · يحيى الحربي</div></div>
  <div class="card"><label class="l" style="margin-top:0">البريد الإلكتروني</label><input id="a_email" class="f" type="email" dir="ltr" autocomplete="email">
  <label class="l">كلمة المرور</label><input id="a_pass" class="f" type="password" dir="ltr" autocomplete="current-password">
- <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="login">دخول</button><button class="btn g" style="flex:1" data-act="signup">حساب جديد</button></div></div>
+ <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="login">دخول</button><button class="btn g" style="flex:1" data-act="signup">حساب جديد</button></div><div id="a_msg" style="display:none;margin-top:14px;padding:12px 14px;border:1px solid;border-radius:14px;font-size:14px;line-height:1.7"></div><div style="text-align:center;margin-top:12px"><a href="#" data-act="resend" style="color:var(--muted);font-size:13px">أعد إرسال رسالة التأكيد</a></div></div>
  <div style="text-align:center;font-size:13px;color:var(--muted)">فوائدك تُحفظ في حسابك الخاص ولا يراها أحد غيرك.</div>`}
 function render(){
  if(cloud&&!user){$('#top').innerHTML='';$('#tabs').innerHTML='';$('#app').innerHTML=authView();return}
@@ -895,7 +897,7 @@ const A={
  topic:(d,el,e)=>{e.stopPropagation();S.tab='lib';S.topicF=d.p;S.fieldF='';S.nbF='';render()},
  topicclr:()=>{S.topicF='';render()},
  rev:d=>{const i=S.items.find(x=>x.id===d.id),g=[1,3,7,14,30,60,120];const ok=d.ok==='1';i.step=ok?Math.min((i.step||0)+1,g.length-1):0;i.next=Date.now()+g[ok?i.step:0]*864e5;save();render()},
- login:()=>login(false),signup:()=>login(true),logout,
+ login:()=>login(false),signup:()=>login(true),resend:(d,el,e)=>{e&&e.preventDefault&&e.preventDefault();resendConf()},logout,
  c_save:saveCapture,
  c_apply:d=>applySug(d.k,d.v),
  c_link:(d,el)=>{el.checked?capLinks.add(d.id):capLinks.delete(d.id)},
