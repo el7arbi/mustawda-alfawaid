@@ -101,7 +101,7 @@ async function newShelf(f){const n=(prompt('اسم الرف الجديد في «
 const OLDF={'الوارد':['صندوق الأفكار',''],'شريعة':['الشريعة الإسلامية','الفقه وأصوله'],'قانون':['القانون','فوائد قانونية عامة'],'نفس':['علم النفس','علم النفس العام'],'أسرة':['الأسرة','التوجيه الأسري'],'تربية':['الأسرة','تربية الأبناء'],'فكر ومعرفة':['الفلسفة والفكر','الفكر والإصلاح'],'عام':['صندوق الأفكار',''],
  'الشريعة والقرآن':['الشريعة الإسلامية',''],'الأسرة والعلاقات':['الأسرة',''],'الفكر واللغة والأدب':['الفلسفة والفكر',''],'المجتمع والثقافة':['علم الاجتماع',''],'التطوير والقيادة':['التنمية البشرية',''],'الدراسة والتعلم':['مكتبتي الخاصة',''],'مجتمعاتي ومبادراتي':['مكتبتي الخاصة','مجتمعاتي ومبادراتي'],'العطور وموشكا':['مكتبتي الخاصة','موشكا والعطور'],'كتاباتي وإنتاجي':['مكتبتي الخاصة','']};
 const shelf=n=>SHELVES.find(d=>d.n===n)||SHELVES[SHELVES.length-1];
-const TYPES=['كتاب','بحث/مقال','نص تشريعي','حكم قضائي','محاضرة','تغريدة','محادثة','تجربة','أخرى'];
+const TYPES=['كتاب','بحث/مقال','آية','حديث','نص تشريعي','حكم قضائي','محاضرة','تغريدة','محادثة','تجربة','أخرى'];
 const DEGREES=['نص منقول','تلخيص','تأليفي','خاطرة وفكرة'];
 const dcol=n=>shelf(n).c;
 const IC={
@@ -146,7 +146,7 @@ let S={deck:(()=>{try{return localStorage.getItem('deck')||''}catch(e){return ''
 function loadLocal(){let d=[];try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!d){for(const k of OLD){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.length){d=o;break}}catch(e){}}}
  S.items=(d||[]).map(fix);VAULT.items=S.items.filter(isVault);S.items=S.items.filter(i=>!isVault(i));if(VAULT.items.length){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}}}
-const fix=i=>{if(i&&i.degree==='خاطرتي')i.degree='خاطرة وفكرة';const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'خاطرة وفكرة',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',bio:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
+const fix=i=>{if(i&&i.degree==='خاطرتي')i.degree='خاطرة وفكرة';const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'خاطرة وفكرة',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',bio:null,ref:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
 loadLocal();
 document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
@@ -176,8 +176,8 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const rememberUser=u=>{try{if(u)localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}));}catch(e){}};
 const cachedUser=()=>{try{return JSON.parse(localStorage.getItem('lastUser')||'null')}catch(e){return null}};
 let user=null,synced={},busy=false,cstat=cloud?'off':'local';
-const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
-const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
+const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,ref:refHas(i.ref)?i.ref:null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
+const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S.items.filter(i=>!isVault(i))))}catch(e){}
@@ -267,6 +267,35 @@ function suggest(text,exclude){
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 const topics=()=>{const t=mostCommon(S.items.map(i=>i.topic).filter(Boolean));Object.values(PREFS.subs||{}).forEach(a=>(a||[]).forEach(n=>{if(!t.includes(n))t.push(n)}));return t};
 const srcLine=i=>[i.author,i.source,i.volume].filter(Boolean).join('، ');
+/* ---------- حقول التوثيق بحسب نوع الفائدة ---------- */
+const REF_F={
+ 'كتاب':[['author','المؤلف'],['title','عنوان الكتاب'],['editor','المحقق / المترجم'],['edition','الطبعة'],['publisher','الناشر'],['place','مكان النشر'],['year','سنة النشر'],['vol','الجزء'],['page','الصفحة']],
+ 'بحث/مقال':[['author','الباحث / الكاتب'],['title','عنوان البحث أو المقال'],['journal','المجلة / الموقع'],['vol','المجلد'],['issue','العدد'],['year','السنة'],['pages','الصفحات'],['url','الرابط']],
+ 'آية':[['sura','السورة'],['aya','رقم الآية']],
+ 'حديث':[['src','المصدر (الكتاب)'],['no','رقم الحديث'],['narr','الراوي'],['grade','درجة الحديث']],
+ 'نص تشريعي':[['country','الدولة'],['law','اسم القانون أو المرسوم'],['no','رقمه'],['year','سنته'],['art','رقم المادة']],
+ 'حكم قضائي':[['court','المحكمة'],['no','رقم الطعن / الدعوى'],['year','السنة القضائية'],['date','تاريخ الجلسة'],['bench','الدائرة']],
+ 'محاضرة':[['author','المحاضر'],['title','عنوان المحاضرة'],['event','الجهة / المناسبة'],['date','التاريخ'],['url','الرابط']],
+ 'تغريدة':[['author','صاحب الحساب'],['handle','المعرّف'],['date','التاريخ'],['url','الرابط']],
+ _:[['author','القائل / المؤلف'],['title','المصدر'],['vol','الجزء والصفحة']]};
+const refKeys=t=>REF_F[t]||REF_F._;
+const refHas=r=>!!r&&Object.values(r).some(v=>String(v||'').trim());
+function refLegacy(t,r){const g=k=>String((r||{})[k]||'').trim(),J=(...a)=>a.filter(Boolean).join('، ');
+ switch(REF_F[t]?t:'_'){
+  case 'كتاب':return{author:g('author'),source:J(g('title'),g('editor')?'تحقيق: '+g('editor'):'',g('edition')?'ط'+g('edition').replace(/^ط\s*/,''):'',g('publisher'),g('place'),g('year')),volume:J(g('vol')?'ج'+g('vol').replace(/^ج\s*/,''):'',g('page')?'ص '+g('page').replace(/^ص\s*/,''):'')};
+  case 'بحث/مقال':return{author:g('author'),source:J(g('title'),g('journal')),volume:J(g('vol')?'مج '+g('vol'):'',g('issue')?'ع '+g('issue'):'',g('year'),g('pages')?'ص '+g('pages'):'',g('url'))};
+  case 'آية':return{author:'',source:g('sura')?'سورة '+g('sura').replace(/^سورة\s*/,''):'',volume:g('aya')?'الآية '+g('aya'):''};
+  case 'حديث':return{author:g('narr')?'عن '+g('narr').replace(/^عن\s*/,''):'',source:g('src'),volume:J(g('no')?`رقم (${g('no')})`:'',g('grade'))};
+  case 'نص تشريعي':return{author:g('country'),source:g('law')+(g('no')?` رقم (${g('no')})`:'')+(g('year')?` لسنة ${g('year')}`:''),volume:g('art')?`المادة (${g('art')})`:''};
+  case 'حكم قضائي':return{author:'',source:J(g('court'),g('bench')),volume:J(g('no')?`الطعن رقم (${g('no')})`+(g('year')?` لسنة ${g('year')}`:''):(g('year')?'لسنة '+g('year'):''),g('date')?'جلسة '+g('date'):'')};
+  case 'محاضرة':return{author:g('author'),source:J(g('title'),g('event')),volume:J(g('date'),g('url'))};
+  case 'تغريدة':return{author:g('author'),source:g('handle'),volume:J(g('date'),g('url'))};
+  default:return{author:g('author'),source:g('title'),volume:g('vol')}}}
+function refFieldsHTML(t,r){r=r||{};return `<div class="two refg">${refKeys(t).map(([k,n])=>`<div${['title','law','court','journal','url'].includes(k)?' class="wide"':''}><label class="l">${n}</label><input class="f rf" data-k="${k}" value="${esc(r[k]||'')}"${k==='url'?' dir="ltr"':''}></div>`).join('')}</div>`}
+function readRef(){const o={};document.querySelectorAll('#c_ref .rf').forEach(el=>{const v=el.value.trim();if(v)o[el.dataset.k]=v});return o}
+function refSync(){const r=readRef();if(!refHas(r))return;const L=refLegacy($('#c_type').value,r);[['c_author','author'],['c_source','source'],['c_volume','volume']].forEach(([id,k])=>{const el=$('#'+id);if(el){el.value=L[k];dirty.add(id)}});const pv=$('#c_refpv');if(pv)pv.textContent=srcLine(L)?'— '+srcLine(L):''}
+let capRef=null;
+
 function hl(t,term){t=esc(t);if(!term)return t;const w=esc(term.trim().split(/\s+/)[0]);if(!w)return t;try{return t.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),m=>`<span class="hl">${m}</span>`)}catch(e){return t}}
 function matches(i){
  if(S.fieldF&&i.field!==S.fieldF)return false;
@@ -582,7 +611,7 @@ function closeSheet(){if(capNew.length&&sb){sb.storage.from('media').remove(capN
 $('#ov').onclick=closeSheet;
 let editId=null,capLinks=new Set(),capIdea=false;
 function sheetCapture(id){
-dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix({});capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;
+dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix({});capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;capRef=refHas(e.ref)?Object.assign({},e.ref):{};
  const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
  openSheet(`<div class="hd"><h2>${id?'تعديل الفائدة':'فائدة جديدة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="trow"><button type="button" class="emobtn" id="c_iconbtn" data-act="c_icons" aria-label="اختر رمزاً">${esc(e.icon||'✨')}</button><input id="c_title" class="f" placeholder="العنوان (يُقترح تلقائياً إن تركته فارغاً)" value="${esc(e.title||'')}"><button type="button" class="ib" data-act="c_title" aria-label="اقترح عنواناً">${ic('spark')}</button></div>
@@ -598,10 +627,14 @@ dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix({});ca
  <div class="two"><div><label class="l">الدرجة</label><select id="c_degree" class="f">${DEGREES.map(d=>`<option ${e.degree===d?'selected':''}>${d}</option>`).join('')}</select></div>
  <div><label class="l">النوع</label><select id="c_type" class="f">${TYPES.map(t=>`<option ${e.type===t?'selected':''}>${t}</option>`).join('')}</select></div></div>
  <label class="l">الدفتر الفرعي (اختياري، ويمكن تفريعه بعلامة «>» مثل: الحضانة > مسقطات الحضانة)</label><input id="c_topic" class="f" list="tl" value="${esc(e.topic)}"><datalist id="tl">${topics().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
- <details class="c" ${e.source||e.author||e.volume?'open':''}><summary>التوثيق</summary>
-  <label class="l" style="margin-top:0">المؤلف</label><input id="c_author" class="f" value="${esc(e.author)}">
-  <label class="l">الكتاب / المصدر</label><input id="c_source" class="f" value="${esc(e.source)}">
-  <label class="l">الجزء والصفحة</label><input id="c_volume" class="f" value="${esc(e.volume)}"></details>
+ <details class="c" ${e.source||e.author||e.volume||refHas(e.ref)?'open':''}><summary>التوثيق <span class="refty">· بحسب النوع</span></summary>
+  <div id="c_ref">${refFieldsHTML(e.type,e.ref)}</div>
+  <div id="c_refpv" class="refpv">${srcLine(e)?'— '+esc(srcLine(e)):''}</div>
+  ${S.aiOn?`<button type="button" class="btn ai w" data-act="c_refai" style="margin-top:8px">${ic('spark')} فكّ التوثيق إلى الخانات</button>`:''}
+  <details class="c refold"><summary>نص التوثيق (يُولَّد من الخانات، ويمكن تعديله)</summary>
+  <label class="l" style="margin-top:0">المؤلف / القائل</label><input id="c_author" class="f" value="${esc(e.author)}">
+  <label class="l">المصدر</label><input id="c_source" class="f" value="${esc(e.source)}">
+  <label class="l">الجزء والصفحة / التفاصيل</label><input id="c_volume" class="f" value="${esc(e.volume)}"></details></details>
  <label class="l">وسوم (تفصل بينها فاصلة)</label><input id="c_tags" class="f" value="${esc(e.tags)}">
  <label class="l">الصور والفيديو</label><div class="mtools"><button type="button" data-act="m_img">${ic('img')}صورة</button><button type="button" data-act="m_vid">${ic('vid')}فيديو</button><button type="button" data-act="m_yt">${ic('yt')}يوتيوب</button></div>
  <input type="file" id="m_imgf" accept="image/*" multiple hidden><input type="file" id="m_vidf" accept="video/*" hidden>
@@ -611,7 +644,8 @@ dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix({});ca
  <div class="row" style="margin-top:18px"><button class="btn" style="flex:1" data-act="c_save">حفظ</button>${id?`<button class="btn d" data-act="c_del" data-id="${id}">${ic('trash')}</button>`:''}</div>`);
  $('#sheet').onchange=ev=>{const t=ev.target;if(!t.id||!t.id.startsWith('c_'))return;dirty.add(t.id);
   if(t.id==='c_field'){if(t.value===VAULT_LIB&&!VAULT.open){}$('#c_notebook').innerHTML=nbOpts(t.value,'');dirty.delete('c_notebook')}
-  if(t.id==='c_notebook'&&t.value==='__new'){const nm=(prompt('اسم الرف الجديد')||'').trim();if(nm){setNb(nm)}else t.value=''}};const ta=$('#c_text');ta.oninput=debounce(()=>capSuggest(),350);capSuggest();renderCapMedia();$('#m_imgf').onchange=ev=>{upMedia([...ev.target.files],'img');ev.target.value=''};$('#m_vidf').onchange=ev=>{upMedia([...ev.target.files],'vid');ev.target.value=''};if(!id)setTimeout(()=>ta.focus(),300)
+  if(t.id==='c_type'){const cur=Object.assign(capRef||{},readRef());$('#c_ref').innerHTML=refFieldsHTML(t.value,cur);refSync()}
+  if(t.id==='c_notebook'&&t.value==='__new'){const nm=(prompt('اسم الرف الجديد')||'').trim();if(nm){setNb(nm)}else t.value=''}};$('#c_ref').oninput=ev=>{if(ev.target.classList.contains('rf')){capRef=Object.assign(capRef||{},{[ev.target.dataset.k]:ev.target.value.trim()});refSync()}};['c_author','c_source','c_volume'].forEach(id=>{const el=$('#'+id);el.addEventListener('input',()=>{const pv=$('#c_refpv');if(pv)pv.textContent=srcLine({author:$('#c_author').value,source:$('#c_source').value,volume:$('#c_volume').value})?'— '+srcLine({author:$('#c_author').value,source:$('#c_source').value,volume:$('#c_volume').value}):''})});const ta=$('#c_text');ta.oninput=debounce(()=>capSuggest(),350);capSuggest();renderCapMedia();$('#m_imgf').onchange=ev=>{upMedia([...ev.target.files],'img');ev.target.value=''};$('#m_vidf').onchange=ev=>{upMedia([...ev.target.files],'vid');ev.target.value=''};if(!id)setTimeout(()=>ta.focus(),300)
 }
 function nbOpts(sh,cur){
  const list=[...new Set([...(shelf(sh).nb||[]),...S.items.filter(i=>i.field===sh).map(i=>i.notebook).filter(Boolean)])].filter(n=>!(sh===VAULT_LIB&&!VAULT.open&&VAULT_SH.includes(n)));
@@ -644,7 +678,7 @@ function applySug(k,v){
 function saveCapture(){
  let text=$('#c_text').value.trim();if(!text){toast('اكتب الفائدة أولاً');return}
  if($('#c_source').value.trim()||$('#c_volume').value.trim()){const t2=text.replace(/\n\s*[—–-]{1,2}\s*[^\n]+$/,'').trim();if(t2)text=t2}
- const nbv=$('#c_notebook').value;const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),src_state:'',idea:$('#c_idea').checked,links:[...capLinks],media:withYT(capMedia,text)};d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
+ const nbv=$('#c_notebook').value;const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),ref:(()=>{const r=readRef();return refHas(r)?r:null})(),src_state:'',idea:$('#c_idea').checked,links:[...capLinks],media:withYT(capMedia,text)};d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
  if(capUp>0){toast('انتظر حتى يكتمل الرفع');return}
  capNew=[];if(capGone.length&&sb){sb.storage.from('media').remove(capGone);capGone=[]}
  if(editId)Object.assign(S.items.find(i=>i.id===editId),d);else S.items.push(fix(d));
@@ -658,7 +692,7 @@ function sheetItem(id){
  const rel=(i.links||[]).map(l=>S.items.find(x=>x.id===l)).filter(Boolean);
  openSheet(`<div class="hd"><h2>${libE(i.field)} ${esc(i.field)}${i.notebook?' › '+shelfE(i.notebook)+' '+esc(i.notebook):''} <span style="color:var(--muted);font-weight:400;font-size:14px">· ${esc(i.type)}</span></h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${isBio(i)?bioView(i):`<div class="card">${i.title?`<div class="vttl"><span class="emo">${esc(i.icon||'')}</span><span>${esc(i.title)}</span></div>`:''}<div class="serif" style="font-size:24px;line-height:2.05;white-space:pre-wrap">${linkify(bodyNoTitle(i).replace(YTRE,'').trim())}</div></div>${mView(i.media)}`}
- <div class="card" style="padding:6px 16px">${[['الدرجة',i.degree],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]).map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>
+ <div class="card" style="padding:6px 16px">${[['التوثيق',srcLine(i)],['الدرجة',i.degree],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]).map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>
  ${srcSection(i)}
  ${rel.length?`<div class="sec"><span>فوائد مرتبطة</span></div>${rel.map(r=>`<div class="rel" data-act="open" data-id="${r.id}"><span>${esc(r.text.slice(0,140))}${r.text.length>140?'…':''}</span></div>`).join('')}`:''}
  <div class="tool" style="margin-top:16px;grid-template-columns:repeat(4,1fr)"><button data-act="i_fav" data-id="${id}">${ic('star')}${i.fav?'إزالة':'مفضلة'}</button><button data-act="i_card" data-id="${id}">${ic('img')}بطاقة</button><button data-act="i_copy" data-id="${id}">${ic('copy')}نسخ</button><button data-act="i_edit" data-id="${id}">${ic('edit')}تعديل</button></div>
@@ -1387,8 +1421,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.48';
+const APP_VER='1.49';
 const CHLOG=[
+['1.49','21 ديسمبر 2026','حقول التوثيق بحسب نوع الفائدة',['تتغير خانات التوثيق بحسب النوع: كتاب، بحث أو مقال، آية، حديث، نص تشريعي، حكم قضائي، محاضرة، تغريدة.','نوعان جديدان: آية وحديث.','يُولَّد نص التوثيق تلقائياً من الخانات، ويظهر معاينة له، ويبقى قابلاً للتعديل.','زر «فكّ التوثيق إلى الخانات» يقرأ التوثيق القديم بالذكاء الاصطناعي ويوزعه على الخانات لتراجعه قبل الحفظ.']],
 ['1.48','21 ديسمبر 2026','قفل رف الصحة',['أصبح رف «الصحة» في «المكتبة الشخصية» من الرفوف المقفلة بالرمز السري، فلا يظهر في البحث ولا في الرفوف حتى تفتح الخزانة.']],
  ['1.47','21 ديسمبر 2026','درجات الفائدة',['أربع درجات: نص منقول، تلخيص، تأليفي، خاطرة وفكرة. وما كان «تأليفي» أو «خاطرة وفكرة» يُنسب إليك تلقائياً ولا يُبحث له عن مصدر خارجي.']],
  ['1.46','21 ديسمبر 2026','الرفوف الخاصة في المكتبة الشخصية',['الخزانة صارت رفوفاً مقفلة داخل «المكتبة الشخصية»: ملفي الذاتي، اليوميات والامتنان، البيت، المالية والتركة، خاص، المشتريات. وبقية رفوف المكتبة مفتوحة.']],
@@ -1514,6 +1549,7 @@ const A={
  rv_reset:()=>{localStorage.removeItem('srscfg');closeSheet();render();toast('أُعيدت قيم أنكي الافتراضية')},rv_unsusp:()=>{S.items.forEach(i=>{if(i.srs==='susp')i.srs=i.reps?'review':'new'});save();closeSheet();render();toast('أُعيدت البطاقات المستبعدة')},
  login:()=>login(false),signup:()=>login(true),resend:(d,el,e)=>{e&&e.preventDefault&&e.preventDefault();resendConf()},logout,
  c_save:saveCapture,
+ c_refai:async(d,el)=>{const t=$('#c_type').value,keys=refKeys(t);const leg=[$('#c_author').value,$('#c_source').value,$('#c_volume').value].map(x=>x.trim()).filter(Boolean).join(' | ');const tail=$('#c_text').value.trim().split('\n').slice(-4).join('\n');if(!leg&&!tail){toast('لا يوجد توثيق لفكّه');return}const lbl=el.innerHTML;el.disabled=true;el.textContent='جارٍ قراءة التوثيق…';try{const j=parseJSON(await ai('refparse',{type:t,keys:keys.map(([k,n])=>({k,n})),legacy:leg,tail}));if(!j||!j.fields)throw new Error('لم أفهم الرد');let n=0;document.querySelectorAll('#c_ref .rf').forEach(inp=>{const v=String(j.fields[inp.dataset.k]||'').trim();if(v){inp.value=v;n++}});if(j.type&&j.type!==t&&TYPES.includes(j.type)&&n===0){toast('يبدو أن النوع الأنسب: '+j.type)}capRef=Object.assign(capRef||{},readRef());refSync();toast(n?`مُلئت ${n} خانات — راجعها ثم احفظ`:'لم أجد ما يملأ الخانات')}catch(e){toast('تعذّر: '+e.message)}el.disabled=false;el.innerHTML=lbl},
  c_apply:d=>applySug(d.k,d.v),
  c_link:(d,el)=>{el.checked?capLinks.add(d.id):capLinks.delete(d.id)},
  c_idea:(d,el,e)=>{if(e.target.id!=='c_idea'){const c=$('#c_idea');c.checked=!c.checked}},

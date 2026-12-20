@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT,
+const TIER = { title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP };
 const pickModel = (mode, p = {}) => {
@@ -38,7 +38,7 @@ const FOCUS_T = {
 const focusT = f => { const L = [].concat(f || []).map(x => FOCUS_T[x]).filter(Boolean); if (!L.length) return ''; return L.length === 1 ? 'زاوية المنشور ' + L[0] + '.' : 'اجمع في نسيج واحد متماسك، لا في فقرات منفصلة، بين الزوايا التالية: ' + L.join('؛ ') + '.' };
 const lens = p => [DEPTH_T[p.depth], LEN_T[p.len], focusT(p.focus)].filter(Boolean).join(' ');
 const FIELDS = 'الشريعة الإسلامية، الآداب والرقائق والحكمة، التاريخ والسير والأعلام، القانون، علم النفس، الأسرة، علم الاجتماع، الفلسفة والفكر، اللغة والبلاغة، التنمية البشرية، الاقتصاد وإدارة الأعمال، مكتبتي الخاصة، صندوق الأفكار';
-const TYPES = 'كتاب، بحث/مقال، نص تشريعي، حكم قضائي، محاضرة، تغريدة، محادثة، تجربة، أخرى';
+const TYPES = 'كتاب، بحث/مقال، آية، حديث، نص تشريعي، حكم قضائي، محاضرة، تغريدة، محادثة، تجربة، أخرى';
 const STYLE = 'اكتب بالعربية الفصحى المبسطة بأسلوب إنساني طبيعي، بلا حشو ولا عبارات آلية، ولا تخترع مصدراً أو معلومة غير موجودة في المدخلات.';
 
 const SRC_SYS = `أنت باحث توثيق علمي دقيق. مهمتك: إيجاد المصدر الأصلي الموثوق للفائدة المعطاة باستعمال البحث في الويب.
@@ -51,6 +51,7 @@ const SRC_SYS = `أنت باحث توثيق علمي دقيق. مهمتك: إي�
 {"sources":[{"kind":"quran|hadith|law|judgment|book|article|study|web","title":"اسم الكتاب أو المقال أو الصفحة","author":"","work":"السورة والآية، أو رقم القانون والمادة، أو الجزء والصفحة","url":"","confidence":"high|medium|low","note":"سطر: كيف يطابق هذا المصدر الفائدة"}],"none_reason":"إن لم تجد مصدراً"}`;
 function system(mode, p) {
   if (mode === 'sources') return SRC_SYS;
+  if (mode === 'refparse') return `أنت مفهرس مكتبات عربي دقيق. ستُعطى نوع الفائدة، وقائمة خانات توثيق لهذا النوع (مفتاح واسم)، ونص التوثيق الحالي كما كُتب نصّاً واحداً، وآخر أسطر الفائدة. وزّع معلومات التوثيق على الخانات فقط مما هو مكتوب فعلاً، ولا تخمّن ولا تكمل من معرفتك أي معلومة غير موجودة (لا ناشر ولا سنة ولا رقم ولا درجة حديث). اكتب الأرقام كما وردت، واحذف من القيم الكلمات الوصفية الزائدة مثل «ص» و«ج» و«المادة» و«سورة» و«رقم». اترك الخانة التي لا معلومة لها فارغة. إن بدا أن نوعاً آخر أنسب من القائمة [${TYPES}] فاذكره في type. أجب بـ JSON فقط: {"fields":{"المفتاح":"القيمة"},"type":"النوع الأنسب أو فارغ"}`;
   if (mode === 'classify') {
     const sh = (p.shelves || []).map(x => `- ${x.n}: ${(x.nb || []).join('، ') || '(بلا رفوف)'}`).join('\n');
     return `أنت مساعد تصنيف لفوائد علمية منظمة في مكتبات (فروع المعرفة)، وفي كل مكتبة رفوف (موضوعات كبرى):
@@ -114,6 +115,7 @@ ${STYLE}`;
 
 function userMsg(mode, p) {
   if (mode === 'classify' || mode === 'title' || mode === 'archive') return p.text;
+  if (mode === 'refparse') return JSON.stringify({ type: p.type || '', fields: (p.keys || []).slice(0, 12), current_citation: String(p.legacy || '').slice(0, 1500), text_tail: String(p.tail || '').slice(0, 1500) });
   if (mode === 'bio') return `العنوان: ${p.title || ''}\n\nالنص:\n${p.text || ''}`;
   if (mode === 'sources') return `المكتبة: ${p.field || ''}${p.notebook ? ' › ' + p.notebook : ''}\nما ذُكر في الفائدة عن مصدرها: ${p.known || 'لا شيء'}\n\nنص الفائدة:\n${String(p.text || '').slice(0, 6000)}`;
   if (mode === 'tashkeel') return JSON.stringify({ title: p.title || '', text: p.text || '' });
