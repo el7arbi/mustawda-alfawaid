@@ -553,6 +553,25 @@ const EN_MAP={'فوائد شرعية وفقهية':['الشريعة الإسلا
 const NB2LIB=(()=>{const m={};SHELVES.forEach(d=>d.nb.forEach(n=>m[n]=d.n));return m})();
 /* ---------- مكتبات ورفوف يضيفها المستخدم ---------- */
 let PREFS=(()=>{try{return JSON.parse(localStorage.getItem('prefs')||'null')||{libs:[],shelves:{},subs:{}}}catch(e){return {libs:[],shelves:{},subs:{}}}})();
+const VAULT_LIB='الخزانة الخاصة';const VAULT={open:false,items:[],t:null};
+const isVault=i=>!!i&&i.field===VAULT_LIB;
+async function pinHash(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'|'+pin+'|moeen-vault'));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function vaultArm(){clearTimeout(VAULT.t);VAULT.t=setTimeout(()=>vaultLock(true),5*60000)}
+function vaultOpen(){VAULT.open=true;const ids=new Set(S.items.map(i=>i.id));VAULT.items.forEach(i=>{if(!ids.has(i.id))S.items.push(i)});vaultArm();const st=mapSt();if(!st.L.includes(VAULT_LIB)){st.L.push(VAULT_LIB);mapSave(st)}render();toast('فُتحت الخزانة الخاصة 🔓')}
+function vaultLock(auto){if(!VAULT.open)return;VAULT.open=false;clearTimeout(VAULT.t);VAULT.items=S.items.filter(isVault).concat(VAULT.items.filter(v=>!S.items.some(i=>i.id===v.id)));S.items=S.items.filter(i=>!isVault(i));
+ const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('on'))closeSheet();render();if(auto)toast('أُقفلت الخزانة الخاصة تلقائياً 🔒')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)vaultLock(false)});
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(VAULT.open)vaultArm()},{passive:true}));
+function sheetVault(){const has=!!(PREFS.vault&&PREFS.vault.h);
+ openSheet(`<div class="hd"><h2>🔒 الخزانة الخاصة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><div class="spnote" style="margin-bottom:10px">${has?'أدخل رمزك السري لفتح الخزانة. تُقفل تلقائياً بعد 5 دقائق من عدم الاستعمال أو عند الخروج من التطبيق.':'أنشئ رمزاً سرياً للخزانة (4 أرقام فأكثر). احفظه جيداً؛ ستحتاجه في كل مرة تفتح فيها الخزانة.'}</div>
+ <input id="v_pin" class="f" type="password" inputmode="numeric" autocomplete="off" placeholder="الرمز السري" style="text-align:center;font-size:22px;letter-spacing:6px" dir="ltr">
+ ${has?'':'<input id="v_pin2" class="f" type="password" inputmode="numeric" autocomplete="off" placeholder="أعد كتابة الرمز" style="text-align:center;font-size:22px;letter-spacing:6px;margin-top:8px" dir="ltr">'}
+ <button class="btn s w" style="width:100%;margin-top:12px" data-act="vault_go">${has?'افتح الخزانة':'احفظ الرمز وافتح الخزانة'}</button><div id="v_msg" class="spnote" style="color:#f87171;margin-top:8px"></div></div>`);setTimeout(()=>{const x=$('#v_pin');if(x)x.focus()},250)}
+async function vaultGo(){const p=$('#v_pin').value.trim(),m=$('#v_msg');if(!/^\d{4,}$/.test(p)){m.textContent='الرمز أرقام فقط، 4 فأكثر';return}
+ if(!(PREFS.vault&&PREFS.vault.h)){if(p!==$('#v_pin2').value.trim()){m.textContent='الرمزان غير متطابقين';return}const salt=crypto.getRandomValues(new Uint32Array(4)).join('-');PREFS.vault={s:salt,h:await pinHash(p,salt)};await prefsSave();closeSheet();vaultOpen();return}
+ VAULT.tries=(VAULT.tries||0)+1;if(VAULT.tries>5&&Date.now()-(VAULT.last||0)<60000){m.textContent='محاولات كثيرة؛ انتظر دقيقة';return}VAULT.last=Date.now();
+ if(await pinHash(p,PREFS.vault.s)===PREFS.vault.h){VAULT.tries=0;closeSheet();vaultOpen()}else{m.textContent='الرمز غير صحيح';$('#v_pin').value=''}}
 function applyPrefs(){(PREFS.libs||[]).forEach(L=>{if(!SHELVES.some(d=>d.n===L.n))SHELVES.splice(SHELVES.length-1,0,{n:L.n,c:L.c||'#94A3B8',nb:[],custom:true});LIB_E[L.n]=L.e||'📁'});
  Object.entries(PREFS.shelves||{}).forEach(([lib,arr])=>{const d=SHELVES.find(x=>x.n===lib);if(d)(arr||[]).forEach(n=>{if(!d.nb.includes(n))d.nb.push(n);NB2LIB[n]=NB2LIB[n]||lib})})}
 applyPrefs();
@@ -623,7 +642,7 @@ const jac=(a,b)=>{if(!a.length||!b.length)return 0;const B=new Set(b);let n=0;a.
 let S={deck:(()=>{try{return localStorage.getItem('deck')||''}catch(e){return ''}})(),nbF:'',cal:(()=>{try{return JSON.parse(localStorage.getItem('calCache')||'null')}catch(e){return null}})(),calBusy:false,items:[],tab:'home',q:'',fieldF:'',topicF:'',selMode:false,sel:new Set(),theme:localStorage.getItem('theme')||'',out:'',aiOn:false};
 function loadLocal(){let d=[];try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!d){for(const k of OLD){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.length){d=o;break}}catch(e){}}}
- S.items=(d||[]).map(fix)}
+ S.items=(d||[]).map(fix);VAULT.items=S.items.filter(isVault);S.items=S.items.filter(i=>!isVault(i));if(VAULT.items.length){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}}}
 const fix=i=>{const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'خاطرتي',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',bio:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
 loadLocal();
 document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';
@@ -658,7 +677,7 @@ const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i
 const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S.items.filter(i=>!isVault(i))))}catch(e){}
  if(cloud&&user)sync();
  clearTimeout(driveT);driveT=setTimeout(()=>driveAuto(),12000);clearTimeout(srcTm);srcTm=setTimeout(()=>srcSweep(),1500)}
 var srcTm=null;
@@ -667,7 +686,7 @@ async function sync(){
  try{
   const up=S.items.filter(i=>sig(i)!==synced[i.id]).map(row);
   for(let k=0;k<up.length;k+=300){const part=up.slice(k,k+300);const {error}=await sb.from('fawaid').upsert(part);if(error)throw error;part.forEach(r=>synced[r.id]=JSON.stringify(unrow(r)))}
-  const ids=new Set(S.items.map(i=>i.id));const gone=Object.keys(synced).filter(id=>!ids.has(id));
+  const ids=new Set(S.items.map(i=>i.id).concat(VAULT.items.map(i=>i.id)));const gone=Object.keys(synced).filter(id=>!ids.has(id));
   if(gone.length){const {error}=await sb.from('fawaid').delete().in('id',gone);if(error)throw error;gone.forEach(id=>delete synced[id])}
   cstat='ok';
  }catch(e){cstat='err';console.error(e)}
@@ -678,7 +697,7 @@ async function pull(){
  if(error){cstat='err';console.error(error);return}
  const remote=data.map(unrow);synced={};remote.forEach(r=>synced[r.id]=sig(r));
  const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id));
- S.items=remote.concat(lo);try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}
+ const all=remote.concat(lo);VAULT.items=all.filter(isVault);S.items=VAULT.open?all:all.filter(i=>!isVault(i));try{localStorage.setItem(KEY,JSON.stringify(all.filter(i=>!isVault(i))))}catch(e){}
  cstat='ok';if(lo.length)sync();setTimeout(()=>srcSweep(),1200);await prefsLoad();
 }
 async function login(signup){
@@ -1007,10 +1026,11 @@ function vMap(){
   const shelves=nbs.map(([nb,N])=>{const k=f+'|'+nb;const sub=Object.keys(N.k).length;const o2=st.o.includes(k);
    return `<li class="${N.c?'':'z'}"><div class="n nbk"><span class="nbl" data-act="${sub?'mtog':'nbgo'}" data-k="${esc(k)}" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}">${nb==='بلا رف'?'🗂️':shelfE(nb)} ${esc(nb)}</span>${sub?`<span class="mini">${sub===1?'دفتر واحد':sub===2?'دفتران':sub<=10?sub+' دفاتر':sub+' دفتراً'}</span>`:''}<span class="cnt">${N.c}</span>${nb==='بلا رف'?'':`<button class="tg" data-act="newsub" data-f="${esc(f)}" data-n="${esc(nb)}" aria-label="مجلد فرعي جديد" title="مجلد فرعي جديد" style="font-size:18px;font-weight:700">＋</button>`}${sub?`<button class="tg ${o2?'op':''}" data-act="mtog" data-k="${esc(k)}" aria-label="${o2?'طيّ':'فتح'}">${ic('chev')}</button>`:`<button class="tg go" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}" aria-label="عرض">${ic('chev')}</button>`}</div>
    ${sub&&o2?`<div class="subwrap"><div class="n allnb" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}"><span>📚 كل فوائد هذا الرف</span><span class="cnt">${N.c}</span></div>${ul(N.k)}</div>`:''}</li>`}).join('');
-  return `<li class="card lib ${op?'open':''} ${v.c?'':'z'}"><div class="n lh" data-act="ltog" data-f="${esc(f)}"><i class="bar" style="background:${dcol(f)}"></i><span class="emo big">${libE(f)}</span><span class="lt"><b>${esc(f)}</b><small>${ns===1?'رف واحد':ns===2?'رفّان':ns<=10?ns+' رفوف':ns+' رفاً'} · ${v.c?fawaidN(v.c):'لا فوائد بعد'}</small></span><span class="cnt">${v.c}</span><span class="tg ${op?'op':''}">${ic('chev')}</span></div>
+  if(f===VAULT_LIB&&!VAULT.open)return `<li class="card lib"><div class="n lh" data-act="vault_open"><i class="bar" style="background:${dcol(f)}"></i><span class="emo big">🔒</span><span class="lt"><b>${esc(f)}</b><small>مقفلة · ${VAULT.items.length?fawaidN(VAULT.items.length)+' · ':''}اضغط للفتح بالرمز السري</small></span></div></li>`;
+    return `<li class="card lib ${op?'open':''} ${v.c?'':'z'}"><div class="n lh" data-act="ltog" data-f="${esc(f)}"><i class="bar" style="background:${dcol(f)}"></i><span class="emo big">${libE(f)}</span><span class="lt"><b>${esc(f)}</b><small>${ns===1?'رف واحد':ns===2?'رفّان':ns<=10?ns+' رفوف':ns+' رفاً'} · ${v.c?fawaidN(v.c):'لا فوائد بعد'}</small></span><span class="cnt">${v.c}</span><span class="tg ${op?'op':''}">${ic('chev')}</span></div>
   ${op?`<ul class="shl">${v.c?`<li><div class="n allnb" data-act="domain" data-f="${esc(f)}"><span>📚 كل فوائد المكتبة</span><span class="cnt">${v.c}</span></div></li>`:''}${shelves}<li><div class="n allnb" data-act="newshelf" data-f="${esc(f)}"><span>＋ رف جديد</span></div></li></ul>`:''}</li>`}).join('');
  return `<div class="sec"><span>مكتباتك · ${order.length} مكتبة · ${totS} رفاً · ${fawaidN(S.items.length)}</span></div>
- <div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a><a data-act="mall" data-v="1">فتح الكل</a><a data-act="mall" data-v="2">المكتبات فقط</a><a data-act="mall" data-v="0">طيّ الكل</a></div><ul class="tr">${html}</ul>`}
+ <div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a>${VAULT.open?'<a data-act="vault_lock" style="font-weight:700">🔒 أقفل الخزانة</a>':''}<a data-act="mall" data-v="1">فتح الكل</a><a data-act="mall" data-v="2">المكتبات فقط</a><a data-act="mall" data-v="0">طيّ الكل</a></div><ul class="tr">${html}</ul>`}
 function vStudio(){
  const sel=[...S.sel].map(id=>S.items.find(i=>i.id===id)).filter(Boolean);
  const ideas=S.items.filter(i=>i.idea);
@@ -1087,7 +1107,7 @@ dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix({});ca
  <div id="c_rel"></div>
  <div class="row" style="margin-top:18px"><button class="btn" style="flex:1" data-act="c_save">حفظ</button>${id?`<button class="btn d" data-act="c_del" data-id="${id}">${ic('trash')}</button>`:''}</div>`);
  $('#sheet').onchange=ev=>{const t=ev.target;if(!t.id||!t.id.startsWith('c_'))return;dirty.add(t.id);
-  if(t.id==='c_field'){$('#c_notebook').innerHTML=nbOpts(t.value,'');dirty.delete('c_notebook')}
+  if(t.id==='c_field'){if(t.value===VAULT_LIB&&!VAULT.open){toast('افتح الخزانة الخاصة أولاً من صفحة «المكتبات»');t.value=SHELVES[0].n}$('#c_notebook').innerHTML=nbOpts(t.value,'');dirty.delete('c_notebook')}
   if(t.id==='c_notebook'&&t.value==='__new'){const nm=(prompt('اسم الرف الجديد')||'').trim();if(nm){setNb(nm)}else t.value=''}};const ta=$('#c_text');ta.oninput=debounce(()=>capSuggest(),350);capSuggest();renderCapMedia();$('#m_imgf').onchange=ev=>{upMedia([...ev.target.files],'img');ev.target.value=''};$('#m_vidf').onchange=ev=>{upMedia([...ev.target.files],'vid');ev.target.value=''};if(!id)setTimeout(()=>ta.focus(),300)
 }
 function nbOpts(sh,cur){
@@ -1544,7 +1564,7 @@ function igCaption(i){const P=cardParts(i),tg=t=>'#'+String(t).trim().replace(/\
  const tags=['معين_المعرفة',i.notebook||i.field,i.topic?i.topic.split('>').pop():'','يحيى_الحربي'].filter(Boolean).map(tg);
  return [(i.title&&!P.body.startsWith(i.title)?i.title:''),P.body,cite?'📚 '+cite:'',[...new Set(tags)].join(' ')].filter(Boolean).join('\n\n').slice(0,2200)}
 function pubText(i){const b=bodyNoTitle(i).replace(YTRE,'').trim(),cit=citation(i);return (i.title?i.title+'\n\n':'')+b+(cit?'\n\n'+cit:'')}
-function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SOC||{};
+function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault(i)){toast('محتوى الخزانة الخاصة لا يُنشر');return}const c=SOC||{};
  const st=p=>{const s=c[p];return !s||c.err?'':s.acc?`<span class="pst ok"><bdi dir="ltr">@${esc(s.acc.username||'')}</bdi></span>`:`<span class="pst">غير مربوط · <a href="#" data-act="settings">اربطه</a></span>`};
  const on=p=>c[p]&&c[p].acc;const full=pubText(i),imgs=(i.media||[]).filter(m=>m.k==='img'&&m.p&&/\.jpe?g$/i.test(m.p));
  const xs=xAuto(full);
@@ -1864,8 +1884,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.44';
+const APP_VER='1.45';
 const CHLOG=[
+ ['1.45','21 ديسمبر 2026','الخزانة الخاصة',['مكتبة «الخزانة الخاصة» مقفلة برمز سري تنشئه بنفسك أول مرة، ولا تظهر فوائدها في البحث ولا القوائم ولا الإحصاءات وهي مقفلة.','تُقفل تلقائياً بعد 5 دقائق من عدم الاستعمال وعند الخروج من التطبيق، ولا تُحفظ نصوصها على الجهاز، ولا يُنشر منها شيء ولا تُرسل للبحث الآلي عن المصادر.']],
  ['1.44','20 ديسمبر 2026','شعار ذهبي في «كُنّاشة»',['ريشة الشعار في مظهر «كُنّاشة» بالذهبي الداكن المائل إلى البنّي.']],
  ['1.43','20 ديسمبر 2026','لون الشعار في المظاهر الفاتحة',['الريشة في الشريط العلوي تأخذ لوناً يناسب المظهر: أسود في «تحرير»، وكحلي في «كُنّاشة»، وأزرق داكن في نهار «كوكبة».']],
  ['1.42','20 ديسمبر 2026','ظهور الشعار فوراً',['تظهر الريشة كاملة فور فتح التطبيق دون تأخير، ثم تبدأ حركتها بعد ثوانٍ، وتعود إلى السكون.']],
@@ -1977,7 +1998,7 @@ const A={
  field:d=>{S.fieldF=d.f;S.nbF='';render()},
  nb:d=>{S.nbF=d.f;render()},
  nbgo:(d,el,e)=>{e.stopPropagation();S.tab='lib';S.fieldF=d.f;S.nbF=d.n;S.topicF='';render()},
- newlib:()=>sheetNewLib(),gp_focus:(d,el)=>{el.classList.toggle('on');const g=genPref();const box=el.parentElement;g.focus=[...box.querySelectorAll('.chip.on')].map(c=>c.dataset.v);gpSave(g)},nl_save:()=>saveNewLib(),newshelf:d=>newShelf(d.f),newsub:(d,el,e)=>{if(e)e.stopPropagation();newSub(d.f,d.n)},domain:d=>{S.tab='lib';S.fieldF=d.f;S.nbF='';S.topicF='';render()},
+ vault_open:()=>sheetVault(),vault_go:()=>vaultGo(),vault_lock:()=>vaultLock(false),newlib:()=>sheetNewLib(),gp_focus:(d,el)=>{el.classList.toggle('on');const g=genPref();const box=el.parentElement;g.focus=[...box.querySelectorAll('.chip.on')].map(c=>c.dataset.v);gpSave(g)},nl_save:()=>saveNewLib(),newshelf:d=>newShelf(d.f),newsub:(d,el,e)=>{if(e)e.stopPropagation();newSub(d.f,d.n)},domain:d=>{S.tab='lib';S.fieldF=d.f;S.nbF='';S.topicF='';render()},
  topic:(d,el,e)=>{e.stopPropagation();S.tab='lib';S.topicF=d.p;S.fieldF='';S.nbF='';render()},
  topicclr:()=>{S.topicF='';render()},
  rv_deck:d=>{S.deck=d.k;try{localStorage.setItem('deck',d.k)}catch(e){}render()},rv_start:()=>{S.rvOn=true;S.rv={show:false,typed:''};window.scrollTo(0,0);render()},rv_home:()=>{if(S.rvOn)markStudyDay();S.rvOn=false;render()},
@@ -2047,7 +2068,7 @@ const A={
   try{const j=parseJSON(await ai('bio',{title:i.title,text:i.text}));if(!j||!j.name||!Array.isArray(j.sections))throw new Error('رد غير مفهوم');i.bio=j;save();sheetItem(i.id);toast('نُظّمت الترجمة ✓')}
   catch(e){toast('تعذّر التنظيم: '+(e.message||''));el.disabled=false;el.innerHTML=lbl}},
  i_connect:async(d,el)=>{const i=S.items.find(x=>x.id===d.id);el.disabled=true;el.textContent='جارٍ البحث…';
-  try{const cand=S.items.filter(x=>x.id!==i.id).map(x=>({x,s:jac(toks(i.text+' '+i.topic),toks(x.text+' '+x.topic))})).sort((a,b)=>b.s-a.s).slice(0,40).map(o=>({id:o.x.id,text:o.x.text.slice(0,220)}));
+  try{const cand=S.items.filter(x=>x.id!==i.id&&(isVault(i)||!isVault(x))).map(x=>({x,s:jac(toks(i.text+' '+i.topic),toks(x.text+' '+x.topic))})).sort((a,b)=>b.s-a.s).slice(0,40).map(o=>({id:o.x.id,text:o.x.text.slice(0,220)}));
    const j=parseJSON(await ai('connect',{text:i.text,candidates:cand}));if(j&&j.related){j.related.forEach(id=>{const o=S.items.find(x=>x.id===id);if(o){if(!i.links.includes(id))i.links.push(id);if(!o.links.includes(i.id))o.links.push(i.id)}});save();toast('رُبطت '+j.related.length+' فوائد'+(j.why?' — '+j.why:''));sheetItem(i.id);render()}}catch(e){toast('تعذّر الاقتراح')}},
  x_card:()=>{const a=need();if(a)shareCard(a[0])},
  x_word:()=>{const a=need();if(a)exportWord(a)},
@@ -2207,9 +2228,9 @@ let srcQ=[],srcBusy=false;
 const SRC_SINCE=(()=>{try{let v=+localStorage.getItem('srcSince');if(!v){v=Date.now();localStorage.setItem('srcSince',v)}return v}catch(e){return Date.now()}})();
 function srcAutoOn(){try{return localStorage.getItem('srcAuto')!=='0'}catch(e){return true}}
 function srcSweep(){let ch=false;
- S.items.forEach(i=>{if(!i.src_state){srcRefresh(i);ch=true}});
- if(S.aiOn&&srcAutoOn())S.items.filter(i=>i.src_state==='none'&&!isMine(i)&&i.created>=SRC_SINCE&&!srcQ.includes(i.id)&&!(i.media||[]).some(m=>m.k==='img'&&!String(i.text||'').trim())).forEach(i=>srcQ.push(i.id));
- if(ch){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}if(cloud&&user)sync()}
+ S.items.forEach(i=>{if(!i.src_state&&!isVault(i)){srcRefresh(i);ch=true}});
+ if(S.aiOn&&srcAutoOn())S.items.filter(i=>!isVault(i)&&i.src_state==='none'&&!isMine(i)&&i.created>=SRC_SINCE&&!srcQ.includes(i.id)&&!(i.media||[]).some(m=>m.k==='img'&&!String(i.text||'').trim())).forEach(i=>srcQ.push(i.id));
+ if(ch){try{localStorage.setItem(KEY,JSON.stringify(S.items.filter(i=>!isVault(i))))}catch(e){}if(cloud&&user)sync()}
  srcRun()}
 async function srcRun(){if(srcBusy||!srcQ.length)return;srcBusy=true;
  while(srcQ.length){const id=srcQ.shift();const i=S.items.find(x=>x.id===id);if(!i)continue;
