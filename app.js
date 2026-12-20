@@ -888,14 +888,20 @@ async function drawCard(i,o={}){await loadF();const PAL=cardPal(i.field);const P
  {x.font='700 50px Amiri';x.fillStyle='#FFFFFF';x.fillText('معين المعرفة',W/2,88);const tw=x.measureText('معين المعرفة').width;x.fillStyle=PAL.a;[-1,1].forEach(d=>{x.fillRect(W/2+d*(tw/2+22)-(d<0?60:0),73,60,1.5);x.beginPath();x.arc(W/2+d*(tw/2+16),74,3,0,7);x.fill()})}
  x.fillStyle=PAL.al;x.font='600 26px "IBM Plex Sans Arabic"';x.fillText(P.kicker,W/2,by+92);
  let top=by+130;if(P.ttl){pill(x,W/2,top+10,P.ttl,'600 28px "IBM Plex Sans Arabic"',PAL.al,PAL.a+'2e',PAL.al+'99','center');top+=70}
- const CBH=hc?150:0,bot=by+bh-48,f=fitT(x,P.body,'"IBM Plex Sans Arabic"','700',bw-130,bot-top-CBH,62,30,1.75);let y=top+(bot-top-f.h-CBH)/2+f.fs;
+ let NH=0,nL=null,nfs=25;const NF=n=>`500 ${n}px "IBM Plex Sans Arabic"`,nt=String(o.note||'').trim(),ntt=String(o.noteTitle||'').trim();
+ if(nt){const calc=()=>{nL=wrapT(x,nt,NF(nfs),bw-150);NH=34+(ntt?46:0)+nL.reduce((a,l)=>a+(l?nfs*1.6:nfs*.6),0)};calc();while(NH>360&&nfs>20){nfs--;calc()}while(NH>360&&nL.length>1){nL.pop();NH=34+(ntt?46:0)+nL.reduce((a,l)=>a+(l?nfs*1.6:nfs*.6),0)}}
+ const CBH=hc?150:0,bot=by+bh-48-(NH?NH+16:0),f=fitT(x,P.body,'"IBM Plex Sans Arabic"','700',bw-130,bot-top-CBH,62,30,1.75);let y=top+(bot-top-f.h-CBH)/2+f.fs;
  x.fillStyle='#FFFFFF';x.font=`700 ${f.fs}px "IBM Plex Sans Arabic"`;f.ls.forEach(l=>{if(l)x.fillText(l,W/2,y);y+=l?f.fs*1.75:f.fs*.85});
  // التوثيق داخل البطاقة في مستطيل زجاجي
- if(hc){const fy=Math.min(by+bh-74,y-f.fs*1.75+f.fs*.35+112),cf='500 27px "IBM Plex Sans Arabic"',gf='600 24px "IBM Plex Sans Arabic"';x.font=cf;let cw=P.cite?x.measureText(P.cite).width:0;const maxC=bw-200;if(cw>maxC){let t=P.cite;while(x.measureText(t+'…').width>maxC&&t.length>4)t=t.slice(0,-1);P.cite=t+'…';cw=x.measureText(P.cite).width}
+ if(hc){const fy=Math.min(bot-26,y-f.fs*1.75+f.fs*.35+112),cf='500 27px "IBM Plex Sans Arabic"',gf='600 24px "IBM Plex Sans Arabic"';x.font=cf;let cw=P.cite?x.measureText(P.cite).width:0;const maxC=bw-200;if(cw>maxC){let t=P.cite;while(x.measureText(t+'…').width>maxC&&t.length>4)t=t.slice(0,-1);P.cite=t+'…';cw=x.measureText(P.cite).width}
   x.font=gf;const gw=P.grade?x.measureText(P.grade).width+36:0,inner=gw+(P.grade&&P.cite?18:0)+cw,BW=inner+56,BH=66,L=W/2-BW/2;
   x.fillStyle=PAL.a;[-1,1].forEach(d=>{const ex=W/2+d*(inner/2+18);x.beginPath();x.arc(ex,fy,3,0,7);x.fill();x.fillRect(d<0?ex-44:ex+8,fy-.75,36,1.5)});
   let rx=W/2+inner/2;if(P.grade){x.fillStyle=PAL.al;x.beginPath();x.roundRect(rx-gw,fy-19,gw,38,19);x.fill();x.fillStyle='#141619';x.font=gf;x.textAlign='center';x.fillText(P.grade,rx-gw/2,fy+8);rx-=gw+18}
   if(P.cite){x.textAlign='right';x.direction='rtl';x.fillStyle='rgba(255,255,255,.92)';x.font=cf;x.fillText(P.cite,rx,fy+9)}x.textAlign='center'}
+ // ملاحظة الإيضاح داخل البطاقة
+ if(nL){let ny=by+bh-40-NH;const lw=bw-240;x.fillStyle=PAL.a;x.globalAlpha=.7;x.fillRect(W/2-lw/2,ny,lw,1.2);x.globalAlpha=1;x.beginPath();x.arc(W/2,ny+.6,4,0,7);x.fill();ny+=34;
+  if(ntt){x.fillStyle=PAL.al;x.font='600 26px "IBM Plex Sans Arabic"';x.fillText(ntt,W/2,ny+20);ny+=46}
+  x.fillStyle='rgba(255,255,255,.86)';x.font=NF(nfs);nL.forEach(l=>{if(l){x.fillText(l,W/2,ny+nfs);ny+=nfs*1.6}else ny+=nfs*.6})}
  // الشعار وشريط الحسابات
  sigFooter(x,W,H,PAL);
  return new Promise(r=>c.toBlob(r,o.jpeg?'image/jpeg':'image/png',.93))}
@@ -970,7 +976,7 @@ function usageCard(){
  <div class="row" style="margin-top:10px"><button class="btn" data-act="u_refresh">تحديث القياس</button></div></div>`;
 }
 /* ---------- النشر المباشر (إنستغرام وإكس) وقناة واتساب ---------- */
-let SOC=null,pubBlob=null,pubUrl='',slideBlob=null,slideUrl='',PUBUNDO=null;
+let SOC=null,pubBlob=null,pubUrl='',PUBUNDO=null;
 async function socApi(op,body){const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;if(!t)throw new Error('سجّل الدخول أولاً');
  const r=await fetch('/api/social',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({op,...(body||{})})});
  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('خطأ '+r.status));return j}
@@ -1025,9 +1031,9 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SO
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="tweet" data-id="${id}">${ic('spark')} تغريدة</button><button class="btn g" data-act="p_ai" data-k="thread" data-id="${id}">${ic('spark')} سلسلة</button>`:''}<button class="btn s" data-act="p_x" data-id="${id}" ${on('x')?'':'disabled'}>انشر على إكس</button></div></div>
  <div class="card pub"><div class="ph"><b>إنستغرام</b>${st('ig')}</div>
   <div id="p_imgw" class="pimg"><div class="spnote">جارٍ تجهيز البطاقة…</div></div>
-  <div id="p_slidew" style="display:none"><label class="pchk"><input type="checkbox" id="p_slide" checked> أضف شريحة الإيضاح بعد البطاقة (إنستغرام وإكس)</label><div class="pimg" id="p_slideimg"></div>
-   <input id="p_slidet" class="f" style="font-family:inherit;font-size:16px;margin-bottom:6px" placeholder="عنوان الشريحة"><textarea id="p_slideb" class="f" style="min-height:90px;font-family:inherit;font-size:16px"></textarea>
-   <div class="row" style="margin-top:6px"><button class="btn g" data-act="p_slidere" data-id="${id}">حدّث الشريحة</button></div></div>
+  <div id="p_notew"><div class="spnote" style="margin-bottom:4px">ملاحظة داخل البطاقة (تظهر في صورة إنستغرام وإكس)</div>
+   <input id="p_cnt" class="f" style="font-family:inherit;font-size:16px;margin-bottom:6px" placeholder="عنوان الملاحظة، مثل: معاني الكلمات"><textarea id="p_cnb" class="f" style="min-height:80px;font-family:inherit;font-size:16px" placeholder="نص قصير يظهر أسفل البطاقة"></textarea>
+   <div class="row" style="margin-top:6px"><button class="btn g" data-act="p_slidere" data-id="${id}">حدّث البطاقة</button></div></div>
   ${imgs.length?`<label class="pchk"><input type="checkbox" id="p_withimg"> أضف صور الفائدة (${imgs.length}) بعد البطاقة كشرائح</label>`:''}
   <textarea id="p_ig" class="f" style="min-height:140px;font-family:inherit;font-size:16px">${esc(igCaption(i))}</textarea>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="igcap" data-id="${id}">${ic('spark')} صياغة الكابشن</button>`:''}<button class="btn s" data-act="p_ig" data-id="${id}" ${on('ig')?'':'disabled'}>انشر على إنستغرام</button></div></div>
@@ -1036,7 +1042,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SO
   <div class="row" style="margin-top:8px"><button class="btn s" data-act="p_wa">${ic('share')} مشاركة إلى واتساب</button><button class="btn g" data-act="p_wacopy">${ic('copy')} نسخ</button></div>
   <div class="spnote">اختر واتساب من قائمة المشاركة ثم القناة، أو انسخ النص والصقه فيها.</div></div>`);
  const ta=$('#p_x'),cnt=()=>{const t=xSplit(ta.value);const bad=t.filter(s=>xLen(s)>280).length;$('#xcnt').innerHTML=`${t.length>1?t.length+' تغريدات (افصل بينها بسطر ---)':'تغريدة واحدة'} · ${t.map(s=>xLen(s)).join(' / ')} حرفاً${bad?` · <b style="color:#ef4444">${bad} تتجاوز 280</b>`:''}`};ta.oninput=cnt;cnt();
- pubBlob=null;if(pubUrl){URL.revokeObjectURL(pubUrl);pubUrl=''}slideBlob=null;if(slideUrl){URL.revokeObjectURL(slideUrl);slideUrl=''}PUBUNDO=null;
+ pubBlob=null;if(pubUrl){URL.revokeObjectURL(pubUrl);pubUrl=''}PUBUNDO=null;
  drawCard(i,{jpeg:true,text:cardText(i)}).then(b=>{pubBlob=b;pubUrl=URL.createObjectURL(b);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`});
  if(sb)sb.from('social_posts').select('platform,url,created_at').eq('item_id',id).order('created_at',{ascending:false}).limit(6).then(({data})=>{const el=$('#pubprev');if(el&&data&&data.length)el.innerHTML=`<div class="card" style="padding:8px 16px">${data.map(p=>`<div class="kv"><span>نُشرت على ${p.platform==='x'?'إكس':'إنستغرام'} · ${new Date(p.created_at).toLocaleDateString('ar')}</span><span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">عرض ↗</a>`:''}</span></div>`).join('')}</div>`});
  if(!SOC)socLoad().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='النشر على المنصات'&&SOC&&!SOC.err)sheetPub(id)})}
@@ -1044,35 +1050,32 @@ async function pubAI(d,el){const i=S.items.find(x=>x.id===d.id);const old=el.inn
  try{const t=String(await ai('generate',{kind:d.k,level:'simple',items:[{text:i.text,source:i.source,author:i.author,volume:i.volume,degree:i.degree,topic:i.topic}]})).trim();
   if(d.k==='igcap')$('#p_ig').value=t.slice(0,2200);else{const ta=$('#p_x');ta.value=d.k==='thread'?xSplit(t.replace(/\n-{3,}\n/g,'\n---\n')).join('\n---\n'):t;ta.oninput()}}
  catch(e){toast('تعذّرت الصياغة: '+e.message)}el.disabled=false;el.innerHTML=old}
-async function drawSlide(i){const t=$('#p_slidet').value.trim(),b=$('#p_slideb').value.trim();if(!b){slideBlob=null;$('#p_slidew').style.display='none';return}
- const it={id:i.id,field:i.field,notebook:i.notebook,topic:i.topic,title:t,text:b,tags:'',source:'',author:'',volume:''};
- slideBlob=await drawCard(it,{jpeg:true});if(slideUrl)URL.revokeObjectURL(slideUrl);slideUrl=URL.createObjectURL(slideBlob);$('#p_slideimg').innerHTML=`<img src="${slideUrl}" alt="">`;$('#p_slidew').style.display=''}
+async function drawSlide(i){const t=$('#p_cnt').value.trim(),b=$('#p_cnb').value.trim();
+ pubBlob=await drawCard(i,{jpeg:true,text:cardText(i),noteTitle:t,note:b});if(pubUrl)URL.revokeObjectURL(pubUrl);pubUrl=URL.createObjectURL(pubBlob);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`}
 async function pubNote(d,el){const i=S.items.find(x=>x.id===d.id);const note=$('#p_note').value.trim();if(!note){toast('اكتب ملاحظتك أولاً');return}
  const old=el.innerHTML;el.disabled=true;el.textContent='جارٍ التنفيذ…';const P=cardParts(i);
- PUBUNDO={ig:$('#p_ig').value,x:$('#p_x').value,st:$('#p_slidet').value,sb:$('#p_slideb').value};
+ PUBUNDO={ig:$('#p_ig').value,x:$('#p_x').value,st:$('#p_cnt').value,sb:$('#p_cnb').value};
  try{const j=parseJSON(await ai('pubnote',{text:pubText(i),cite:P.cite,grade:P.grade,caption:$('#p_ig').value,x:$('#p_x').value,note}));if(!j)throw new Error('رد غير مفهوم');
   if(j.caption)$('#p_ig').value=String(j.caption).slice(0,2200);
   if(j.x){$('#p_x').value=xSplit(String(j.x).replace(/\n-{3,}\n/g,'\n---\n')).join('\n---\n');$('#p_x').oninput()}
-  $('#p_slidet').value=j.slide_title||'';$('#p_slideb').value=j.slide||'';await drawSlide(i);
+  $('#p_cnt').value=j.note_title||'';$('#p_cnb').value=j.card_note||'';await drawSlide(i);
   $('#p_sum').textContent=(j.summary?'✓ '+j.summary+' — ':'')+'راجع النصوص والصور أدناه، وعدّل ما شئت، ثم انشر.';$('#p_undo').style.display=''}
  catch(e){toast('تعذّر التنفيذ: '+e.message);PUBUNDO=null}el.disabled=false;el.innerHTML=old}
-async function pubUndo(d){if(!PUBUNDO)return;const i=S.items.find(x=>x.id===d.id);$('#p_ig').value=PUBUNDO.ig;$('#p_x').value=PUBUNDO.x;$('#p_x').oninput();$('#p_slidet').value=PUBUNDO.st;$('#p_slideb').value=PUBUNDO.sb;await drawSlide(i);PUBUNDO=null;$('#p_undo').style.display='none';$('#p_sum').textContent='أُعيدت النصوص كما كانت.'}
+async function pubUndo(d){if(!PUBUNDO)return;const i=S.items.find(x=>x.id===d.id);$('#p_ig').value=PUBUNDO.ig;$('#p_x').value=PUBUNDO.x;$('#p_x').oninput();$('#p_cnt').value=PUBUNDO.st;$('#p_cnb').value=PUBUNDO.sb;await drawSlide(i);PUBUNDO=null;$('#p_undo').style.display='none';$('#p_sum').textContent='أُعيدت النصوص كما كانت.'}
 async function upPub(blob){const tmp=`${user.id}/pub/${uid()}.jpg`;const up=await sb.storage.from('media').upload(tmp,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw new Error(up.error.message);return tmp}
 async function pubX(d,el){const tw=xSplit($('#p_x').value);if(!tw.length){toast('النص فارغ');return}if(tw.some(s=>xLen(s)>280)){toast('في السلسلة تغريدة تتجاوز 280 حرفاً');return}
  const acc=SOC&&SOC.x&&SOC.x.acc;if(!confirm(`سيُنشر الآن علناً على حساب @${acc?acc.username:''} في إكس: ${tw.length>1?'سلسلة من '+tw.length+' تغريدات':'تغريدة واحدة'}. متابعة؟`))return;
  el.disabled=true;el.textContent='جارٍ النشر…';
  try{let image_url=null;if($('#p_ximg')&&$('#p_ximg').checked&&pubBlob){const tmp=`${user.id}/pub/${uid()}.jpg`;const up=await sb.storage.from('media').upload(tmp,pubBlob,{contentType:'image/jpeg',upsert:false});if(up.error)throw new Error(up.error.message);const {data:su,error:se}=await sb.storage.from('media').createSignedUrl(tmp,3600);if(se)throw new Error(se.message);image_url=su.signedUrl}
   const images=tw.map(()=>[]);if(image_url)images[0].push(image_url);
-  if(slideBlob&&$('#p_slide')&&$('#p_slide').checked){const sp=await upPub(slideBlob);const {data:ss,error:sse}=await sb.storage.from('media').createSignedUrl(sp,3600);if(sse)throw new Error(sse.message);images[tw.length>1?1:0].push(ss.signedUrl)}
   const r=await socApi('x_post',{tweets:tw,item_id:d.id,images});toast('نُشرت على إكس ✓');sheetPub(d.id);if(r.url)setTimeout(()=>{if(confirm('فتح المنشور في إكس؟'))window.open(r.url,'_blank')},300)}
  catch(e){toast('تعذّر النشر: '+e.message);el.disabled=false;el.textContent='انشر على إكس'}}
 async function pubIG(d,el){if(!pubBlob){toast('البطاقة لم تجهز بعد');return}const i=S.items.find(x=>x.id===d.id);const cap=$('#p_ig').value.trim();
  const acc=SOC&&SOC.ig&&SOC.ig.acc;const withImg=$('#p_withimg')&&$('#p_withimg').checked;
- const multi=withImg||(slideBlob&&$('#p_slide')&&$('#p_slide').checked);if(!confirm(`سيُنشر الآن علناً على حساب @${acc?acc.username:''} في إنستغرام${multi?' (منشور بعدة شرائح)':''}. متابعة؟`))return;
+ const multi=withImg;if(!confirm(`سيُنشر الآن علناً على حساب @${acc?acc.username:''} في إنستغرام${multi?' (منشور بعدة شرائح)':''}. متابعة؟`))return;
  el.disabled=true;el.textContent='جارٍ الرفع والنشر…';const tmp=`${user.id}/pub/${uid()}.jpg`;let tmp2=null;
  try{const up=await sb.storage.from('media').upload(tmp,pubBlob,{contentType:'image/jpeg',upsert:false});if(up.error)throw new Error(up.error.message);
-  const useSlide=slideBlob&&$('#p_slide')&&$('#p_slide').checked;if(useSlide)tmp2=await upPub(slideBlob);
-  const paths=[tmp].concat(useSlide?[tmp2]:[]).concat(withImg?(i.media||[]).filter(m=>m.k==='img'&&m.p&&/\.jpe?g$/i.test(m.p)).map(m=>m.p).slice(0,9):[]);
+  const paths=[tmp].concat(withImg?(i.media||[]).filter(m=>m.k==='img'&&m.p&&/\.jpe?g$/i.test(m.p)).map(m=>m.p).slice(0,9):[]);
   const {data,error}=await sb.storage.from('media').createSignedUrls(paths,3600);if(error)throw new Error(error.message);
   const r=await socApi('ig_publish',{images:data.map(x=>x.signedUrl),caption:cap,alt:(i.title||'')+' — '+cardText(i).slice(0,300),item_id:d.id});
   toast('نُشرت على إنستغرام ✓');sheetPub(d.id);if(r.url)setTimeout(()=>{if(confirm('فتح المنشور في إنستغرام؟'))window.open(r.url,'_blank')},300)}
@@ -1301,9 +1304,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.28';
+const APP_VER='1.29';
 const CHLOG=[
- ['1.28','20 ديسمبر 2026','ملاحظاتك قبل النشر',['خانة اختيارية في صفحة النشر تكتب فيها ما تريد إضافته أو تعديله، فينفّذه التطبيق على كابشن إنستغرام ونص إكس ويعرضه عليك قبل النشر.','شريحة إيضاح بالتصميم نفسه تُضاف بعد البطاقة في إنستغرام وإكس عند طلب تعريف أو وقفة، مع إمكانية تعديلها.','زر «تراجع» يعيد النصوص كما كانت.','إصلاح ملف العمل دون اتصال.']],
+ ['1.29','20 ديسمبر 2026','ملاحظاتك قبل النشر',['خانة اختيارية في صفحة النشر تكتب فيها ما تريد إضافته أو تعديله، فينفّذه التطبيق على كابشن إنستغرام ونص إكس ويعرضه عليك قبل النشر.','عند طلب تعريف أو وقفة: ملاحظة قصيرة داخل البطاقة نفسها أسفل النص، والشرح المفصل في كابشن إنستغرام، مع إمكانية تعديلهما.','زر «تراجع» يعيد النصوص كما كانت.','إصلاح ملف العمل دون اتصال.']],
  ['1.27','20 ديسمبر 2026','دمج رفّين',['دمج رفّي «الأخلاق والآداب» و«القيم والفضائل» في رف واحد: «الآداب والفضائل».']],
  ['1.26','20 ديسمبر 2026','إكس بالصورة',['النشر على إكس مع إرفاق صورة البطاقة بالتغريدة الأولى (اختياري).','صلاحية رفع الوسائط ضمن ربط حساب إكس.']],
  ['1.25','20 ديسمبر 2026','الشعار الفلسفي',['شعار يحيى الفلسفي «حكمة · بناء · أثر» تحت اسمه في أسفل المنشورات، وفي صفحة «عن التطبيق».']],
