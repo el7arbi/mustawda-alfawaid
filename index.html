@@ -769,20 +769,24 @@ const REF_F={
  'كتاب':[['author','المؤلف'],['title','عنوان الكتاب'],['editor','المحقق / المترجم'],['edition','الطبعة'],['publisher','الناشر'],['place','مكان النشر'],['year','سنة النشر'],['vol','الجزء'],['page','الصفحة']],
  'بحث/مقال':[['author','الباحث / الكاتب'],['title','عنوان البحث أو المقال'],['journal','المجلة / الموقع'],['vol','المجلد'],['issue','العدد'],['year','السنة'],['pages','الصفحات'],['url','الرابط']],
  'آية':[['sura','السورة'],['aya','رقم الآية']],
- 'حديث':[['src','المصدر (الكتاب)'],['no','رقم الحديث'],['narr','الراوي'],['grade','درجة الحديث']],
+ 'حديث':[['src','المصدر (الكتاب)'],['no','رقم الحديث'],['editor','المحقق (لغير الصحيحين)'],['grade','درجة الحديث (لغير الصحيحين)'],['narr','الراوي']],
  'نص تشريعي':[['country','الدولة'],['law','اسم القانون أو المرسوم'],['no','رقمه'],['year','سنته'],['art','رقم المادة']],
  'حكم قضائي':[['court','المحكمة'],['no','رقم الطعن / الدعوى'],['year','السنة القضائية'],['date','تاريخ الجلسة'],['bench','الدائرة']],
  'محاضرة':[['author','المحاضر'],['title','عنوان المحاضرة'],['event','الجهة / المناسبة'],['date','التاريخ'],['url','الرابط']],
  'تغريدة':[['author','صاحب الحساب'],['handle','المعرّف'],['date','التاريخ'],['url','الرابط']],
  _:[['author','القائل / المؤلف'],['title','المصدر'],['vol','الجزء والصفحة']]};
 const refKeys=t=>REF_F[t]||REF_F._;
+const hadSrc=x=>{x=String(x||'').trim();if(/^(مسلم|الإمام مسلم)$/.test(x))return 'صحيح مسلم';if(/^(البخاري|الإمام البخاري)$/.test(x))return 'صحيح البخاري';return x};
+const isSahih=x=>/صحيح\s*(مسلم|البخاري)|^(مسلم|البخاري)$|متفق عليه/.test(String(x||'').trim());
+function hadCite(g){const src=hadSrc(g('src')),no=g('no')?`رقم (${g('no')})`:'';if(isSahih(g('src')))return [src,no].filter(Boolean).join('، ')+'.';
+ const gr=g('grade');return [src,g('editor')?'تحقيق: '+g('editor'):'',no,g('narr')?'من حديث '+g('narr').replace(/^عن\s*/,''):'',gr?(/^(و?(صحّ?حه|حسّ?نه|ضعّ?فه|قال)|إسناده)/.test(gr)?gr:'درجته: '+gr):''].filter(Boolean).join('، ')+'.'}
 const refHas=r=>!!r&&Object.values(r).some(v=>String(v||'').trim());
 function refLegacy(t,r){const g=k=>String((r||{})[k]||'').trim(),J=(...a)=>a.filter(Boolean).join('، ');
  switch(REF_F[t]?t:'_'){
   case 'كتاب':return{author:g('author'),source:J(g('title'),g('editor')?'تحقيق: '+g('editor'):'',g('edition')?'ط'+g('edition').replace(/^ط\s*/,''):'',g('publisher'),g('place'),g('year')),volume:J(g('vol')?'ج'+g('vol').replace(/^ج\s*/,''):'',g('page')?'ص '+g('page').replace(/^ص\s*/,''):'')};
   case 'بحث/مقال':return{author:g('author'),source:J(g('title'),g('journal')),volume:J(g('vol')?'مج '+g('vol'):'',g('issue')?'ع '+g('issue'):'',g('year'),g('pages')?'ص '+g('pages'):'',g('url'))};
   case 'آية':return{author:'',source:g('sura')?'سورة '+g('sura').replace(/^سورة\s*/,''):'',volume:g('aya')?'الآية '+g('aya'):''};
-  case 'حديث':return{author:g('narr')?'عن '+g('narr').replace(/^عن\s*/,''):'',source:g('src'),volume:J(g('no')?`رقم (${g('no')})`:'',g('grade'))};
+  case 'حديث':{const sh=isSahih(g('src'));return{author:'',source:J(hadSrc(g('src')),!sh&&g('editor')?'تحقيق: '+g('editor'):''),volume:J(g('no')?`رقم (${g('no')})`:'',sh?'':g('grade'))}}
   case 'نص تشريعي':return{author:g('country'),source:g('law')+(g('no')?` رقم (${g('no')})`:'')+(g('year')?` لسنة ${g('year')}`:''),volume:g('art')?`المادة (${g('art')})`:''};
   case 'حكم قضائي':return{author:'',source:J(g('court'),g('bench')),volume:J(g('no')?`الطعن رقم (${g('no')})`+(g('year')?` لسنة ${g('year')}`:''):(g('year')?'لسنة '+g('year'):''),g('date')?'جلسة '+g('date'):'')};
   case 'محاضرة':return{author:g('author'),source:J(g('title'),g('event')),volume:J(g('date'),g('url'))};
@@ -1510,7 +1514,7 @@ const CNEED={ar:{'كتاب':['author','title'],'بحث/مقال':['author','titl
 const invName=n=>{n=String(n||'').trim();if(!n||n.includes('،')||n.includes(','))return n;const w=n.split(/\s+/);if(w.length<2||/^(ابن|أبو|ابو|أبي)$/.test(w[0]))return n;return w[w.length-1]+'، '+w.slice(0,-1).join(' ')};
 function cite(i,st,bib){if(bib&&refHas(i.ref)&&['كتاب','بحث/مقال','محاضرة'].includes(i.type)){const r2=Object.assign({},i.ref,{author:invName(i.ref.author)});if(i.type==='كتاب'){r2.page='';r2.vol=''}i=Object.assign({},i,{ref:r2})}const r=i.ref||{},t=i.type,g=k=>String(r[k]||'').trim(),J=(...a)=>a.filter(Boolean).join('، '),P=(x,a,b)=>x?a+x+(b||''):'';
  if(!refHas(i.ref))return{txt:srcLine(i),miss:[],old:true};
- const need=(CNEED[st]||{})[t]||[];const miss=need.filter(k=>!g(k)).map(k=>(refKeys(t).find(x=>x[0]===k)||[k,k])[1]);
+ const need=t==='حديث'?(isSahih(g('src'))?['src','no']:['src','no','editor','grade']):((CNEED[st]||{})[t]||[]);const miss=need.filter(k=>!g(k)).map(k=>(refKeys(t).find(x=>x[0]===k)||[k,k])[1].replace(/\s*\(.*\)$/,''));
  const ed=g('edition')?'ط'+g('edition').replace(/^ط\s*/,''):'';let txt='';
  switch(t){
   case 'كتاب':
@@ -1526,7 +1530,7 @@ function cite(i,st,bib){if(bib&&refHas(i.ref)&&['كتاب','بحث/مقال','م
    else if(st==='osc')txt=`${g('author')}، «${g('title')}» (${g('year')}) ${g('vol')} ${g('journal')}${g('pages')?' '+g('pages'):''}`;
    else txt=J(g('author'),`«${g('title')}»`,g('journal'),P(g('vol'),'مج'),P(g('issue'),'ع'),g('year'),P(g('pages'),'ص'))+'.';break;
   case 'آية':txt=st==='apa'?`القرآن الكريم، ${g('sura').replace(/^سورة\s*/,'')}: ${g('aya')}.`:st==='ar'?`[${g('sura').replace(/^سورة\s*/,'')}: ${g('aya')}]`:`القرآن الكريم، سورة ${g('sura').replace(/^سورة\s*/,'')}، الآية ${g('aya')}.`;break;
-  case 'حديث':txt=`أخرجه ${g('src')}${g('no')?`، رقم (${g('no')})`:''}${g('narr')?`، من حديث ${g('narr').replace(/^عن\s*/,'')}`:''}${g('grade')?`، ${g('grade')}`:''}.`;break;
+  case 'حديث':txt=bib?(isSahih(g('src'))?hadSrc(g('src'))+'.':J(g('src'),g('editor')?'تحقيق: '+g('editor'):'')+'.'):hadCite(g);break;
   case 'نص تشريعي':{const L=g('law')+(g('no')?` رقم (${g('no')})`:'')+(g('year')?` لسنة ${g('year')}`:'');
    if(st==='osc')txt=`${g('law')}${g('no')?' رقم '+g('no'):''}${g('year')?' لسنة '+g('year'):''}${g('art')?'، م '+g('art'):''}${g('country')?` (${g('country')})`:''}`;
    else if(st==='apa')txt=`${L}${g('country')?'، '+g('country'):''} (${g('year')||'د.ت'})${g('art')?'، المادة '+g('art'):''}.`;
@@ -1979,8 +1983,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.51';
+const APP_VER='1.52';
 const CHLOG=[
+['1.52','21 ديسمبر 2026','توثيق الأحاديث',['أحاديث الصحيحين: اسم الكتاب ورقم الحديث فقط، مثل: صحيح مسلم، رقم (2593).','بقية كتب الحديث: الكتاب، والمحقق، ورقم الحديث، ودرجته.','خانة جديدة للمحقق في نوع «حديث».']],
 ['1.51','21 ديسمبر 2026','عنوان مواعيد اليوم',['عنوانا «مواعيد اليوم» و«القادم» في الصفحة الرئيسية صارا بخط عريض واضح.']],
 ['1.50','21 ديسمبر 2026','نسخ التوثيق جاهزاً للبحث العلمي',['زر «نسخ» يفتح ثلاثة خيارات: النص فقط، النص مع المرجع، المرجع فقط.','أربعة أساليب: حاشية عربية، APA، Chicago، OSCOLA، مع معاينة قبل النسخ وتنبيه بالخانات الناقصة.','عند تحديد عدة فوائد: نسخ النصوص، أو النصوص مع مراجعها، أو قائمة مراجع مرتبة هجائياً بلا تكرار.']],
 ['1.49','21 ديسمبر 2026','حقول التوثيق بحسب نوع الفائدة',['تتغير خانات التوثيق بحسب النوع: كتاب، بحث أو مقال، آية، حديث، نص تشريعي، حكم قضائي، محاضرة، تغريدة.','نوعان جديدان: آية وحديث.','يُولَّد نص التوثيق تلقائياً من الخانات، ويظهر معاينة له، ويبقى قابلاً للتعديل.','زر «فكّ التوثيق إلى الخانات» يقرأ التوثيق القديم بالذكاء الاصطناعي ويوزعه على الخانات لتراجعه قبل الحفظ.']],
