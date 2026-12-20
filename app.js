@@ -102,7 +102,7 @@ const OLDF={'الوارد':['صندوق الأفكار',''],'شريعة':['ال�
  'الشريعة والقرآن':['الشريعة الإسلامية',''],'الأسرة والعلاقات':['الأسرة',''],'الفكر واللغة والأدب':['الفلسفة والفكر',''],'المجتمع والثقافة':['علم الاجتماع',''],'التطوير والقيادة':['التنمية البشرية',''],'الدراسة والتعلم':['مكتبتي الخاصة',''],'مجتمعاتي ومبادراتي':['مكتبتي الخاصة','مجتمعاتي ومبادراتي'],'العطور وموشكا':['مكتبتي الخاصة','موشكا والعطور'],'كتاباتي وإنتاجي':['مكتبتي الخاصة','']};
 const shelf=n=>SHELVES.find(d=>d.n===n)||SHELVES[SHELVES.length-1];
 const TYPES=['كتاب','بحث/مقال','نص تشريعي','حكم قضائي','محاضرة','تغريدة','محادثة','تجربة','أخرى'];
-const DEGREES=['نص منقول','تلخيص','خاطرتي'];
+const DEGREES=['نص منقول','تلخيص','تأليفي','خاطرة وفكرة'];
 const dcol=n=>shelf(n).c;
 const IC={
  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>',
@@ -146,7 +146,7 @@ let S={deck:(()=>{try{return localStorage.getItem('deck')||''}catch(e){return ''
 function loadLocal(){let d=[];try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!d){for(const k of OLD){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.length){d=o;break}}catch(e){}}}
  S.items=(d||[]).map(fix);VAULT.items=S.items.filter(isVault);S.items=S.items.filter(i=>!isVault(i));if(VAULT.items.length){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}}}
-const fix=i=>{const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'خاطرتي',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',bio:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
+const fix=i=>{if(i&&i.degree==='خاطرتي')i.degree='خاطرة وفكرة';const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'خاطرة وفكرة',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',bio:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
 loadLocal();
 document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
@@ -252,7 +252,7 @@ function suggest(text,exclude){
  else if(/قال لي|محادث|سألني/.test(raw))res.type='محادثة';
  const q=raw.match(/(?:^|\n)\s*[—–-]{1,2}\s*(.+)$/m);
  if(q){const line=q[1].trim();const pg=line.match(/(?:ص|ج|الجزء|الصفحة)\s*[\d\u0660-\u0669\/\-]+.*$/);if(pg)res.volume=pg[0].trim();res.source=line.replace(pg?pg[0]:'','').replace(/[،,\s]+$/,'').trim();if(!res.type)res.type='كتاب'}
- res.degree=q||/^["«“]/.test(raw.trim())?'نص منقول':(/لخص|خلاصة|ملخص/.test(raw)?'تلخيص':'خاطرتي');
+ res.degree=q||/^["«“]/.test(raw.trim())?'نص منقول':(/لخص|خلاصة|ملخص/.test(raw)?'تلخيص':'خاطرة وفكرة');
  const sims=S.items.filter(i=>!exclude||i.id!==exclude).map(i=>({i,s:jac(t,toks(i.text+' '+i.topic+' '+i.tags))})).filter(x=>x.s>0.1).sort((a,b)=>b.s-a.s);
  res.related=sims.slice(0,4).map(x=>x.i);
  const near=sims.slice(0,5).map(x=>x.i);
@@ -833,7 +833,7 @@ document.addEventListener('visibilitychange',()=>{if(!LOCK.on())return;
 /* ---------- export ---------- */
 const picked=()=>{const a=[...S.sel].map(id=>S.items.find(i=>i.id===id)).filter(Boolean);return a};
 function need(){const a=picked();if(!a.length){toast('حدّد فوائد أولاً من المكتبة أو من الموضوع');return null}return a}
-function citation(i){const s=srcLine(i);return s?`— ${s}`:(i.degree==='خاطرتي'?'— خاطرتي':'')}
+function citation(i){const s=srcLine(i);return s?`— ${s}`:(i.degree==='خاطرة وفكرة'||i.degree==='خاطرتي'?'— خاطرتي':i.degree==='تأليفي'?'— يحيى الحربي':'')}
 function grouped(a){const m={};a.forEach(i=>{const k=i.field+(i.notebook?' › '+i.notebook:'')+(i.topic?' ‹ '+i.topic:'');(m[k]=m[k]||[]).push(i)});return m}
 function toMD(a,title){let o=`# ${title||'معين المعرفة ومداد العقل'}\n\n`;Object.entries(grouped(a)).forEach(([k,v])=>{o+=`## ${k}\n\n`;v.forEach(i=>{o+=`${i.text}\n\n${citation(i)}${i.tags?`  \nالوسوم: ${i.tags}`:''}${i.degree?`  \nالدرجة: ${i.degree}`:''}\n\n---\n\n`})});return o}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -1189,7 +1189,7 @@ function qnRefresh(){const el=$('#qnlist');if(el){el.innerHTML=qnList();hydrate(
 function qnWire(){hydrate($('#qnlist'));const t=$('#qn_t');if(!t)return;t.oninput=()=>{S.qdraft=t.value;t.style.height='auto';t.style.height=Math.min(260,t.scrollHeight)+'px'};
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();A.qn_save()}};t.onfocus=()=>{S.qfocus=1};t.onblur=()=>{if(t.isConnected)S.qfocus=0};if(t.value)t.oninput();if(S.qfocus){t.focus();const n=t.value.length;t.setSelectionRange(n,n)}}
 function qnSave(){const t=$('#qn_t');const text=(t?t.value:S.qdraft||'').trim();if(!text){toast('اكتب الملاحظة أولاً');return}
-  const it=fix({text,field:'صندوق الأفكار',notebook:QN_NB,degree:'خاطرتي',source_app:'quick'});S.items.push(it);S.qdraft='';save();render();toast('دُوّنت ✓');qnClassify(it.id)}
+  const it=fix({text,field:'صندوق الأفكار',notebook:QN_NB,degree:'خاطرة وفكرة',source_app:'quick'});S.items.push(it);S.qdraft='';save();render();toast('دُوّنت ✓');qnClassify(it.id)}
 /* تسجيل ملاحظة صوتية (الصوت نفسه، لا تحويله إلى نص) */
 let REC=null;const REC_MAX=10*60;
 const fmtDur=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
@@ -1211,7 +1211,7 @@ async function qnSaveAudio(blob,type,dur){const ext=/mp4|aac|m4a/.test(type)?'m4
  const {error}=await sb.storage.from('media').upload(path,blob,{contentType:type,upsert:false,cacheControl:'31536000'});if(h)h.textContent='';
  if(error){toast('تعذّر حفظ التسجيل: '+(error.message||''));return}
  const typed=(($('#qn_t')||{}).value||S.qdraft||'').trim();const when=new Date().toLocaleString('ar',{weekday:'long',hour:'numeric',minute:'2-digit'});
- const it=fix({text:typed||('ملاحظة صوتية — '+when),title:typed?autoTitle(typed):'ملاحظة صوتية ('+fmtDur(dur)+')',icon:'🎙️',field:'صندوق الأفكار',notebook:QN_NB,degree:'خاطرتي',source_app:'quick',media:[{k:'aud',p:path,n:'ملاحظة صوتية',s:blob.size,d:Math.round(dur)}]});
+ const it=fix({text:typed||('ملاحظة صوتية — '+when),title:typed?autoTitle(typed):'ملاحظة صوتية ('+fmtDur(dur)+')',icon:'🎙️',field:'صندوق الأفكار',notebook:QN_NB,degree:'خاطرة وفكرة',source_app:'quick',media:[{k:'aud',p:path,n:'ملاحظة صوتية',s:blob.size,d:Math.round(dur)}]});
  S.items.push(it);S.qdraft='';save();render();toast('حُفظت الملاحظة الصوتية ✓');if(typed)qnClassify(it.id)}
 /* الأرشفة والنقل: تحرير لغوي + تنسيق + نقل إلى القسم */
 let archUndo=null,archProp=null;
@@ -1387,8 +1387,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.46';
+const APP_VER='1.47';
 const CHLOG=[
+ ['1.47','21 ديسمبر 2026','درجات الفائدة',['أربع درجات: نص منقول، تلخيص، تأليفي، خاطرة وفكرة. وما كان «تأليفي» أو «خاطرة وفكرة» يُنسب إليك تلقائياً ولا يُبحث له عن مصدر خارجي.']],
  ['1.46','21 ديسمبر 2026','الرفوف الخاصة في المكتبة الشخصية',['الخزانة صارت رفوفاً مقفلة داخل «المكتبة الشخصية»: ملفي الذاتي، اليوميات والامتنان، البيت، المالية والتركة، خاص، المشتريات. وبقية رفوف المكتبة مفتوحة.']],
  ['1.45','21 ديسمبر 2026','الخزانة الخاصة',['مكتبة «الخزانة الخاصة» مقفلة برمز سري تنشئه بنفسك أول مرة، ولا تظهر فوائدها في البحث ولا القوائم ولا الإحصاءات وهي مقفلة.','تُقفل تلقائياً بعد 5 دقائق من عدم الاستعمال وعند الخروج من التطبيق، ولا تُحفظ نصوصها على الجهاز، ولا يُنشر منها شيء ولا تُرسل للبحث الآلي عن المصادر.']],
  ['1.44','20 ديسمبر 2026','شعار ذهبي في «كُنّاشة»',['ريشة الشعار في مظهر «كُنّاشة» بالذهبي الداكن المائل إلى البنّي.']],
@@ -1710,7 +1711,7 @@ if(TMR&&TMR.end<=Date.now()){const l=TMR.label;TMR=null;try{localStorage.removeI
 const SURAH='الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس'.split(' ').map(x=>x.replace('_',' '));
 const SURAH_N=(()=>{const m={};SURAH.forEach((n,k)=>{m[norm(n)]=k+1;m[norm(n.replace(/^ال/,''))]=m[norm(n.replace(/^ال/,''))]||k+1});return m})();
 const ME_NB=['كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','مقالاتي في سبستيك','الهوية والرؤية والمنهج'];
-const isMine=i=>i.degree==='خاطرتي'||ME_NB.includes(i.notebook)||i.topic==='مخططات وأوراق عمل';
+const isMine=i=>['خاطرتي','خاطرة وفكرة','تأليفي'].includes(i.degree)||ME_NB.includes(i.notebook)||i.topic==='مخططات وأوراق عمل';
 const arDig=s=>String(s).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632);
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
 const SRC_KIND={quran:'آية',hadith:'حديث',law:'تشريع',judgment:'حكم قضائي',book:'كتاب',article:'مقال',study:'دراسة',web:'موقع',video:'فيديو',me:'كتاباتي'};
