@@ -861,7 +861,7 @@ function sigFooter(x,W,H,PAL){const F=SIG_FONTS[SIG_F]||SIG_FONTS.a,cy=H-172,FH=
  const FA=SIG_EN?F.ar:F.ar.replace(/(\d+)px/,(m,n)=>Math.round(n*1.3)+'px');x.direction='rtl';x.textAlign='right';x.font=FA;const aw=x.measureText('يحيى الحربي').width;x.direction='ltr';x.font=F.en;x.letterSpacing=F.ls;const ew=SIG_EN?x.measureText('YAHYA ALHARBI').width:0;x.letterSpacing='0px';
  const LG=SIG_F==='logo'&&NAMEAR.naturalWidth,NH=56,nw=LG?Math.round(NAMEAR.naturalWidth*NH/NAMEAR.naturalHeight):0;const tw=LG?nw:Math.max(aw,ew),gap=24,tot=q.width+gap*2+2+tw,R=W/2+tot/2;
  x.save();x.shadowColor=PAL.a+'55';x.shadowBlur=9;x.drawImage(q,R-q.width,cy-FH/2,q.width,FH);x.restore();x.fillStyle=PAL.a+'88';x.fillRect(R-q.width-gap-2,cy-36,2,72);
- const tx=R-q.width-gap*2-2,cx2=tx-tw/2;if(LG){const o=document.createElement('canvas');o.width=nw;o.height=NH;const t=o.getContext('2d');t.drawImage(NAMEAR,0,0,nw,NH);t.globalCompositeOperation='source-in';t.fillStyle='#FFFFFF';t.fillRect(0,0,nw,NH);x.drawImage(o,tx-nw,cy-NH/2+2)}else{x.textAlign='center';x.direction='rtl';x.fillStyle='#FFFFFF';x.font=FA;x.fillText('يحيى الحربي',cx2,cy+(SIG_EN?F.dy:18));
+ const tx=R-q.width-gap*2-2,cx2=tx-tw/2;if(LG){const o=document.createElement('canvas');o.width=nw;o.height=NH;const t=o.getContext('2d');t.drawImage(NAMEAR,0,0,nw,NH);t.globalCompositeOperation='source-in';t.fillStyle='#FFFFFF';t.fillRect(0,0,nw,NH);x.drawImage(o,tx-nw,cy-NH/2-8);x.save();x.direction='rtl';x.textAlign='right';x.font='600 25px "IBM Plex Sans Arabic"';const my=cy+50,WD=['حكمة','بناء','أثر'],ws=WD.map(w=>x.measureText(w).width),gp=(nw-ws[0]-ws[1]-ws[2])/2*.6,tot=ws[0]+ws[1]+ws[2]+gp*2;let px=tx-(nw-tot)/2;WD.forEach((w,k)=>{x.fillStyle=PAL.al;x.fillText(w,px,my);px-=ws[k];if(k<2){x.fillStyle=PAL.a;x.beginPath();x.arc(px-gp/2,my-8,3,0,7);x.fill();px-=gp}});x.restore()}else{x.textAlign='center';x.direction='rtl';x.fillStyle='#FFFFFF';x.font=FA;x.fillText('يحيى الحربي',cx2,cy+(SIG_EN?F.dy:18));
  if(SIG_EN){x.direction='ltr';x.fillStyle=PAL.al;x.font=F.en;x.letterSpacing=F.ls;x.fillText('YAHYA ALHARBI',cx2+parseFloat(F.ls)/2,cy+36);x.letterSpacing='0px';x.direction='rtl'}}
  // شريط الحسابات
  const sy=H-72;x.fillStyle='rgba(0,0,0,.38)';x.fillRect(0,sy,W,72);const sg=x.createLinearGradient(0,0,W,0);sg.addColorStop(0,'rgba(0,0,0,0)');sg.addColorStop(.5,PAL.a);sg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sg;x.fillRect(0,sy,W,1.5);
@@ -1276,8 +1276,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.24';
+const APP_VER='1.25';
 const CHLOG=[
+ ['1.25','20 ديسمبر 2026','الشعار الفلسفي',['شعار يحيى الفلسفي «حكمة · بناء · أثر» تحت اسمه في أسفل المنشورات، وفي صفحة «عن التطبيق».']],
  ['1.24','20 ديسمبر 2026','لمسات التوثيق',['التوثيق بين خطين منقوطين بلون التخصص بدل المستطيل، ووسم درجة الحديث كما هو.','مسافة أريح بين النص والتوثيق.']],
  ['1.23','20 ديسمبر 2026','توثيق المنشورات',['التوثيق في مستطيل زجاجي بلون التخصص، قريب من النص.','الكتاب يُكتب «عنوان الكتاب - المؤلف»، والمقولة باسم قائلها، ومقولات يحيى باسمه.']],
  ['1.22','20 ديسمبر 2026','الهوية النهائية لمنشورات إنستغرام',['ستة تخصصات بألوان وأيقونات خاصة: شرعي (زيتوني مذهّب مع زخرفة إسلامية)، قانوني (فحمي ونحاسي)، نفسي واجتماعي (بنفسجي ليلكي)، أسري وتربوي (وردي مرجاني)، مهاري (كهرماني)، فكري وفلسفي (رمادي أزرق).','شارة التخصص أعلى البطاقة، وعلامة مائية في الزاوية السفلية اليمنى.','المصدر ودرجة الحديث داخل مربع النص.','شعار يحيى (الريشة والاسم بخط الشعار الأصلي) أسفل الصفحة، وشريط الحسابات في الأسفل.']],
@@ -1305,7 +1306,7 @@ function aboutBody(){const n=(S.items||[]).length;
  <div class="abp">قام على قاعدة بسيطة: العلم صيدٌ والكتابة قيده. والغاية أن تبقى المعرفة حيّة يُرجع إليها ويُبنى عليها، لا أوراقًا متفرقة في الدفاتر.</div></div>
  <div class="card"><b>عن صاحب التطبيق</b><div class="abp"><b>يحيى عبدالله الحربي</b>، باحث ومستشار أسري من أبوظبي. يجمع في تكوينه بين الشريعة الإسلامية والقانون وعلم النفس، ويعمل في التوجيه الأسري والوساطة والصلح في منازعات الأسرة.</div>
  <div class="abp">من أعماله:</div><ul class="abl"><li>كتاب «التوجيه الأسري كآلية لحل المنازعات الأسرية» (دار النهضة العلمية، 2023).</li><li>برنامج «البيت السعيد» الإذاعي في الإرشاد الأسري.</li><li>قناة «مودة ورحمة الثقافية» على واتساب.</li><li>مشاريع معرفية في علم النفس والإرشاد الأسري قيد الإعداد.</li></ul>
- <div class="abq">«المعرفة ليست ترفًا... بل وسيلة لفهم الحياة والإنسان»</div><div class="abh" dir="ltr">@yahya_alharbi84</div></div>
+ <div class="abm">حكمة <i>◆</i> بناء <i>◆</i> أثر</div><div class="abq">«المعرفة ليست ترفًا... بل وسيلة لفهم الحياة والإنسان»</div><div class="abh" dir="ltr">@yahya_alharbi84</div></div>
  <div class="card"><b>سجل التحديثات</b><div class="chls">${CHLOG.map((r,i)=>rel(r,i===0)).join('')}</div></div>
  <div class="card"><div class="abp" style="margin:0">بياناتك محفوظة في حسابك وحدك، ونسختها اليومية في درايف الخاص بك. <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a></div></div>`}
 function todCard(){const p=todPref(),t=sunTimes(new Date()),hm=d=>d.toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'});
