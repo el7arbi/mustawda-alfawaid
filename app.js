@@ -1074,11 +1074,15 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SO
  if(sb)sb.from('social_posts').select('platform,url,created_at').eq('item_id',id).order('created_at',{ascending:false}).limit(6).then(({data})=>{const el=$('#pubprev');if(el&&data&&data.length)el.innerHTML=`<div class="card" style="padding:8px 16px">${data.map(p=>`<div class="kv"><span>نُشرت على ${p.platform==='x'?'إكس':'إنستغرام'} · ${new Date(p.created_at).toLocaleDateString('ar')}</span><span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">عرض ↗</a>`:''}</span></div>`).join('')}</div>`});
  if(!SOC)socLoad().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='النشر على المنصات'&&SOC&&!SOC.err)sheetPub(id)})}
 const FOCI=['نفسي','شرعي','فكري','أسري','اجتماعي','مهاري','قانوني'];
-const genPref=()=>{try{return JSON.parse(localStorage.getItem('genPref')||'null')||{depth:'mid',focus:'auto'}}catch(e){return {depth:'mid',focus:'auto'}}};
-function genSel(px){const g=genPref();return `<div class="two"><div><label class="l" style="margin-top:0">عمق الصياغة</label><select class="f" id="${px}_depth" data-gp="depth"><option value="simple" ${g.depth==='simple'?'selected':''}>بسيط · سريع وموفّر</option><option value="mid" ${g.depth==='mid'?'selected':''}>متوسط</option><option value="deep" ${g.depth==='deep'?'selected':''}>عميق · نموذج أقوى</option></select></div><div><label class="l" style="margin-top:0">زاوية المنشور</label><select class="f" id="${px}_focus" data-gp="focus"><option value="auto">تلقائي (من مكتبة الفائدة)</option>${FOCI.map(f=>`<option ${g.focus===f?'selected':''}>${f}</option>`).join('')}</select></div></div>`}
+const genPref=()=>{let g;try{g=JSON.parse(localStorage.getItem('genPref')||'null')}catch(e){}g=g||{};if(!['general','deep'].includes(g.depth))g.depth='general';if(!['short','detail','wide'].includes(g.len))g.len='detail';if(!Array.isArray(g.focus))g.focus=[];return g};
+const gpSave=g=>{try{localStorage.setItem('genPref',JSON.stringify(g))}catch(e){}};
+function genSel(px){const g=genPref(),opt=(k,v,t)=>`<option value="${v}" ${g[k]===v?'selected':''}>${t}</option>`;
+ return `<div class="two"><div><label class="l" style="margin-top:0">الطرح</label><select class="f" id="${px}_len" data-gp="len">${opt('len','short','مختصر')}${opt('len','detail','مفصّل')}${opt('len','wide','موسّع')}</select></div><div><label class="l" style="margin-top:0">العمق</label><select class="f" id="${px}_depth" data-gp="depth">${opt('depth','general','عام')}${opt('depth','deep','عميق · نموذج أقوى')}</select></div></div>
+ <label class="l">زاوية المنشور <small style="opacity:.7">(اختر واحدة أو أكثر، أو اتركها للتلقائي)</small></label><div class="row" id="${px}_focus" style="flex-wrap:wrap;gap:6px">${FOCI.map(f=>`<span class="chip ${g.focus.includes(f)?'on':''}" data-act="gp_focus" data-v="${f}">${f}</span>`).join('')}</div>`}
 function autoFocus(i){const g=i?cardGrp(i.field):'';if(g==='إنساني')return /اجتماع/.test(i.field)?'اجتماعي':'نفسي';return FOCI.includes(g)?g:''}
-function genOpts(px,i){const d=$('#'+px+'_depth'),f=$('#'+px+'_focus');const depth=d?d.value:genPref().depth;let focus=f?f.value:genPref().focus;if(focus==='auto')focus=autoFocus(i);return {depth,focus}}
-document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.gp;if(!k)return;const g=genPref();g[k]=e.target.value;try{localStorage.setItem('genPref',JSON.stringify(g))}catch(x){}});
+function genOpts(px,i){const g=genPref();const box=$('#'+px+'_focus');let focus=box?[...box.querySelectorAll('.chip.on')].map(c=>c.dataset.v):g.focus;if(!focus.length){const a=autoFocus(i);focus=a?[a]:[]}
+ const d=$('#'+px+'_depth'),l=$('#'+px+'_len');return {depth:d?d.value:g.depth,len:l?l.value:g.len,focus}}
+document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.gp;if(!k)return;const g=genPref();g[k]=e.target.value;gpSave(g)});
 async function pubAI(d,el){const i=S.items.find(x=>x.id===d.id);const old=el.innerHTML;el.disabled=true;el.textContent='جارٍ الصياغة…';
  try{const t=String(await ai('generate',{kind:d.k,...genOpts('p',i),items:[{text:i.text,source:i.source,author:i.author,volume:i.volume,degree:i.degree,topic:i.topic}]})).trim();
   if(d.k==='igcap')$('#p_ig').value=t.slice(0,2200);else{const ta=$('#p_x');ta.value=d.k==='thread'?xSplit(t.replace(/\n-{3,}\n/g,'\n---\n')).join('\n---\n'):t;ta.oninput()}}
@@ -1356,8 +1360,10 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.37';
+const APP_VER='1.39';
 const CHLOG=[
+ ['1.39','20 ديسمبر 2026','توافق المظاهر الثلاثة',['علامة الريشة المائية تظهر في «كوكبة» و«تحرير» و«حبر» بلون يناسب كل مظهر، نهاراً وليلاً.','العنوان العلوي لا ينكسر إلى سطرين بعد إضافة زر البحث.','إزالة الختم الذي كان يغطي الساعة في مظهر «حبر».']],
+ ['1.38','20 ديسمبر 2026','معايير الصياغة',['«الطرح»: مختصر أو مفصّل أو موسّع.','«العمق»: عام أو عميق؛ العميق بالنموذج الأقوى، والعام المختصر بالنموذج الأخف توفيراً.','«زاوية المنشور»: اختر مجالاً واحداً أو أكثر فتجمع الصياغة بينها في نسيج واحد، أو اتركها فيأخذ التطبيق زاوية مكتبة الفائدة.']],
  ['1.37','20 ديسمبر 2026','مكتبات ورفوف جديدة · عمق الصياغة وزاويتها',['من صفحة «المكتبات»: «＋ مكتبة جديدة» باسمها ورمزها ولونها ورفوفها، و«＋ رف جديد» داخل أي مكتبة، وتُحفظ في حسابك.','في النشر والاستوديو: «عمق الصياغة» بسيط أو متوسط أو عميق، ولكل مستوى نموذجه (الأخف للبسيط توفيراً، والأقوى للعميق).','«زاوية المنشور»: نفسي، شرعي، فكري، أسري، اجتماعي، مهاري، قانوني، أو تلقائي بحسب مكتبة الفائدة، فتأتي الصياغة على توجه المنشور وهدفه.']],
  ['1.36','20 ديسمبر 2026','الريشة علامة مائية',['ريشة الشعار علامة مائية ثابتة في وسط خلفية التطبيق تبقى في مكانها أثناء التمرير.']],
  ['1.35','20 ديسمبر 2026','بوست أو ستوري',['في قسم إنستغرام تختار «بوست» أو «ستوري»، فيتغير حجم البطاقة تلقائياً (4:5 للبوست و9:16 للستوري) ومكان النشر معه.','الستوري يُنشر صورة بلا كابشن، مع إبقاء الشعار والعنوان بعيداً عن حواف الشاشة التي تغطيها أزرار إنستغرام.']],
@@ -1462,7 +1468,7 @@ const A={
  field:d=>{S.fieldF=d.f;S.nbF='';render()},
  nb:d=>{S.nbF=d.f;render()},
  nbgo:(d,el,e)=>{e.stopPropagation();S.tab='lib';S.fieldF=d.f;S.nbF=d.n;S.topicF='';render()},
- newlib:()=>sheetNewLib(),nl_save:()=>saveNewLib(),newshelf:d=>newShelf(d.f),domain:d=>{S.tab='lib';S.fieldF=d.f;S.nbF='';S.topicF='';render()},
+ newlib:()=>sheetNewLib(),gp_focus:(d,el)=>{el.classList.toggle('on');const g=genPref();const box=el.parentElement;g.focus=[...box.querySelectorAll('.chip.on')].map(c=>c.dataset.v);gpSave(g)},nl_save:()=>saveNewLib(),newshelf:d=>newShelf(d.f),domain:d=>{S.tab='lib';S.fieldF=d.f;S.nbF='';S.topicF='';render()},
  topic:(d,el,e)=>{e.stopPropagation();S.tab='lib';S.topicF=d.p;S.fieldF='';S.nbF='';render()},
  topicclr:()=>{S.topicF='';render()},
  rv_deck:d=>{S.deck=d.k;try{localStorage.setItem('deck',d.k)}catch(e){}render()},rv_start:()=>{S.rvOn=true;S.rv={show:false,typed:''};window.scrollTo(0,0);render()},rv_home:()=>{if(S.rvOn)markStudyDay();S.rvOn=false;render()},
