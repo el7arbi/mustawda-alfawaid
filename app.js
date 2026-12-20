@@ -400,11 +400,12 @@ async function loadCal(force){
  S.calBusy=false;if(S.tab==='home')render();
 }
 function vHome(){
- setTimeout(()=>loadCal(),0);
+ setTimeout(()=>{loadCal();loadUsage()},0);
  const d=due(),wk=S.items.filter(i=>i.created>Date.now()-7*864e5).length;
  const h=new Date().getHours(),g=h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير';
  const dm=DOMAINS.map(x=>({...x,n2:S.items.filter(i=>i.field===x.n).length})).filter(x=>x.n2>0);
  return `<div style="padding:8px 0 4px"><div style="color:var(--muted);font-size:14px">${g}</div><div style="font-size:24px;font-weight:700;letter-spacing:-.3px">الدكتور يحيى الحربي</div></div>
+ ${usageWarn()}
  ${heroHTML(d)}
  <div class="card capture" data-act="new">${`<span class="ic">${ic('plus')}</span>`}<span>اكتب فائدة جديدة…</span></div>
  <div class="grid3"><div class="stat"><b>${S.items.length}</b><span>فائدة</span></div><div class="stat"><b>${new Set(S.items.filter(i=>i.notebook).map(i=>i.field+'|'+i.notebook)).size}</b><span>رف</span></div><div class="stat"><b>${wk}</b><span>هذا الأسبوع</span></div></div>
@@ -759,12 +760,39 @@ async function driveBackup(manual){
  if($('#sheet').classList.contains('on')&&$('#drvst'))$('#drvst').textContent=driveStatus()}
 function driveAuto(){if(DRV.tok&&Date.now()<DRV.exp)driveBackup(false)}
 const driveStatus=()=>{const l=+localStorage.getItem('drive_last');return l?'آخر نسخة: '+new Date(l).toLocaleString('ar'):'لم تُحفظ نسخة بعد'}
+/* ---------- استهلاك الخطة المجانية ---------- */
+const LIM={db:500*1024*1024,media:1024*1024*1024};
+let USAGE=(()=>{try{return JSON.parse(localStorage.getItem('usage')||'null')}catch(e){return null}})();
+async function loadUsage(force){
+ if(!cloud||!user)return;
+ if(!force&&USAGE&&Date.now()-USAGE.t<6*3600e3)return;
+ try{const {data,error}=await sb.rpc('usage_stats');if(error)return;
+  USAGE={...data,t:Date.now()};localStorage.setItem('usage',JSON.stringify(USAGE));if(S.tab==='home')render()}catch(e){}
+}
+const fmtMB=b=>b>=1024**3?(b/1024**3).toFixed(2)+' غيغابايت':(b/1024**2).toFixed(b<10*1024**2?1:0)+' ميغابايت';
+const usePct=()=>USAGE?{db:USAGE.db_bytes/LIM.db*100,media:USAGE.media_bytes/LIM.media*100}:null;
+function usageWarn(){
+ const p=usePct();if(!p)return '';
+ const w=[];if(p.db>=80)w.push('قاعدة البيانات '+Math.round(p.db)+'%');if(p.media>=80)w.push('مخزن الوسائط '+Math.round(p.media)+'%');
+ if(!w.length)return '';
+ const full=p.db>=95||p.media>=95;
+ return `<div class="card uwarn${full?' full':''}" data-act="settings"><b>${full?'⚠️ اقتربت من نهاية الخطة المجانية':'تنبيه: اقتربت من حد الخطة المجانية'}</b><div>${w.join(' · ')} — ${full?'حان وقت الترقية إلى الخطة المدفوعة (من 25 دولاراً شهرياً) أو تخفيف الوسائط.':'يُستحسن التفكير في الترقية أو الاعتماد على روابط يوتيوب للمقاطع.'}</div></div>`;
+}
+function usageCard(){
+ if(!cloud)return '';
+ if(!USAGE)return `<div class="card"><b>استهلاك الخطة المجانية</b><div style="color:var(--muted);font-size:14px;margin-top:4px">لم يُقَس بعد.</div><div class="row" style="margin-top:10px"><button class="btn" data-act="u_refresh">قياس الآن</button></div></div>`;
+ const p=usePct(),bar=(n,v,used,lim)=>`<div class="ubar"><div class="ul"><span>${n}</span><span>${fmtMB(used)} من ${fmtMB(lim)}</span></div><div class="ut"><i style="width:${Math.min(100,Math.max(1,v))}%" class="${v>=95?'r':v>=80?'y':''}"></i></div></div>`;
+ return `<div class="card"><b>استهلاك الخطة المجانية</b>${bar('قاعدة البيانات',p.db,USAGE.db_bytes,LIM.db)}${bar('الصور والفيديو',p.media,USAGE.media_bytes,LIM.media)}
+ <div style="color:var(--muted);font-size:13px;margin-top:8px;line-height:1.8">${USAGE.notes} فائدة · ${USAGE.media_count} ملف وسائط · آخر قياس: ${new Date(USAGE.t).toLocaleString('ar')}<br>يظهر تنبيه في الرئيسية عند بلوغ 80% من أي حد.</div>
+ <div class="row" style="margin-top:10px"><button class="btn" data-act="u_refresh">تحديث القياس</button></div></div>`;
+}
 /* ---------- settings ---------- */
 function sheetSettings(){
  openSheet(`<div class="hd"><h2>الإعدادات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card"><b>شكل الدماغ</b><div class="chips" style="margin:10px 0 4px">${[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['plexus2','دماغ من الشبكة'],['glass','الزجاجي'],['glass2','الزجاجي الملوّن'],['glass3','الزجاجي الشبكي'],['neon','النيون الأزرق'],['net','الشبكة العصبية'],['threads','خيوط الأعصاب'],['glow','المضيء']].map(p=>`<span class="chip ${(localStorage.getItem('brain')||'poly')===p[0]?'on':''}" data-act="brainst" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
  <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
  <div class="card"><b>الحساب والمزامنة</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${cloud?(user?esc(user.email)+' — '+(cstat==='ok'?'متزامن مع الخادم':cstat==='err'?'تعذّرت المزامنة':'...'):'غير مسجّل'):'وضع محلي: الفوائد على هذا الجهاز فقط'}</div>${cloud&&user?`<div class="row" style="margin-top:10px"><button class="btn g" data-act="logout">تسجيل الخروج</button></div>`:''}</div>
+ ${usageCard()}
  <div class="card"><b>القفل ببصمة الوجه</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">${LOCK.on()?'مفعّل: يُفتح التطبيق ببصمة الوجه عند فتحه أو العودة إليه بعد ثلاث دقائق.':'يبقى دخولك محفوظاً، ويُفتح التطبيق ببصمة وجهك بدل كلمة المرور.'}</div><div class="row" style="margin-top:10px"><button class="btn ${LOCK.on()?'g':''}" data-act="lk_toggle">${LOCK.on()?'إيقاف القفل':'تفعيل بصمة الوجه'}</button></div></div>
  <div class="card"><b>التقويم</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${S.cal&&S.cal.configured&&!S.cal.error?'مربوط، وتظهر مواعيدك في بطاقة اليوم':'غير مربوط بعد. يُربط بإضافة الرابط السري لتقويمك في Vercel باسم CAL_ICS_URL'}</div></div>
  <div class="card"><b>نسخة في Google Drive</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 10px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div>
@@ -842,6 +870,7 @@ const A={
   try{const P=[];const prot=ta.value.replace(/﴿[^﴾]*﴾|«[^»]*»\n\[الراوي:[^\]]*\]/g,m=>{P.push(m);return '⟦'+(P.length-1)+'⟧'});const out=await ai('tashkeel',{text:prot,title:tt.value,level:d.l});const j=parseJSON(out);if(j&&j.text){j.text=j.text.replace(/⟦(\d+)⟧/g,(m,k)=>P[+k]||m);ta.value=j.text;if(j.title)tt.value=j.title;$('#c_undo').hidden=false;toast(d.l==='full'?'شُكّل النص كاملاً ✓':'شُكّلت أواخر الكلمات والمواضع الملتبسة ✓')}else toast('تعذّر التشكيل')}catch(e){toast('تعذّر التشكيل الآن')}
   el.disabled=false;el.textContent=old},
  c_undo:()=>{if(!tashUndo)return;$('#c_text').value=tashUndo.t;$('#c_title').value=tashUndo.h;tashUndo=null;$('#c_undo').hidden=true;toast('رجع النص كما كان')},
+ u_refresh:async()=>{await loadUsage(true);sheetSettings();toast('تم تحديث القياس')},
  lk_toggle:async()=>{if(LOCK.on()){localStorage.removeItem('lockId');toast('أُوقف القفل')}else{await lockEnable()}sheetSettings()},
  lk_go:()=>lockVerify(),
  lk_pw:()=>{unlock();logout()},
