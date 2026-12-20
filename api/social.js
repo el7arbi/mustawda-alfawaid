@@ -58,14 +58,17 @@ async function igToken(auth) {
   if (new Date(a.expires_at) < Date.now()) throw Object.assign(new Error('انتهت صلاحية ربط إنستغرام؛ أعد الربط من الإعدادات'), { status: 409 });
   return { tok: dec(a.token_enc, IG.secret), id: a.account_id };
 }
-async function igPublish(auth, { image_url, images, caption, alt, item_id }) {
+async function igPublish(auth, { image_url, images, caption, alt, item_id, story }) {
   const { tok, id } = await igToken(auth);
   const urls = (images && images.length ? images : [image_url]).filter(Boolean).slice(0, 10);
   if (!urls.length) throw Object.assign(new Error('لا توجد صورة'), { status: 400 });
   const cap = String(caption || '').slice(0, 2200);
   const wait = async cid => { for (let k = 0; k < 15; k++) { const s = await jfetch(`${IGG}/${cid}?` + form({ fields: 'status_code', access_token: tok })); if (s.status_code === 'FINISHED') return; if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error('رفض إنستغرام الصورة (' + s.status_code + ')'); await sleep(1500) } };
   let creation;
-  if (urls.length === 1) {
+  if (story) {
+    const c = await jfetch(`${IGG}/${id}/media`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form({ image_url: urls[0], media_type: 'STORIES', access_token: tok }) });
+    creation = c.id; await wait(creation);
+  } else if (urls.length === 1) {
     const c = await jfetch(`${IGG}/${id}/media`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form({ image_url: urls[0], caption: cap, ...(alt ? { alt_text: String(alt).slice(0, 1000) } : {}), access_token: tok }) });
     creation = c.id; await wait(creation);
   } else {

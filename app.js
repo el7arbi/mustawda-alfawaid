@@ -820,7 +820,7 @@ function cardParts(i){
  let cite='';if(src){cite=src+(vol?(/^\d+$/.test(vol)?' · '+vol:'، '+vol):'');if(au&&au!==src)cite+=' - '+au}else if(au)cite=au;
  return {body,grade,kicker,ttl,cite}}
 const CW=1080,CH=1350;
-function cvs(){const c=document.createElement('canvas');c.width=CW;c.height=CH;return [c,c.getContext('2d')]}
+function cvs(h){const c=document.createElement('canvas');c.width=CW;c.height=h||CH;return [c,c.getContext('2d')]}
 function wrapT(x,t,font,maxW){x.font=font;const out=[];t.split('\n').forEach(p=>{if(!p.trim()){out.push('');return}let cur='';p.split(/\s+/).forEach(w=>{const tr=cur?cur+' '+w:w;if(x.measureText(tr).width>maxW&&cur){out.push(cur);cur=w}else cur=tr});out.push(cur)});return out}
 function fitT(x,t,fam,w,maxW,maxH,start,min,lhK){let fs=start,ls=wrapT(x,t,`${w} ${fs}px ${fam}`,maxW);const H=()=>ls.reduce((a,l)=>a+(l?fs*lhK:fs*lhK*.5),0);while(H()>maxH&&fs>min){fs-=2;ls=wrapT(x,t,`${w} ${fs}px ${fam}`,maxW)}return {fs,ls,h:H()}}
 async function loadF(){await quillReady();if(!(NAMEAR.complete&&NAMEAR.naturalWidth))await new Promise(r=>{NAMEAR.onload=r;NAMEAR.onerror=r;setTimeout(r,4000)});try{await Promise.all(['700 60px Amiri','400 40px Amiri','500 30px "IBM Plex Sans Arabic"','600 30px "IBM Plex Sans Arabic"','700 30px "IBM Plex Sans Arabic"'].map(f=>document.fonts.load(f)))}catch(e){}}
@@ -872,7 +872,7 @@ function sigFooter(x,W,H,PAL){const F=SIG_FONTS[SIG_F]||SIG_FONTS.a,cy=H-172,FH=
  socIco(x,'ig',px+isz/2,my,PAL.al);px+=isz+8;socIco(x,'tt',px+isz/2,my,PAL.al);px+=isz+sp;x.fillStyle='rgba(255,255,255,.92)';x.fillText(h1,px,my+9);px+=w1;
  x.fillStyle=PAL.a;x.beginPath();x.arc(px+sep/2,my,3,0,7);x.fill();px+=sep;socIco(x,'yt',px+isz/2,my,PAL.al);px+=isz+sp;x.fillStyle='rgba(255,255,255,.92)';x.fillText(h2,px,my+9);
  x.direction='rtl';x.textAlign='center'}
-async function drawCard(i,o={}){await loadF();const PAL=cardPal(i.field);const P=cardParts(i),[c,x]=cvs(),W=CW,H=CH;
+async function drawCard(i,o={}){await loadF();const PAL=cardPal(i.field);const P=cardParts(i),ST=!!o.story,[c,x]=cvs(ST?1920:CH),W=CW,H=ST?1920:CH,T=ST?210:0,B=ST?240:0;
  x.fillStyle='#141619';x.fillRect(0,0,W,H);
  const orb=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)};
  orb(W*.92,H*.08,620,(PAL.orb||PAL.a)+'8c');orb(W*.05,H*.95,700,PAL.b1+'cc');orb(W*.5,H*.5,500,'rgba(255,255,255,.04)');
@@ -881,18 +881,18 @@ async function drawCard(i,o={}){await loadF();const PAL=cardPal(i.field);const P
  // بطاقة زجاجية
   // علامة مائية للتخصص
  const GK=cardGrp(i.field);if(GK==='شرعي')islamicBg(x,W,H,PAL.al,.30);x.save();x.globalAlpha=GK==='شرعي'?0:.22;x.translate(W*.80,H*.70);x.rotate(-.18);cardIcon(x,GK==='قانوني'?'ميزان2':GK,0,0,560,PAL.al,6);x.restore();
- const bx=70,by=176,bw=W-140,bh=H-176-268,hc=!!(P.cite||P.grade);x.fillStyle='rgba(255,255,255,.07)';x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1.5;x.beginPath();x.roundRect(bx,by,bw,bh,44);x.fill();x.stroke();
+ const bx=70,by=T+176,bw=W-140,bh=H-T-B-176-268,hc=!!(P.cite||P.grade);x.fillStyle='rgba(255,255,255,.07)';x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1.5;x.beginPath();x.roundRect(bx,by,bw,bh,44);x.fill();x.stroke();
  let g=x.createLinearGradient(bx,by,bx,by+140);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.roundRect(bx,by,bw,140,44);x.fill();
  x.direction='rtl';x.textAlign='center';
  // الترويسة فوق البطاقة
  // شارة التخصص على حافة البطاقة
  {const mg=x.createLinearGradient(W/2,by-50,W/2,by+50);mg.addColorStop(0,PAL.b1);mg.addColorStop(1,'#141619');x.fillStyle=mg;x.beginPath();x.arc(W/2,by,50,0,7);x.fill();x.strokeStyle=PAL.a;x.lineWidth=2.5;x.stroke();cardIcon(x,GK,W/2,by,66,PAL.al,3.6)}
- {x.font='700 50px Amiri';x.fillStyle='#FFFFFF';x.fillText('معين المعرفة',W/2,88);const tw=x.measureText('معين المعرفة').width;x.fillStyle=PAL.a;[-1,1].forEach(d=>{x.fillRect(W/2+d*(tw/2+22)-(d<0?60:0),73,60,1.5);x.beginPath();x.arc(W/2+d*(tw/2+16),74,3,0,7);x.fill()})}
+ {x.font='700 50px Amiri';x.fillStyle='#FFFFFF';x.fillText('معين المعرفة',W/2,T+88);const tw=x.measureText('معين المعرفة').width;x.fillStyle=PAL.a;[-1,1].forEach(d=>{x.fillRect(W/2+d*(tw/2+22)-(d<0?60:0),T+73,60,1.5);x.beginPath();x.arc(W/2+d*(tw/2+16),T+74,3,0,7);x.fill()})}
  x.fillStyle=PAL.al;x.font='600 26px "IBM Plex Sans Arabic"';x.fillText(P.kicker,W/2,by+92);
  let top=by+130;if(P.ttl){pill(x,W/2,top+10,P.ttl,'600 28px "IBM Plex Sans Arabic"',PAL.al,PAL.a+'2e',PAL.al+'99','center');top+=70}
  let NH=0,nL=null,nfs=25;const NF=n=>`500 ${n}px "IBM Plex Sans Arabic"`,nt=String(o.note||'').trim(),ntt=String(o.noteTitle||'').trim();
  if(nt){const calc=()=>{nL=wrapT(x,nt,NF(nfs),bw-150);NH=34+(ntt?46:0)+nL.reduce((a,l)=>a+(l?nfs*1.6:nfs*.6),0)};calc();while(NH>360&&nfs>20){nfs--;calc()}while(NH>360&&nL.length>1){nL.pop();NH=34+(ntt?46:0)+nL.reduce((a,l)=>a+(l?nfs*1.6:nfs*.6),0)}}
- const CBH=hc?150:0,bot=by+bh-48-(NH?NH+16:0),f=fitT(x,P.body,'"IBM Plex Sans Arabic"','700',bw-130,bot-top-CBH,62,30,1.75);let y=top+(bot-top-f.h-CBH)/2+f.fs;
+ const CBH=hc?150:0,bot=by+bh-48-(NH?NH+16:0),f=fitT(x,P.body,'"IBM Plex Sans Arabic"','700',bw-130,bot-top-CBH,ST?70:62,30,1.75);let y=top+(bot-top-f.h-CBH)/2+f.fs;
  x.fillStyle='#FFFFFF';x.font=`700 ${f.fs}px "IBM Plex Sans Arabic"`;f.ls.forEach(l=>{if(l)x.fillText(l,W/2,y);y+=l?f.fs*1.75:f.fs*.85});
  // التوثيق داخل البطاقة في مستطيل زجاجي
  if(hc){const fy=Math.min(bot-26,y-f.fs*1.75+f.fs*.35+112),cf='500 27px "IBM Plex Sans Arabic"',gf='600 24px "IBM Plex Sans Arabic"';x.font=cf;let cw=P.cite?x.measureText(P.cite).width:0;const maxC=bw-200;if(cw>maxC){let t=P.cite;while(x.measureText(t+'…').width>maxC&&t.length>4)t=t.slice(0,-1);P.cite=t+'…';cw=x.measureText(P.cite).width}
@@ -905,7 +905,7 @@ async function drawCard(i,o={}){await loadF();const PAL=cardPal(i.field);const P
   if(ntt){x.fillStyle=PAL.al;x.font='600 26px "IBM Plex Sans Arabic"';x.fillText(ntt,W/2,ny+20);ny+=46}
   x.fillStyle='rgba(255,255,255,.86)';x.font=NF(nfs);nL.forEach(l=>{if(l){x.fillText(l,W/2,ny+nfs);ny+=nfs*1.6}else ny+=nfs*.6})}
  // الشعار وشريط الحسابات
- sigFooter(x,W,H,PAL);
+ sigFooter(x,W,H-B,PAL);
  return new Promise(r=>c.toBlob(r,o.jpeg?'image/jpeg':'image/png',.93))}
 async function shareCard(i){
  const b=await drawCard(i);const f=new File([b],'فائدة.png',{type:'image/png'});
@@ -978,7 +978,7 @@ function usageCard(){
  <div class="row" style="margin-top:10px"><button class="btn" data-act="u_refresh">تحديث القياس</button></div></div>`;
 }
 /* ---------- النشر المباشر (إنستغرام وإكس) وقناة واتساب ---------- */
-let SOC=null,pubBlob=null,pubUrl='',PUBUNDO=null;
+let SOC=null,pubBlob=null,pubUrl='',storyBlob=null,storyUrl='',PUBUNDO=null;
 async function socApi(op,body){const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;if(!t)throw new Error('سجّل الدخول أولاً');
  const r=await fetch('/api/social',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({op,...(body||{})})});
  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('خطأ '+r.status));return j}
@@ -1032,11 +1032,13 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SO
   <textarea id="p_x" class="f" style="min-height:150px;font-family:inherit;font-size:16px">${esc(xs.join('\n---\n'))}</textarea><div id="xcnt" class="spnote"></div><label class="spnote" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="p_ximg" checked> أرفق صورة البطاقة بالتغريدة الأولى</label>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="tweet" data-id="${id}">${ic('spark')} تغريدة</button><button class="btn g" data-act="p_ai" data-k="thread" data-id="${id}">${ic('spark')} سلسلة</button>`:''}<button class="btn s" data-act="p_x" data-id="${id}" ${on('x')?'':'disabled'}>انشر على إكس</button></div></div>
  <div class="card pub"><div class="ph"><b>إنستغرام</b>${st('ig')}</div>
+  <div class="seg" style="display:flex;gap:8px;margin-bottom:8px"><button class="btn s" style="flex:1" data-act="p_fmt" data-f="post" data-id="${id}" id="p_fpost">بوست (4:5)</button><button class="btn g" style="flex:1" data-act="p_fmt" data-f="story" data-id="${id}" id="p_fstory">ستوري (9:16)</button></div>
   <div id="p_imgw" class="pimg"><div class="spnote">جارٍ تجهيز البطاقة…</div></div>
   <div id="p_notew"><div class="spnote" style="margin-bottom:4px">ملاحظة داخل البطاقة (تظهر في صورة إنستغرام وإكس)</div>
    <input id="p_cnt" class="f" style="font-family:inherit;font-size:16px;margin-bottom:6px" placeholder="عنوان الملاحظة، مثل: معاني الكلمات"><textarea id="p_cnb" class="f" style="min-height:80px;font-family:inherit;font-size:16px" placeholder="نص قصير يظهر أسفل البطاقة"></textarea>
    <div class="row" style="margin-top:6px"><button class="btn g" data-act="p_slidere" data-id="${id}">حدّث البطاقة</button></div></div>
   ${imgs.length?`<label class="pchk"><input type="checkbox" id="p_withimg"> أضف صور الفائدة (${imgs.length}) بعد البطاقة كشرائح</label>`:''}
+  <div id="p_storynote" class="spnote" style="display:none">الستوري يُنشر صورةً فقط بلا كابشن، ويختفي بعد 24 ساعة. الملاحظة داخل البطاقة تظهر فيه.</div>
   <textarea id="p_ig" class="f" style="min-height:140px;font-family:inherit;font-size:16px">${esc(igCaption(i))}</textarea>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="igcap" data-id="${id}">${ic('spark')} صياغة الكابشن</button>`:''}<button class="btn s" data-act="p_ig" data-id="${id}" ${on('ig')?'':'disabled'}>انشر على إنستغرام</button></div></div>
  <div class="card pub"><div class="ph"><b>قناة «مودة ورحمة» على واتساب</b></div>
@@ -1045,7 +1047,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SO
   <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn s" data-act="p_wa">${ic('share')} مشاركة إلى واتساب</button><button class="btn g" data-act="p_wacopy">${ic('copy')} نسخ النص</button><a class="btn g" href="${WA_CH}" target="_blank" rel="noopener">افتح القناة ↗</a></div>
   <div class="spnote">اضغط «مشاركة»، ثم اختر واتساب، ثم قناة «مودة ورحمة الثقافية»، ثم أرسل. وإن لم يظهر النص مع الصورة فقد نسخه التطبيق: الصقه في خانة التعليق.</div></div>`);
  const ta=$('#p_x'),cnt=()=>{const t=xSplit(ta.value);const bad=t.filter(s=>xLen(s)>280).length;$('#xcnt').innerHTML=`${t.length>1?t.length+' تغريدات (افصل بينها بسطر ---)':'تغريدة واحدة'} · ${t.map(s=>xLen(s)).join(' / ')} حرفاً${bad?` · <b style="color:#ef4444">${bad} تتجاوز 280</b>`:''}`};ta.oninput=cnt;cnt();
- pubBlob=null;if(pubUrl){URL.revokeObjectURL(pubUrl);pubUrl=''}PUBUNDO=null;
+ pubBlob=null;if(pubUrl){URL.revokeObjectURL(pubUrl);pubUrl=''}PUBUNDO=null;storyBlob=null;if(storyUrl){URL.revokeObjectURL(storyUrl);storyUrl=''}IGFMT='post';
  drawCard(i,{jpeg:true,text:cardText(i)}).then(b=>{pubBlob=b;pubUrl=URL.createObjectURL(b);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`});
  if(sb)sb.from('social_posts').select('platform,url,created_at').eq('item_id',id).order('created_at',{ascending:false}).limit(6).then(({data})=>{const el=$('#pubprev');if(el&&data&&data.length)el.innerHTML=`<div class="card" style="padding:8px 16px">${data.map(p=>`<div class="kv"><span>نُشرت على ${p.platform==='x'?'إكس':'إنستغرام'} · ${new Date(p.created_at).toLocaleDateString('ar')}</span><span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">عرض ↗</a>`:''}</span></div>`).join('')}</div>`});
  if(!SOC)socLoad().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='النشر على المنصات'&&SOC&&!SOC.err)sheetPub(id)})}
@@ -1053,8 +1055,16 @@ async function pubAI(d,el){const i=S.items.find(x=>x.id===d.id);const old=el.inn
  try{const t=String(await ai('generate',{kind:d.k,level:'simple',items:[{text:i.text,source:i.source,author:i.author,volume:i.volume,degree:i.degree,topic:i.topic}]})).trim();
   if(d.k==='igcap')$('#p_ig').value=t.slice(0,2200);else{const ta=$('#p_x');ta.value=d.k==='thread'?xSplit(t.replace(/\n-{3,}\n/g,'\n---\n')).join('\n---\n'):t;ta.oninput()}}
  catch(e){toast('تعذّرت الصياغة: '+e.message)}el.disabled=false;el.innerHTML=old}
-async function drawSlide(i){const t=$('#p_cnt').value.trim(),b=$('#p_cnb').value.trim();
- pubBlob=await drawCard(i,{jpeg:true,text:cardText(i),noteTitle:t,note:b});if(pubUrl)URL.revokeObjectURL(pubUrl);pubUrl=URL.createObjectURL(pubBlob);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`}
+let IGFMT='post';
+async function drawSlide(i){const t=$('#p_cnt').value.trim(),b=$('#p_cnb').value.trim(),O={jpeg:true,text:cardText(i),noteTitle:t,note:b};
+ pubBlob=await drawCard(i,O);if(pubUrl)URL.revokeObjectURL(pubUrl);pubUrl=URL.createObjectURL(pubBlob);
+ if(IGFMT==='story'){storyBlob=await drawCard(i,{...O,story:true});if(storyUrl)URL.revokeObjectURL(storyUrl);storyUrl=URL.createObjectURL(storyBlob)}
+ const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${IGFMT==='story'?storyUrl:pubUrl}" alt=""${IGFMT==='story'?' style="max-width:62%;margin:0 auto 8px"':''}>`}
+async function pubFmt(d){const i=S.items.find(x=>x.id===d.id);IGFMT=d.f;
+ $('#p_fpost').className='btn '+(IGFMT==='post'?'s':'g');$('#p_fstory').className='btn '+(IGFMT==='story'?'s':'g');
+ const st=IGFMT==='story';$('#p_storynote').style.display=st?'':'none';$('#p_ig').style.display=st?'none':'';const wi=$('#p_withimg');if(wi)wi.closest('label').style.display=st?'none':'';
+ const btn=document.querySelector('[data-act="p_ig"]');if(btn)btn.textContent=st?'انشر ستوري على إنستغرام':'انشر على إنستغرام';
+ const w=$('#p_imgw');if(w)w.innerHTML='<div class="spnote">جارٍ تجهيز البطاقة…</div>';await drawSlide(i)}
 async function pubNote(d,el){const i=S.items.find(x=>x.id===d.id);const note=$('#p_note').value.trim();if(!note){toast('اكتب ملاحظتك أولاً');return}
  const old=el.innerHTML;el.disabled=true;el.textContent='جارٍ التنفيذ…';const P=cardParts(i);
  PUBUNDO={wa:$('#p_wa').value,ig:$('#p_ig').value,x:$('#p_x').value,st:$('#p_cnt').value,sb:$('#p_cnb').value};
@@ -1073,7 +1083,7 @@ async function pubX(d,el){const tw=xSplit($('#p_x').value);if(!tw.length){toast(
   const images=tw.map(()=>[]);if(image_url)images[0].push(image_url);
   const r=await socApi('x_post',{tweets:tw,item_id:d.id,images});toast('نُشرت على إكس ✓');sheetPub(d.id);if(r.url)setTimeout(()=>{if(confirm('فتح المنشور في إكس؟'))window.open(r.url,'_blank')},300)}
  catch(e){toast('تعذّر النشر: '+e.message);el.disabled=false;el.textContent='انشر على إكس'}}
-async function pubIG(d,el){if(!pubBlob){toast('البطاقة لم تجهز بعد');return}const i=S.items.find(x=>x.id===d.id);const cap=$('#p_ig').value.trim();
+async function pubIG(d,el){if(IGFMT==='story')return pubStory(d,el);if(!pubBlob){toast('البطاقة لم تجهز بعد');return}const i=S.items.find(x=>x.id===d.id);const cap=$('#p_ig').value.trim();
  const acc=SOC&&SOC.ig&&SOC.ig.acc;const withImg=$('#p_withimg')&&$('#p_withimg').checked;
  const multi=withImg;if(!confirm(`سيُنشر الآن علناً على حساب @${acc?acc.username:''} في إنستغرام${multi?' (منشور بعدة شرائح)':''}. متابعة؟`))return;
  el.disabled=true;el.textContent='جارٍ الرفع والنشر…';const tmp=`${user.id}/pub/${uid()}.jpg`;let tmp2=null;
@@ -1085,6 +1095,13 @@ async function pubIG(d,el){if(!pubBlob){toast('البطاقة لم تجهز بع
  catch(e){toast('تعذّر النشر: '+e.message);el.disabled=false;el.textContent='انشر على إنستغرام'}
  finally{sb.storage.from('media').remove([tmp].concat(tmp2?[tmp2]:[]))}}
 const WA_CH='https://whatsapp.com/channel/0029VbBZ72h9Gv7U3dl7ep04';
+async function pubStory(d,el){if(!storyBlob){toast('الستوري لم يجهز بعد');return}const acc=SOC&&SOC.ig&&SOC.ig.acc;
+ if(!confirm(`سيُنشر الآن ستوري علناً على حساب @${acc?acc.username:''} في إنستغرام، ويبقى 24 ساعة. متابعة؟`))return;
+ el.disabled=true;el.textContent='جارٍ الرفع والنشر…';let tmp=null;
+ try{tmp=await upPub(storyBlob);const {data,error}=await sb.storage.from('media').createSignedUrl(tmp,3600);if(error)throw new Error(error.message);
+  const r=await socApi('ig_publish',{story:true,images:[data.signedUrl],item_id:d.id});toast('نُشر الستوري على إنستغرام ✓');IGFMT='post';sheetPub(d.id);if(r.url)setTimeout(()=>{if(confirm('فتح الستوري في إنستغرام؟'))window.open(r.url,'_blank')},300)}
+ catch(e){toast('تعذّر النشر: '+e.message);el.disabled=false;el.textContent='انشر ستوري على إنستغرام'}
+ finally{if(tmp)sb.storage.from('media').remove([tmp])}}
 async function pubWA(){const t=$('#p_wa').value;const img=$('#p_waimg')&&$('#p_waimg').checked&&pubBlob;
  if(img){const f=new File([pubBlob],'معين-المعرفة.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});
   try{await navigator.share({files:[f],text:t});toast('إن لم يظهر النص مع الصورة فهو منسوخ: الصقه في التعليق');return}catch(e){if(e.name==='AbortError')return}}}
@@ -1311,8 +1328,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.34';
+const APP_VER='1.35';
 const CHLOG=[
+ ['1.35','20 ديسمبر 2026','بوست أو ستوري',['في قسم إنستغرام تختار «بوست» أو «ستوري»، فيتغير حجم البطاقة تلقائياً (4:5 للبوست و9:16 للستوري) ومكان النشر معه.','الستوري يُنشر صورة بلا كابشن، مع إبقاء الشعار والعنوان بعيداً عن حواف الشاشة التي تغطيها أزرار إنستغرام.']],
  ['1.34','20 ديسمبر 2026','رمز السفر',['تظهر ✈️ بجانب اسم المدينة حين تكون مسافراً خارج بلدك.']],
  ['1.33','20 ديسمبر 2026','اسم المدينة في الساعة',['تعرض الساعة اسم العاصمة أو المدينة الرئيسية مع علم الدولة بدل اسم الدولة، مثل: 🇦🇪 أبوظبي.']],
  ['1.32','20 ديسمبر 2026','إصلاح الرئيسية',['إزالة الفراغ الكبير في مربع التاريخ والمواعيد: كانت ريشة الخلفية تأخذ مكاناً بدل أن تكون خلف المحتوى.']],
@@ -1434,7 +1452,7 @@ const A={
  i_fav:d=>{const i=S.items.find(x=>x.id===d.id);i.fav=!i.fav;save();sheetItem(d.id);render()},
  i_copy:d=>{const i=S.items.find(x=>x.id===d.id);copyText(i.text+'\n'+citation(i))},
  i_card:d=>shareCard(S.items.find(x=>x.id===d.id)),
- i_pub:d=>sheetPub(d.id),ev_new:()=>sheetEvent(),gcal_on:()=>gcalConnect(),gcal_off:async()=>{if(!confirm('فصل تقويم Google عن التطبيق؟'))return;try{await calApi('gcal_off');await calStatus(true);sheetSettings();toast('فُصل تقويم Google')}catch(e){toast('تعذّر: '+e.message)}},ev_add:()=>evAdd(),cal_refresh:async()=>{await loadCal(true);sheetSettings();toast('حُدّثت المواعيد')},i_remind:d=>{const i=S.items.find(x=>x.id===d.id);const t=new Date();t.setDate(t.getDate()+1);t.setHours(20,0,0,0);sheetEvent({title:'مراجعة: '+(i.title||autoTitle(i.text)),notes:bodyNoTitle(i).slice(0,600),url:location.origin+'/#i='+i.id,date:t.getTime()})},qn_save:()=>qnSave(),qn_mic:()=>qnRec(),qn_arch:(d,el)=>qnArchive(d.id,el),qn_apply:d=>qnApply(d.id),p_ai:(d,el)=>pubAI(d,el),p_x:(d,el)=>pubX(d,el),p_note:(d,el)=>pubNote(d,el),p_undo:d=>pubUndo(d),p_slidere:async d=>{const i=S.items.find(x=>x.id===d.id);await drawSlide(i)},p_ig:(d,el)=>pubIG(d,el),p_wa:()=>pubWA(),p_wacopy:async()=>{try{await navigator.clipboard.writeText($('#p_wa').value);toast('نُسخ النص ✓')}catch(e){toast('تعذّر النسخ')}},
+ i_pub:d=>sheetPub(d.id),ev_new:()=>sheetEvent(),gcal_on:()=>gcalConnect(),gcal_off:async()=>{if(!confirm('فصل تقويم Google عن التطبيق؟'))return;try{await calApi('gcal_off');await calStatus(true);sheetSettings();toast('فُصل تقويم Google')}catch(e){toast('تعذّر: '+e.message)}},ev_add:()=>evAdd(),cal_refresh:async()=>{await loadCal(true);sheetSettings();toast('حُدّثت المواعيد')},i_remind:d=>{const i=S.items.find(x=>x.id===d.id);const t=new Date();t.setDate(t.getDate()+1);t.setHours(20,0,0,0);sheetEvent({title:'مراجعة: '+(i.title||autoTitle(i.text)),notes:bodyNoTitle(i).slice(0,600),url:location.origin+'/#i='+i.id,date:t.getTime()})},qn_save:()=>qnSave(),qn_mic:()=>qnRec(),qn_arch:(d,el)=>qnArchive(d.id,el),qn_apply:d=>qnApply(d.id),p_ai:(d,el)=>pubAI(d,el),p_x:(d,el)=>pubX(d,el),p_note:(d,el)=>pubNote(d,el),p_fmt:d=>pubFmt(d),p_undo:d=>pubUndo(d),p_slidere:async d=>{const i=S.items.find(x=>x.id===d.id);await drawSlide(i)},p_ig:(d,el)=>pubIG(d,el),p_wa:()=>pubWA(),p_wacopy:async()=>{try{await navigator.clipboard.writeText($('#p_wa').value);toast('نُسخ النص ✓')}catch(e){toast('تعذّر النسخ')}},
  soc_on:d=>socConnect(d.p),soc_off:async d=>{if(!confirm('فصل الحساب عن التطبيق؟ يمكنك ربطه لاحقاً.'))return;try{await socApi('disconnect',{platform:d.p});await socLoad(true);toast('فُصل الحساب');sheetSettings()}catch(e){toast('تعذّر: '+e.message)}},
  i_edit:d=>sheetCapture(d.id),
  src:d=>{if(!cloud||!user){toast('المصادر تحتاج تسجيل الدخول');return}srcOpen(d.t)},
