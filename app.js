@@ -537,7 +537,9 @@ function vStudio(){
 function chrome(){
  const dotc=!cloud?'off':cstat==='ok'?'':cstat==='err'?'err':'off';
  const titles={home:'معين المعرفة',lib:'فوائدي',map:'المكتبات',studio:'الاستوديو',review:'المراجعة',cal:'التقويم'};
- $('#top').innerHTML=`<div class="wrap"><h1 class="brand ${S.tab==='home'?'bh':''}">${S.tab==='home'?'<img src="quill.png" alt="">':''}${titles[S.tab]||''}</h1>${document.documentElement.dataset.skin==='cosmos'?'':`<button class="ib" data-act="theme" aria-label="المظهر">${ic('moon')}</button>`}<button class="ib" data-act="qsearch" aria-label="بحث">${ic('search')}</button><button class="ib" data-act="settings" aria-label="الإعدادات">${ic('gear')}<span class="dot ${dotc}"></span></button></div>`;
+ const top=$('#top'),sig=S.tab+'|'+(document.documentElement.dataset.skin||'');
+ if(top.dataset.sig===sig&&top.querySelector('.wrap')){const d=top.querySelector('.dot');if(d)d.className='dot '+dotc}
+ else{top.dataset.sig=sig;top.innerHTML=`<div class="wrap"><h1 class="brand ${S.tab==='home'?'bh':''}">${S.tab==='home'?QLOGO:''}${titles[S.tab]||''}</h1>${document.documentElement.dataset.skin==='cosmos'?'':`<button class="ib" data-act="theme" aria-label="المظهر">${ic('moon')}</button>`}<button class="ib" data-act="qsearch" aria-label="بحث">${ic('search')}</button><button class="ib" data-act="settings" aria-label="الإعدادات">${ic('gear')}<span class="dot ${dotc}"></span></button></div>`}
  const t=(k,i,n)=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-t="${k}">${ic(i)}<span>${n}</span></button>`;
  $('#tabs').innerHTML=t('home','home','الرئيسية')+t('lib','lib','فوائدي')+t('map','map','المكتبات')+`<button class="fab" data-act="new" aria-label="فائدة جديدة">${ic('plus')}</button>`+t('studio','spark','الاستوديو')+t('cal','cal','التقويم');
 }
@@ -852,6 +854,7 @@ function fitT(x,t,fam,w,maxW,maxH,start,min,lhK){let fs=start,ls=wrapT(x,t,`${w}
 async function loadF(){await quillReady();if(!(NAMEAR.complete&&NAMEAR.naturalWidth))await new Promise(r=>{NAMEAR.onload=r;NAMEAR.onerror=r;setTimeout(r,4000)});try{await Promise.all(['700 60px Amiri','400 40px Amiri','500 30px "IBM Plex Sans Arabic"','600 30px "IBM Plex Sans Arabic"','700 30px "IBM Plex Sans Arabic"'].map(f=>document.fonts.load(f)))}catch(e){}}
 function pill(x,cx,cy,txt,font,fg,bg,bd,align){x.font=font;const w=x.measureText(txt).width+44,h=50;const left=align==='right'?cx-w:align==='left'?cx:cx-w/2;x.fillStyle=bg;x.beginPath();x.roundRect(left,cy-h/2,w,h,25);x.fill();if(bd){x.strokeStyle=bd;x.lineWidth=1.5;x.stroke()}x.fillStyle=fg;const ta=x.textAlign;x.textAlign='center';x.fillText(txt,left+w/2,cy+10);x.textAlign=ta;return w}
 
+const QLOGO='<span class="qlogo" aria-hidden="true"><b class="b-tail"><i></i></b><b class="b-name nob"><i></i></b><b class="b-barbs"><i></i></b><b class="b-barb"><i></i></b><b class="b-vane"><i></i></b><b class="b-dot2"><i></i></b><b class="b-dot1"><i></i></b></span>';
 const QUILL=new Image();QUILL.src='/quill.png';const NAMEAR=new Image();NAMEAR.src='/name-ar.png';
 async function quillReady(){if(QUILL.complete&&QUILL.naturalWidth)return;await new Promise(r=>{QUILL.onload=r;QUILL.onerror=r})}
 function tintQuill(col,h,col2){const w=Math.round(h*QUILL.naturalWidth/QUILL.naturalHeight),c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d');t.drawImage(QUILL,0,0,w,h);t.globalCompositeOperation='source-in';const g=t.createLinearGradient(0,h,w,0);g.addColorStop(0,col);g.addColorStop(1,col2||'#FFFFFF');t.fillStyle=g;t.fillRect(0,0,w,h);return c}
@@ -1364,8 +1367,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.40';
+const APP_VER='1.41';
 const CHLOG=[
+ ['1.41','20 ديسمبر 2026','حركة الشعار',['ريشة الشعار بجانب «معين المعرفة» مفككة إلى أجزائها: اسم «يحيى» كتلة ثابتة، والجناح والذيل والريشات والنقاط تتحرك كلٌّ بإيقاعه.','دورة كل 20 ثانية: لفّة حول محورها، ثم تفكّك يسير والتئام، ثم سكون بحركة خفيفة. وتبقى ساكنة إن كان الجهاز على «تقليل الحركة».']],
  ['1.40','20 ديسمبر 2026','مجلدات فرعية',['زر «＋» بجانب كل رف في صفحة «المكتبات» يضيف مجلداً فرعياً داخله، ويظهر المجلد في اقتراحات الموضوع عند كتابة فائدة.']],
  ['1.39','20 ديسمبر 2026','توافق المظاهر الثلاثة',['علامة الريشة المائية تظهر في «كوكبة» و«تحرير» و«كُنّاشة» بلون يناسب كل مظهر، نهاراً وليلاً.','العنوان العلوي لا ينكسر إلى سطرين بعد إضافة زر البحث.','إزالة الختم الذي كان يغطي الساعة في مظهر «كُنّاشة».']],
  ['1.38','20 ديسمبر 2026','معايير الصياغة',['«الطرح»: مختصر أو مفصّل أو موسّع.','«العمق»: عام أو عميق؛ العميق بالنموذج الأقوى، والعام المختصر بالنموذج الأخف توفيراً.','«زاوية المنشور»: اختر مجالاً واحداً أو أكثر فتجمع الصياغة بينها في نسيج واحد، أو اتركها فيأخذ التطبيق زاوية مكتبة الفائدة.']],
