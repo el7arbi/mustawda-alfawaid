@@ -368,6 +368,9 @@ function vCons(){
 const nf=(o,l='ar-AE-u-nu-latn')=>new Intl.DateTimeFormat(l,o);
 function fawaidN(n){return n===1?'فائدة واحدة':n===2?'فائدتان':n>=3&&n<=10?n+' فوائد':n+' فائدة'}
 function dayKey(ms){return nf({year:'numeric',month:'2-digit',day:'2-digit'},'en-CA').format(new Date(ms))}
+const clkT=()=>{const d=new Date();return String(d.getHours()%12||12).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const clkS=()=>{const d=new Date();return (d.getHours()<12?'صباحاً':'مساءً')+' · '+String(d.getSeconds()).padStart(2,'0')};
+setInterval(()=>{const a=document.getElementById('clk');if(!a)return;const t=clkT();if(a.textContent!==t)a.textContent=t;const b=document.getElementById('clks');if(b)b.textContent=clkS()},1000);
 function heroHTML(d){
  const now=new Date();
  const wd=nf({weekday:'long'}).format(now),gd=nf({day:'numeric',month:'long',year:'numeric'}).format(now);
@@ -384,7 +387,7 @@ function heroHTML(d){
   cal=`<div class="hlb">مواعيد اليوم</div>`+(tod.length?tod.slice(0,3).map(e=>`<div class="ev"><b>${tm(e)}</b><span>${esc(e.title)}</span></div>`).join('')+(tod.length>3?`<div class="none">و${tod.length-3} غيرها</div>`:''):`<div class="none">لا مواعيد اليوم</div>`);
   if(up.length)cal+=`<div class="hlb up">القادم</div>`+up.map(e=>`<div class="ev"><b>${nf({weekday:'long'}).format(new Date(e.start))}</b><span>${esc(e.title)}</span></div>`).join('');
  }
- return `<div class="hero"><div class="hd"><div><div class="wd">${wd}</div><div class="gd">${gd}</div>${hj?`<div class="hj">${hj}</div>`:''}</div></div>
+ return `<div class="hero"><div class="hd"><div><div class="wd">${wd}</div><div class="gd">${gd}</div>${hj?`<div class="hj">${hj}</div>`:''}</div><div class="hclk"><div id="clk" class="ct">${clkT()}</div><div id="clks" class="cs">${clkS()}</div></div></div>
  <div class="hev">${cal}</div>
  <img class="hwm" src="quill.png" alt="" aria-hidden="true"><div class="hrev" data-act="tab" data-t="review"><span>مراجعة اليوم: <b>${d.length?fawaidN(d.length):'لا شيء'}</b></span><span class="go">${d.length?'ابدأ':'فوائدي'} ${ic('chev')}</span></div></div>`}
 async function loadCal(force){
@@ -393,7 +396,7 @@ async function loadCal(force){
  S.calBusy=true;
  try{const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;
   const r=await fetch('/api/cal',{headers:{Authorization:'Bearer '+t}});const j=await r.json();
-  S.cal={t:Date.now(),configured:j.configured!==false&&!(r.status===403),events:j.events||[],error:r.ok?null:(j.error||'err')};
+  S.cal={t:Date.now(),configured:j.configured!==false&&!(r.status===403),events:j.events||[],partial:j.partial||null,error:r.ok?null:(j.error||'err')};
   if(r.status===403)S.cal.configured=false;
   try{localStorage.setItem('calCache',JSON.stringify(S.cal))}catch(e){}
  }catch(e){S.cal={t:Date.now(),error:'net',events:[]}}
@@ -806,7 +809,7 @@ async function socFinish(){let p=null;try{p=JSON.parse(localStorage.getItem('sc_
  if(Date.now()-p.t>600e3){toast('انتهت مهلة الربط، أعده من الإعدادات');return}
  const st=String(p.state||''),plat=st.split('.')[0],saved=localStorage.getItem('sc_state');localStorage.removeItem('sc_state');
  if(saved&&saved!==st){toast('رمز الربط لا يطابق؛ أعد المحاولة');return}
- try{const r=plat==='x'?await socApi('x_exchange',{code:p.code,verifier:st.slice(2)}):await socApi('ig_exchange',{code:p.code});SOC=null;toast('رُبط '+(plat==='x'?'إكس':'إنستغرام')+' بحساب @'+(r.username||'')+' ✓')}
+ try{if(plat==='g'){const r=await calApi('gcal_exchange',{code:p.code});CALST=null;toast('رُبط تقويم Google ('+(r.username||'')+') ✓');return}const r=plat==='x'?await socApi('x_exchange',{code:p.code,verifier:st.slice(2)}):await socApi('ig_exchange',{code:p.code});SOC=null;toast('رُبط '+(plat==='x'?'إكس':'إنستغرام')+' بحساب @'+(r.username||'')+' ✓')}
  catch(e){toast('تعذّر إكمال الربط: '+e.message)}}
 function socCard(){if(!cloud||!user)return '';const c=SOC;
  const row=(p,n)=>{if(!c)return `<div class="kv"><span>${n}</span><span>…</span></div>`;if(c.err)return `<div class="kv"><span>${n}</span><span>تعذّر الفحص</span></div>`;const s=c[p];
@@ -1029,21 +1032,38 @@ function sheetEvent(pre){pre=pre||{};const d=new Date(Date.now()+3600e3);d.setMi
  <div><label class="l">التنبيه</label><select id="e_al" class="f"><option value="">بلا تنبيه</option><option value="0" ${pre.title?'selected':''}>عند الموعد</option><option value="10">قبل 10 دقائق</option><option value="30" ${pre.title?'':'selected'}>قبل 30 دقيقة</option><option value="60">قبل ساعة</option><option value="1440">قبل يوم</option></select></div></div>
  <label class="l">التكرار</label><select id="e_rr" class="f"><option value="">مرة واحدة</option><option value="DAILY">يومياً</option><option value="WEEKLY">أسبوعياً</option><option value="MONTHLY">شهرياً</option></select>
  <label class="l">ملاحظات</label><textarea id="e_n" class="f" style="min-height:80px;font-family:inherit">${esc(pre.notes||'')}</textarea></div>
- <button class="btn w" style="width:100%" data-act="ev_add">${ic('check')} أضِف إلى التقويم</button>
- <div class="spnote">يفتح الجهاز نافذة «إضافة إلى التقويم» فتختار التقويم وتؤكد، ويعمل التنبيه من تقويم جهازك نفسه.</div>`);
+ <div class="card"><label class="l" style="margin-top:0">يُضاف إلى</label><select id="e_to" class="f">${calTargets().map(([k,n])=>`<option value="${k}" ${(localStorage.getItem('calTarget')||'')===k?'selected':''}>${n}</option>`).join('')}</select>
+ <div class="spnote">${calTargets().length>1?'تقويما Google و iCloud يُضاف إليهما مباشرة دون تأكيد.':'اربط Google أو iCloud من الإعدادات لتُضاف المواعيد مباشرة؛ وإلى ذلك الحين يفتح الجهاز نافذة «إضافة إلى التقويم» فتؤكد.'}</div></div>
+ <button class="btn w" style="width:100%" data-act="ev_add">${ic('check')} أضِف إلى التقويم</button>`);
+ if(!CALST&&cloud&&user)calStatus().then(()=>{const el=$('#e_to');if(el)el.innerHTML=calTargets().map(([k,n])=>`<option value="${k}" ${(localStorage.getItem('calTarget')||'')===k?'selected':''}>${n}</option>`).join('')});
  if(pre.url)$('#e_t').dataset.url=pre.url}
-function evAdd(){const t=$('#e_t').value.trim();if(!t){toast('اكتب عنوان الحدث');return}const v=$('#e_d').value;if(!v){toast('حدد الموعد');return}
- const start=new Date(v);const ics=buildICS({title:t,start,allDay:$('#e_all').checked,dur:+$('#e_dur').value,alarm:$('#e_al').value,rrule:$('#e_rr').value,notes:$('#e_n').value.trim(),url:$('#e_t').dataset.url||''});
- const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
+async function evAdd(){const t=$('#e_t').value.trim();if(!t){toast('اكتب عنوان الحدث');return}const v=$('#e_d').value;if(!v){toast('حدد الموعد');return}
+ const start=new Date(v);const ev={title:t,start,allDay:$('#e_all').checked,dur:+$('#e_dur').value,alarm:$('#e_al').value,rrule:$('#e_rr').value,notes:$('#e_n').value.trim(),url:$('#e_t').dataset.url||''};
+ const to=($('#e_to')||{}).value||'file';try{localStorage.setItem('calTarget',to)}catch(e){}
+ if(to==='google'||to==='icloud'){const b=$('[data-act=ev_add]');b.disabled=true;b.textContent='جارٍ الإضافة…';
+  try{const r=await calApi('add',{target:to,event:{...ev,start:start.getTime()}});closeSheet();toast(to==='google'?'أُضيف إلى تقويم Google ✓':'أُضيف إلى تقويم iCloud'+(r.calendar?' ('+r.calendar+')':'')+' ✓');setTimeout(()=>loadCal(true),1500)}
+  catch(e){toast('تعذّرت الإضافة: '+e.message);b.disabled=false;b.textContent='أضِف إلى التقويم'}return}
+ const ics=buildICS(ev);const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
  if(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)}else download((t.slice(0,40)||'حدث')+'.ics',blob);
  closeSheet();toast('افتح الملف لإضافته إلى تقويمك')}
-function calCard(){const c=S.cal;const rd=c&&c.configured&&!c.error;const nEv=rd&&c.events?c.events.length:0;
- return `<div class="card"><b>التقويم والتذكيرات</b>
- <div class="kv"><span>عرض مواعيدك في التطبيق</span><span>${!cloud||!user?'يتطلب تسجيل الدخول':rd?'مربوط ✓':c&&c.error?'تعذّر جلب التقويم':'غير مربوط'}</span></div>
- ${rd?'':`<div class="spnote">يُربط برابط التقويم السري (iCal) يوضع في Vercel باسم CAL_ICS_URL، فتظهر مواعيدك في بطاقة اليوم.</div>`}
- <div class="kv"><span>إضافة حدث أو تذكير من التطبيق</span><span>متاح ✓</span></div>
- <div class="kv"><span>تذكير بفائدة معينة</span><span>من صفحة الفائدة</span></div>
- <div class="kv"><span>المزامنة المباشرة (الإضافة دون تأكيد)</span><span style="color:var(--muted)">بانتظار اختيار تقويمك</span></div>
+let CALST=null;
+async function calApi(op,body){const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;if(!t)throw new Error('سجّل الدخول أولاً');
+ const r=await fetch('/api/cal',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({op,...(body||{})})});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('خطأ '+r.status));return j}
+async function calStatus(force){if(!cloud||!user)return null;if(CALST&&!force)return CALST;try{CALST=await calApi('status')}catch(e){CALST={err:e.message}}return CALST}
+async function gcalConnect(){const c=await calStatus(true);if(!c||c.err){toast('تعذّر: '+((c&&c.err)||''));return}if(!c.google.ready){toast('أضف GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET في Vercel أولاً');return}
+ const st='g.'+rnd(12);localStorage.setItem('sc_state',st);
+ location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:c.google.client_id,redirect_uri:c.redirect,response_type:'code',scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly',access_type:'offline',prompt:'consent',include_granted_scopes:'true',state:st})}
+function calTargets(){const c=CALST||{};const t=[];if(c.google&&c.google.acc)t.push(['google','تقويم Google']);if(c.icloud&&c.icloud.ready)t.push(['icloud','تقويم iCloud']);t.push(['file','نافذة الإضافة في الجهاز']);return t}
+function calCard(){const c=S.cal;const rd=c&&c.configured&&!c.error;const st=CALST;
+ const ok='<span style="color:#10b981">مربوط ✓</span>',no='<span style="color:var(--muted)">غير مربوط</span>';
+ const rows=!cloud||!user?'<div class="spnote">يتطلب تسجيل الدخول.</div>':!st?'<div class="kv"><span>جارٍ الفحص…</span><span></span></div>':st.err?`<div class="kv"><span>تعذّر الفحص</span><span>${esc(st.err)}</span></div>`:
+ `<div class="kv"><span>عرض مواعيد Google</span><span>${st.read.google?ok:no}</span></div>
+ <div class="kv"><span>عرض مواعيد iCloud</span><span>${st.read.icloud?ok:no}</span></div>
+ <div class="kv"><span>الإضافة المباشرة إلى Google</span><span>${st.google.acc?`<bdi dir="ltr">${esc(st.google.acc)}</bdi> · <a href="#" data-act="gcal_off">فصل</a>`:st.google.ready?`<button class="btn s" data-act="gcal_on">ربط</button>`:'<span style="color:var(--muted)">بانتظار مفاتيح Google في Vercel</span>'}</span></div>
+ <div class="kv"><span>الإضافة المباشرة إلى iCloud</span><span>${st.icloud.ready?ok+(st.icloud.user?` <bdi dir="ltr" style="color:var(--muted);font-size:12px">${esc(st.icloud.user)}</bdi>`:''):'<span style="color:var(--muted)">بانتظار كلمة مرور التطبيق في Vercel</span>'}</span></div>`;
+ return `<div class="card"><b>التقويم والتذكيرات</b>${rows}
+ ${c&&c.partial?`<div class="spnote" style="color:#f59e0b">تعذّر جلب أحد التقويمين: ${esc(c.partial.join('، '))}</div>`:''}
+ <div class="spnote">التذكير يُحفظ حدثاً بتنبيه في التقويم الذي تختاره، فيصلك على الآيفون والحاسوب. تذكيرات تطبيق «التذكيرات» في آبل لا تتيح آبل كتابتها من خارج أجهزتها.</div>
  <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn s" data-act="ev_new">${ic('plus')} حدث أو تذكير</button>${rd?`<button class="btn g" data-act="cal_refresh">تحديث المواعيد</button>`:''}</div></div>`}
 /* ---------- settings ---------- */
 function sheetSettings(){
@@ -1059,6 +1079,7 @@ function sheetSettings(){
  <button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button></div>
  <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">تُحفظ نسخة يومية تلقائياً في درايف: مشاريعي في كلود ← مختبر التطبيقات ← معين المعرفة ← 05 نسخ البيانات. للاسترجاع نزّل ملف JSON من اليوم المطلوب ثم اختره هنا.</div><div class="row" style="margin-top:10px"><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استرجاع من نسخة</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
  <div class="card"><b>إضافة بالجملة</b><div style="color:var(--muted);font-size:13px">الصق عدة فوائد، كل فائدة في سطر.</div><textarea id="bulk" class="f" style="min-height:90px;font-size:16px;font-family:inherit"></textarea><button class="btn s" style="margin-top:8px" data-act="bulk">إضافة</button></div>`);
+ if(!CALST&&cloud&&user)calStatus().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='الإعدادات')sheetSettings()});
  if(!SOC&&cloud&&user)socLoad().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='الإعدادات')sheetSettings()});
  const f=$('#impf');f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:(d&&Array.isArray(d.rows)?d.rows:null);if(!arr)throw 0;
  const ids=new Set(S.items.map(i=>i.id));const nw=arr.filter(i=>i&&i.id&&i.text!=null&&!ids.has(i.id));
@@ -1107,7 +1128,7 @@ const A={
  i_fav:d=>{const i=S.items.find(x=>x.id===d.id);i.fav=!i.fav;save();sheetItem(d.id);render()},
  i_copy:d=>{const i=S.items.find(x=>x.id===d.id);copyText(i.text+'\n'+citation(i))},
  i_card:d=>shareCard(S.items.find(x=>x.id===d.id)),
- i_pub:d=>sheetPub(d.id),ev_new:()=>sheetEvent(),ev_add:()=>evAdd(),cal_refresh:async()=>{await loadCal(true);sheetSettings();toast('حُدّثت المواعيد')},i_remind:d=>{const i=S.items.find(x=>x.id===d.id);const t=new Date();t.setDate(t.getDate()+1);t.setHours(20,0,0,0);sheetEvent({title:'مراجعة: '+(i.title||autoTitle(i.text)),notes:bodyNoTitle(i).slice(0,600),url:location.origin+'/#i='+i.id,date:t.getTime()})},qn_save:()=>qnSave(),qn_mic:()=>qnMic(),qn_arch:(d,el)=>qnArchive(d.id,el),qn_apply:d=>qnApply(d.id),p_ai:(d,el)=>pubAI(d,el),p_x:(d,el)=>pubX(d,el),p_ig:(d,el)=>pubIG(d,el),p_wa:()=>pubWA(),p_wacopy:async()=>{try{await navigator.clipboard.writeText($('#p_wa').value);toast('نُسخ النص ✓')}catch(e){toast('تعذّر النسخ')}},
+ i_pub:d=>sheetPub(d.id),ev_new:()=>sheetEvent(),gcal_on:()=>gcalConnect(),gcal_off:async()=>{if(!confirm('فصل تقويم Google عن التطبيق؟'))return;try{await calApi('gcal_off');await calStatus(true);sheetSettings();toast('فُصل تقويم Google')}catch(e){toast('تعذّر: '+e.message)}},ev_add:()=>evAdd(),cal_refresh:async()=>{await loadCal(true);sheetSettings();toast('حُدّثت المواعيد')},i_remind:d=>{const i=S.items.find(x=>x.id===d.id);const t=new Date();t.setDate(t.getDate()+1);t.setHours(20,0,0,0);sheetEvent({title:'مراجعة: '+(i.title||autoTitle(i.text)),notes:bodyNoTitle(i).slice(0,600),url:location.origin+'/#i='+i.id,date:t.getTime()})},qn_save:()=>qnSave(),qn_mic:()=>qnMic(),qn_arch:(d,el)=>qnArchive(d.id,el),qn_apply:d=>qnApply(d.id),p_ai:(d,el)=>pubAI(d,el),p_x:(d,el)=>pubX(d,el),p_ig:(d,el)=>pubIG(d,el),p_wa:()=>pubWA(),p_wacopy:async()=>{try{await navigator.clipboard.writeText($('#p_wa').value);toast('نُسخ النص ✓')}catch(e){toast('تعذّر النسخ')}},
  soc_on:d=>socConnect(d.p),soc_off:async d=>{if(!confirm('فصل الحساب عن التطبيق؟ يمكنك ربطه لاحقاً.'))return;try{await socApi('disconnect',{platform:d.p});await socLoad(true);toast('فُصل الحساب');sheetSettings()}catch(e){toast('تعذّر: '+e.message)}},
  i_edit:d=>sheetCapture(d.id),
  src:d=>{if(!cloud||!user){toast('المصادر تحتاج تسجيل الدخول');return}srcOpen(d.t)},
