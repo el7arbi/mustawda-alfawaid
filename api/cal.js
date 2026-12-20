@@ -1,5 +1,5 @@
-// دالة Vercel: تقرأ تقويمك من رابطه السري (iCal) وتعيد مواعيد اليوم والأيام السبعة القادمة.
-// القراءة: CAL_ICS_GOOGLE و CAL_ICS_ICLOUD (أو CAL_ICS_URL بعدة روابط). الإضافة: GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET لتقويم Google،
+// دالة Vercel: تقرأ مواعيد اليوم والأيام السبعة القادمة من ربط Google المباشر و iCloud (CalDAV)، ومن روابط iCal إن وُجدت.
+// القراءة الاحتياطية: CAL_ICS_GOOGLE و CAL_ICS_ICLOUD (أو CAL_ICS_URL بعدة روابط). الإضافة: GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET لتقويم Google،
 // و ICLOUD_USER/ICLOUD_APP_PASSWORD (كلمة مرور خاصة بالتطبيقات) و ICLOUD_CALENDAR (اختياري) لتقويم iCloud. لا يصل أي منها إلى المتصفح.
 const owner = require('./_auth');
 const crypto = require('crypto');
@@ -99,26 +99,38 @@ function icsSources() {
   String(process.env.CAL_ICS_URL || '').split(/[\s,]+/).forEach(u => add(u));
   const seen = new Set(); return out.filter(x => !seen.has(x.url) && seen.add(x.url));
 }
-async function readAll() {
-  const srcs = icsSources();
-  if (!srcs.length) return { configured: false, events: [] };
+function win() {
   const off = tzOffsetMin(DEF_TZ, Date.now());
   const nowLocal = new Date(Date.now() + off * 60000);
   const from = Date.UTC(nowLocal.getUTCFullYear(), nowLocal.getUTCMonth(), nowLocal.getUTCDate()) - off * 60000;
-  const to = from + 8 * 864e5;
+  return { from, to: from + 8 * 864e5 };
+}
+function fromIcs(text, from, to, src) {
+  const evs = events(text); let list = [];
+  const over = {}; evs.filter(e => e.recid && e.uid).forEach(e => (over[e.uid] = over[e.uid] || new Set()).add(e.recid));
+  evs.forEach(e => { if (e.rrule && over[e.uid]) e.skip = over[e.uid]; });
+  for (const e of evs) list = list.concat(occurrences(e, from, to).map(o => ({ ...o, src })));
+  return list;
+}
+// القراءة: من الربط المباشر (Google API و iCloud CalDAV) أولاً، ثم أي روابط ICS مضبوطة
+async function readAll(auth) {
+  const srcs = icsSources();
+  const { from, to } = win();
+  const jobs = [];
+  let gAcc = null; try { if (auth && G.id && G.secret) gAcc = await getAcc(auth); } catch (e) {}
+  if (gAcc && !srcs.some(s => s.src === 'g')) jobs.push({ src: 'g', run: () => gEvents(auth, from, to) });
+  if (IC.user && IC.pass && !srcs.some(s => s.src === 'i')) jobs.push({ src: 'i', run: () => icEvents(from, to) });
+  srcs.forEach(s => jobs.push({ src: s.src, run: async () => {
+    const r = await fetch(s.url, { headers: { 'User-Agent': 'mustawda-alfawaid' } });
+    if (!r.ok) throw new Error(String(r.status));
+    return fromIcs(await r.text(), from, to, s.src);
+  } }));
+  if (!jobs.length) return { configured: false, events: [] };
   let list = []; const errors = [];
-  await Promise.all(srcs.map(async s => {
-    try {
-      const r = await fetch(s.url, { headers: { 'User-Agent': 'mustawda-alfawaid' } });
-      if (!r.ok) { errors.push(s.src + ' ' + r.status); return; }
-      const evs = events(await r.text());
-      const over = {}; evs.filter(e => e.recid && e.uid).forEach(e => (over[e.uid] = over[e.uid] || new Set()).add(e.recid));
-      evs.forEach(e => { if (e.rrule && over[e.uid]) e.skip = over[e.uid]; });
-      for (const e of evs) list = list.concat(occurrences(e, from, to).map(o => ({ ...o, src: s.src })));
-    } catch (e) { errors.push(s.src + ' ' + e.message); }
-  }));
-  list = list.filter(o => o.end > Date.now() || o.allDay).sort((a, b) => a.start - b.start).slice(0, 50);
-  return { configured: true, tz: DEF_TZ, events: list, sources: srcs.map(x => x.src), error: errors.length && errors.length === srcs.length ? 'calendar fetch ' + errors.join('، ') : null, partial: errors.length ? errors : undefined };
+  await Promise.all(jobs.map(async j => { try { list = list.concat(await j.run()); } catch (e) { errors.push(j.src + ' ' + (e.message || e)); } }));
+  const seen = new Set();
+  list = list.filter(o => o.end > Date.now() || o.allDay).filter(o => { const k = o.title + '|' + o.start; return !seen.has(k) && seen.add(k); }).sort((a, b) => a.start - b.start).slice(0, 50);
+  return { configured: true, tz: DEF_TZ, events: list, sources: [...new Set(jobs.map(x => x.src))], error: errors.length && errors.length === jobs.length ? 'calendar fetch ' + errors.join('، ') : null, partial: errors.length ? errors : undefined };
 }
 
 /* ---------- تخزين رموز Google مشفّرة (بجلسة المستخدم وقواعد RLS) ---------- */
@@ -166,6 +178,18 @@ async function gAdd(auth, e) {
   return { link: r.htmlLink };
 }
 
+async function gEvents(auth, from, to) {
+  const tok = await gToken(auth);
+  const q = new URLSearchParams({ timeMin: new Date(from).toISOString(), timeMax: new Date(to).toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '100' });
+  const r = await jfetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?' + q, { headers: { Authorization: 'Bearer ' + tok } });
+  return (r.items || []).filter(e => e.status !== 'cancelled').map(e => {
+    const allDay = !!(e.start && e.start.date);
+    const st = allDay ? Date.parse(e.start.date + 'T00:00:00Z') - tzOffsetMin(DEF_TZ, Date.parse(e.start.date + 'T00:00:00Z')) * 60000 : Date.parse(e.start.dateTime);
+    const en = allDay ? Date.parse(e.end.date + 'T00:00:00Z') - tzOffsetMin(DEF_TZ, Date.parse(e.end.date + 'T00:00:00Z')) * 60000 : Date.parse(e.end.dateTime);
+    return { title: e.summary || '(بلا عنوان)', allDay, start: st, end: en, date: isoDate(st).replace(/-/g, ''), src: 'g' };
+  });
+}
+
 /* ---------- iCloud عبر CalDAV ---------- */
 const IC = { user: process.env.ICLOUD_USER || '', pass: process.env.ICLOUD_APP_PASSWORD || '', cal: process.env.ICLOUD_CALENDAR || '' };
 const icAuth = () => 'Basic ' + Buffer.from(IC.user + ':' + IC.pass).toString('base64');
@@ -177,7 +201,7 @@ async function dav(url, method, body, depth) {
   return t;
 }
 const pick = (xml, tag) => { const m = new RegExp('<[^>]*' + tag + '[^>]*>\\s*<[^>]*href[^>]*>([^<]+)<', 'i').exec(xml); return m && m[1].trim(); };
-async function icCalendar() {
+async function icCalendars() {
   const base = 'https://caldav.icloud.com';
   const p1 = await dav(base + '/', 'PROPFIND', '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>');
   const principal = pick(p1, 'current-user-principal'); if (!principal) throw new Error('تعذّر اكتشاف حساب iCloud');
@@ -193,8 +217,24 @@ async function icCalendar() {
     cals.push({ href: new URL(href, homeUrl).href, name });
   }
   if (!cals.length) throw new Error('لا يوجد تقويم أحداث في iCloud');
-  const want = IC.cal.trim();
+  return cals;
+}
+async function icCalendar() {
+  const cals = await icCalendars(); const want = IC.cal.trim();
   return (want && cals.find(c => c.name === want)) || cals.find(c => /^(home|calendar|التقويم|المنزل)$/i.test(c.name)) || cals[0];
+}
+async function icEvents(from, to) {
+  const cals = await icCalendars(); let list = [];
+  const tr = `<c:time-range start="${icsDT(from)}" end="${icsDT(to)}"/>`;
+  const body = '<?xml version="1.0"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT">' + tr + '</c:comp-filter></c:comp-filter></c:filter></c:calendar-query>';
+  await Promise.all(cals.map(async c => {
+    try {
+      const xml = await dav(c.href, 'REPORT', body, 1);
+      const datas = [...xml.matchAll(/<[^>]*calendar-data[^>]*>([\s\S]*?)<\/[^>]*calendar-data>/gi)].map(m => m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&#13;/g, '').replace(/&quot;/g, '"'));
+      for (const d of datas) list = list.concat(fromIcs(d, from, to, 'i'));
+    } catch (e) { if (e.status === 409) throw e; }
+  }));
+  return list;
 }
 const icsEsc = t => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 const icsDT = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -218,14 +258,14 @@ module.exports = async (req, res) => {
   try {
     const who = await owner(req);
     if (who.error) return res.status(who.status).json({ error: who.error });
-    if (req.method === 'GET') { const r = await readAll(); return res.status(r.error ? 502 : 200).json(r); }
+    if (req.method === 'GET') { const r = await readAll(req.headers.authorization); return res.status(r.error ? 502 : 200).json(r); }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
     const auth = req.headers.authorization;
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     if (b.op === 'status') {
       let g = null; try { const a = await getAcc(auth); g = a ? a.username : null } catch (e) {}
       const src = icsSources().map(x => x.src);
-      return res.json({ redirect: REDIRECT, read: { google: src.includes('g'), icloud: src.includes('i'), other: src.includes('o') }, google: { ready: !!(G.id && G.secret), client_id: G.id, acc: g }, icloud: { ready: !!(IC.user && IC.pass), user: IC.user ? IC.user.replace(/^(.).*(@.*)$/, '$1•••$2') : '' } });
+      return res.json({ redirect: REDIRECT, read: { google: src.includes('g') || !!g, icloud: src.includes('i') || !!(IC.user && IC.pass), other: src.includes('o') }, google: { ready: !!(G.id && G.secret), client_id: G.id, acc: g }, icloud: { ready: !!(IC.user && IC.pass), user: IC.user ? IC.user.replace(/^(.).*(@.*)$/, '$1•••$2') : '' } });
     }
     if (b.op === 'gcal_exchange') { if (!G.secret) throw Object.assign(new Error('GOOGLE_CLIENT_SECRET غير مضبوط في Vercel'), { status: 503 }); return res.json(await gExchange(auth, b.code)); }
     if (b.op === 'gcal_off') { await db(auth, 'social_accounts?platform=eq.gcal', { method: 'DELETE' }); return res.json({ ok: true }); }
