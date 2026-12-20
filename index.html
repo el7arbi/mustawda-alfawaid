@@ -277,6 +277,13 @@ html[data-skin=cosmos] a.lnk{color:#7FE7FF}
 .ytbox .ytbtn{position:absolute;inset:0;margin:auto;width:68px;height:48px;border-radius:14px;background:#e62117;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .ytbox .ytbtn .i{width:26px;height:26px;fill:#fff;stroke:none}
 .ytbox .ytlbl{position:absolute;bottom:10px;right:12px;font:600 12px/1 system-ui;color:#fff;background:rgba(0,0,0,.55);padding:5px 8px;border-radius:6px}
+#lock{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:radial-gradient(120% 80% at 40% 30%,#1e286c 0%,#0e1238 45%,#04060f 100%);color:#eaf3ff;font-family:Alexandria,system-ui,sans-serif}
+#lock.on{display:grid}#lock .lkin{text-align:center;padding:24px;width:100%;max-width:360px}
+#lock .lklogo{width:200px;max-width:58vw;display:block;margin:0 auto 10px;filter:drop-shadow(0 8px 30px rgba(60,170,255,.35))}
+#lock .lkt{font-size:24px;font-weight:700}#lock .lks{color:#9fb3d9;margin-bottom:34px}
+#lock .lkbtn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;border:1px solid rgba(127,231,255,.45);background:rgba(80,190,255,.14);color:#dff6ff;font:600 17px Alexandria,system-ui;cursor:pointer;box-shadow:0 0 30px rgba(80,190,255,.25)}
+#lock .lkbtn .i{fill:none;stroke:#7FE7FF;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#lock .lkm{min-height:22px;margin-top:16px;color:#9fb3d9;font-size:14px}#lock .lkpw{display:inline-block;margin-top:22px;color:#7d8fb3;font-size:13px}
 </style>
 </head>
 <body>
@@ -376,7 +383,10 @@ document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
 document.documentElement.dataset.theme=S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'');
 /* ---------- cloud (Supabase) ---------- */
 const cloud=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
-const sb=cloud?supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+const sb=cloud?supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}):null;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const rememberUser=u=>{try{if(u)localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}));}catch(e){}};
+const cachedUser=()=>{try{return JSON.parse(localStorage.getItem('lastUser')||'null')}catch(e){return null}};
 let user=null,synced={},busy=false,cstat=cloud?'off':'local';
 const row=i=>({id:i.id,user_id:user.id,media:i.media||[],title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step});
 const unrow=r=>fix({id:r.id,media:r.media||[],title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step});
@@ -411,11 +421,11 @@ async function login(signup){
  if(r.error){const m=r.error.message||'';const ar=/already registered|already exists/i.test(m)?'هذا البريد مسجّل من قبل. اضغط «دخول» بكلمة المرور نفسها، وإن لم يُؤكَّد بعد فاضغط «أعد إرسال رسالة التأكيد».':/not confirmed/i.test(m)?'لم يُؤكَّد بريدك بعد. افتح رسالة التأكيد في بريدك (وانظر في Spam)، أو اضغط «أعد إرسال رسالة التأكيد».':/invalid login|invalid credentials/i.test(m)?'البريد أو كلمة المرور غير صحيحة.':/rate limit|too many|security purposes/i.test(m)?'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم حاول.':/password/i.test(m)?'كلمة المرور ضعيفة: اجعلها 6 أحرف فأكثر.':m;authMsg(ar,true);return}
  if(signup&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){authMsg('هذا البريد له حساب من قبل. اضغط «دخول» بكلمة المرور نفسها.',true);return}
  if(!r.data.session){authMsg('أُنشئ حسابك ✓ وأرسلنا رسالة تأكيد إلى '+email+'. افتحها واضغط الرابط (وانظر في Spam إن لم تجدها)، ثم ارجع هنا واضغط «دخول».');return}
- user=r.data.session.user;await pull();await probeAI();render()
+ user=r.data.session.user;rememberUser(user);await pull();await probeAI();render()
 }
 function authMsg(t,err){const el=$('#a_msg');if(el){el.textContent=t;el.style.display='block';el.style.borderColor=err?'#f87171':'#34d399'}else toast(t)}
 async function resendConf(){const email=$('#a_email').value.trim();if(!email){authMsg('اكتب بريدك أولاً',true);return}const r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin}});authMsg(r.error?(/rate|security/i.test(r.error.message)?'انتظر دقيقة ثم أعد المحاولة.':r.error.message):'أُعيد إرسال رسالة التأكيد إلى '+email+'.',!!r.error)}
-async function logout(){await sb.auth.signOut();user=null;S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
+async function logout(){await sb.auth.signOut();user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
 /* ---------- AI (via /api/ai) ---------- */
 async function probeAI(){try{const r=await fetch('/api/ai');const j=await r.json();S.aiOn=!!(j&&j.configured&&cloud&&user)}catch(e){S.aiOn=false}}
 async function ai(mode,payload){
@@ -735,7 +745,7 @@ function chrome(){
  $('#tabs').innerHTML=t('home','home','الرئيسية')+t('lib','lib','فوائدي')+`<button class="fab" data-act="new" aria-label="فائدة جديدة">${ic('plus')}</button>`+t('map','map','المكتبات')+t('studio','spark','الاستوديو');
 }
 function authView(){return `<div style="padding:30px 0 10px;text-align:center"><img class="alogo" src="logo-full.png" alt="يحيى الحربي"><div style="font-size:24px;font-weight:700;margin-top:6px">معين المعرفة</div><div style="color:var(--muted)">ومداد العقل</div></div>
- <div class="card"><label class="l" style="margin-top:0">البريد الإلكتروني</label><input id="a_email" class="f" type="email" dir="ltr" autocomplete="email">
+ <div class="card"><label class="l" style="margin-top:0">البريد الإلكتروني</label><input id="a_email" class="f" type="email" dir="ltr" autocomplete="email" value="${esc((cachedUser()||{}).email||'')}">
  <label class="l">كلمة المرور</label><input id="a_pass" class="f" type="password" dir="ltr" autocomplete="current-password">
  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="login">دخول</button><button class="btn g" style="flex:1" data-act="signup">حساب جديد</button></div><div id="a_msg" style="display:none;margin-top:14px;padding:12px 14px;border:1px solid;border-radius:14px;font-size:14px;line-height:1.7"></div><div style="text-align:center;margin-top:12px"><a href="#" data-act="resend" style="color:var(--muted);font-size:13px">أعد إرسال رسالة التأكيد</a></div></div>
  <div style="text-align:center;font-size:13px;color:var(--muted)">فوائدك تُحفظ في حسابك الخاص ولا يراها أحد غيرك.</div>`}
@@ -860,6 +870,33 @@ async function upMedia(files,kind){if(!files.length)return;if(!sb||!user){toast(
   capNew.push(path);capMedia.push({k:kind,p:path,n:(f.name||'').slice(0,80),s:blob.size});renderCapMedia()}
  toast('أُضيفت الوسائط ✓')}
 function lightbox(u){let lb=$('#lb');if(!lb){lb=document.createElement('div');lb.id='lb';lb.onclick=()=>lb.classList.remove('on');document.body.appendChild(lb)}lb.innerHTML=`<img src="${u}" alt="">`;lb.classList.add('on')}
+
+/* ---------- Face ID lock ---------- */
+const LOCK={on:()=>{try{return !!localStorage.getItem('lockId')}catch(e){return false}},id:()=>localStorage.getItem('lockId')};
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+let locked=false,hiddenAt=0;
+async function lockEnable(){
+ if(!window.PublicKeyCredential||!navigator.credentials){toast('هذا المتصفح لا يدعم بصمة الوجه');return false}
+ try{if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())){toast('بصمة الوجه غير متاحة على هذا الجهاز');return false}
+  const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'معين المعرفة',id:location.hostname},
+   user:{id:new TextEncoder().encode(((user&&user.id)||'local').slice(0,60)),name:(user&&user.email)||'yahya',displayName:'يحيى الحربي'},
+   pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+   authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}});
+  localStorage.setItem('lockId',b64u(c.rawId));toast('فُعّلت بصمة الوجه ✓');return true}
+ catch(e){toast(e&&e.name==='NotAllowedError'?'أُلغي التفعيل':'تعذّر التفعيل: '+(e&&e.message||''));return false}}
+function lockShow(msg){let el=$('#lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}
+ el.innerHTML=`<div class="lkin"><img src="logo-full.png" alt="يحيى الحربي" class="lklogo"><div class="lkt">معين المعرفة</div><div class="lks">ومداد العقل</div>
+ <button class="lkbtn" data-act="lk_go"><svg viewBox="0 0 24 24" class="i" style="width:30px;height:30px"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.5 1 3.5 1 5 0"/></svg><span>افتح ببصمة الوجه</span></button>
+ <div id="lk_msg" class="lkm">${msg||''}</div><a href="#" class="lkpw" data-act="lk_pw">الدخول بكلمة المرور بدلاً من ذلك</a></div>`;el.classList.add('on');locked=true}
+function unlock(){locked=false;const el=$('#lock');if(el)el.classList.remove('on')}
+async function lockVerify(){if(!LOCK.on()){unlock();return}
+ try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:ub64(LOCK.id()),transports:['internal','hybrid']}],userVerification:'required',timeout:60000}});unlock()}
+ catch(e){const m=$('#lk_msg');if(m)m.textContent=e&&e.name==='NotAllowedError'?'اضغط الزر لفتح التطبيق ببصمة الوجه':'تعذّر التحقق، حاول مرة أخرى'}}
+function lockBoot(){if(LOCK.on()&&cloud&&(user||cachedUser())){lockShow();setTimeout(lockVerify,250)}}
+document.addEventListener('visibilitychange',()=>{if(!LOCK.on())return;
+ if(document.hidden){hiddenAt=Date.now();lockShow()}
+ else if(locked){if(Date.now()-hiddenAt<180000)unlock();else lockVerify()}});
 /* ---------- export ---------- */
 const picked=()=>{const a=[...S.sel].map(id=>S.items.find(i=>i.id===id)).filter(Boolean);return a};
 function need(){const a=picked();if(!a.length){toast('حدّد فوائد أولاً من المكتبة أو من الموضوع');return null}return a}
@@ -940,6 +977,7 @@ function sheetSettings(){
  <div class="card"><b>شكل الدماغ</b><div class="chips" style="margin:10px 0 4px">${[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['plexus2','دماغ من الشبكة'],['glass','الزجاجي'],['glass2','الزجاجي الملوّن'],['glass3','الزجاجي الشبكي'],['neon','النيون الأزرق'],['net','الشبكة العصبية'],['threads','خيوط الأعصاب'],['glow','المضيء']].map(p=>`<span class="chip ${(localStorage.getItem('brain')||'poly')===p[0]?'on':''}" data-act="brainst" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
  <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
  <div class="card"><b>الحساب والمزامنة</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${cloud?(user?esc(user.email)+' — '+(cstat==='ok'?'متزامن مع الخادم':cstat==='err'?'تعذّرت المزامنة':'...'):'غير مسجّل'):'وضع محلي: الفوائد على هذا الجهاز فقط'}</div>${cloud&&user?`<div class="row" style="margin-top:10px"><button class="btn g" data-act="logout">تسجيل الخروج</button></div>`:''}</div>
+ <div class="card"><b>القفل ببصمة الوجه</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">${LOCK.on()?'مفعّل: يُفتح التطبيق ببصمة الوجه عند فتحه أو العودة إليه بعد ثلاث دقائق.':'يبقى دخولك محفوظاً، ويُفتح التطبيق ببصمة وجهك بدل كلمة المرور.'}</div><div class="row" style="margin-top:10px"><button class="btn ${LOCK.on()?'g':''}" data-act="lk_toggle">${LOCK.on()?'إيقاف القفل':'تفعيل بصمة الوجه'}</button></div></div>
  <div class="card"><b>التقويم</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${S.cal&&S.cal.configured&&!S.cal.error?'مربوط، وتظهر مواعيدك في بطاقة اليوم':'غير مربوط بعد. يُربط بإضافة الرابط السري لتقويمك في Vercel باسم CAL_ICS_URL'}</div></div>
  <div class="card"><b>نسخة في Google Drive</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 10px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div>
  <button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button></div>
@@ -984,6 +1022,9 @@ const A={
  i_copy:d=>{const i=S.items.find(x=>x.id===d.id);copyText(i.text+'\n'+citation(i))},
  i_card:d=>shareCard(S.items.find(x=>x.id===d.id)),
  i_edit:d=>sheetCapture(d.id),
+ lk_toggle:async()=>{if(LOCK.on()){localStorage.removeItem('lockId');toast('أُوقف القفل')}else{await lockEnable()}sheetSettings()},
+ lk_go:()=>lockVerify(),
+ lk_pw:()=>{unlock();logout()},
  m_img:()=>$('#m_imgf').click(),
  m_vid:()=>$('#m_vidf').click(),
  m_yt:()=>{const u=prompt('الصق رابط فيديو يوتيوب');if(!u)return;const y=ytId(u);if(!y){toast('هذا ليس رابط يوتيوب صحيحاً');return}if(capMedia.some(m=>m.y===y)){toast('الفيديو مضاف مسبقاً');return}capMedia.push({k:'yt',y});renderCapMedia()},
@@ -1023,8 +1064,13 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;clearTimeout(A._q);A._q=setTimeout(render,180)}});
 /* ---------- boot ---------- */
 (async()=>{
- if(cloud){const {data}=await sb.auth.getSession();if(data.session){user=data.session.user;await pull();await probeAI()}}
+ if(LOCK.on()&&cloud&&cachedUser())lockBoot();
+ if(cloud){let ses=null,err=null;try{const r=await sb.auth.getSession();ses=r.data.session;err=r.error}catch(e){err=e}
+  if(ses){user=ses.user;rememberUser(user);await pull();await probeAI()}
+  else{const cu=cachedUser();if(cu&&(err||!navigator.onLine)){user=cu;cstat='off'}}}
  render();
+ if(cloud){sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user){const wasCached=!!(user&&!user.aud);user=ses.user;rememberUser(user);if(wasCached){pull().then(()=>{probeAI();render()})}}});
+  window.addEventListener('online',async()=>{try{const {data}=await sb.auth.getSession();if(data.session){user=data.session.user;await pull();render()}}catch(e){}})}
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
