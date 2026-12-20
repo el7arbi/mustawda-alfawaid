@@ -449,6 +449,7 @@ function vHome(){
  const h=new Date().getHours(),g=h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير';
  const dm=DOMAINS.map(x=>({...x,n2:S.items.filter(i=>i.field===x.n).length})).filter(x=>x.n2>0);
  return `<div style="padding:8px 0 4px"><div style="color:var(--muted);font-size:14px">${g}</div><div style="font-size:24px;font-weight:700;letter-spacing:-.3px">الدكتور يحيى الحربي</div></div>
+ <div class="searchbar" style="margin-top:8px">${ic('search')}<input id="hq" placeholder="ابحث في كل الفوائد…" type="search" enterkeyhint="search"></div>
  ${usageWarn()}
  ${heroHTML(d)}
  ${qnBox()}
@@ -509,7 +510,7 @@ function vStudio(){
 function chrome(){
  const dotc=!cloud?'off':cstat==='ok'?'':cstat==='err'?'err':'off';
  const titles={home:'معين المعرفة',lib:'فوائدي',map:'المكتبات',studio:'الاستوديو',review:'المراجعة',cal:'التقويم'};
- $('#top').innerHTML=`<div class="wrap"><h1 class="brand ${S.tab==='home'?'bh':''}">${S.tab==='home'?'<img src="quill.png" alt="">':''}${titles[S.tab]||''}</h1>${document.documentElement.dataset.skin==='cosmos'?'':`<button class="ib" data-act="theme" aria-label="المظهر">${ic('moon')}</button>`}<button class="ib" data-act="settings" aria-label="الإعدادات">${ic('gear')}<span class="dot ${dotc}"></span></button></div>`;
+ $('#top').innerHTML=`<div class="wrap"><h1 class="brand ${S.tab==='home'?'bh':''}">${S.tab==='home'?'<img src="quill.png" alt="">':''}${titles[S.tab]||''}</h1>${document.documentElement.dataset.skin==='cosmos'?'':`<button class="ib" data-act="theme" aria-label="المظهر">${ic('moon')}</button>`}<button class="ib" data-act="qsearch" aria-label="بحث">${ic('search')}</button><button class="ib" data-act="settings" aria-label="الإعدادات">${ic('gear')}<span class="dot ${dotc}"></span></button></div>`;
  const t=(k,i,n)=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-t="${k}">${ic(i)}<span>${n}</span></button>`;
  $('#tabs').innerHTML=t('home','home','الرئيسية')+t('lib','lib','فوائدي')+t('map','map','المكتبات')+`<button class="fab" data-act="new" aria-label="فائدة جديدة">${ic('plus')}</button>`+t('studio','spark','الاستوديو')+t('cal','cal','التقويم');
 }
@@ -1309,8 +1310,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.30';
+const APP_VER='1.31';
 const CHLOG=[
+ ['1.31','20 ديسمبر 2026','البحث السريع',['أيقونة بحث في الشريط العلوي تظهر في كل الصفحات وتفتح البحث مباشرة.','شريط بحث في أعلى الرئيسية يبحث في كل الفوائد.']],
  ['1.30','20 ديسمبر 2026','قناة «مودة ورحمة» على واتساب',['زر المشاركة يرسل صورة البطاقة مع النص معاً، ويُنسخ النص احتياطاً.','زر «افتح القناة» للوصول المباشر إلى القناة.','تنفيذ ملاحظاتك قبل النشر يحدّث نص واتساب أيضاً.']],
  ['1.29','20 ديسمبر 2026','ملاحظاتك قبل النشر',['خانة اختيارية في صفحة النشر تكتب فيها ما تريد إضافته أو تعديله، فينفّذه التطبيق على كابشن إنستغرام ونص إكس ويعرضه عليك قبل النشر.','عند طلب تعريف أو وقفة: ملاحظة قصيرة داخل البطاقة نفسها أسفل النص، والشرح المفصل في كابشن إنستغرام، مع إمكانية تعديلهما.','زر «تراجع» يعيد النصوص كما كانت.','إصلاح ملف العمل دون اتصال.']],
  ['1.27','20 ديسمبر 2026','دمج رفّين',['دمج رفّي «الأخلاق والآداب» و«القيم والفضائل» في رف واحد: «الآداب والفضائل».']],
@@ -1388,7 +1390,7 @@ ${setSecBody(cur[0])}`);
  nw.forEach(i=>S.items.push(unrow(i)));save();render();toast('استُرجعت '+nw.length+' فائدة ✓');f.value=''}catch(e){toast('ملف غير صالح')}};r.readAsText(file)}}
 /* ---------- actions ---------- */
 const A={
- tab:d=>{S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
+ qsearch:()=>goSearch(),tab:d=>{S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
  new:()=>sheetCapture(),
  close:closeSheet,
  theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
@@ -1507,7 +1509,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  if(e.target.id==='selTopic'){const v=e.target.value;if(v){S.sel=new Set(S.items.filter(i=>i.topic===v||i.topic.startsWith(v+' >')).map(i=>i.id));render();toast(S.sel.size+' فائدة محددة')}}
  const c=e.target.closest('[data-act=c_link]');if(c)A.c_link(c.dataset,c)});
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;clearTimeout(A._q);A._q=setTimeout(render,180)}});
+function goSearch(v){if(v!=null)S.q=v;S.fieldF='';S.nbF='';S.topicF='';S.selMode=false;S.tab='lib';closeSheet();window.scrollTo(0,0);render();const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+document.addEventListener('input',e=>{if(e.target.id==='hq'){goSearch(e.target.value);return}if(e.target.id==='q'){S.q=e.target.value;clearTimeout(A._q);A._q=setTimeout(render,180)}});
 /* ---------- boot ---------- */
 /* ---------- صفحة التقويم ---------- */
 const WDN=['اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت','أحد'];
