@@ -541,7 +541,7 @@ function vLib(){
  ${S.fieldF?(()=>{const nbs=mostCommon(S.items.filter(i=>i.field===S.fieldF).map(i=>i.notebook));return nbs.length?`<div class="scroll nbs"><span class="chip ${!S.nbF?'on':''}" data-act="nb" data-f="">كل الرفوف</span>${nbs.map(n=>`<span class="chip ${S.nbF===n?'on':''}" data-act="nb" data-f="${esc(n)}">${shelfE(n)} ${esc(n)}</span>`).join('')}</div>`:''})():''}
  ${S.topicF?`<div class="row" style="margin-bottom:8px"><span class="chip on" data-act="topicclr">${esc(S.topicF)} ${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</span></div>`:''}
  <div class="row" style="justify-content:space-between;margin:2px 0 8px"><span style="font-size:13px;color:var(--muted)">${l.length} نتيجة</span><a style="color:var(--primary);cursor:pointer;font-size:14px" data-act="selmode">${S.selMode?'إلغاء التحديد':'تحديد'}</a></div>
- ${S.selMode?`<div class="selbar"><span>${S.sel.size} محددة</span><span style="margin-right:auto"></span><a data-act="selall" style="cursor:pointer">تحديد الكل</a><a data-act="tab" data-t="studio" style="cursor:pointer;font-weight:700">إلى الاستوديو ‹</a></div>`:''}
+ ${S.selMode?`<div class="selbar"><span>${S.sel.size} محددة</span><span style="margin-right:auto"></span><a data-act="selall" style="cursor:pointer">تحديد الكل</a>${S.sel.size?`<a data-act="cp_many" style="cursor:pointer">نسخ</a>`:''}<a data-act="tab" data-t="studio" style="cursor:pointer;font-weight:700">إلى الاستوديو ‹</a></div>`:''}
  <div id="list">${l.length?l.map(i=>itemCard(i,S.q)).join(''):'<div class="empty">لا نتائج.</div>'}</div>`}
 function vMap(){
  const root={};SHELVES.forEach(d=>{root[d.n]={c:0,nb:{}};d.nb.forEach(n=>root[d.n].nb[n]={c:0,k:{}})});
@@ -1002,6 +1002,67 @@ function packContent(a){return `# حزمة لوكيل المحتوى العرب�
 المطلوب: حوّل الفوائد التالية إلى محتوى (اختر النمط المناسب: ريل / كاروسيل / كابشن / ستوري)، بلغتي المعتمدة، مع نسبة كل فائدة لمصدرها وعدم نسبة «خاطرتي» لأحد.
 
 ${a.map((i,n)=>`${n+1}. ${i.text}\n   [${i.field} · ${i.topic||'-'} · ${i.degree}${srcLine(i)?' · '+srcLine(i):''}]`).join('\n\n')}`}
+
+/* ---------- نسخ التوثيق بالأساليب العلمية ---------- */
+const CSTYLES=[['ar','حاشية عربية'],['apa','APA'],['chi','Chicago'],['osc','OSCOLA']];
+let cpStyle=localStorage.getItem('cpstyle')||'ar';
+const CNEED={ar:{'كتاب':['author','title'],'بحث/مقال':['author','title','journal'],'نص تشريعي':['law','art'],'حكم قضائي':['court','no'],'حديث':['src','no'],'آية':['sura','aya']},
+ apa:{'كتاب':['author','title','year','publisher'],'بحث/مقال':['author','title','journal','year'],'نص تشريعي':['law','year'],'حكم قضائي':['court','no','year'],'حديث':['src','no'],'آية':['sura','aya']},
+ chi:{'كتاب':['author','title','publisher','year'],'بحث/مقال':['author','title','journal','year'],'نص تشريعي':['law','year'],'حكم قضائي':['court','no','year'],'حديث':['src','no'],'آية':['sura','aya']},
+ osc:{'كتاب':['author','title','publisher','year'],'بحث/مقال':['author','title','journal','year'],'نص تشريعي':['law','no','year'],'حكم قضائي':['court','no','year'],'حديث':['src','no'],'آية':['sura','aya']}};
+const invName=n=>{n=String(n||'').trim();if(!n||n.includes('،')||n.includes(','))return n;const w=n.split(/\s+/);if(w.length<2||/^(ابن|أبو|ابو|أبي)$/.test(w[0]))return n;return w[w.length-1]+'، '+w.slice(0,-1).join(' ')};
+function cite(i,st,bib){if(bib&&refHas(i.ref)&&['كتاب','بحث/مقال','محاضرة'].includes(i.type)){const r2=Object.assign({},i.ref,{author:invName(i.ref.author)});if(i.type==='كتاب'){r2.page='';r2.vol=''}i=Object.assign({},i,{ref:r2})}const r=i.ref||{},t=i.type,g=k=>String(r[k]||'').trim(),J=(...a)=>a.filter(Boolean).join('، '),P=(x,a,b)=>x?a+x+(b||''):'';
+ if(!refHas(i.ref))return{txt:srcLine(i),miss:[],old:true};
+ const need=(CNEED[st]||{})[t]||[];const miss=need.filter(k=>!g(k)).map(k=>(refKeys(t).find(x=>x[0]===k)||[k,k])[1]);
+ const ed=g('edition')?'ط'+g('edition').replace(/^ط\s*/,''):'';let txt='';
+ switch(t){
+  case 'كتاب':
+   if(st==='ar')txt=J(g('author'),g('title'),P(g('editor'),'تحقيق: '))+(g('publisher')||g('year')||ed?` (${[g('place')&&g('publisher')?g('place')+': '+g('publisher'):g('publisher')||g('place'),ed,g('year')].filter(Boolean).join('، ')})`:'')+(g('vol')||g('page')?'، '+J(P(g('vol'),'ج'),P(g('page'),'ص')):'')+'.';
+   else if(st==='apa')txt=`${invName(g('author'))}. (${g('year')||'د.ت'}). ${g('title')}${g('editor')?` (تحقيق ${g('editor')})`:''}${ed?` (${ed})`:''}. ${g('publisher')}.`;
+   else if(st==='chi'&&bib)txt=`${invName(g('author'))}. ${g('title')}.${g('editor')?' تحقيق '+g('editor')+'.':''}${ed?' '+ed+'.':''} ${[g('publisher'),g('year')].filter(Boolean).join('، ')}.`;
+   else if(st==='chi')txt=J(g('author'),g('title'),P(g('editor'),'تحقيق '))+` (${[g('publisher'),g('year')].filter(Boolean).join('، ')})`+(g('vol')||g('page')?'، '+(g('vol')?g('vol')+': ':'')+g('page'):'')+'.';
+   else txt=`${g('author')}، ${g('title')} (${[g('editor')?g('editor')+' محقق':'',ed,[g('publisher'),g('year')].filter(Boolean).join(' ')].filter(Boolean).join('، ')})`+(g('vol')?' ج'+g('vol')+'،':'')+(g('page')?' '+g('page'):'');break;
+  case 'بحث/مقال':
+   if(st==='apa')txt=`${invName(g('author'))}. (${g('year')||'د.ت'}). ${g('title')}. ${g('journal')}${g('vol')?'، '+g('vol'):''}${g('issue')?`(${g('issue')})`:''}${g('pages')?'، '+g('pages'):''}.${g('url')?' '+g('url'):''}`;
+   else if(st==='chi'&&bib)txt=`${g('author')}. «${g('title')}». ${g('journal')}${g('vol')?' '+g('vol'):''}${g('issue')?'، ع '+g('issue'):''}${g('year')?` (${g('year')})`:''}${g('pages')?': '+g('pages'):''}.`;
+   else if(st==='chi')txt=`${g('author')}، «${g('title')}»، ${g('journal')}${g('vol')?' '+g('vol'):''}${g('issue')?'، ع '+g('issue'):''}${g('year')?` (${g('year')})`:''}${g('pages')?': '+g('pages'):''}.`;
+   else if(st==='osc')txt=`${g('author')}، «${g('title')}» (${g('year')}) ${g('vol')} ${g('journal')}${g('pages')?' '+g('pages'):''}`;
+   else txt=J(g('author'),`«${g('title')}»`,g('journal'),P(g('vol'),'مج'),P(g('issue'),'ع'),g('year'),P(g('pages'),'ص'))+'.';break;
+  case 'آية':txt=st==='apa'?`القرآن الكريم، ${g('sura').replace(/^سورة\s*/,'')}: ${g('aya')}.`:st==='ar'?`[${g('sura').replace(/^سورة\s*/,'')}: ${g('aya')}]`:`القرآن الكريم، سورة ${g('sura').replace(/^سورة\s*/,'')}، الآية ${g('aya')}.`;break;
+  case 'حديث':txt=`أخرجه ${g('src')}${g('no')?`، رقم (${g('no')})`:''}${g('narr')?`، من حديث ${g('narr').replace(/^عن\s*/,'')}`:''}${g('grade')?`، ${g('grade')}`:''}.`;break;
+  case 'نص تشريعي':{const L=g('law')+(g('no')?` رقم (${g('no')})`:'')+(g('year')?` لسنة ${g('year')}`:'');
+   if(st==='osc')txt=`${g('law')}${g('no')?' رقم '+g('no'):''}${g('year')?' لسنة '+g('year'):''}${g('art')?'، م '+g('art'):''}${g('country')?` (${g('country')})`:''}`;
+   else if(st==='apa')txt=`${L}${g('country')?'، '+g('country'):''} (${g('year')||'د.ت'})${g('art')?'، المادة '+g('art'):''}.`;
+   else txt=`${g('art')?`المادة (${g('art')}) من `:''}${L}${g('country')?'، '+g('country'):''}.`;break}
+  case 'حكم قضائي':{const n=g('no')?`الطعن رقم (${g('no')})`+(g('year')?` لسنة ${g('year')}`:''):'';
+   if(st==='osc')txt=`${g('court')}، الطعن رقم ${g('no')} لسنة ${g('year')}${g('date')?` (جلسة ${g('date')})`:''}`;
+   else if(st==='apa')txt=`${g('court')}، ${n} (${g('date')||g('year')}).`;
+   else txt=J(g('court'),g('bench'),n,P(g('date'),'جلسة '))+'.';break}
+  case 'محاضرة':txt=st==='apa'?`${g('author')}. (${g('date')||'د.ت'}). ${g('title')} [محاضرة]. ${g('event')}.${g('url')?' '+g('url'):''}`:J(g('author'),`«${g('title')}»`,P(g('event'),'محاضرة، '),g('date'),g('url'))+'.';break;
+  case 'تغريدة':txt=st==='apa'?`${g('author')} [${g('handle')}]. (${g('date')||'د.ت'}). [تغريدة]. إكس.${g('url')?' '+g('url'):''}`:J(`${g('author')}${g('handle')?` (${g('handle')})`:''}`,'تغريدة على إكس',g('date'),g('url'))+'.';break;
+  default:txt=srcLine(i)}
+ txt=txt.replace(/\s+([،.)])/g,'$1').replace(/،\s*،/g,'،').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/^[،.\s]+/,'').trim();return{txt,miss,old:false}}
+
+function sheetCopyMany(){const L=S.items.filter(i=>S.sel.has(i.id));if(!L.length){toast('حدّد فوائد أولاً');return}
+ const C=L.map(i=>cite(i,cpStyle)),withRef=C.filter(c=>c.txt).length,miss=C.filter(c=>c.txt&&c.miss.length).length,old=C.filter(c=>c.old&&c.txt).length;
+ const bibl=[...new Set(L.map(i=>cite(i,cpStyle,true).txt).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));const sn=CSTYLES.find(x=>x[0]===cpStyle)[1];
+ openSheet(`<div class="hd"><h2>${ic('copy')} نسخ ${L.length} فوائد</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <label class="l" style="margin-top:0">أسلوب التوثيق</label><div class="seg cpst">${CSTYLES.map(([k,n])=>`<span class="chip ${k===cpStyle?'on':''}" data-act="cp_style" data-id="__many" data-s="${k}">${n}</span>`).join('')}</div>
+ <div class="cppv"><div class="cpl">قائمة المراجع (${bibl.length})</div><div class="cpt">${bibl.slice(0,3).map(esc).join('<br>')}${bibl.length>3?`<br><span class="muted">… (+${bibl.length-3})</span>`:''}${bibl.length?'':'<span class="muted">لا توثيق في الفوائد المحددة</span>'}</div>
+ ${L.length-withRef?`<div class="cpmiss">بلا توثيق: ${L.length-withRef}، وتُنسخ نصوصها فقط.</div>`:''}${miss?`<div class="cpmiss">⚠️ مراجع تنقصها خانات لأسلوب ${sn}: ${miss}</div>`:''}${old?`<div class="cpmiss">مراجع نصية قديمة تُنسخ كما هي: ${old}</div>`:''}</div>
+ <div class="cpopts">
+  <button class="cpo" data-act="cp_do" data-id="__many" data-m="text"><b>النصوص فقط</b><small>النصوص (${L.length}) يفصل بينها سطر فارغ</small></button>
+  <button class="cpo" data-act="cp_do" data-id="__many" data-m="both" ${withRef?'':'disabled'}><b>النصوص مع مراجعها</b><small>كل نص وتحته مرجعه بأسلوب ${sn}</small></button>
+  <button class="cpo" data-act="cp_do" data-id="__many" data-m="ref" ${bibl.length?'':'disabled'}><b>قائمة المراجع فقط</b><small>المراجع (${bibl.length}) مرتبة هجائياً بلا تكرار</small></button></div>`)}
+function sheetCopy(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=cite(i,cpStyle);const body=bodyNoTitle(i).replace(YTRE,'').trim();
+ openSheet(`<div class="hd"><h2>${ic('copy')} نسخ</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <label class="l" style="margin-top:0">أسلوب التوثيق</label><div class="seg cpst">${CSTYLES.map(([k,n])=>`<span class="chip ${k===cpStyle?'on':''}" data-act="cp_style" data-id="${id}" data-s="${k}">${n}</span>`).join('')}</div>
+ <div class="cppv"><div class="cpl">المرجع</div><div class="cpt">${c.txt?esc(c.txt):'<span class="muted">لا توثيق لهذه الفائدة بعد</span>'}</div>
+ ${c.miss.length?`<div class="cpmiss">⚠️ ينقصه لأسلوب ${CSTYLES.find(x=>x[0]===cpStyle)[1]}: ${c.miss.map(esc).join('، ')}</div>`:''}${c.old&&c.txt?`<div class="cpmiss">التوثيق نصّي قديم، ويُنسخ كما هو. استعمل «فكّ التوثيق» في التعديل لضبطه بالأسلوب.</div>`:''}</div>
+ <div class="cpopts">
+  <button class="cpo" data-act="cp_do" data-id="${id}" data-m="text"><b>النص فقط</b><small>${esc(body.slice(0,70))}${body.length>70?'…':''}</small></button>
+  <button class="cpo" data-act="cp_do" data-id="${id}" data-m="both" ${c.txt?'':'disabled'}><b>النص مع المرجع</b><small>النص، وتحته المرجع بأسلوب ${CSTYLES.find(x=>x[0]===cpStyle)[1]}</small></button>
+  <button class="cpo" data-act="cp_do" data-id="${id}" data-m="ref" ${c.txt?'':'disabled'}><b>المرجع فقط</b><small>للصقه في حاشية البحث</small></button></div>`)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('نُسخ ✓')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('نُسخ ✓')}catch(_){toast('تعذّر النسخ')}ta.remove()}}
 /* ---------- Google Drive backup ---------- */
 const DRV={tok:null,exp:0,client:null};
@@ -1421,8 +1482,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.49';
+const APP_VER='1.50';
 const CHLOG=[
+['1.50','21 ديسمبر 2026','نسخ التوثيق جاهزاً للبحث العلمي',['زر «نسخ» يفتح ثلاثة خيارات: النص فقط، النص مع المرجع، المرجع فقط.','أربعة أساليب: حاشية عربية، APA، Chicago، OSCOLA، مع معاينة قبل النسخ وتنبيه بالخانات الناقصة.','عند تحديد عدة فوائد: نسخ النصوص، أو النصوص مع مراجعها، أو قائمة مراجع مرتبة هجائياً بلا تكرار.']],
 ['1.49','21 ديسمبر 2026','حقول التوثيق بحسب نوع الفائدة',['تتغير خانات التوثيق بحسب النوع: كتاب، بحث أو مقال، آية، حديث، نص تشريعي، حكم قضائي، محاضرة، تغريدة.','نوعان جديدان: آية وحديث.','يُولَّد نص التوثيق تلقائياً من الخانات، ويظهر معاينة له، ويبقى قابلاً للتعديل.','زر «فكّ التوثيق إلى الخانات» يقرأ التوثيق القديم بالذكاء الاصطناعي ويوزعه على الخانات لتراجعه قبل الحفظ.']],
 ['1.48','21 ديسمبر 2026','قفل رف الصحة',['أصبح رف «الصحة» في «المكتبة الشخصية» من الرفوف المقفلة بالرمز السري، فلا يظهر في البحث ولا في الرفوف حتى تفتح الخزانة.']],
  ['1.47','21 ديسمبر 2026','درجات الفائدة',['أربع درجات: نص منقول، تلخيص، تأليفي، خاطرة وفكرة. وما كان «تأليفي» أو «خاطرة وفكرة» يُنسب إليك تلقائياً ولا يُبحث له عن مصدر خارجي.']],
@@ -1558,7 +1620,10 @@ const A={
   try{const j=parseJSON(await ai('classify',{text:t,topics:topics(),shelves:SHELVES.map(d=>({n:d.n,nb:[...new Set([...d.nb,...S.items.filter(i=>i.field===d.n).map(i=>i.notebook).filter(Boolean)])]}))}));if(j){const m={field:'c_field',type:'c_type',degree:'c_degree',topic:'c_topic',source:'c_source',author:'c_author',volume:'c_volume'};Object.entries(m).forEach(([k,id])=>{if(j[k]&&$('#'+id)){const el2=$('#'+id);if(el2.tagName==='SELECT'){if([...el2.options].some(o=>o.text===j[k]))el2.value=j[k]}else el2.value=j[k]}});if(j.field){$('#c_notebook').innerHTML=nbOpts($('#c_field').value,'');dirty.add('c_field')}if(j.notebook){setNb(j.notebook);dirty.add('c_notebook')}if(j.tags&&j.tags.length)$('#c_tags').value=j.tags.join('، ');if(j.title&&!$('#c_title').value.trim())$('#c_title').value=j.title;if(j.icon&&!capIconManual){capIcon=j.icon;$('#c_iconbtn').textContent=capIcon}toast('صُنّفت ✓')}}catch(e){toast('تعذّر الذكاء، استخدم الاقتراحات المحلية')}
   el.disabled=false;el.innerHTML=ic('spark')+' صنّف بالذكاء'},
  i_fav:d=>{const i=S.items.find(x=>x.id===d.id);i.fav=!i.fav;save();sheetItem(d.id);render()},
- i_copy:d=>{const i=S.items.find(x=>x.id===d.id);copyText(i.text+'\n'+citation(i))},
+ i_copy:d=>sheetCopy(d.id),
+ cp_style:d=>{cpStyle=d.s;localStorage.setItem('cpstyle',d.s);d.id==='__many'?sheetCopyMany():sheetCopy(d.id)},
+ cp_many:()=>sheetCopyMany(),
+ cp_do:d=>{if(d.id==='__many'){const L=S.items.filter(i=>S.sel.has(i.id)),B=i=>bodyNoTitle(i).replace(YTRE,'').trim();let t;if(d.m==='text')t=L.map(B).join('\n\n');else if(d.m==='ref')t=[...new Set(L.map(i=>cite(i,cpStyle,true).txt).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar')).join('\n');else t=L.map(i=>{const c=cite(i,cpStyle).txt;return B(i)+(c?'\n'+(cpStyle==='ar'?'— ':'')+c:'')}).join('\n\n');copyText(t);closeSheet();return}const i=S.items.find(x=>x.id===d.id);if(!i)return;const c=cite(i,cpStyle),b=bodyNoTitle(i).replace(YTRE,'').trim();copyText(d.m==='text'?b:d.m==='ref'?c.txt:b+'\n\n'+(cpStyle==='ar'?'— ':'')+c.txt);closeSheet()},
  i_card:d=>shareCard(S.items.find(x=>x.id===d.id)),
  i_pub:d=>sheetPub(d.id),ev_new:()=>sheetEvent(),gcal_on:()=>gcalConnect(),gcal_off:async()=>{if(!confirm('فصل تقويم Google عن التطبيق؟'))return;try{await calApi('gcal_off');await calStatus(true);sheetSettings();toast('فُصل تقويم Google')}catch(e){toast('تعذّر: '+e.message)}},ev_add:()=>evAdd(),cal_refresh:async()=>{await loadCal(true);sheetSettings();toast('حُدّثت المواعيد')},i_remind:d=>{const i=S.items.find(x=>x.id===d.id);const t=new Date();t.setDate(t.getDate()+1);t.setHours(20,0,0,0);sheetEvent({title:'مراجعة: '+(i.title||autoTitle(i.text)),notes:bodyNoTitle(i).slice(0,600),url:location.origin+'/#i='+i.id,date:t.getTime()})},qn_save:()=>qnSave(),qn_mic:()=>qnRec(),qn_arch:(d,el)=>qnArchive(d.id,el),qn_apply:d=>qnApply(d.id),p_ai:(d,el)=>pubAI(d,el),p_x:(d,el)=>pubX(d,el),p_note:(d,el)=>pubNote(d,el),p_fmt:d=>pubFmt(d),p_undo:d=>pubUndo(d),p_slidere:async d=>{const i=S.items.find(x=>x.id===d.id);await drawSlide(i)},p_ig:(d,el)=>pubIG(d,el),p_wa:()=>pubWA(),p_wacopy:async()=>{try{await navigator.clipboard.writeText($('#p_wa').value);toast('نُسخ النص ✓')}catch(e){toast('تعذّر النسخ')}},
  soc_on:d=>socConnect(d.p),soc_off:async d=>{if(!confirm('فصل الحساب عن التطبيق؟ يمكنك ربطه لاحقاً.'))return;try{await socApi('disconnect',{platform:d.p});await socLoad(true);toast('فُصل الحساب');sheetSettings()}catch(e){toast('تعذّر: '+e.message)}},
