@@ -411,7 +411,7 @@ function minsDiff(a,b){const f=tz=>{const p=Object.fromEntries(new Intl.DateTime
 function homeClock(){const h=homeTz(),d=minsDiff(h,devTz()),z=tzInfo(h);const t=new Intl.DateTimeFormat('en-US',{timeZone:h,hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date()).replace(/\s?[AP]M/,'');
  const hh=Math.floor(Math.abs(d)/60),mm=Math.abs(d)%60,ds=d===0?'التوقيت نفسه':(d>0?'تسبقك بـ ':'تتأخر عنك ')+(hh?hh+' س':'')+(mm?' '+mm+' د':'');
  return `<div class="zhome" id="clkh"><span class="zhi">🏠</span><span class="zhn">${z.flag} ${esc(z.name)}</span><b>${t}</b><small>${ds}</small></div>`}
-function tzPill(){const z=tzInfo();return `<div class="zpill ${isAway()?'away':''}" id="clkz" data-tz="${esc(z.tz)}"><span class="zflag">${z.flag}</span><span class="zname">${esc(z.name)}</span><span class="zsep"></span><span id="clks">${clkS()}</span></div>`}
+function tzPill(){const z=tzInfo();return `<div class="zpill ${isAway()?'away':''}" id="clkz" data-tz="${esc(z.tz)}"><span class="zflag">${z.flag}</span><span class="zname">${esc(z.name)}</span>${isAway()?'<span class="zair" aria-label="مسافر">✈️</span>':''}<span class="zsep"></span><span id="clks">${clkS()}</span></div>`}
 setInterval(()=>{const z=document.getElementById('clkz');if(!z)return;if(z.dataset.tz!==devTz()){if(S.tab==='home')render();return}const h=document.getElementById('clkh');if(h&&new Date().getSeconds()===0)h.outerHTML=homeClock()},1000);
 function heroHTML(d){
  const now=new Date();
@@ -1311,8 +1311,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.33';
+const APP_VER='1.34';
 const CHLOG=[
+ ['1.34','20 ديسمبر 2026','رمز السفر',['تظهر ✈️ بجانب اسم المدينة حين تكون مسافراً خارج بلدك.']],
  ['1.33','20 ديسمبر 2026','اسم المدينة في الساعة',['تعرض الساعة اسم العاصمة أو المدينة الرئيسية مع علم الدولة بدل اسم الدولة، مثل: 🇦🇪 أبوظبي.']],
  ['1.32','20 ديسمبر 2026','إصلاح الرئيسية',['إزالة الفراغ الكبير في مربع التاريخ والمواعيد: كانت ريشة الخلفية تأخذ مكاناً بدل أن تكون خلف المحتوى.']],
  ['1.31','20 ديسمبر 2026','البحث السريع',['أيقونة بحث في الشريط العلوي تظهر في كل الصفحات وتفتح البحث مباشرة.','شريط بحث في أعلى الرئيسية يبحث في كل الفوائد.']],
