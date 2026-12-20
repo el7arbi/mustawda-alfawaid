@@ -111,14 +111,19 @@ async function xMedia(tok, url) {
   await jfetch(`https://api.x.com/2/media/upload/${id}/finalize`, { method: 'POST', headers: H });
   return String(id);
 }
-async function xPost(auth, { tweets, item_id, image_url }) {
+async function xPost(auth, { tweets, item_id, image_url, images }) {
   const list = (tweets || []).map(s => String(s).trim()).filter(Boolean).slice(0, 15);
   if (!list.length) throw Object.assign(new Error('النص فارغ'), { status: 400 });
   const tok = await xToken(auth); const a = await getAcc(auth, 'x');
+  const per = list.map((_, n) => [].concat((images && images[n]) || []).filter(Boolean).slice(0, 4));
+  if (image_url && !per[0].length) per[0] = [image_url];
   const out = []; let prev = null;
-  const mid = image_url ? await xMedia(tok, image_url) : null;
-  for (const text of list) {
-    const body = prev ? { text, reply: { in_reply_to_tweet_id: prev } } : (mid ? { text, media: { media_ids: [mid] } } : { text });
+  for (let n = 0; n < list.length; n++) {
+    const text = list[n], mids = [];
+    for (const u of per[n]) mids.push(await xMedia(tok, u));
+    const body = { text };
+    if (prev) body.reply = { in_reply_to_tweet_id: prev };
+    if (mids.length) body.media = { media_ids: mids };
     const r = await jfetch('https://api.x.com/2/tweets', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) });
     prev = r.data.id; out.push(prev);
   }

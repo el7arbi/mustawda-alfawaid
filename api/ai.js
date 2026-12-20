@@ -6,7 +6,7 @@ const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام ق
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
 const TIER = { title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT,
-  tashkeel: MAIN, generate: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
+  tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP };
 const pickModel = mode => TIER[mode] || MAIN;
 const FIELDS = 'الشريعة الإسلامية، الآداب والرقائق والحكمة، التاريخ والسير والأعلام، القانون، علم النفس، الأسرة، علم الاجتماع، الفلسفة والفكر، اللغة والبلاغة، التنمية البشرية، الاقتصاد وإدارة الأعمال، مكتبتي الخاصة، صندوق الأفكار';
@@ -78,6 +78,8 @@ ${STYLE}`;
     const lvl = p.level === 'rasin' ? 'مستوى لغوي رصين أقرب للأكاديمي.' : 'مستوى لغوي مبسط يفهمه العامة.';
     return `أنت وكيل محتوى عربي. حوّل الفوائد المعطاة إلى: ${modes[p.kind] || modes.caption} ${lvl} ${STYLE} انسب كل معلومة لمصدرها كما وردت فقط، وما كان «خاطرتي» فلا تنسبه لأحد.`;
   }
+  if (mode === 'pubnote') return `أنت محرر محتوى عربي لحساب «يحيى الحربي» (باحث ومستشار أسري) على إنستغرام وإكس. ستُعطى فائدة، وكابشن إنستغرام الحالي، ونص إكس الحالي (التغريدات مفصولة بسطر ---)، وتوجيهاً من صاحب الحساب. التوجيه قد يطلب إضافة (تعريف مصطلح، جملة تعليق، وقفة) أو تعديلاً (اختصار، تغيير صياغة، حذف، تغيير الوسوم) على المنصتين أو على إحداهما. نفّذ التوجيه وحده بدقة، وأبقِ ما لم يطلب تغييره كما هو حرفياً، ولا تغيّر نص الحديث أو الآية أو القول المنقول ولا تخريجه. إن طلب إضافة إيضاحية فأضفها في الكابشن قبل سطر المصدر 📚، وفي إكس تغريدةً مستقلة بعد الأولى، واكتبها كذلك لشريحة إيضاح. في شرح الألفاظ اعتمد المعاني المعروفة عند أهل العلم ولا تنسبها إلى كتاب بعينه، ولا تخترع حديثاً ولا قولاً ولا مصدراً. كل تغريدة لا تتجاوز 270 حرفاً، والكابشن لا يتجاوز 2000 حرف. ${STYLE} أجب بـ JSON فقط بهذا الشكل:
+{"caption":"الكابشن كاملاً بعد التنفيذ","x":"نص إكس كاملاً بعد التنفيذ، التغريدات مفصولة بسطر ---","slide_title":"عنوان شريحة الإيضاح من كلمتين إلى أربع، أو فارغ إن لم يطلب إضافة إيضاحية","slide":"نص شريحة الإيضاح في أسطر قصيرة حتى 320 حرفاً، وسطر فارغ بين كل تعريف أو نقطة وأخرى، أو فارغ","summary":"سطر واحد يصف ما نفّذته"}`;
   if (mode === 'idea') return `أنت مقيّم أفكار. لكل خاطرة معطاة اكتب: الجوهر في سطر، مواطن القوة، مواطن الضعف أو الأسئلة المفتوحة، الصلة بباقي الخواطر، والمخرج المقترح (مقال، حلقة، فصل، منشور، بحث، مشروع). ${STYLE}`;
   return STYLE;
 }
@@ -94,6 +96,7 @@ function userMsg(mode, p) {
       : 'شكّلاً جزئياً: ضع حركات أواخر الكلمات (الإعراب والبناء) حيث تفيد، وشكّل الكلمات التي قد تلتبس قراءتها أو تشتبه بغيرها (مثل: عِلم/عَلَم، حُكم/حَكَم، قَدَّر/قَدَر) وما يحتاج ضبطاً لأمن اللبس، واترك بقية الحروف بلا تشكيل.';
     return `أنت مدقق لغوي متخصص في ضبط النص العربي بالشكل. ${lv} اترك الرموز ⟦0⟧ ⟦1⟧ وأمثالها كما هي تماماً في مواضعها، ولا تغيّر أي كلمة ولا ترتيبها ولا علامات الترقيم ولا الأسطر ولا الأرقام ولا الروابط ولا الكلمات الأجنبية ولا الرموز، وأبقِ الآيات والأحاديث كما هي مع ضبطها ضبطاً صحيحاً. أجب بـ JSON فقط: {"title":"العنوان مشكولاً","text":"النص مشكولاً"}`;
   }
+  if (mode === 'pubnote') return `الفائدة:\n${String(p.text || '').slice(0, 3000)}\nالمصدر: ${p.cite || 'غير مذكور'}${p.grade ? ' (' + p.grade + ')' : ''}\n\nكابشن إنستغرام الحالي:\n${String(p.caption || '').slice(0, 2200)}\n\nنص إكس الحالي:\n${String(p.x || '').slice(0, 4000)}\n\nتوجيه صاحب الحساب:\n${String(p.note || '').slice(0, 1000)}`;
   if (mode === 'connect') return `الفائدة الجديدة:\n${p.text}\n\nالمرشحات:\n${(p.candidates || []).map(c => `[${c.id}] ${c.text}`).join('\n')}`;
   return (p.items || []).map((i, n) => `(${n + 1}) ${i.text}\nالمصدر: ${[i.author, i.source, i.volume].filter(Boolean).join('، ') || 'غير مذكور'} | الدرجة: ${i.degree} | الموضوع: ${i.topic || '-'}`).join('\n\n') + (p.note ? `\n\nملاحظة المستخدم: ${p.note}` : '');
 }
@@ -145,7 +148,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode), max_tokens: mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode), max_tokens: mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });
