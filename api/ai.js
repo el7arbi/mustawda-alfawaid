@@ -6,14 +6,23 @@ const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام ق
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
 const TIER = { title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT,
-  tashkeel: MAIN, generate: MAIN, idea: MAIN,
+  tashkeel: MAIN, generate: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP };
 const pickModel = mode => TIER[mode] || MAIN;
 const FIELDS = 'الشريعة الإسلامية، القانون، علم النفس، الأسرة، علم الاجتماع، الفلسفة والفكر، اللغة والأدب، التنمية البشرية، الاقتصاد وإدارة الأعمال، مكتبتي الخاصة، صندوق الأفكار';
 const TYPES = 'كتاب، بحث/مقال، نص تشريعي، حكم قضائي، محاضرة، تغريدة، محادثة، تجربة، أخرى';
 const STYLE = 'اكتب بالعربية الفصحى المبسطة بأسلوب إنساني طبيعي، بلا حشو ولا عبارات آلية، ولا تخترع مصدراً أو معلومة غير موجودة في المدخلات.';
 
+const SRC_SYS = `أنت باحث توثيق علمي دقيق. مهمتك: إيجاد المصدر الأصلي الموثوق للفائدة المعطاة باستعمال البحث في الويب.
+قواعد صارمة:
+- لا تخترع مصدراً ولا رابطاً ولا رقم صفحة. كل رابط تذكره يجب أن يكون قد ظهر حرفياً في نتائج بحثك.
+- قدّم المصادر الأصلية والرسمية: الآيات من موقع المصحف (quran.com أو tanzil.net) مع اسم السورة ورقم الآية؛ الأحاديث من الدرر السنية dorar.net مع المحدث ودرجة الحديث؛ التشريعات الإماراتية من المواقع الرسمية (uaelegislation.gov.ae أو moj.gov.ae) مع رقم القانون والمادة؛ الأحكام القضائية من مواقع المحاكم؛ الكتب من الشاملة أو ناشرها مع المؤلف والجزء والصفحة إن ظهرت؛ وفي علم النفس والاجتماع: الدراسات المحكّمة أو المراجع الأكاديمية.
+- إن كانت الفائدة رأياً عاماً أو حكمة شائعة لا أصل محدداً لها فقل ذلك ولا تفترض مصدراً.
+- مصدران إلى ثلاثة على الأكثر، الأقوى أولاً.
+أجب بـ JSON فقط بلا أي نص قبله أو بعده:
+{"sources":[{"kind":"quran|hadith|law|judgment|book|article|study|web","title":"اسم الكتاب أو المقال أو الصفحة","author":"","work":"السورة والآية، أو رقم القانون والمادة، أو الجزء والصفحة","url":"","confidence":"high|medium|low","note":"سطر: كيف يطابق هذا المصدر الفائدة"}],"none_reason":"إن لم تجد مصدراً"}`;
 function system(mode, p) {
+  if (mode === 'sources') return SRC_SYS;
   if (mode === 'classify') {
     const sh = (p.shelves || []).map(x => `- ${x.n}: ${(x.nb || []).join('، ') || '(بلا رفوف)'}`).join('\n');
     return `أنت مساعد تصنيف لفوائد علمية منظمة في مكتبات (فروع المعرفة)، وفي كل مكتبة رفوف (موضوعات كبرى):
@@ -60,6 +69,7 @@ ${sh}
 
 function userMsg(mode, p) {
   if (mode === 'classify' || mode === 'title' || mode === 'archive') return p.text;
+  if (mode === 'sources') return `المكتبة: ${p.field || ''}${p.notebook ? ' › ' + p.notebook : ''}\nما ذُكر في الفائدة عن مصدرها: ${p.known || 'لا شيء'}\n\nنص الفائدة:\n${String(p.text || '').slice(0, 6000)}`;
   if (mode === 'tashkeel') return JSON.stringify({ title: p.title || '', text: p.text || '' });
   if (mode === 'title') return `ضع عنواناً قصيراً دقيقاً جذاباً للفائدة (3 إلى 9 كلمات) يعبّر عن مضمونها بلا مبالغة، واختر إيموجي واحداً يناسب موضوعها. أجب بـ JSON فقط: {"title":"...","icon":"..."}`;
   if (mode === 'tashkeel') {
@@ -70,6 +80,35 @@ function userMsg(mode, p) {
   }
   if (mode === 'connect') return `الفائدة الجديدة:\n${p.text}\n\nالمرشحات:\n${(p.candidates || []).map(c => `[${c.id}] ${c.text}`).join('\n')}`;
   return (p.items || []).map((i, n) => `(${n + 1}) ${i.text}\nالمصدر: ${[i.author, i.source, i.volume].filter(Boolean).join('، ') || 'غير مذكور'} | الدرجة: ${i.degree} | الموضوع: ${i.topic || '-'}`).join('\n\n') + (p.note ? `\n\nملاحظة المستخدم: ${p.note}` : '');
+}
+
+// بحث المصادر: بحث ويب من جهة الخادم، ثم لا يُقبل إلا رابط ظهر فعلاً في نتائج البحث
+async function findSources(key, payload, content) {
+  let messages = [{ role: 'user', content }];
+  const seen = new Map(); let final = null;
+  for (let turn = 0; turn < 4; turn++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: pickModel('sources'), max_tokens: 2500, system: SRC_SYS, messages,
+        tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4 }] })
+    });
+    const j = await r.json();
+    if (!r.ok) { const m = (j.error && j.error.message) || 'upstream'; throw Object.assign(new Error(/web.?search/i.test(m) ? 'البحث في الويب غير مفعّل لمفتاح Claude: فعّله من Console ← Settings ← Privacy/Tools (Web search)' : m), { status: 502 }); }
+    for (const b of j.content || []) if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(x => x.url && seen.set(x.url.replace(/[#?].*$/, '').replace(/\/$/, ''), x.title || ''));
+    if (j.stop_reason === 'pause_turn') { messages = messages.concat([{ role: 'assistant', content: j.content }]); continue; }
+    final = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    break;
+  }
+  let out = { sources: [] };
+  try { const m = String(final || '').match(/\{[\s\S]*\}/); if (m) out = JSON.parse(m[0]); } catch (e) {}
+  const norm = u => String(u || '').replace(/[#?].*$/, '').replace(/\/$/, '');
+  out.sources = (Array.isArray(out.sources) ? out.sources : []).slice(0, 3).map(s => {
+    const ok = s.url && seen.has(norm(s.url));
+    return { kind: s.kind || 'web', title: String(s.title || seen.get(norm(s.url)) || '').slice(0, 240), author: String(s.author || '').slice(0, 160), work: String(s.work || '').slice(0, 200), url: ok ? s.url : '', confidence: s.confidence || 'low', note: String(s.note || '').slice(0, 300) };
+  }).filter(s => s.url || (s.title && s.confidence !== 'low' && ['quran', 'hadith', 'book', 'law', 'judgment'].includes(s.kind)));
+  out.searched = seen.size;
+  return out;
 }
 
 module.exports = async (req, res) => {
@@ -86,6 +125,7 @@ module.exports = async (req, res) => {
     const { mode, payload = {} } = body;
     const content = userMsg(mode, payload);
     if (!content || content.length > 24000) return res.status(400).json({ error: 'bad input' });
+    if (mode === 'sources') return res.status(200).json(await findSources(key, payload, content));
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },

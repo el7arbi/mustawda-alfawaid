@@ -278,7 +278,14 @@ details.c summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:15px}
 .nbs{margin-top:-2px}.tr .nbk span:first-child{font-weight:600}
 
 /* brand + media */
-h1.brand{display:flex;align-items:center;gap:8px}h1.brand img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(90,200,255,.45))}h1.brand.bh{font-size:23px;gap:10px}h1.brand.bh img{width:54px;height:42px;filter:drop-shadow(0 0 8px rgba(90,200,255,.6)) drop-shadow(0 0 2px rgba(255,255,255,.35))}
+h1.brand{display:flex;align-items:center;gap:8px}h1.brand img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(90,200,255,.45))}h1.brand.bh{font-size:23px;gap:10px}h1.brand.bh img{width:54px;height:42px;filter:drop-shadow(0 0 8px rgba(90,200,255,.6)) drop-shadow(0 0 2px rgba(255,255,255,.35));animation:qglow 5.5s ease-in-out infinite;will-change:filter,transform}
+@keyframes qglow{0%,100%{filter:drop-shadow(0 0 6px rgba(90,200,255,.45)) drop-shadow(0 0 2px rgba(255,255,255,.3));transform:translateY(0) rotate(0)}35%{filter:drop-shadow(0 0 14px rgba(125,211,252,.85)) drop-shadow(0 0 4px rgba(240,171,252,.55));transform:translateY(-1.5px) rotate(-2deg)}70%{filter:drop-shadow(0 0 9px rgba(167,139,250,.7)) drop-shadow(0 0 3px rgba(255,255,255,.4));transform:translateY(.5px) rotate(1deg)}}
+@media (prefers-reduced-motion:reduce){h1.brand.bh img{animation:none}}
+.srcb{cursor:pointer}.srcb.no{opacity:.6}.srcb.sg{color:#F59E0B}
+.srcc{padding:6px 14px}.srow{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}.srow:last-child{border-bottom:0}.sk{font-size:20px;line-height:1.4}.sbody{flex:1;min-width:0}.sbody b{display:block;font-size:15px;line-height:1.6}.sbody small{display:block;color:var(--muted);font-size:13px}.sbody .sn{font-size:12.5px;margin-top:2px}
+.sm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sb{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;white-space:nowrap}.sb.ok{color:#10B981;border-color:rgba(16,185,129,.45)}.sb.sg{color:#F59E0B;border-color:rgba(245,158,11,.5)}.sb.nt{color:#60A5FA;border-color:rgba(96,165,250,.45)}.sb.me{color:#C084FC;border-color:rgba(192,132,252,.45)}.sb.lk{color:var(--primary);border-color:var(--primary)}
+.sa{display:flex;gap:14px;margin-top:6px;font-size:13px}.sa a{cursor:pointer;color:var(--primary)}.sa a:last-child{color:var(--danger)}
+.srcc .none{color:var(--muted);font-size:14px;padding:8px 0}
 .alogo{width:210px;max-width:62vw;display:block;margin:0 auto;filter:drop-shadow(0 6px 24px rgba(60,170,255,.28))}
 html:not([data-skin=cosmos]) .alogo{filter:invert(1) hue-rotate(180deg) drop-shadow(0 4px 12px rgba(0,0,0,.12))}
 .hero{position:relative;overflow:hidden}.hero .hwm{position:absolute;left:-18px;bottom:-14px;width:170px;opacity:.16;pointer-events:none;transform:rotate(-6deg);z-index:0}
@@ -482,7 +489,7 @@ let S={deck:(()=>{try{return localStorage.getItem('deck')||''}catch(e){return ''
 function loadLocal(){let d=[];try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!d){for(const k of OLD){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.length){d=o;break}}catch(e){}}}
  S.items=(d||[]).map(fix)}
-const fix=i=>{const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'خاطرتي',source:'',author:'',volume:'',topic:'',tags:'',links:[],idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
+const fix=i=>{const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'خاطرتي',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
 loadLocal();
 document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
@@ -494,13 +501,14 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const rememberUser=u=>{try{if(u)localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}));}catch(e){}};
 const cachedUser=()=>{try{return JSON.parse(localStorage.getItem('lastUser')||'null')}catch(e){return null}};
 let user=null,synced={},busy=false,cstat=cloud?'off':'local';
-const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
-const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
+const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
+const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}
  if(cloud&&user)sync();
- clearTimeout(driveT);driveT=setTimeout(()=>driveAuto(),12000)}
+ clearTimeout(driveT);driveT=setTimeout(()=>driveAuto(),12000);clearTimeout(srcTm);srcTm=setTimeout(()=>srcSweep(),1500)}
+var srcTm=null;
 async function sync(){
  if(busy){setTimeout(sync,700);return}busy=true;
  try{
@@ -518,7 +526,7 @@ async function pull(){
  const remote=data.map(unrow);synced={};remote.forEach(r=>synced[r.id]=sig(r));
  const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id));
  S.items=remote.concat(lo);try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}
- cstat='ok';if(lo.length)sync();
+ cstat='ok';if(lo.length)sync();setTimeout(()=>srcSweep(),1200);
 }
 async function login(signup){
  const email=$('#a_email').value.trim(),password=$('#a_pass').value;
@@ -596,7 +604,7 @@ function itemCard(i,term){
  ${S.selMode?`<span class="pick" data-act="pick" data-id="${i.id}">${sel?ic('check'):''}</span>`:''}
  ${mStrip(i.media)}${i.title?`<div class="ttl"><span class="emo">${esc(i.icon||'')}</span><span>${hl(i.title,term)}</span></div>`:''}<div class="tx">${hl(bodyNoTitle(i).replace(YTRE,'').trim()||(i.title?'':'فيديو يوتيوب'),term)}</div>
  <div class="m"><span class="bd"><i style="background:${dcol(i.field)}"></i>${i.notebook?shelfE(i.notebook):libE(i.field)} ${esc(i.notebook||i.field)}</span>
- <span class="bd">${esc(i.degree)}</span>${srcLine(i)?`<span>${esc(srcLine(i))}</span>`:''}
+ <span class="bd">${esc(i.degree)}</span>${srcChip(i)}
  ${i.topic?`<span class="bd">${esc(i.topic)}</span>`:''}
  ${i.links&&i.links.length?`<span class="bd">${ic('link').replace('class="i"','class="i" style="width:13px;height:13px"')} ${i.links.length}</span>`:''}
  ${i.idea?'<span class="bd" style="color:var(--accent)">خاطرة للمختبر</span>':''}
@@ -936,7 +944,7 @@ function applySug(k,v){
 function saveCapture(){
  let text=$('#c_text').value.trim();if(!text){toast('اكتب الفائدة أولاً');return}
  if($('#c_source').value.trim()||$('#c_volume').value.trim()){const t2=text.replace(/\n\s*[—–-]{1,2}\s*[^\n]+$/,'').trim();if(t2)text=t2}
- const nbv=$('#c_notebook').value;const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),idea:$('#c_idea').checked,links:[...capLinks],media:withYT(capMedia,text)};d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
+ const nbv=$('#c_notebook').value;const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),src_state:'',idea:$('#c_idea').checked,links:[...capLinks],media:withYT(capMedia,text)};d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
  if(capUp>0){toast('انتظر حتى يكتمل الرفع');return}
  capNew=[];if(capGone.length&&sb){sb.storage.from('media').remove(capGone);capGone=[]}
  if(editId)Object.assign(S.items.find(i=>i.id===editId),d);else S.items.push(fix(d));
@@ -950,7 +958,8 @@ function sheetItem(id){
  const rel=(i.links||[]).map(l=>S.items.find(x=>x.id===l)).filter(Boolean);
  openSheet(`<div class="hd"><h2>${libE(i.field)} ${esc(i.field)}${i.notebook?' › '+shelfE(i.notebook)+' '+esc(i.notebook):''} <span style="color:var(--muted);font-weight:400;font-size:14px">· ${esc(i.type)}</span></h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card">${i.title?`<div class="vttl"><span class="emo">${esc(i.icon||'')}</span><span>${esc(i.title)}</span></div>`:''}<div class="serif" style="font-size:24px;line-height:2.05;white-space:pre-wrap">${linkify(bodyNoTitle(i).replace(YTRE,'').trim())}</div></div>${mView(i.media)}
- <div class="card" style="padding:6px 16px">${[['الدرجة',i.degree],['المؤلف',i.author],['المصدر',i.source],['الجزء والصفحة',i.volume],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]).map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>
+ <div class="card" style="padding:6px 16px">${[['الدرجة',i.degree],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]).map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>
+ ${srcSection(i)}
  ${rel.length?`<div class="sec"><span>فوائد مرتبطة</span></div>${rel.map(r=>`<div class="rel" data-act="open" data-id="${r.id}"><span>${esc(r.text.slice(0,140))}${r.text.length>140?'…':''}</span></div>`).join('')}`:''}
  <div class="tool" style="margin-top:16px;grid-template-columns:repeat(4,1fr)"><button data-act="i_fav" data-id="${id}">${ic('star')}${i.fav?'إزالة':'مفضلة'}</button><button data-act="i_card" data-id="${id}">${ic('img')}بطاقة</button><button data-act="i_copy" data-id="${id}">${ic('copy')}نسخ</button><button data-act="i_edit" data-id="${id}">${ic('edit')}تعديل</button></div>
  ${isQuick(i)?`<button class="btn w" style="margin-top:12px" data-act="qn_arch" data-id="${id}">${ic('spark')} أرشفة ونقل${QSUG[id]?' ← '+esc(QSUG[id].field):''}</button>`:''}
@@ -1473,6 +1482,7 @@ function sheetSettings(){
  ${socCard()}
  <div class="card"><b>القفل ببصمة الوجه</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">${LOCK.on()?'مفعّل: يُفتح التطبيق ببصمة الوجه عند فتحه أو العودة إليه بعد ثلاث دقائق.':'يبقى دخولك محفوظاً، ويُفتح التطبيق ببصمة وجهك بدل كلمة المرور.'}</div><div class="row" style="margin-top:10px"><button class="btn ${LOCK.on()?'g':''}" data-act="lk_toggle">${LOCK.on()?'إيقاف القفل':'تفعيل بصمة الوجه'}</button></div></div>
  ${calCard()}
+ ${srcCard()}
  <div class="card"><b>نسخة في Google Drive</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 10px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div>
  <button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button></div>
  <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">تُحفظ نسخة يومية تلقائياً في درايف: مشاريعي في كلود ← مختبر التطبيقات ← معين المعرفة ← 05 نسخ البيانات. للاسترجاع نزّل ملف JSON من اليوم المطلوب ثم اختره هنا.</div><div class="row" style="margin-top:10px"><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استرجاع من نسخة</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
@@ -1704,6 +1714,96 @@ Object.assign(A,{
  tm_add:d=>{if(!TMR)return;TMR.end+= +d.m*MIN;try{localStorage.setItem('timer',JSON.stringify(TMR))}catch(e){}}
 });
 if(TMR&&TMR.end<=Date.now()){const l=TMR.label;TMR=null;try{localStorage.removeItem('timer')}catch(e){}setTimeout(()=>toast('انتهى المؤقّت أثناء غيابك: '+l),1500)}
+
+/* ---------- المصادر: لكل فائدة مصدرها ---------- */
+const SURAH='الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس'.split(' ').map(x=>x.replace('_',' '));
+const SURAH_N=(()=>{const m={};SURAH.forEach((n,k)=>{m[norm(n)]=k+1;m[norm(n.replace(/^ال/,''))]=m[norm(n.replace(/^ال/,''))]||k+1});return m})();
+const ME_NB=['كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','مقالاتي في سبستيك','الهوية والرؤية والمنهج'];
+const isMine=i=>i.degree==='خاطرتي'||ME_NB.includes(i.notebook)||i.topic==='مخططات وأوراق عمل';
+const arDig=s=>String(s).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632);
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+const SRC_KIND={quran:'آية',hadith:'حديث',law:'تشريع',judgment:'حكم قضائي',book:'كتاب',article:'مقال',study:'دراسة',web:'موقع',video:'فيديو',me:'كتاباتي'};
+function localSrc(i){
+ const out=[],add=s=>{if(out.some(x=>(s.url&&x.url===s.url)||(x.title===s.title&&(x.work||'')===(s.work||''))))return;out.push(Object.assign({id:uid(),at:Date.now(),author:'',work:'',url:''},s))};
+ if(isMine(i))add({kind:'me',title:i.topic==='مخططات وأوراق عمل'?'من ملفات يحيى الحربي — مخططات وأوراق عمل':'من كتابات يحيى الحربي',author:'يحيى الحربي',work:i.created?nf({year:'numeric',month:'long'}).format(new Date(i.created)):'',origin:'me',status:'verified'});
+ if(i.source||i.author)add({kind:i.type==='نص تشريعي'?'law':i.type==='حكم قضائي'?'judgment':i.type==='بحث/مقال'?'article':'book',title:i.source||i.author,author:i.source?i.author||'':'',work:i.volume||'',origin:'note',status:'verified'});
+ const t=String(i.text||'');
+ (t.match(/https?:\/\/[^\s)»"'<>\]]+/g)||[]).slice(0,4).forEach(u=>add({kind:/youtu\.?be/.test(u)?'video':'web',title:hostOf(u),url:u,origin:'note',status:'verified'}));
+ const qre=/[\[(﴾]\s*(?:سورة\s+)?([\u0621-\u064A]+(?:\s[\u0621-\u064A]+)?)\s*[:،\-–]\s*(?:الآية\s*|آية\s*)?([\d\u0660-\u0669]+)(?:\s*[-–]\s*([\d\u0660-\u0669]+))?\s*[\])]/g;let m,qn=0;
+ while((m=qre.exec(t))&&qn<3){const sn=SURAH_N[norm(m[1])];if(!sn)continue;const a=arDig(m[2]),b=m[3]?arDig(m[3]):'';qn++;
+  add({kind:'quran',title:'القرآن الكريم — سورة '+SURAH[sn-1],work:'الآية '+a+(b?'–'+b:''),url:`https://quran.com/${sn}/${a}${b?'-'+b:''}`,origin:'note',status:'verified'})}
+ const hr=/(رواه|أخرجه)\s+([^\n.،؛()\[\]]{3,50})/g;let hn=0;while((m=hr.exec(t))&&hn<2){hn++;add({kind:'hadith',title:m[1]+' '+m[2].trim(),origin:'note',status:'verified'})}
+ const lr=/(?:^|\n)\s*(?:المصدر|المرجع|المراجع)\s*[:：]\s*([^\n]{3,200})/g;while((m=lr.exec(t)))add({kind:/https?:/.test(m[1])?'web':'book',title:m[1].trim(),origin:'note',status:'verified'});
+ return out}
+function srcState(i){const s=i.sources||[];return s.length?(s.some(x=>x.origin==='ai')?'searched':'local'):'none'}
+function srcRefresh(i){const keep=(i.sources||[]).filter(s=>s.origin==='ai'||s.origin==='user');const loc=localSrc(i).filter(s=>!keep.some(k=>(s.url&&k.url===s.url)||k.title===s.title));i.sources=loc.concat(keep);const st=srcState(i);i.src_state=i.src_state==='notfound'&&st==='none'?'notfound':st}
+let srcQ=[],srcBusy=false;
+const SRC_SINCE=(()=>{try{let v=+localStorage.getItem('srcSince');if(!v){v=Date.now();localStorage.setItem('srcSince',v)}return v}catch(e){return Date.now()}})();
+function srcAutoOn(){try{return localStorage.getItem('srcAuto')!=='0'}catch(e){return true}}
+function srcSweep(){let ch=false;
+ S.items.forEach(i=>{if(!i.src_state){srcRefresh(i);ch=true}});
+ if(S.aiOn&&srcAutoOn())S.items.filter(i=>i.src_state==='none'&&!isMine(i)&&i.created>=SRC_SINCE&&!srcQ.includes(i.id)&&!(i.media||[]).some(m=>m.k==='img'&&!String(i.text||'').trim())).forEach(i=>srcQ.push(i.id));
+ if(ch){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}if(cloud&&user)sync()}
+ srcRun()}
+async function srcRun(){if(srcBusy||!srcQ.length)return;srcBusy=true;
+ while(srcQ.length){const id=srcQ.shift();const i=S.items.find(x=>x.id===id);if(!i)continue;
+  try{await srcAI(i,true)}catch(e){console.warn('src',e);if(/غير مفعّل|401|403|credit|balance/i.test(e.message)){toast('بحث المصادر: '+e.message);srcQ=[];break}}
+  await new Promise(r=>setTimeout(r,1200))}
+ srcBusy=false;S.srcBatch=null;if(S.tab!=='review')render()}
+async function srcAI(i,quiet){
+ const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;
+ const known=(i.sources||[]).filter(s=>s.origin!=='me').map(s=>[s.title,s.author,s.work,s.url].filter(Boolean).join('، ')).join(' | ');
+ const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({mode:'sources',payload:{text:(i.title?i.title+'\n':'')+bodyNoTitle(i),field:i.field,notebook:i.notebook,known}})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error||('خطأ '+r.status));
+ const got=(j.sources||[]).filter(s=>!(i.sources||[]).some(x=>(s.url&&x.url===s.url)||(x.title===s.title&&x.work===s.work)));
+ i.sources=(i.sources||[]).concat(got.map(s=>({id:uid(),at:Date.now(),kind:s.kind,title:s.title,author:s.author||'',work:s.work||'',url:s.url||'',note:s.note||'',conf:s.confidence||'low',origin:'ai',status:'suggested'})));
+ i.src_state=got.length?'searched':(i.sources.length?srcState(i):'notfound');if(!got.length&&j.none_reason)i.src_note=j.none_reason;
+ save();if(S.batch)S.batch.done++;
+ if(!quiet){toast(got.length?'وُجد '+got.length+' مصدر مقترح ✓':'لم يُعثر على مصدر محدد');}
+ return got.length}
+function srcBadge(s){return s.origin==='me'?'<span class="sb me">من كتاباتي</span>':s.status==='suggested'?'<span class="sb sg">مقترح · يحتاج تحقق</span>':s.origin==='note'?'<span class="sb nt">من نص الفائدة</span>':'<span class="sb ok">موثّق ✓</span>'}
+function srcRow(i,s,manage){return `<div class="srow"><div class="sk">${s.kind==='me'?'✍️':s.kind==='quran'?'📖':s.kind==='hadith'?'📿':s.kind==='law'?'⚖️':s.kind==='judgment'?'🏛️':s.kind==='video'?'🎬':s.url?'🔗':'📚'}</div><div class="sbody">
+ <b>${esc(s.title||hostOf(s.url))}</b>${s.author||s.work?`<small>${esc([s.author,s.work].filter(Boolean).join(' · '))}</small>`:''}
+ ${s.note?`<small class="sn">${esc(s.note)}</small>`:''}
+ <div class="sm">${srcBadge(s)}<span class="sb kd">${SRC_KIND[s.kind]||'مصدر'}</span>${s.url?`<a class="sb lk" href="${esc(s.url)}" target="_blank" rel="noopener">فتح الرابط ↗</a>`:''}</div>
+ ${manage&&s.origin!=='me'?`<div class="sa">${s.status==='suggested'?`<a data-act="src_ok" data-id="${i.id}" data-s="${s.id}">✓ اعتماد</a>`:''}<a data-act="src_del" data-id="${i.id}" data-s="${s.id}">حذف</a></div>`:''}</div></div>`}
+function srcChip(i){const s=i.sources||[];if(!s.length)return `<span class="bd srcb no" data-act="srcs" data-id="${i.id}">📚 بلا مصدر</span>`;
+ const sug=s.some(x=>x.status==='suggested');return `<span class="bd srcb ${sug?'sg':''}" data-act="srcs" data-id="${i.id}">📚 ${s.length===1?'مصدر':s.length+' مصادر'}${sug?' · مقترح':''}</span>`}
+function srcSection(i){const s=i.sources||[];
+ return `<div class="sec"><span>📚 المصادر</span><a data-act="srcs" data-id="${i.id}">${s.length?'إدارة':'أضف مصدراً'}</a></div>
+ <div class="card srcc">${s.length?s.map(x=>srcRow(i,x,false)).join(''):`<div class="none">${i.src_state==='notfound'?'لم يُعثر على مصدر محدد'+(i.src_note?': '+esc(i.src_note):''):'لا مصدر مسجّل لهذه الفائدة بعد'}</div>`}</div>`}
+function sheetSrc(id){const i=S.items.find(x=>x.id===id);if(!i)return;const s=i.sources||[];
+ openSheet(`<div class="hd"><h2>📚 مصادر الفائدة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card" style="padding:12px 16px"><b>${esc(i.title||autoTitle(i.text))}</b></div>
+ <div class="card srcc">${s.length?s.map(x=>srcRow(i,x,true)).join(''):`<div class="none">${i.src_state==='notfound'?'بحثنا ولم نجد مصدراً محدداً'+(i.src_note?': '+esc(i.src_note):''):'لا مصدر بعد'}</div>`}</div>
+ ${S.aiOn&&!isMine(i)?`<button class="btn ai w" style="width:100%" data-act="src_ai" data-id="${id}">${ic('search')} ابحث عن مصدر بالذكاء</button><div class="spnote" style="text-align:center">يبحث في الويب ويقترح المصدر الأصلي برابطه. المقترح يظهر بالأصفر حتى تعتمده.</div>`:''}
+ <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">＋ أضف مصدراً يدوياً</summary>
+ <label class="l">النوع</label><select id="s_kind" class="f">${Object.entries(SRC_KIND).filter(([k])=>k!=='me').map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>
+ <label class="l">العنوان أو اسم الكتاب</label><input id="s_title" class="f">
+ <div class="two"><div><label class="l">المؤلف</label><input id="s_author" class="f"></div><div><label class="l">الجزء والصفحة / الآية / المادة</label><input id="s_work" class="f"></div></div>
+ <label class="l">الرابط (اختياري)</label><input id="s_url" class="f" dir="ltr" type="url" placeholder="https://">
+ <button class="btn w" style="width:100%;margin-top:12px" data-act="src_add" data-id="${id}">${ic('check')} أضف المصدر</button></details>`)}
+function srcCard(){const all=S.items.filter(i=>!isMine(i)),none=all.filter(i=>!(i.sources||[]).length),sug=S.items.filter(i=>(i.sources||[]).some(s=>s.status==='suggested')).length;
+ return `<div class="card"><b>📚 المصادر</b>
+ <div class="kv"><span>فوائد لها مصدر</span><span>${S.items.length-none.length} من ${S.items.length}</span></div>
+ <div class="kv"><span>مصادر مقترحة تنتظر اعتمادك</span><span>${sug}</span></div>
+ <label class="pchk" style="margin-top:8px"><input type="checkbox" id="src_auto_cb" ${srcAutoOn()?'checked':''}> ابحث تلقائياً عن مصدر لكل فائدة جديدة بلا مصدر</label>
+ ${S.aiOn&&none.length?`<button class="btn g w" style="width:100%;margin-top:10px" data-act="src_batch">${S.batch&&srcBusy?'جارٍ البحث… '+S.batch.done+'/'+S.batch.n:'ابحث عن مصادر للفوائد التي بلا مصدر ('+none.filter(i=>i.src_state!=='notfound').length+')'}</button><div class="spnote">يُخصم من رصيد مفتاح Claude في Console. الكلفة التقريبية سنتان إلى خمسة سنتات للفائدة.</div>`:''}</div>`}
+Object.assign(A,{
+ srcs:d=>sheetSrc(d.id),
+ src_ai:async(d,el)=>{const i=S.items.find(x=>x.id===d.id);el.disabled=true;el.textContent='جارٍ البحث في الويب…';try{await srcAI(i);sheetSrc(d.id)}catch(e){toast('تعذّر: '+e.message);el.disabled=false;el.textContent='ابحث عن مصدر بالذكاء'}},
+ src_ok:d=>{const i=S.items.find(x=>x.id===d.id);const s=(i.sources||[]).find(x=>x.id===d.s);if(s){s.status='verified';s.vat=Date.now()}save();sheetSrc(d.id)},
+ src_del:d=>{const i=S.items.find(x=>x.id===d.id);if(!confirm('حذف هذا المصدر من الفائدة؟'))return;i.sources=(i.sources||[]).filter(x=>x.id!==d.s);i.src_state=srcState(i);save();sheetSrc(d.id)},
+ src_add:d=>{const i=S.items.find(x=>x.id===d.id);const title=$('#s_title').value.trim(),url=$('#s_url').value.trim();if(!title&&!url){toast('اكتب العنوان أو الرابط');return}
+  if(url&&!/^https?:\/\//.test(url)){toast('الرابط يبدأ بـ https://');return}
+  i.sources=(i.sources||[]).concat([{id:uid(),at:Date.now(),kind:$('#s_kind').value,title:title||hostOf(url),author:$('#s_author').value.trim(),work:$('#s_work').value.trim(),url,origin:'user',status:'verified'}]);i.src_state=srcState(i);save();sheetSrc(d.id);toast('أُضيف المصدر ✓')},
+ src_batch:()=>{if(srcBusy){toast('البحث جارٍ…');return}const L=S.items.filter(i=>!isMine(i)&&!(i.sources||[]).length&&i.src_state!=='notfound');
+  if(!L.length){toast('كل الفوائد لها مصادر');return}
+  if(!confirm('سيبحث عن مصادر '+L.length+' فائدة واحدة تلو الأخرى، بكلفة تقريبية '+Math.ceil(L.length*0.035)+' دولار من رصيد مفتاح Claude. متابعة؟'))return;
+  S.batch={n:L.length,done:0};srcQ=L.map(i=>i.id);srcRun();toast('بدأ البحث في الخلفية')}
+});
+document.addEventListener('change',e=>{if(e.target.id==='src_auto_cb'){try{localStorage.setItem('srcAuto',e.target.checked?'1':'0')}catch(x){}if(e.target.checked)srcSweep()}});
+setTimeout(()=>srcSweep(),6000);
 
 (async()=>{
  if(LOCK.on()&&cloud&&cachedUser())lockBoot();
