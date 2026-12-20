@@ -190,6 +190,14 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .sheet.on{transform:none}
 .sheet .grab{width:44px;height:5px;background:var(--line);border-radius:3px;margin:10px auto 6px}
 .sheet .hd{display:flex;align-items:center;justify-content:space-between;padding:6px 0 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+.setlist{display:flex;flex-direction:column;gap:8px}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.setrow:active{transform:scale(.99)}
+.sei{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--soft);flex:none}
+.set{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.set b{font-size:15.5px}.set small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sech{color:var(--muted);display:flex}.sech svg{width:18px;height:18px}
+.hd[data-set]:not([data-set=root]) h2{flex:1;margin:0 6px;font-size:18px}
+.setbk svg{transform:scaleX(-1)}
 .sheet h2{font-size:18px;margin:0}
 label.l{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:500}
 .f{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:11px 13px;outline:0}

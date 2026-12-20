@@ -190,6 +190,14 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .sheet.on{transform:none}
 .sheet .grab{width:44px;height:5px;background:var(--line);border-radius:3px;margin:10px auto 6px}
 .sheet .hd{display:flex;align-items:center;justify-content:space-between;padding:6px 0 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+.setlist{display:flex;flex-direction:column;gap:8px}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.setrow:active{transform:scale(.99)}
+.sei{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--soft);flex:none}
+.set{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.set b{font-size:15.5px}.set small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sech{color:var(--muted);display:flex}.sech svg{width:18px;height:18px}
+.hd[data-set]:not([data-set=root]) h2{flex:1;margin:0 6px;font-size:18px}
+.setbk svg{transform:scaleX(-1)}
 .sheet h2{font-size:18px;margin:0}
 label.l{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:500}
 .f{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:11px 13px;outline:0}
@@ -1496,23 +1504,45 @@ function calCard(){const c=S.cal;const rd=c&&c.configured&&!c.error;const st=CAL
  <div class="spnote">التذكير يُحفظ حدثاً بتنبيه في التقويم الذي تختاره، فيصلك على الآيفون والحاسوب. تذكيرات تطبيق «التذكيرات» في آبل لا تتيح آبل كتابتها من خارج أجهزتها.</div>
  <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn s" data-act="ev_new">${ic('plus')} حدث أو تذكير</button>${rd?`<button class="btn g" data-act="cal_refresh">تحديث المواعيد</button>`:''}</div></div>`}
 /* ---------- settings ---------- */
-function sheetSettings(){
- openSheet(`<div class="hd"><h2>الإعدادات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card"><b>شكل الدماغ</b><div class="chips" style="margin:10px 0 4px">${[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['plexus2','دماغ من الشبكة'],['glass','الزجاجي'],['glass2','الزجاجي الملوّن'],['glass3','الزجاجي الشبكي'],['neon','النيون الأزرق'],['net','الشبكة العصبية'],['threads','خيوط الأعصاب'],['glow','المضيء']].map(p=>`<span class="chip ${(localStorage.getItem('brain')||'poly')===p[0]?'on':''}" data-act="brainst" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
- <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
+var SETSEC='';
+const SET_SECS=[
+ ['acct','🔐','الحساب والأمان',()=>cloud?(user?user.email:'غير مسجّل'):'وضع محلي على هذا الجهاز'],
+ ['look','🎨','المظهر',()=>({classic:'كلاسيكي',ink:'كُنّاشة',ed:'تحرير',cosmos:'كوكبة'})[document.documentElement.dataset.skin||'cosmos']||''],
+ ['svc','🔗','الربط بالخدمات',()=>'التقويم والنشر على المنصات'],
+ ['learn','📚','المحتوى والتعلّم',()=>'المصادر والمراجعة والإضافة بالجملة'],
+ ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
+ ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء']];
+function setSecBody(k){
+ if(k==='acct')return `
  <div class="card"><b>الحساب والمزامنة</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${cloud?(user?esc(user.email)+' — '+(cstat==='ok'?'متزامن مع الخادم':cstat==='err'?'تعذّرت المزامنة':'...'):'غير مسجّل'):'وضع محلي: الفوائد على هذا الجهاز فقط'}</div>${cloud&&user?`<div class="row" style="margin-top:10px"><button class="btn g" data-act="logout">تسجيل الخروج</button></div>`:''}</div>
- ${usageCard()}
- ${socCard()}
  <div class="card"><b>القفل ببصمة الوجه</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">${LOCK.on()?'مفعّل: يُفتح التطبيق ببصمة الوجه عند فتحه أو العودة إليه بعد ثلاث دقائق.':'يبقى دخولك محفوظاً، ويُفتح التطبيق ببصمة وجهك بدل كلمة المرور.'}</div><div class="row" style="margin-top:10px"><button class="btn ${LOCK.on()?'g':''}" data-act="lk_toggle">${LOCK.on()?'إيقاف القفل':'تفعيل بصمة الوجه'}</button></div></div>
- ${calCard()}
- ${srcCard()}
- <div class="card"><b>نسخة في Google Drive</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 10px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div>
- <button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button></div>
- <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">تُحفظ نسخة يومية تلقائياً في درايف: مشاريعي في كلود ← مختبر التطبيقات ← معين المعرفة ← 05 نسخ البيانات. للاسترجاع نزّل ملف JSON من اليوم المطلوب ثم اختره هنا.</div><div class="row" style="margin-top:10px"><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استرجاع من نسخة</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
- <div class="card"><b>إضافة بالجملة</b><div style="color:var(--muted);font-size:13px">الصق عدة فوائد، كل فائدة في سطر.</div><textarea id="bulk" class="f" style="min-height:90px;font-size:16px;font-family:inherit"></textarea><button class="btn s" style="margin-top:8px" data-act="bulk">إضافة</button></div>`);
- if(!CALST&&cloud&&user)calStatus().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='الإعدادات')sheetSettings()});
- if(!SOC&&cloud&&user)socLoad().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='الإعدادات')sheetSettings()});
- const f=$('#impf');f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:(d&&Array.isArray(d.rows)?d.rows:null);if(!arr)throw 0;
+`;
+ if(k==='look')return `
+ <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
+ <div class="card"><b>شكل الدماغ</b><div class="chips" style="margin:10px 0 4px">${[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['plexus2','دماغ من الشبكة'],['glass','الزجاجي'],['glass2','الزجاجي الملوّن'],['glass3','الزجاجي الشبكي'],['neon','النيون الأزرق'],['net','الشبكة العصبية'],['threads','خيوط الأعصاب'],['glow','المضيء']].map(p=>`<span class="chip ${(localStorage.getItem('brain')||'poly')===p[0]?'on':''}" data-act="brainst" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
+`;
+ if(k==='svc')return `${calCard()}${socCard()}`;
+ if(k==='learn')return `${srcCard()}
+ <div class="card"><b>المراجعة المتباعدة</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">عدد البطاقات الجديدة والمراجعات في اليوم، وخطوات التعلّم والفواصل.</div><div class="row" style="margin-top:10px"><button class="btn g" data-act="rv_cfg">إعدادات المراجعة</button></div></div>
+ <div class="card"><b>إضافة بالجملة</b><div style="color:var(--muted);font-size:13px">الصق عدة فوائد، كل فائدة في سطر.</div><textarea id="bulk" class="f" style="min-height:90px;font-size:16px;font-family:inherit"></textarea><button class="btn s" style="margin-top:8px" data-act="bulk">إضافة</button></div>
+`;
+ if(k==='data')return `
+ <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 6px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div><div style="color:var(--muted);font-size:14px;line-height:1.8">تُحفظ نسخة يومية تلقائياً في درايف: مشاريعي في كلود ← مختبر التطبيقات ← معين المعرفة ← 05 نسخ البيانات. للاسترجاع نزّل ملف JSON من اليوم المطلوب ثم اختره هنا.</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استرجاع من نسخة</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
+`;
+ if(k==='use')return `${usageCard()||'<div class="card"><div style="color:var(--muted);font-size:14px">يظهر الاستهلاك بعد تسجيل الدخول.</div></div>'}`;
+ return ''}
+function sheetSettings(sec){
+ if(typeof sec==='string')SETSEC=sec;
+ const cur=SET_SECS.find(x=>x[0]===SETSEC);
+ if(!cur){SETSEC='';
+  openSheet(`<div class="hd" data-set="root"><h2>الإعدادات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="setlist">${SET_SECS.map(x=>`<button class="setrow" data-act="set_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`)}
+ else openSheet(`<div class="hd" data-set="${cur[0]}"><button class="ib setbk" data-act="set_back" aria-label="رجوع">${ic('chev')}</button><h2>${cur[1]} ${cur[2]}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+${setSecBody(cur[0])}`);
+ const again=()=>{const h=$('#sheet .hd');if(h&&h.dataset.set&&$('#sheet').classList.contains('on'))sheetSettings()};
+ if(!CALST&&cloud&&user)calStatus().then(again);
+ if(!SOC&&cloud&&user)socLoad().then(again);
+ const f=$('#impf');if(f)f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:(d&&Array.isArray(d.rows)?d.rows:null);if(!arr)throw 0;
  const ids=new Set(S.items.map(i=>i.id));const nw=arr.filter(i=>i&&i.id&&i.text!=null&&!ids.has(i.id));
  const when=d.exported_at?' (نسخة '+d.exported_at+')':'';
  if(!nw.length){toast('كل فوائد هذه النسخة موجودة أصلاً'+when);f.value='';return}
@@ -1524,7 +1554,7 @@ const A={
  new:()=>sheetCapture(),
  close:closeSheet,
  theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
- settings:sheetSettings,
+ settings:()=>sheetSettings(''),set_sec:d=>sheetSettings(d.p),set_back:()=>sheetSettings(''),
  brainst:d=>{localStorage.setItem('brain',d.p);sheetSettings();render()},
  skin:d=>{document.documentElement.dataset.skin=d.p;localStorage.setItem('skin',d.p);sheetSettings();render()},
  pal:d=>{document.documentElement.dataset.pal=d.p;localStorage.setItem('pal',d.p);sheetSettings();render()},
