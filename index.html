@@ -1275,9 +1275,9 @@ async function socApi(op,body){const {data}=await sb.auth.getSession();const t=d
 async function socLoad(force){if(!cloud||!user)return null;if(SOC&&!force)return SOC;try{SOC=await socApi('config')}catch(e){SOC={err:e.message}}return SOC}
 const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
 async function socConnect(p){const c=await socLoad(true);if(!c||c.err){toast('تعذّر: '+((c&&c.err)||''));return}
- if(p==='ig'){if(!c.ig.ready){toast('أضف IG_APP_ID و IG_APP_SECRET في Vercel أولاً');return}
+ if(p==='ig'){if(!c.ig.ready){toast('أضف IG_APP_SECRET (المفتاح السري لتطبيق Meta) في Vercel أولاً');return}
   const st='ig.'+rnd(12);localStorage.setItem('sc_state',st);
-  location.href='https://www.instagram.com/oauth/authorize?'+new URLSearchParams({client_id:c.ig.app_id,redirect_uri:c.redirect,response_type:'code',scope:'instagram_business_basic,instagram_business_content_publish',state:st});return}
+  location.href='https://www.facebook.com/dialog/oauth?'+new URLSearchParams({client_id:c.ig.app_id,config_id:c.ig.config_id,redirect_uri:c.redirect,response_type:'code',override_default_response_type:'true',state:st});return}
  if(!c.x.ready){toast('أضف X_CLIENT_ID و X_CLIENT_SECRET في Vercel أولاً');return}
  const ver=rnd(32),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver))),st='x.'+ver;localStorage.setItem('sc_state',st);
  location.href='https://x.com/i/oauth2/authorize?'+new URLSearchParams({response_type:'code',client_id:c.x.client_id,redirect_uri:c.redirect,scope:'tweet.read tweet.write users.read offline.access',state:st,code_challenge:ch,code_challenge_method:'S256'})}
@@ -1570,8 +1570,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.18';
+const APP_VER='1.19';
 const CHLOG=[
+ ['1.19','20 ديسمبر 2026','ربط إنستغرام الجديد',['الربط بإنستغرام عبر «تسجيل الدخول الموحد» من Meta، بحساب نشر دائم لا تنتهي صلاحيته.','نقل دفتر «آثار الصحابة وأقوال السلف» (150 فائدة).']],
  ['1.18','20 ديسمبر 2026','قسم «عن التطبيق»',['صفحة تعريف بالتطبيق وبصاحبه، وسجل لكل حزمة تحديثات.','نقل دفتري «أدعية وأوراد» و«أمثال شعبية» من إيفرنوت.']],
  ['1.17','20 ديسمبر 2026','مكتبتان جديدتان',['مكتبة «الآداب والرقائق والحكمة»: الزهد، والأخلاق، والقيم، والحِكم والأمثال، والشعر.','مكتبة «التاريخ والسير والأعلام»: السيرة، والصحابة، والتاريخ، وتراجم الأعلام.','رفوف الشريعة بأسمائها الجديدة: العقيدة والتوحيد، والأديان والتيارات الفكرية، والأدعية والأذكار.','ألوان أهدأ لنمط «قبل الغروب».']],
  ['1.16','20 ديسمبر 2026','أنماط الوقت',['ثلاثة أنماط لتصميم «كوكبة»: نهاري، وقبل الغروب، وليلي.','خيار «تلقائي» يتبدّل بحسب الشروق والغروب في مدينتك.']],

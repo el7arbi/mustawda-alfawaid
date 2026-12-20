@@ -5,9 +5,10 @@ const owner = require('./_auth');
 const { SU, SK } = owner;
 const SITE = process.env.SITE_URL || 'https://mustawda-alfawaid.vercel.app';
 const REDIRECT = SITE + '/api/cb';
-const IG = { id: process.env.IG_APP_ID || '', secret: process.env.IG_APP_SECRET || '' };
+// إنستغرام عبر «تسجيل الدخول الموحد» من Meta (تطبيق Moeen Almarifa). المعرف ومعرف التكوين ليسا سرّين؛ المفتاح السري في Vercel فقط.
+const IG = { id: process.env.IG_APP_ID || '1695452365637265', config: process.env.IG_CONFIG_ID || '30095822520103765', secret: process.env.IG_APP_SECRET || '' };
 const X = { id: process.env.X_CLIENT_ID || '', secret: process.env.X_CLIENT_SECRET || '' };
-const IGG = 'https://graph.instagram.com';
+const IGG = 'https://graph.facebook.com/v27.0';
 
 const key = s => crypto.createHash('sha256').update('moeen-social:' + s).digest();
 function enc(txt, secret) {
@@ -41,25 +42,21 @@ async function jfetch(url, opt) {
 const form = o => new URLSearchParams(o).toString();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- Instagram (Instagram Login) ---------- */
+/* ---------- Instagram (Unified Login: Facebook Login for Business) ---------- */
 async function igExchange(auth, code) {
-  const s = await jfetch('https://api.instagram.com/oauth/access_token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form({ client_id: IG.id, client_secret: IG.secret, grant_type: 'authorization_code', redirect_uri: REDIRECT, code }) });
-  const short = s.access_token || (s.data && s.data[0] && s.data[0].access_token);
-  const l = await jfetch(`${IGG}/access_token?` + form({ grant_type: 'ig_exchange_token', client_secret: IG.secret, access_token: short }));
-  const me = await jfetch(`${IGG}/me?` + form({ fields: 'user_id,username', access_token: l.access_token }));
-  await putAcc(auth, { platform: 'ig', account_id: String(me.user_id || s.user_id), username: me.username || '', token_enc: enc(l.access_token, IG.secret), expires_at: new Date(Date.now() + (l.expires_in || 5184000) * 1000).toISOString(), issued_at: new Date().toISOString() });
-  return { username: me.username };
+  const t = await jfetch(`${IGG}/oauth/access_token?` + form({ client_id: IG.id, client_secret: IG.secret, redirect_uri: REDIRECT, code }));
+  const tok = t.access_token;
+  const list = (await jfetch(`${IGG}/me/assigned_instagram_accounts?` + form({ fields: 'id,username', access_token: tok }))).data || [];
+  if (!list.length) throw Object.assign(new Error('لم يُشارَك أي حساب إنستغرام احترافي أثناء الربط'), { status: 400 });
+  const a = list[0];
+  // رمز مستخدم نظام دمج الأعمال لا تنتهي صلاحيته
+  await putAcc(auth, { platform: 'ig', account_id: String(a.id), username: a.username || '', token_enc: enc(tok, IG.secret), expires_at: t.expires_in ? new Date(Date.now() + t.expires_in * 1000).toISOString() : '2099-12-31T00:00:00Z', issued_at: new Date().toISOString() });
+  return { username: a.username };
 }
 async function igToken(auth) {
   const a = await getAcc(auth, 'ig'); if (!a) throw Object.assign(new Error('إنستغرام غير مربوط'), { status: 409 });
-  let tok = dec(a.token_enc, IG.secret);
-  const left = new Date(a.expires_at) - Date.now(), age = Date.now() - new Date(a.issued_at || a.updated_at);
-  if (left < 0) throw Object.assign(new Error('انتهت صلاحية ربط إنستغرام؛ أعد الربط من الإعدادات'), { status: 409 });
-  if (left < 20 * 864e5 && age > 864e5) { // تجديد تلقائي قبل الانتهاء بعشرين يوماً
-    try { const r = await jfetch(`${IGG}/refresh_access_token?` + form({ grant_type: 'ig_refresh_token', access_token: tok })); tok = r.access_token;
-      await putAcc(auth, { platform: 'ig', account_id: a.account_id, username: a.username, token_enc: enc(tok, IG.secret), expires_at: new Date(Date.now() + (r.expires_in || 5184000) * 1000).toISOString(), issued_at: new Date().toISOString() }) } catch (e) {}
-  }
-  return { tok, id: a.account_id };
+  if (new Date(a.expires_at) < Date.now()) throw Object.assign(new Error('انتهت صلاحية ربط إنستغرام؛ أعد الربط من الإعدادات'), { status: 409 });
+  return { tok: dec(a.token_enc, IG.secret), id: a.account_id };
 }
 async function igPublish(auth, { image_url, images, caption, alt, item_id }) {
   const { tok, id } = await igToken(auth);
@@ -127,7 +124,7 @@ module.exports = async (req, res) => {
     if (op === 'config') {
       const rows = (await db(auth, 'social_accounts?select=platform,username,expires_at')) || [];
       const st = p => { const r = rows.find(x => x.platform === p); return r ? { username: r.username, expires_at: r.expires_at } : null };
-      return res.json({ redirect: REDIRECT, ig: { ready: !!(IG.id && IG.secret), app_id: IG.id, acc: st('ig') }, x: { ready: !!(X.id && X.secret), client_id: X.id, acc: st('x') } });
+      return res.json({ redirect: REDIRECT, ig: { ready: !!(IG.id && IG.secret), app_id: IG.id, config_id: IG.config, acc: st('ig') }, x: { ready: !!(X.id && X.secret), client_id: X.id, acc: st('x') } });
     }
     if (op === 'ig_exchange') { if (!IG.secret) throw Object.assign(new Error('IG_APP_SECRET غير مضبوط في Vercel'), { status: 503 }); return res.json(await igExchange(auth, b.code)) }
     if (op === 'ig_publish') return res.json(await igPublish(auth, b));
