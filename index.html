@@ -36,7 +36,7 @@ html[data-skin=ink] .it .tx{font-size:22px}
 html[data-skin=ink] .hero{position:relative;border-radius:5px;overflow:hidden;border:2px solid #0F2038}
 html[data-skin=ink] .hero::after{content:'✦';position:absolute;left:16px;top:14px;width:62px;height:62px;border:2px solid rgba(251,246,232,.45);border-radius:50%;display:grid;place-items:center;font-size:24px;color:rgba(251,246,232,.7);transform:rotate(-12deg)}
 html[data-skin=ink] .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.hd .wd{font-size:30px;font-weight:700;line-height:1.1}.hd .gd{font-size:15px;opacity:.95;margin-top:4px}.hd .hj{font-size:14px;opacity:.8}.hd .moon{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16);white-space:nowrap}
-.hev{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}.hev .hlb{font-size:12px;opacity:.75;margin-bottom:6px;letter-spacing:.2px}.hev .ev{display:flex;gap:10px;align-items:baseline;font-size:15px;margin:3px 0}.hev .ev b{min-width:62px;font-weight:600;font-size:13px;opacity:.9}.hev .ev span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hev .none{font-size:14px;opacity:.8}.hev .hlb.up{margin-top:10px}
+.hev{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}.hev .hlb{font-family:Alexandria,system-ui,sans-serif;font-size:16px;font-weight:800;opacity:1;margin-bottom:8px;letter-spacing:0}.hev .ev{display:flex;gap:10px;align-items:baseline;font-size:15px;margin:3px 0}.hev .ev b{min-width:62px;font-weight:600;font-size:13px;opacity:.9}.hev .ev span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hev .none{font-size:14px;opacity:.8}.hev .hlb.up{margin-top:10px}
 .hrev{margin-top:14px;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 14px;cursor:pointer}.hrev b{font-size:18px}.hrev .go{margin-top:0}
 .hero .go{border-radius:4px;background:rgba(251,246,232,.16)}
 html[data-skin=ink] .chip,html[data-skin=ink] .btn,html[data-skin=ink] .f,html[data-skin=ink] .searchbar,html[data-skin=ink] .stat,html[data-skin=ink] .dom>div{border-radius:4px}
@@ -1979,8 +1979,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.50';
+const APP_VER='1.51';
 const CHLOG=[
+['1.51','21 ديسمبر 2026','عنوان مواعيد اليوم',['عنوانا «مواعيد اليوم» و«القادم» في الصفحة الرئيسية صارا بخط عريض واضح.']],
 ['1.50','21 ديسمبر 2026','نسخ التوثيق جاهزاً للبحث العلمي',['زر «نسخ» يفتح ثلاثة خيارات: النص فقط، النص مع المرجع، المرجع فقط.','أربعة أساليب: حاشية عربية، APA، Chicago، OSCOLA، مع معاينة قبل النسخ وتنبيه بالخانات الناقصة.','عند تحديد عدة فوائد: نسخ النصوص، أو النصوص مع مراجعها، أو قائمة مراجع مرتبة هجائياً بلا تكرار.']],
 ['1.49','21 ديسمبر 2026','حقول التوثيق بحسب نوع الفائدة',['تتغير خانات التوثيق بحسب النوع: كتاب، بحث أو مقال، آية، حديث، نص تشريعي، حكم قضائي، محاضرة، تغريدة.','نوعان جديدان: آية وحديث.','يُولَّد نص التوثيق تلقائياً من الخانات، ويظهر معاينة له، ويبقى قابلاً للتعديل.','زر «فكّ التوثيق إلى الخانات» يقرأ التوثيق القديم بالذكاء الاصطناعي ويوزعه على الخانات لتراجعه قبل الحفظ.']],
 ['1.48','21 ديسمبر 2026','قفل رف الصحة',['أصبح رف «الصحة» في «المكتبة الشخصية» من الرفوف المقفلة بالرمز السري، فلا يظهر في البحث ولا في الرفوف حتى تفتح الخزانة.']],
