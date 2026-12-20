@@ -481,7 +481,7 @@ html[data-skin=cosmos] .spauto{color:#7FE7FF}
 .bio-it .tx{font-size:15px;line-height:1.8;font-family:inherit}
 .bf:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-width:560px){.bio-g{grid-template-columns:repeat(2,minmax(0,1fr))}.bio-g .bgc:last-child:nth-child(odd){grid-column:1/-1}}
-.abm{margin:14px 0 4px;text-align:center;font-family:Amiri,serif;font-size:22px;font-weight:700;letter-spacing:.5px;color:var(--gold,#D4AF37)}.abm i{font-style:normal;font-size:10px;vertical-align:middle;margin:0 8px;opacity:.7}</style>
+.abm{margin:14px 0 4px;text-align:center;font-family:Amiri,serif;font-size:22px;font-weight:700;letter-spacing:.5px;color:var(--gold,#D4AF37)}.abm i{font-style:normal;font-size:10px;vertical-align:middle;margin:0 8px;opacity:.7}a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}</style>
 </head>
 <body>
 <div id="top" class="top"></div>
@@ -1535,8 +1535,9 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SO
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="igcap" data-id="${id}">${ic('spark')} صياغة الكابشن</button>`:''}<button class="btn s" data-act="p_ig" data-id="${id}" ${on('ig')?'':'disabled'}>انشر على إنستغرام</button></div></div>
  <div class="card pub"><div class="ph"><b>قناة «مودة ورحمة» على واتساب</b></div>
   <textarea id="p_wa" class="f" style="min-height:120px;font-family:inherit;font-size:16px">${esc(full)}</textarea>
-  <div class="row" style="margin-top:8px"><button class="btn s" data-act="p_wa">${ic('share')} مشاركة إلى واتساب</button><button class="btn g" data-act="p_wacopy">${ic('copy')} نسخ</button></div>
-  <div class="spnote">اختر واتساب من قائمة المشاركة ثم القناة، أو انسخ النص والصقه فيها.</div></div>`);
+  <label class="pchk"><input type="checkbox" id="p_waimg" checked> أرفق صورة البطاقة</label>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn s" data-act="p_wa">${ic('share')} مشاركة إلى واتساب</button><button class="btn g" data-act="p_wacopy">${ic('copy')} نسخ النص</button><a class="btn g" href="${WA_CH}" target="_blank" rel="noopener">افتح القناة ↗</a></div>
+  <div class="spnote">اضغط «مشاركة»، ثم اختر واتساب، ثم قناة «مودة ورحمة الثقافية»، ثم أرسل. وإن لم يظهر النص مع الصورة فقد نسخه التطبيق: الصقه في خانة التعليق.</div></div>`);
  const ta=$('#p_x'),cnt=()=>{const t=xSplit(ta.value);const bad=t.filter(s=>xLen(s)>280).length;$('#xcnt').innerHTML=`${t.length>1?t.length+' تغريدات (افصل بينها بسطر ---)':'تغريدة واحدة'} · ${t.map(s=>xLen(s)).join(' / ')} حرفاً${bad?` · <b style="color:#ef4444">${bad} تتجاوز 280</b>`:''}`};ta.oninput=cnt;cnt();
  pubBlob=null;if(pubUrl){URL.revokeObjectURL(pubUrl);pubUrl=''}PUBUNDO=null;
  drawCard(i,{jpeg:true,text:cardText(i)}).then(b=>{pubBlob=b;pubUrl=URL.createObjectURL(b);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`});
@@ -1550,14 +1551,14 @@ async function drawSlide(i){const t=$('#p_cnt').value.trim(),b=$('#p_cnb').value
  pubBlob=await drawCard(i,{jpeg:true,text:cardText(i),noteTitle:t,note:b});if(pubUrl)URL.revokeObjectURL(pubUrl);pubUrl=URL.createObjectURL(pubBlob);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`}
 async function pubNote(d,el){const i=S.items.find(x=>x.id===d.id);const note=$('#p_note').value.trim();if(!note){toast('اكتب ملاحظتك أولاً');return}
  const old=el.innerHTML;el.disabled=true;el.textContent='جارٍ التنفيذ…';const P=cardParts(i);
- PUBUNDO={ig:$('#p_ig').value,x:$('#p_x').value,st:$('#p_cnt').value,sb:$('#p_cnb').value};
+ PUBUNDO={wa:$('#p_wa').value,ig:$('#p_ig').value,x:$('#p_x').value,st:$('#p_cnt').value,sb:$('#p_cnb').value};
  try{const j=parseJSON(await ai('pubnote',{text:pubText(i),cite:P.cite,grade:P.grade,caption:$('#p_ig').value,x:$('#p_x').value,note}));if(!j)throw new Error('رد غير مفهوم');
-  if(j.caption)$('#p_ig').value=String(j.caption).slice(0,2200);
+  if(j.caption){$('#p_ig').value=String(j.caption).slice(0,2200);$('#p_wa').value=$('#p_ig').value.split('\n').filter(l=>!/^\s*#/.test(l)).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
   if(j.x){$('#p_x').value=xSplit(String(j.x).replace(/\n-{3,}\n/g,'\n---\n')).join('\n---\n');$('#p_x').oninput()}
   $('#p_cnt').value=j.note_title||'';$('#p_cnb').value=j.card_note||'';await drawSlide(i);
   $('#p_sum').textContent=(j.summary?'✓ '+j.summary+' — ':'')+'راجع النصوص والصور أدناه، وعدّل ما شئت، ثم انشر.';$('#p_undo').style.display=''}
  catch(e){toast('تعذّر التنفيذ: '+e.message);PUBUNDO=null}el.disabled=false;el.innerHTML=old}
-async function pubUndo(d){if(!PUBUNDO)return;const i=S.items.find(x=>x.id===d.id);$('#p_ig').value=PUBUNDO.ig;$('#p_x').value=PUBUNDO.x;$('#p_x').oninput();$('#p_cnt').value=PUBUNDO.st;$('#p_cnb').value=PUBUNDO.sb;await drawSlide(i);PUBUNDO=null;$('#p_undo').style.display='none';$('#p_sum').textContent='أُعيدت النصوص كما كانت.'}
+async function pubUndo(d){if(!PUBUNDO)return;const i=S.items.find(x=>x.id===d.id);$('#p_ig').value=PUBUNDO.ig;$('#p_wa').value=PUBUNDO.wa;$('#p_x').value=PUBUNDO.x;$('#p_x').oninput();$('#p_cnt').value=PUBUNDO.st;$('#p_cnb').value=PUBUNDO.sb;await drawSlide(i);PUBUNDO=null;$('#p_undo').style.display='none';$('#p_sum').textContent='أُعيدت النصوص كما كانت.'}
 async function upPub(blob){const tmp=`${user.id}/pub/${uid()}.jpg`;const up=await sb.storage.from('media').upload(tmp,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw new Error(up.error.message);return tmp}
 async function pubX(d,el){const tw=xSplit($('#p_x').value);if(!tw.length){toast('النص فارغ');return}if(tw.some(s=>xLen(s)>280)){toast('في السلسلة تغريدة تتجاوز 280 حرفاً');return}
  const acc=SOC&&SOC.x&&SOC.x.acc;if(!confirm(`سيُنشر الآن علناً على حساب @${acc?acc.username:''} في إكس: ${tw.length>1?'سلسلة من '+tw.length+' تغريدات':'تغريدة واحدة'}. متابعة؟`))return;
@@ -1577,7 +1578,11 @@ async function pubIG(d,el){if(!pubBlob){toast('البطاقة لم تجهز بع
   toast('نُشرت على إنستغرام ✓');sheetPub(d.id);if(r.url)setTimeout(()=>{if(confirm('فتح المنشور في إنستغرام؟'))window.open(r.url,'_blank')},300)}
  catch(e){toast('تعذّر النشر: '+e.message);el.disabled=false;el.textContent='انشر على إنستغرام'}
  finally{sb.storage.from('media').remove([tmp].concat(tmp2?[tmp2]:[]))}}
-async function pubWA(){const t=$('#p_wa').value;if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}
+const WA_CH='https://whatsapp.com/channel/0029VbBZ72h9Gv7U3dl7ep04';
+async function pubWA(){const t=$('#p_wa').value;const img=$('#p_waimg')&&$('#p_waimg').checked&&pubBlob;
+ if(img){const f=new File([pubBlob],'معين-المعرفة.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});
+  try{await navigator.share({files:[f],text:t});toast('إن لم يظهر النص مع الصورة فهو منسوخ: الصقه في التعليق');return}catch(e){if(e.name==='AbortError')return}}}
+ if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(t)}catch(e){}location.href='https://wa.me/?text='+encodeURIComponent(t)}
 /* ---------- التدوين السريع والأرشفة الذكية ---------- */
 const QN_NB='ملاحظات سريعة';
@@ -1800,8 +1805,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.29';
+const APP_VER='1.30';
 const CHLOG=[
+ ['1.30','20 ديسمبر 2026','قناة «مودة ورحمة» على واتساب',['زر المشاركة يرسل صورة البطاقة مع النص معاً، ويُنسخ النص احتياطاً.','زر «افتح القناة» للوصول المباشر إلى القناة.','تنفيذ ملاحظاتك قبل النشر يحدّث نص واتساب أيضاً.']],
  ['1.29','20 ديسمبر 2026','ملاحظاتك قبل النشر',['خانة اختيارية في صفحة النشر تكتب فيها ما تريد إضافته أو تعديله، فينفّذه التطبيق على كابشن إنستغرام ونص إكس ويعرضه عليك قبل النشر.','عند طلب تعريف أو وقفة: ملاحظة قصيرة داخل البطاقة نفسها أسفل النص، والشرح المفصل في كابشن إنستغرام، مع إمكانية تعديلهما.','زر «تراجع» يعيد النصوص كما كانت.','إصلاح ملف العمل دون اتصال.']],
  ['1.27','20 ديسمبر 2026','دمج رفّين',['دمج رفّي «الأخلاق والآداب» و«القيم والفضائل» في رف واحد: «الآداب والفضائل».']],
  ['1.26','20 ديسمبر 2026','إكس بالصورة',['النشر على إكس مع إرفاق صورة البطاقة بالتغريدة الأولى (اختياري).','صلاحية رفع الوسائط ضمن ربط حساب إكس.']],
