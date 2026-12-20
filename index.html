@@ -261,7 +261,7 @@ const KEY='mustawda_alfawaid_v3', OLD=['mustawda_alfawaid_v1','jami_alfawaid_v1'
 const CFG=window.APP_CONFIG||{};
 const SHELVES=[
  {n:'الشريعة الإسلامية',c:'#34D399',nb:['الفقه وأصوله','الحديث النبوي','آثار الصحابة والسلف','التفسير والتدبر','الفتاوى','العقيدة والأديان والتيارات الفكرية','الآداب والرقائق','الأدعية والأوراد']},
- {n:'القانون',c:'#60A5FA',nb:['الأحوال الشخصية','المرافعات المدنية','التنفيذ','الوساطة والصلح','الإثبات','القانون المدني','أحكام قضائية مختارة','فوائد قانونية عامة']},
+ {n:'القانون',c:'#60A5FA',nb:['المدخل لدراسة القانون','المرافعات المدنية','التنفيذ','الأحوال الشخصية','الإثبات','القانون المدني','القانون العام والجنائي','الوساطة والصلح','الصياغة والمهارات القانونية','أحكام قضائية مختارة','فوائد قانونية عامة']},
  {n:'علم النفس',c:'#A78BFA',nb:['علم النفس العام','الصحة النفسية','الإرشاد والعلاج النفسي','العلاج الواقعي ونظرية الاختيار','علم نفس النمو']},
  {n:'الأسرة',c:'#FB7185',nb:['التوجيه الأسري','الإرشاد الزواجي والعلاقات','مبادئ جوتمان','تربية الأبناء','قضايا الأسرة والمجتمع','إشراقات أسرية في القرآن']},
  {n:'علم الاجتماع',c:'#22D3EE',nb:['علم الاجتماع العام','الظواهر الاجتماعية','دراسات وإحصائيات']},
@@ -332,7 +332,7 @@ let S={nbF:'',cal:(()=>{try{return JSON.parse(localStorage.getItem('calCache')||
 function loadLocal(){let d=[];try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!d){for(const k of OLD){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.length){d=o;break}}catch(e){}}}
  S.items=(d||[]).map(fix)}
-const fix=i=>{const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',degree:'خاطرتي',source:'',author:'',volume:'',topic:'',tags:'',links:[],idea:false,fav:false,created:Date.now(),next:0,step:0},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';return o};
+const fix=i=>{const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,degree:'خاطرتي',source:'',author:'',volume:'',topic:'',tags:'',links:[],idea:false,fav:false,created:Date.now(),next:0,step:0},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';return o};
 loadLocal();
 document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
@@ -341,8 +341,8 @@ document.documentElement.dataset.theme=S.theme||(matchMedia('(prefers-color-sche
 const cloud=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
 const sb=cloud?supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
 let user=null,synced={},busy=false,cstat=cloud?'off':'local';
-const row=i=>({id:i.id,user_id:user.id,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step});
-const unrow=r=>fix({id:r.id,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step});
+const row=i=>({id:i.id,user_id:user.id,title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step});
+const unrow=r=>fix({id:r.id,title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}
@@ -352,7 +352,7 @@ async function sync(){
  if(busy){setTimeout(sync,700);return}busy=true;
  try{
   const up=S.items.filter(i=>sig(i)!==synced[i.id]).map(row);
-  if(up.length){const {error}=await sb.from('fawaid').upsert(up);if(error)throw error;up.forEach(r=>synced[r.id]=JSON.stringify(unrow(r)))}
+  for(let k=0;k<up.length;k+=300){const part=up.slice(k,k+300);const {error}=await sb.from('fawaid').upsert(part);if(error)throw error;part.forEach(r=>synced[r.id]=JSON.stringify(unrow(r)))}
   const ids=new Set(S.items.map(i=>i.id));const gone=Object.keys(synced).filter(id=>!ids.has(id));
   if(gone.length){const {error}=await sb.from('fawaid').delete().in('id',gone);if(error)throw error;gone.forEach(id=>delete synced[id])}
   cstat='ok';
