@@ -105,6 +105,24 @@ loadLocal();
 document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
 document.documentElement.dataset.theme=S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'');
+/* ---------- time-of-day looks for cosmos: day / dusk / night ---------- */
+const TOD_N={auto:'تلقائي حسب الوقت',day:'نهاري',dusk:'قبل الغروب',night:'ليلي'},TOD_I={auto:'🕰️',day:'☀️',dusk:'🌇',night:'🌙'};
+function sunTimes(d){
+ let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+ const lat=tz==='Asia/Dubai'?24.45:25,lon=tz==='Asia/Dubai'?54.38:-d.getTimezoneOffset()/4,rad=Math.PI/180;
+ const n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(n-1);
+ const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const ha=Math.acos(Math.min(1,Math.max(-1,Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec))))/rad;
+ const noon=720-4*lon-eq,base=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+ return {rise:new Date(base+(noon-4*ha)*6e4),set:new Date(base+(noon+4*ha)*6e4)}}
+function todAuto(now=new Date()){const t=sunTimes(now),m=6e4;
+ if(now<t.rise-20*m||now>t.set+30*m)return 'night';if(now>=t.set-150*m)return 'dusk';return 'day'}
+function todPref(){return localStorage.getItem('tod')||'auto'}
+function curTod(){const p=todPref();return p==='auto'?todAuto():p}
+function applyTod(){const t=curTod(),h=document.documentElement;if(h.dataset.tod!==t)h.dataset.tod=t;
+ const m=document.querySelector('meta[name=theme-color]');if(m&&h.dataset.skin==='cosmos')m.content={day:'#EEF4FF',dusk:'#2A2150',night:'#0B0A24'}[t]}
+applyTod();setInterval(applyTod,5*6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyTod()});
 /* ---------- cloud (Supabase) ---------- */
 const cloud=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
 const sb=cloud?supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}):null;
@@ -1103,17 +1121,20 @@ function calCard(){const c=S.cal;const rd=c&&c.configured&&!c.error;const st=CAL
 var SETSEC='';
 const SET_SECS=[
  ['acct','🔐','الحساب والأمان',()=>cloud?(user?user.email:'غير مسجّل'):'وضع محلي على هذا الجهاز'],
- ['look','🎨','المظهر',()=>({classic:'كلاسيكي',ink:'كُنّاشة',ed:'تحرير',cosmos:'كوكبة'})[document.documentElement.dataset.skin||'cosmos']||''],
+ ['look','🎨','المظهر',()=>(({classic:'كلاسيكي',ink:'كُنّاشة',ed:'تحرير',cosmos:'كوكبة'})[document.documentElement.dataset.skin||'cosmos']||'')+' · '+TOD_I[todPref()]+' '+TOD_N[todPref()]],
  ['svc','🔗','الربط بالخدمات',()=>'التقويم والنشر على المنصات'],
  ['learn','📚','المحتوى والتعلّم',()=>'المصادر والمراجعة والإضافة بالجملة'],
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء']];
+function todCard(){const p=todPref(),t=sunTimes(new Date()),hm=d=>d.toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'});
+ return `<div class="card"><b>وقت التصميم</b><div class="chips" style="margin:10px 0 6px">${['auto','day','dusk','night'].map(k=>`<span class="chip ${p===k?'on':''}" data-act="tod" data-p="${k}">${TOD_I[k]} ${TOD_N[k]}</span>`).join('')}</div>
+ <div class="spnote">${p==='auto'?`يتبدّل وحده: نهاري بعد الشروق (${hm(t.rise)})، ثم «قبل الغروب» من العصر حتى بعد المغرب بقليل، ثم ليلي. الآن: ${TOD_I[curTod()]} ${TOD_N[curTod()]} · الغروب اليوم ${hm(t.set)}`:'ثابت على ما اخترته حتى تغيّره.'}${(document.documentElement.dataset.skin||'cosmos')!=='cosmos'?'<br>يعمل هذا الخيار مع تصميم «كوكبة».':''}</div></div>`}
 function setSecBody(k){
  if(k==='acct')return `
  <div class="card"><b>الحساب والمزامنة</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${cloud?(user?esc(user.email)+' — '+(cstat==='ok'?'متزامن مع الخادم':cstat==='err'?'تعذّرت المزامنة':'...'):'غير مسجّل'):'وضع محلي: الفوائد على هذا الجهاز فقط'}</div>${cloud&&user?`<div class="row" style="margin-top:10px"><button class="btn g" data-act="logout">تسجيل الخروج</button></div>`:''}</div>
  <div class="card"><b>القفل ببصمة الوجه</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">${LOCK.on()?'مفعّل: يُفتح التطبيق ببصمة الوجه عند فتحه أو العودة إليه بعد ثلاث دقائق.':'يبقى دخولك محفوظاً، ويُفتح التطبيق ببصمة وجهك بدل كلمة المرور.'}</div><div class="row" style="margin-top:10px"><button class="btn ${LOCK.on()?'g':''}" data-act="lk_toggle">${LOCK.on()?'إيقاف القفل':'تفعيل بصمة الوجه'}</button></div></div>
 `;
- if(k==='look')return `
+ if(k==='look')return `${todCard()}
  <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
  <div class="card"><b>شكل الدماغ</b><div class="chips" style="margin:10px 0 4px">${[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['plexus2','دماغ من الشبكة'],['glass','الزجاجي'],['glass2','الزجاجي الملوّن'],['glass3','الزجاجي الشبكي'],['neon','النيون الأزرق'],['net','الشبكة العصبية'],['threads','خيوط الأعصاب'],['glow','المضيء']].map(p=>`<span class="chip ${(localStorage.getItem('brain')||'poly')===p[0]?'on':''}" data-act="brainst" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
 `;
@@ -1152,7 +1173,8 @@ const A={
  theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
  settings:()=>sheetSettings(''),set_sec:d=>sheetSettings(d.p),set_back:()=>sheetSettings(''),
  brainst:d=>{localStorage.setItem('brain',d.p);sheetSettings();render()},
- skin:d=>{document.documentElement.dataset.skin=d.p;localStorage.setItem('skin',d.p);sheetSettings();render()},
+ skin:d=>{document.documentElement.dataset.skin=d.p;localStorage.setItem('skin',d.p);applyTod();sheetSettings();render()},
+ tod:d=>{localStorage.setItem('tod',d.p);applyTod();sheetSettings();render()},
  pal:d=>{document.documentElement.dataset.pal=d.p;localStorage.setItem('pal',d.p);sheetSettings();render()},
  open:d=>{if(S.selMode&&$('#sheet').classList.contains('on')===false){A.pick(d);return}sheetItem(d.id)},
  pick:(d,el,e)=>{e&&e.stopPropagation();S.sel.has(d.id)?S.sel.delete(d.id):S.sel.add(d.id);render()},
