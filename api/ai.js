@@ -22,6 +22,16 @@ ${sh || FIELDS}
 {"field": اسم المكتبة كما هو في القائمة, "notebook": اسم رف من رفوف تلك المكتبة كما هو، أو "" إن لم يناسب أي رف, "type": واحد من [${TYPES}], "degree": واحد من [نص منقول، تلخيص، خاطرتي], "topic": "دفتر فرعي اختياري داخل الرف، اتركه \"\" إلا إذا كانت الفائدة تنتمي بوضوح لمسألة محددة، ويمكن تفريعه بعلامة > مثل: الحضانة > مسقطات الحضانة", "tags": ["3 إلى 5 وسوم قصيرة"], "source": "اسم الكتاب أو المصدر إن ذُكر وإلا فارغ", "author": "المؤلف إن ذُكر وإلا فارغ", "volume": "الجزء/الصفحة إن ذُكرت وإلا فارغ", "title": "عنوان قصير دقيق للفائدة (3 إلى 9 كلمات) بلا علامات تنصيص", "icon": "إيموجي واحد يناسب موضوع الفائدة"}
 لا تخمّن مصدراً غير مذكور في النص. إن وُجدت مواضيع سابقة للمستخدم فاستعمل أقربها صياغةً بدل ابتكار صياغة جديدة: ${(p.topics || []).slice(0, 60).join(' | ')}`;
   }
+  if (mode === 'archive') {
+    const sh = (p.shelves || []).map(x => `- ${x.n}: ${(x.nb || []).join('، ') || '(بلا رفوف)'}`).join('\n');
+    return `أنت محرر لغوي وأمين مكتبة معرفية. ستُعطى ملاحظة سريعة دوّنها صاحبها على عجل أو بالإملاء الصوتي. المطلوب:
+1) التحرير: صحّح الأخطاء الإملائية والنحوية وعلامات الترقيم، وأزل التكرار وزوائد الكلام المنطوق (مثل: يعني، طيب، إمم)، ونسّق النص في فقرات قصيرة أو نقاط مرقمة إن كان فيه تعداد. حافظ على المعنى وصوت الكاتب وألفاظه الجوهرية، ولا تضف معلومة أو فكرة أو مصدراً ليس في الملاحظة، ولا تغيّر الآيات والأحاديث والأقوال المنقولة، وحوّل العامية إلى فصحى مبسطة دون تكلّف.
+2) التصنيف: اختر المكتبة والرف الأنسب من هذه القائمة حصراً:
+${sh}
+أجب بـ JSON فقط بلا أي نص آخر:
+{"title":"عنوان دقيق من 3 إلى 9 كلمات","icon":"إيموجي واحد","text":"النص بعد التحرير والتنسيق","field":"اسم المكتبة كما هو","notebook":"اسم الرف كما هو أو \"\"","topic":"دفتر فرعي قصير أو \"\"","tags":["3 إلى 5 وسوم"],"type":"واحد من [${TYPES}]","degree":"خاطرتي إلا إن كانت نقلاً صريحاً عن غيره فـ نص منقول أو تلخيص","source":"المصدر إن ذُكر وإلا \"\"","author":"القائل إن ذُكر وإلا \"\"","why":"سطر واحد يعلل اختيار الرف"}
+إن وُجدت مواضيع سابقة فاستعمل أقربها صياغةً: ${(p.topics || []).slice(0, 60).join(' | ')}`;
+  }
   if (mode === 'title') return `ضع عنواناً قصيراً دقيقاً جذاباً للفائدة (3 إلى 9 كلمات) يعبّر عن مضمونها بلا مبالغة، واختر إيموجي واحداً يناسب موضوعها. أجب بـ JSON فقط: {"title":"...","icon":"..."}`;
   if (mode === 'tashkeel') {
     const lv = p.level === 'full'
@@ -49,7 +59,7 @@ ${sh || FIELDS}
 }
 
 function userMsg(mode, p) {
-  if (mode === 'classify' || mode === 'title') return p.text;
+  if (mode === 'classify' || mode === 'title' || mode === 'archive') return p.text;
   if (mode === 'tashkeel') return JSON.stringify({ title: p.title || '', text: p.text || '' });
   if (mode === 'title') return `ضع عنواناً قصيراً دقيقاً جذاباً للفائدة (3 إلى 9 كلمات) يعبّر عن مضمونها بلا مبالغة، واختر إيموجي واحداً يناسب موضوعها. أجب بـ JSON فقط: {"title":"...","icon":"..."}`;
   if (mode === 'tashkeel') {
@@ -79,7 +89,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode), max_tokens: mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode), max_tokens: mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });
