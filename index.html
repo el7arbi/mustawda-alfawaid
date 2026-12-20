@@ -110,6 +110,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .qnb{display:flex;align-items:center;gap:10px;margin-top:6px}.qnb .btn{margin-right:auto}.qhint{font-size:13px;color:var(--muted)}
 .qmic{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--primary);display:grid;place-items:center;cursor:pointer}
 .qmic.on{background:#ef4444;color:#fff;border-color:#ef4444;animation:qpulse 1.2s infinite}@keyframes qpulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.maud{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;color:var(--muted)}.maud audio{flex:1;height:38px;min-width:0;max-width:calc(100% - 64px)}.mview .maud{grid-column:1/-1;width:100%}.a-t{display:grid;place-items:center;background:var(--soft)}
 .qni{padding:12px 14px}.qnx{font-size:16px;line-height:1.85;cursor:pointer;white-space:pre-wrap}.qnf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}.qnd{font-size:13px;color:var(--muted)}
 .srsst{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:12px 6px}.srsst b{display:block;font-size:22px}.srsst span{font-size:12px;color:var(--muted)}
 .deck{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px dashed var(--line);cursor:pointer;font-size:15px}.deck:last-child{border-bottom:0}.deck.on .dn{color:var(--primary);font-weight:700}.deck.hd2{cursor:default;font-size:12px;color:var(--muted)}
@@ -1007,10 +1008,11 @@ async function hydrate(root){if(!root||!sb)return;const els=[...root.querySelect
  els.forEach(e=>{const s=SURL[e.dataset.sp];if(s){e.src=s.u;e.dataset.p=e.dataset.sp;e.removeAttribute('data-sp')}})}
 function mThumb(m,i,edit){const rm=edit?`<button type="button" class="mrm" data-act="m_rm" data-i="${i}" aria-label="حذف">${ic('x')}</button>`:'';
  if(m.k==='yt')return `<div class="mth yt-t"><img src="https://i.ytimg.com/vi/${m.y}/mqdefault.jpg" alt="" loading="lazy"><span class="pl">${ic('play')}</span>${rm}</div>`;
+ if(m.k==='aud')return `<div class="mth a-t"><span style="font-size:26px">🎙️</span>${rm}</div>`;
  if(m.k==='vid')return `<div class="mth v-t"><video data-sp="${esc(m.p)}" muted playsinline preload="metadata"></video><span class="pl">${ic('play')}</span>${rm}</div>`;
  return `<div class="mth"><img data-sp="${esc(m.p)}" alt="" loading="lazy">${rm}</div>`}
 function mStrip(ms){if(!ms||!ms.length)return'';const a=ms.slice(0,3);return `<div class="mstrip">${a.map((m,i)=>mThumb(m,i,false)).join('')}${ms.length>3?`<div class="mth more">+${ms.length-3}</div>`:''}</div>`}
-function mView(ms){if(!ms||!ms.length)return'';return `<div class="mview">${ms.map(m=>m.k==='yt'?`<div class="ytbox" data-act="m_ytplay" data-y="${m.y}"><img src="https://i.ytimg.com/vi/${m.y}/hqdefault.jpg" alt="" loading="lazy"><span class="ytbtn">${ic('play')}</span><span class="ytlbl">YouTube</span></div>`:m.k==='vid'?`<video class="mvid" controls playsinline preload="metadata" data-sp="${esc(m.p)}"></video>`:`<img class="mimg" data-sp="${esc(m.p)}" data-act="m_zoom" alt="">`).join('')}</div>`}
+function mView(ms){if(!ms||!ms.length)return'';return `<div class="mview">${ms.map(m=>m.k==='yt'?`<div class="ytbox" data-act="m_ytplay" data-y="${m.y}"><img src="https://i.ytimg.com/vi/${m.y}/hqdefault.jpg" alt="" loading="lazy"><span class="ytbtn">${ic('play')}</span><span class="ytlbl">YouTube</span></div>`:m.k==='vid'?`<video class="mvid" controls playsinline preload="metadata" data-sp="${esc(m.p)}"></video>`:m.k==='aud'?`<div class="maud">🎙️ <audio controls preload="metadata" data-sp="${esc(m.p)}"></audio>${m.d?`<span>${fmtDur(m.d)}</span>`:''}</div>`:`<img class="mimg" data-sp="${esc(m.p)}" data-act="m_zoom" alt="">`).join('')}</div>`}
 function renderCapMedia(){const el=$('#c_media');if(!el)return;el.innerHTML=capMedia.map((m,i)=>mThumb(m,i,true)).join('')+(capUp?`<div class="mth up"><span class="spin"></span></div>`.repeat(capUp):'');hydrate(el)}
 async function compressImg(f){try{const b=await createImageBitmap(f);const k=Math.min(1,1800/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return o&&o.size<f.size?o:(f.type==='image/heic'?o||f:f)}catch(e){return f}}
 async function upMedia(files,kind){if(!files.length)return;if(!sb||!user){toast('رفع الصور والفيديو يحتاج تسجيل الدخول');return}
@@ -1247,30 +1249,43 @@ async function qnClassify(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   if(j&&j.field&&SHELVES.some(d=>d.n===j.field)){QSUG[id]={field:j.field,notebook:j.notebook||'',topic:j.topic||'',src:'ai'};qsSave();if(S.tab==='home')qnRefresh()}}catch(e){}}
 const qnDest=id=>{const s=QSUG[id];return s?`${libE(s.field)} ${esc(s.field)}${s.notebook?' › '+esc(s.notebook):''}`:'<span style="opacity:.7">جارٍ تحديد القسم…</span>'};
 function qnList(){const q=S.items.filter(isQuick).slice().reverse();if(!q.length)return '';
- return `<div class="sec"><span>ملاحظات بانتظار الأرشفة (${q.length})</span></div>${q.slice(0,6).map(i=>`<div class="card qni"><div class="qnx" data-act="open" data-id="${i.id}">${esc(String(i.text).slice(0,180))}${String(i.text).length>180?'…':''}</div>
+ return `<div class="sec"><span>ملاحظات بانتظار الأرشفة (${q.length})</span></div>${q.slice(0,6).map(i=>`<div class="card qni">${AUD_RE.test(i.text)?'':`<div class="qnx" data-act="open" data-id="${i.id}">${esc(String(i.text).slice(0,180))}${String(i.text).length>180?'…':''}</div>`}${(i.media||[]).filter(m=>m.k==='aud').map(m=>`<div class="maud">🎙️ <audio controls preload="metadata" data-sp="${esc(m.p)}"></audio>${m.d?`<span>${fmtDur(m.d)}</span>`:''}</div>`).join('')}
  <div class="qnf"><span class="qnd">← ${qnDest(i.id)}</span><button class="btn s" data-act="qn_arch" data-id="${i.id}">${ic('spark')} أرشفة ونقل</button></div></div>`).join('')}${q.length>6?`<div class="spnote" style="text-align:center">و${q.length-6} أخرى في صندوق الأفكار › ${QN_NB}</div>`:''}`}
 function qnBox(){return `<div class="card qn"><textarea id="qn_t" class="qnt" rows="2" placeholder="دوّن فكرة أو ملاحظة سريعة…">${esc(S.qdraft||'')}</textarea>
- <div class="qnb"><button class="qmic ${QREC?'on':''}" data-act="qn_mic" aria-label="إملاء صوتي">${ic('mic')}</button><span class="qhint">${QREC?'أستمع… اضغط للإيقاف':''}</span><button class="btn s" data-act="qn_save">حفظ</button></div></div>
+ <div class="qnb"><button class="qmic ${REC?'on':''}" data-act="qn_mic" aria-label="تسجيل ملاحظة صوتية">${ic('mic')}</button><span class="qhint">${REC?'● '+fmtDur((Date.now()-REC.t0)/1000)+' — اضغط للإيقاف والحفظ':'سجّل ملاحظة صوتية أو اكتب'}</span><button class="btn s" data-act="qn_save">حفظ</button></div></div>
  <div id="qnlist">${qnList()}</div>`}
-function qnRefresh(){const el=$('#qnlist');if(el)el.innerHTML=qnList()}
-function qnWire(){const t=$('#qn_t');if(!t)return;t.oninput=()=>{S.qdraft=t.value;t.style.height='auto';t.style.height=Math.min(260,t.scrollHeight)+'px'};
+function qnRefresh(){const el=$('#qnlist');if(el){el.innerHTML=qnList();hydrate(el)}}
+function qnWire(){hydrate($('#qnlist'));const t=$('#qn_t');if(!t)return;t.oninput=()=>{S.qdraft=t.value;t.style.height='auto';t.style.height=Math.min(260,t.scrollHeight)+'px'};
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();A.qn_save()}};t.onfocus=()=>{S.qfocus=1};t.onblur=()=>{if(t.isConnected)S.qfocus=0};if(t.value)t.oninput();if(S.qfocus){t.focus();const n=t.value.length;t.setSelectionRange(n,n)}}
 function qnSave(){const t=$('#qn_t');const text=(t?t.value:S.qdraft||'').trim();if(!text){toast('اكتب الملاحظة أولاً');return}
- if(QREC)qnMicStop();
- const it=fix({text,field:'صندوق الأفكار',notebook:QN_NB,degree:'خاطرتي',source_app:'quick'});S.items.push(it);S.qdraft='';save();render();toast('دُوّنت ✓');qnClassify(it.id)}
-/* الإملاء الصوتي عبر التعرّف على الكلام في المتصفح */
-let QREC=null,qBase='';
-function qnMic(){if(QREC){qnMicStop();return}
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('الإملاء غير مدعوم هنا؛ استعمل زر الميكروفون في لوحة المفاتيح');const t=$('#qn_t');t&&t.focus();return}
- const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;const t=$('#qn_t');qBase=t&&t.value?t.value.replace(/\s*$/,' '):'';
- r.onresult=e=>{let fin='',tmp='';for(let k=0;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin+=x[0].transcript+' ';else tmp+=x[0].transcript}const el=$('#qn_t');if(el){el.value=(qBase+fin+tmp).replace(/\s+/g,' ').trimStart();el.oninput&&el.oninput()}};
- r.onerror=e=>{if(e.error==='not-allowed')toast('اسمح للمتصفح باستخدام الميكروفون');else if(e.error!=='no-speech'&&e.error!=='aborted')toast('تعذّر الإملاء: '+e.error)};
- r.onend=()=>{QREC=null;const b=$('.qmic');if(b){b.classList.remove('on');const h=$('.qhint');if(h)h.textContent=''}};
- try{r.start();QREC=r;const b=$('.qmic');if(b){b.classList.add('on');$('.qhint').textContent='أستمع… اضغط للإيقاف'}}catch(e){toast('تعذّر تشغيل الميكروفون')}}
-function qnMicStop(){try{QREC&&QREC.stop()}catch(e){}QREC=null}
+  const it=fix({text,field:'صندوق الأفكار',notebook:QN_NB,degree:'خاطرتي',source_app:'quick'});S.items.push(it);S.qdraft='';save();render();toast('دُوّنت ✓');qnClassify(it.id)}
+/* تسجيل ملاحظة صوتية (الصوت نفسه، لا تحويله إلى نص) */
+let REC=null;const REC_MAX=10*60;
+const fmtDur=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+function qnRecUI(){const b=$('.qmic'),h=$('.qhint');if(b)b.classList.toggle('on',!!REC);if(h)h.textContent=REC?'● '+fmtDur((Date.now()-REC.t0)/1000)+' — اضغط للإيقاف والحفظ':'';if(REC&&(Date.now()-REC.t0)/1000>=REC_MAX)REC.mr.stop()}
+async function qnRec(){if(REC){try{REC.mr.stop()}catch(e){}return}
+ if(!cloud||!user||!sb){toast('حفظ الملاحظات الصوتية يحتاج تسجيل الدخول');return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('التسجيل الصوتي غير مدعوم في هذا المتصفح');return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast('اسمح للتطبيق باستخدام الميكروفون من إعدادات المتصفح');return}
+ const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+ let mr;try{mr=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:64000}:undefined)}catch(e){mr=new MediaRecorder(st)}
+ const chunks=[],t0=Date.now();
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());if(REC)clearInterval(REC.tm);REC=null;qnRecUI();const dur=(Date.now()-t0)/1000;
+  if(dur<1||!chunks.length){toast('التسجيل قصير جداً');return}const type=(mr.mimeType||mt||'audio/webm').split(';')[0];await qnSaveAudio(new Blob(chunks,{type}),type,dur)};
+ mr.start(1000);REC={mr,t0,tm:setInterval(qnRecUI,500)};qnRecUI();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+const AUD_RE=/^ملاحظة صوتية — /;
+async function qnSaveAudio(blob,type,dur){const ext=/mp4|aac|m4a/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm';const path=`${user.id}/${uid()}.${ext}`;
+ const h=$('.qhint');if(h)h.textContent='جارٍ حفظ التسجيل…';
+ const {error}=await sb.storage.from('media').upload(path,blob,{contentType:type,upsert:false,cacheControl:'31536000'});if(h)h.textContent='';
+ if(error){toast('تعذّر حفظ التسجيل: '+(error.message||''));return}
+ const typed=(($('#qn_t')||{}).value||S.qdraft||'').trim();const when=new Date().toLocaleString('ar',{weekday:'long',hour:'numeric',minute:'2-digit'});
+ const it=fix({text:typed||('ملاحظة صوتية — '+when),title:typed?autoTitle(typed):'ملاحظة صوتية ('+fmtDur(dur)+')',icon:'🎙️',field:'صندوق الأفكار',notebook:QN_NB,degree:'خاطرتي',source_app:'quick',media:[{k:'aud',p:path,n:'ملاحظة صوتية',s:blob.size,d:Math.round(dur)}]});
+ S.items.push(it);S.qdraft='';save();render();toast('حُفظت الملاحظة الصوتية ✓');if(typed)qnClassify(it.id)}
 /* الأرشفة والنقل: تحرير لغوي + تنسيق + نقل إلى القسم */
 let archUndo=null,archProp=null;
 async function qnArchive(id,el){const i=S.items.find(x=>x.id===id);if(!i)return;
+ if(AUD_RE.test(i.text)){const sg=QSUG[id];sheetArch(id,{text:i.text,title:i.title,icon:'🎙️',field:sg?sg.field:'صندوق الأفكار',notebook:sg?sg.notebook:'أفكار جديدة',topic:'',why:'ملاحظة صوتية بلا نص مكتوب؛ اختر المكتبة والرف المناسبين لها، ويمكنك تعديل العنوان ليدل على مضمونها.'});return}
  if(!S.aiOn){const s=QSUG[id]||qnSuggestLocal(i);sheetArch(id,{text:i.text,title:i.title,icon:i.icon,field:s?s.field:'صندوق الأفكار',notebook:s?s.notebook:'',topic:s?s.topic:'',why:'الذكاء الاصطناعي غير متاح الآن؛ نُقلت دون تحرير لغوي.'});return}
  const old=el?el.innerHTML:'';if(el){el.disabled=true;el.textContent='جارٍ التحرير…'}
  try{const j=parseJSON(await ai('archive',{text:i.text,topics:topics(),shelves:shelfList()}));if(!j||!j.text)throw new Error('رد غير صالح');
@@ -1280,12 +1295,13 @@ function sheetArch(id,j){const i=S.items.find(x=>x.id===id);archProp=j;
  openSheet(`<div class="hd"><h2>أرشفة ونقل</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card"><label class="l">العنوان</label><div class="trow"><span class="emo" style="font-size:24px">${esc(j.icon||i.icon||'')}</span><input id="a_title" class="f" value="${esc(j.title||i.title||'')}"></div>
  <label class="l" style="margin-top:10px">النص بعد التحرير</label><textarea id="a_text" class="f serif" style="min-height:220px;font-size:19px;line-height:1.9">${esc(j.text)}</textarea>
- <details class="c" style="margin-top:8px"><summary style="cursor:pointer;color:var(--muted);font-size:14px">النص الأصلي كما دوّنته</summary><div style="white-space:pre-wrap;color:var(--muted);font-size:15px;line-height:1.9;margin-top:6px">${esc(i.text)}</div></details></div>
+ ${mView((i.media||[]).filter(m=>m.k==='aud'))}<details class="c" style="margin-top:8px"><summary style="cursor:pointer;color:var(--muted);font-size:14px">النص الأصلي كما دوّنته</summary><div style="white-space:pre-wrap;color:var(--muted);font-size:15px;line-height:1.9;margin-top:6px">${esc(i.text)}</div></details></div>
  <div class="card"><label class="l">ينتقل إلى</label><select id="a_field" class="f">${SHELVES.map(d=>`<option ${d.n===j.field?'selected':''}>${esc(d.n)}</option>`).join('')}</select>
  <select id="a_nb" class="f" style="margin-top:8px">${nbOpts(j.field,j.notebook||'')}</select>
  <input id="a_topic" class="f" style="margin-top:8px" placeholder="الدفتر الفرعي (اختياري)" value="${esc(j.topic||'')}">
  ${j.why?`<div class="spnote">${esc(j.why)}</div>`:''}</div>
  <div class="row"><button class="btn w" data-act="qn_apply" data-id="${id}">${ic('check')} اعتماد ونقل</button><button class="btn g" data-act="close">إلغاء</button></div>`);
+ hydrate($('#sheet'));
  const f=$('#a_field');f.onchange=()=>{$('#a_nb').innerHTML=nbOpts(f.value,'')};
  $('#a_nb').onchange=e=>{if(e.target.value==='__new'){const n=prompt('اسم الرف الجديد');if(n&&n.trim()){const o=document.createElement('option');o.textContent=n.trim();e.target.insertBefore(o,e.target.lastElementChild);e.target.value=n.trim()}else e.target.value=''}}}
 function qnApply(id){const i=S.items.find(x=>x.id===id);if(!i)return;const j=archProp||{};
@@ -1493,7 +1509,7 @@ const A={
  i_fav:d=>{const i=S.items.find(x=>x.id===d.id);i.fav=!i.fav;save();sheetItem(d.id);render()},
  i_copy:d=>{const i=S.items.find(x=>x.id===d.id);copyText(i.text+'\n'+citation(i))},
  i_card:d=>shareCard(S.items.find(x=>x.id===d.id)),
- i_pub:d=>sheetPub(d.id),ev_new:()=>sheetEvent(),gcal_on:()=>gcalConnect(),gcal_off:async()=>{if(!confirm('فصل تقويم Google عن التطبيق؟'))return;try{await calApi('gcal_off');await calStatus(true);sheetSettings();toast('فُصل تقويم Google')}catch(e){toast('تعذّر: '+e.message)}},ev_add:()=>evAdd(),cal_refresh:async()=>{await loadCal(true);sheetSettings();toast('حُدّثت المواعيد')},i_remind:d=>{const i=S.items.find(x=>x.id===d.id);const t=new Date();t.setDate(t.getDate()+1);t.setHours(20,0,0,0);sheetEvent({title:'مراجعة: '+(i.title||autoTitle(i.text)),notes:bodyNoTitle(i).slice(0,600),url:location.origin+'/#i='+i.id,date:t.getTime()})},qn_save:()=>qnSave(),qn_mic:()=>qnMic(),qn_arch:(d,el)=>qnArchive(d.id,el),qn_apply:d=>qnApply(d.id),p_ai:(d,el)=>pubAI(d,el),p_x:(d,el)=>pubX(d,el),p_ig:(d,el)=>pubIG(d,el),p_wa:()=>pubWA(),p_wacopy:async()=>{try{await navigator.clipboard.writeText($('#p_wa').value);toast('نُسخ النص ✓')}catch(e){toast('تعذّر النسخ')}},
+ i_pub:d=>sheetPub(d.id),ev_new:()=>sheetEvent(),gcal_on:()=>gcalConnect(),gcal_off:async()=>{if(!confirm('فصل تقويم Google عن التطبيق؟'))return;try{await calApi('gcal_off');await calStatus(true);sheetSettings();toast('فُصل تقويم Google')}catch(e){toast('تعذّر: '+e.message)}},ev_add:()=>evAdd(),cal_refresh:async()=>{await loadCal(true);sheetSettings();toast('حُدّثت المواعيد')},i_remind:d=>{const i=S.items.find(x=>x.id===d.id);const t=new Date();t.setDate(t.getDate()+1);t.setHours(20,0,0,0);sheetEvent({title:'مراجعة: '+(i.title||autoTitle(i.text)),notes:bodyNoTitle(i).slice(0,600),url:location.origin+'/#i='+i.id,date:t.getTime()})},qn_save:()=>qnSave(),qn_mic:()=>qnRec(),qn_arch:(d,el)=>qnArchive(d.id,el),qn_apply:d=>qnApply(d.id),p_ai:(d,el)=>pubAI(d,el),p_x:(d,el)=>pubX(d,el),p_ig:(d,el)=>pubIG(d,el),p_wa:()=>pubWA(),p_wacopy:async()=>{try{await navigator.clipboard.writeText($('#p_wa').value);toast('نُسخ النص ✓')}catch(e){toast('تعذّر النسخ')}},
  soc_on:d=>socConnect(d.p),soc_off:async d=>{if(!confirm('فصل الحساب عن التطبيق؟ يمكنك ربطه لاحقاً.'))return;try{await socApi('disconnect',{platform:d.p});await socLoad(true);toast('فُصل الحساب');sheetSettings()}catch(e){toast('تعذّر: '+e.message)}},
  i_edit:d=>sheetCapture(d.id),
  src:d=>{if(!cloud||!user){toast('المصادر تحتاج تسجيل الدخول');return}srcOpen(d.t)},
