@@ -331,6 +331,7 @@ html[data-skin=cosmos] .spauto{color:#7FE7FF}
 .sr .sh{font-family:'Noto Naskh Arabic',serif;font-size:16px;line-height:1.9;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .sr .sm{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.7}
 .gr{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:700;font-size:12px}.gr.ok{background:rgba(52,211,153,.18);color:#34d399}.gr.bad{background:rgba(248,113,113,.18);color:#f87171}.gr.mid{background:rgba(251,191,36,.18);color:#fbbf24}
+.pub .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.pst{font-size:13px;color:var(--muted)}.pst.ok{color:#10b981}.pst a{color:var(--primary)}.pimg img{width:100%;border-radius:12px;display:block;margin-bottom:8px}.pchk{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0 8px}
 .spnote{font-size:13px;color:var(--muted);line-height:1.8;margin-top:6px}.spnote a{color:var(--primary)}html[data-skin=cosmos] .spnote a{color:#7FE7FF}
 .uwarn{border:1px solid #E8C46A;background:rgba(232,196,106,.12)}.uwarn b{display:block;margin-bottom:4px}.uwarn div{font-size:14px;line-height:1.8;color:var(--muted)}.uwarn.full{border-color:#e5484d;background:rgba(229,72,77,.12)}.ubar{margin-top:12px}.ubar .ul{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}.ubar .ut{height:8px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden}.ubar .ut i{display:block;height:100%;background:#6CCFF6;border-radius:99px}.ubar .ut i.y{background:#E8C46A}.ubar .ut i.r{background:#e5484d}
 </style>
@@ -491,7 +492,7 @@ async function login(signup){
  if(r.error){const m=r.error.message||'';const ar=/already registered|already exists/i.test(m)?'هذا البريد مسجّل من قبل. اضغط «دخول» بكلمة المرور نفسها، وإن لم يُؤكَّد بعد فاضغط «أعد إرسال رسالة التأكيد».':/not confirmed/i.test(m)?'لم يُؤكَّد بريدك بعد. افتح رسالة التأكيد في بريدك (وانظر في Spam)، أو اضغط «أعد إرسال رسالة التأكيد».':/invalid login|invalid credentials/i.test(m)?'البريد أو كلمة المرور غير صحيحة.':/rate limit|too many|security purposes/i.test(m)?'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم حاول.':/password/i.test(m)?'كلمة المرور ضعيفة: اجعلها 6 أحرف فأكثر.':m;authMsg(ar,true);return}
  if(signup&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){authMsg('هذا البريد له حساب من قبل. اضغط «دخول» بكلمة المرور نفسها.',true);return}
  if(!r.data.session){authMsg('أُنشئ حسابك ✓ وأرسلنا رسالة تأكيد إلى '+email+'. افتحها واضغط الرابط (وانظر في Spam إن لم تجدها)، ثم ارجع هنا واضغط «دخول».');return}
- user=r.data.session.user;rememberUser(user);await pull();await probeAI();render()
+ user=r.data.session.user;rememberUser(user);await pull();await probeAI();render();socFinish()
 }
 function authMsg(t,err){const el=$('#a_msg');if(el){el.textContent=t;el.style.display='block';el.style.borderColor=err?'#f87171':'#34d399'}else toast(t)}
 async function resendConf(){const email=$('#a_email').value.trim();if(!email){authMsg('اكتب بريدك أولاً',true);return}const r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin}});authMsg(r.error?(/rate|security/i.test(r.error.message)?'انتظر دقيقة ثم أعد المحاولة.':r.error.message):'أُعيد إرسال رسالة التأكيد إلى '+email+'.',!!r.error)}
@@ -921,6 +922,7 @@ function sheetItem(id){
  <div class="card" style="padding:6px 16px">${[['الدرجة',i.degree],['المؤلف',i.author],['المصدر',i.source],['الجزء والصفحة',i.volume],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]).map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>
  ${rel.length?`<div class="sec"><span>فوائد مرتبطة</span></div>${rel.map(r=>`<div class="rel" data-act="open" data-id="${r.id}"><span>${esc(r.text.slice(0,140))}${r.text.length>140?'…':''}</span></div>`).join('')}`:''}
  <div class="tool" style="margin-top:16px;grid-template-columns:repeat(4,1fr)"><button data-act="i_fav" data-id="${id}">${ic('star')}${i.fav?'إزالة':'مفضلة'}</button><button data-act="i_card" data-id="${id}">${ic('img')}بطاقة</button><button data-act="i_copy" data-id="${id}">${ic('copy')}نسخ</button><button data-act="i_edit" data-id="${id}">${ic('edit')}تعديل</button></div>
+ ${cloud&&user?`<button class="btn s w" style="margin-top:12px" data-act="i_pub" data-id="${id}">${ic('share')} نشر على المنصات</button>`:''}
  ${S.aiOn?`<button class="btn ai w" style="margin-top:12px" data-act="i_connect" data-id="${id}">${ic('link')} اقترح روابط بالذكاء</button>`:''}`);hydrate($('#sheet'))
 }
 
@@ -1048,7 +1050,7 @@ function exportWord(a){
 function exportPDF(a){
  let b='<h1>معين المعرفة ومداد العقل — يحيى الحربي</h1>';Object.entries(grouped(a)).forEach(([k,v])=>{b+=`<h2>${esc(k)}</h2>`;v.forEach(i=>b+=`<div class="pi"><div>${esc(i.text).replace(/\n/g,'<br>')}</div><small>${esc(citation(i))}</small></div>`)});
  $('#printArea').innerHTML=b;setTimeout(()=>window.print(),150)}
-async function drawCard(i){
+async function drawCard(i,o={}){const T=o.text||i.text;
  try{await document.fonts.load('700 48px "Noto Naskh Arabic"');await document.fonts.load('500 30px Alexandria')}catch(e){}
  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const cs0=getComputedStyle(document.documentElement),gv=n=>cs0.getPropertyValue(n).trim();const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,gv('--h1'));g.addColorStop(.55,gv('--h2'));g.addColorStop(1,gv('--h3'));x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -1057,13 +1059,13 @@ async function drawCard(i){
  x.fillStyle=dcol(i.field)==='#94A3B8'?'#C7D2FE':'#FDE68A';x.font='600 34px Alexandria,sans-serif';x.fillText(i.field+(i.topic?'  ·  '+i.topic.split('>').pop().trim():''),W-90,150);
  x.fillStyle='#fff';let fs=64,lines;
  const wrap=(t,f)=>{x.font=`700 ${f}px "Noto Naskh Arabic",serif`;const out=[];t.split('\n').forEach(p=>{let cur='';p.split(' ').forEach(w=>{const tr=cur?cur+' '+w:w;if(x.measureText(tr).width>W-180&&cur){out.push(cur);cur=w}else cur=tr});out.push(cur)});return out};
- lines=wrap(i.text,fs);while(lines.length*fs*1.75>H-560&&fs>34){fs-=4;lines=wrap(i.text,fs)}
+ lines=wrap(T,fs);while(lines.length*fs*1.75>H-560&&fs>34){fs-=4;lines=wrap(T,fs)}
  let y=300;lines.forEach(l=>{x.fillText(l,W-90,y);y+=fs*1.75});
  x.fillStyle='rgba(255,255,255,.35)';x.fillRect(90,H-250,W-180,2);
  x.fillStyle='#E0E7FF';x.font='500 32px Alexandria,sans-serif';const cs=citation(i).replace(/^— /,'');if(cs)x.fillText(cs,W-90,H-185);
  x.fillStyle='#fff';x.font='700 40px "Noto Naskh Arabic",serif';x.fillText('يحيى الحربي',W-90,H-110);
  x.fillStyle='#C7D2FE';x.font='500 26px Alexandria,sans-serif';x.fillText('معين المعرفة ومداد العقل',W-90,H-65);
- return new Promise(r=>c.toBlob(r,'image/png'))}
+ return new Promise(r=>c.toBlob(r,o.jpeg?'image/jpeg':'image/png',.92))}
 async function shareCard(i){
  const b=await drawCard(i);const f=new File([b],'فائدة.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
@@ -1134,6 +1136,87 @@ function usageCard(){
  <div style="color:var(--muted);font-size:13px;margin-top:8px;line-height:1.8">${USAGE.notes} فائدة · ${USAGE.media_count} ملف وسائط · آخر قياس: ${new Date(USAGE.t).toLocaleString('ar')}<br>يظهر تنبيه في الرئيسية عند بلوغ 80% من أي حد.</div>
  <div class="row" style="margin-top:10px"><button class="btn" data-act="u_refresh">تحديث القياس</button></div></div>`;
 }
+/* ---------- النشر المباشر (إنستغرام وإكس) وقناة واتساب ---------- */
+let SOC=null,pubBlob=null,pubUrl='';
+async function socApi(op,body){const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;if(!t)throw new Error('سجّل الدخول أولاً');
+ const r=await fetch('/api/social',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({op,...(body||{})})});
+ let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('خطأ '+r.status));return j}
+async function socLoad(force){if(!cloud||!user)return null;if(SOC&&!force)return SOC;try{SOC=await socApi('config')}catch(e){SOC={err:e.message}}return SOC}
+const rnd=n=>b64u(crypto.getRandomValues(new Uint8Array(n)));
+async function socConnect(p){const c=await socLoad(true);if(!c||c.err){toast('تعذّر: '+((c&&c.err)||''));return}
+ if(p==='ig'){if(!c.ig.ready){toast('أضف IG_APP_ID و IG_APP_SECRET في Vercel أولاً');return}
+  const st='ig.'+rnd(12);localStorage.setItem('sc_state',st);
+  location.href='https://www.instagram.com/oauth/authorize?'+new URLSearchParams({client_id:c.ig.app_id,redirect_uri:c.redirect,response_type:'code',scope:'instagram_business_basic,instagram_business_content_publish',state:st});return}
+ if(!c.x.ready){toast('أضف X_CLIENT_ID و X_CLIENT_SECRET في Vercel أولاً');return}
+ const ver=rnd(32),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver))),st='x.'+ver;localStorage.setItem('sc_state',st);
+ location.href='https://x.com/i/oauth2/authorize?'+new URLSearchParams({response_type:'code',client_id:c.x.client_id,redirect_uri:c.redirect,scope:'tweet.read tweet.write users.read offline.access',state:st,code_challenge:ch,code_challenge_method:'S256'})}
+function socHash(){const h=location.hash.slice(1);if(!/^(sc|sc_err)=/.test(h))return;const q=new URLSearchParams(h);history.replaceState(null,'',location.pathname+location.search);
+ if(q.get('sc_err')){setTimeout(()=>toast('أُلغي الربط: '+q.get('sc_err')),800);return}
+ try{localStorage.setItem('sc_pending',JSON.stringify({state:q.get('sc'),code:q.get('code'),t:Date.now()}))}catch(e){}}
+socHash();
+async function socFinish(){let p=null;try{p=JSON.parse(localStorage.getItem('sc_pending')||'null')}catch(e){}if(!p||!user||!cloud)return;localStorage.removeItem('sc_pending');
+ if(Date.now()-p.t>600e3){toast('انتهت مهلة الربط، أعده من الإعدادات');return}
+ const st=String(p.state||''),plat=st.split('.')[0],saved=localStorage.getItem('sc_state');localStorage.removeItem('sc_state');
+ if(saved&&saved!==st){toast('رمز الربط لا يطابق؛ أعد المحاولة');return}
+ try{const r=plat==='x'?await socApi('x_exchange',{code:p.code,verifier:st.slice(2)}):await socApi('ig_exchange',{code:p.code});SOC=null;toast('رُبط '+(plat==='x'?'إكس':'إنستغرام')+' بحساب @'+(r.username||'')+' ✓')}
+ catch(e){toast('تعذّر إكمال الربط: '+e.message)}}
+function socCard(){if(!cloud||!user)return '';const c=SOC;
+ const row=(p,n)=>{if(!c)return `<div class="kv"><span>${n}</span><span>…</span></div>`;if(c.err)return `<div class="kv"><span>${n}</span><span>تعذّر الفحص</span></div>`;const s=c[p];
+  if(!s.ready)return `<div class="kv"><span>${n}</span><span style="color:var(--muted)">بانتظار مفاتيح التطبيق في Vercel</span></div>`;
+  if(s.acc)return `<div class="kv"><span>${n}</span><span><bdi dir="ltr">@${esc(s.acc.username||'')}</bdi> · <a href="#" data-act="soc_off" data-p="${p}">فصل</a></span></div>`;
+  return `<div class="kv"><span>${n}</span><span><button class="btn s" data-act="soc_on" data-p="${p}">ربط</button></span></div>`};
+ return `<div class="card"><b>النشر المباشر</b><div style="color:var(--muted);font-size:13px;margin:4px 0 6px;line-height:1.8">تنشر من صفحة الفائدة إلى حسابك مباشرة. قناة واتساب تبقى بالمشاركة، لأن واتساب لا تتيح نشراً آلياً رسمياً في القنوات. أجرِ الربط من متصفح سفاري أو الحاسوب إن لم يكتمل من التطبيق المثبّت.</div>${row('ig','إنستغرام')}${row('x','إكس')}</div>`}
+const xLen=t=>[...String(t).replace(/https?:\/\/\S+/g,'x'.repeat(23))].length;
+const xSplit=t=>String(t).split(/\n\s*---\s*\n/).map(s=>s.trim()).filter(Boolean);
+function xAuto(t){const parts=[];let cur='';String(t).replace(/\n{2,}/g,'\n').split(/(?<=[.!؟?:؛\n])\s*/).forEach(s=>{s=s.trim();if(!s)return;const tr=cur?cur+' '+s:s;if(xLen(tr)<=270){cur=tr;return}
+ if(cur)parts.push(cur);while(xLen(s)>270){const a=[...s];let k=268;const sp=a.slice(0,268).lastIndexOf(' ');if(sp>150)k=sp;parts.push(a.slice(0,k).join('').trim()+'…');s=a.slice(k).join('').trim()}cur=s});if(cur)parts.push(cur);return parts}
+function cardText(i){const b=bodyNoTitle(i).replace(YTRE,'').trim();let t=b;if([...b].length>300){t=b.slice(0,270);t=t.slice(0,Math.max(t.lastIndexOf(' '),200))+'…'}return (i.title?i.title+'\n\n':'')+t}
+function pubText(i){const b=bodyNoTitle(i).replace(YTRE,'').trim(),cit=citation(i);return (i.title?i.title+'\n\n':'')+b+(cit?'\n\n'+cit:'')}
+function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SOC||{};
+ const st=p=>{const s=c[p];return !s||c.err?'':s.acc?`<span class="pst ok"><bdi dir="ltr">@${esc(s.acc.username||'')}</bdi></span>`:`<span class="pst">غير مربوط · <a href="#" data-act="settings">اربطه</a></span>`};
+ const on=p=>c[p]&&c[p].acc;const full=pubText(i),imgs=(i.media||[]).filter(m=>m.k==='img'&&m.p&&/\.jpe?g$/i.test(m.p));
+ const xs=xAuto(full);
+ openSheet(`<div class="hd"><h2>النشر على المنصات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div id="pubprev"></div>
+ <div class="card pub"><div class="ph"><b>إكس</b>${st('x')}</div>
+  <textarea id="p_x" class="f" style="min-height:150px;font-family:inherit;font-size:16px">${esc(xs.join('\n---\n'))}</textarea><div id="xcnt" class="spnote"></div>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="tweet" data-id="${id}">${ic('spark')} تغريدة</button><button class="btn g" data-act="p_ai" data-k="thread" data-id="${id}">${ic('spark')} سلسلة</button>`:''}<button class="btn s" data-act="p_x" data-id="${id}" ${on('x')?'':'disabled'}>انشر على إكس</button></div></div>
+ <div class="card pub"><div class="ph"><b>إنستغرام</b>${st('ig')}</div>
+  <div id="p_imgw" class="pimg"><div class="spnote">جارٍ تجهيز البطاقة…</div></div>
+  ${imgs.length?`<label class="pchk"><input type="checkbox" id="p_withimg"> أضف صور الفائدة (${imgs.length}) بعد البطاقة كشرائح</label>`:''}
+  <textarea id="p_ig" class="f" style="min-height:140px;font-family:inherit;font-size:16px">${esc(full.slice(0,2200))}</textarea>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="igcap" data-id="${id}">${ic('spark')} صياغة الكابشن</button>`:''}<button class="btn s" data-act="p_ig" data-id="${id}" ${on('ig')?'':'disabled'}>انشر على إنستغرام</button></div></div>
+ <div class="card pub"><div class="ph"><b>قناة «مودة ورحمة» على واتساب</b></div>
+  <textarea id="p_wa" class="f" style="min-height:120px;font-family:inherit;font-size:16px">${esc(full)}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn s" data-act="p_wa">${ic('share')} مشاركة إلى واتساب</button><button class="btn g" data-act="p_wacopy">${ic('copy')} نسخ</button></div>
+  <div class="spnote">اختر واتساب من قائمة المشاركة ثم القناة، أو انسخ النص والصقه فيها.</div></div>`);
+ const ta=$('#p_x'),cnt=()=>{const t=xSplit(ta.value);const bad=t.filter(s=>xLen(s)>280).length;$('#xcnt').innerHTML=`${t.length>1?t.length+' تغريدات (افصل بينها بسطر ---)':'تغريدة واحدة'} · ${t.map(s=>xLen(s)).join(' / ')} حرفاً${bad?` · <b style="color:#ef4444">${bad} تتجاوز 280</b>`:''}`};ta.oninput=cnt;cnt();
+ pubBlob=null;if(pubUrl){URL.revokeObjectURL(pubUrl);pubUrl=''}
+ drawCard(i,{jpeg:true,text:cardText(i)}).then(b=>{pubBlob=b;pubUrl=URL.createObjectURL(b);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`});
+ if(sb)sb.from('social_posts').select('platform,url,created_at').eq('item_id',id).order('created_at',{ascending:false}).limit(6).then(({data})=>{const el=$('#pubprev');if(el&&data&&data.length)el.innerHTML=`<div class="card" style="padding:8px 16px">${data.map(p=>`<div class="kv"><span>نُشرت على ${p.platform==='x'?'إكس':'إنستغرام'} · ${new Date(p.created_at).toLocaleDateString('ar')}</span><span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">عرض ↗</a>`:''}</span></div>`).join('')}</div>`});
+ if(!SOC)socLoad().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='النشر على المنصات'&&SOC&&!SOC.err)sheetPub(id)})}
+async function pubAI(d,el){const i=S.items.find(x=>x.id===d.id);const old=el.innerHTML;el.disabled=true;el.textContent='جارٍ الصياغة…';
+ try{const t=String(await ai('generate',{kind:d.k,level:'simple',items:[{text:i.text,source:i.source,author:i.author,volume:i.volume,degree:i.degree,topic:i.topic}]})).trim();
+  if(d.k==='igcap')$('#p_ig').value=t.slice(0,2200);else{const ta=$('#p_x');ta.value=d.k==='thread'?xSplit(t.replace(/\n-{3,}\n/g,'\n---\n')).join('\n---\n'):t;ta.oninput()}}
+ catch(e){toast('تعذّرت الصياغة: '+e.message)}el.disabled=false;el.innerHTML=old}
+async function pubX(d,el){const tw=xSplit($('#p_x').value);if(!tw.length){toast('النص فارغ');return}if(tw.some(s=>xLen(s)>280)){toast('في السلسلة تغريدة تتجاوز 280 حرفاً');return}
+ const acc=SOC&&SOC.x&&SOC.x.acc;if(!confirm(`سيُنشر الآن علناً على حساب @${acc?acc.username:''} في إكس: ${tw.length>1?'سلسلة من '+tw.length+' تغريدات':'تغريدة واحدة'}. متابعة؟`))return;
+ el.disabled=true;el.textContent='جارٍ النشر…';
+ try{const r=await socApi('x_post',{tweets:tw,item_id:d.id});toast('نُشرت على إكس ✓');sheetPub(d.id);if(r.url)setTimeout(()=>{if(confirm('فتح المنشور في إكس؟'))window.open(r.url,'_blank')},300)}
+ catch(e){toast('تعذّر النشر: '+e.message);el.disabled=false;el.textContent='انشر على إكس'}}
+async function pubIG(d,el){if(!pubBlob){toast('البطاقة لم تجهز بعد');return}const i=S.items.find(x=>x.id===d.id);const cap=$('#p_ig').value.trim();
+ const acc=SOC&&SOC.ig&&SOC.ig.acc;const withImg=$('#p_withimg')&&$('#p_withimg').checked;
+ if(!confirm(`سيُنشر الآن علناً على حساب @${acc?acc.username:''} في إنستغرام${withImg?' (منشور بعدة شرائح)':''}. متابعة؟`))return;
+ el.disabled=true;el.textContent='جارٍ الرفع والنشر…';const tmp=`${user.id}/pub/${uid()}.jpg`;
+ try{const up=await sb.storage.from('media').upload(tmp,pubBlob,{contentType:'image/jpeg',upsert:false});if(up.error)throw new Error(up.error.message);
+  const paths=[tmp].concat(withImg?(i.media||[]).filter(m=>m.k==='img'&&m.p&&/\.jpe?g$/i.test(m.p)).map(m=>m.p).slice(0,9):[]);
+  const {data,error}=await sb.storage.from('media').createSignedUrls(paths,3600);if(error)throw new Error(error.message);
+  const r=await socApi('ig_publish',{images:data.map(x=>x.signedUrl),caption:cap,alt:(i.title||'')+' — '+cardText(i).slice(0,300),item_id:d.id});
+  toast('نُشرت على إنستغرام ✓');sheetPub(d.id);if(r.url)setTimeout(()=>{if(confirm('فتح المنشور في إنستغرام؟'))window.open(r.url,'_blank')},300)}
+ catch(e){toast('تعذّر النشر: '+e.message);el.disabled=false;el.textContent='انشر على إنستغرام'}
+ finally{sb.storage.from('media').remove([tmp])}}
+async function pubWA(){const t=$('#p_wa').value;if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(t)}catch(e){}location.href='https://wa.me/?text='+encodeURIComponent(t)}
 /* ---------- settings ---------- */
 function sheetSettings(){
  openSheet(`<div class="hd"><h2>الإعدادات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -1141,12 +1224,14 @@ function sheetSettings(){
  <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
  <div class="card"><b>الحساب والمزامنة</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${cloud?(user?esc(user.email)+' — '+(cstat==='ok'?'متزامن مع الخادم':cstat==='err'?'تعذّرت المزامنة':'...'):'غير مسجّل'):'وضع محلي: الفوائد على هذا الجهاز فقط'}</div>${cloud&&user?`<div class="row" style="margin-top:10px"><button class="btn g" data-act="logout">تسجيل الخروج</button></div>`:''}</div>
  ${usageCard()}
+ ${socCard()}
  <div class="card"><b>القفل ببصمة الوجه</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">${LOCK.on()?'مفعّل: يُفتح التطبيق ببصمة الوجه عند فتحه أو العودة إليه بعد ثلاث دقائق.':'يبقى دخولك محفوظاً، ويُفتح التطبيق ببصمة وجهك بدل كلمة المرور.'}</div><div class="row" style="margin-top:10px"><button class="btn ${LOCK.on()?'g':''}" data-act="lk_toggle">${LOCK.on()?'إيقاف القفل':'تفعيل بصمة الوجه'}</button></div></div>
  <div class="card"><b>التقويم</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${S.cal&&S.cal.configured&&!S.cal.error?'مربوط، وتظهر مواعيدك في بطاقة اليوم':'غير مربوط بعد. يُربط بإضافة الرابط السري لتقويمك في Vercel باسم CAL_ICS_URL'}</div></div>
  <div class="card"><b>نسخة في Google Drive</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 10px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div>
  <button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button></div>
  <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">تُحفظ نسخة يومية تلقائياً في درايف: مشاريعي في كلود ← مختبر التطبيقات ← معين المعرفة ← 05 نسخ البيانات. للاسترجاع نزّل ملف JSON من اليوم المطلوب ثم اختره هنا.</div><div class="row" style="margin-top:10px"><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استرجاع من نسخة</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
  <div class="card"><b>إضافة بالجملة</b><div style="color:var(--muted);font-size:13px">الصق عدة فوائد، كل فائدة في سطر.</div><textarea id="bulk" class="f" style="min-height:90px;font-size:16px;font-family:inherit"></textarea><button class="btn s" style="margin-top:8px" data-act="bulk">إضافة</button></div>`);
+ if(!SOC&&cloud&&user)socLoad().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='الإعدادات')sheetSettings()});
  const f=$('#impf');f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:(d&&Array.isArray(d.rows)?d.rows:null);if(!arr)throw 0;
  const ids=new Set(S.items.map(i=>i.id));const nw=arr.filter(i=>i&&i.id&&i.text!=null&&!ids.has(i.id));
  const when=d.exported_at?' (نسخة '+d.exported_at+')':'';
@@ -1190,6 +1275,8 @@ const A={
  i_fav:d=>{const i=S.items.find(x=>x.id===d.id);i.fav=!i.fav;save();sheetItem(d.id);render()},
  i_copy:d=>{const i=S.items.find(x=>x.id===d.id);copyText(i.text+'\n'+citation(i))},
  i_card:d=>shareCard(S.items.find(x=>x.id===d.id)),
+ i_pub:d=>sheetPub(d.id),p_ai:(d,el)=>pubAI(d,el),p_x:(d,el)=>pubX(d,el),p_ig:(d,el)=>pubIG(d,el),p_wa:()=>pubWA(),p_wacopy:async()=>{try{await navigator.clipboard.writeText($('#p_wa').value);toast('نُسخ النص ✓')}catch(e){toast('تعذّر النسخ')}},
+ soc_on:d=>socConnect(d.p),soc_off:async d=>{if(!confirm('فصل الحساب عن التطبيق؟ يمكنك ربطه لاحقاً.'))return;try{await socApi('disconnect',{platform:d.p});await socLoad(true);toast('فُصل الحساب');sheetSettings()}catch(e){toast('تعذّر: '+e.message)}},
  i_edit:d=>sheetCapture(d.id),
  src:d=>{if(!cloud||!user){toast('المصادر تحتاج تسجيل الدخول');return}srcOpen(d.t)},
  src_x:()=>{$('#srcpanel').hidden=true},
@@ -1268,10 +1355,10 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;c
 (async()=>{
  if(LOCK.on()&&cloud&&cachedUser())lockBoot();
  if(cloud){let ses=null,err=null;try{const r=await sb.auth.getSession();ses=r.data.session;err=r.error}catch(e){err=e}
-  if(ses){user=ses.user;rememberUser(user);await pull();await probeAI()}
+  if(ses){user=ses.user;rememberUser(user);await pull();await probeAI();socFinish()}
   else{const cu=cachedUser();if(cu&&(err||!navigator.onLine)){user=cu;cstat='off'}}}
  render();
- if(cloud){sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user){const wasCached=!!(user&&!user.aud);user=ses.user;rememberUser(user);if(wasCached){pull().then(()=>{probeAI();render()})}}});
+ if(cloud){sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user){const wasCached=!!(user&&!user.aud);user=ses.user;rememberUser(user);if(wasCached){pull().then(()=>{probeAI();render()})}socFinish()}});
   window.addEventListener('online',async()=>{try{const {data}=await sb.auth.getSession();if(data.session){user=data.session.user;await pull();render()}}catch(e){}})}
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

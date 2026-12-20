@@ -13,3 +13,5 @@ module.exports = async function owner(req) {
   if (String(user.email || '').toLowerCase() !== allowed) return { status: 403, error: 'forbidden' };
   return { user };
 };
+module.exports.SU = SU;
+module.exports.SK = SK;
