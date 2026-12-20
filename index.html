@@ -1308,7 +1308,10 @@ function cardParts(i){
  const grade=gm?gm[1]:'';
  const kicker=[i.notebook||i.field,i.topic?i.topic.split('>').pop().trim():''].filter(Boolean).join('  ·  ');
  const ttl=i.title&&!nrm(body).startsWith(nrm(i.title).slice(0,12))?i.title:'';
- return {body,grade,kicker,ttl,cite:[i.author,i.source,i.volume].filter(Boolean).join(' · ').replace(/^يحي[ىي]? (عبد ?الله )?الحربي$/,'')}}
+ const isMe=a=>/^يحي[ىي]?\s+(عبد\s?الله\s+)?الحربي$/.test(String(a||'').trim());
+ const au=isMe(i.author)?'يحيى الحربي':String(i.author||'').trim(),src=String(i.source||'').trim(),vol=String(i.volume||'').trim();
+ let cite='';if(src){cite=src+(vol?(/^\d+$/.test(vol)?' · '+vol:'، '+vol):'');if(au&&au!==src)cite+=' - '+au}else if(au)cite=au;
+ return {body,grade,kicker,ttl,cite}}
 const CW=1080,CH=1350;
 function cvs(){const c=document.createElement('canvas');c.width=CW;c.height=CH;return [c,c.getContext('2d')]}
 function wrapT(x,t,font,maxW){x.font=font;const out=[];t.split('\n').forEach(p=>{if(!p.trim()){out.push('');return}let cur='';p.split(/\s+/).forEach(w=>{const tr=cur?cur+' '+w:w;if(x.measureText(tr).width>maxW&&cur){out.push(cur);cur=w}else cur=tr});out.push(cur)});return out}
@@ -1380,12 +1383,15 @@ async function drawCard(i,o={}){await loadF();const PAL=cardPal(i.field);const P
  {x.font='700 50px Amiri';x.fillStyle='#FFFFFF';x.fillText('معين المعرفة',W/2,88);const tw=x.measureText('معين المعرفة').width;x.fillStyle=PAL.a;[-1,1].forEach(d=>{x.fillRect(W/2+d*(tw/2+22)-(d<0?60:0),73,60,1.5);x.beginPath();x.arc(W/2+d*(tw/2+16),74,3,0,7);x.fill()})}
  x.fillStyle=PAL.al;x.font='600 26px "IBM Plex Sans Arabic"';x.fillText(P.kicker,W/2,by+92);
  let top=by+130;if(P.ttl){pill(x,W/2,top+10,P.ttl,'600 28px "IBM Plex Sans Arabic"',PAL.al,PAL.a+'2e',PAL.al+'99','center');top+=70}
- const bot=by+bh-(hc?150:60),f=fitT(x,P.body,'"IBM Plex Sans Arabic"','700',bw-130,bot-top,62,30,1.75);let y=top+(bot-top-f.h)/2+f.fs;
+ const CBH=hc?104:0,bot=by+bh-48,f=fitT(x,P.body,'"IBM Plex Sans Arabic"','700',bw-130,bot-top-CBH,62,30,1.75);let y=top+(bot-top-f.h-CBH)/2+f.fs;
  x.fillStyle='#FFFFFF';x.font=`700 ${f.fs}px "IBM Plex Sans Arabic"`;f.ls.forEach(l=>{if(l)x.fillText(l,W/2,y);y+=l?f.fs*1.75:f.fs*.85});
- // التوثيق داخل البطاقة
- const fy=by+bh-62;if(hc){x.fillStyle=PAL.a+'66';x.fillRect(W/2-90,by+bh-122,180,1.5)}x.font='500 28px "IBM Plex Sans Arabic"';const cw=P.cite?x.measureText(P.cite).width:0;
- if(P.grade){x.font='600 26px "IBM Plex Sans Arabic"';const gw=x.measureText(P.grade).width+44,tot=gw+(P.cite?22+cw:0),gx=W/2+tot/2;pill(x,gx,fy,P.grade,'600 26px "IBM Plex Sans Arabic"','#141619',PAL.al,null,'right');if(P.cite){x.textAlign='right';x.fillStyle='rgba(255,255,255,.8)';x.font='500 28px "IBM Plex Sans Arabic"';x.fillText(P.cite,gx-gw-22,fy+10);x.textAlign='center'}}
- else if(P.cite){x.fillStyle='rgba(255,255,255,.8)';x.fillText(P.cite,W/2,fy+10)}
+ // التوثيق داخل البطاقة في مستطيل زجاجي
+ if(hc){const fy=Math.min(by+bh-74,y-f.fs*1.75+f.fs*.35+66),cf='500 27px "IBM Plex Sans Arabic"',gf='600 24px "IBM Plex Sans Arabic"';x.font=cf;let cw=P.cite?x.measureText(P.cite).width:0;const maxC=bw-200;if(cw>maxC){let t=P.cite;while(x.measureText(t+'…').width>maxC&&t.length>4)t=t.slice(0,-1);P.cite=t+'…';cw=x.measureText(P.cite).width}
+  x.font=gf;const gw=P.grade?x.measureText(P.grade).width+36:0,inner=gw+(P.grade&&P.cite?18:0)+cw,BW=inner+56,BH=66,L=W/2-BW/2;
+  const gg=x.createLinearGradient(L,fy-BH/2,L,fy+BH/2);gg.addColorStop(0,PAL.a+'30');gg.addColorStop(1,PAL.b1+'55');x.fillStyle=gg;x.beginPath();x.roundRect(L,fy-BH/2,BW,BH,18);x.fill();x.strokeStyle=PAL.a+'70';x.lineWidth=1.4;x.stroke();
+  x.fillStyle='rgba(255,255,255,.10)';x.beginPath();x.roundRect(L+1,fy-BH/2+1,BW-2,BH/2-2,[17,17,4,4]);x.fill();
+  let rx=L+BW-28;if(P.grade){x.fillStyle=PAL.al;x.beginPath();x.roundRect(rx-gw,fy-19,gw,38,19);x.fill();x.fillStyle='#141619';x.font=gf;x.textAlign='center';x.fillText(P.grade,rx-gw/2,fy+8);rx-=gw+18}
+  if(P.cite){x.textAlign='right';x.direction='rtl';x.fillStyle='rgba(255,255,255,.92)';x.font=cf;x.fillText(P.cite,rx,fy+9)}x.textAlign='center'}
  // الشعار وشريط الحسابات
  sigFooter(x,W,H,PAL);
  return new Promise(r=>c.toBlob(r,o.jpeg?'image/jpeg':'image/png',.93))}
@@ -1766,8 +1772,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.22';
+const APP_VER='1.23';
 const CHLOG=[
+ ['1.23','20 ديسمبر 2026','توثيق المنشورات',['التوثيق في مستطيل زجاجي بلون التخصص، قريب من النص.','الكتاب يُكتب «عنوان الكتاب - المؤلف»، والمقولة باسم قائلها، ومقولات يحيى باسمه.']],
  ['1.22','20 ديسمبر 2026','الهوية النهائية لمنشورات إنستغرام',['ستة تخصصات بألوان وأيقونات خاصة: شرعي (زيتوني مذهّب مع زخرفة إسلامية)، قانوني (فحمي ونحاسي)، نفسي واجتماعي (بنفسجي ليلكي)، أسري وتربوي (وردي مرجاني)، مهاري (كهرماني)، فكري وفلسفي (رمادي أزرق).','شارة التخصص أعلى البطاقة، وعلامة مائية في الزاوية السفلية اليمنى.','المصدر ودرجة الحديث داخل مربع النص.','شعار يحيى (الريشة والاسم بخط الشعار الأصلي) أسفل الصفحة، وشريط الحسابات في الأسفل.']],
  ['1.21','20 ديسمبر 2026','هوية منشورات إنستغرام',['تصميم جديد ثابت لبطاقات النشر «الفحمي الزجاجي» مع شعار «معين المعرفة» وريشة يحيى، ولون خاص لكل تخصص: شرعي، قانوني، نفسي واجتماعي وأسري، مهاري، فكري.','تنظيف البطاقة تلقائيًا من أسطر الراوي والتخريج، وإظهار درجة الحديث في شارة.','نقل دفتر «آحاديث نبوية» (47 حديثًا).']],
  ['1.20','20 ديسمبر 2026','بطاقة الأعلام والشخصيات',['عرض جديد لرف «تراجم الأعلام والشخصيات»: صورة الشخصية، ثم الترجمة مقسمة في محاور وحقائق وخط زمني ومؤلفات.','زر «نظّم الترجمة في محاور بالذكاء» لأي ترجمة جديدة، مع بقاء النص الأصلي كما دوّنته.','نقل دفتري «شخصيات وأعلام» و«تأملات ووقفات مع كلام الله» مع صور التراجم.']],
