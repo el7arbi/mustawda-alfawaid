@@ -126,6 +126,13 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .hclk .cln{font-style:normal;display:inline-block;margin:0 1px;animation:cblink 1s steps(1) infinite;position:relative;top:-2px}@keyframes cblink{50%{opacity:.25}}
 .cbar{height:3px;border-radius:3px;background:rgba(255,255,255,.18);margin:9px 2px 6px;overflow:hidden}.cbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7DD3FC,#F0ABFC);transform-origin:left;transition:transform .9s linear}
 .hclk .cs{direction:rtl;text-align:center;font-size:12px;opacity:.85;letter-spacing:.3px}
+.zpill{direction:rtl;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;white-space:nowrap;margin-top:1px}
+.zflag{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.14);box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 10px rgba(125,211,252,.35)}
+.zname{font-weight:600;max-width:84px;overflow:hidden;text-overflow:ellipsis}.zsep{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55}.zpill #clks{opacity:.8}
+.zpill.away .zflag{animation:zpulse 2.8s ease-in-out infinite}@keyframes zpulse{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 8px rgba(251,191,36,.35)}50%{box-shadow:0 0 0 1px rgba(251,191,36,.7),0 0 16px rgba(251,191,36,.6)}}
+.zhome{direction:rtl;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 6px;padding:7px 10px;border-radius:14px;background:rgba(0,0,0,.16);border:1px dashed rgba(255,255,255,.25);font-size:11.5px}
+.zhome .zhn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zhome b{font-variant-numeric:tabular-nums;direction:ltr;font-size:14px}.zhome small{grid-column:1/-1;opacity:.7;font-size:10.5px;text-align:center}
+@media (prefers-reduced-motion:reduce){.zpill.away .zflag{animation:none}}
 .cbtn{display:flex;gap:6px;direction:rtl}.cbtn button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:inherit;border-radius:12px;padding:6px 4px;font:inherit;font-size:12px;cursor:pointer}.cbtn button:active{transform:scale(.96)}
 .tchip{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);cursor:pointer;font-size:14px}.tchip b{font-size:20px;font-variant-numeric:tabular-nums;direction:ltr}
 .tbig{font-size:56px;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;margin:8px 0}.tpre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
