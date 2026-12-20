@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="معين المعرفة">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F5F3EF;--surface:#fff;--surface2:#FAF8F5;--ink:#16151A;--muted:#6B6775;--line:#E8E4DD;--primary:#4338CA;--primary-ink:#fff;--soft:#EEEDFB;--accent:#E8590C;--ok:#15803D;--danger:#B91C1C;--shadow:0 1px 2px rgba(22,21,26,.05),0 8px 24px rgba(22,21,26,.06);--r:18px;--h1:#4338CA;--h2:#6D5EF5;--h3:#8F6BFF;--glow:rgba(67,56,202,.3);--hero-ink:#fff}
 [data-theme=dark]{--bg:#0E0D12;--surface:#17161D;--surface2:#1D1B25;--ink:#F2F0F7;--muted:#A19DAD;--line:#2A2833;--primary:#8B83FF;--primary-ink:#0E0D12;--soft:#232042;--accent:#FF8A4C;--ok:#4ADE80;--danger:#F87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
@@ -1290,22 +1290,65 @@ function exportWord(a){
 function exportPDF(a){
  let b='<h1>معين المعرفة ومداد العقل — يحيى الحربي</h1>';Object.entries(grouped(a)).forEach(([k,v])=>{b+=`<h2>${esc(k)}</h2>`;v.forEach(i=>b+=`<div class="pi"><div>${esc(i.text).replace(/\n/g,'<br>')}</div><small>${esc(citation(i))}</small></div>`)});
  $('#printArea').innerHTML=b;setTimeout(()=>window.print(),150)}
-async function drawCard(i,o={}){const T=o.text||i.text;
- try{await document.fonts.load('700 48px "Noto Naskh Arabic"');await document.fonts.load('500 30px Alexandria')}catch(e){}
- const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- const cs0=getComputedStyle(document.documentElement),gv=n=>cs0.getPropertyValue(n).trim();const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,gv('--h1'));g.addColorStop(.55,gv('--h2'));g.addColorStop(1,gv('--h3'));x.fillStyle=g;x.fillRect(0,0,W,H);
- x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.arc(W-60,120,260,0,7);x.fill();x.beginPath();x.arc(80,H-60,320,0,7);x.fill();
- x.direction='rtl';x.textAlign='right';
- x.fillStyle=dcol(i.field)==='#94A3B8'?'#C7D2FE':'#FDE68A';x.font='600 34px Alexandria,sans-serif';x.fillText(i.field+(i.topic?'  ·  '+i.topic.split('>').pop().trim():''),W-90,150);
- x.fillStyle='#fff';let fs=64,lines;
- const wrap=(t,f)=>{x.font=`700 ${f}px "Noto Naskh Arabic",serif`;const out=[];t.split('\n').forEach(p=>{let cur='';p.split(' ').forEach(w=>{const tr=cur?cur+' '+w:w;if(x.measureText(tr).width>W-180&&cur){out.push(cur);cur=w}else cur=tr});out.push(cur)});return out};
- lines=wrap(T,fs);while(lines.length*fs*1.75>H-560&&fs>34){fs-=4;lines=wrap(T,fs)}
- let y=300;lines.forEach(l=>{x.fillText(l,W-90,y);y+=fs*1.75});
- x.fillStyle='rgba(255,255,255,.35)';x.fillRect(90,H-250,W-180,2);
- x.fillStyle='#E0E7FF';x.font='500 32px Alexandria,sans-serif';const cs=citation(i).replace(/^— /,'');if(cs)x.fillText(cs,W-90,H-185);
- x.fillStyle='#fff';x.font='700 40px "Noto Naskh Arabic",serif';x.fillText('يحيى الحربي',W-90,H-110);
- x.fillStyle='#C7D2FE';x.font='500 26px Alexandria,sans-serif';x.fillText('معين المعرفة ومداد العقل',W-90,H-65);
- return new Promise(r=>c.toBlob(r,o.jpeg?'image/jpeg':'image/png',.92))}
+/* ---------- بطاقة النشر: الهوية المعتمدة «الفحمي الزجاجي» بلون لكل تخصص ---------- */
+const CARD_PALS={
+ 'شرعي':{b1:'#0E5A3A',a:'#3DBE84',al:'#B8EED2'},
+ 'قانوني':{b1:'#3A3A40',a:'#C47A40',al:'#F0C39C'},
+ 'إنساني':{b1:'#4A2A5C',a:'#C79BE8',al:'#E8D2F7'},
+ 'مهاري':{b1:'#5A3E0A',a:'#F2B84B',al:'#F9DC9C'},
+ 'فكري':{b1:'#283244',a:'#8FB3E0',al:'#C9DCF4'}};
+const CARD_GROUP={'الشريعة الإسلامية':'شرعي','الآداب والرقائق والحكمة':'شرعي','القانون':'قانوني','علم النفس':'إنساني','علم الاجتماع':'إنساني','الأسرة':'إنساني','التنمية البشرية':'مهاري','الاقتصاد وإدارة الأعمال':'مهاري'};
+const cardPal=f=>CARD_PALS[CARD_GROUP[f]||'فكري'];
+const CARD_NOISE=/^\s*[-–]?\s*(الراوي|الصفحة أو الرقم|خلاصة حكم|التخريج|المصدر|المحدث)\s*[:：]/;
+function cardParts(i){
+ const raw=bodyNoTitle(i).replace(YTRE,'').replace(/https?:\/\/\S+/g,'').trim();
+ let lines=raw.split('\n').map(s=>s.trim());
+ lines=lines.filter(s=>!CARD_NOISE.test(s)&&!/^[\[(“"]?\s*(صحيح\s*)?(مسلم|البخاري|متفق عليه|صحيح البخاري|صحيح مسلم|الصحيحة)[^\n]{0,25}[\])”"]?\.?\s*$/.test(s)&&!/^[.\-–]$/.test(s));
+ let body=lines.join('\n').replace(/\n{3,}/g,'\n\n').replace(/[“”]/g,'"').trim();
+ const tg=String(i.tags||''),gm=tg.match(/(صحيح|حسن لغيره|حسن|ضعيف|منكر|موضوع)/);
+ const grade=gm?gm[1]:'';
+ const kicker=[i.notebook||i.field,i.topic?i.topic.split('>').pop().trim():''].filter(Boolean).join('  ·  ');
+ const ttl=i.title&&!nrm(body).startsWith(nrm(i.title).slice(0,12))?i.title:'';
+ return {body,grade,kicker,ttl,cite:[i.author,i.source,i.volume].filter(Boolean).join(' · ').replace(/^يحيى (عبدالله )?الحربي$/,'')}}
+const CW=1080,CH=1350;
+function cvs(){const c=document.createElement('canvas');c.width=CW;c.height=CH;return [c,c.getContext('2d')]}
+function wrapT(x,t,font,maxW){x.font=font;const out=[];t.split('\n').forEach(p=>{if(!p.trim()){out.push('');return}let cur='';p.split(/\s+/).forEach(w=>{const tr=cur?cur+' '+w:w;if(x.measureText(tr).width>maxW&&cur){out.push(cur);cur=w}else cur=tr});out.push(cur)});return out}
+function fitT(x,t,fam,w,maxW,maxH,start,min,lhK){let fs=start,ls=wrapT(x,t,`${w} ${fs}px ${fam}`,maxW);const H=()=>ls.reduce((a,l)=>a+(l?fs*lhK:fs*lhK*.5),0);while(H()>maxH&&fs>min){fs-=2;ls=wrapT(x,t,`${w} ${fs}px ${fam}`,maxW)}return {fs,ls,h:H()}}
+async function loadF(){await quillReady();try{await Promise.all(['700 60px Amiri','400 40px Amiri','500 30px "IBM Plex Sans Arabic"','600 30px "IBM Plex Sans Arabic"','700 30px "IBM Plex Sans Arabic"'].map(f=>document.fonts.load(f)))}catch(e){}}
+function pill(x,cx,cy,txt,font,fg,bg,bd,align){x.font=font;const w=x.measureText(txt).width+44,h=50;const left=align==='right'?cx-w:align==='left'?cx:cx-w/2;x.fillStyle=bg;x.beginPath();x.roundRect(left,cy-h/2,w,h,25);x.fill();if(bd){x.strokeStyle=bd;x.lineWidth=1.5;x.stroke()}x.fillStyle=fg;const ta=x.textAlign;x.textAlign='center';x.fillText(txt,left+w/2,cy+10);x.textAlign=ta;return w}
+
+const QUILL=new Image();QUILL.src='/quill.png';
+async function quillReady(){if(QUILL.complete&&QUILL.naturalWidth)return;await new Promise(r=>{QUILL.onload=r;QUILL.onerror=r})}
+function tintQuill(col,h,col2){const w=Math.round(h*QUILL.naturalWidth/QUILL.naturalHeight),c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d');t.drawImage(QUILL,0,0,w,h);t.globalCompositeOperation='source-in';const g=t.createLinearGradient(0,h,w,0);g.addColorStop(0,col);g.addColorStop(1,col2||'#FFFFFF');t.fillStyle=g;t.fillRect(0,0,w,h);return c}
+/* شارة المشروع: ريشة «يحيى» + «معين المعرفة» */
+function brand(x,cx,cy,col,txtCol,size,align,col2){const q=tintQuill(col,size,col2),fs=Math.round(size*.6);x.font=`700 ${fs}px Amiri`;const tw=x.measureText('معين المعرفة').width,gap=Math.round(size*.18),W=q.width+gap+tw;
+ const right=align==='right'?cx:align==='left'?cx+W:cx+W/2;x.drawImage(q,right-q.width,cy-size/2,q.width,size);
+ const ta=x.textAlign,dir=x.direction;x.direction='rtl';x.textAlign='right';x.fillStyle=txtCol;x.fillText('معين المعرفة',right-q.width-gap,cy+fs*.38);x.textAlign=ta;x.direction=dir;return W}
+
+async function drawCard(i,o={}){await loadF();const PAL=cardPal(i.field);const P=cardParts(i),[c,x]=cvs(),W=CW,H=CH;
+ x.fillStyle='#141619';x.fillRect(0,0,W,H);
+ const orb=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)};
+ orb(W*.92,H*.08,620,PAL.a+'8c');orb(W*.05,H*.95,700,PAL.b1+'cc');orb(W*.5,H*.5,500,'rgba(255,255,255,.04)');
+ // شبكة نقاط خفيفة
+ x.fillStyle='rgba(255,255,255,.05)';for(let a=60;a<W;a+=40)for(let b=60;b<H;b+=40){x.beginPath();x.arc(a,b,1.2,0,7);x.fill()}
+ // بطاقة زجاجية
+ const bx=70,by=170,bw=W-140,bh=H-430;x.fillStyle='rgba(255,255,255,.07)';x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1.5;x.beginPath();x.roundRect(bx,by,bw,bh,44);x.fill();x.stroke();
+ let g=x.createLinearGradient(bx,by,bx,by+140);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.roundRect(bx,by,bw,140,44);x.fill();
+ x.direction='rtl';x.textAlign='center';
+ // الترويسة فوق البطاقة
+ brand(x,W/2,92,PAL.a,'#FFFFFF',76,'center',PAL.al);
+ x.fillStyle=PAL.al;x.font='600 26px "IBM Plex Sans Arabic"';x.fillText(P.kicker,W/2,by+62);
+ let top=by+100;if(P.ttl){pill(x,W/2,top+10,P.ttl,'600 28px "IBM Plex Sans Arabic"',PAL.al,PAL.a+'2e',PAL.al+'99','center');top+=70}
+ const bot=by+bh-60,f=fitT(x,P.body,'"IBM Plex Sans Arabic"','700',bw-130,bot-top,62,30,1.75);let y=top+(bot-top-f.h)/2+f.fs;
+ x.fillStyle='#FFFFFF';x.font=`700 ${f.fs}px "IBM Plex Sans Arabic"`;f.ls.forEach(l=>{if(l)x.fillText(l,W/2,y);y+=l?f.fs*1.75:f.fs*.85});
+ // التوثيق
+ const fy=by+bh+70;x.font='500 28px "IBM Plex Sans Arabic"';const cw=P.cite?x.measureText(P.cite).width:0;
+ if(P.grade){x.font='600 26px "IBM Plex Sans Arabic"';const gw=x.measureText(P.grade).width+44,tot=gw+(P.cite?22+cw:0),gx=W/2+tot/2;pill(x,gx,fy,P.grade,'600 26px "IBM Plex Sans Arabic"','#141619',PAL.al,null,'right');if(P.cite){x.textAlign='right';x.fillStyle='rgba(255,255,255,.8)';x.font='500 28px "IBM Plex Sans Arabic"';x.fillText(P.cite,gx-gw-22,fy+10);x.textAlign='center'}}
+ else if(P.cite){x.fillStyle='rgba(255,255,255,.8)';x.fillText(P.cite,W/2,fy+10)}
+ // التوقيع
+ x.fillStyle='rgba(255,255,255,.18)';x.fillRect(W/2-40,H-150,80,2);
+ x.fillStyle='#fff';x.font='700 34px "IBM Plex Sans Arabic"';x.fillText('يحيى الحربي',W/2,H-95);x.fillStyle=PAL.al;x.font='500 22px "IBM Plex Sans Arabic"';x.direction='ltr';x.fillText('@yahya_alharbi84',W/2,H-58);
+ return new Promise(r=>c.toBlob(r,o.jpeg?'image/jpeg':'image/png',.93))}
 async function shareCard(i){
  const b=await drawCard(i);const f=new File([b],'فائدة.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
@@ -1412,6 +1455,10 @@ const xSplit=t=>String(t).split(/\n\s*---\s*\n/).map(s=>s.trim()).filter(Boolean
 function xAuto(t){const parts=[];let cur='';String(t).replace(/\n{2,}/g,'\n').split(/(?<=[.!؟?:؛\n])\s*/).forEach(s=>{s=s.trim();if(!s)return;const tr=cur?cur+' '+s:s;if(xLen(tr)<=270){cur=tr;return}
  if(cur)parts.push(cur);while(xLen(s)>270){const a=[...s];let k=268;const sp=a.slice(0,268).lastIndexOf(' ');if(sp>150)k=sp;parts.push(a.slice(0,k).join('').trim()+'…');s=a.slice(k).join('').trim()}cur=s});if(cur)parts.push(cur);return parts}
 function cardText(i){const b=bodyNoTitle(i).replace(YTRE,'').trim();let t=b;if([...b].length>300){t=b.slice(0,270);t=t.slice(0,Math.max(t.lastIndexOf(' '),200))+'…'}return (i.title?i.title+'\n\n':'')+t}
+function igCaption(i){const P=cardParts(i),tg=t=>'#'+String(t).trim().replace(/\s+/g,'_');
+ const cite=[P.cite,P.grade?'('+P.grade+')':''].filter(Boolean).join(' ');
+ const tags=['معين_المعرفة',i.notebook||i.field,i.topic?i.topic.split('>').pop():'','يحيى_الحربي'].filter(Boolean).map(tg);
+ return [(i.title&&!P.body.startsWith(i.title)?i.title:''),P.body,cite?'📚 '+cite:'',[...new Set(tags)].join(' ')].filter(Boolean).join('\n\n').slice(0,2200)}
 function pubText(i){const b=bodyNoTitle(i).replace(YTRE,'').trim(),cit=citation(i);return (i.title?i.title+'\n\n':'')+b+(cit?'\n\n'+cit:'')}
 function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SOC||{};
  const st=p=>{const s=c[p];return !s||c.err?'':s.acc?`<span class="pst ok"><bdi dir="ltr">@${esc(s.acc.username||'')}</bdi></span>`:`<span class="pst">غير مربوط · <a href="#" data-act="settings">اربطه</a></span>`};
@@ -1425,7 +1472,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SO
  <div class="card pub"><div class="ph"><b>إنستغرام</b>${st('ig')}</div>
   <div id="p_imgw" class="pimg"><div class="spnote">جارٍ تجهيز البطاقة…</div></div>
   ${imgs.length?`<label class="pchk"><input type="checkbox" id="p_withimg"> أضف صور الفائدة (${imgs.length}) بعد البطاقة كشرائح</label>`:''}
-  <textarea id="p_ig" class="f" style="min-height:140px;font-family:inherit;font-size:16px">${esc(full.slice(0,2200))}</textarea>
+  <textarea id="p_ig" class="f" style="min-height:140px;font-family:inherit;font-size:16px">${esc(igCaption(i))}</textarea>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="igcap" data-id="${id}">${ic('spark')} صياغة الكابشن</button>`:''}<button class="btn s" data-act="p_ig" data-id="${id}" ${on('ig')?'':'disabled'}>انشر على إنستغرام</button></div></div>
  <div class="card pub"><div class="ph"><b>قناة «مودة ورحمة» على واتساب</b></div>
   <textarea id="p_wa" class="f" style="min-height:120px;font-family:inherit;font-size:16px">${esc(full)}</textarea>
@@ -1679,8 +1726,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.20';
+const APP_VER='1.21';
 const CHLOG=[
+ ['1.21','20 ديسمبر 2026','هوية منشورات إنستغرام',['تصميم جديد ثابت لبطاقات النشر «الفحمي الزجاجي» مع شعار «معين المعرفة» وريشة يحيى، ولون خاص لكل تخصص: شرعي، قانوني، نفسي واجتماعي وأسري، مهاري، فكري.','تنظيف البطاقة تلقائيًا من أسطر الراوي والتخريج، وإظهار درجة الحديث في شارة.','نقل دفتر «آحاديث نبوية» (47 حديثًا).']],
  ['1.20','20 ديسمبر 2026','بطاقة الأعلام والشخصيات',['عرض جديد لرف «تراجم الأعلام والشخصيات»: صورة الشخصية، ثم الترجمة مقسمة في محاور وحقائق وخط زمني ومؤلفات.','زر «نظّم الترجمة في محاور بالذكاء» لأي ترجمة جديدة، مع بقاء النص الأصلي كما دوّنته.','نقل دفتري «شخصيات وأعلام» و«تأملات ووقفات مع كلام الله» مع صور التراجم.']],
  ['1.19','20 ديسمبر 2026','ربط إنستغرام الجديد',['الربط بإنستغرام عبر «تسجيل الدخول الموحد» من Meta، بحساب نشر دائم لا تنتهي صلاحيته.','نقل دفتر «آثار الصحابة وأقوال السلف» (150 فائدة).']],
  ['1.18','20 ديسمبر 2026','قسم «عن التطبيق»',['صفحة تعريف بالتطبيق وبصاحبه، وسجل لكل حزمة تحديثات.','نقل دفتري «أدعية وأوراد» و«أمثال شعبية» من إيفرنوت.']],
