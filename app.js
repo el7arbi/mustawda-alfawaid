@@ -982,7 +982,7 @@ async function socConnect(p){const c=await socLoad(true);if(!c||c.err){toast('ت
   location.href='https://www.facebook.com/dialog/oauth?'+new URLSearchParams({client_id:c.ig.app_id,config_id:c.ig.config_id,redirect_uri:c.redirect,response_type:'code',override_default_response_type:'true',state:st});return}
  if(!c.x.ready){toast('أضف X_CLIENT_ID و X_CLIENT_SECRET في Vercel أولاً');return}
  const ver=rnd(32),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver))),st='x.'+ver;localStorage.setItem('sc_state',st);
- location.href='https://x.com/i/oauth2/authorize?'+new URLSearchParams({response_type:'code',client_id:c.x.client_id,redirect_uri:c.redirect,scope:'tweet.read tweet.write users.read offline.access',state:st,code_challenge:ch,code_challenge_method:'S256'})}
+ location.href='https://x.com/i/oauth2/authorize?'+new URLSearchParams({response_type:'code',client_id:c.x.client_id,redirect_uri:c.redirect,scope:'tweet.read tweet.write users.read media.write offline.access',state:st,code_challenge:ch,code_challenge_method:'S256'})}
 function socHash(){const h=location.hash.slice(1);if(!/^(sc|sc_err)=/.test(h))return;const q=new URLSearchParams(h);history.replaceState(null,'',location.pathname+location.search);
  if(q.get('sc_err')){setTimeout(()=>toast('أُلغي الربط: '+q.get('sc_err')),800);return}
  try{localStorage.setItem('sc_pending',JSON.stringify({state:q.get('sc'),code:q.get('code'),t:Date.now()}))}catch(e){}}
@@ -1017,7 +1017,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=SO
  openSheet(`<div class="hd"><h2>النشر على المنصات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div id="pubprev"></div>
  <div class="card pub"><div class="ph"><b>إكس</b>${st('x')}</div>
-  <textarea id="p_x" class="f" style="min-height:150px;font-family:inherit;font-size:16px">${esc(xs.join('\n---\n'))}</textarea><div id="xcnt" class="spnote"></div>
+  <textarea id="p_x" class="f" style="min-height:150px;font-family:inherit;font-size:16px">${esc(xs.join('\n---\n'))}</textarea><div id="xcnt" class="spnote"></div><label class="spnote" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="p_ximg" checked> أرفق صورة البطاقة بالتغريدة الأولى</label>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="tweet" data-id="${id}">${ic('spark')} تغريدة</button><button class="btn g" data-act="p_ai" data-k="thread" data-id="${id}">${ic('spark')} سلسلة</button>`:''}<button class="btn s" data-act="p_x" data-id="${id}" ${on('x')?'':'disabled'}>انشر على إكس</button></div></div>
  <div class="card pub"><div class="ph"><b>إنستغرام</b>${st('ig')}</div>
   <div id="p_imgw" class="pimg"><div class="spnote">جارٍ تجهيز البطاقة…</div></div>
@@ -1040,7 +1040,8 @@ async function pubAI(d,el){const i=S.items.find(x=>x.id===d.id);const old=el.inn
 async function pubX(d,el){const tw=xSplit($('#p_x').value);if(!tw.length){toast('النص فارغ');return}if(tw.some(s=>xLen(s)>280)){toast('في السلسلة تغريدة تتجاوز 280 حرفاً');return}
  const acc=SOC&&SOC.x&&SOC.x.acc;if(!confirm(`سيُنشر الآن علناً على حساب @${acc?acc.username:''} في إكس: ${tw.length>1?'سلسلة من '+tw.length+' تغريدات':'تغريدة واحدة'}. متابعة؟`))return;
  el.disabled=true;el.textContent='جارٍ النشر…';
- try{const r=await socApi('x_post',{tweets:tw,item_id:d.id});toast('نُشرت على إكس ✓');sheetPub(d.id);if(r.url)setTimeout(()=>{if(confirm('فتح المنشور في إكس؟'))window.open(r.url,'_blank')},300)}
+ try{let image_url=null;if($('#p_ximg')&&$('#p_ximg').checked&&pubBlob){const tmp=`${user.id}/pub/${uid()}.jpg`;const up=await sb.storage.from('media').upload(tmp,pubBlob,{contentType:'image/jpeg',upsert:false});if(up.error)throw new Error(up.error.message);const {data:su,error:se}=await sb.storage.from('media').createSignedUrl(tmp,3600);if(se)throw new Error(se.message);image_url=su.signedUrl}
+  const r=await socApi('x_post',{tweets:tw,item_id:d.id,image_url});toast('نُشرت على إكس ✓');sheetPub(d.id);if(r.url)setTimeout(()=>{if(confirm('فتح المنشور في إكس؟'))window.open(r.url,'_blank')},300)}
  catch(e){toast('تعذّر النشر: '+e.message);el.disabled=false;el.textContent='انشر على إكس'}}
 async function pubIG(d,el){if(!pubBlob){toast('البطاقة لم تجهز بعد');return}const i=S.items.find(x=>x.id===d.id);const cap=$('#p_ig').value.trim();
  const acc=SOC&&SOC.ig&&SOC.ig.acc;const withImg=$('#p_withimg')&&$('#p_withimg').checked;
@@ -1276,8 +1277,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.25';
+const APP_VER='1.26';
 const CHLOG=[
+ ['1.26','20 ديسمبر 2026','إكس بالصورة',['النشر على إكس مع إرفاق صورة البطاقة بالتغريدة الأولى (اختياري).','صلاحية رفع الوسائط ضمن ربط حساب إكس.']],
  ['1.25','20 ديسمبر 2026','الشعار الفلسفي',['شعار يحيى الفلسفي «حكمة · بناء · أثر» تحت اسمه في أسفل المنشورات، وفي صفحة «عن التطبيق».']],
  ['1.24','20 ديسمبر 2026','لمسات التوثيق',['التوثيق بين خطين منقوطين بلون التخصص بدل المستطيل، ووسم درجة الحديث كما هو.','مسافة أريح بين النص والتوثيق.']],
  ['1.23','20 ديسمبر 2026','توثيق المنشورات',['التوثيق في مستطيل زجاجي بلون التخصص، قريب من النص.','الكتاب يُكتب «عنوان الكتاب - المؤلف»، والمقولة باسم قائلها، ومقولات يحيى باسمه.']],

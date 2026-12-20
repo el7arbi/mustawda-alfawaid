@@ -99,13 +99,27 @@ async function xToken(auth) {
   const t = await jfetch('https://api.x.com/2/oauth2/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', Authorization: xBasic() }, body: form({ refresh_token: rt, grant_type: 'refresh_token' }) });
   await xSave(auth, t, null, a); return t.access_token;
 }
-async function xPost(auth, { tweets, item_id }) {
+async function xMedia(tok, url) {
+  const ir = await fetch(url); if (!ir.ok) throw new Error('تعذّر تحميل صورة البطاقة');
+  const buf = Buffer.from(await ir.arrayBuffer());
+  const H = { Authorization: 'Bearer ' + tok };
+  const ini = await jfetch('https://api.x.com/2/media/upload/initialize', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ media_type: 'image/jpeg', total_bytes: buf.length, media_category: 'tweet_image' }) });
+  const id = (ini.data && ini.data.id) || ini.id;
+  const fd = new FormData(); fd.append('segment_index', '0'); fd.append('media', new Blob([buf], { type: 'image/jpeg' }), 'card.jpg');
+  const ap = await fetch(`https://api.x.com/2/media/upload/${id}/append`, { method: 'POST', headers: H, body: fd });
+  if (!ap.ok) { const e = new Error('رفع الصورة إلى إكس: ' + (await ap.text()).slice(0, 200)); e.status = ap.status; throw e }
+  await jfetch(`https://api.x.com/2/media/upload/${id}/finalize`, { method: 'POST', headers: H });
+  return String(id);
+}
+async function xPost(auth, { tweets, item_id, image_url }) {
   const list = (tweets || []).map(s => String(s).trim()).filter(Boolean).slice(0, 15);
   if (!list.length) throw Object.assign(new Error('النص فارغ'), { status: 400 });
   const tok = await xToken(auth); const a = await getAcc(auth, 'x');
   const out = []; let prev = null;
+  const mid = image_url ? await xMedia(tok, image_url) : null;
   for (const text of list) {
-    const r = await jfetch('https://api.x.com/2/tweets', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(prev ? { text, reply: { in_reply_to_tweet_id: prev } } : { text }) });
+    const body = prev ? { text, reply: { in_reply_to_tweet_id: prev } } : (mid ? { text, media: { media_ids: [mid] } } : { text });
+    const r = await jfetch('https://api.x.com/2/tweets', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) });
     prev = r.data.id; out.push(prev);
   }
   const url = `https://x.com/${a.username || 'i'}/status/${out[0]}`;
