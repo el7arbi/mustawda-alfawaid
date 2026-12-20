@@ -1,0 +1,88 @@
+// دالة Vercel: ربط التطبيق بالمصادر الأصيلة (القرآن، الدرر السنية، تراث/الشاملة).
+// المتصفح لا يتصل بها مباشرة؛ الخادم يجلب ويرتب النتائج، ولا يقبل إلا طلبات صاحب الحساب.
+const owner = require('./_auth');
+
+const strip = h => String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
+  .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+const untash = t => String(t || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+const plain = t => untash(t).replace(/ٱ/g, 'ا').replace(/[^\u0621-\u064A0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const plain2 = t => plain(t).replace(/[أإآ]/g, 'ا');
+const sname = n => untash(String(n || '').replace(/^سُورَةُ\s*/, '')).trim();
+
+async function getJSON(url) {
+  const r = await fetch(url, { headers: { 'user-agent': 'moeen-almarifa/1.0', accept: 'application/json' } });
+  if (!r.ok) throw new Error('source ' + r.status);
+  return r.json();
+}
+
+async function quran(q, ref) {
+  const U = 'https://api.alquran.cloud/v1';
+  if (ref) {
+    const m = String(ref).match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})(?:\s*-\s*(\d{1,3}))?$/);
+    if (!m) return [];
+    const s = +m[1], a1 = +m[2], a2 = Math.min(+(m[3] || m[2]), a1 + 20);
+    const out = [];
+    for (let a = a1; a <= a2; a++) {
+      const j = await getJSON(`${U}/ayah/${s}:${a}/quran-uthmani`);
+      const d = j.data; out.push({ text: d.text, surah: sname(d.surah.name), sn: d.surah.number, ayah: d.numberInSurah });
+    }
+    return out;
+  }
+  const find = async k => { if (!k) return []; const j = await getJSON(`${U}/search/${encodeURIComponent(k)}/all/quran-simple-clean`).catch(() => null); return (j && j.data && j.data.matches) || []; };
+  const w = plain(q).split(' ');
+  let ms = await find(w.slice(0, 12).join(' '));
+  if (!ms.length) ms = await find(plain2(q).split(' ').slice(0, 12).join(' '));
+  if (!ms.length && w.length > 4) ms = await find(w.slice(0, 5).join(' '));
+  ms = ms.slice(0, 6);
+  const res = await Promise.all(ms.map(m => getJSON(`${U}/ayah/${m.number}/quran-uthmani`).then(x => x.data).catch(() => null)));
+  return res.filter(Boolean).map(d => ({ text: d.text, surah: sname(d.surah.name), sn: d.surah.number, ayah: d.numberInSurah }));
+}
+
+async function hadith(q) {
+  const j = await getJSON('https://dorar.net/dorar_api.json?skey=' + encodeURIComponent(q));
+  const html = (j && j.ahadith && j.ahadith.result) || '';
+  const parts = html.split(/<div class=["']hadith["'][^>]*>/i).slice(1);
+  return parts.map(p => {
+    const i = p.search(/<div class=["']?hadith-info/i);
+    const text = strip(i > 0 ? p.slice(0, i) : p).replace(/^\d+\s*-\s*/, '');
+    const info = strip((i > 0 ? p.slice(i) : '').split(/-{3,}/)[0]).replace(/\s+/g, ' ');
+    const g = re => { const m = info.match(re); return m ? m[1].trim() : ''; };
+    return {
+      text,
+      rawi: g(/الراوي\s*:\s*(.*?)\s*(?=المحدث\s*:|$)/),
+      muhaddith: g(/المحدث\s*:\s*(.*?)\s*(?=المصدر\s*:|$)/),
+      source: g(/المصدر\s*:\s*(.*?)\s*(?=الصفحة أو الرقم\s*:|$)/),
+      page: g(/الصفحة أو الرقم\s*:\s*(.*?)\s*(?=خلاصة حكم المحدث\s*:|$)/),
+      grade: g(/خلاصة حكم المحدث\s*:\s*(.*)$/).replace(/^\[|\]$/g, '')
+    };
+  }).filter(h => h.text).slice(0, 12);
+}
+
+async function turath(q) {
+  const j = await getJSON('https://api.turath.io/search?q=' + encodeURIComponent(q));
+  return (j.data || []).slice(0, 12).map(r => {
+    let m = {}; try { m = typeof r.meta === 'string' ? JSON.parse(r.meta) : (r.meta || {}); } catch (e) {}
+    const head = Array.isArray(m.headings) ? m.headings.filter(Boolean).slice(-1)[0] : '';
+    return { book: m.book_name || '', author: m.author_name || '', vol: m.vol || '', page: m.page || '', head: head || '',
+      snip: strip(r.snip), text: strip(r.text).slice(0, 1800), book_id: r.book_id, page_id: m.page_id || '' };
+  });
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const who = await owner(req);
+    if (who.error) return res.status(who.status).json({ error: who.error });
+    const t = String(req.query.t || ''), q = String(req.query.q || '').slice(0, 300), ref = req.query.ref;
+    if (!q && !ref) return res.status(400).json({ error: 'empty' });
+    let items = [];
+    if (t === 'quran') items = await quran(q, ref);
+    else if (t === 'hadith') items = await hadith(q);
+    else if (t === 'turath') items = await turath(q);
+    else return res.status(400).json({ error: 'type' });
+    return res.status(200).json({ items });
+  } catch (e) {
+    return res.status(502).json({ error: String(e.message || e) });
+  }
+};

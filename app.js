@@ -500,6 +500,8 @@ dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix({});ca
  <div id="c_iconpick" class="iconpick" hidden></div>
  <textarea id="c_text" class="f" placeholder="اكتب الفائدة هنا…&#10;(سطر أخير يبدأ بـ — يُلتقط كمصدر، مثل: — الموافقات، ص 12)">${esc(e.text)}</textarea>
  <div class="tash"><span>التشكيل</span><button type="button" data-act="c_tash" data-l="none">بلا تشكيل</button><button type="button" data-act="c_tash" data-l="partial">جزئي</button><button type="button" data-act="c_tash" data-l="full">كامل</button><button type="button" data-act="c_undo" id="c_undo" hidden title="تراجع">↶</button></div>
+ <div class="srcbar"><span>المصادر</span><button type="button" data-act="src" data-t="quran">📖 آية</button><button type="button" data-act="src" data-t="hadith">📜 حديث</button><button type="button" data-act="src" data-t="turath">📚 التراث</button><button type="button" data-act="src" data-t="law">⚖️ قانون</button></div>
+ <div id="srcpanel" class="srcpanel" hidden></div>
  <div id="c_sug" class="scroll" style="margin-top:8px"></div>
  ${S.aiOn?`<button class="btn ai w" data-act="c_ai" style="margin-top:4px">${ic('spark')} صنّف بالذكاء</button>`:''}
  <div class="two"><div><label class="l">المكتبة</label><select id="c_field" class="f">${SHELVES.map(d=>`<option ${e.field===d.n?'selected':''}>${esc(d.n)}</option>`).join('')}</select></div>
@@ -581,6 +583,51 @@ let capIcon='',capIconManual=false,tashUndo=null;
 const stripTash=t=>String(t||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
 const nrm=t=>stripTash(t).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]/gu,'');
 function bodyNoTitle(i){const t=String(i.text||'');if(!i.title)return t;const lines=t.split('\n');const k=lines.findIndex(x=>x.trim());if(k>=0&&nrm(lines[k])&&(nrm(lines[k])===nrm(i.title)||nrm(lines[k]).startsWith(nrm(i.title).replace(/…$/,''))&&nrm(lines[k]).length-nrm(i.title).length<4)){return lines.slice(k+1).join('\n').trim()||t}return t}
+
+/* ---------- المصادر الأصيلة ---------- */
+const LAWS=[
+ {n:'قانون الأحوال الشخصية',d:'مرسوم بقانون اتحادي رقم (41) لسنة 2024',id:2770},
+ {n:'قانون الأحوال الشخصية المدني',d:'مرسوم بقانون اتحادي رقم (41) لسنة 2022',id:1586},
+ {n:'اللائحة التنفيذية للأحوال الشخصية المدني',d:'قرار مجلس الوزراء رقم (122) لسنة 2023',id:2301},
+ {n:'قانون الأحوال الشخصية (السابق)',d:'قانون اتحادي رقم (28) لسنة 2005',id:1033},
+ {n:'قانون الإجراءات المدنية',d:'مرسوم بقانون اتحادي رقم (42) لسنة 2022',id:1602},
+ {n:'قانون الإثبات في المعاملات المدنية والتجارية',d:'مرسوم بقانون اتحادي رقم (35) لسنة 2022',id:1612},
+ {n:'قانون المعاملات المدنية',d:'مرسوم بقانون اتحادي رقم (25) لسنة 2025',id:4011},
+ {n:'قانون المعاملات التجارية',d:'مرسوم بقانون اتحادي رقم (50) لسنة 2022',id:1610},
+ {n:'قانون الإجراءات الجزائية',d:'مرسوم بقانون اتحادي رقم (38) لسنة 2022',id:1609},
+ {n:'قانون السلطة القضائية الاتحادية',d:'مرسوم بقانون اتحادي رقم (32) لسنة 2022',id:1570},
+ {n:'تنظيم مهنتي المحاماة والاستشارات القانونية',d:'مرسوم بقانون اتحادي رقم (34) لسنة 2022',id:1566},
+ {n:'الحماية من العنف الأسري',d:'مرسوم بقانون اتحادي',id:2580}];
+const lawUrl=id=>`https://uaelegislation.gov.ae/ar/legislations/${id}`;
+let srcT='',srcSel=null,srcItems=[];
+async function srcFetch(t,params){const {data}=await sb.auth.getSession();const tk=data.session&&data.session.access_token;
+ const r=await fetch('/api/src?t='+t+'&'+new URLSearchParams(params),{headers:{Authorization:'Bearer '+tk}});const j=await r.json();if(!r.ok)throw new Error(j.error||'خطأ');return j.items||[]}
+function srcOpen(t){const ta=$('#c_text');const sel=ta.selectionStart!==ta.selectionEnd?{a:ta.selectionStart,b:ta.selectionEnd}:null;srcSel=sel||{a:ta.selectionStart,b:ta.selectionStart};
+ const q=sel?ta.value.slice(sel.a,sel.b).replace(/[﴿﴾«»"]/g,'').trim():'';srcT=t;srcItems=[];const el=$('#srcpanel');el.hidden=false;
+ const H={quran:['📖 القرآن الكريم','اكتب كلمات من الآية، أو رقمها مثل 2:255'],hadith:['📜 الموسوعة الحديثية (الدرر السنية)','اكتب طرفاً من متن الحديث'],turath:['📚 كتب التراث (الشاملة عبر «تراث»)','اكتب عبارة أو مسألة'],law:['⚖️ التشريعات الإماراتية','اختر القانون واكتب رقم المادة']}[t];
+ if(t==='law'){el.innerHTML=`<div class="sph"><b>${H[0]}</b><button type="button" class="ib" data-act="src_x">${ic('x')}</button></div>
+  <select id="lawsel" class="f">${LAWS.map((l,i)=>`<option value="${i}">${esc(l.n)} — ${esc(l.d)}</option>`).join('')}</select>
+  <div class="trow" style="margin-top:8px"><input id="lawart" class="f" inputmode="numeric" placeholder="رقم المادة (اختياري)"><button type="button" class="btn" data-act="law_ins">إدراج المرجع</button></div>
+  <div class="spnote">يُكتب المرجع مع رابطه في البوابة الرسمية للتشريعات. نص المادة نفسه تنسخه من البوابة، لأنها لا تتيح جلبه آلياً. <a href="#" data-act="law_open">افتح القانون في البوابة ↗</a></div>`;return}
+ el.innerHTML=`<div class="sph"><b>${H[0]}</b><button type="button" class="ib" data-act="src_x">${ic('x')}</button></div>
+ <div class="trow"><input id="srcq" class="f" placeholder="${H[1]}" value="${esc(q)}"><button type="button" class="btn" data-act="src_go">بحث</button></div>
+ ${t==='quran'?`<button type="button" class="spauto" data-act="q_auto">ضبط كل الآيات المكتوبة بين ﴿ ﴾ تلقائياً</button>`:''}
+ <div id="srcres" class="srcres"></div>`;
+ const inp=$('#srcq');inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();A.src_go()}};if(q)A.src_go();else setTimeout(()=>inp.focus(),100)}
+function srcInsert(str,fill){const ta=$('#c_text');const {a,b}=srcSel||{a:ta.value.length,b:ta.value.length};
+ const before=ta.value.slice(0,a),after=ta.value.slice(b);const pre=before&&!/\n$/.test(before)&&!/\s$/.test(before)?' ':'';ta.value=before+pre+str+after;
+ const pos=(before+pre+str).length;ta.focus();ta.setSelectionRange(pos,pos);srcSel={a:pos,b:pos};
+ if(fill){Object.entries(fill).forEach(([id,v])=>{const el=$('#'+id);if(el&&v&&!el.value.trim()){el.value=v;dirty.add(id)}});const d=$('#sheet details.c');if(d&&(fill.c_source||fill.c_author))d.open=true}
+ toast('أُدرج من المصدر ✓')}
+const qRef=it=>`﴿${it.text.replace(/^\uFEFF/,'').trim()}﴾ [${it.surah}: ${it.ayah}]`;
+const hRef=h=>`«${h.text}»\n[الراوي: ${h.rawi||'—'} | المحدث: ${h.muhaddith||'—'} | المصدر: ${h.source||'—'}${h.page?'، '+h.page:''} | الحكم: ${h.grade||'—'}]`;
+const gradeCls=g=>/صحيح|حسن|ثابت|جيد/.test(g)&&!/ضعيف|منكر|موضوع|باطل|لا يصح|لا أصل|خطأ/.test(g)?"ok":/ضعيف|منكر|موضوع|باطل|لا يصح|لا أصل|كذب|خطأ|شاذ/.test(g)?'bad':'mid';
+function srcRender(){const el=$('#srcres');if(!el)return;if(!srcItems.length){el.innerHTML='<div class="spnote">لا نتائج. جرّب كلمات أخرى أو أقل.</div>';return}
+ el.innerHTML=srcItems.map((it,i)=>srcT==='quran'?`<div class="sr" data-act="src_pick" data-i="${i}"><div class="sq">${esc(it.text)}</div><div class="sm">${esc(it.surah)} · الآية ${it.ayah}</div></div>`
+  :srcT==='hadith'?`<div class="sr" data-act="src_pick" data-i="${i}"><div class="sh">${esc(it.text)}</div><div class="sm"><span class="gr ${gradeCls(it.grade)}">${esc(it.grade||'بلا حكم')}</span> ${esc(it.muhaddith)} · ${esc(it.source)}${it.page?' · '+esc(it.page):''}${it.rawi?' · الراوي: '+esc(it.rawi):''}</div></div>`
+  :`<div class="sr" data-act="src_pick" data-i="${i}"><div class="sm"><b>${esc(it.book)}</b> — ${esc(it.author)}${it.vol?' · ج'+esc(it.vol):''}${it.page?' ص'+esc(it.page):''}</div><div class="sh">${esc(it.snip||it.text.slice(0,300))}</div></div>`).join('')}
+const simW=(a,b)=>{const A=new Set(nrm2(a).split(' ')),B=new Set(nrm2(b).split(' '));let n=0;A.forEach(x=>B.has(x)&&n++);return n/Math.max(1,Math.min(A.size,B.size))};
+const nrm2=t=>stripTash(t).replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim();
 /* ---------- media ---------- */
 let capMedia=[],capNew=[],capGone=[],capUp=0;
 const SURL={};
@@ -763,6 +810,22 @@ const A={
  i_copy:d=>{const i=S.items.find(x=>x.id===d.id);copyText(i.text+'\n'+citation(i))},
  i_card:d=>shareCard(S.items.find(x=>x.id===d.id)),
  i_edit:d=>sheetCapture(d.id),
+ src:d=>{if(!cloud||!user){toast('المصادر تحتاج تسجيل الدخول');return}srcOpen(d.t)},
+ src_x:()=>{$('#srcpanel').hidden=true},
+ src_go:async()=>{const q=$('#srcq').value.trim();if(!q)return;const el=$('#srcres');el.innerHTML='<div class="spnote"><span class="spin"></span> جارٍ البحث في المصدر…</div>';
+  try{const ref=srcT==='quran'&&/^\d{1,3}\s*[:：/]\s*\d{1,3}(\s*-\s*\d{1,3})?$/.test(q);srcItems=await srcFetch(srcT,ref?{ref:q}:{q});srcRender()}catch(e){el.innerHTML='<div class="spnote">تعذّر الوصول إلى المصدر الآن، حاول بعد قليل.</div>'}},
+ src_pick:d=>{const it=srcItems[+d.i];if(!it)return;
+  if(srcT==='quran'){const all=srcItems.length>1&&srcItems.every((x,k)=>k===0||x.sn===srcItems[0].sn&&x.ayah===srcItems[k-1].ayah+1)&&/[-–]/.test($('#srcq').value);srcInsert(all?`﴿${srcItems.map(x=>x.text.trim()+' ('+x.ayah+')').join(' ')}﴾ [${it.surah}: ${srcItems[0].ayah}-${srcItems[srcItems.length-1].ayah}]`:qRef(it))}
+  else if(srcT==='hadith')srcInsert(hRef(it))
+  else srcInsert(`«${it.text}»`,{c_source:it.book,c_author:it.author,c_volume:[it.vol?'ج'+it.vol:'',it.page?'ص'+it.page:''].filter(Boolean).join('، ')});
+  $('#srcpanel').hidden=true},
+ q_auto:async(d,el)=>{const ta=$('#c_text');const segs=[...ta.value.matchAll(/﴿([^﴾]+)﴾/g)];if(!segs.length){toast('لا توجد آيات بين ﴿ ﴾ في النص');return}
+  el.disabled=true;el.textContent='جارٍ ضبط الآيات…';let txt=ta.value,n=0;tashUndo={t:ta.value,h:$('#c_title').value};
+  for(const m of segs){try{const items=await srcFetch('quran',{q:m[1]});let best=null,bs=0;items.forEach(x=>{const sc=simW(m[1],x.text);if(sc>bs){bs=sc;best=x}});
+   if(best&&bs>=.6){const after=txt.slice(txt.indexOf(m[0])+m[0].length);const hasRef=/^\s*\[[^\]]+\]/.test(after);txt=txt.replace(m[0],hasRef?`﴿${best.text.trim()}﴾`:qRef(best));n++}}catch(e){}}
+  ta.value=txt;$('#c_undo').hidden=false;el.disabled=false;el.textContent='ضبط كل الآيات المكتوبة بين ﴿ ﴾ تلقائياً';toast(n?`ضُبطت ${n} من ${segs.length} آيات بالنص العثماني ✓`:'لم أجد مطابقة موثوقة؛ استعمل البحث')},
+ law_ins:()=>{const l=LAWS[+$('#lawsel').value];const a=$('#lawart').value.trim();srcInsert(`[${a?'المادة ('+a+') من ':''}${l.d} ب${l.n.startsWith('قانون')?'إصدار ':'شأن '}${l.n} — ${lawUrl(l.id)}]`,{c_source:l.d+' — '+l.n,c_volume:a?'المادة '+a:''});const t=$('#c_type');if(t&&[...t.options].some(o=>o.text==='نص تشريعي')){t.value='نص تشريعي';dirty.add('c_type')}$('#srcpanel').hidden=true},
+ law_open:()=>{const l=LAWS[+$('#lawsel').value];window.open(lawUrl(l.id),'_blank','noopener')},
  mtog:d=>{const st=mapSt();st.o=st.o.includes(d.k)?st.o.filter(x=>x!==d.k):[...st.o,d.k];mapSave(st);render()},
  ltog:d=>{const st=mapSt();st.L=st.L.includes(d.f)?st.L.filter(x=>x!==d.f):[...st.L,d.f];mapSave(st);render()},
  mall:d=>{const st={o:[],L:[]};if(d.v!=='0')st.L=[...new Set(SHELVES.map(x=>x.n).concat(S.items.map(i=>i.field)))];if(d.v==='1')st.o=[...new Set(S.items.filter(i=>i.topic&&i.topic.trim()).map(i=>(i.field||'صندوق الأفكار')+'|'+(i.notebook||'بلا رف')))];mapSave(st);render()},
@@ -776,7 +839,7 @@ const A={
   if(d.l==='none'){ta.value=stripTash(ta.value);tt.value=stripTash(tt.value);$('#c_undo').hidden=false;toast('أُزيل التشكيل');return}
   if(!S.aiOn){toast('التشكيل الجزئي والكامل يعمل بعد تفعيل المساعد الذكي (مفتاح Anthropic)');return}
   el.disabled=true;const old=el.textContent;el.textContent='جارٍ التشكيل…';
-  try{const out=await ai('tashkeel',{text:ta.value,title:tt.value,level:d.l});const j=parseJSON(out);if(j&&j.text){ta.value=j.text;if(j.title)tt.value=j.title;$('#c_undo').hidden=false;toast(d.l==='full'?'شُكّل النص كاملاً ✓':'شُكّلت أواخر الكلمات والمواضع الملتبسة ✓')}else toast('تعذّر التشكيل')}catch(e){toast('تعذّر التشكيل الآن')}
+  try{const P=[];const prot=ta.value.replace(/﴿[^﴾]*﴾|«[^»]*»\n\[الراوي:[^\]]*\]/g,m=>{P.push(m);return '⟦'+(P.length-1)+'⟧'});const out=await ai('tashkeel',{text:prot,title:tt.value,level:d.l});const j=parseJSON(out);if(j&&j.text){j.text=j.text.replace(/⟦(\d+)⟧/g,(m,k)=>P[+k]||m);ta.value=j.text;if(j.title)tt.value=j.title;$('#c_undo').hidden=false;toast(d.l==='full'?'شُكّل النص كاملاً ✓':'شُكّلت أواخر الكلمات والمواضع الملتبسة ✓')}else toast('تعذّر التشكيل')}catch(e){toast('تعذّر التشكيل الآن')}
   el.disabled=false;el.textContent=old},
  c_undo:()=>{if(!tashUndo)return;$('#c_text').value=tashUndo.t;$('#c_title').value=tashUndo.h;tashUndo=null;$('#c_undo').hidden=true;toast('رجع النص كما كان')},
  lk_toggle:async()=>{if(LOCK.on()){localStorage.removeItem('lockId');toast('أُوقف القفل')}else{await lockEnable()}sheetSettings()},
