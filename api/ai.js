@@ -6,7 +6,7 @@ const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام ق
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
 const TIER = { title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT,
-  tashkeel: MAIN, generate: MAIN, idea: MAIN, sources: MAIN,
+  tashkeel: MAIN, generate: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP };
 const pickModel = mode => TIER[mode] || MAIN;
 const FIELDS = 'الشريعة الإسلامية، الآداب والرقائق والحكمة، التاريخ والسير والأعلام، القانون، علم النفس، الأسرة، علم الاجتماع، الفلسفة والفكر، اللغة والبلاغة، التنمية البشرية، الاقتصاد وإدارة الأعمال، مكتبتي الخاصة، صندوق الأفكار';
@@ -41,6 +41,21 @@ ${sh}
 {"title":"عنوان دقيق من 3 إلى 9 كلمات","icon":"إيموجي واحد","text":"النص بعد التحرير والتنسيق","field":"اسم المكتبة كما هو","notebook":"اسم الرف كما هو أو \"\"","topic":"دفتر فرعي قصير أو \"\"","tags":["3 إلى 5 وسوم"],"type":"واحد من [${TYPES}]","degree":"خاطرتي إلا إن كانت نقلاً صريحاً عن غيره فـ نص منقول أو تلخيص","source":"المصدر إن ذُكر وإلا \"\"","author":"القائل إن ذُكر وإلا \"\"","why":"سطر واحد يعلل اختيار الرف"}
 إن وُجدت مواضيع سابقة فاستعمل أقربها صياغةً: ${(p.topics || []).slice(0, 60).join(' | ')}`;
   }
+  if (mode === 'bio') return `أنت محرر تراجم في مكتبة معرفية. ستُعطى نصاً عن شخصية (ترجمة) دوّنه صاحب المكتبة. أعد تنظيمه في محاور واضحة بحسب المعلومات المتاحة فيه فقط.
+قواعد صارمة: لا تضف أي معلومة أو تاريخ أو عمل غير مذكور في النص، ولا تحذف معلومة جوهرية. صحّح الإملاء والصياغة بلطف دون تغيير المعنى. أنشئ من المحاور ما يناسب النص فقط (مثل: نبذة، النشأة، المسيرة العلمية، الإسهامات، النظرية، الأفكار، المؤلفات، الأقوال، الوفاة)، ولا تنشئ محوراً فارغاً.
+أجب بـ JSON فقط بهذا الشكل:
+{"name":"الاسم بالعربية","latin":"الاسم بالحروف اللاتينية إن ورد وإلا \"\"","role":"الصفة في سطر قصير","life":[سنة الميلاد أو null, سنة الوفاة أو null] أو null,
+"facts":[{"k":"الميلاد","v":"..."}] (حقائق قصيرة: الميلاد، الوفاة، الجنسية، التخصص، المدرسة... ما ورد منها فقط، 2 إلى 6),
+"sections":[{"t":"عنوان المحور","e":"رمز تعبيري واحد مناسب", ثم مفتاح أو أكثر مما يناسب المضمون:
+ "p":"فقرة",
+ "l":["نقطة","نقطة"] للقوائم,
+ "s":[{"h":"عنوان","p":"شرح"}] للمراحل أو المستويات المتدرجة أو المبادئ المرقمة,
+ "g":[{"h":"مفهوم","s":"وصف قصير اختياري","p":"شرح"}] للمفاهيم المتقابلة أو الأقسام,
+ "c":["وسم قصير"] للسمات أو المجالات القصيرة,
+ "tl":[{"y":"السنة","p":"الحدث"}] للخط الزمني,
+ "q":"قول أو خلاصة جامعة"}],
+"works":[{"t":"عنوان المؤلَّف بالعربية","o":"العنوان الأصلي إن ورد","y":"السنة إن وردت","n":"ملاحظة"}] (إن وردت مؤلفات فقط وإلا [])}
+${STYLE}`;
   if (mode === 'title') return `ضع عنواناً قصيراً دقيقاً جذاباً للفائدة (3 إلى 9 كلمات) يعبّر عن مضمونها بلا مبالغة، واختر إيموجي واحداً يناسب موضوعها. أجب بـ JSON فقط: {"title":"...","icon":"..."}`;
   if (mode === 'tashkeel') {
     const lv = p.level === 'full'
@@ -69,6 +84,7 @@ ${sh}
 
 function userMsg(mode, p) {
   if (mode === 'classify' || mode === 'title' || mode === 'archive') return p.text;
+  if (mode === 'bio') return `العنوان: ${p.title || ''}\n\nالنص:\n${p.text || ''}`;
   if (mode === 'sources') return `المكتبة: ${p.field || ''}${p.notebook ? ' › ' + p.notebook : ''}\nما ذُكر في الفائدة عن مصدرها: ${p.known || 'لا شيء'}\n\nنص الفائدة:\n${String(p.text || '').slice(0, 6000)}`;
   if (mode === 'tashkeel') return JSON.stringify({ title: p.title || '', text: p.text || '' });
   if (mode === 'title') return `ضع عنواناً قصيراً دقيقاً جذاباً للفائدة (3 إلى 9 كلمات) يعبّر عن مضمونها بلا مبالغة، واختر إيموجي واحداً يناسب موضوعها. أجب بـ JSON فقط: {"title":"...","icon":"..."}`;
@@ -129,7 +145,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode), max_tokens: mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode), max_tokens: mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });

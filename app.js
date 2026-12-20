@@ -102,7 +102,7 @@ let S={deck:(()=>{try{return localStorage.getItem('deck')||''}catch(e){return ''
 function loadLocal(){let d=[];try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!d){for(const k of OLD){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.length){d=o;break}}catch(e){}}}
  S.items=(d||[]).map(fix)}
-const fix=i=>{const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'خاطرتي',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
+const fix=i=>{const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'خاطرتي',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',bio:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
 loadLocal();
 document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
@@ -132,8 +132,8 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const rememberUser=u=>{try{if(u)localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}));}catch(e){}};
 const cachedUser=()=>{try{return JSON.parse(localStorage.getItem('lastUser')||'null')}catch(e){return null}};
 let user=null,synced={},busy=false,cstat=cloud?'off':'local';
-const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
-const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
+const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
+const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}
@@ -233,6 +233,7 @@ function matches(i){
 /* ---------- views ---------- */
 function itemCard(i,term){
  const sel=S.sel.has(i.id);
+ if(isBio(i))return bioCard(i,term,sel);
  return `<div class="card it ${sel?'sel':''}" data-act="open" data-id="${i.id}">
  ${S.selMode?`<span class="pick" data-act="pick" data-id="${i.id}">${sel?ic('check'):''}</span>`:''}
  ${mStrip(i.media)}${i.title?`<div class="ttl"><span class="emo">${esc(i.icon||'')}</span><span>${hl(i.title,term)}</span></div>`:''}<div class="tx">${hl(bodyNoTitle(i).replace(YTRE,'').trim()||(i.title?'':'فيديو يوتيوب'),term)}</div>
@@ -606,7 +607,7 @@ function sheetItem(id){
  const i=S.items.find(x=>x.id===id);if(!i)return;
  const rel=(i.links||[]).map(l=>S.items.find(x=>x.id===l)).filter(Boolean);
  openSheet(`<div class="hd"><h2>${libE(i.field)} ${esc(i.field)}${i.notebook?' › '+shelfE(i.notebook)+' '+esc(i.notebook):''} <span style="color:var(--muted);font-weight:400;font-size:14px">· ${esc(i.type)}</span></h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card">${i.title?`<div class="vttl"><span class="emo">${esc(i.icon||'')}</span><span>${esc(i.title)}</span></div>`:''}<div class="serif" style="font-size:24px;line-height:2.05;white-space:pre-wrap">${linkify(bodyNoTitle(i).replace(YTRE,'').trim())}</div></div>${mView(i.media)}
+ ${isBio(i)?bioView(i):`<div class="card">${i.title?`<div class="vttl"><span class="emo">${esc(i.icon||'')}</span><span>${esc(i.title)}</span></div>`:''}<div class="serif" style="font-size:24px;line-height:2.05;white-space:pre-wrap">${linkify(bodyNoTitle(i).replace(YTRE,'').trim())}</div></div>${mView(i.media)}`}
  <div class="card" style="padding:6px 16px">${[['الدرجة',i.degree],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]).map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>
  ${srcSection(i)}
  ${rel.length?`<div class="sec"><span>فوائد مرتبطة</span></div>${rel.map(r=>`<div class="rel" data-act="open" data-id="${r.id}"><span>${esc(r.text.slice(0,140))}${r.text.length>140?'…':''}</span></div>`).join('')}`:''}
@@ -614,6 +615,7 @@ function sheetItem(id){
  ${isQuick(i)?`<button class="btn w" style="margin-top:12px" data-act="qn_arch" data-id="${id}">${ic('spark')} أرشفة ونقل${QSUG[id]?' ← '+esc(QSUG[id].field):''}</button>`:''}
  <button class="btn g w" style="margin-top:12px" data-act="i_remind" data-id="${id}">⏰ ذكّرني بهذه الفائدة</button>
  ${cloud&&user?`<button class="btn s w" style="margin-top:12px" data-act="i_pub" data-id="${id}">${ic('share')} نشر على المنصات</button>`:''}
+ ${S.aiOn&&isBio(i)?`<button class="btn ai w" style="margin-top:12px" data-act="bio_ai" data-id="${id}">${ic('spark')} ${i.bio?'أعد تنظيم الترجمة بالذكاء':'نظّم الترجمة في محاور بالذكاء'}</button>`:''}
  ${S.aiOn?`<button class="btn ai w" style="margin-top:12px" data-act="i_connect" data-id="${id}">${ic('link')} اقترح روابط بالذكاء</button>`:''}`);hydrate($('#sheet'))
 }
 
@@ -688,6 +690,56 @@ function mThumb(m,i,edit){const rm=edit?`<button type="button" class="mrm" data-
  return `<div class="mth"><img data-sp="${esc(m.p)}" alt="" loading="lazy">${rm}</div>`}
 function mStrip(ms){if(!ms||!ms.length)return'';const a=ms.slice(0,3);return `<div class="mstrip">${a.map((m,i)=>mThumb(m,i,false)).join('')}${ms.length>3?`<div class="mth more">+${ms.length-3}</div>`:''}</div>`}
 function mView(ms){if(!ms||!ms.length)return'';return `<div class="mview">${ms.map(m=>m.k==='yt'?`<div class="ytbox" data-act="m_ytplay" data-y="${m.y}"><img src="https://i.ytimg.com/vi/${m.y}/hqdefault.jpg" alt="" loading="lazy"><span class="ytbtn">${ic('play')}</span><span class="ytlbl">YouTube</span></div>`:m.k==='vid'?`<video class="mvid" controls playsinline preload="metadata" data-sp="${esc(m.p)}"></video>`:m.k==='aud'?`<div class="maud">🎙️ <audio controls preload="metadata" data-sp="${esc(m.p)}"></audio>${m.d?`<span>${fmtDur(m.d)}</span>`:''}</div>`:`<img class="mimg" data-sp="${esc(m.p)}" data-act="m_zoom" alt="">`).join('')}</div>`}
+/* ---------- تراجم الأعلام: بطاقة الشخصية ---------- */
+const BIO_NB='تراجم الأعلام والشخصيات';
+const isBio=i=>!!i&&(i.notebook===BIO_NB||!!(i.bio&&i.bio.name));
+function autoBio(i){
+ const title=String(i.title||'').trim(),lat=(title.match(/[A-Za-z][A-Za-z.\-' ]{2,}/)||[''])[0].trim();
+ const name=title.replace(lat,'').replace(/[\s\-–—(]+$/,'').replace(/^[\s\-–—]+/,'').trim()||title;
+ let body=bodyNoTitle(i).replace(YTRE,'').trim();const lines=body.split('\n').map(x=>x.replace(/^[-•]\s*/,'').trim());
+ let role='';if(lines[0]&&lines[0].length<70&&!/[.،:]$/.test(lines[0])&&lines[0]!==title){role=lines.shift()}
+ const secs=[];let cur={t:'نبذة',e:'✨',p:[],l:[]};
+ const flush=()=>{if(cur.p.length||cur.l.length)secs.push({t:cur.t,e:cur.e,p:cur.p.join('\n'),l:cur.l.length?cur.l:undefined})};
+ lines.forEach(x=>{if(!x||/^[⸻—_-]{1,}$/.test(x))return;
+  if(x.length<60&&/[:：]$/.test(x)){flush();cur={t:x.replace(/[:：]$/,'').replace(/^(أولاً|ثانياً|ثالثاً|رابعاً|خامساً|سادساً)\s*[:：]?\s*/,''),e:'📌',p:[],l:[]};return}
+  if(/^(\d+[.\-)]|[١-٩][.\-)])\s*/.test(x)){cur.l.push(x.replace(/^(\d+|[١-٩])[.\-)]\s*/,''));return}
+  cur.p.push(x)});flush();
+ const ys=[...body.matchAll(/\b(1[0-9]\d\d|20[0-2]\d)\b/g)].map(m=>+m[1]);
+ return {name,latin:lat,role,life:null,facts:[],sections:secs.map(x=>{if(!x.p)delete x.p;return x}),works:[],auto:true,_y:ys}}
+const bioOf=i=>i.bio&&i.bio.name?i.bio:autoBio(i);
+function bioYears(b){const l=b.life;if(!l||(!l[0]&&!l[1]))return '';const a=l[0]||'؟',z=l[1]||'';return z?`${a} — ${z}${l[0]?` · ${z-l[0]} عامًا`:''}`:`مواليد ${a}`}
+function bioCard(i,term,sel){const b=bioOf(i),p0=(i.media||[]).find(m=>m.k==='img'),y=bioYears(b);
+ return `<div class="card it bio-it ${sel?'sel':''}" style="--bc:${dcol(i.field)}" data-act="open" data-id="${i.id}">
+ ${S.selMode?`<span class="pick" data-act="pick" data-id="${i.id}">${sel?ic('check'):''}</span>`:''}
+ <div class="bio-av">${p0?`<img data-sp="${esc(p0.p)}" alt="" loading="lazy">`:`<span>${esc((b.name||'؟').trim().charAt(0))}</span>`}</div>
+ <div class="bio-itx"><div class="ttl" style="margin:0">${hl(b.name||i.title,term)}</div>${b.latin?`<div class="bio-lt">${esc(b.latin)}</div>`:''}${b.role?`<div class="tx" style="-webkit-line-clamp:2;margin-top:2px">${esc(b.role)}</div>`:''}
+ <div class="m">${y?`<span class="bd">⏳ ${esc(y)}</span>`:''}${i.topic?`<span class="bd">${esc(i.topic)}</span>`:''}${i.fav?'<span style="color:var(--accent)">★</span>':''}</div></div></div>`}
+function bioSec(x,k){let h=`<section class="bio-sec" id="bs${k}"><h3><span class="be">${esc(x.e||'📌')}</span><span>${esc(x.t||'')}</span></h3>`;
+ if(x.p)h+=String(x.p).split('\n').filter(Boolean).map(t=>`<p>${linkify(t)}</p>`).join('');
+ if(Array.isArray(x.l)&&x.l.length)h+=`<ul class="bio-l">${x.l.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+ if(Array.isArray(x.s)&&x.s.length)h+=`<ol class="bio-s">${x.s.map((t,n)=>`<li style="--n:${Math.min(n,8)}"><span class="bn">${n+1}</span><div><b>${esc(t.h||'')}</b>${t.p?`<p>${esc(t.p)}</p>`:''}</div></li>`).join('')}</ol>`;
+ if(Array.isArray(x.g)&&x.g.length)h+=`<div class="bio-g${x.g.length===2||x.g.length===4?' two':''}">${x.g.map(t=>`<div class="bgc"><b>${esc(t.h||'')}</b>${t.s?`<small>${esc(t.s)}</small>`:''}${t.p?`<p>${esc(t.p)}</p>`:''}</div>`).join('')}</div>`;
+ if(Array.isArray(x.c)&&x.c.length)h+=`<div class="bio-c">${x.c.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
+ if(Array.isArray(x.tl)&&x.tl.length)h+=`<ul class="bio-tl">${x.tl.map(t=>`<li><b>${esc(t.y||'')}</b>${esc(t.p||'')}</li>`).join('')}</ul>`;
+ if(x.q)h+=`<blockquote class="bio-q">${esc(x.q)}</blockquote>`;
+ return h+'</section>'}
+function bioView(i){const b=bioOf(i),ms=(i.media||[]).filter(m=>m.k==='img'),p0=ms[0],y=bioYears(b);
+ const secs=(b.sections||[]).filter(x=>x&&(x.p||x.q||(x.l||x.s||x.g||x.c||x.tl||[]).length));
+ const works=(b.works||[]).filter(w=>w&&w.t);const facts=(b.facts||[]).filter(f=>f&&f.k&&f.v);
+ const nav=[...secs.map((x,k)=>[k,x.t]),...(works.length?[['w','المؤلفات']]:[]),...(ms.length>1?[['m','الصور']]:[])];
+ return `<div class="bio" style="--bc:${dcol(i.field)}">
+ <div class="bio-hero">${p0?`<img class="bio-bg" data-sp="${esc(p0.p)}" alt="">`:''}
+  <div class="bio-ph">${p0?`<img data-sp="${esc(p0.p)}" data-act="m_zoom" alt="${esc(b.name)}">`:`<span>${esc((b.name||'؟').trim().charAt(0))}</span>`}</div>
+  <h2 class="bio-nm serif">${esc(b.name||i.title)}</h2>${b.latin?`<div class="bio-lt">${esc(b.latin)}</div>`:''}${b.role?`<div class="bio-rl">${esc(b.role)}</div>`:''}${y?`<div class="bio-yr">⏳ ${esc(y)}</div>`:''}
+ </div>
+ ${facts.length?`<div class="bio-facts">${facts.map(f=>`<div class="bf"><span>${esc(f.k)}</span><b>${esc(f.v)}</b></div>`).join('')}</div>`:''}
+ ${nav.length>2?`<div class="bio-nav">${nav.map(([k,t])=>`<button type="button" data-act="bio_go" data-k="${k}">${esc(t)}</button>`).join('')}</div>`:''}
+ ${secs.map(bioSec).join('')}
+ ${works.length?`<section class="bio-sec" id="bsw"><h3><span class="be">📚</span><span>المؤلفات</span></h3><div class="bio-w">${works.map(w=>`<div class="bw">${w.y?`<span class="yy">${esc(w.y)}</span>`:'<span class="yy">📖</span>'}<div><b>${esc(w.t)}</b>${w.o?`<i>${esc(w.o)}</i>`:''}${w.n?`<small>${esc(w.n)}</small>`:''}</div></div>`).join('')}</div></section>`:''}
+ ${ms.length>1?`<section class="bio-sec" id="bsm"><h3><span class="be">🖼️</span><span>الصور</span></h3><div class="bio-gal">${ms.slice(1).map(m=>`<img data-sp="${esc(m.p)}" data-act="m_zoom" alt="" loading="lazy">`).join('')}</div></section>`:''}
+ ${mView((i.media||[]).filter(m=>m.k!=='img'))}
+ <details class="bio-src"><summary>النص الأصلي كما دوّنته${b.auto?' · العرض الحالي مُنظّم آليًا':''}</summary><div>${linkify(i.text)}</div></details>
+ </div>`}
 function renderCapMedia(){const el=$('#c_media');if(!el)return;el.innerHTML=capMedia.map((m,i)=>mThumb(m,i,true)).join('')+(capUp?`<div class="mth up"><span class="spin"></span></div>`.repeat(capUp):'');hydrate(el)}
 async function compressImg(f){try{const b=await createImageBitmap(f);const k=Math.min(1,1800/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return o&&o.size<f.size?o:(f.type==='image/heic'?o||f:f)}catch(e){return f}}
 async function upMedia(files,kind){if(!files.length)return;if(!sb||!user){toast('رفع الصور والفيديو يحتاج تسجيل الدخول');return}
@@ -1131,8 +1183,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.19';
+const APP_VER='1.20';
 const CHLOG=[
+ ['1.20','20 ديسمبر 2026','بطاقة الأعلام والشخصيات',['عرض جديد لرف «تراجم الأعلام والشخصيات»: صورة الشخصية، ثم الترجمة مقسمة في محاور وحقائق وخط زمني ومؤلفات.','زر «نظّم الترجمة في محاور بالذكاء» لأي ترجمة جديدة، مع بقاء النص الأصلي كما دوّنته.','نقل دفتري «شخصيات وأعلام» و«تأملات ووقفات مع كلام الله» مع صور التراجم.']],
  ['1.19','20 ديسمبر 2026','ربط إنستغرام الجديد',['الربط بإنستغرام عبر «تسجيل الدخول الموحد» من Meta، بحساب نشر دائم لا تنتهي صلاحيته.','نقل دفتر «آثار الصحابة وأقوال السلف» (150 فائدة).']],
  ['1.18','20 ديسمبر 2026','قسم «عن التطبيق»',['صفحة تعريف بالتطبيق وبصاحبه، وسجل لكل حزمة تحديثات.','نقل دفتري «أدعية وأوراد» و«أمثال شعبية» من إيفرنوت.']],
  ['1.17','20 ديسمبر 2026','مكتبتان جديدتان',['مكتبة «الآداب والرقائق والحكمة»: الزهد، والأخلاق، والقيم، والحِكم والأمثال، والشعر.','مكتبة «التاريخ والسير والأعلام»: السيرة، والصحابة، والتاريخ، وتراجم الأعلام.','رفوف الشريعة بأسمائها الجديدة: العقيدة والتوحيد، والأديان والتيارات الفكرية، والأدعية والأذكار.','ألوان أهدأ لنمط «قبل الغروب».']],
@@ -1285,6 +1338,10 @@ const A={
  m_rm:d=>{const m=capMedia[+d.i];if(!m)return;if(m.p){if(capNew.includes(m.p)){capNew=capNew.filter(x=>x!==m.p);sb&&sb.storage.from('media').remove([m.p])}else capGone.push(m.p)}capMedia.splice(+d.i,1);renderCapMedia()},
  m_ytplay:(d,t)=>{t.removeAttribute('data-act');t.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${d.y}?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="فيديو يوتيوب" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`},
  m_zoom:d=>{const s=SURL[d.p];if(s)lightbox(s.u)},
+ bio_go:d=>{const el=document.getElementById('bs'+d.k);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},
+ bio_ai:async(d,el)=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const lbl=el.innerHTML;el.disabled=true;el.textContent='جارٍ تنظيم الترجمة…';
+  try{const j=parseJSON(await ai('bio',{title:i.title,text:i.text}));if(!j||!j.name||!Array.isArray(j.sections))throw new Error('رد غير مفهوم');i.bio=j;save();sheetItem(i.id);toast('نُظّمت الترجمة ✓')}
+  catch(e){toast('تعذّر التنظيم: '+(e.message||''));el.disabled=false;el.innerHTML=lbl}},
  i_connect:async(d,el)=>{const i=S.items.find(x=>x.id===d.id);el.disabled=true;el.textContent='جارٍ البحث…';
   try{const cand=S.items.filter(x=>x.id!==i.id).map(x=>({x,s:jac(toks(i.text+' '+i.topic),toks(x.text+' '+x.topic))})).sort((a,b)=>b.s-a.s).slice(0,40).map(o=>({id:o.x.id,text:o.x.text.slice(0,220)}));
    const j=parseJSON(await ai('connect',{text:i.text,candidates:cand}));if(j&&j.related){j.related.forEach(id=>{const o=S.items.find(x=>x.id===id);if(o){if(!i.links.includes(id))i.links.push(id);if(!o.links.includes(i.id))o.links.push(i.id)}});save();toast('رُبطت '+j.related.length+' فوائد'+(j.why?' — '+j.why:''));sheetItem(i.id);render()}}catch(e){toast('تعذّر الاقتراح')}},
