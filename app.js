@@ -797,9 +797,14 @@ function sheetSettings(){
  <div class="card"><b>التقويم</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${S.cal&&S.cal.configured&&!S.cal.error?'مربوط، وتظهر مواعيدك في بطاقة اليوم':'غير مربوط بعد. يُربط بإضافة الرابط السري لتقويمك في Vercel باسم CAL_ICS_URL'}</div></div>
  <div class="card"><b>نسخة في Google Drive</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 10px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div>
  <button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button></div>
- <div class="card"><b>نسخة احتياطية يدوية</b><div class="row" style="margin-top:10px"><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استيراد</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
+ <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">تُحفظ نسخة يومية تلقائياً في درايف: مشاريعي في كلود ← مختبر التطبيقات ← معين المعرفة ← 05 نسخ البيانات. للاسترجاع نزّل ملف JSON من اليوم المطلوب ثم اختره هنا.</div><div class="row" style="margin-top:10px"><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استرجاع من نسخة</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
  <div class="card"><b>إضافة بالجملة</b><div style="color:var(--muted);font-size:13px">الصق عدة فوائد، كل فائدة في سطر.</div><textarea id="bulk" class="f" style="min-height:90px;font-size:16px;font-family:inherit"></textarea><button class="btn s" style="margin-top:8px" data-act="bulk">إضافة</button></div>`);
- const f=$('#impf');f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const ids=new Set(S.items.map(i=>i.id));let n=0;d.forEach(i=>{if(!ids.has(i.id)){S.items.push(fix(i));n++}});save();render();toast('استُورد '+n+' فائدة')}catch(e){toast('ملف غير صالح')}};r.readAsText(file)}}
+ const f=$('#impf');f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:(d&&Array.isArray(d.rows)?d.rows:null);if(!arr)throw 0;
+ const ids=new Set(S.items.map(i=>i.id));const nw=arr.filter(i=>i&&i.id&&i.text!=null&&!ids.has(i.id));
+ const when=d.exported_at?' (نسخة '+d.exported_at+')':'';
+ if(!nw.length){toast('كل فوائد هذه النسخة موجودة أصلاً'+when);f.value='';return}
+ if(!confirm('في الملف '+arr.length+' فائدة'+when+'، منها '+nw.length+' غير موجودة الآن.\nستُضاف هذه دون حذف أو تعديل أي فائدة حالية. متابعة؟')){f.value='';return}
+ nw.forEach(i=>S.items.push(unrow(i)));save();render();toast('استُرجعت '+nw.length+' فائدة ✓');f.value=''}catch(e){toast('ملف غير صالح')}};r.readAsText(file)}}
 /* ---------- actions ---------- */
 const A={
  tab:d=>{S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
