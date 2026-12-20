@@ -1,6 +1,14 @@
 // دالة Vercel: وسيط آمن بين الموقع وواجهة Anthropic. المفتاح لا يظهر للمتصفح أبداً.
 // متغيرات البيئة في Vercel: ANTHROPIC_API_KEY, ALLOWED_EMAIL (بريدك، إلزامي), AI_MODEL (اختياري)
 const owner = require('./_auth');
+// توزيع النماذج تلقائياً بحسب نوع المهمة (يمكن تغييرها من متغيرات Vercel)
+const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
+const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
+const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
+const TIER = { title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT,
+  tashkeel: MAIN, generate: MAIN, idea: MAIN,
+  supervise: DEEP, book: DEEP, critique: DEEP };
+const pickModel = mode => TIER[mode] || MAIN;
 const FIELDS = 'الشريعة الإسلامية، القانون، علم النفس، الأسرة، علم الاجتماع، الفلسفة والفكر، اللغة والأدب، التنمية البشرية، الاقتصاد وإدارة الأعمال، مكتبتي الخاصة، صندوق الأفكار';
 const TYPES = 'كتاب، بحث/مقال، نص تشريعي، حكم قضائي، محاضرة، تغريدة، محادثة، تجربة، أخرى';
 const STYLE = 'اكتب بالعربية الفصحى المبسطة بأسلوب إنساني طبيعي، بلا حشو ولا عبارات آلية، ولا تخترع مصدراً أو معلومة غير موجودة في المدخلات.';
@@ -68,7 +76,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-sonnet-5-5', max_tokens: mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode), max_tokens: mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });
