@@ -84,7 +84,8 @@ const IC={
  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
- chev:'<path d="m15 6-6 6 6 6"/>'
+ chev:'<path d="m15 6-6 6 6 6"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3"/>'
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const $=(s,r=document)=>r.querySelector(s);
@@ -368,9 +369,9 @@ function vCons(){
 const nf=(o,l='ar-AE-u-nu-latn')=>new Intl.DateTimeFormat(l,o);
 function fawaidN(n){return n===1?'فائدة واحدة':n===2?'فائدتان':n>=3&&n<=10?n+' فوائد':n+' فائدة'}
 function dayKey(ms){return nf({year:'numeric',month:'2-digit',day:'2-digit'},'en-CA').format(new Date(ms))}
-const clkT=()=>{const d=new Date();return String(d.getHours()%12||12).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-const clkS=()=>{const d=new Date();return (d.getHours()<12?'صباحاً':'مساءً')+' · '+String(d.getSeconds()).padStart(2,'0')};
-setInterval(()=>{const a=document.getElementById('clk');if(!a)return;const t=clkT();if(a.textContent!==t)a.textContent=t;const b=document.getElementById('clks');if(b)b.textContent=clkS()},1000);
+const clkT=()=>{const d=new Date();return String(d.getHours()%12||12).padStart(2,'0')+'<i class="cln">:</i>'+String(d.getMinutes()).padStart(2,'0')};
+const clkS=()=>{const h=new Date().getHours();return h<5?'ليلاً':h<12?'صباحاً':h<15?'ظهراً':h<18?'عصراً':'مساءً'};
+setInterval(()=>{const a=document.getElementById('clk');if(!a)return;const t=clkT();if(a.dataset.t!==t){a.innerHTML=t;a.dataset.t=t}const b=document.getElementById('clks');if(b){const x=clkS();if(b.textContent!==x)b.textContent=x}const c=document.getElementById('clkb');if(c)c.style.transform='scaleX('+(new Date().getSeconds()/59)+')'},1000);
 function heroHTML(d){
  const now=new Date();
  const wd=nf({weekday:'long'}).format(now),gd=nf({day:'numeric',month:'long',year:'numeric'}).format(now);
@@ -387,7 +388,7 @@ function heroHTML(d){
   cal=`<div class="hlb">مواعيد اليوم</div>`+(tod.length?tod.slice(0,3).map(e=>`<div class="ev"><b>${tm(e)}</b><span>${esc(e.title)}</span></div>`).join('')+(tod.length>3?`<div class="none">و${tod.length-3} غيرها</div>`:''):`<div class="none">لا مواعيد اليوم</div>`);
   if(up.length)cal+=`<div class="hlb up">القادم</div>`+up.map(e=>`<div class="ev"><b>${nf({weekday:'long'}).format(new Date(e.start))}</b><span>${esc(e.title)}</span></div>`).join('');
  }
- return `<div class="hero"><div class="hd"><div><div class="wd">${wd}</div><div class="gd">${gd}</div>${hj?`<div class="hj">${hj}</div>`:''}</div><div class="hclk"><div id="clk" class="ct">${clkT()}</div><div id="clks" class="cs">${clkS()}</div></div></div>
+ return `<div class="hero"><div class="hd"><div><div class="wd">${wd}</div><div class="gd">${gd}</div>${hj?`<div class="hj">${hj}</div>`:''}</div><div class="hclk"><div class="cglass"><div id="clk" class="ct" data-t='${clkT()}'>${clkT()}</div><div class="cbar"><i id="clkb" style="transform:scaleX(${new Date().getSeconds()/59})"></i></div><div id="clks" class="cs">${clkS()}</div></div><div class="cbtn"><button data-act="alarm_new" aria-label="منبّه">⏰<span>منبّه</span></button><button data-act="timer_new" aria-label="مؤقّت">⏱️<span>مؤقّت</span></button></div></div></div>${tmrChip()}
  <div class="hev">${cal}</div>
  <img class="hwm" src="quill.png" alt="" aria-hidden="true"><div class="hrev" data-act="tab" data-t="review"><span>مراجعة اليوم: <b>${d.length?fawaidN(d.length):'لا شيء'}</b></span><span class="go">${d.length?'ابدأ':'فوائدي'} ${ic('chev')}</span></div></div>`}
 async function loadCal(force){
@@ -467,10 +468,10 @@ function vStudio(){
  ${S.out?`<div class="out" id="out" style="margin-top:14px">${esc(S.out)}</div><div class="row" style="margin-top:10px"><button class="btn s" data-act="copyout">${ic('copy')} نسخ النتيجة</button></div>`:''}</div>`}
 function chrome(){
  const dotc=!cloud?'off':cstat==='ok'?'':cstat==='err'?'err':'off';
- const titles={home:'معين المعرفة',lib:'فوائدي',map:'المكتبات',studio:'الاستوديو',review:'المراجعة'};
- $('#top').innerHTML=`<div class="wrap"><h1 class="brand">${S.tab==='home'?'<img src="quill-sm.png" alt="">':''}${titles[S.tab]||''}</h1>${document.documentElement.dataset.skin==='cosmos'?'':`<button class="ib" data-act="theme" aria-label="المظهر">${ic('moon')}</button>`}<button class="ib" data-act="settings" aria-label="الإعدادات">${ic('gear')}<span class="dot ${dotc}"></span></button></div>`;
+ const titles={home:'معين المعرفة',lib:'فوائدي',map:'المكتبات',studio:'الاستوديو',review:'المراجعة',cal:'التقويم'};
+ $('#top').innerHTML=`<div class="wrap"><h1 class="brand ${S.tab==='home'?'bh':''}">${S.tab==='home'?'<img src="quill.png" alt="">':''}${titles[S.tab]||''}</h1>${document.documentElement.dataset.skin==='cosmos'?'':`<button class="ib" data-act="theme" aria-label="المظهر">${ic('moon')}</button>`}<button class="ib" data-act="settings" aria-label="الإعدادات">${ic('gear')}<span class="dot ${dotc}"></span></button></div>`;
  const t=(k,i,n)=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-t="${k}">${ic(i)}<span>${n}</span></button>`;
- $('#tabs').innerHTML=t('home','home','الرئيسية')+t('lib','lib','فوائدي')+`<button class="fab" data-act="new" aria-label="فائدة جديدة">${ic('plus')}</button>`+t('map','map','المكتبات')+t('studio','spark','الاستوديو');
+ $('#tabs').innerHTML=t('home','home','الرئيسية')+t('lib','lib','فوائدي')+t('map','map','المكتبات')+`<button class="fab" data-act="new" aria-label="فائدة جديدة">${ic('plus')}</button>`+t('studio','spark','الاستوديو')+t('cal','cal','التقويم');
 }
 function authView(){return `<div style="padding:30px 0 10px;text-align:center"><img class="alogo" src="logo-full.png" alt="يحيى الحربي"><div style="font-size:24px;font-weight:700;margin-top:6px">معين المعرفة</div><div style="color:var(--muted)">ومداد العقل</div></div>
  <div class="card"><label class="l" style="margin-top:0">البريد الإلكتروني</label><input id="a_email" class="f" type="email" dir="ltr" autocomplete="email" value="${esc((cachedUser()||{}).email||'')}">
@@ -480,7 +481,7 @@ function authView(){return `<div style="padding:30px 0 10px;text-align:center"><
 function render(){
  if(cloud&&!user){$('#top').innerHTML='';$('#tabs').innerHTML='';$('#app').innerHTML=authView();return}
  chrome();
- const v={home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview}[S.tab]();
+ const v={home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview,cal:vCal}[S.tab]();
  const keep=document.activeElement&&document.activeElement.id==='q';
  $('#app').innerHTML=v;hydrate($('#app'));
  if(keep){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
@@ -1056,7 +1057,7 @@ async function evAdd(){const t=$('#e_t').value.trim();if(!t){toast('اكتب ع�
  const start=new Date(v);const ev={title:t,start,allDay:$('#e_all').checked,dur:+$('#e_dur').value,alarm:$('#e_al').value,rrule:$('#e_rr').value,notes:$('#e_n').value.trim(),url:$('#e_t').dataset.url||''};
  const to=($('#e_to')||{}).value||'file';try{localStorage.setItem('calTarget',to)}catch(e){}
  if(to==='google'||to==='icloud'){const b=$('[data-act=ev_add]');b.disabled=true;b.textContent='جارٍ الإضافة…';
-  try{const r=await calApi('add',{target:to,event:{...ev,start:start.getTime()}});closeSheet();toast(to==='google'?'أُضيف إلى تقويم Google ✓':'أُضيف إلى تقويم iCloud'+(r.calendar?' ('+r.calendar+')':'')+' ✓');setTimeout(()=>loadCal(true),1500)}
+  try{const r=await calApi('add',{target:to,event:{...ev,start:start.getTime()}});closeSheet();toast(to==='google'?'أُضيف إلى تقويم Google ✓':'أُضيف إلى تقويم iCloud'+(r.calendar?' ('+r.calendar+')':'')+' ✓');setTimeout(()=>{loadCal(true);S.cm={};if(S.tab==='cal')loadMonth(true)},1500)}
   catch(e){toast('تعذّرت الإضافة: '+e.message);b.disabled=false;b.textContent='أضِف إلى التقويم'}return}
  const ics=buildICS(ev);const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
  if(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)}else download((t.slice(0,40)||'حدث')+'.ics',blob);
@@ -1220,6 +1221,108 @@ document.addEventListener('change',e=>{
  const c=e.target.closest('[data-act=c_link]');if(c)A.c_link(c.dataset,c)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;clearTimeout(A._q);A._q=setTimeout(render,180)}});
 /* ---------- boot ---------- */
+/* ---------- صفحة التقويم ---------- */
+const WDN=['اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت','أحد'];
+const SRCN={g:['Google','#4285F4'],i:['iCloud','#FF453A'],o:['تقويم','#94A3B8']};
+function cvState(){if(!S.cv){const n=new Date();S.cv={y:n.getFullYear(),m:n.getMonth(),sel:dayKey(n.getTime())}}return S.cv}
+function cvRange(y,m){const f=new Date(y,m,1);const st=new Date(y,m,1-((f.getDay()+6)%7));const en=new Date(st);en.setDate(st.getDate()+42);return {st,en}}
+async function loadMonth(force){
+ const c=cvState(),k=c.y+'-'+c.m;S.cm=S.cm||{};
+ if(!cloud||!user)return;
+ const cur=S.cm[k];if(cur&&!force&&(cur.busy||Date.now()-cur.t<5*60000))return;
+ S.cm[k]=Object.assign(cur||{events:[]},{busy:true});
+ const {st,en}=cvRange(c.y,c.m);
+ try{const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;
+  const r=await fetch('/api/cal?from='+st.getTime()+'&to='+en.getTime(),{headers:{Authorization:'Bearer '+t}});const j=await r.json();
+  S.cm[k]={t:Date.now(),events:j.events||[],configured:j.configured!==false&&r.status!==403,error:r.ok?null:(j.error||'err'),partial:j.partial||null};
+ }catch(e){S.cm[k]={t:Date.now(),events:(cur&&cur.events)||[],error:'net'}}
+ if(S.tab==='cal')render();
+}
+function evTime(e){if(e.allDay)return 'طوال اليوم';const f=x=>nf({hour:'numeric',minute:'2-digit'}).format(new Date(x));return f(e.start)+(e.end>e.start?' – '+f(e.end):'')}
+function vCal(){
+ const c=cvState(),k=c.y+'-'+c.m,M=(S.cm||{})[k];setTimeout(()=>loadMonth(),0);
+ const {st}=cvRange(c.y,c.m),today=dayKey(Date.now()),evs=(M&&M.events)||[];
+ const by={};evs.forEach(e=>{let d=new Date(e.start);const end=e.allDay?e.end-1:e.start;for(let n=0;n<40;n++){const kk=dayKey(d.getTime());(by[kk]=by[kk]||[]).push(e);d.setDate(d.getDate()+1);if(d.getTime()>end)break}});
+ let hjf=null;try{hjf=nf({day:'numeric'},'ar-SA-u-ca-islamic-umalqura-nu-latn')}catch(e){}
+ let cells='';for(let n=0;n<42;n++){const d=new Date(st);d.setDate(st.getDate()+n);const kk=dayKey(d.getTime()),L=by[kk]||[];
+  const src=[...new Set(L.map(e=>e.src||'o'))].slice(0,3);
+  cells+=`<button class="cd ${d.getMonth()!==c.m?'out':''} ${kk===today?'td':''} ${kk===c.sel?'sl':''}" data-act="cv_day" data-k="${kk}"><b>${d.getDate()}</b>${hjf?`<small>${hjf.format(d)}</small>`:''}<i>${src.map(s=>`<u style="background:${SRCN[s][1]}"></u>`).join('')}</i></button>`}
+ const sd=new Date(c.sel+'T00:00:00'),list=(by[c.sel]||[]).slice().sort((a,b)=>(b.allDay-a.allDay)||a.start-b.start);
+ let hjs='';try{hjs=nf({day:'numeric',month:'long',year:'numeric'},'ar-SA-u-ca-islamic-umalqura-nu-latn').format(sd)}catch(e){}
+ const mt=nf({month:'long',year:'numeric'}).format(new Date(c.y,c.m,1));
+ let state='';
+ if(!cloud||!user)state='<div class="none">سجّل الدخول لتظهر مواعيدك</div>';
+ else if(!M)state='<div class="none">جارٍ قراءة تقويمك…</div>';
+ else if(M.configured===false)state='<div class="none">اربط تقويمك من الإعدادات لتظهر مواعيدك هنا</div>';
+ else if(M.error)state='<div class="none">تعذّرت قراءة التقويم الآن · <a data-act="cv_reload">إعادة المحاولة</a></div>';
+ const dueN=c.sel===today?due().length:0;
+ return `<div class="cvh"><button class="ib" data-act="cv_prev" aria-label="الشهر السابق">${ic('chev').replace('class="i"','class="i" style="transform:scaleX(-1)"')}</button><div class="cvt"><b>${mt}</b>${c.y===new Date().getFullYear()&&c.m===new Date().getMonth()?'':'<a data-act="cv_today">اليوم</a>'}</div><button class="ib" data-act="cv_next" aria-label="الشهر التالي">${ic('chev')}</button></div>
+ <div class="card cvg"><div class="cww">${WDN.map(w=>`<span>${w}</span>`).join('')}</div><div class="cgrid">${cells}</div>
+ <div class="cleg">${Object.entries(SRCN).filter(([s])=>evs.some(e=>(e.src||'o')===s)).map(([s,[n,col]])=>`<span><u style="background:${col}"></u>${n}</span>`).join('')}${M&&M.busy?'<span class="ld">تحديث…</span>':''}</div></div>
+ <div class="cday"><div><b>${nf({weekday:'long',day:'numeric',month:'long'}).format(sd)}</b><small>${hjs}</small></div><button class="btn s" data-act="ev_day">${ic('plus')} حدث</button></div>
+ ${state}
+ ${dueN?`<div class="card cev rvl" data-act="tab" data-t="review"><span class="tm">🧠</span><div><b>مراجعة اليوم: ${fawaidN(dueN)}</b><small>جلسة المراجعة المتباعدة</small></div>${ic('chev')}</div>`:''}
+ ${list.length?list.map(e=>`<div class="card cev" ${e.link?`data-act="cv_open" data-u="${esc(e.link)}"`:''}><i style="background:${SRCN[e.src||'o'][1]}"></i><div><b>${esc(e.title)}</b><small>${evTime(e)} · ${SRCN[e.src||'o'][0]}</small></div></div>`).join(''):(M&&!M.error&&M.configured!==false?'<div class="empty" style="padding:18px">لا مواعيد في هذا اليوم</div>':'')}
+ <div class="tool cvtools"><button data-act="ev_day">${ic('plus')}حدث أو تذكير</button><button data-act="alarm_new">⏰<span>منبّه</span></button><button data-act="timer_new">⏱️<span>مؤقّت</span></button></div>`}
+
+/* ---------- المنبّه والمؤقّت ---------- */
+var TMR=(()=>{try{return JSON.parse(localStorage.getItem('timer')||'null')}catch(e){return null}})();
+var ACX=null;
+function fmtLeft(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function tmrChip(){return TMR?`<div class="tchip" data-act="timer_new"><span>⏱️ ${esc(TMR.label||'مؤقّت')}</span><b id="tmrl">${fmtLeft(TMR.end-Date.now())}</b></div>`:''}
+function beep(){try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();const t0=ACX.currentTime;for(let n=0;n<6;n++){const o=ACX.createOscillator(),g=ACX.createGain();o.type='sine';o.frequency.value=n%2?880:660;g.gain.setValueAtTime(0,t0+n*.35);g.gain.linearRampToValueAtTime(.35,t0+n*.35+.03);g.gain.linearRampToValueAtTime(0,t0+n*.35+.3);o.connect(g).connect(ACX.destination);o.start(t0+n*.35);o.stop(t0+n*.35+.32)}}catch(e){}}
+function tmrDone(){const l=TMR&&TMR.label||'المؤقّت';TMR=null;try{localStorage.removeItem('timer')}catch(e){}
+ beep();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}
+ try{if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification('⏱️ انتهى الوقت',{body:l,icon:'icon-192.png',tag:'timer'}))}catch(e){}
+ openSheet(`<div class="hd"><h2>⏱️ انتهى الوقت</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card" style="text-align:center;font-size:20px;padding:26px">${esc(l)}</div><button class="btn w" style="width:100%" data-act="close">حسناً</button>`);if(S.tab==='home'||S.tab==='cal')render()}
+function sheetTimer(){
+ if(TMR){openSheet(`<div class="hd"><h2>المؤقّت يعمل</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card" style="text-align:center"><div class="tbig" id="tmrl2">${fmtLeft(TMR.end-Date.now())}</div><div style="color:var(--muted)">${esc(TMR.label||'')}</div></div><div class="row"><button class="btn g" style="flex:1" data-act="tm_add" data-m="1">+ دقيقة</button><button class="btn g" style="flex:1" data-act="tm_add" data-m="5">+ 5 دقائق</button><button class="btn" style="flex:1;background:var(--danger)" data-act="tm_stop">إيقاف</button></div>`);return}
+ const linked=CALST&&CALST.google&&CALST.google.acc;
+ openSheet(`<div class="hd"><h2>⏱️ مؤقّت</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><div class="tpre">${[5,10,15,25,30,45,60,90].map(m=>`<button class="chip" data-act="tm_pre" data-m="${m}">${m<60?m+' د':m/60===1?'ساعة':'ساعة ونصف'}</button>`).join('')}</div>
+ <div class="two"><div><label class="l">دقائق</label><input id="tm_m" class="f" type="number" inputmode="numeric" min="1" max="600" value="25"></div><div><label class="l">الوصف</label><input id="tm_l" class="f" placeholder="مثال: قراءة"></div></div>
+ ${linked?`<label class="pchk" style="margin-top:10px"><input type="checkbox" id="tm_cal"> نبّهني عبر تقويم Google ولو أغلقت التطبيق</label>`:''}
+ <div class="spnote">يرنّ المؤقّت والتطبيق مفتوح. على الآيفون يوقف النظام التطبيقات المغلقة، فاختر التنبيه عبر التقويم إن كنت ستغلقه.</div></div>
+ <button class="btn w" style="width:100%" data-act="tm_start">ابدأ</button>`)}
+async function tmStart(){const m=Math.max(1,Math.min(600,+$('#tm_m').value||0));const label=$('#tm_l').value.trim()||'مؤقّت '+m+' دقيقة';
+ try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();ACX.resume&&ACX.resume()}catch(e){}
+ try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+ TMR={end:Date.now()+m*MIN,label};try{localStorage.setItem('timer',JSON.stringify(TMR))}catch(e){}
+ const viaCal=$('#tm_cal')&&$('#tm_cal').checked;closeSheet();render();toast('بدأ المؤقّت: '+m+' دقيقة');
+ if(viaCal){try{await calApi('add',{target:'google',event:{title:'⏱️ '+label,start:TMR.end,dur:5,alarm:'0'}})}catch(e){toast('تعذّر تنبيه التقويم: '+e.message)}}}
+function sheetAlarm(){const d=new Date(Date.now()+3600e3);d.setMinutes(0,0,0);
+ openSheet(`<div class="hd"><h2>⏰ منبّه</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><label class="l" style="margin-top:0">الوقت</label><input id="al_t" class="f" type="time" value="${String(d.getHours()).padStart(2,'0')}:00" style="font-size:28px;text-align:center">
+ <label class="l">الوصف</label><input id="al_l" class="f" placeholder="مثال: صلاة الفجر، موعد الجلسة">
+ <label class="l">التكرار</label><select id="al_r" class="f"><option value="">مرة واحدة</option><option value="DAILY">يومياً</option><option value="WEEKLY">أسبوعياً</option></select>
+ <label class="l">يرنّ عبر</label><select id="al_to" class="f">${calTargets().map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>
+ <div class="spnote">يُحفظ المنبّه حدثاً بتنبيه في تقويمك، فيرنّ على الآيفون ولو كان التطبيق مغلقاً. إن كان الوقت قد مضى اليوم فيُضبط للغد.</div></div>
+ <button class="btn w" style="width:100%" data-act="al_add">${ic('check')} اضبط المنبّه</button>`);
+ if(!CALST&&cloud&&user)calStatus().then(()=>{const el=$('#al_to');if(el)el.innerHTML=calTargets().map(([k,n])=>`<option value="${k}">${n}</option>`).join('')})}
+async function alAdd(){const v=$('#al_t').value;if(!v){toast('حدد الوقت');return}const [h,mi]=v.split(':').map(Number);const d=new Date();d.setHours(h,mi,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);
+ const label=$('#al_l').value.trim()||'منبّه',to=$('#al_to').value,ev={title:'⏰ '+label,start:d,allDay:false,dur:5,alarm:'0',rrule:$('#al_r').value,notes:'',url:''};
+ if(to==='google'||to==='icloud'){const b=$('[data-act=al_add]');b.disabled=true;b.textContent='جارٍ الضبط…';
+  try{await calApi('add',{target:to,event:{...ev,start:d.getTime()}});closeSheet();toast('ضُبط المنبّه '+nf({weekday:'long',hour:'numeric',minute:'2-digit'}).format(d)+' ✓');setTimeout(()=>{loadCal(true);if(S.cm)S.cm={};if(S.tab==='cal')loadMonth(true)},1500)}
+  catch(e){toast('تعذّر: '+e.message);b.disabled=false;b.textContent='اضبط المنبّه'}return}
+ const ics=buildICS(ev);location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);closeSheet()}
+setInterval(()=>{if(!TMR)return;const left=TMR.end-Date.now();if(left<=0){tmrDone();return}const t=fmtLeft(left);['tmrl','tmrl2'].forEach(id=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t})},500);
+
+Object.assign(A,{
+ cv_prev:()=>{const c=cvState();c.m--;if(c.m<0){c.m=11;c.y--}render()},
+ cv_next:()=>{const c=cvState();c.m++;if(c.m>11){c.m=0;c.y++}render()},
+ cv_today:()=>{S.cv=null;render()},
+ cv_reload:()=>loadMonth(true),
+ cv_day:d=>{const c=cvState();c.sel=d.k;const dt=new Date(d.k+'T00:00:00');if(dt.getMonth()!==c.m){c.m=dt.getMonth();c.y=dt.getFullYear()}render()},
+ cv_open:d=>{if(d.u)window.open(d.u,'_blank')},
+ ev_day:()=>{const c=cvState(),t=c.sel===dayKey(Date.now())?null:new Date(c.sel+'T09:00:00').getTime();sheetEvent(t?{date:t}:{})},
+ alarm_new:()=>sheetAlarm(),al_add:()=>alAdd(),
+ timer_new:()=>sheetTimer(),tm_start:()=>tmStart(),
+ tm_pre:d=>{$('#tm_m').value=d.m;document.querySelectorAll('.tpre .chip').forEach(x=>x.classList.toggle('on',x.dataset.m===d.m))},
+ tm_stop:()=>{TMR=null;try{localStorage.removeItem('timer')}catch(e){}closeSheet();render();toast('أُوقف المؤقّت')},
+ tm_add:d=>{if(!TMR)return;TMR.end+= +d.m*MIN;try{localStorage.setItem('timer',JSON.stringify(TMR))}catch(e){}}
+});
+if(TMR&&TMR.end<=Date.now()){const l=TMR.label;TMR=null;try{localStorage.removeItem('timer')}catch(e){}setTimeout(()=>toast('انتهى المؤقّت أثناء غيابك: '+l),1500)}
+
 (async()=>{
  if(LOCK.on()&&cloud&&cachedUser())lockBoot();
  if(cloud){let ses=null,err=null;try{const r=await sb.auth.getSession();ses=r.data.session;err=r.error}catch(e){err=e}

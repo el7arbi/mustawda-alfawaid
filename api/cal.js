@@ -113,9 +113,9 @@ function fromIcs(text, from, to, src) {
   return list;
 }
 // القراءة: من الربط المباشر (Google API و iCloud CalDAV) أولاً، ثم أي روابط ICS مضبوطة
-async function readAll(auth) {
+async function readAll(auth, rng) {
   const srcs = icsSources();
-  const { from, to } = win();
+  const { from, to } = rng || win();
   const jobs = [];
   let gAcc = null; try { if (auth && G.id && G.secret) gAcc = await getAcc(auth); } catch (e) {}
   if (gAcc && !srcs.some(s => s.src === 'g')) jobs.push({ src: 'g', run: () => gEvents(auth, from, to) });
@@ -129,7 +129,7 @@ async function readAll(auth) {
   let list = []; const errors = [];
   await Promise.all(jobs.map(async j => { try { list = list.concat(await j.run()); } catch (e) { errors.push(j.src + ' ' + (e.message || e)); } }));
   const seen = new Set();
-  list = list.filter(o => o.end > Date.now() || o.allDay).filter(o => { const k = o.title + '|' + o.start; return !seen.has(k) && seen.add(k); }).sort((a, b) => a.start - b.start).slice(0, 50);
+  list = list.filter(o => rng || o.end > Date.now() || o.allDay).filter(o => { const k = o.title + '|' + o.start; return !seen.has(k) && seen.add(k); }).sort((a, b) => a.start - b.start).slice(0, rng ? 400 : 50);
   return { configured: true, tz: DEF_TZ, events: list, sources: [...new Set(jobs.map(x => x.src))], error: errors.length && errors.length === jobs.length ? 'calendar fetch ' + errors.join('، ') : null, partial: errors.length ? errors : undefined };
 }
 
@@ -180,13 +180,13 @@ async function gAdd(auth, e) {
 
 async function gEvents(auth, from, to) {
   const tok = await gToken(auth);
-  const q = new URLSearchParams({ timeMin: new Date(from).toISOString(), timeMax: new Date(to).toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '100' });
+  const q = new URLSearchParams({ timeMin: new Date(from).toISOString(), timeMax: new Date(to).toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '250' });
   const r = await jfetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?' + q, { headers: { Authorization: 'Bearer ' + tok } });
   return (r.items || []).filter(e => e.status !== 'cancelled').map(e => {
     const allDay = !!(e.start && e.start.date);
     const st = allDay ? Date.parse(e.start.date + 'T00:00:00Z') - tzOffsetMin(DEF_TZ, Date.parse(e.start.date + 'T00:00:00Z')) * 60000 : Date.parse(e.start.dateTime);
     const en = allDay ? Date.parse(e.end.date + 'T00:00:00Z') - tzOffsetMin(DEF_TZ, Date.parse(e.end.date + 'T00:00:00Z')) * 60000 : Date.parse(e.end.dateTime);
-    return { title: e.summary || '(بلا عنوان)', allDay, start: st, end: en, date: isoDate(st).replace(/-/g, ''), src: 'g' };
+    return { title: e.summary || '(بلا عنوان)', allDay, start: st, end: en, date: isoDate(st).replace(/-/g, ''), src: 'g', link: e.htmlLink };
   });
 }
 
@@ -258,7 +258,11 @@ module.exports = async (req, res) => {
   try {
     const who = await owner(req);
     if (who.error) return res.status(who.status).json({ error: who.error });
-    if (req.method === 'GET') { const r = await readAll(req.headers.authorization); return res.status(r.error ? 502 : 200).json(r); }
+    if (req.method === 'GET') {
+      const q = req.query || {}; let rng = null;
+      const f = +q.from, t = +q.to;
+      if (f && t && t > f) rng = { from: f, to: Math.min(t, f + 62 * 864e5) };
+      const r = await readAll(req.headers.authorization, rng); return res.status(r.error ? 502 : 200).json(r); }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
     const auth = req.headers.authorization;
     const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
