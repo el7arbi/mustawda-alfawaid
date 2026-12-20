@@ -306,6 +306,18 @@ html[data-skin=cosmos] a.lnk{color:#7FE7FF}
 .tr .tgsp{width:30px;flex:none}
 .sec .mapctl{font-size:13px;color:var(--muted)}.sec .mapctl a{cursor:pointer;color:var(--primary)}
 html[data-skin=cosmos] .sec .mapctl a{color:#7FE7FF}
+.tr .lib{padding:6px 8px;margin-bottom:10px}.tr .lib .lh{font-weight:600;cursor:pointer;padding:8px 6px}
+.tr .lib .bar{width:6px;height:38px;border-radius:4px;flex:none}.tr .emo.big{font-size:26px}
+.tr .lib .lt{flex:1;display:flex;flex-direction:column;line-height:1.5;min-width:0}.tr .lib .lt b{font-size:17px}.tr .lib .lt small{font-size:12.5px;color:var(--muted);font-weight:400}
+.tr .lib.z{opacity:.55}.tr li.z{opacity:.5}
+.tr .shl{margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
+.tr .mini{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.tr .allnb{color:var(--muted);font-size:14px;cursor:pointer}
+.tr .subwrap{margin:0 0 6px}
+.tr .tg.go .i{transform:none;opacity:.55}
+.tr span.tg{display:grid;place-items:center;width:30px;height:30px;flex:none;color:var(--muted)}
+.tr span.tg .i{width:16px;height:16px;transition:transform .2s}.tr span.tg.op .i{transform:rotate(-90deg)}
+div.mapctl{display:flex;gap:8px;margin:-2px 0 10px;flex-wrap:wrap}div.mapctl a{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);cursor:pointer;color:var(--ink);background:var(--surface2)}
 </style>
 </head>
 <body>
@@ -744,20 +756,23 @@ function vLib(){
  ${S.selMode?`<div class="selbar"><span>${S.sel.size} محددة</span><span style="margin-right:auto"></span><a data-act="selall" style="cursor:pointer">تحديد الكل</a><a data-act="tab" data-t="studio" style="cursor:pointer;font-weight:700">إلى الاستوديو ‹</a></div>`:''}
  <div id="list">${l.length?l.map(i=>itemCard(i,S.q)).join(''):'<div class="empty">لا نتائج.</div>'}</div>`}
 function vMap(){
- const root={};
+ const root={};SHELVES.forEach(d=>{root[d.n]={c:0,nb:{}};d.nb.forEach(n=>root[d.n].nb[n]={c:0,k:{}})});
  S.items.forEach(i=>{const f=i.field||'صندوق الأفكار',nb=i.notebook||'بلا رف';root[f]=root[f]||{c:0,nb:{}};root[f].c++;
   const N=root[f].nb[nb]=root[f].nb[nb]||{c:0,k:{}};N.c++;
   const p=(i.topic||'').split('>').map(s=>s.trim()).filter(Boolean);let n=N.k,path=[];
   p.forEach(k=>{path.push(k);n[k]=n[k]||{c:0,k:{},path:path.join(' > ')};n[k].c++;n=n[k].k})});
+ const st=mapSt();
  const ul=o=>'<ul>'+Object.entries(o).map(([k,v])=>`<li><div class="n" data-act="topic" data-p="${esc(v.path)}"><span>📒 ${esc(k)}</span><span class="cnt">${v.c}</span></div>${Object.keys(v.k).length?ul(v.k):''}</li>`).join('')+'</ul>';
- if(!S.items.length)return '<div class="empty">لا شيء بعد.</div>';
- const order=SHELVES.map(d=>d.n).filter(n=>root[n]);
- const st=mapSt();const allK=[];
- const html=order.map(f=>{const v=root[f];const lc=st.c.includes(f);
-  const shelves=Object.entries(v.nb).sort((a,b)=>b[1].c-a[1].c).map(([nb,N])=>{const k=f+'|'+nb;const has=Object.keys(N.k).length;if(has)allK.push(k);const op=st.o.includes(k);
-   return `<li><div class="n nbk"><span class="nbl" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}">${nb==='بلا رف'?'🗂️':shelfE(nb)} ${esc(nb)}</span><span class="cnt">${N.c}</span>${has?`<button class="tg ${op?'op':''}" data-act="mtog" data-k="${esc(k)}" aria-label="${op?'طيّ':'فتح'}">${ic('chev')}</button>`:'<span class="tgsp"></span>'}</div>${has&&op?ul(N.k):''}</li>`}).join('');
-  return `<li class="card" style="padding:8px 8px 10px"><div class="n" style="font-weight:700"><i style="width:10px;height:24px;border-radius:5px;background:${dcol(f)}"></i><span class="nbl" data-act="domain" data-f="${esc(f)}"><span class="emo">${libE(f)}</span> ${esc(f)}</span><span class="cnt">${v.c}</span><button class="tg ${lc?'':'op'}" data-act="ltog" data-f="${esc(f)}" aria-label="${lc?'فتح':'طيّ'}">${ic('chev')}</button></div>${lc?'':`<ul>${shelves}</ul>`}</li>`}).join('');
- return `<div class="sec"><span>مكتباتك</span><span class="mapctl"><a data-act="mall" data-v="1">فتح الكل</a> · <a data-act="mall" data-v="0">طيّ الكل</a></span></div><ul class="tr">${html}</ul>`}
+ const order=SHELVES.map(d=>d.n).concat(Object.keys(root).filter(n=>!SHELVES.some(d=>d.n===n)));
+ const totS=order.reduce((a,f)=>a+Object.keys(root[f].nb).length,0);
+ const html=order.map(f=>{const v=root[f];const op=st.L.includes(f);const nbs=Object.entries(v.nb).sort((a,b)=>(b[1].c-a[1].c));const ns=nbs.length;
+  const shelves=nbs.map(([nb,N])=>{const k=f+'|'+nb;const sub=Object.keys(N.k).length;const o2=st.o.includes(k);
+   return `<li class="${N.c?'':'z'}"><div class="n nbk"><span class="nbl" data-act="${sub?'mtog':'nbgo'}" data-k="${esc(k)}" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}">${nb==='بلا رف'?'🗂️':shelfE(nb)} ${esc(nb)}</span>${sub?`<span class="mini">${sub===1?'دفتر واحد':sub===2?'دفتران':sub<=10?sub+' دفاتر':sub+' دفتراً'}</span>`:''}<span class="cnt">${N.c}</span>${sub?`<button class="tg ${o2?'op':''}" data-act="mtog" data-k="${esc(k)}" aria-label="${o2?'طيّ':'فتح'}">${ic('chev')}</button>`:`<button class="tg go" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}" aria-label="عرض">${ic('chev')}</button>`}</div>
+   ${sub&&o2?`<div class="subwrap"><div class="n allnb" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}"><span>📚 كل فوائد هذا الرف</span><span class="cnt">${N.c}</span></div>${ul(N.k)}</div>`:''}</li>`}).join('');
+  return `<li class="card lib ${op?'open':''} ${v.c?'':'z'}"><div class="n lh" data-act="ltog" data-f="${esc(f)}"><i class="bar" style="background:${dcol(f)}"></i><span class="emo big">${libE(f)}</span><span class="lt"><b>${esc(f)}</b><small>${ns===1?'رف واحد':ns===2?'رفّان':ns<=10?ns+' رفوف':ns+' رفاً'} · ${v.c?fawaidN(v.c):'لا فوائد بعد'}</small></span><span class="cnt">${v.c}</span><span class="tg ${op?'op':''}">${ic('chev')}</span></div>
+  ${op?`<ul class="shl">${v.c?`<li><div class="n allnb" data-act="domain" data-f="${esc(f)}"><span>📚 كل فوائد المكتبة</span><span class="cnt">${v.c}</span></div></li>`:''}${shelves}</ul>`:''}</li>`}).join('');
+ return `<div class="sec"><span>مكتباتك · ${order.length} مكتبة · ${totS} رفاً · ${fawaidN(S.items.length)}</span></div>
+ <div class="mapctl"><a data-act="mall" data-v="1">فتح الكل</a><a data-act="mall" data-v="2">المكتبات فقط</a><a data-act="mall" data-v="0">طيّ الكل</a></div><ul class="tr">${html}</ul>`}
 function vReview(){
  const d=due();
  if(!d.length)return `<div class="empty">${ic('check').replace('class="i"','class="i" style="width:44px;height:44px;color:var(--ok)"')}<div style="margin-top:8px;font-size:18px;font-weight:600;color:var(--ink)">أنجزت مراجعة اليوم</div>سنذكّرك بالفوائد في موعدها.</div>`;
@@ -892,8 +907,8 @@ function sheetItem(id){
 }
 
 /* ---------- طيّ المكتبات والرفوف ---------- */
-function mapSt(){try{const o=JSON.parse(localStorage.getItem('mapst')||'null');if(o&&o.o&&o.c)return o}catch(e){}return {o:[],c:[]}}
-function mapSave(o){try{localStorage.setItem('mapst',JSON.stringify(o))}catch(e){}}
+function mapSt(){try{const o=JSON.parse(localStorage.getItem('mapst2')||'null');if(o&&o.o&&o.L)return o}catch(e){}return {o:[],L:[]}}
+function mapSave(o){try{localStorage.setItem('mapst2',JSON.stringify(o))}catch(e){}}
 /* ---------- العنوان والتشكيل ---------- */
 let capIcon='',capIconManual=false,tashUndo=null;
 const stripTash=t=>String(t||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
@@ -1082,8 +1097,8 @@ const A={
  i_card:d=>shareCard(S.items.find(x=>x.id===d.id)),
  i_edit:d=>sheetCapture(d.id),
  mtog:d=>{const st=mapSt();st.o=st.o.includes(d.k)?st.o.filter(x=>x!==d.k):[...st.o,d.k];mapSave(st);render()},
- ltog:d=>{const st=mapSt();st.c=st.c.includes(d.f)?st.c.filter(x=>x!==d.f):[...st.c,d.f];mapSave(st);render()},
- mall:d=>{const st={o:[],c:[]};if(d.v==='1'){S.items.forEach(i=>{if(i.topic&&i.topic.trim())st.o.push((i.field||'صندوق الأفكار')+'|'+(i.notebook||'بلا رف'))});st.o=[...new Set(st.o)]}else st.c=SHELVES.map(x=>x.n);mapSave(st);render()},
+ ltog:d=>{const st=mapSt();st.L=st.L.includes(d.f)?st.L.filter(x=>x!==d.f):[...st.L,d.f];mapSave(st);render()},
+ mall:d=>{const st={o:[],L:[]};if(d.v!=='0')st.L=[...new Set(SHELVES.map(x=>x.n).concat(S.items.map(i=>i.field)))];if(d.v==='1')st.o=[...new Set(S.items.filter(i=>i.topic&&i.topic.trim()).map(i=>(i.field||'صندوق الأفكار')+'|'+(i.notebook||'بلا رف')))];mapSave(st);render()},
  c_icons:()=>{const el=$('#c_iconpick');if(!el.hidden){el.hidden=true;return}el.innerHTML=`<div class="ipauto" data-act="c_icon" data-e="">✨ تلقائي حسب الموضوع</div>`+ICON_SETS.map(([n,str])=>`<div class="iph">${n}</div><div class="ipg">${[...new Intl.Segmenter('ar',{granularity:'grapheme'}).segment(str)].map(x=>`<button type="button" data-act="c_icon" data-e="${x.segment}">${x.segment}</button>`).join('')}</div>`).join('');el.hidden=false},
  c_icon:d=>{capIconManual=!!d.e;capIcon=d.e||suggestIcon({title:$('#c_title').value,text:$('#c_text').value,field:$('#c_field').value,notebook:$('#c_notebook').value});$('#c_iconbtn').textContent=capIcon;$('#c_iconpick').hidden=true},
  c_title:async(d,el)=>{const t=$('#c_text').value.trim();if(!t){toast('اكتب الفائدة أولاً');return}
