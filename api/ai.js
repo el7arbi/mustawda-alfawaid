@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
+const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP, auth: MAIN };
 const pickModel = (mode, p = {}) => {
@@ -84,6 +84,19 @@ ${String(p.cons || '').slice(0, 30000)}
 الثقة: high إذا كان المكان واضحاً لا يحتمل غيره؛ mid إذا احتمل رفين أو أكثر احتمالاً معتبراً؛ low إذا لم يتضح. كن صارماً: لا تعطِ high إلا عن يقين. في mid وlow اذكر بديلين في alts.
 أجب بـ JSON فقط بلا أي نص آخر:
 {"field":"اسم المكتبة كما في الدستور","notebook":"اسم الرف كما في الدستور","topic":"","conf":"high|mid|low","why":"سطر واحد يذكر الخطوة الحاسمة (النوع أو الموضوع أو تعريف الرف)","alts":[{"field":"","notebook":"","why":""}],"type":"واحد من [${TYPES}]"}`;
+  if (mode === 'cmd') return `أنت منفّذ أوامر داخل تطبيق مكتبة معرفية عربية اسمه «معين المعرفة». يكتب صاحب المكتبة أمراً حراً عن بطاقة واحدة (فائدة)، فحوّله إلى خطوات من القائمة المغلقة التالية فقط، بالترتيب المنطقي للتنفيذ:
+- {"a":"transcribe"} تفريغ ما في صورة البطاقة نصاً وتصميم بطاقة علمية لها (فقط إن كان للبطاقة صورة).
+- {"a":"source"} البحث عن مصدر أصيل للفائدة وربطه بها.
+- {"a":"move","field":"اسم المكتبة","notebook":"اسم الرف","topic":"مجلد فرعي أو فارغ"} نقلها. field وnotebook يجب أن يكونا حرفياً من قائمة المكتبات والرفوف المعطاة. إن ذكر مكتبة دون رف فاختر أنسب رف فيها لمحتوى البطاقة. إن طلب «صنّفها» دون مكان فاستعمل {"a":"classify"}.
+- {"a":"classify"} تصنيفها تلقائياً في أنسب مكان.
+- {"a":"title","v":"..."} عنوان جديد (اكتبه أنت إن طلب عنواناً دون نصه، تلخيصاً للفكرة في 3–9 كلمات).
+- {"a":"type","v":"..."} نوع من قائمة الأنواع حرفياً. {"a":"degree","v":"..."} درجة من قائمة الدرجات حرفياً.
+- {"a":"topic","v":"..."} مجلد فرعي. {"a":"tags","v":"وسم، وسم"}. {"a":"fav","v":true|false}.
+- {"a":"fu","days":7,"note":"الخطوة التالية"} متابعة بعد عدد أيام.
+- {"a":"approve"} اعتماد ما ينتظر اعتماده في البطاقة.
+- {"a":"delete"} حذف البطاقة كلها نهائياً. لا تضعها إلا إن طلب حذف البطاقة صراحة، واجعلها آخر خطوة.
+لا تخترع خطوات خارج القائمة. إن طلب شيئاً لا تغطيه القائمة فاذكره في "skip". إن كان الأمر غامضاً كلياً فأعد steps فارغة واسأل في "ask" سؤالاً قصيراً.
+أجب بـ JSON فقط: {"steps":[...],"say":"جملة قصيرة بالعربية تلخص ما ستفعله","skip":"ما لا يمكن تنفيذه أو فارغ","ask":""}`;
   if (mode === 'rvp') return `أنت مصمم بطاقات مراجعة متباعدة لمكتبة معرفية عربية، وغايتك أن تُجبر صاحبها على استرجاع الفائدة من ذاكرته لا أن يقرأها. لكل فائدة مرقمة اختر نوع البطاقة:
 - "c" (حجب عبارة): إذا كانت الفائدة نصاً يُحفظ بلفظه: آية، أو حديث، أو بيت شعر، أو مثل، أو حكمة أو قول مأثور قصير (حتى نحو 60 كلمة). اختر العبارة الجوهرية التي يقوم عليها معنى النص (من كلمتين إلى ثماني كلمات)، وانسخها حرفياً كما وردت في النص بحروفها وتشكيلها وهمزاتها دون أي تغيير، لأنها ستُبحث في النص بحثاً حرفياً. لا تختر صيغ الإسناد والنسبة (قال ﷺ، قال الشاعر، رواه البخاري، اسم القائل، عن فلان) ولا كلمات التمهيد، بل الكلمات التي إن غابت غاب المعنى.
 - "q" (سؤال): لكل ما عدا ذلك (شرح، مفهوم، قاعدة، فائدة علمية، نص طويل). اكتب سؤالاً واحداً واضحاً بالعربية الفصحى، جوابه خلاصة الفائدة، في 6 إلى 22 كلمة. لا يكشف الجواب، ولا يكون جوابه نعم أو لا، ويذكر ما يكفي لتمييز المقصود (المجال أو القائل أو المفهوم) دون أن يتضمن الجواب.
@@ -265,6 +278,7 @@ function userMsg(mode, p) {
     if (p.step === 'review') return `المشروع: ${p.name} (${p.shelf})\nعنوان المسودة: ${p.title || ''}\n\nنص المسودة:\n${String(p.text || '').slice(0, 40000)}`;
   }
   if (mode === 'classify2') return `الملاحظة:\n${String(p.text || '').slice(0, 3500)}\n\nأقرب الفوائد إليها في المكتبة وأين وُضعت:\n${(p.nb || []).slice(0, 10).map(x => `- «${String(x.t || '').slice(0, 90)}» ← ${x.f}${x.nb ? ' › ' + x.nb : ''}${x.tp ? ' › ' + x.tp : ''}`).join('\n') || 'لا يوجد'}\n${(p.ex || []).length ? '\nتصحيحات صاحب المكتبة السابقة (اتبع منطقها):\n' + p.ex.slice(-25).map(x => `- «${String(x.t || '').slice(0, 160)}» ← ${x.f}${x.nb ? ' › ' + x.nb : ''}${x.tp ? ' › ' + x.tp : ''}`).join('\n') : ''}\n\nمجلدات فرعية قائمة: ${(p.topics || []).slice(0, 80).join(' | ')}`;
+  if (mode === 'cmd') { const it = p.item || {}; return `الأمر: ${String(p.cmd || '').slice(0, 1500)}\n\nالبطاقة:\nالعنوان: ${String(it.title || '').slice(0, 200)}\nمكانها الحالي: ${String(it.field || '')} › ${String(it.notebook || '')}${it.topic ? ' › ' + String(it.topic) : ''}\nالنوع: ${String(it.type || '')} | الدرجة: ${String(it.degree || '')} | فيها صورة: ${it.img ? 'نعم' : 'لا'}${it.pend ? ' | ينتظر اعتماده: ' + String(it.pend) : ''}\nالنص: ${String(it.text || '').slice(0, 1500)}\n\nالمكتبات والرفوف:\n${(p.libs || []).map(l => `${l.n}: ${(l.nb || []).join('، ')}`).join('\n').slice(0, 6000)}\n\nالأنواع: ${(p.types || []).join('، ')}\nالدرجات: ${(p.degrees || []).join('، ')}`; }
   if (mode === 'rvp') return (p.items || []).slice(0, 12).map(x => `[${x.c}] النوع: ${String(x.ty || '')} | الرف: ${String(x.nb || '')}\nالعنوان: ${String(x.h || '').slice(0, 120)}\nالنص: ${String(x.t || '').slice(0, 1500)}${x.av ? `\nتجنّب: ${String(x.av).slice(0, 200)}` : ''}`).join('\n\n');
   if (mode === 'titles') return (p.items || []).slice(0, 25).map(x => `[${x.c}] العنوان الحالي: ${String(x.h || '').slice(0, 120)}\nالنص: ${String(x.t || '').slice(0, 1200)}`).join('\n\n');
   if (mode === 'cards') return `الأنواع المطلوبة: ${(p.types || ['qa', 'cloze']).join('، ')}\n\n` + (p.items || []).slice(0, 8).map(x => `[${x.c}] ${String(x.t || '').slice(0, 1800)}`).join('\n\n');

@@ -978,7 +978,8 @@ function sheetItem(id){
  <div class="two" style="margin-top:12px"><button class="btn ${i.field==='صندوق الأفكار'?'s':'g'}" data-act="i_fu" data-id="${id}">🔔 ${fuOpen(i)?'إدارة المتابعة':'تابع هذه الفكرة'}</button><button class="btn g" data-act="i_remind" data-id="${id}">⏰ ذكّرني</button></div>
  ${cloud&&user?`<button class="btn s w" style="margin-top:12px" data-act="i_pub" data-id="${id}">${ic('share')} نشر على المنصات</button>`:''}
  ${S.aiOn&&isBio(i)?`<button class="btn ai w" style="margin-top:12px" data-act="bio_ai" data-id="${id}">${ic('spark')} ${i.bio?'أعد تنظيم الترجمة بالذكاء':'نظّم الترجمة في محاور بالذكاء'}</button>`:''}
- ${S.aiOn?`<button class="btn ai w" style="margin-top:12px" data-act="i_connect" data-id="${id}">${ic('link')} اقترح روابط بالذكاء</button>`:''}`);hydrate($('#sheet'))
+ ${S.aiOn?`<button class="btn ai w" style="margin-top:12px" data-act="i_connect" data-id="${id}">${ic('link')} اقترح روابط بالذكاء</button>`:''}
+ ${cmdBox(i)}`);hydrate($('#sheet'))
 }
 
 /* ---------- طيّ المكتبات والرفوف ---------- */
@@ -2058,8 +2059,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.82';
+const APP_VER='1.83';
 const CHLOG=[
+['1.83','21 ديسمبر 2026','أسند المهمة للتطبيق',['أسفل كل بطاقة تفتحها مستطيل «أسند المهمة للتطبيق»: اكتب المطلوب بكلماتك (فرّغ الصورة، اربطها بمصدر، انقلها إلى مكتبة كذا، غيّر العنوان، تابعها بعد أسبوع…) فيفهمه وينفّذه خطوة خطوة أمامك','تبقى الأزرار اليدوية كما هي، فلك أن تعمل بنفسك أو تُسند العمل','الحذف لا يتم إلا بعد تأكيدك، وما لا يستطيعه التطبيق يخبرك به بدل أن يخمّن','النقل بأمرك يعلّم التصنيف المحكم، ويُسقط «بانتظار اعتمادك» عن تصنيفها']],
 ['1.82','21 ديسمبر 2026','الوارد: ما ينتظر قرارك في مكان واحد',['في المربع الملوّن بالرئيسية، تحت التاريخ والمواعيد، صار «الوارد»: ما ينتظر اعتمادك، وبطاقات للفرز، والمتابعات المستحقة، وتذكير المراجعة الأسبوعية، بإشارة نابضة هادئة حين يكون فيه شيء','رف «بانتظار متابعتك» يجمع ما بقي بلا تصنيف، وما صنّفه التطبيق بثقة متوسطة وهو باقٍ في رفه المقترح حتى تعتمده','كل ما ينتجه الذكاء (التصنيف المتردد، تفريغ الصور وتصميمها، العناوين المقترحة) يحمل شريط «⏳ بانتظار اعتمادك» فيه: اعتمد، أو نقل، أو تراجع','اعتمادك للتصنيف ونقلك اليدوي يتعلّم منهما التصنيف المحكم','«مراجعة اليوم» صارت بطاقة مستقلة تحت المربع لتتسع المساحة للوارد','المراجعة الأسبوعية: تختار يومها، ويظهر التذكير من صباحه حتى تضغط «أنهيتها»؛ ورابط mustawda-alfawaid.vercel.app/#inbox يفتح الرف مباشرة']],
 ['1.81','21 ديسمبر 2026','تفريغ الصور وتصميمها علمياً',['زر «🧪 تفريغ الصور وتصميمها علمياً» في الإعدادات ← المحتوى والتعلّم: يقرأ الصور التي لا نص معها، ويفرّغ ما فيها نصاً مرتباً بعنوان يلخصه.','ثم يصمم لكل صورة بطاقة علمية بهوية مستقلة عن المنشورات: خلفية فاتحة، وعناصر مرقمة، وخطوات، وجداول ومقارنات، وحلقات وأهرامات بحسب طبيعة المحتوى.','تصير البطاقة العلمية الصورة الأولى، ويبقى الأصل محفوظاً بعدها.','تجربة أولى على 10 بطاقات قبل تشغيلها على الكل، وتظهر النتائج مجمّعة بعد الانتهاء.','أي بطاقة تُحفظ بلا رف تذهب إلى «للفرز» تلقائياً.']],
 ['1.80','21 ديسمبر 2026','عمودان على الشاشات العريضة',['على الشاشات العريضة (الفولد مفتوحاً، والآيباد أفقياً) تتسع قائمة الفوائد وتظهر البطاقات في عمودين متجاورين.','الجوال والشاشة الخارجية للفولد يبقيان بعمود واحد كما هما.']],
@@ -2270,6 +2272,7 @@ const A={
  cls_forget:async()=>{if(!confirm('نسيان كل أمثلة التصحيح التي تعلّم منها التصنيف؟'))return;PREFS.clsEx=[];await prefsSave();closeSheet();toast('نُسيت')},
  qn_cp:d=>{const i=S.items.find(x=>x.id===d.id);if(i)copyText(i.text)},qn_del:d=>{const i=S.items.find(x=>x.id===d.id);if(!i||!confirm('حذف هذه الملاحظة نهائياً؟'))return;const dm=(i.media||[]).filter(m=>m.p).map(m=>m.p);if(dm.length&&sb)sb.storage.from('media').remove([...new Set(dm)]);S.items=S.items.filter(x=>x.id!==d.id);S.items.forEach(x=>x.links=(x.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);delete QSUG[d.id];qsSave();save();render();toast('حُذفت ✓')},
  it_del:d=>{const i=S.items.find(x=>x.id===d.id);if(!i||!confirm('حذف هذه الفائدة نهائياً؟\n«'+String(i.title||cpBody(i)).slice(0,60)+'»'))return;const used=new Set();S.items.forEach(x=>{if(x.id!==d.id)(x.media||[]).forEach(m=>m.p&&used.add(m.p))});const dm=[...new Set((i.media||[]).filter(m=>m.p).map(m=>m.p))].filter(p=>!used.has(p));if(dm.length&&sb)sb.storage.from('media').remove(dm);S.items=S.items.filter(x=>x.id!==d.id);S.items.forEach(x=>x.links=(x.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);save();render();toast('حُذفت ✓')},
+ it_del_now:id=>{const d={id};const i=S.items.find(x=>x.id===id);if(!i)return;const used=new Set();S.items.forEach(x=>{if(x.id!==d.id)(x.media||[]).forEach(m=>m.p&&used.add(m.p))});const dm=[...new Set((i.media||[]).filter(m=>m.p).map(m=>m.p))].filter(p=>!used.has(p));if(dm.length&&sb)sb.storage.from('media').remove(dm);S.items=S.items.filter(x=>x.id!==d.id);S.items.forEach(x=>x.links=(x.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);save();closeSheet();render()},
  c_del:d=>{if(confirm('حذف هذه الفائدة نهائياً؟')){const dm=((S.items.find(i=>i.id===d.id)||{}).media||[]).filter(m=>m.p).map(m=>m.p).concat(capMedia.filter(m=>m.p).map(m=>m.p));capNew=[];{const used=new Set();S.items.forEach(x=>{if(x.id!==d.id)(x.media||[]).forEach(m=>m.p&&used.add(m.p))});const dm2=[...new Set(dm)].filter(p=>!used.has(p));if(dm2.length&&sb)sb.storage.from('media').remove(dm2)}S.items=S.items.filter(i=>i.id!==d.id);S.items.forEach(i=>i.links=(i.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);save();closeSheet();render()}},
  c_ai:async(d,el)=>{const t=$('#c_text').value.trim();if(!t){toast('اكتب الفائدة أولاً');return}el.disabled=true;el.textContent='جارٍ التصنيف…';
   try{const j=parseJSON(await ai('classify',{ex:clsEx(),text:t,topics:topics(),shelves:SHELVES.map(d=>({n:d.n,nb:[...new Set([...d.nb,...S.items.filter(i=>i.field===d.n).map(i=>i.notebook).filter(Boolean)])]}))}));if(j){const m={field:'c_field',type:'c_type',degree:'c_degree',topic:'c_topic',source:'c_source',author:'c_author',volume:'c_volume'};Object.entries(m).forEach(([k,id])=>{if(j[k]&&$('#'+id)){const el2=$('#'+id);if(el2.tagName==='SELECT'){if([...el2.options].some(o=>o.text===j[k]))el2.value=j[k]}else el2.value=j[k]}});if(j.field){$('#c_notebook').innerHTML=nbOpts($('#c_field').value,'');dirty.add('c_field')}if(j.notebook){setNb(j.notebook);dirty.add('c_notebook')}if(j.tags&&j.tags.length)$('#c_tags').value=j.tags.join('، ');if(j.title&&!$('#c_title').value.trim())$('#c_title').value=j.title;if(j.icon&&!capIconManual){capIcon=j.icon;$('#c_iconbtn').textContent=capIcon}toast('صُنّفت ✓')}}catch(e){toast('تعذّر الذكاء، استخدم الاقتراحات المحلية')}
@@ -2663,16 +2666,59 @@ function sheetSci(){const L=sciCand(),T=L.filter(i=>!/مخططات/.test(i.topic
  <button class="btn ai w" style="width:100%;margin-bottom:8px" data-act="sci_run" data-k="t10">تجربة على ${Math.min(10,T.length)} بطاقات من غير «مخططات وأوراق عمل»</button>
  <button class="btn s w" style="width:100%;margin-bottom:8px" data-act="sci_run" data-k="all">كل بطاقات المعرفة (${L.length} بطاقة، نحو ${Math.max(1,Math.round(L.length*0.025))} دولار)</button>
  <div class="spnote">تُستثنى: المكتبة الشخصية، وقائمة الكتب، ومكتبتي الخاصة، وصناعة العطور.</div>`)}
+async function sciDo(i,auto){const m=(i.media||[]).find(z=>z.k==='img'&&z.p&&z.n!=='بطاقة علمية')||(i.media||[]).find(z=>z.k==='img'&&z.p);if(!m)return false;
+ const img=await bkImg(m.p);const o=parseJSON(await ai('imgsci',{img,f:i.field,nb:i.notebook}))||{};
+ if(o.kind!=='info'||!String(o.text||'').trim())return false;
+ const old=String(i.title||'').trim(),ot=i.text;i.text=String(o.text).trim();if(!old||old==='صورة'||old.length<4)i.title=String(o.title||'').trim().slice(0,120)||old;
+ const d=o.design||{};if((d.items&&d.items.length)||(d.rows&&d.rows.length)){const blob=await drawSci(i,d);const np=user.id+'/'+i.id+'-sci-'+Date.now()+'.jpg';const {error}=await sb.storage.from('media').upload(np,blob,{contentType:'image/jpeg',upsert:true});
+  if(!error)i.media=[{k:'img',p:np,n:'بطاقة علمية',s:blob.size}].concat((i.media||[]).filter(z=>z.n!=='بطاقة علمية'))}
+ if(auto){if(inSort(i)){try{const s2=await clsDecide(i);if(s2&&(s2.conf==='high'||s2.conf==='mid')&&clsOk(s2.field)){const from={f:i.field,nb:i.notebook||'',tp:i.topic||''};moveItem(i,{field:s2.field,notebook:s2.notebook,topic:s2.topic||''},'تفريغ صورة');if(s2.conf!=='high')pendAdd(i,'cls',{from,conf:s2.conf,why:s2.why||''})}}catch(e){}}
+  pendAdd(i,'sci',{ot,oti:old})}
+ PREFS.sciDone=[...new Set((PREFS.sciDone||[]).concat([i.id]))];return true}
+/* ---------- أوامر البطاقة: اكتب المطلوب وينفّذه التطبيق (v1.83) ---------- */
+const cmdOk=i=>S.aiOn&&cloud&&user&&i&&!isVault(i);
+const cmdBox=i=>cmdOk(i)?`<div class="cmdbox"><div class="cmdh">✍️ أسند المهمة للتطبيق <small>أو نفّذها بنفسك من الأزرار أعلاه</small></div><textarea id="cmd_t" rows="3" placeholder="مثال: فرّغ محتوى الصورة، واربطها بمصدر أصيل، وانقلها إلى مكتبة الاقتصاد وإدارة الأعمال"></textarea><button class="btn ai w" style="width:100%;margin-top:8px" data-act="cmd_go" data-id="${i.id}">${ic('spark')} نفّذ</button><div id="cmd_log" class="cmdlog"></div></div>`:'';
+let cmdBusy=false;
+const CMD_L={transcribe:'تفريغ الصورة وتصميمها علمياً',source:'البحث عن مصدر أصيل',move:'النقل',classify:'التصنيف التلقائي',title:'العنوان',type:'النوع',degree:'الدرجة',topic:'المجلد الفرعي',tags:'الوسوم',fav:'المفضلة',fu:'المتابعة',approve:'الاعتماد',delete:'حذف البطاقة'};
+function cmdFixLoc(f,nb){const d=SHELVES.find(x=>x.n===f)||SHELVES.find(x=>nrm(x.n).includes(nrm(f||''))&&nrm(f||''));if(!d||d.n===VAULT_LIB)return null;let n=d.nb.find(x=>x===nb)||d.nb.find(x=>nb&&(nrm(x).includes(nrm(nb))||nrm(nb).includes(nrm(x))));return {field:d.n,notebook:n||''}}
+async function cmdRun(id){if(cmdBusy)return;const i=S.items.find(x=>x.id===id);const ta=$('#cmd_t');const cmd=(ta&&ta.value||'').trim();if(!i||!cmd){toast('اكتب المطلوب أولاً');return}
+ const log=$('#cmd_log'),btn=document.querySelector('[data-act=cmd_go]');const L=[];const show=()=>{const el=$('#cmd_log');if(el)el.innerHTML=L.map(x=>`<div class="${x.s}">${x.s==='run'?'⏳':x.s==='ok'?'✓':x.s==='no'?'✗':'•'} ${esc(x.t)}</div>`).join('')};
+ cmdBusy=true;if(btn){btn.disabled=true;btn.textContent='يفهم المطلوب…'}
+ try{const pk=Object.keys(i.pend||{}).map(k=>PEND_L[k]).join('، ');
+  const j=parseJSON(await ai('cmd',{cmd,item:{title:i.title,text:bodyNoTitle(i).slice(0,1500),field:i.field,notebook:i.notebook,topic:i.topic,type:i.type,degree:i.degree,img:(i.media||[]).some(m=>m.k==='img'&&m.p),pend:pk},libs:SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>({n:d.n,nb:d.nb})),types:TYPES,degrees:DEGREES}))||{};
+  const steps=(j.steps||[]).filter(x=>x&&CMD_L[x.a]);
+  if(!steps.length){L.push({s:'info',t:j.ask||j.skip||'لم أفهم المطلوب؛ اكتبه بصيغة أوضح'});show();return}
+  if(j.say)L.push({s:'info',t:j.say});steps.forEach(x=>L.push({s:'wait',t:CMD_L[x.a]+(x.a==='move'?' ← '+x.field+(x.notebook?' › '+x.notebook:''):'')}));if(j.skip)L.push({s:'no',t:'لن يُنفَّذ: '+j.skip});show();
+  let del=false;
+  for(let k=0;k<steps.length;k++){const x=steps[k],ln=L.find(z=>z.s==='wait');if(ln){ln.s='run'};show();
+   try{let ok=true,note='';
+    if(x.a==='transcribe'){ok=await sciDo(i,false);if(!ok)note='لم أجد في الصورة معلومات تُفرَّغ'}
+    else if(x.a==='source'){await srcAI(i,true);const n=(i.sources||[]).filter(s=>s.origin==='ai'&&s.status==='suggested').length;note=n?'اقتُرح '+n+' مصدر، راجعه في «المصادر»':'لم يُعثر على مصدر محدد';ok=!!n}
+    else if(x.a==='classify'){const s2=await clsDecide(i);if(s2&&clsOk(s2.field)){moveItem(i,{field:s2.field,notebook:s2.notebook,topic:s2.topic||''},'أمر يدوي');note=locStr(s2)}else{ok=false;note='لم يتضح مكانها'}}
+    else if(x.a==='move'){let to=cmdFixLoc(x.field,x.notebook);if(to&&!to.notebook){const s2=await clsDecide(i);if(s2&&s2.field===to.field)to.notebook=s2.notebook;else to.notebook=shelf(to.field).nb[0]||''}
+     if(!to||!to.notebook){ok=false;note='لم أجد هذا المكان في مكتبتك'}else{moveItem(i,{field:to.field,notebook:to.notebook,topic:x.topic!=null?x.topic:''},'أمر يدوي');try{await clsLearn(i.text,{field:to.field,notebook:to.notebook,topic:i.topic},null,true)}catch(e){}note=locStr(to)}}
+    else if(x.a==='title'){if(x.v){i.title=String(x.v).slice(0,140);note=i.title}else ok=false}
+    else if(x.a==='type'){if(TYPES.includes(x.v))i.type=x.v;else ok=false}
+    else if(x.a==='degree'){if(DEGREES.includes(x.v))i.degree=x.v;else ok=false}
+    else if(x.a==='topic')i.topic=String(x.v||'').trim();
+    else if(x.a==='tags')i.tags=String(x.v||'').trim();
+    else if(x.a==='fav')i.fav=x.v!==false;
+    else if(x.a==='fu'){const dd=Math.max(1,Math.min(365,Number(x.days)||7));const due=dayEnd(Date.now()+dd*864e5);i.fu=Object.assign(i.fu||{},{st:'open',due,next:String(x.note||'')});try{fuLog(i,'بدء المتابعة بأمر')}catch(e){}note='بعد '+dd+' يوماً'}
+    else if(x.a==='approve'){pendOk(i,'')}
+    else if(x.a==='delete'){del=true;note='يحتاج تأكيدك'}
+    if(ln){ln.s=ok?'ok':'no';if(note)ln.t+=' — '+note}}
+   catch(e){if(ln){ln.s='no';ln.t+=' — تعذّر: '+(e.message||e)}}
+   save();show()}
+  if(['move','classify'].some(a=>steps.some(x=>x.a===a)))pendClr(i,'cls');
+  save();render();
+  if(del){if(confirm('طلبتَ حذف هذه البطاقة نهائياً بعد تنفيذ ما سبق:\n«'+String(i.title||autoTitle(i.text)).slice(0,60)+'»\nهل أحذفها؟')){A.it_del_now(i.id);toast('نُفّذ المطلوب وحُذفت البطاقة');return}else{const ln=L.find(z=>z.t.startsWith(CMD_L.delete));if(ln){ln.s='no';ln.t=CMD_L.delete+' — ألغيتَه'}}}
+  const keep=L.slice();sheetItem(id);setTimeout(()=>{const el=$('#cmd_log');if(el){L.length=0;keep.forEach(z=>L.push(z));show();el.scrollIntoView({block:'nearest'})}},60);toast('نُفّذ المطلوب ✓')}
+ catch(e){L.push({s:'no',t:'تعذّر: '+(e.message||e)});show()}
+ finally{cmdBusy=false;const b=document.querySelector('[data-act=cmd_go]');if(b){b.disabled=false;b.innerHTML=ic('spark')+' نفّذ'}}}
 async function sciRun(k){if(sciBusy)return;let L=sciCand();if(k==='t10')L=L.filter(i=>!/مخططات/.test(i.topic||'')).slice(0,10);if(!L.length){toast('لا صور تحتاج تفريغاً');return}
  closeSheet();sciBusy=true;sciStop=false;sciN=L.length;sciK=0;sciOK=0;setRefresh('learn');let qi=0,fatal='';const ids=[];
  await Promise.all([0,1].map(async()=>{while(qi<L.length&&!sciStop&&!fatal){const i=L[qi++];const m=(i.media||[]).find(z=>z.k==='img'&&z.p);
-  try{const img=await bkImg(m.p);const o=parseJSON(await ai('imgsci',{img,f:i.field,nb:i.notebook}))||{};
-   if(o.kind==='info'&&String(o.text||'').trim()){const old=String(i.title||'').trim(),ot=i.text;i.text=String(o.text).trim();if(!old||old==='صورة'||old.length<4)i.title=String(o.title||'').trim().slice(0,120)||old;
-    const d=o.design||{};if((d.items&&d.items.length)||(d.rows&&d.rows.length)){const blob=await drawSci(i,d);const np=user.id+'/'+i.id+'-sci-'+Date.now()+'.jpg';const {error}=await sb.storage.from('media').upload(np,blob,{contentType:'image/jpeg',upsert:true});
-     if(!error)i.media=[{k:'img',p:np,n:'بطاقة علمية',s:blob.size}].concat(i.media||[])}
-    if(i.field==='صندوق الأفكار'&&i.notebook===SORT_SH){try{const s2=await clsDecide(i);if(s2&&(s2.conf==='high'||s2.conf==='mid')&&clsOk(s2.field)){const from={f:i.field,nb:i.notebook||'',tp:i.topic||''};moveItem(i,{field:s2.field,notebook:s2.notebook,topic:s2.topic||''},'تفريغ صورة');if(s2.conf!=='high')pendAdd(i,'cls',{from,conf:s2.conf,why:s2.why||''})}}catch(e){}}
-    pendAdd(i,'sci',{ot,oti:old});sciOK++;ids.push(i.id)}
-   PREFS.sciDone=(PREFS.sciDone||[]).concat([i.id])}
+  try{if(await sciDo(i,true)){sciOK++;ids.push(i.id)}else PREFS.sciDone=[...new Set((PREFS.sciDone||[]).concat([i.id]))]}
   catch(e){if(/credit|balance|401|403|not configured/i.test(e.message||''))fatal=e.message;console.warn('sci',e)}
   sciK++;if(sciK%5===0){save();prefsSave()}const b=$('#sci_btn');if(b)b.textContent='تفريغ الصور… '+sciK+'/'+sciN+' · اضغط للإيقاف'}}));
  save();await prefsSave();sciBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:sciStop?'أُوقف — يكمل من حيث توقف':'اكتمل: فُرّغت '+sciOK+' صورة وصُممت ✓');
@@ -2696,7 +2742,8 @@ async function ttlRun(){if(ttlBusy)return;const L=S.items.filter(ttlNeed);if(!L.
   ttlDone+=G.length;save();const b=$('#ttl_btn');if(b)b.textContent='عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف'}}));
  ttlBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:ttlStop?'أُوقف — يكمل من حيث توقف':'اكتمل: تغيّر عنوان '+ttlAdd+' فائدة ✓')}
 const ttlBtn=()=>{if(!S.aiOn)return '';const n=S.items.filter(ttlNeed).length;if(!n&&!ttlBusy)return '';return `<button id="ttl_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${ttlBusy?'ttl_stop':'ttl_run'}">${ttlBusy?'عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف':'🏷️ عناوين تلخّص الفكرة بدل أول سطر ('+n+')'}</button>`};
-Object.assign(A,{inbox:d=>goInbox(d.k),
+Object.assign(A,{cmd_go:d=>cmdRun(d.id),
+ inbox:d=>goInbox(d.k),
  inbox_fu:()=>{libFrom();S.tab='lib';S.inbox=null;S.fieldF='صندوق الأفكار';S.nbF=FU_NB;S.topicF='';S.q='';window.scrollTo(0,0);render()},
  pnd_ok:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;pendOk(i,d.k);save();render();toast('اعتُمد ✓')},
  pnd_undo:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;pendUndo(i,d.k);save();render();toast('تراجعتُ عنه ↩')},
