@@ -2192,8 +2192,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.62';
+const APP_VER='1.63';
 const CHLOG=[
+['1.63','21 ديسمبر 2026','البحث الجماعي عن المصادر',['يبحث عن ثلاث فوائد في الوقت نفسه بدل واحدة، مع زر إيقاف وإكمال.','لا يرسل الرفوف المقفلة ولا المكتبة الشخصية ولا صندوق الأفكار ولا قائمة الكتب إلى البحث.']],
 ['1.62','21 ديسمبر 2026','إصلاح الشعار',['دوران الشعار في الشريط العلوي صار ثنائي الأبعاد، فلا يختفي على الآيفون.']],
 ['1.61','21 ديسمبر 2026','فرز أسرع',['زر الفرز الذكي يقترح التوزيع لكل الملاحظات دفعة واحدة، أسرع بنحو الضعف، مع زر إيقاف وإكمال.']],
 ['1.60','21 ديسمبر 2026','تنظيف المكررات',['حُذف 497 مكرراً من السحابة بعد دمج تاريخها وصورها في النسخة الباقية، ويحذفها التطبيق من الجهاز تلقائياً.','الفوائد المحذوفة لا تعود من نسخة قديمة على جهاز آخر.']],
@@ -2581,10 +2582,12 @@ function srcSweep(){let ch=false;
  if(ch){persistLocal();if(cloud&&user)sync()}
  srcRun()}
 async function srcRun(){if(srcBusy||!srcQ.length)return;srcBusy=true;
- while(srcQ.length){const id=srcQ.shift();const i=S.items.find(x=>x.id===id);if(!i)continue;
+ const W=S.batch?3:1;let rd=0;
+ await Promise.all(Array.from({length:W},async()=>{while(srcQ.length){const id=srcQ.shift();const i=S.items.find(x=>x.id===id);if(!i||isVault(i))continue;
   try{await srcAI(i,true)}catch(e){console.warn('src',e);if(/غير مفعّل|401|403|credit|balance/i.test(e.message)){toast('بحث المصادر: '+e.message);srcQ=[];break}}
-  await new Promise(r=>setTimeout(r,1200))}
- srcBusy=false;S.srcBatch=null;if(S.tab!=='review')render()}
+  if(S.batch&&++rd%5===0&&S.tab==='set')render();
+  await new Promise(r=>setTimeout(r,800))}}));
+ srcBusy=false;S.batch=null;S.srcBatch=null;if(S.tab!=='review')render()}
 async function srcAI(i,quiet){
  const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;
  const known=(i.sources||[]).filter(s=>s.origin!=='me').map(s=>[s.title,s.author,s.work,s.url].filter(Boolean).join('، ')).join(' | ');
@@ -2618,12 +2621,13 @@ function sheetSrc(id){const i=S.items.find(x=>x.id===id);if(!i)return;const s=i.
  <div class="two"><div><label class="l">المؤلف</label><input id="s_author" class="f"></div><div><label class="l">الجزء والصفحة / الآية / المادة</label><input id="s_work" class="f"></div></div>
  <label class="l">الرابط (اختياري)</label><input id="s_url" class="f" dir="ltr" type="url" placeholder="https://">
  <button class="btn w" style="width:100%;margin-top:12px" data-act="src_add" data-id="${id}">${ic('check')} أضف المصدر</button></details>`)}
-function srcCard(){const all=S.items.filter(i=>!isMine(i)),none=all.filter(i=>!(i.sources||[]).length),sug=S.items.filter(i=>(i.sources||[]).some(s=>s.status==='suggested')).length;
+const SRC_NEED=i=>!isMine(i)&&!isVault(i)&&i.field!==VAULT_LIB&&i.field!=='صندوق الأفكار'&&i.field!==BOOKS_LIB;
+function srcCard(){const all=S.items.filter(SRC_NEED),none=all.filter(i=>!(i.sources||[]).length),sug=S.items.filter(i=>(i.sources||[]).some(s=>s.status==='suggested')).length;
  return `<div class="card"><b>📚 المصادر</b>
- <div class="kv"><span>فوائد لها مصدر</span><span>${S.items.length-none.length} من ${S.items.length}</span></div>
+ <div class="kv"><span>فوائد لها مصدر</span><span>${all.length-none.length} من ${all.length}</span></div>
  <div class="kv"><span>مصادر مقترحة تنتظر اعتمادك</span><span>${sug}</span></div>
  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="src_auto_cb" ${srcAutoOn()?'checked':''}> ابحث تلقائياً عن مصدر لكل فائدة جديدة بلا مصدر</label>
- ${S.aiOn&&none.length?`<button class="btn g w" style="width:100%;margin-top:10px" data-act="src_batch">${S.batch&&srcBusy?'جارٍ البحث… '+S.batch.done+'/'+S.batch.n:'ابحث عن مصادر للفوائد التي بلا مصدر ('+none.filter(i=>i.src_state!=='notfound').length+')'}</button><div class="spnote">يُخصم من رصيد مفتاح Claude في Console. الكلفة التقريبية سنتان إلى خمسة سنتات للفائدة.</div>`:''}</div>`}
+ ${S.aiOn&&none.length?`<button class="btn g w" style="width:100%;margin-top:10px" data-act="${srcBusy?'src_stop':'src_batch'}">${S.batch&&srcBusy?'جارٍ البحث… '+S.batch.done+'/'+S.batch.n+' · اضغط للإيقاف':'ابحث عن مصادر للفوائد التي بلا مصدر ('+none.filter(i=>i.src_state!=='notfound').length+')'}</button><div class="spnote">يُخصم من رصيد مفتاح Claude في Console. الكلفة التقريبية سنتان إلى خمسة سنتات للفائدة.</div>`:''}</div>`}
 Object.assign(A,{
  srcs:d=>sheetSrc(d.id),
  src_ai:async(d,el)=>{const i=S.items.find(x=>x.id===d.id);el.disabled=true;el.textContent='جارٍ البحث في الويب…';try{await srcAI(i);sheetSrc(d.id)}catch(e){toast('تعذّر: '+e.message);el.disabled=false;el.textContent='ابحث عن مصدر بالذكاء'}},
@@ -2632,7 +2636,8 @@ Object.assign(A,{
  src_add:d=>{const i=S.items.find(x=>x.id===d.id);const title=$('#s_title').value.trim(),url=$('#s_url').value.trim();if(!title&&!url){toast('اكتب العنوان أو الرابط');return}
   if(url&&!/^https?:\/\//.test(url)){toast('الرابط يبدأ بـ https://');return}
   i.sources=(i.sources||[]).concat([{id:uid(),at:Date.now(),kind:$('#s_kind').value,title:title||hostOf(url),author:$('#s_author').value.trim(),work:$('#s_work').value.trim(),url,origin:'user',status:'verified'}]);i.src_state=srcState(i);save();sheetSrc(d.id);toast('أُضيف المصدر ✓')},
- src_batch:()=>{if(srcBusy){toast('البحث جارٍ…');return}const L=S.items.filter(i=>!isMine(i)&&!(i.sources||[]).length&&i.src_state!=='notfound');
+ src_stop:()=>{srcQ=[];toast('سيتوقف بعد الفوائد الجارية — يكمل من حيث توقف إذا ضغطت مرة أخرى')},
+ src_batch:()=>{if(srcBusy){toast('البحث جارٍ…');return}const L=S.items.filter(i=>SRC_NEED(i)&&!(i.sources||[]).length&&i.src_state!=='notfound');
   if(!L.length){toast('كل الفوائد لها مصادر');return}
   if(!confirm('سيبحث عن مصادر '+L.length+' فائدة واحدة تلو الأخرى، بكلفة تقريبية '+Math.ceil(L.length*0.035)+' دولار من رصيد مفتاح Claude. متابعة؟'))return;
   S.batch={n:L.length,done:0};srcQ=L.map(i=>i.id);srcRun();toast('بدأ البحث في الخلفية')}
