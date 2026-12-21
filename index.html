@@ -508,7 +508,31 @@ html[data-skin=cosmos] .spauto{color:#7FE7FF}
 .qzq b{display:block;line-height:1.9}.qzo{display:flex;gap:8px;align-items:flex-start;padding:8px 4px;line-height:1.8;cursor:pointer}.qzo input{margin-top:7px}
 .qzq.ok{border-inline-start:4px solid var(--ok,#16a34a)}.qzq.no{border-inline-start:4px solid #ef4444}
 .ovt ul{margin:4px 0;padding-inline-start:18px;line-height:1.9}.ovt>b{display:block;margin:8px 0}
-@media(min-width:840px){body[data-tab=lib] #app.wrap,body[data-tab=lib] #top .wrap{max-width:1140px}body[data-tab=lib] #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}body[data-tab=lib] #list>.card{margin:0;height:100%;box-sizing:border-box}body[data-tab=lib] #list>.empty{grid-column:1/-1}}</style>
+@media(min-width:840px){body[data-tab=lib] #app.wrap,body[data-tab=lib] #top .wrap{max-width:1140px}body[data-tab=lib] #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}body[data-tab=lib] #list>.card{margin:0;height:100%;box-sizing:border-box}body[data-tab=lib] #list>.empty{grid-column:1/-1}}
+/* v1.82 الوارد */
+.ibx{position:relative;z-index:1;margin-top:14px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.ibx .ibh{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}.ibx .ibh small{font-weight:500;opacity:.8;font-size:13px}
+.ibx .ibd{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.45;position:relative;flex:none}
+.ibx.on .ibd{background:#FDE68A;opacity:1}
+.ibx.on .ibd::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid #FDE68A;animation:ibp 2.4s ease-out infinite}
+@keyframes ibp{0%{transform:scale(.55);opacity:.9}100%{transform:scale(2);opacity:0}}
+.ibx.on{animation:ibg 3.6s ease-in-out infinite}
+@keyframes ibg{0%,100%{box-shadow:0 0 0 0 rgba(253,230,138,0)}50%{box-shadow:0 0 22px 1px rgba(253,230,138,.38)}}
+.ibx .ibr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 6px;margin-top:6px;border-top:1px solid rgba(255,255,255,.16);cursor:pointer;font-size:14.5px}
+.ibx .ibv{display:flex;align-items:center;gap:6px}.ibx .ibr b{background:rgba(255,255,255,.22);border-radius:999px;padding:1px 10px;font-size:13px}
+.ibx .ibr button{border:0;border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:#FDE68A;color:#3b2f05}
+/* */.ibx .none{opacity:.8;font-size:13.5px;margin-top:6px}
+.hrvc{display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px 14px}.hrvc .rvi{font-size:26px}.hrvc .rvt{flex:1;display:flex;flex-direction:column}.hrvc .rvt b{font-size:16px}.hrvc .rvt small{color:var(--muted);font-size:13.5px}
+.hrvc .rvg{display:flex;align-items:center;gap:2px;font-weight:700;color:var(--primary);font-size:14px}.hrvc .rvg svg{width:16px;height:16px}
+.pndb{margin-top:8px;padding:6px 10px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);font-size:13px}
+.pndb .pr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between;padding:4px 0}.pndb .pr>span:last-child{display:flex;gap:5px;flex-wrap:wrap}
+.pndb button{border:0;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit}
+.pndb button.ok{background:var(--primary);color:#fff;font-weight:700}
+.pnb{color:var(--accent);animation:pnf 3s ease-in-out infinite}@keyframes pnf{0%,100%{opacity:1}50%{opacity:.55}}
+
+.ibxban+.nbs+.row .btn{padding:7px 12px;font-size:13.5px}
+@media(prefers-reduced-motion:reduce){.ibx.on,.ibx.on .ibd::after,.pnb{animation:none}}
+</style>
 </head>
 <body>
 <div id="wm" aria-hidden="true"></div>
@@ -710,8 +734,42 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const rememberUser=u=>{try{if(u)localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}));}catch(e){}};
 const cachedUser=()=>{try{return JSON.parse(localStorage.getItem('lastUser')||'null')}catch(e){return null}};
 let user=null,synced={},busy=false,cstat=cloud?'off':'local';
-const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,ref:refHas(i.ref)?i.ref:null,fu:i.fu||null,stage:i.stage||'',qa:i.qa&&i.qa.length?i.qa:null,mem:i.mem||null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,fs_s:i.fs_s==null?null:i.fs_s,fs_d:i.fs_d==null?null:i.fs_d,pr:i.pr||null,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
-const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,fu:r.fu&&typeof r.fu==='object'?r.fu:null,stage:r.stage||'',qa:Array.isArray(r.qa)?r.qa:[],mem:r.mem&&typeof r.mem==='object'?r.mem:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,fs_s:r.fs_s==null?null:Number(r.fs_s),fs_d:r.fs_d==null?null:Number(r.fs_d),pr:r.pr||null,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
+/* ---------- بانتظار اعتمادك (v1.82) ---------- */
+const pendHas=i=>!!(i&&i.pend&&Object.keys(i.pend).length);
+const PEND_L={cls:'تصنيف تلقائي',sci:'تفريغ وتصميم علمي',ttl:'عنوان مقترح'};
+function pendAdd(i,k,o){i.pend=Object.assign({},i.pend||{},{[k]:Object.assign({t:Date.now()},o||{})})}
+function pendClr(i,k){if(!i.pend)return;if(k)delete i.pend[k];else i.pend={};if(!Object.keys(i.pend).length)i.pend=null}
+const inSort=i=>i.field==='صندوق الأفكار'&&i.notebook===SORT_SH;
+const inboxIt=i=>!isVault(i)&&(pendHas(i)||inSort(i));
+function pendBar(i){if(!pendHas(i))return '';const p=i.pend,R=[];
+ if(p.cls)R.push(`<div class="pr"><span>📂 وضعها التطبيق في <b>${esc(locStr({f:i.field,nb:i.notebook,tp:i.topic}))}</b> بثقة متوسطة</span><span><button class="ok" data-act="pnd_ok" data-id="${i.id}" data-k="cls">✓ اعتمد</button><button data-act="mv_item" data-id="${i.id}">نقل</button><button data-act="pnd_undo" data-id="${i.id}" data-k="cls">↩ أرجعها</button></span></div>`);
+ if(p.sci)R.push(`<div class="pr"><span>🧪 فُرّغت الصورة نصاً وصُممت لها بطاقة علمية</span><span><button class="ok" data-act="pnd_ok" data-id="${i.id}" data-k="sci">✓ اعتمد</button><button data-act="pnd_undo" data-id="${i.id}" data-k="sci">↩ تراجع</button></span></div>`);
+ if(p.ttl)R.push(`<div class="pr"><span>🏷️ عنوان مقترح${p.ttl.ot?` بدل «${esc(String(p.ttl.ot).slice(0,50))}»`:''}</span><span><button class="ok" data-act="pnd_ok" data-id="${i.id}" data-k="ttl">✓ اعتمد</button><button data-act="pnd_undo" data-id="${i.id}" data-k="ttl">↩ تراجع</button></span></div>`);
+ return `<div class="pndb">${R.join('')}${R.length>1?`<div class="pr" style="justify-content:flex-end"><button class="ok" data-act="pnd_ok" data-id="${i.id}" data-k="">✓ اعتمد الكل</button></div>`:''}</div>`}
+const WK_D=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function wkCfg(){if(!PREFS.wk){PREFS.wk={d:6,last:Date.now()};setTimeout(()=>prefsSave(),0)}return PREFS.wk}
+function wkDue(){const w=wkCfg(),t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()-w.d+7)%7));return (w.last||0)<t.getTime()}
+function inboxCounts(){const L=S.items.filter(i=>!isVault(i));return {p:L.filter(pendHas).length,s:L.filter(inSort).length,f:L.filter(fuDue).length,w:wkDue()}}
+function inboxHTML(){if(!S.items.length)return '';const c=inboxCounts(),n=c.p+c.s+c.f+(c.w?1:0);
+ const r=(act,k,lab,v,extra)=>`<div class="ibr" data-act="${act}" data-k="${k}"><span>${lab}</span><span class="ibv">${extra||''}${v!=null?`<b>${v}</b>`:''}</span></div>`;
+ return `<div class="ibx ${n?'on':''}"><div class="ibh"><i class="ibd"></i>الوارد${n?` <small>${n} يحتاج منك</small>`:''}</div>
+ ${c.w?r('inbox','a','🗓 حان موعد مراجعتك الأسبوعية',null,`<button data-act="wk_done">أنهيتها ✓</button>`):''}
+ ${c.p?r('inbox','p','⏳ بانتظار اعتمادك',c.p):''}
+ ${c.s?r('inbox','s','🧺 بطاقات للفرز',c.s):''}
+ ${c.f?r('inbox_fu','','🔔 متابعات مستحقة',c.f):''}
+ ${n?'':'<div class="none">لا شيء ينتظرك الآن ✓</div>'}</div>`}
+function inboxBan(){if(!S.inbox)return '';const L=S.items.filter(i=>!isVault(i));const P=L.filter(pendHas).length,Sr=L.filter(inSort).length,w=wkCfg();
+ return `<div class="shban ibxban"><span class="shemo">📥</span><div class="sht"><b>بانتظار متابعتك</b><small>ما صنّفه التطبيق بثقة متوسطة أو أنتجه ويحتاج اعتمادك، وما بقي بلا تصنيف</small></div></div>
+ <div class="scroll nbs"><span class="chip ${S.inbox==='a'?'on':''}" data-act="inbox" data-k="a">الكل ${P+Sr}</span><span class="chip ${S.inbox==='p'?'on':''}" data-act="inbox" data-k="p">⏳ للاعتماد ${P}</span><span class="chip ${S.inbox==='s'?'on':''}" data-act="inbox" data-k="s">🧺 للفرز ${Sr}</span></div>
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">${P&&S.inbox!=='s'?`<button class="btn s" data-act="pnd_all">✓ اعتمد كل ما للاعتماد</button>`:''}${Sr&&S.inbox!=='p'?`<button class="btn ai" data-act="srt_open">✨ فرز</button>`:''}<button class="btn g" data-act="wk_day">🗓 يوم المراجعة: ${WK_D[w.d]}</button>${wkDue()?`<button class="btn s" data-act="wk_done">أنهيت مراجعة الأسبوع ✓</button>`:''}</div>`}
+function pendUndo(i,k){const p=(i.pend||{})[k];if(!p)return;
+ if(k==='cls'&&p.from)moveItem(i,{field:p.from.f,notebook:p.from.nb,topic:p.from.tp},'إرجاع');
+ if(k==='sci'){if(p.ot!=null)i.text=p.ot;if(p.oti!=null)i.title=p.oti;i.media=(i.media||[]).filter(m=>m.n!=='بطاقة علمية')}
+ if(k==='ttl')i.title=p.ot||'';pendClr(i,k)}
+function pendOk(i,k){const ks=k?[k]:Object.keys(i.pend||{});if(ks.includes('cls')){try{clsLearn(i.text,{field:i.field,notebook:i.notebook,topic:i.topic},null,true)}catch(e){}}ks.forEach(x=>pendClr(i,x))}
+function goInbox(k){if(S.tab!=='lib')libFrom();S.tab='lib';S.inbox=k||'a';S.fieldF='';S.nbF='';S.topicF='';S.q='';S.sciShow=null;S.selMode=false;closeSheet();window.scrollTo(0,0);render()}
+const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,ref:refHas(i.ref)?i.ref:null,fu:i.fu||null,stage:i.stage||'',qa:i.qa&&i.qa.length?i.qa:null,mem:i.mem||null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,fs_s:i.fs_s==null?null:i.fs_s,fs_d:i.fs_d==null?null:i.fs_d,pr:i.pr||null,pend:pendHas(i)?i.pend:null,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
+const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,fu:r.fu&&typeof r.fu==='object'?r.fu:null,stage:r.stage||'',qa:Array.isArray(r.qa)?r.qa:[],mem:r.mem&&typeof r.mem==='object'?r.mem:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,fs_s:r.fs_s==null?null:Number(r.fs_s),fs_d:r.fs_d==null?null:Number(r.fs_d),pr:r.pr||null,pend:r.pend&&typeof r.pend==='object'?r.pend:null,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
 function save(){S.items.forEach(i=>{if(!String(i.notebook||'').trim()&&!isVault(i)&&i.field!==VAULT_LIB){i.field='صندوق الأفكار';i.notebook=SORT_SH}});persistLocal();
@@ -845,6 +903,7 @@ let _lk='';function listLim(l){const k=[S.fieldF,S.nbF,S.topicF,S.q,S.tab].join(
 function hl(t,term){t=esc(t);if(!term)return t;const w=esc(term.trim().split(/\s+/)[0]);if(!w)return t;try{return t.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),m=>`<span class="hl">${m}</span>`)}catch(e){return t}}
 function matches(i){
  if(S.sciShow&&!S.sciShow.includes(i.id))return false;
+ if(S.inbox){if(!inboxIt(i))return false;if(S.inbox==='p'&&!pendHas(i))return false;if(S.inbox==='s'&&!inSort(i))return false}
  if(S.fieldF&&i.field!==S.fieldF)return false;
  if(S.nbF&&i.notebook!==S.nbF)return false;
  if(S.stF&&stageOf(i)!==S.stF)return false;
@@ -863,7 +922,7 @@ function itemCard(i,term){
  ${i.topic?`<span class="bd">${esc(i.topic)}</span>`:''}
  ${i.links&&i.links.length?`<span class="bd">${ic('link').replace('class="i"','class="i" style="width:13px;height:13px"')} ${i.links.length}</span>`:''}
  ${i.idea?'<span class="bd" style="color:var(--accent)">خاطرة للمختبر</span>':''}
- ${i.fav?'<span style="color:var(--accent)">★</span>':''}${S.selMode?'':`<span class="qna ita">${isVault(i)?'':`<button class="qib" data-act="mv_item" data-id="${i.id}" aria-label="نقل" title="نقل">${ic('fold')}</button>`}<button class="qib" data-act="i_copy" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="it_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button></span>`}</div></div>`}
+ ${i.fav?'<span style="color:var(--accent)">★</span>':''}${pendHas(i)?`<span class="bd pnb">⏳ بانتظار اعتمادك</span>`:''}${S.selMode?'':`<span class="qna ita">${isVault(i)?'':`<button class="qib" data-act="mv_item" data-id="${i.id}" aria-label="نقل" title="نقل">${ic('fold')}</button>`}<button class="qib" data-act="i_copy" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="it_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button></span>`}</div>${pendBar(i)}</div>`}
 
 const BR_OUT='M70 160C40 140 40 90 75 70C95 40 140 28 180 32C225 28 275 42 300 75C322 100 325 140 305 162C296 172 281 176 268 172C240 182 200 186 165 182C130 190 95 185 70 160Z';
 const BR_EXT='<path d="M262 172C250 195 275 212 300 200C318 190 312 168 295 166"/><path d="M246 178C249 198 247 220 241 240M228 180C232 200 230 222 224 240"/>';
@@ -1052,7 +1111,9 @@ function heroHTML(d){
  }
  return `<div class="hero"><div class="hd"><div><div class="wd">${wd}</div><div class="gd">${gd}</div>${hj?`<div class="hj">${hj}</div>`:''}</div><div class="hclk"><div class="cglass"><div id="clk" class="ct" data-t='${clkT()}'>${clkT()}</div><div class="cbar"><i id="clkb" style="transform:scaleX(${new Date().getSeconds()/59})"></i></div>${tzPill()}</div>${isAway()?homeClock():''}<div class="cbtn"><button data-act="alarm_new" aria-label="منبّه">⏰<span>منبّه</span></button><button data-act="timer_new" aria-label="مؤقّت">⏱️<span>مؤقّت</span></button></div></div></div>${tmrChip()}
  <div class="hev">${cal}</div>
- <img class="hwm" src="quill.png" alt="" aria-hidden="true"><div class="hrev" data-act="tab" data-t="review"><span>مراجعة اليوم: <b>${d.length?fawaidN(d.length):'لا شيء'}</b></span><span class="go">${d.length?'ابدأ':'فوائدي'} ${ic('chev')}</span></div></div>`}
+ ${inboxHTML()}
+ <img class="hwm" src="quill.png" alt="" aria-hidden="true"></div>`}
+function revCard(d){const n=d.length;return `<div class="card hrvc" data-act="tab" data-t="review"><span class="rvi">🧠</span><div class="rvt"><b>مراجعة اليوم</b><small>${n?fawaidN(n)+' تنتظر التثبيت':'لا شيء مستحق اليوم'}</small></div><span class="rvg">${n?'ابدأ':'فوائدي'} ${ic('chev')}</span></div>`}
 async function loadCal(force){
  if(!cloud||!user||S.calBusy)return;
  if(!force&&S.cal&&Date.now()-(S.cal.t||0)<10*60000)return;
@@ -1103,6 +1164,7 @@ function vHome(){
  <div class="searchbar" style="margin-top:8px">${ic('search')}<input id="hq" placeholder="ابحث في كل الفوائد…" type="search" enterkeyhint="search"></div>
  ${usageWarn()}
  ${heroHTML(d)}
+ ${revCard(d)}
  ${qnBox()}
  ${vFollow()}
  <div class="card capture" data-act="new">${`<span class="ic">${ic('plus')}</span>`}<span>اكتب فائدة جديدة…</span></div>
@@ -1118,17 +1180,18 @@ function tpfRow(){if(!S.fieldF||!S.nbF||(S.fieldF===VAULT_LIB&&VAULT_SH.includes
 function libFrom(){if(S.tab!=='lib')S.from={t:S.tab,y:window.scrollY}}
 function libBack(){
  const F=S.from,T={home:'الرئيسية',map:'المكتبات',studio:'الاستوديو',learn:'التعلّم',review:'المراجعة',cal:'التقويم'};
- let t='';if(S.sciShow)t='كل الفوائد';else if(S.nbF&&S.topicF)t='رجوع إلى '+S.nbF;else if(F&&T[F.t])t='رجوع إلى '+T[F.t];else if(S.nbF)t='رجوع إلى '+S.fieldF;else if(S.fieldF||S.topicF)t='كل الفوائد';
+ let t='';if(S.inbox)t=F&&T[F.t]?'رجوع إلى '+T[F.t]:'كل الفوائد';else if(S.sciShow)t='كل الفوائد';else if(S.nbF&&S.topicF)t='رجوع إلى '+S.nbF;else if(F&&T[F.t])t='رجوع إلى '+T[F.t];else if(S.nbF)t='رجوع إلى '+S.fieldF;else if(S.fieldF||S.topicF)t='كل الفوائد';
  return t?`<button class="lbk" data-act="lib_back"><span class="lbi">${ic('chev')}</span>${esc(t)}</button>`:'';
 }
 function vLib(){
- const l=S.items.filter(matches).slice().reverse();if(S.nbF===FU_NB)l.sort((a,b)=>(fuOpen(a)?a.fu.due:9e15)-(fuOpen(b)?b.fu.due:9e15));
+ const l=S.items.filter(matches).slice().reverse();if(S.inbox)l.sort((a,b)=>pendHas(b)-pendHas(a));if(S.nbF===FU_NB)l.sort((a,b)=>(fuOpen(a)?a.fu.due:9e15)-(fuOpen(b)?b.fu.due:9e15));
  const used=DOMAINS.filter(d=>S.items.some(i=>i.field===d.n));
  return `${libBack()}<div class="searchbar">${ic('search')}<input id="q" placeholder="ابحث في الفوائد والمصادر والرفوف…" value="${esc(S.q)}" type="search"></div>
  <button class="btn ai w" style="width:100%;margin:0 0 10px" data-act="ask_open">💬 اسأل مكتبتك</button>
  <div class="scroll"><span class="chip ${!S.fieldF?'on':''}" data-act="field" data-f="">الكل</span>${used.map(d=>`<span class="chip ${S.fieldF===d.n?'on':''}" data-act="field" data-f="${esc(d.n)}">${libE(d.n)} ${esc(d.n)}</span>`).join('')}</div>
  ${S.fieldF?(()=>{const nbs=mostCommon(S.items.filter(i=>i.field===S.fieldF).map(i=>i.notebook));return nbs.length?`<div class="scroll nbs"><span class="chip ${!S.nbF?'on':''}" data-act="nb" data-f="">كل الرفوف</span>${nbs.map(n=>`<span class="chip ${S.nbF===n?'on':''}" data-act="nb" data-f="${esc(n)}">${shelfIc(S.fieldF,n)} ${esc(n)}</span>`).join('')}</div>`:''})():''}
  ${S.fieldF&&S.nbF&&!(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF))?(()=>{const p=shImg(S.fieldF,S.nbF);return `<div class="shban">${p?`<img class="shbig" data-sp="${esc(p)}" alt="">`:`<span class="shemo">${shelfE(S.nbF)}</span>`}<div class="sht"><b>${esc(S.nbF)}</b><small>${esc(S.fieldF)}</small></div>${S.nbF===SORT_SH?`<button class="btn ai" data-act="srt_open">✨ فرز</button>`:''}<button class="btn s" data-act="shimg_pick">🖼 ${p?'تغيير':'صورة'} الرف</button></div>`})():''}
+ ${inboxBan()}
  ${S.sciShow?`<div class="row" style="margin-bottom:8px"><span class="chip on" data-act="sci_clr">🧪 نتائج التفريغ (${S.sciShow.length}) ${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</span></div>`:''}
  ${tpfRow()}
  ${stageFilterRow()}
@@ -2163,7 +2226,7 @@ async function clsDecide(i){const r=clsRule(i.text);if(r)return Object.assign({c
 const confTag=s=>!s?'':s.src==='manual'?'✋':s.conf==='high'||s.src==='rule'?'':'<span class="cfw">⚠️ يحتاج قرارك</span>';
 function logMove(i,from,to,why){PREFS.mvLog=(PREFS.mvLog||[]).concat([{id:i.id,t:String(i.title||autoTitle(i.text)).slice(0,80),from,to,why:why||'',at:Date.now()}]).slice(-400)}
 const locStr=o=>o?`${o.f||o.field||''}${(o.nb||o.notebook)?' › '+(o.nb||o.notebook):''}${(o.tp||o.topic)?' › '+(o.tp||o.topic):''}`:'';
-function moveItem(i,to,why){const from={f:i.field,nb:i.notebook||'',tp:i.topic||''};i.field=to.field;i.notebook=to.notebook||'';if(to.topic!=null)i.topic=to.topic||'';logMove(i,from,{f:i.field,nb:i.notebook,tp:i.topic},why)}
+function moveItem(i,to,why){const from={f:i.field,nb:i.notebook||'',tp:i.topic||''};if(/يدوي|باختيارك|إرجاع|اعتماد/.test(why||''))pendClr(i,'cls');i.field=to.field;i.notebook=to.notebook||'';if(to.topic!=null)i.topic=to.topic||'';logMove(i,from,{f:i.field,nb:i.notebook,tp:i.topic},why)}
 const altChips=(s,act,id)=>{const L=[s].concat(s.alts||[]).filter(x=>x&&x.field);return `<div class="cchips">${L.map((a,k)=>`<button class="cchip ${k?'':'on'}" data-act="${act}" data-id="${id}" data-f="${esc(a.field)}" data-n="${esc(a.notebook||'')}" data-t="${esc(a.topic||'')}"><b>${libE(a.field)} ${esc(a.field)}${a.notebook?' › '+esc(a.notebook):''}${a.topic?' › '+esc(a.topic):''}</b>${(k?a.why:s.why)?`<small>${esc(k?a.why:s.why)}</small>`:''}</button>`).join('')}</div>`};
 
 /* سجل النقل */
@@ -2543,8 +2606,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.81';
+const APP_VER='1.82';
 const CHLOG=[
+['1.82','21 ديسمبر 2026','الوارد: ما ينتظر قرارك في مكان واحد',['في المربع الملوّن بالرئيسية، تحت التاريخ والمواعيد، صار «الوارد»: ما ينتظر اعتمادك، وبطاقات للفرز، والمتابعات المستحقة، وتذكير المراجعة الأسبوعية، بإشارة نابضة هادئة حين يكون فيه شيء','رف «بانتظار متابعتك» يجمع ما بقي بلا تصنيف، وما صنّفه التطبيق بثقة متوسطة وهو باقٍ في رفه المقترح حتى تعتمده','كل ما ينتجه الذكاء (التصنيف المتردد، تفريغ الصور وتصميمها، العناوين المقترحة) يحمل شريط «⏳ بانتظار اعتمادك» فيه: اعتمد، أو نقل، أو تراجع','اعتمادك للتصنيف ونقلك اليدوي يتعلّم منهما التصنيف المحكم','«مراجعة اليوم» صارت بطاقة مستقلة تحت المربع لتتسع المساحة للوارد','المراجعة الأسبوعية: تختار يومها، ويظهر التذكير من صباحه حتى تضغط «أنهيتها»؛ ورابط mustawda-alfawaid.vercel.app/#inbox يفتح الرف مباشرة']],
 ['1.81','21 ديسمبر 2026','تفريغ الصور وتصميمها علمياً',['زر «🧪 تفريغ الصور وتصميمها علمياً» في الإعدادات ← المحتوى والتعلّم: يقرأ الصور التي لا نص معها، ويفرّغ ما فيها نصاً مرتباً بعنوان يلخصه.','ثم يصمم لكل صورة بطاقة علمية بهوية مستقلة عن المنشورات: خلفية فاتحة، وعناصر مرقمة، وخطوات، وجداول ومقارنات، وحلقات وأهرامات بحسب طبيعة المحتوى.','تصير البطاقة العلمية الصورة الأولى، ويبقى الأصل محفوظاً بعدها.','تجربة أولى على 10 بطاقات قبل تشغيلها على الكل، وتظهر النتائج مجمّعة بعد الانتهاء.','أي بطاقة تُحفظ بلا رف تذهب إلى «للفرز» تلقائياً.']],
 ['1.80','21 ديسمبر 2026','عمودان على الشاشات العريضة',['على الشاشات العريضة (الفولد مفتوحاً، والآيباد أفقياً) تتسع قائمة الفوائد وتظهر البطاقات في عمودين متجاورين.','الجوال والشاشة الخارجية للفولد يبقيان بعمود واحد كما هما.']],
 ['1.79','21 ديسمبر 2026','التطبيق نفسه على كل أجهزتك',['يجلب التطبيق آخر البيانات تلقائياً كلما عدت إليه من الخلفية، فما أضفته في الآيباد أو سامسونج يظهر في الآيفون دون إغلاقه.','قبل الجلب يرفع ما لم يُحفظ بعد من تعديلاتك، فلا يضيع شيء.','لا يُعاد رسم الشاشة وأنت تكتب أو وصفحة مفتوحة؛ ينتظر حتى تغلقها.','إعدادات المراجعة (الخوارزمية ونسبة التذكر وحدود اليوم) وعدّاد الأيام المتتالية صارت محفوظة في حسابك، واحدة في كل الأجهزة.']],
@@ -2677,7 +2741,7 @@ ${setSecBody(cur[0])}`);
  nw.forEach(i=>S.items.push(unrow(i)));save();render();toast('استُرجعت '+nw.length+' فائدة ✓');f.value=''}catch(e){toast('ملف غير صالح')}};r.readAsText(file)}}
 /* ---------- actions ---------- */
 const A={
- qsearch:()=>goSearch(),sci_clr:()=>{S.sciShow=null;render()},lib_back:()=>{const F=S.from;if(S.sciShow){S.sciShow=null;render();return}if(S.nbF&&S.topicF){S.topicF='';window.scrollTo(0,0);render();return}if(F){S.from=null;S.fieldF='';S.nbF='';S.topicF='';S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0));return}if(S.nbF&&S.topicF)S.topicF='';else if(S.nbF)S.nbF='';else{S.fieldF='';S.topicF=''}window.scrollTo(0,0);render()},tab:d=>{S.from=null;S.sciShow=null;S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
+ qsearch:()=>goSearch(),sci_clr:()=>{S.sciShow=null;render()},lib_back:()=>{const F=S.from;if(S.inbox){S.inbox=null;if(F){S.from=null;S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0))}else render();return}if(S.sciShow){S.sciShow=null;render();return}if(S.nbF&&S.topicF){S.topicF='';window.scrollTo(0,0);render();return}if(F){S.from=null;S.fieldF='';S.nbF='';S.topicF='';S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0));return}if(S.nbF&&S.topicF)S.topicF='';else if(S.nbF)S.nbF='';else{S.fieldF='';S.topicF=''}window.scrollTo(0,0);render()},tab:d=>{S.from=null;S.sciShow=null;S.inbox=null;S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
  new:()=>sheetCapture(),
  close:closeSheet,
  theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
@@ -2745,7 +2809,7 @@ const A={
  aud_keep:async d=>{PREFS.audOk=(PREFS.audOk||[]).concat([d.id]).slice(-3000);const i=S.items.find(x=>x.id===d.id);if(i)clsLearn(i.text,{field:i.field,notebook:i.notebook,topic:i.topic},null,true);else await prefsSave();sheetAud()},
  aud_move:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;moveItem(i,{field:d.f,notebook:d.n},'مراجعة الاتساق');save();await clsLearn(i.text,{field:d.f,notebook:d.n},null,true);sheetAud();render()},
  aud_other:d=>sheetPick(d.id,'aud'),
- pk_ok:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v=clsRead();if(d.k==='srt'){i.sg=i.sg||{};srtApply(i,v,true);save();sheetSort();render();return}if(d.k==='mv'&&v.field===i.field&&(v.notebook||'')===(i.notebook||'')&&(v.topic||'')===(i.topic||'')){toast('هي في هذا المكان أصلاً');return}moveItem(i,v,d.k==='aud'?'مراجعة الاتساق':'نقل يدوي');save();await clsLearn(i.text,v,null,true);if(d.k==='aud')sheetAud();else closeSheet();render();if(d.k==='mv')toast('نُقلت إلى '+(v.notebook||v.field)+(v.topic?' › '+v.topic:'')+' ✓')},
+ pk_ok:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v=clsRead();if(!String(v.notebook||'').trim()&&v.field!==VAULT_LIB){toast('اختر الرف أيضاً');return}if(d.k==='srt'){i.sg=i.sg||{};srtApply(i,v,true);save();sheetSort();render();return}if(d.k==='mv'&&v.field===i.field&&(v.notebook||'')===(i.notebook||'')&&(v.topic||'')===(i.topic||'')){toast('هي في هذا المكان أصلاً');return}moveItem(i,v,d.k==='aud'?'مراجعة الاتساق':'نقل يدوي');save();await clsLearn(i.text,v,null,true);if(d.k==='aud')sheetAud();else closeSheet();render();if(d.k==='mv')toast('نُقلت إلى '+(v.notebook||v.field)+(v.topic?' › '+v.topic:'')+' ✓')},
  mv_item:d=>sheetMove(d.id),mv_tp:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v={field:i.field,notebook:i.notebook||'',topic:d.t};moveItem(i,v,'نقل يدوي');save();await clsLearn(i.text,v,null,true);closeSheet();render();toast(d.t?'نُقلت إلى مجلد '+d.t+' ✓':'أُخرجت من المجلد ✓')},
  mv_ai:async d=>{const i=S.items.find(x=>x.id===d.id);const box=$('#mv_sg');if(!i||!box||isVault(i))return;if(!S.aiOn){toast('الذكاء الاصطناعي متوقف في الإعدادات');return}box.innerHTML='<div class="spnote">يقرأ الفائدة ويقارنها بدستور التصنيف…</div>';let s=null;try{s=await clsDecide(i)}catch(e){}if(!$('#mv_sg'))return;if(!s){box.innerHTML='<div class="spnote">تعذّر الاقتراح الآن، اختر المكان بنفسك.</div>';return}box.innerHTML=altChips(s,'cls_pick',d.id)+'<div class="spnote" style="margin:4px 0 0">اضغط اقتراحاً فيملأ الحقول بالأسفل، ثم «نقل إلى هنا».</div>'},
 
@@ -3151,11 +3215,11 @@ async function sciRun(k){if(sciBusy)return;let L=sciCand();if(k==='t10')L=L.filt
  closeSheet();sciBusy=true;sciStop=false;sciN=L.length;sciK=0;sciOK=0;setRefresh('learn');let qi=0,fatal='';const ids=[];
  await Promise.all([0,1].map(async()=>{while(qi<L.length&&!sciStop&&!fatal){const i=L[qi++];const m=(i.media||[]).find(z=>z.k==='img'&&z.p);
   try{const img=await bkImg(m.p);const o=parseJSON(await ai('imgsci',{img,f:i.field,nb:i.notebook}))||{};
-   if(o.kind==='info'&&String(o.text||'').trim()){const old=String(i.title||'').trim();i.text=String(o.text).trim();if(!old||old==='صورة'||old.length<4)i.title=String(o.title||'').trim().slice(0,120)||old;
+   if(o.kind==='info'&&String(o.text||'').trim()){const old=String(i.title||'').trim(),ot=i.text;i.text=String(o.text).trim();if(!old||old==='صورة'||old.length<4)i.title=String(o.title||'').trim().slice(0,120)||old;
     const d=o.design||{};if((d.items&&d.items.length)||(d.rows&&d.rows.length)){const blob=await drawSci(i,d);const np=user.id+'/'+i.id+'-sci-'+Date.now()+'.jpg';const {error}=await sb.storage.from('media').upload(np,blob,{contentType:'image/jpeg',upsert:true});
      if(!error)i.media=[{k:'img',p:np,n:'بطاقة علمية',s:blob.size}].concat(i.media||[])}
-    if(i.field==='صندوق الأفكار'&&i.notebook===SORT_SH){try{const s2=await clsDecide(i);if(s2&&s2.conf==='high')moveItem(i,{field:s2.field,notebook:s2.notebook,topic:s2.topic||''},'تفريغ صورة')}catch(e){}}
-    sciOK++;ids.push(i.id)}
+    if(i.field==='صندوق الأفكار'&&i.notebook===SORT_SH){try{const s2=await clsDecide(i);if(s2&&(s2.conf==='high'||s2.conf==='mid')&&clsOk(s2.field)){const from={f:i.field,nb:i.notebook||'',tp:i.topic||''};moveItem(i,{field:s2.field,notebook:s2.notebook,topic:s2.topic||''},'تفريغ صورة');if(s2.conf!=='high')pendAdd(i,'cls',{from,conf:s2.conf,why:s2.why||''})}}catch(e){}}
+    pendAdd(i,'sci',{ot,oti:old});sciOK++;ids.push(i.id)}
    PREFS.sciDone=(PREFS.sciDone||[]).concat([i.id])}
   catch(e){if(/credit|balance|401|403|not configured/i.test(e.message||''))fatal=e.message;console.warn('sci',e)}
   sciK++;if(sciK%5===0){save();prefsSave()}const b=$('#sci_btn');if(b)b.textContent='تفريغ الصور… '+sciK+'/'+sciN+' · اضغط للإيقاف'}}));
@@ -3175,11 +3239,20 @@ async function ttlRun(){if(ttlBusy)return;const L=S.items.filter(ttlNeed);if(!L.
  await Promise.all([0,1,2].map(async()=>{while(bi<B.length&&!ttlStop&&!fatal){const G=B[bi++];
   try{const o=parseJSON(await ai('titles',{items:G.map((i,k)=>({c:String(k+1),h:i.title||'',t:String(i.text).replace(YTRE,'').replace(/\s+/g,' ').slice(0,1200)}))}))||{};
    const got=new Map((o.r||[]).map(x=>[String(x.c),String(x.t||'').replace(/^["«“]|["»”]$/g,'').trim()]));
-   G.forEach((i,k)=>{const t=got.get(String(k+1));if(t&&t.length>=4&&nrm(t)!==nrm(i.title||'')){i.title=t;ttlAdd++}})}
+   G.forEach((i,k)=>{const t=got.get(String(k+1));if(t&&t.length>=4&&nrm(t)!==nrm(i.title||'')){pendAdd(i,'ttl',{ot:i.title||''});i.title=t;ttlAdd++}})}
   catch(e){if(/credit|balance|401|403|not configured/i.test(e.message||''))fatal=e.message;console.warn('ttl',e)}
   ttlDone+=G.length;save();const b=$('#ttl_btn');if(b)b.textContent='عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف'}}));
  ttlBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:ttlStop?'أُوقف — يكمل من حيث توقف':'اكتمل: تغيّر عنوان '+ttlAdd+' فائدة ✓')}
 const ttlBtn=()=>{if(!S.aiOn)return '';const n=S.items.filter(ttlNeed).length;if(!n&&!ttlBusy)return '';return `<button id="ttl_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${ttlBusy?'ttl_stop':'ttl_run'}">${ttlBusy?'عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف':'🏷️ عناوين تلخّص الفكرة بدل أول سطر ('+n+')'}</button>`};
+Object.assign(A,{inbox:d=>goInbox(d.k),
+ inbox_fu:()=>{libFrom();S.tab='lib';S.inbox=null;S.fieldF='صندوق الأفكار';S.nbF=FU_NB;S.topicF='';S.q='';window.scrollTo(0,0);render()},
+ pnd_ok:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;pendOk(i,d.k);save();render();toast('اعتُمد ✓')},
+ pnd_undo:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;pendUndo(i,d.k);save();render();toast('تراجعتُ عنه ↩')},
+ pnd_all:()=>{const L=S.items.filter(i=>!isVault(i)&&pendHas(i)&&(!S.fieldF||i.field===S.fieldF));if(!L.length)return;if(!confirm('اعتماد '+L.length+' بطاقة كما هي؟'))return;L.forEach(i=>pendOk(i,''));save();render();toast('اعتُمدت '+L.length+' بطاقة ✓')},
+ wk_done:()=>{wkCfg().last=Date.now();prefsSave();render();toast('أحسنت، سُجّلت مراجعة هذا الأسبوع ✓')},
+ wk_day:()=>{const w=wkCfg();openSheet(`<div class="hd"><h2>🗓 يوم المراجعة الأسبوعية</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card"><div class="spnote" style="margin-bottom:10px">يظهر التذكير في «الوارد» من صباح هذا اليوم، ويبقى حتى تضغط «أنهيتها».</div><div class="row" style="gap:8px;flex-wrap:wrap">${WK_D.map((n,k)=>`<span class="chip ${w.d===k?'on':''}" data-act="wk_set" data-d="${k}">${n}</span>`).join('')}</div></div>`)},
+ wk_set:d=>{wkCfg().d=Number(d.d);prefsSave();closeSheet();render();toast('يوم المراجعة: '+WK_D[Number(d.d)])}});
+(()=>{if(location.hash!=='#inbox')return;history.replaceState(null,'',location.pathname+location.search);let n=0;const t=setInterval(()=>{n++;if(S.items.length||n>30){clearInterval(t);goInbox('a')}},300)})();
 Object.assign(A,{ttl_run:()=>ttlRun(),ttl_stop:()=>{ttlStop=true;toast('يتوقف بعد الدفعات الجارية')}});
 Object.assign(A,{kn_run:()=>knRun(),kn_stop:()=>{knStop=true;toast('يتوقف بعد الدفعات الجارية')},
  kn_okhi:()=>{let n=0;S.items.forEach(i=>(i.sources||[]).forEach(s=>{if(s.via==='kn'&&s.conf==='high'&&s.status==='suggested'){s.status='verified';s.vat=Date.now();n++}}));save();setRefresh('learn');toast('اعتُمد '+n+' مصدراً ✓')}});
