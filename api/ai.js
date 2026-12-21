@@ -224,6 +224,27 @@ async function imgsci(key, p) {
   return { status: 200, body: { text: (j.content || []).map(c => c.text || '').join('') } };
 }
 
+async function studyplan(key, p) {
+  const data = String(p.data || '').replace(/^data:[^;]+;base64,/, '');
+  const pdf = p.type === 'application/pdf';
+  if (!data || data.length > 6000000) return { status: 400, body: { error: 'bad file' } };
+  const sys = `أنت مساعد أكاديمي يقرأ الخطة الدراسية أو جدول الفصل أو جدول الاختبارات لطالب جامعي، ويستخرج منه بيانات منظمة بدقة دون أن يخترع شيئاً ليس في الملف.
+أجب بـ JSON فقط:
+{"uni":"اسم الجامعة إن ظهر","deg":"بكالوريوس|ماجستير|دكتوراه أو فارغ","major":"التخصص إن ظهر","term":"اسم الفصل إن ظهر مثل الفصل الثاني 2026/2027","courses":[{"code":"رمز المساق","name":"اسم المساق كما هو","cr":3,"year":"السنة الدراسية إن كانت خطة","inst":"المحاضر إن ظهر","slots":[{"d":0,"s":"09:00","e":"10:30","room":"القاعة أو أونلاين"}],"tasks":[{"k":"mid|fin|quiz|hw|proj","t":"عنوان","date":"YYYY-MM-DD","time":"HH:MM"}]}]}
+- d رقم اليوم: الأحد 0، الاثنين 1، الثلاثاء 2، الأربعاء 3، الخميس 4، الجمعة 5، السبت 6. الوقت بنظام 24 ساعة.
+- اترك أي حقل لا يظهر في الملف فارغاً أو مصفوفة فارغة. لا تكرر المساق.`;
+  const part = pdf ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } } : { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } };
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MAIN, max_tokens: 8000, system: sys,
+      messages: [{ role: 'user', content: [part, { type: 'text', text: 'استخرج المساقات والمواعيد من هذا الملف.' }] }] })
+  });
+  const j = await r.json();
+  if (!r.ok) return { status: 502, body: { error: (j.error && j.error.message) || 'upstream' } };
+  return { status: 200, body: { text: (j.content || []).map(c => c.text || '').join('') } };
+}
+
 async function bookcov(key, p) {
   const img = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
   if (!img || img.length > 6000000) return { status: 400, body: { error: 'bad image' } };
@@ -351,6 +372,7 @@ module.exports = async (req, res) => {
     const { mode, payload = {} } = body;
     if (mode === 'ocr') { const o = await ocr(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'imgsci') { const o = await imgsci(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'studyplan') { const o = await studyplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);

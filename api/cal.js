@@ -172,10 +172,11 @@ async function gAdd(auth, e) {
   const body = { summary: e.title, description: [e.notes, e.url].filter(Boolean).join('\n\n') || undefined,
     start: e.allDay ? { date: isoDate(e.start) } : { dateTime: new Date(e.start).toISOString(), timeZone: DEF_TZ },
     end: e.allDay ? { date: isoDate(e.start + 864e5) } : { dateTime: new Date(e.start + e.dur * 60000).toISOString(), timeZone: DEF_TZ },
-    reminders: e.alarm === '' || e.alarm == null ? { useDefault: false, overrides: [] } : { useDefault: false, overrides: [{ method: 'popup', minutes: +e.alarm }] } };
-  if (e.rrule) body.recurrence = ['RRULE:FREQ=' + e.rrule];
+    reminders: Array.isArray(e.alarms) ? { useDefault: false, overrides: e.alarms.slice(0, 5).map(m => ({ method: 'popup', minutes: +m })) } : e.alarm === '' || e.alarm == null ? { useDefault: false, overrides: [] } : { useDefault: false, overrides: [{ method: 'popup', minutes: +e.alarm }] } };
+  if (e.location) body.location = String(e.location).slice(0, 300);
+  if (e.rrule) body.recurrence = ['RRULE:FREQ=' + String(e.rrule).replace(/[^A-Z0-9=;,]/g, '')];
   const r = await jfetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  return { link: r.htmlLink };
+  return { link: r.htmlLink, id: r.id };
 }
 
 async function gEvents(auth, from, to) {
@@ -244,8 +245,9 @@ async function icAdd(e) {
   if (e.allDay) { const d = isoDate(e.start).replace(/-/g, ''), d2 = isoDate(e.start + 864e5).replace(/-/g, ''); L.push('DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + d2) }
   else L.push('DTSTART:' + icsDT(e.start), 'DTEND:' + icsDT(e.start + e.dur * 60000));
   L.push('SUMMARY:' + icsEsc(e.title)); if (e.notes || e.url) L.push('DESCRIPTION:' + icsEsc([e.notes, e.url].filter(Boolean).join('\n\n'))); if (e.url) L.push('URL:' + e.url);
-  if (e.rrule) L.push('RRULE:FREQ=' + e.rrule);
-  if (e.alarm !== '' && e.alarm != null) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(e.title), 'TRIGGER:-PT' + (+e.alarm) + 'M', 'END:VALARM');
+  if (e.location) L.push('LOCATION:' + icsEsc(String(e.location).slice(0, 300)));
+  if (e.rrule) L.push('RRULE:FREQ=' + String(e.rrule).replace(/[^A-Z0-9=;,]/g, ''));
+  (Array.isArray(e.alarms) ? e.alarms.slice(0, 5) : (e.alarm !== '' && e.alarm != null ? [e.alarm] : [])).forEach(m => L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(e.title), 'TRIGGER:-PT' + (+m) + 'M', 'END:VALARM'));
   L.push('END:VEVENT', 'END:VCALENDAR');
   const url = cal.href.replace(/\/?$/, '/') + encodeURIComponent(uid.split('@')[0]) + '.ics';
   const r = await fetch(url, { method: 'PUT', headers: { Authorization: icAuth(), 'Content-Type': 'text/calendar; charset=utf-8', 'If-None-Match': '*' }, body: L.join('\r\n') });

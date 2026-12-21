@@ -549,6 +549,14 @@ html[data-skin=cosmos] .spauto{color:#7FE7FF}
 .aspv{display:flex;gap:12px;align-items:center;margin-top:10px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 .aspi{width:86px;height:86px;flex:none;display:flex;align-items:center;justify-content:center}.aspi img{max-width:100%;max-height:100%;border-radius:10px}
 .aspt{display:flex;flex-direction:column;gap:3px;min-width:0}.aspt small{color:var(--muted);font-size:12.5px}.aspt a{color:var(--primary);font-size:13px}
+
+.tkr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);flex-wrap:wrap}
+.tkr .tkm{display:flex;flex-direction:column;min-width:0;flex:1 1 190px;cursor:pointer}.tkr .tks{flex:0 1 auto;justify-content:flex-end}.tkr .tkm small{color:var(--muted);font-size:12.5px}
+.tkr.done .tkm b{text-decoration:line-through;opacity:.6}.tkr.missed .tkm b{opacity:.6}.tkr.late .tkm small{color:#F87171}
+.tks{display:flex;gap:4px;flex-wrap:wrap}.tks button{border:0;border-radius:999px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer;background:color-mix(in srgb,currentColor 9%,transparent);color:inherit}
+.tks button.on{background:var(--primary);color:#fff}.tks button svg{width:12px;height:12px}
+.tkf{margin-top:8px}.tkf summary{cursor:pointer;color:var(--primary);font-weight:700;font-size:14px}.tkf .two{margin-top:6px}
+.prg summary small{color:var(--muted)}.attday+.attday{border-top:1px dashed color-mix(in srgb,currentColor 15%,transparent);margin-top:6px}
 </style>
 </head>
 <body>
@@ -766,14 +774,17 @@ function pendBar(i){if(!pendHas(i))return '';const p=i.pend,R=[];
 const WK_D=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function wkCfg(){if(!PREFS.wk){PREFS.wk={d:6,last:Date.now()};setTimeout(()=>prefsSave(),0)}return PREFS.wk}
 function wkDue(){const w=wkCfg(),t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()-w.d+7)%7));return (w.last||0)<t.getTime()}
-function inboxCounts(){const L=S.items.filter(i=>!isVault(i));return {p:L.filter(pendHas).length,s:L.filter(inSort).length,f:L.filter(fuDue).length,w:wkDue()}}
-function inboxHTML(){if(!S.items.length)return '';const c=inboxCounts(),n=c.p+c.s+c.f+(c.w?1:0);
+function inboxCounts(){const L=S.items.filter(i=>!isVault(i));const st=studyCounts();return {p:L.filter(pendHas).length,s:L.filter(inSort).length,f:L.filter(fuDue).length,w:wkDue(),lec:st.lec,first:st.first,due:st.due,att:st.att}}
+function inboxHTML(){if(!S.items.length)return '';const c=inboxCounts(),n=c.p+c.s+c.f+(c.w?1:0)+c.due+c.att;
  const r=(act,k,lab,v,extra)=>`<div class="ibr" data-act="${act}" data-k="${k}"><span>${lab}</span><span class="ibv">${extra||''}${v!=null?`<b>${v}</b>`:''}</span></div>`;
  return `<div class="ibx ${n?'on':''}"><div class="ibh"><i class="ibd"></i>الوارد${n?` <small>${n} يحتاج منك</small>`:''}</div>
  ${c.w?r('inbox','a','🗓 حان موعد مراجعتك الأسبوعية',null,`<button data-act="wk_done">أنهيتها ✓</button>`):''}
  ${c.p?r('inbox','p','⏳ بانتظار اعتمادك',c.p):''}
  ${c.s?r('inbox','s','🧺 بطاقات للفرز',c.s):''}
  ${c.f?r('inbox_fu','','🔔 متابعات مستحقة',c.f):''}
+ ${c.lec?r('study_go','','🎓 محاضرات اليوم'+(c.first?' · أولها '+c.first:''),c.lec):''}
+ ${c.due?r('study_go','','📚 مستحقات دراسية قريبة',c.due):''}
+ ${c.att?r('study_go','','🗓 سجّل حضورك',c.att):''}
  ${n?'':'<div class="none">لا شيء ينتظرك الآن ✓</div>'}</div>`}
 function inboxBan(){if(!S.inbox)return '';const L=S.items.filter(i=>!isVault(i));const P=L.filter(pendHas).length,Sr=L.filter(inSort).length,w=wkCfg();
  return `<div class="shban ibxban"><span class="shemo">📥</span><div class="sht"><b>بانتظار متابعتك</b><small>ما صنّفه التطبيق بثقة متوسطة أو أنتجه ويحتاج اعتمادك، وما بقي بلا تصنيف</small></div></div>
@@ -2625,8 +2636,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.84';
+const APP_VER='1.85';
 const CHLOG=[
+['1.85','21 ديسمبر 2026','دراستي: نظام جامعي متكامل',['«المقررات» صارت «دراستي»: الجامعة › الدرجة › التخصص › الفصول › المساقات؛ وأُدرج فيها جامعة العين (بكالوريوس علم النفس التطبيقي، حرم أبوظبي) ومقرراتك السابقة، ودكتوراه جامعة القاهرة','ارفع الخطة الدراسية أو جدول الفصل (صورة أو PDF) فيستخرج المساقات وأيام المحاضرات وساعاتها والاختبارات، وتراجعها قبل الاستيراد','في كل مساق: المحاضرات الأسبوعية، والواجبات والكويزات والمنتصف والنهائي بحالاتها (أُنجز، قيد العمل، فاتني)','متابعة الحضور اليومية: حضرت، غبت، عذر، أو لليوم كله بضغطة؛ عدّاد غياب يحذّرك قبل الحد، وتعويض تلقائي لما فاتك','الدكتوراه: محطات الرسالة ولقاءات المشرف ومواعيد التسليم والرسوم والإجراءات، وللبكالوريوس الرسوم والتسجيل والإجراءات','التقويم: الاختبارات والواجبات بتنبيه قبلها بيوم وبساعتين، والمحاضرات تتكرر أسبوعياً حتى نهاية الفصل بتنبيه قبلها بـ30 دقيقة ومعها موقع حرم أبوظبي لتذكير وقت المغادرة','«الوارد» يعرض محاضرات اليوم، والمستحقات القريبة، وتسجيل الحضور']],
 ['1.84','21 ديسمبر 2026','الرموز',['«🎨 الرموز»: مستودع لأيقونات ورسوم مفتوحة الترخيص تبحث فيه بالعربية: أيقونات مميزة بأنماط (ثلاثي الأبعاد، صلصال، زجاجي، ملصقات، باستيل، ملوّن، مرسوم باليد)، وإيموجي غير إيموجي الهاتف، ورموز علمية وطبية، ورسوم ويكيميديا وServier، وصور مفتوحة','حِزم جاهزة لتخصصاتك بضغطة: الشريعة، القانون، علم النفس، الأسرة، الاجتماع، الفكر، التنمية، الإدارة','«➕ إضافة رمز» في كل بطاقة يجعل الرمز المختار رمزها بدل الإيموجي، ومن الرموز أيضاً عند كتابة فائدة جديدة','كل رمز يُحفظ ومعه ترخيصه وصاحبه ورابطه؛ وترفع رموزك الخاصة، وتحفظ روابط Pinterest كمراجع إلهام','في «أسند المهمة للتطبيق» تقول: أضف لها رمز دماغ، فيختاره بنفسه']],
 ['1.83','21 ديسمبر 2026','أسند المهمة للتطبيق',['أسفل كل بطاقة تفتحها مستطيل «أسند المهمة للتطبيق»: اكتب المطلوب بكلماتك (فرّغ الصورة، اربطها بمصدر، انقلها إلى مكتبة كذا، غيّر العنوان، تابعها بعد أسبوع…) فيفهمه وينفّذه خطوة خطوة أمامك','تبقى الأزرار اليدوية كما هي، فلك أن تعمل بنفسك أو تُسند العمل','الحذف لا يتم إلا بعد تأكيدك، وما لا يستطيعه التطبيق يخبرك به بدل أن يخمّن','النقل بأمرك يعلّم التصنيف المحكم، ويُسقط «بانتظار اعتمادك» عن تصنيفها']],
 ['1.82','21 ديسمبر 2026','الوارد: ما ينتظر قرارك في مكان واحد',['في المربع الملوّن بالرئيسية، تحت التاريخ والمواعيد، صار «الوارد»: ما ينتظر اعتمادك، وبطاقات للفرز، والمتابعات المستحقة، وتذكير المراجعة الأسبوعية، بإشارة نابضة هادئة حين يكون فيه شيء','رف «بانتظار متابعتك» يجمع ما بقي بلا تصنيف، وما صنّفه التطبيق بثقة متوسطة وهو باقٍ في رفه المقترح حتى تعتمده','كل ما ينتجه الذكاء (التصنيف المتردد، تفريغ الصور وتصميمها، العناوين المقترحة) يحمل شريط «⏳ بانتظار اعتمادك» فيه: اعتمد، أو نقل، أو تراجع','اعتمادك للتصنيف ونقلك اليدوي يتعلّم منهما التصنيف المحكم','«مراجعة اليوم» صارت بطاقة مستقلة تحت المربع لتتسع المساحة للوارد','المراجعة الأسبوعية: تختار يومها، ويظهر التذكير من صباحه حتى تضغط «أنهيتها»؛ ورابط mustawda-alfawaid.vercel.app/#inbox يفتح الرف مباشرة']],
@@ -3807,17 +3819,6 @@ Object.assign(A,{mq_go:()=>{S.mq=$('#mq').value.trim();render()},
  mz_g:d=>{if(d.g==='0')S.mz.bad++;S.mz.k++;S.mz.show=false;render()},mz_end:()=>{S.mz=null;render()},
  mz_rm:()=>{const i=S.items.find(x=>x.id===S.mz.id);if(i&&confirm('إزالة هذا النص من المحفوظات؟')){delete i.mem;S.mz=null;save();render()}}});
 
-// ---------- 6) المقررات ----------
-function lnCrs(){const C=PREFS.courses||[];if(S.crs){const c=C.find(x=>x.id===S.crs);if(c)return crsView(c);S.crs=null}
- const shOpts=()=>{const cnt={};LN_POOL().forEach(i=>{const k=i.field+'|'+(i.notebook||'');cnt[k]=(cnt[k]||0)+1});return Object.entries(cnt).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([k,n])=>`<option value="${esc(k)}">${esc(k.replace('|',' › '))} (${n})</option>`).join('')};
- return `${C.map(c=>{const L=crsItems(c),ex=crsNextExam(c);return `<div class="setrow" data-act="crs_open" data-id="${c.id}" style="cursor:pointer"><span class="sei">🎓</span><span class="set"><b>${esc(c.name)}</b><small>${L.length} فائدة${ex?' · '+ex.n+' بعد '+ex.d+' يوم':''}</small></span><span class="sech">${ic('chev')}</span></div>`}).join('')}
- <details class="card" ${C.length?'':'open'}><summary><b>➕ مقرر جديد</b></summary>
- <label class="l">اسم المقرر</label><input id="cr_n" class="f" placeholder="مثال: علم النفس الاجتماعي">
- <label class="l">الرف المرتبط</label><select id="cr_sh" class="f">${shOpts()}</select>
- <label class="l">الموضوع (اختياري لتضييق النطاق)</label><input id="cr_tp" class="f" list="tl2"><datalist id="tl2">${topics().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
- <div class="two"><div><label class="l">اختبار المنتصف</label><input id="cr_mid" class="f" type="date"></div><div><label class="l">الاختبار النهائي</label><input id="cr_fin" class="f" type="date"></div></div>
- <button class="btn s w" style="width:100%;margin-top:10px" data-act="crs_add">أضف المقرر</button></details>
- <div class="spnote">اربط كل مقرر برف فوائده، فيُبنى له ملخص ومخطط ذهني وبطاقات واختبارات بنظام جامعتك، وخطة مذاكرة موزعة حتى موعد الاختبار.</div>`}
 function crsNextExam(c){const now=sod();const L=[['المنتصف',c.mid],['النهائي',c.fin]].filter(x=>x[1]).map(([n,d])=>({n,t:new Date(d+'T09:00').getTime()})).filter(x=>x.t>=now).sort((a,b)=>a.t-b.t);return L[0]?{n:L[0].n,t:L[0].t,d:Math.ceil((L[0].t-now)/DAY)}:null}
 function crsPlan(c){const ex=crsNextExam(c);if(!ex)return '';const L=crsItems(c),days=Math.max(1,ex.d-1);const studyDays=Math.max(1,days-Math.min(3,Math.floor(days/4)));
  const per=Math.ceil(L.length/studyDays);const out=[];for(let k=0;k<Math.min(days,60);k++){const t=sod()+k*DAY;const ds=new Date(t).toLocaleDateString('ar',{weekday:'short',day:'numeric',month:'short'});
@@ -3825,22 +3826,150 @@ function crsPlan(c){const ex=crsNextExam(c);if(!ex)return '';const L=crsItems(c)
   else out.push(`<div class="kv"><span>${ds}</span><span>${k===days-1?'مراجعة نهائية + اختبار محاكاة':'مراجعة شاملة واختبار ذاتي'}</span></div>`)}
  return `<div class="card" style="padding:6px 16px"><b style="display:block;margin:8px 0">🗓 خطة المذاكرة حتى ${ex.n} (${ex.d} يوم)</b>${out.join('')}</div><button class="btn g w" style="width:100%" data-act="crs_cal" data-id="${c.id}">⏰ أضف موعد ${ex.n} إلى التقويم</button>`}
 function ovTree(n,d){if(!n)return '';const kids=(n.c||[]).map(x=>ovTree(x,d+1)).join('');return d===0?`<div class="ovt"><b>${esc(n.t||'')}</b>${kids?`<ul>${kids}</ul>`:''}</div>`:`<li>${esc(n.t||'')}${kids?`<ul>${kids}</ul>`:''}</li>`}
-function crsView(c){const L=crsItems(c),cards=L.reduce((n,i)=>n+(i.qa||[]).length,0),q=(PREFS.quizLog||[]).find(l=>l.sc==='crs:'+c.id);const m=mastery(L);
- return `<div class="sthd"><button class="ib" data-act="crs_back">${ic('chev')}</button><h2>🎓 ${esc(c.name)}</h2></div>
+// ---------- 6) دراستي: النظام الجامعي (v1.85) ----------
+const TK={hw:['📝','واجب'],quiz:['✏️','كويز'],mid:['📘','اختبار المنتصف'],fin:['🎓','الاختبار النهائي'],proj:['📂','مشروع'],pres:['🎤','عرض تقديمي'],ms:['🏁','محطة في الرسالة'],meet:['👨‍🏫','لقاء المشرف'],sub:['📮','موعد تسليم'],catch:['🔁','تعويض ما فاتني'],fee:['💳','دفع الرسوم'],reg:['🗂','تسجيل'],proc:['📄','إجراء إداري']};
+const TK_CRS=['hw','quiz','mid','fin','proj','pres','catch'],TK_PRG=['fee','reg','proc'],TK_TH=['ms','meet','sub','fee','reg','proc'];
+const TST={todo:['○','لم يبدأ'],doing:['◐','قيد العمل'],done:['✓','أُنجز'],missed:['✗','فاتني']};
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],WDC=['SU','MO','TU','WE','TH','FR','SA'];
+const DEGS=['بكالوريوس','ماجستير','دكتوراه','دبلوم'];
+const AAU_LOC='Al Ain University - Abu Dhabi Campus, Abu Dhabi, UAE';
+function studyInit(){if(PREFS.study&&PREFS.study.progs)return PREFS.study;
+ const aau={id:'p_'+uid(),uni:'جامعة العين',deg:'بكالوريوس',major:'علم النفس التطبيقي',campus:'حرم أبوظبي',loc:AAU_LOC,tasks:[]};
+ const cai={id:'p_'+uid(),uni:'جامعة القاهرة',deg:'دكتوراه',major:'المرافعات المدنية',campus:'',loc:'',thesis:true,tasks:[]};
+ const t1={id:'t_'+uid(),prog:aau.id,name:'الفصل الحالي',start:'',end:''};
+ (PREFS.courses||[]).forEach(c=>{if(c.prog)return;c.prog=aau.id;c.term=t1.id;c.since=c.since||Date.now();c.slots=c.slots||[];c.att=c.att||{};c.tasks=c.tasks||[];
+  if(c.mid)c.tasks.push({id:uid(),k:'mid',t:'اختبار المنتصف',date:c.mid,time:'',st:'todo'});if(c.fin)c.tasks.push({id:uid(),k:'fin',t:'الاختبار النهائي',date:c.fin,time:'',st:'todo'})});
+ PREFS.study={v:1,progs:[aau,cai],terms:[t1]};setTimeout(()=>prefsSave(),0);return PREFS.study}
+const stProg=id=>(PREFS.study.progs||[]).find(p=>p.id===id);
+const stTerm=id=>(PREFS.study.terms||[]).find(t=>t.id===id);
+const crsOf=p=>(PREFS.courses||[]).filter(c=>c.prog===p.id);
+function crsSync(c){const g=k=>((c.tasks||[]).filter(t=>t.k===k&&t.date).sort((a,b)=>a.date.localeCompare(b.date))[0]||{}).date||'';c.mid=g('mid');c.fin=g('fin')}
+const tkDue=t=>new Date(t.date+'T'+(t.time||'09:00')).getTime();
+const tkOpen=t=>t.date&&t.st!=='done'&&t.st!=='missed';
+function allTasks(){const out=[];if(!PREFS.study)return out;(PREFS.study.progs||[]).forEach(p=>(p.tasks||[]).forEach(t=>out.push({t,p,c:null,sc:'p:'+p.id})));(PREFS.courses||[]).forEach(c=>(c.tasks||[]).forEach(t=>out.push({t,c,p:stProg(c.prog),sc:c.id})));return out}
+function scopeList(sc){if(String(sc).startsWith('p:')){const p=stProg(sc.slice(2));return p?(p.tasks=p.tasks||[]):null}const c=(PREFS.courses||[]).find(x=>x.id===sc);return c?(c.tasks=c.tasks||[]):null}
+const hm=s=>{const [h,m]=String(s||'0:0').split(':').map(Number);return h*60+(m||0)};
+const fmtT=s=>{if(!s)return '';const [h,m]=s.split(':').map(Number);const d=new Date();d.setHours(h,m||0,0,0);return d.toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})};
+const fmtD=d=>new Date(d+'T12:00').toLocaleDateString('ar',{weekday:'short',day:'numeric',month:'short'});
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function termOk(c,t){const tm=stTerm(c.term);if(!tm)return true;const d=ymd(t);if(tm.start&&d<tm.start)return false;if(tm.end&&d>tm.end)return false;return true}
+function sessionsOn(t){const d=new Date(t).getDay(),out=[];(PREFS.courses||[]).forEach(c=>(c.slots||[]).forEach(s=>{if(+s.d===d&&termOk(c,t))out.push({c,s,key:ymd(t)+'@'+s.s})}));return out.sort((a,b)=>hm(a.s.s)-hm(b.s.s))}
+function attPending(){if(!PREFS.study)return [];const out=[],now=Date.now();for(let k=0;k<14;k++){const day=sod()-k*DAY;sessionsOn(day).forEach(x=>{const end=day+hm(x.s.e||x.s.s)*6e4;if(end>now)return;if(x.c.since&&end<x.c.since)return;if(!(x.c.att||{})[x.key])out.push(x)})}return out}
+function studyCounts(){if(!PREFS.study)return {lec:0,first:'',due:0,att:0};const now=Date.now(),lec=sessionsOn(sod()).filter(x=>sod()+hm(x.s.e||x.s.s)*6e4>now);
+ const due=allTasks().filter(x=>tkOpen(x.t)&&tkDue(x.t)<now+3*DAY).length;return {lec:lec.length,first:lec[0]?fmtT(lec[0].s.s):'',due,att:attPending().length}}
+function tkRow(x){const t=x.t,k=TK[t.k]||TK.proc,od=tkOpen(t)&&tkDue(t)<Date.now();const st=TST[t.st||'todo'];
+ return `<div class="tkr ${t.st||'todo'} ${od?'late':''}"><div class="tkm"><b>${k[0]} ${esc(t.t||k[1])}</b><small>${x.c&&x.showC?esc(x.c.name)+' · ':''}${t.date?fmtD(t.date)+(t.time?' · '+fmtT(t.time):''):'بلا موعد'}${od?' · فات موعده':''}${t.cal?' · 📅':''}</small></div>
+ <div class="tks">${['done','doing','missed'].map(s=>`<button class="${t.st===s?'on':''}" data-act="tk_st" data-sc="${esc(x.sc)}" data-id="${t.id}" data-s="${s}" title="${TST[s][1]}">${TST[s][0]} ${TST[s][1]}</button>`).join('')}${t.cal||!t.date?'':`<button data-act="tk_cal" data-sc="${esc(x.sc)}" data-id="${t.id}" title="إلى التقويم">📅</button>`}<button data-act="tk_del" data-sc="${esc(x.sc)}" data-id="${t.id}" title="حذف">${ic('x')}</button></div></div>`}
+function tkForm(sc,kinds){const k=sc.replace(/[^a-z0-9]/gi,'');return `<details class="tkf"><summary>➕ أضف موعداً</summary><div class="two"><select id="tk_k_${k}" class="f">${kinds.map(x=>`<option value="${x}">${TK[x][0]} ${TK[x][1]}</option>`).join('')}</select><input id="tk_t_${k}" class="f" placeholder="العنوان (اختياري)"></div>
+ <div class="two"><input id="tk_d_${k}" class="f" type="date"><input id="tk_h_${k}" class="f" type="time"></div><label class="pchk"><input type="checkbox" id="tk_c_${k}" checked> أضفه إلى التقويم بتنبيه قبله بيوم وقبله بساعتين</label>
+ <button class="btn s w" style="width:100%;margin-top:6px" data-act="tk_add" data-sc="${esc(sc)}" data-kk="${k}">أضف</button></details>`}
+function stToday(){const L=sessionsOn(sod());if(!L.length)return '';const now=Date.now();
+ return `<div class="card"><b>🎓 محاضرات اليوم</b>${L.map(x=>{const st=(x.c.att||{})[x.key],past=sod()+hm(x.s.e||x.s.s)*6e4<now;return `<div class="tkr"><div class="tkm" data-act="crs_open" data-id="${x.c.id}"><b>${fmtT(x.s.s)}${x.s.e?' – '+fmtT(x.s.e):''} · ${esc(x.c.name)}</b><small>${esc(x.s.room||'')}</small></div>${past||st?attBtns(x):''}</div>`}).join('')}</div>`}
+function attBtns(x){const st=(x.c.att||{})[x.key];return `<div class="tks">${[['p','✓ حضرت'],['a','✗ غبت'],['e','عذر']].map(([v,n])=>`<button class="${st===v?'on':''}" data-act="att_set" data-c="${x.c.id}" data-k="${x.key}" data-v="${v}">${n}</button>`).join('')}</div>`}
+function stAtt(){const L=attPending();if(!L.length)return '';const by={};L.forEach(x=>{const d=x.key.split('@')[0];(by[d]=by[d]||[]).push(x)});
+ return `<div class="card"><b>🗓 متابعة الحضور اليومية</b>${Object.keys(by).sort().reverse().slice(0,5).map(d=>`<div class="attday"><div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><b>${fmtD(d)}</b><span class="tks"><button data-act="att_day" data-d="${d}" data-v="p">✓ حضرت الكل</button><button data-act="att_day" data-d="${d}" data-v="a">✗ غبت اليوم كله</button><button data-act="att_day" data-d="${d}" data-v="e">عذر لليوم</button></span></div>${by[d].map(x=>`<div class="tkr"><div class="tkm"><b>${esc(x.c.name)}</b><small>${fmtT(x.s.s)}</small></div>${attBtns(x)}</div>`).join('')}</div>`).join('')}<div class="spnote">عند الغياب يُضاف تلقائياً «🔁 تعويض ما فاتني» إلى مواعيد المساق حتى تُتمّه.</div></div>`}
+function attMark(c,key,v){c.att=c.att||{};const was=c.att[key];if(was===v){delete c.att[key];return}c.att[key]=v;
+ if((v==='a'||v==='e')&&!(c.tasks||[]).some(t=>t.k==='catch'&&t.ref===key)){const d=key.split('@')[0];const nx=ymd(new Date(d+'T12:00').getTime()+DAY);c.tasks=(c.tasks||[]).concat([{id:uid(),k:'catch',t:'تعويض محاضرة '+fmtD(d),date:nx,time:'',st:'todo',ref:key}])}
+ if(v==='p')c.tasks=(c.tasks||[]).filter(t=>!(t.k==='catch'&&t.ref===key&&t.st!=='done'))}
+function stUpcoming(){const L=allTasks().filter(x=>tkOpen(x.t)).sort((a,b)=>tkDue(a.t)-tkDue(b.t)).filter(x=>tkDue(x.t)<Date.now()+21*DAY);if(!L.length)return '';L.forEach(x=>{x.showC=true;if(!x.c&&x.p)x.c={name:x.p.uni}});return `<div class="card"><b>📌 القادم خلال 3 أسابيع</b>${L.slice(0,12).map(tkRow).join('')}</div>`}
+function absInfo(c){const v=Object.values(c.att||{});const a=v.filter(x=>x==='a').length,p=v.filter(x=>x==='p').length,e=v.filter(x=>x==='e').length;return {a,p,e,max:+c.absMax||0}}
+function progBlock(p){const C=crsOf(p),T=(PREFS.study.terms||[]).filter(t=>t.prog===p.id);const tasks=(p.tasks||[]).slice().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+ const crsRow=c=>{const ab=absInfo(c),nx=(c.tasks||[]).filter(tkOpen).sort((a,b)=>tkDue(a)-tkDue(b))[0];return `<div class="setrow" data-act="crs_open" data-id="${c.id}" style="cursor:pointer"><span class="sei">📘</span><span class="set"><b>${esc(c.name)}${c.code?' <small>'+esc(c.code)+'</small>':''}</b><small>${(c.slots||[]).length?(c.slots||[]).map(s=>WD[s.d]+' '+fmtT(s.s)).join('، '):'بلا جدول محاضرات'}${nx?' · '+(TK[nx.k]||TK.proc)[1]+' '+fmtD(nx.date):''}${ab.a?' · غياب '+ab.a+(ab.max?' من '+ab.max:''):''}</small></span><span class="sech">${ic('chev')}</span></div>`};
+ const byTerm=T.map(t=>{const L=C.filter(c=>c.term===t.id);return `<div class="sec" style="margin-top:6px"><span>${esc(t.name)}${t.end?' · حتى '+fmtD(t.end):''}</span><a data-act="term_edit" data-id="${t.id}">تعديل</a></div>${L.map(crsRow).join('')||'<div class="spnote">لا مساقات بعد.</div>'}`}).join('')+(C.filter(c=>!stTerm(c.term)).map(crsRow).join(''));
+ return `<details class="card prg" ${S.prgOpen===p.id||(!S.prgOpen&&!p.thesis)?'open':''}><summary><b>🏛 ${esc(p.uni)} › ${esc(p.deg)} › ${esc(p.major)}</b>${p.campus?`<small> · ${esc(p.campus)}</small>`:''}</summary>
+ ${p.thesis?`<div class="spnote" style="margin:6px 0">محطات الرسالة ومواعيدها، ولقاءات المشرف، والرسوم والإجراءات.</div>`:byTerm+`<details class="tkf"><summary>➕ مساق جديد</summary><input id="nc_n_${p.id}" class="f" placeholder="اسم المساق"><div class="two"><input id="nc_c_${p.id}" class="f" placeholder="رمز المساق (اختياري)"><select id="nc_t_${p.id}" class="f">${T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}<option value="__new">فصل جديد…</option></select></div><button class="btn s w" style="width:100%;margin-top:6px" data-act="nc_add" data-p="${p.id}">أضف المساق</button></details>`}
+ <div class="sec" style="margin-top:8px"><span>${p.thesis?'المحطات والمواعيد':'الرسوم والإجراءات'}</span></div>${tasks.map(t=>tkRow({t,p,c:null,sc:'p:'+p.id})).join('')||'<div class="spnote">لا مواعيد بعد.</div>'}${tkForm('p:'+p.id,p.thesis?TK_TH:TK_PRG)}
+ <div class="row" style="justify-content:flex-end;margin-top:6px"><a class="spnote" style="cursor:pointer" data-act="prg_edit" data-id="${p.id}">تعديل البرنامج</a></div></details>`}
+function lnCrs(){studyInit();const C=PREFS.courses||[];if(S.crs){const c=C.find(x=>x.id===S.crs);if(c)return crsView(c);S.crs=null}
+ return `${stToday()}${stAtt()}${stUpcoming()}${PREFS.study.progs.map(progBlock).join('')}
+ <div class="card"><b>⬆ ارفع الخطة الدراسية أو جدول الفصل</b><div class="spnote" style="margin:4px 0 8px">صورة أو PDF؛ يستخرج التطبيق المساقات وأيام المحاضرات وساعاتها والاختبارات، ثم تراجعها قبل اعتمادها.</div>
+ <select id="sp_p" class="f">${PREFS.study.progs.filter(p=>!p.thesis).map(p=>`<option value="${p.id}">${esc(p.uni)} › ${esc(p.deg)} › ${esc(p.major)}</option>`).join('')}</select>
+ <label class="btn ai w" style="display:block;text-align:center;width:100%;margin-top:8px;cursor:pointer" id="sp_lbl">${ic('spark')} اختر الملف<input id="sp_f" type="file" accept="image/*,application/pdf" hidden></label></div>
+ <details class="card"><summary><b>➕ برنامج دراسي جديد</b></summary><label class="l">الجامعة</label><input id="np_u" class="f"><div class="two"><div><label class="l">الدرجة</label><select id="np_d" class="f">${DEGS.map(d=>`<option>${d}</option>`).join('')}</select></div><div><label class="l">التخصص</label><input id="np_m" class="f"></div></div>
+ <label class="l">الحرم أو العنوان (لتذكير وقت المغادرة)</label><input id="np_l" class="f"><label class="pchk"><input type="checkbox" id="np_th"> برنامج بالرسالة (محطات بدل مساقات)</label><button class="btn s w" style="width:100%;margin-top:8px" data-act="np_add">أضف البرنامج</button></details>`}
+function crsView(c){const L=crsItems(c),cards=L.reduce((n,i)=>n+(i.qa||[]).length,0),q=(PREFS.quizLog||[]).find(l=>l.sc==='crs:'+c.id);const m=mastery(L);const p=stProg(c.prog),ab=absInfo(c);
+ const pend=attPending().filter(x=>x.c.id===c.id);const tasks=(c.tasks||[]).slice().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+ const shOpts=()=>{const cnt={};LN_POOL().forEach(i=>{const k=i.field+'|'+(i.notebook||'');cnt[k]=(cnt[k]||0)+1});return `<option value="">— بلا رف —</option>`+Object.entries(cnt).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([k,n])=>`<option value="${esc(k)}" ${k===c.f+'|'+(c.nb||'')?'selected':''}>${esc(k.replace('|',' › '))} (${n})</option>`).join('')};
+ return `<div class="sthd"><button class="ib" data-act="crs_back">${ic('chev')}</button><h2>📘 ${esc(c.name)}</h2></div>${p?`<div class="spnote" style="margin:-6px 0 8px">${esc(p.uni)} › ${esc(p.major)}${stTerm(c.term)?' › '+esc(stTerm(c.term).name):''}${c.inst?' · '+esc(c.inst):''}</div>`:''}
+ <div class="card"><b>🗓 المحاضرات</b>${(c.slots||[]).map((s,k)=>`<div class="tkr"><div class="tkm"><b>${WD[s.d]} · ${fmtT(s.s)}${s.e?' – '+fmtT(s.e):''}</b><small>${esc(s.room||'')}${s.cal?' · 📅 في التقويم':''}</small></div><div class="tks"><button data-act="sl_del" data-id="${c.id}" data-k="${k}">${ic('x')}</button></div></div>`).join('')||'<div class="spnote">أضف أيام المحاضرات وساعاتها.</div>'}
+ <details class="tkf"><summary>➕ محاضرة أسبوعية</summary><div class="two"><select id="sl_d" class="f">${WD.map((n,k)=>`<option value="${k}">${n}</option>`).join('')}</select><input id="sl_r" class="f" placeholder="القاعة أو أونلاين"></div><div class="two"><input id="sl_s" class="f" type="time"><input id="sl_e" class="f" type="time"></div><button class="btn s w" style="width:100%;margin-top:6px" data-act="sl_add" data-id="${c.id}">أضف</button></details>
+ ${(c.slots||[]).some(s=>!s.cal)?`<button class="btn g w" style="width:100%;margin-top:8px" data-act="sl_cal" data-id="${c.id}">📅 أضف المحاضرات إلى التقويم (تتكرر أسبوعياً، بتنبيه قبلها بـ30 دقيقة)</button>`:''}
+ <div class="kv" style="margin-top:8px"><span>الحضور</span><span>حضرت ${ab.p} · غبت ${ab.a}${ab.max?' من '+ab.max+' مسموح':''} · بعذر ${ab.e}</span></div>${ab.max&&ab.a>=ab.max-1?`<div class="cfw" style="margin-top:4px">⚠️ ${ab.a>=ab.max?'تجاوزت':'اقتربت من'} حد الغياب المسموح</div>`:''}
+ ${pend.map(x=>`<div class="tkr"><div class="tkm"><b>${fmtD(x.key.split('@')[0])} · ${fmtT(x.s.s)}</b><small>لم يُسجَّل</small></div>${attBtns(x)}</div>`).join('')}</div>
+ <div class="card"><b>📌 الواجبات والاختبارات</b>${tasks.map(t=>tkRow({t,c,sc:c.id})).join('')||'<div class="spnote">لا مواعيد بعد.</div>'}${tkForm(c.id,TK_CRS)}</div>
  <div class="card srsst"><div><b>${L.length}</b><span>فائدة</span></div><div><b>${cards}</b><span>بطاقة</span></div><div><b>${m}%</b><span>الإتقان</span></div><div><b>${q?q.pct+'%':'—'}</b><span>آخر اختبار</span></div></div>
- <div class="two"><button class="btn s" data-act="crs_quiz" data-id="${c.id}" data-f="mid">📝 محاكاة المنتصف</button><button class="btn s" data-act="crs_quiz" data-id="${c.id}" data-f="fin">📝 محاكاة النهائي</button></div>
+ ${L.length?`<div class="two"><button class="btn s" data-act="crs_quiz" data-id="${c.id}" data-f="mid">📝 محاكاة المنتصف</button><button class="btn s" data-act="crs_quiz" data-id="${c.id}" data-f="fin">📝 محاكاة النهائي</button></div>
  <div class="two"><button class="btn g" data-act="crs_cards" data-id="${c.id}">🃏 بطاقات المقرر</button><button class="btn g" data-act="crs_case" data-id="${c.id}">⚖️ حالة من المقرر</button></div>
- <div class="two"><button class="btn ai" data-act="crs_ai" data-id="${c.id}" data-m="outline">🗺 مخطط ذهني</button><button class="btn ai" data-act="crs_ai" data-id="${c.id}" data-m="csum">📋 ملخص المقرر</button></div>
+ <div class="two"><button class="btn ai" data-act="crs_ai" data-id="${c.id}" data-m="outline">🗺 مخطط ذهني</button><button class="btn ai" data-act="crs_ai" data-id="${c.id}" data-m="csum">📋 ملخص المقرر</button></div>`:'<div class="spnote">اربط المساق برف فوائده من «إعدادات المساق» لتظهر أدوات المذاكرة والاختبارات.</div>'}
  <div id="crs_st" class="muted"></div>
  ${c.out?`<details class="card" open><summary><b>🗺 المخطط الذهني</b></summary>${ovTree(c.out,0)}</details>`:''}
  ${c.sum?`<details class="card"><summary><b>📋 ملخص المقرر</b></summary><div style="white-space:pre-wrap;line-height:2;margin-top:8px">${esc(c.sum)}</div><button class="btn g w" style="width:100%;margin-top:8px" data-act="crs_sumsave" data-id="${c.id}">احفظ الملخص كفائدة</button></details>`:''}
- ${crsPlan(c)}
- <details class="card"><summary>تعديل المقرر</summary><div class="two"><div><label class="l">المنتصف</label><input id="cr_mid2" class="f" type="date" value="${esc(c.mid||'')}"></div><div><label class="l">النهائي</label><input id="cr_fin2" class="f" type="date" value="${esc(c.fin||'')}"></div></div>
- <div class="two" style="margin-top:8px"><button class="btn s" data-act="crs_upd" data-id="${c.id}">حفظ</button><button class="btn g" data-act="crs_del" data-id="${c.id}">حذف المقرر</button></div></details>`}
+ ${L.length?crsPlan(c):''}
+ <details class="card"><summary>⚙️ إعدادات المساق</summary><label class="l">الاسم</label><input id="cs_n" class="f" value="${esc(c.name)}"><div class="two"><div><label class="l">الرمز</label><input id="cs_c" class="f" value="${esc(c.code||'')}"></div><div><label class="l">الساعات المعتمدة</label><input id="cs_cr" class="f" type="number" value="${esc(c.cr||'')}"></div></div>
+ <div class="two"><div><label class="l">المحاضر</label><input id="cs_i" class="f" value="${esc(c.inst||'')}"></div><div><label class="l">حد الغياب المسموح</label><input id="cs_a" class="f" type="number" min="0" value="${esc(c.absMax||'')}"></div></div>
+ <label class="l">الفصل</label><select id="cs_t" class="f">${(PREFS.study.terms||[]).filter(t=>t.prog===c.prog).map(t=>`<option value="${t.id}" ${t.id===c.term?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+ <label class="l">رف الفوائد المرتبط</label><select id="cs_sh" class="f">${shOpts()}</select>
+ <div class="two" style="margin-top:8px"><button class="btn s" data-act="crs_upd" data-id="${c.id}">حفظ</button><button class="btn g" data-act="crs_del" data-id="${c.id}">حذف المساق</button></div></details>`}
+async function calTo(){await calStatus();const c=CALST||{};if(c.google&&c.google.acc)return 'google';if(c.icloud&&c.icloud.ready)return 'icloud';return null}
+async function tkCal(x){const to=await calTo();if(!to)throw new Error('اربط تقويم Google من الإعدادات أولاً');const t=x.t,k=TK[t.k]||TK.proc,exam=['mid','fin','quiz'].includes(t.k);
+ const p=x.p||(x.c&&stProg(x.c.prog));const ev={title:`${k[0]} ${t.t&&t.t!==k[1]?k[1]+': '+t.t:k[1]}${x.c?' — '+x.c.name:p?' — '+p.uni:''}`,start:tkDue(t),allDay:!t.time,dur:exam?120:60,alarms:t.time?[1440,120]:[1440],location:exam&&p&&p.loc?p.loc:'',notes:'من «دراستي» في معين المعرفة'};
+ const r=await calApi('add',{target:to,event:ev});t.cal=r.id||true;return r}
+async function slCal(c){const to=await calTo();if(!to)throw new Error('اربط تقويم Google من الإعدادات أولاً');const p=stProg(c.prog),tm=stTerm(c.term);let n=0;
+ for(const s of (c.slots||[])){if(s.cal)continue;let day=sod();if(tm&&tm.start&&new Date(tm.start+'T00:00').getTime()>day)day=new Date(tm.start+'T00:00').getTime();while(new Date(day).getDay()!==+s.d)day+=DAY;
+  const until=tm&&tm.end?';UNTIL='+tm.end.replace(/-/g,'')+'T235959Z':'';const loc=/أونلاين|online|zoom|teams/i.test(s.room||'')?'':(p&&p.loc?p.loc:'');
+  const ev={title:'🎓 '+c.name+(s.room?' · '+s.room:''),start:day+hm(s.s)*6e4,dur:Math.max(30,hm(s.e||s.s)-hm(s.s))||60,alarms:[30],rrule:'WEEKLY;BYDAY='+WDC[s.d]+until,location:loc,notes:'محاضرة أسبوعية — من «دراستي» في معين المعرفة'};
+  await calApi('add',{target:to,event:ev});s.cal=true;n++}return n}
+function imgToJpeg(f){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.85))};im.onerror=rej;im.src=URL.createObjectURL(f)})}
+const fileB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+let SP=null;
+async function spUpload(f){if(!f)return;const pid=($('#sp_p')||{}).value;const lb=$('#sp_lbl');if(lb)lb.firstChild.textContent='يقرأ الملف… ';
+ try{let data,type;if(f.type==='application/pdf'){if(f.size>4e6)throw new Error('الملف أكبر من 4 ميغابايت؛ صوّر الصفحة المهمة بدلاً منه');data=await fileB64(f);type='application/pdf'}else{data=await imgToJpeg(f);type='image/jpeg'}
+  const j=parseJSON(await ai('studyplan',{data,type}));if(!j||!(j.courses||[]).length)throw new Error('لم أجد مساقات في الملف');SP={...j,pid};sheetSP()}
+ catch(e){toast('تعذّر: '+(e.message||e))}finally{const l=$('#sp_lbl');if(l)l.firstChild.textContent='اختر الملف'}}
+function sheetSP(){const j=SP,p=stProg(j.pid),T=(PREFS.study.terms||[]).filter(t=>t.prog===j.pid);
+ openSheet(`<div class="hd"><h2>⬆ ما استخرجته من الملف</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="spnote">راجع المساقات وألغِ تحديد ما لا تريده، ثم اعتمد. المساق الموجود بالاسم أو الرمز نفسه تُدمج مواعيده فيه.</div>
+ <div class="card"><label class="l" style="margin-top:0">البرنامج</label><div><b>${esc(p.uni)} › ${esc(p.deg)} › ${esc(p.major)}</b></div><label class="l">الفصل</label><select id="sp_t" class="f">${T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}<option value="__new" ${j.term?'selected':''}>فصل جديد: ${esc(j.term||'…')}</option></select><input id="sp_tn" class="f" style="margin-top:6px" placeholder="اسم الفصل الجديد" value="${esc(j.term||'')}"></div>
+ ${(j.courses||[]).map((c,k)=>`<label class="card" style="display:block;cursor:pointer"><input type="checkbox" class="sp_c" data-k="${k}" checked> <b>${esc(c.name||'')}</b> ${c.code?'<small>'+esc(c.code)+'</small>':''}${c.cr?' · '+c.cr+' ساعات':''}${c.year?' · '+esc(c.year):''}
+ <div class="spnote">${(c.slots||[]).map(s=>WD[s.d]+' '+fmtT(s.s)+(s.e?'–'+fmtT(s.e):'')+(s.room?' ('+esc(s.room)+')':'')).join('، ')||'بلا محاضرات'}${(c.tasks||[]).length?' · '+(c.tasks||[]).map(t=>(TK[t.k]||TK.proc)[1]+' '+(t.date||'')).join('، '):''}</div></label>`).join('')}
+ <button class="btn s w" style="width:100%" data-act="sp_ok">✓ اعتمد واستورد</button>`)}
+function spImport(){const j=SP;if(!j)return;let tid=($('#sp_t')||{}).value;if(tid==='__new'){const t={id:'t_'+uid(),prog:j.pid,name:($('#sp_tn').value||j.term||'فصل جديد').trim(),start:'',end:''};PREFS.study.terms.push(t);tid=t.id}
+ const ks=[...document.querySelectorAll('.sp_c')].filter(x=>x.checked).map(x=>+x.dataset.k);let nn=0,nm=0;
+ ks.forEach(k=>{const s=j.courses[k];if(!s||!s.name)return;const key=x=>String(x||'').replace(/\s/g,'');let c=(PREFS.courses||[]).find(x=>x.prog===j.pid&&((s.code&&key(x.code)===key(s.code))||key(x.name)===key(s.name)));
+  const slots=(s.slots||[]).filter(x=>x&&x.s!=null&&x.d!=null).map(x=>({d:+x.d,s:String(x.s).slice(0,5),e:String(x.e||'').slice(0,5),room:String(x.room||'').slice(0,60)}));
+  const tasks=(s.tasks||[]).filter(t=>TK[t.k]&&t.date).map(t=>({id:uid(),k:t.k,t:String(t.t||TK[t.k][1]).slice(0,120),date:String(t.date).slice(0,10),time:String(t.time||'').slice(0,5),st:'todo'}));
+  if(c){nm++;if(slots.length)c.slots=slots;c.tasks=c.tasks||[];tasks.forEach(t=>{if(!c.tasks.some(x=>x.k===t.k&&x.date===t.date))c.tasks.push(t)});if(s.code&&!c.code)c.code=s.code;if(s.inst&&!c.inst)c.inst=s.inst;if(s.cr&&!c.cr)c.cr=s.cr}
+  else{nn++;c={id:uid(),name:String(s.name).slice(0,120),f:'',nb:'',tp:'',prog:j.pid,term:tid,code:String(s.code||'').slice(0,30),cr:s.cr||'',inst:String(s.inst||'').slice(0,80),slots,tasks,att:{},since:Date.now()};PREFS.courses=(PREFS.courses||[]).concat([c])}crsSync(c)});
+ SP=null;prefsSave();closeSheet();render();toast(`استُورد ${nn} مساق جديد${nm?' ودُمج '+nm:''} ✓`)}
+function sheetPrg(id){const p=stProg(id);if(!p)return;openSheet(`<div class="hd"><h2>تعديل البرنامج</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card"><label class="l" style="margin-top:0">الجامعة</label><input id="pe_u" class="f" value="${esc(p.uni)}"><div class="two"><div><label class="l">الدرجة</label><select id="pe_d" class="f">${DEGS.map(d=>`<option ${d===p.deg?'selected':''}>${d}</option>`).join('')}</select></div><div><label class="l">التخصص</label><input id="pe_m" class="f" value="${esc(p.major)}"></div></div>
+ <label class="l">الحرم</label><input id="pe_c" class="f" value="${esc(p.campus||'')}"><label class="l">العنوان للتقويم (لتذكير وقت المغادرة)</label><input id="pe_l" class="f" dir="ltr" value="${esc(p.loc||'')}"><label class="pchk"><input type="checkbox" id="pe_th" ${p.thesis?'checked':''}> برنامج بالرسالة</label>
+ <div class="two" style="margin-top:8px"><button class="btn s" data-act="pe_ok" data-id="${id}">حفظ</button><button class="btn g" data-act="pe_del" data-id="${id}">حذف البرنامج</button></div></div>`)}
+function sheetTerm(id){const t=stTerm(id);if(!t)return;openSheet(`<div class="hd"><h2>الفصل الدراسي</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card"><label class="l" style="margin-top:0">الاسم</label><input id="te_n" class="f" value="${esc(t.name)}"><div class="two"><div><label class="l">البداية</label><input id="te_s" class="f" type="date" value="${esc(t.start||'')}"></div><div><label class="l">النهاية</label><input id="te_e" class="f" type="date" value="${esc(t.end||'')}"></div></div><div class="spnote">تحدّد النهاية آخر تكرار للمحاضرات في التقويم، ولا تُطلب تسجيلات حضور خارج الفصل.</div><button class="btn s w" style="width:100%;margin-top:8px" data-act="te_ok" data-id="${id}">حفظ</button></div>`)}
+function tkFind(sc,id){const L=scopeList(sc);if(!L)return null;const t=L.find(x=>x.id===id);if(!t)return null;const c=String(sc).startsWith('p:')?null:(PREFS.courses||[]).find(x=>x.id===sc);return {L,t,c,p:c?stProg(c.prog):stProg(String(sc).slice(2))}}
+Object.assign(A,{study_go:()=>{studyInit();S.tab='learn';S.lnSec='crs';S.crs=null;render();window.scrollTo(0,0)},
+ tk_add:async(d,el)=>{const k=d.kk,L=scopeList(d.sc);if(!L)return;const date=$('#tk_d_'+k).value;if(!date){toast('حدد التاريخ');return}const t={id:uid(),k:$('#tk_k_'+k).value,t:$('#tk_t_'+k).value.trim(),date,time:$('#tk_h_'+k).value,st:'todo'};if(!t.t)t.t=TK[t.k][1];L.push(t);
+  const x=tkFind(d.sc,t.id);if(x.c)crsSync(x.c);prefsSave();if($('#tk_c_'+k).checked){el.disabled=true;el.textContent='يضيفه إلى التقويم…';try{await tkCal(x);prefsSave();toast('أُضيف، وفي التقويم بتنبيه ✓')}catch(e){toast('أُضيف؛ لم يُضف للتقويم: '+e.message)}}else toast('أُضيف ✓');render()},
+ tk_st:d=>{const x=tkFind(d.sc,d.id);if(!x)return;x.t.st=x.t.st===d.s?'todo':d.s;prefsSave();render()},
+ tk_del:d=>{const x=tkFind(d.sc,d.id);if(!x||!confirm('حذف هذا الموعد؟'+(x.t.cal?'\n(يبقى في التقويم؛ احذفه منه إن أردت)':'')))return;x.L.splice(x.L.indexOf(x.t),1);if(x.c)crsSync(x.c);prefsSave();render()},
+ tk_cal:async(d,el)=>{const x=tkFind(d.sc,d.id);if(!x)return;el.disabled=true;try{await tkCal(x);prefsSave();toast('أُضيف إلى التقويم ✓');render()}catch(e){toast('تعذّر: '+e.message);el.disabled=false}},
+ att_day:d=>{const L=sessionsOn(new Date(d.d+'T12:00').getTime());L.forEach(x=>{if((x.c.att||{})[x.key]!==d.v)attMark(x.c,x.key,d.v)});prefsSave();render();toast(d.v==='p'?'سُجّل حضورك لليوم ✓':d.v==='a'?'سُجّل غياب اليوم، وأُضيف تعويض لكل مساق':'سُجّل العذر لليوم')},
+ att_set:d=>{const c=(PREFS.courses||[]).find(x=>x.id===d.c);if(!c)return;attMark(c,d.k,d.v);prefsSave();render();const ab=absInfo(c);if(d.v==='a'&&ab.max&&ab.a>=ab.max-1)toast('⚠️ غيابك في '+c.name+': '+ab.a+' من '+ab.max)},
+ sl_add:d=>{const c=(PREFS.courses||[]).find(x=>x.id===d.id);const s=$('#sl_s').value;if(!s){toast('حدد وقت البداية');return}c.slots=(c.slots||[]).concat([{d:+$('#sl_d').value,s,e:$('#sl_e').value,room:$('#sl_r').value.trim()}]);c.since=c.since||Date.now();prefsSave();render()},
+ sl_del:d=>{const c=(PREFS.courses||[]).find(x=>x.id===d.id);const s=(c.slots||[])[+d.k];if(!s||!confirm('حذف هذه المحاضرة من الجدول؟'+(s.cal?'\n(تبقى في التقويم؛ احذفها منه إن أردت)':'')))return;c.slots.splice(+d.k,1);prefsSave();render()},
+ sl_cal:async(d,el)=>{const c=(PREFS.courses||[]).find(x=>x.id===d.id);el.disabled=true;el.textContent='يضيف المحاضرات…';try{const n=await slCal(c);prefsSave();toast('أُضيفت '+n+' محاضرة متكررة إلى التقويم ✓');render()}catch(e){toast('تعذّر: '+e.message);el.disabled=false;el.textContent='📅 أضف المحاضرات إلى التقويم'}},
+ nc_add:d=>{const p=stProg(d.p);const n=$('#nc_n_'+d.p).value.trim();if(!n){toast('اكتب اسم المساق');return}let tid=$('#nc_t_'+d.p).value;if(tid==='__new'){const nm=(prompt('اسم الفصل الجديد')||'').trim();if(!nm)return;const t={id:'t_'+uid(),prog:p.id,name:nm,start:'',end:''};PREFS.study.terms.push(t);tid=t.id}
+  const c={id:uid(),name:n,f:'',nb:'',tp:'',prog:p.id,term:tid,code:$('#nc_c_'+d.p).value.trim(),slots:[],tasks:[],att:{},since:Date.now()};PREFS.courses=(PREFS.courses||[]).concat([c]);prefsSave();S.crs=c.id;render();window.scrollTo(0,0)},
+ np_add:()=>{const u=$('#np_u').value.trim(),m=$('#np_m').value.trim();if(!u||!m){toast('اكتب الجامعة والتخصص');return}const deg=$('#np_d').value;const p={id:'p_'+uid(),uni:u,deg,major:m,campus:'',loc:$('#np_l').value.trim(),thesis:$('#np_th').checked,tasks:[]};PREFS.study.progs.push(p);if(!p.thesis)PREFS.study.terms.push({id:'t_'+uid(),prog:p.id,name:'الفصل الحالي',start:'',end:''});prefsSave();S.prgOpen=p.id;render()},
+ prg_edit:d=>sheetPrg(d.id),pe_ok:d=>{const p=stProg(d.id);p.uni=$('#pe_u').value.trim()||p.uni;p.deg=$('#pe_d').value;p.major=$('#pe_m').value.trim()||p.major;p.campus=$('#pe_c').value.trim();p.loc=$('#pe_l').value.trim();p.thesis=$('#pe_th').checked;if(!p.thesis&&!(PREFS.study.terms||[]).some(t=>t.prog===p.id))PREFS.study.terms.push({id:'t_'+uid(),prog:p.id,name:'الفصل الحالي',start:'',end:''});prefsSave();closeSheet();render()},
+ pe_del:d=>{const p=stProg(d.id);if(!p||!confirm('حذف البرنامج «'+p.uni+' › '+p.major+'» ومساقاته ومواعيده؟ (الفوائد لا تُحذف)'))return;PREFS.study.progs=PREFS.study.progs.filter(x=>x.id!==p.id);PREFS.study.terms=PREFS.study.terms.filter(t=>t.prog!==p.id);PREFS.courses=(PREFS.courses||[]).filter(c=>c.prog!==p.id);prefsSave();closeSheet();render()},
+ term_edit:d=>sheetTerm(d.id),te_ok:d=>{const t=stTerm(d.id);t.name=$('#te_n').value.trim()||t.name;t.start=$('#te_s').value;t.end=$('#te_e').value;prefsSave();closeSheet();render()},
+ sp_ok:()=>spImport(),
+ crs_upd:d=>{const c=(PREFS.courses||[]).find(x=>x.id===d.id);c.name=$('#cs_n').value.trim()||c.name;c.code=$('#cs_c').value.trim();c.cr=$('#cs_cr').value;c.inst=$('#cs_i').value.trim();c.absMax=+$('#cs_a').value||0;c.term=$('#cs_t').value||c.term;const sh=$('#cs_sh').value;if(sh){const [f,nb]=sh.split('|');c.f=f;c.nb=nb||''}else{c.f='';c.nb=''}prefsSave();render();toast('حُفظ ✓')}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='sp_f'){const f=e.target.files[0];e.target.value='';spUpload(f)}});
+
 Object.assign(A,{crs_open:d=>{S.crs=d.id;render();window.scrollTo(0,0)},crs_back:()=>{S.crs=null;render()},
  crs_add:()=>{const n=$('#cr_n').value.trim();if(!n){toast('اكتب اسم المقرر');return}const [f,nb]=$('#cr_sh').value.split('|');const c={id:uid(),name:n,f,nb:nb||'',tp:$('#cr_tp').value.trim(),mid:$('#cr_mid').value,fin:$('#cr_fin').value};
   PREFS.courses=(PREFS.courses||[]).concat([c]);prefsSave();S.crs=c.id;render()},
- crs_upd:d=>{const c=(PREFS.courses||[]).find(x=>x.id===d.id);c.mid=$('#cr_mid2').value;c.fin=$('#cr_fin2').value;prefsSave();render();toast('حُفظ ✓')},
+ 
  crs_del:d=>{if(!confirm('حذف المقرر؟ لن تُحذف فوائده.'))return;PREFS.courses=(PREFS.courses||[]).filter(x=>x.id!==d.id);prefsSave();S.crs=null;render()},
  crs_quiz:d=>{S.qzScope='crs:'+d.id;S.qzFmt=d.f;S.qz=null;S.lnSec='quiz';render();window.scrollTo(0,0)},
  crs_cards:d=>{S.cgScope='crs:'+d.id;S.lnSec='cards';render();window.scrollTo(0,0)},
@@ -3904,7 +4033,7 @@ const LN_SECS=[
  ['quiz','📝','الاختبار الذاتي',()=>'اختيار ومقالي، ومحاكاة اختبارات جامعة العين'],
  ['case','⚖️','مختبر الحالات',()=>'وقائع وحالات من فوائدك تحللها ويُقيَّم تحليلك'],
  ['memo','📖','المحفوظات',()=>{const M=memItems();return M.length?`${M.length} نصاً · ${M.filter(i=>(i.mem.due||0)<=Date.now()).length} للتسميع اليوم`:'آيات وأحاديث ومتون تحفظها مقطعاً مقطعاً'}],
- ['crs','🎓','المقررات',()=>{const n=(PREFS.courses||[]).length;return n?n+' مقرر':'مقرراتك الجامعية بخططها واختباراتها'}],
+ ['crs','🎓','دراستي',()=>{const c=studyCounts();const n=(PREFS.courses||[]).length;return [c.lec?c.lec+' محاضرة اليوم':'',c.due?c.due+' مستحق قريباً':'',n?n+' مساق':'جامعاتك ومساقاتك ومواعيدها'].filter(Boolean).join(' · ')}],
  ['mast','📈','خريطة الإتقان',()=>'ما ثبت عندك وما يحتاج مراجعة، وتأمل الأسبوع'],
  ['lect','🎧','المحاضرات',()=>'قريباً: سماع المحاضرات وتلخيصها'],
  ['lsci','🧠','تعلّم كيف تتعلّم',()=>lsciAll().length+' بطاقة من دراسات التعلم والذاكرة']];
