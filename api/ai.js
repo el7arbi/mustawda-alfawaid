@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, weekpost: MAIN, statsai: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
+const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, weekpost: MAIN, weekedit: DEEP, statsai: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP, auth: MAIN };
 const pickModel = (mode, p = {}) => {
@@ -40,6 +40,15 @@ const focusT = f => { const L = [].concat(f || []).map(x => FOCUS_T[x]).filter(B
 const lens = p => [DEPTH_T[p.depth], LEN_T[p.len], focusT(p.focus)].filter(Boolean).join(' ');
 const FIELDS = 'الشريعة الإسلامية، الآداب والرقائق والحكمة، التاريخ والسير والأعلام، القانون، علم النفس، الأسرة، علم الاجتماع، الفلسفة والفكر، اللغة والبلاغة، التنمية البشرية، الاقتصاد وإدارة الأعمال، مكتبتي الخاصة، صندوق الأفكار';
 const TYPES = 'كتاب، بحث/مقال، آية، حديث، نص تشريعي، حكم قضائي، محاضرة، تغريدة، محادثة، تجربة، أخرى';
+const PW_LANG = `ضوابط اللغة والمعنى، وهي أهم من كل ما سواها:
+- كل جملة لها معنى واضح يفهمه القارئ من أول قراءة، وتضيف شيئاً. احذف كل جملة لا تضيف معنى، ولا تكتب جملاً عامة تصلح لأي موضوع.
+- لا ترجمة حرفية ولا تراكيب مستوردة (مثل: الدهشة في العبارة أن، يلعب دوراً، في نهاية اليوم، على مستوى). اكتب كما يكتب عربي فصيح لقرّائه.
+- لا تنقل من الفائدة عبارة متكلّفة أو مسجوعة أو مختصرة على عادة المذكرات، بل أعد صياغتها بلغة طبيعية. يُستثنى النص المقتبس بين علامتي التنصيص « » أو الآية أو الحديث، فيُنقل بلفظه كما ورد.
+- لا تكرّر الفكرة ولا التحفّظ ولا الكلمة نفسها في المنشور الواحد. إن كانت نسبة قولٍ غير مؤكدة فقل ذلك مرة واحدة بإيجاز.
+- لا تذكر تفاصيل لا تليق بمقام النشر العام أو تُفهم على غير وجهها، واختر اللفظ المهذّب.
+- الأرقام بصيغة واحدة في المنشور كله (1، 2، 3)، والتعداد بالنقاط أو بالأرقام لا بخليط منهما.
+- الوسوم من صلب الموضوع فقط، عربية، بلا وسوم بلدان أو وسوم عامة لا علاقة لها بالمنشور.
+- السؤال الختامي محدد ويرتبط بالفكرة، لا سؤالاً عاماً.`;
 const STYLE = 'اكتب بالعربية الفصحى المبسطة بأسلوب إنساني طبيعي، بلا حشو ولا عبارات آلية، ولا تخترع مصدراً أو معلومة غير موجودة في المدخلات.';
 
 const SRC_SYS = `أنت باحث توثيق علمي دقيق. مهمتك: إيجاد المصدر الأصلي الموثوق للفائدة المعطاة باستعمال البحث في الويب.
@@ -101,6 +110,7 @@ ${String(p.cons || '').slice(0, 30000)}
 - لا تفاصيل من قضايا حقيقية ولا قصة يُعرف أصحابها.
 - النبرة رحيمة وواضحة، بلا تشهير بطرف في الأسرة، وبلا إثارة للغضب أو القلق لأجل الانتشار. نأخذ الفائدة العملية والدهشة.
 - اللغة: فصحى مبسّطة، ونص الريلز بلهجة بيضاء يفهمها العربي في أي بلد. ${STYLE}
+${PW_LANG}
 أجب بـ JSON صالح فقط بلا أي نص قبله أو بعده، وبلا علامات تنسيق، وتجنّب علامة التنصيص المزدوجة داخل النصوص (استعمل « »):
 {"ig":"كابشن إنستغرام لا يتجاوز 1800 حرف: سطر افتتاحي قوي، ثم الفكرة في فقرات قصيرة، ثم سؤال للتفاعل، ثم المصدر، ثم 3 إلى 5 وسوم عربية",
 "slides":${p.fmt === 'car' ? '[{"t":"عنوان الشريحة","b":"نصها في سطرين بالأكثر"}]' : 'null'},
@@ -109,6 +119,16 @@ ${String(p.cons || '').slice(0, 30000)}
 "x":"تغريدة واحدة لا تتجاوز 260 حرفاً، أو سلسلة من 3 إلى 5 تغريدات مفصولة بسطر فيه --- فقط، تُختم بسؤال يستدعي الردود",
 "wa":"فائدة قصيرة لقناة واتساب لا تتجاوز 500 حرف، بصياغة دافئة، تُختم بالمصدر"}`;
   }
+  if (mode === 'weekedit') return `أنت مدقّق لغوي ومحرر أول لحساب يحيى الحربي «باحث ومستشار أسري». أمامك مسودة منشور كتبها محرر آخر من فائدة في مكتبة يحيى. مهمتك أن تراجعها جملةً جملة قبل أن يراها يحيى، وتعيدها مصحّحة.
+افحص كل جملة في كل الحقول، واسأل: هل لها معنى واضح؟ هل هي عربية طبيعية لا مترجمة؟ هل تضيف شيئاً؟ هل تطابق الفائدة الأصلية ولا تزيد عليها؟
+- احذف أو أعد صياغة كل جملة ركيكة أو غامضة أو بلا معنى أو مكررة أو حشو، وكل عبارة متكلّفة منقولة من الفائدة (إلا المقتبس بين « » والآيات والأحاديث فتبقى بلفظها).
+- الصوت: الحساب حساب يحيى نفسه. إن وجدت «يرى يحيى الحربي» أو «يقول الحربي» أو أي ذكر له بضمير الغائب فحوّله إلى صوته المباشر. ${p.mine ? 'والفائدة من كتابته هو: احذف أي سطر مصدر ينسبها إليه أو إلى غيره.' : 'وأبقِ سطر المصدر كما هو في المدخلات دون زيادة.'}
+- لا تضف معلومة أو مصدراً أو رقماً ليس في الفائدة الأصلية.
+- وحّد صيغة الأرقام، واحذف الوسوم التي ليست من صلب الموضوع.
+- حافظ على البنية والحدود: كابشن إنستغرام حتى 1800 حرف، والتغريدة حتى 260 حرفاً وبين التغريدات سطر فيه --- فقط، وقناة واتساب حتى 500 حرف، وعدد الشرائح كما هو.
+- إن كان الحقل سليماً فأعده كما هو؛ لا تغيّر لأجل التغيير.
+${PW_LANG}
+أجب بـ JSON صالح فقط بالمفاتيح نفسها (ig, slides, reel, fb, x, wa)، وأضف مفتاح "fix" فيه قائمة قصيرة بما أصلحته (سطر لكل إصلاح، 6 أسطر بالأكثر). تجنّب علامة التنصيص المزدوجة داخل النصوص.`;
   if (mode === 'lab') return `أنت «مختبر الأفكار» ليحيى الحربي، باحث ومستشار أسري يجمع الشريعة والقانون وعلم النفس والاجتماع. تعالج الفكرة بمنهجه الثابت، وتجمع التفكير الناقد والإبداعي معاً:
 1) الصياغة والتصنيف: عنوان قصير، وصياغة محكمة في جملة أو جملتين، والمجال (شرعي، قانوني، نفسي، أسري، زوجي، تربوي، اجتماعي، شخصي، تطويري، فكري...)، ونوع الفكرة من: فلسفية، فكرية، نظرية، نموذج تفسيري، إصلاحية، مهارية تطبيقية، بحثية أكاديمية، إعلامية أو محتوى، استثمارية، مؤسسية، استشرافية، حضارية أو هوية.
 2) الفرز السريع: هل تستحق الحفظ؟ ولماذا في سطر.
@@ -341,6 +361,7 @@ function userMsg(mode, p) {
   if (mode === 'kw') return String(p.q || '').slice(0, 200);
   if (mode === 'statsai') return 'أرقام المنشورات (التاريخ · الصيغة · الوصول · الإرسال · الحفظ · التعليقات · بداية النص):\n' + (p.rows || []).slice(0, 40).map(r => String(r).slice(0, 260)).join('\n') + (p.extra ? '\n\n' + String(p.extra).slice(0, 1500) : '');
   if (mode === 'weekpost') return `الفائدة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}\nالتوثيق: ${String(p.cite || 'لا يوجد').slice(0, 300)}${p.note ? '\n\nملاحظات يحيى على هذا المنشور، طبّقها بدقة: ' + String(p.note).slice(0, 1200) : ''}${p.prev ? '\n\nالنسخة السابقة (عدّل عليها ولا تبدأ من الصفر):\n' + String(p.prev).slice(0, 4000) : ''}`;
+  if (mode === 'weekedit') return `الفائدة الأصلية:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}\nالتوثيق: ${String(p.cite || 'لا يوجد').slice(0, 300)}\n\nصيغة إنستغرام: ${String(p.fmt || '')}\n\nالمسودة للمراجعة:\n${String(p.draft || '').slice(0, 9000)}`;
   if (mode === 'lab') return `الفكرة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 4000)}\n\nالسجل (أفكار المختبر):\n${(p.log || []).slice(0, 60).map(x => `L${x.no}: ${String(x.ttl || '').slice(0, 90)}${x.unit ? ' [وحدة: ' + x.unit + ']' : ''}`).join('\n') || 'فارغ'}\n\nالوحدات القائمة: ${(p.units || []).map(u => u.name).join('، ') || 'لا شيء'}\n\nالمكتبة (أقرب الفوائد):\n${(p.nb || []).slice(0, 12).map((x, k) => `N${k + 1}: ${String(x.t || '').slice(0, 90)} — ${String(x.s || '').slice(0, 160)}`).join('\n') || 'لا شيء'}`;
   if (mode === 'cmd') { const it = p.item || {}; return `الأمر: ${String(p.cmd || '').slice(0, 1500)}\n\nالبطاقة:\nالعنوان: ${String(it.title || '').slice(0, 200)}\nمكانها الحالي: ${String(it.field || '')} › ${String(it.notebook || '')}${it.topic ? ' › ' + String(it.topic) : ''}\nالنوع: ${String(it.type || '')} | الدرجة: ${String(it.degree || '')} | فيها صورة: ${it.img ? 'نعم' : 'لا'}${it.pend ? ' | ينتظر اعتماده: ' + String(it.pend) : ''}\nالنص: ${String(it.text || '').slice(0, 1500)}\n\nالمكتبات والرفوف:\n${(p.libs || []).map(l => `${l.n}: ${(l.nb || []).join('، ')}`).join('\n').slice(0, 6000)}\n\nالأنواع: ${(p.types || []).join('، ')}\nالدرجات: ${(p.degrees || []).join('، ')}`; }
   if (mode === 'rvp') return (p.items || []).slice(0, 12).map(x => `[${x.c}] النوع: ${String(x.ty || '')} | الرف: ${String(x.nb || '')}\nالعنوان: ${String(x.h || '').slice(0, 120)}\nالنص: ${String(x.t || '').slice(0, 1500)}${x.av ? `\nتجنّب: ${String(x.av).slice(0, 200)}` : ''}`).join('\n\n');
@@ -421,7 +442,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' || mode === 'titles' || mode === 'weekpost' ? 6000 : mode === 'rvp' || mode === 'lab' ? 3500 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' || mode === 'titles' || mode === 'weekpost' || mode === 'weekedit' ? 6000 : mode === 'rvp' || mode === 'lab' ? 3500 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });
