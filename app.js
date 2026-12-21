@@ -186,8 +186,8 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const rememberUser=u=>{try{if(u)localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}));}catch(e){}};
 const cachedUser=()=>{try{return JSON.parse(localStorage.getItem('lastUser')||'null')}catch(e){return null}};
 let user=null,synced={},busy=false,cstat=cloud?'off':'local';
-const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,ref:refHas(i.ref)?i.ref:null,fu:i.fu||null,stage:i.stage||'',qa:i.qa&&i.qa.length?i.qa:null,mem:i.mem||null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
-const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,fu:r.fu&&typeof r.fu==='object'?r.fu:null,stage:r.stage||'',qa:Array.isArray(r.qa)?r.qa:[],mem:r.mem&&typeof r.mem==='object'?r.mem:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
+const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,ref:refHas(i.ref)?i.ref:null,fu:i.fu||null,stage:i.stage||'',qa:i.qa&&i.qa.length?i.qa:null,mem:i.mem||null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,fs_s:i.fs_s==null?null:i.fs_s,fs_d:i.fs_d==null?null:i.fs_d,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
+const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,fu:r.fu&&typeof r.fu==='object'?r.fu:null,stage:r.stage||'',qa:Array.isArray(r.qa)?r.qa:[],mem:r.mem&&typeof r.mem==='object'?r.mem:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,fs_s:r.fs_s==null?null:Number(r.fs_s),fs_d:r.fs_d==null?null:Number(r.fs_d),srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
 function save(){persistLocal();
@@ -1784,9 +1784,9 @@ function qnApply(id){const i=S.items.find(x=>x.id===id);if(!i)return;const j=arc
  delete QSUG[id];qsSave();save();closeSheet();render();
  toast(`نُقلت إلى ${i.field}${i.notebook?' › '+i.notebook:''} ✓ — للتراجع اضغط هنا`);const te=$('#toast');te.style.pointerEvents='auto';te.onclick=()=>{qnUndo();te.onclick=null};clearTimeout(toast.t);toast.t=setTimeout(()=>{te.classList.remove('on');te.style.pointerEvents='';te.onclick=null},5000)}
 function qnUndo(){const te=$('#toast');te.style.pointerEvents='';if(!archUndo)return;const i=S.items.find(x=>x.id===archUndo.id);if(i){Object.assign(i,archUndo.prev);save();render();toast('أُعيدت الملاحظة كما كانت')}archUndo=null}
-/* ---------- المراجعة المتباعدة على طريقة أنكي (SM-2) ---------- */
+/* ---------- المراجعة المتباعدة: FSRS (افتراضياً) أو SM-2 ---------- */
 const DAY=864e5,MIN=6e4;
-const SRSD={newDay:20,revDay:200,learn:[1,10],relearn:[10],grad:1,easy:4,ease:2.5,easyBonus:1.3,hard:1.2,minEase:1.3,maxIvl:36500};
+const SRSD={algo:'fsrs',ret:0.9,newDay:20,revDay:200,learn:[1,10],relearn:[10],grad:1,easy:4,ease:2.5,easyBonus:1.3,hard:1.2,minEase:1.3,maxIvl:36500};
 const srsCfg=()=>{try{return Object.assign({},SRSD,JSON.parse(localStorage.getItem('srscfg')||'{}'))}catch(e){return {...SRSD}}};
 const sod=(t=Date.now())=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const eod=()=>sod()+DAY-1;
@@ -1806,8 +1806,38 @@ function nextCard(q){const now=Date.now();const l=q.learn.filter(i=>i.next<=now)
  // تناوب بين الجديد والمراجعة كما في أنكي
  if(q.rev.length&&(!q.nw.length||(S.revCount||0)%4!==3))return q.rev[0];if(q.nw.length)return q.nw[0];if(q.rev.length)return q.rev[0];return q.learn[0]||null}
 const fuzz=d=>d<3?d:Math.round(d*(0.95+Math.random()*0.1));
+/* FSRS-5: نموذج الذاكرة بثلاثة مكونات (الاستقرار، والصعوبة، واحتمال التذكر) */
+const FW=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
+const F_DEC=-0.5,F_FAC=19/81;
+const fClampD=d=>Math.min(10,Math.max(1,d));
+const fR=(t,S)=>Math.pow(1+F_FAC*t/S,F_DEC);
+const fIvl=(S,r)=>Math.max(1,S/F_FAC*(Math.pow(r,1/F_DEC)-1));
+const fS0=g=>Math.max(0.1,FW[g-1]);
+const fD0=g=>fClampD(FW[4]-Math.exp(FW[5]*(g-1))+1);
+const fDn=(D,g)=>{const d1=D+(-FW[6]*(g-3))*(10-D)/9;return fClampD(FW[7]*fD0(4)+(1-FW[7])*d1)};
+const fSucc=(D,S,R,g)=>S*(1+Math.exp(FW[8])*(11-D)*Math.pow(S,-FW[9])*(Math.exp(FW[10]*(1-R))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1));
+const fFail=(D,S,R)=>Math.min(S,FW[11]*Math.pow(D,-FW[12])*(Math.pow(S+1,FW[13])-1)*Math.exp(FW[14]*(1-R)));
+const fShort=(S,g)=>S*Math.exp(FW[17]*(g-3+FW[18]));
+function fsInit(i){if(i.fs_s>0&&i.fs_d>0)return {S:i.fs_s,D:i.fs_d};if((i.srs==='review'||i.srs==='relearn')&&i.ivl>0){return {S:Math.max(0.5,i.ivl),D:fClampD(5+(2.5-(i.ease||2.5))*4)}}return null}
+function fsrsNext(i,g){const c=srsCfg(),now=Date.now(),r=Math.min(0.97,Math.max(0.7,+c.ret||0.9));
+ const o={srs:i.srs||'new',step:i.step||0,ease:i.ease||c.ease,ivl:i.ivl||0,lapses:i.lapses||0,reps:(i.reps||0)+1};
+ let st=fsInit(i);const days=i.lst?Math.max(0,(now-i.lst)/DAY):0;
+ if(!st){st={S:fS0(g),D:fD0(g)}}
+ else if(days<1&&o.srs!=='review'){st={S:fShort(st.S,g),D:fDn(st.D,g)}}
+ else{const R=fR(Math.max(days,0.01),st.S);st=g===1?{S:fFail(st.D,st.S,R),D:fDn(st.D,g)}:{S:fSucc(st.D,st.S,R,g),D:fDn(st.D,g)}}
+ st.S=Math.min(36500,Math.max(0.1,st.S));o.fs_s=Math.round(st.S*100)/100;o.fs_d=Math.round(st.D*100)/100;o.ease=Math.round((2.5-(st.D-5)/4)*100)/100;
+ const learning=o.srs==='new'||o.srs==='learn',steps=learning?c.learn:c.relearn;const toReview=()=>{let iv=Math.min(c.maxIvl,Math.round(fIvl(st.S,r)));if(g===4)iv=Math.max(iv,2);o.srs='review';o.step=0;o.ivl=fuzz(iv);o.next=sod()+o.ivl*DAY+4*3600e3};
+ if(o.srs==='review'){if(g===1){o.lapses++;o.srs='relearn';o.step=0;o.ivl=Math.max(1,Math.round(fIvl(st.S,r)));o.next=now+c.relearn[0]*MIN;return o}
+  let iv=Math.round(fIvl(st.S,r));const cur=i.ivl||1;if(g===2)iv=Math.max(Math.min(iv,Math.round(cur*1.2)+1),cur>1?cur:1);if(g===3)iv=Math.max(iv,cur+1);if(g===4)iv=Math.max(iv,cur+2);
+  o.ivl=Math.min(c.maxIvl,fuzz(iv));o.next=sod()+o.ivl*DAY+4*3600e3;return o}
+ if(o.srs==='new'){o.srs='learn';o.step=0}
+ if(g===1){o.step=0;o.next=now+steps[0]*MIN}
+ else if(g===2){const a=steps[o.step]||steps[0],b=steps[o.step+1];o.next=now+Math.round((b?(a+b)/2:a*1.5))*MIN}
+ else if(g===3){o.step++;if(o.step>=steps.length)toReview();else o.next=now+steps[o.step]*MIN}
+ else toReview();
+ return o}
 // يحسب الحالة التالية للبطاقة بحسب التقدير: 1 إعادة، 2 صعب، 3 جيد، 4 سهل
-function srsNext(i,g){const c=srsCfg(),now=Date.now();const o={srs:i.srs||'new',step:i.step||0,ease:i.ease||c.ease,ivl:i.ivl||0,lapses:i.lapses||0,reps:(i.reps||0)+1};
+function srsNext(i,g){if(srsCfg().algo!=='sm2')return fsrsNext(i,g);const c=srsCfg(),now=Date.now();const o={srs:i.srs||'new',step:i.step||0,ease:i.ease||c.ease,ivl:i.ivl||0,lapses:i.lapses||0,reps:(i.reps||0)+1};
  const learning=o.srs==='new'||o.srs==='learn',steps=learning?c.learn:c.relearn;
  if(learning||o.srs==='relearn'){
   if(o.srs==='new'){o.srs='learn';o.step=0}
@@ -1826,7 +1856,7 @@ function srsNext(i,g){const c=srsCfg(),now=Date.now();const o={srs:i.srs||'new',
 function fmtIvl(ms){const m=ms/MIN;if(m<60)return m<1.5?'دقيقة':Math.round(m)+' د';const h=m/60;if(h<20)return Math.round(h)+' ساعة';const d=Math.round(ms/DAY);if(d<=1)return 'يوم';if(d===2)return 'يومان';if(d<=10)return d+' أيام';if(d<31)return d+' يوماً';const mo=Math.round(d/30.4*10)/10;if(mo<12)return mo+' شهر';return Math.round(d/36.5)/10+' سنة'}
 const ivlLabel=(i,g)=>{const o=srsNext(i,g);return fmtIvl(o.next-Date.now())};
 let srsUndo=null;
-function srsGrade(id,g){const i=S.items.find(x=>x.id===id);if(!i)return;srsUndo={id,prev:{srs:i.srs,step:i.step,ease:i.ease,ivl:i.ivl,lapses:i.lapses,reps:i.reps,next:i.next,fst:i.fst,lst:i.lst}};
+function srsGrade(id,g){const i=S.items.find(x=>x.id===id);if(!i)return;srsUndo={id,prev:{fs_s:i.fs_s,fs_d:i.fs_d,srs:i.srs,step:i.step,ease:i.ease,ivl:i.ivl,lapses:i.lapses,reps:i.reps,next:i.next,fst:i.fst,lst:i.lst}};
  const wasState=i.srs;const o=srsNext(i,g);Object.assign(i,o);const now=Date.now();if(!i.fst)i.fst=now;i.lst=now;if(wasState==='review')S.revCount=(S.revCount||0)+1;
  S.rv={show:false,typed:''};save();render();
  if(sb&&user)sb.from('srs_log').insert({item_id:id,grade:g,state:wasState,ivl:o.ivl,at:now}).then(()=>{})}
@@ -1843,7 +1873,7 @@ function vReview(){S.rv=S.rv||{show:false,typed:''};
   <div class="card srsst"><div><b>${st.today}</b><span>بطاقة اليوم</span></div><div><b>${st.streak}</b><span>أيام متتالية</span></div><div><b>${st.mature}</b><span>راسخة</span></div><div><b>${st.nw}</b><span>لم تُدرس</span></div></div>
   <div class="card" style="padding:6px 14px"><div class="deck hd2"><span>المجموعة</span><span class="dc"><b class="cn">جديد</b><b class="cl">تعلّم</b><b class="cr">مراجعة</b></span></div>${deckRows()}</div>
   ${q.total?`<button class="btn w" style="width:100%;margin-top:6px" data-act="rv_start">${ic('play')} ابدأ الدراسة (${q.total})</button>`:`<div class="empty" style="padding:18px 0">${ic('check').replace('class="i"','class="i" style="width:40px;height:40px;color:var(--ok)"')}<div style="margin-top:6px;font-weight:600;color:var(--ink)">أنجزت مراجعة اليوم في هذه المجموعة</div>${q.newLeft?`بقي ${q.newLeft} بطاقة جديدة؛ تُعرض ${c.newDay} منها كل يوم.`:''}</div>`}
-  <div class="spnote">كل فائدة بطاقة: ترى عنوانها فتستحضر مضمونها، ثم تكشف الجواب وتقيّم تذكّرك، فيحدد البرنامج موعد ظهورها التالي بخوارزمية أنكي (SM-2): ما تتقنه يتباعد، وما تنساه يعود قريباً.</div>`}
+  <div class="spnote">كل فائدة بطاقة: ترى عنوانها فتستحضر مضمونها، ثم تكشف الجواب وتقيّم تذكّرك، فيحدد البرنامج موعد ظهورها التالي بخوارزمية ${c.algo==='sm2'?'أنكي (SM-2)':'FSRS التي تقدّر احتمال تذكرك لكل بطاقة وتعيدها قبل أن تنساها بقليل، عند نسبة تذكر '+Math.round((+c.ret||0.9)*100)+'%'}: ما تتقنه يتباعد، وما تنساه يعود قريباً.</div>`}
  const q=srsQueue(S.deck||'');let i=S.rvForce?S.items.find(x=>x.id===S.rvForce):nextCard(q);S.rvForce=null;
  if(!i){S.rvOn=false;markStudyDay();return `<div class="empty">${ic('check').replace('class="i"','class="i" style="width:44px;height:44px;color:var(--ok)"')}<div style="margin-top:8px;font-size:18px;font-weight:600;color:var(--ink)">أحسنت، أنهيت جلسة اليوم</div><a data-act="rv_home" style="color:var(--primary);cursor:pointer">العودة إلى المجموعات</a></div>`}
  if(q.learn.length&&!q.rev.length&&!q.nw.length&&i.next>Date.now()&&!S.rv.show){const w=Math.ceil((i.next-Date.now())/MIN);return `<div class="empty">بقيت بطاقات في مرحلة التعلّم، أقربها بعد ${w} دقيقة.<div class="row" style="justify-content:center;margin-top:12px"><button class="btn s" data-act="rv_now" data-id="${i.id}">اعرضها الآن</button><button class="btn g" data-act="rv_home">لاحقاً</button></div></div>`}
@@ -1857,11 +1887,13 @@ function vReview(){S.rv=S.rv||{show:false,typed:''};
  :`<button class="btn w" style="width:100%" data-act="rv_show">إظهار الجواب</button>`}
  <div class="rvfoot"><a data-act="open" data-id="${i.id}">فتح الفائدة</a> · <a data-act="rv_susp" data-id="${i.id}">استبعاد من المراجعة</a></div>`}
 function sheetSrsCfg(){const c=srsCfg();openSheet(`<div class="hd"><h2>إعدادات المراجعة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card"><label class="l">بطاقات جديدة في اليوم</label><input id="s_new" class="f" type="number" min="0" max="500" value="${c.newDay}">
+ <div class="card"><label class="l" style="margin-top:0">الخوارزمية</label><select id="s_algo" class="f"><option value="fsrs" ${c.algo!=='sm2'?'selected':''}>FSRS — تتعلم نمط ذاكرتك (الأحدث)</option><option value="sm2" ${c.algo==='sm2'?'selected':''}>SM-2 — أنكي الكلاسيكية</option></select>
+ <label class="l">نسبة التذكر المطلوبة (لـFSRS)</label><select id="s_ret" class="f">${[0.8,0.85,0.9,0.93,0.95].map(v=>`<option value="${v}" ${Math.abs((+c.ret||0.9)-v)<0.001?'selected':''}>${Math.round(v*100)}%${v===0.9?' (موصى بها)':v>0.9?' — مراجعات أكثر':' — مراجعات أقل'}</option>`).join('')}</select>
+ <label class="l">بطاقات جديدة في اليوم</label><input id="s_new" class="f" type="number" min="0" max="500" value="${c.newDay}">
  <label class="l">حد المراجعات في اليوم</label><input id="s_rev" class="f" type="number" min="10" max="2000" value="${c.revDay}">
  <label class="l">خطوات التعلّم بالدقائق</label><input id="s_learn" class="f" value="${c.learn.join(' ')}">
- <label class="l">الفاصل عند التخرّج (أيام)</label><input id="s_grad" class="f" type="number" min="1" value="${c.grad}">
- <label class="l">الفاصل عند «سهل» (أيام)</label><input id="s_easy" class="f" type="number" min="1" value="${c.easy}">
+ <label class="l">الفاصل عند التخرّج (أيام، لـSM-2)</label><input id="s_grad" class="f" type="number" min="1" value="${c.grad}">
+ <label class="l">الفاصل عند «سهل» (أيام، لـSM-2)</label><input id="s_easy" class="f" type="number" min="1" value="${c.easy}">
  <div class="spnote">القيم الافتراضية هي قيم أنكي نفسها. البطاقات المستبعدة: ${S.items.filter(i=>i.srs==='susp').length}${S.items.some(i=>i.srs==='susp')?` · <a href="#" data-act="rv_unsusp">أعدها كلها</a>`:''}</div>
  <div class="row" style="margin-top:12px"><button class="btn w" data-act="rv_cfgsave">حفظ</button><button class="btn g" data-act="rv_reset">إعادة الافتراضي</button></div></div>`)}
 document.addEventListener('keydown',e=>{if(S.tab!=='review'||!S.rvOn||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))return;
@@ -1928,8 +1960,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.73';
+const APP_VER='1.74';
 const CHLOG=[
+['1.74','21 ديسمبر 2026','المراجعة بخوارزمية FSRS',['صارت المراجعة المتباعدة تعمل بخوارزمية FSRS: تقدّر لكل بطاقة استقرارها وصعوبتها واحتمال تذكرك لها، وتعيدها قبل أن تنساها بقليل.','تختار نسبة التذكر المطلوبة من إعدادات المراجعة (90% موصى بها)، ويمكن الرجوع إلى SM-2.','البطاقات القديمة تنتقل تلقائياً عند أول مراجعة لها دون أن تفقد تاريخها.']],
 ['1.73','21 ديسمبر 2026','بطاقة لكل كتاب',['زر في الإعدادات ← المحتوى والتعلّم يقرأ صور «قائمة الكتب» بالذكاء، ويُنشئ لكل كتاب بطاقة مستقلة: الغلاف، والعنوان، والمؤلف، والناشر، والموضوع، وملخص إن كان الكتاب معروفاً. بطاقات الناشرين الأصلية تبقى كما هي.','حذف فائدة لا يحذف صورة تستعملها فائدة أخرى.']],
 ['1.72','21 ديسمبر 2026','التصنيف المحكم',['دستور التصنيف: تعريف لكل مكتبة ورف، فيه ما يدخل وما لا يدخل وأين يذهب، ويُعدَّل من الإعدادات ← البيانات.','القرار يمر بخطوات ثابتة: القاعدة، ثم الدستور، ثم النظائر (أين وُضعت أقرب الفوائد)، ثم تصحيحاتك، بنموذج أدق.','ميزان ثقة: ما تيقّنه يُعتمد، وما تردد فيه يعرض عليك اقتراحاته بأسبابها لتختار، ويتعلم من اختيارك.','سجل النقل: كل نقل بمصدره ووجهته وسببه، مع الإرجاع والبحث «أين ذهبت فائدتي؟».','مراجعة الاتساق: تكشف بالمعنى الفوائد التي تبدو في غير رفها، بلا كلفة ذكاء.']],
 ['1.71','21 ديسمبر 2026','تصنيف أوضح وقابل للتعديل',['اضغط وجهة أي ملاحظة سريعة (← المكتبة › الرف ✎) لترى سبب التصنيف وتعدّله يدوياً: اعتماد التصنيف، أو النقل فوراً دون تحرير.','قاعدة ثابتة: أفكار تطوير التطبيق والنقاش مع Claude تذهب إلى صندوق الأفكار › أفكار للمتابعة › تطوير التطبيق، وما تكتبه بصيغة المتكلم لا يُعدّ حكمة.','الذكاء يتعلم من تصحيحاتك، ويمكنك مسح ما تعلّمه.','صفحة «معايير التصنيف» تشرح القواعد بالترتيب.','العنوان صار يلخّص فكرة الفائدة بدل أول سطر منها، ويبقى أول سطر في نص البطاقة. الفوائد الجديدة تُعنوَن تلقائياً، والقديمة بزر «عناوين تلخّص الفكرة» في الإعدادات ← المحتوى والتعلّم.']],
@@ -2100,7 +2133,7 @@ const A={
  rv_deck:d=>{S.deck=d.k;try{localStorage.setItem('deck',d.k)}catch(e){}render()},rv_start:()=>{S.rvOn=true;S.rv={show:false,typed:''};window.scrollTo(0,0);render()},rv_home:()=>{if(S.rvOn)markStudyDay();S.rvOn=false;render()},
  rv_show:()=>{const t=$('#rv_typed');S.rv={show:true,typed:t?t.value.trim():''};render()},rv_g:d=>{srsGrade(d.id,+d.g);markStudyDay()},rv_undo:()=>srsUndoLast(),rv_now:d=>{S.rvForce=d.id;render()},
  rv_susp:d=>{const i=S.items.find(x=>x.id===d.id);if(!confirm('استبعاد هذه الفائدة من المراجعة؟ تبقى في مكتبتك، ويمكن إعادتها من إعدادات المراجعة.'))return;i.srs='susp';save();S.rv={show:false,typed:''};render();toast('استُبعدت من المراجعة')},
- rv_cfg:()=>sheetSrsCfg(),rv_cfgsave:()=>{const c={newDay:Math.max(0,+$('#s_new').value||0),revDay:Math.max(10,+$('#s_rev').value||200),learn:$('#s_learn').value.split(/[\s,،]+/).map(Number).filter(x=>x>0),grad:Math.max(1,+$('#s_grad').value||1),easy:Math.max(1,+$('#s_easy').value||4)};if(!c.learn.length)c.learn=[1,10];localStorage.setItem('srscfg',JSON.stringify(c));closeSheet();render();toast('حُفظت الإعدادات')},
+ rv_cfg:()=>sheetSrsCfg(),rv_cfgsave:()=>{const c={algo:$('#s_algo').value,ret:+$('#s_ret').value||0.9,newDay:Math.max(0,+$('#s_new').value||0),revDay:Math.max(10,+$('#s_rev').value||200),learn:$('#s_learn').value.split(/[\s,،]+/).map(Number).filter(x=>x>0),grad:Math.max(1,+$('#s_grad').value||1),easy:Math.max(1,+$('#s_easy').value||4)};if(!c.learn.length)c.learn=[1,10];localStorage.setItem('srscfg',JSON.stringify(c));closeSheet();render();toast('حُفظت الإعدادات')},
  rv_reset:()=>{localStorage.removeItem('srscfg');closeSheet();render();toast('أُعيدت قيم أنكي الافتراضية')},rv_unsusp:()=>{S.items.forEach(i=>{if(i.srs==='susp')i.srs=i.reps?'review':'new'});save();closeSheet();render();toast('أُعيدت البطاقات المستبعدة')},
  login:()=>login(false),signup:()=>login(true),resend:(d,el,e)=>{e&&e.preventDefault&&e.preventDefault();resendConf()},logout,
  c_save:saveCapture,
