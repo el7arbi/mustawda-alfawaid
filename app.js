@@ -14,7 +14,7 @@ const SHELVES=[
  {n:'التنمية البشرية',c:'#FB923C',nb:['تطوير الذات','مهارات الحياة','القيادة والتخطيط','التدريب والكوتشنج','تمارين وتطبيقات']},
  {n:'الاقتصاد وإدارة الأعمال',c:'#A3E635',nb:['الإدارة','ريادة الأعمال','الاقتصاد والمال']},
  {n:'مكتبتي الخاصة',c:'#FDE68A',nb:['الملخصات','كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','مقالاتي في سبستيك','الهوية والرؤية والمنهج','برنامج البيت السعيد','مجتمعاتي ومبادراتي','الكتب والرغبات المعرفية','روابط وبرامج']},
- {n:'صندوق الأفكار',c:'#94A3B8',nb:['الأفكار السريعة','أفكار للمتابعة','للفرز','أفكار جديدة','خزنة الأفكار الإبداعية','تساؤلات']}];
+ {n:'صندوق الأفكار',c:'#94A3B8',nb:['الأفكار السريعة','أفكار للمتابعة','للفرز','أفكار جديدة','خزنة الأفكار الإبداعية','تساؤلات','المهام']}];
 const DOMAINS=SHELVES;
 /* ---------- رموز المكتبات والرفوف ---------- */
 const LIB_E={'الشريعة الإسلامية':'🕌','القانون':'⚖️','علم النفس':'🧠','الأسرة':'🏡','علم الاجتماع':'🌍','الفلسفة والفكر':'🦉','الآداب والرقائق والحكمة':'🌿','اللغة والبلاغة':'🖋️','التاريخ والسير والأعلام':'📜','التنمية البشرية':'🌱','الاقتصاد وإدارة الأعمال':'📈','مكتبتي الخاصة':'🗂️','صندوق الأفكار':'💡'};
@@ -25,7 +25,7 @@ const SHELF_E={'الفقه وأصوله':'📗','الحديث النبوي':'�
 'علم الاجتماع العام':'🌍','الظواهر الاجتماعية':'👥','دراسات وإحصائيات':'📊','الفلسفة':'🦉','الفكر والإصلاح':'🕊️','الإعصار الفكري':'🌪️','المعرفة والتفكير':'🧠',
 'النحو واللغة':'🔤','الأدب':'📚','الشعر':'🎼','الحِكم':'💎','الأمثال الشعبية':'🗨️','تطوير الذات':'🚀','مهارات الحياة':'🧰','القيادة والتخطيط':'🗺️','التدريب والكوتشنج':'🎓','تمارين وتطبيقات':'🏋️',
 'الإدارة':'🗃️','ريادة الأعمال':'💼','الاقتصاد والمال':'💰','الملخصات':'📝','كتاباتي ومقالاتي':'✒️','مؤلفاتي وأبحاثي':'📕','تغريداتي':'🐦','منشوراتي في إنستغرام':'📸','مقالاتي في سبستيك':'📰','الهوية والرؤية والمنهج':'🧬','برنامج البيت السعيد':'📻','مجتمعاتي ومبادراتي':'🤲','موشكا والعطور':'🌸','الدراسة الجامعية':'🎓','الذكاء الاصطناعي':'🤖','الكتب والرغبات المعرفية':'📚','روابط وبرامج':'🔗','ثقافة عامة':'🌐','شخصيات وأعلام':'👤','مقالات مفيدة':'📄','مصطلحات ومفاهيم':'🏷️',
-'الأفكار السريعة':'⚡','أفكار للمتابعة':'🔔','للفرز':'🧺','أفكار جديدة':'💡','خزنة الأفكار الإبداعية':'🔐','تساؤلات':'❓'};
+'الأفكار السريعة':'⚡','أفكار للمتابعة':'🔔','للفرز':'🧺','أفكار جديدة':'💡','خزنة الأفكار الإبداعية':'🔐','تساؤلات':'❓','المهام':'✅'};
 const KW_E=[[/العلاقة الزوجية|العلاقات|حب|مودة|عاطف/,'💞'],[/زوجي|زوجة|الزوجين|الزواج|طلاق|الطلاق|خطبة|مهر|المطلقة|نفقة|حضانة/,'💍'],[/قرآن|آية|تفسير|سورة/,'📖'],[/الحديث النبوي|حديث نبوي|ﷺ|رسول الله|قال النبي/,'📿'],[/فقه|فقهي|حلال|حرام|فتوى/,'🕌'],[/دعاء|ذكر|أذكار/,'🤲'],[/محكمة|قاض|قضاء|حكم قضائي|نقض|تمييز|استئناف/,'🏛️'],[/عقد|عقود|التزام|فسخ/,'📜'],[/تنفيذ|حجز/,'🔨'],[/إثبات|بينة|قرينة|شهادة|إقرار/,'🔍'],[/جريمة|جنائ|عقوبة|سجن|حبس/,'🛡️'],[/قانون|قانوني|تشريع|مادة|نص/,'⚖️'],
 [/أسرة|أسري|الأسر/,'🏡'],[/طفل|أطفال|الأبناء|تربية|مراهق/,'👨‍👧'],[/قلق|اكتئاب|صدمة|نفسي|مشاعر|انفعال/,'🧠'],[/علاج|إرشاد|جلسة|معالج/,'🛋️'],[/قيادة|إدارة|تخطيط|هدف|أهداف/,'🧭'],[/مال|اقتصاد|استثمار|تجارة|شركة/,'💰'],[/لغة|نحو|إعراب|بلاغة|كلمة/,'🔤'],[/قصيدة|الشعر|شاعر/,'🎼'],[/حكمة|حكم /,'💎'],[/بحث|منهج|دراسة|علمي/,'🔬'],[/كتاب|قراءة|مكتبة/,'📚'],[/فكرة|خاطرة|إبداع/,'💡'],[/سؤال|تساؤل|لماذا|كيف/,'❓'],[/مجتمع|اجتماع|ظاهرة/,'🌍'],[/ذكاء اصطناعي|AI|تقنية/,'🤖']];
 const libE=n=>LIB_E[n]||'📁';
@@ -105,6 +105,23 @@ const OLDF={'الوارد':['صندوق الأفكار',''],'شريعة':['ال�
 const shelf=n=>SHELVES.find(d=>d.n===n)||SHELVES[SHELVES.length-1];
 const TYPES=['كتاب','بحث/مقال','آية','حديث','نص تشريعي','حكم قضائي','محاضرة','تغريدة','محادثة','تجربة','أخرى'];
 const DEGREES=['نص منقول','تلخيص','تأليفي','فكرة | خاطرة'];
+/* ---------- طبيعة ما يُكتب (v1.88): فائدة · فكرة · خاطرة · مهمة ---------- */
+const NAT={fw:['📚','فائدة','معلومة أو نص من مصدر'],idea:['💡','فكرة','قابلة للتطوير والإنتاج'],kh:['💭','خاطرة','تأمل أو شعور شخصي'],task:['✅','مهمة','عمل عليك إنجازه']};
+const TSK_ST={todo:['○','لم تبدأ'],doing:['◐','جارية'],done:['✓','أُنجزت']};const TASK_NB='المهام';
+const MINE_DEG=['فكرة | خاطرة','خاطرتي','خاطرة وفكرة'];
+function natGuess(t,s){t=String(t||'').trim();if(!t)return '';const f=t.slice(0,200),W='(?=[\\s،,.:!؟?]|$)';
+ if(new RegExp('^[\\s\\-•☐✅*]*(?:مهمة|مهمّة|تذكير|ذكّرني|ذكرني|يجب أن|يجب علي|عليّ أن|علي أن|لازم|لا تنس|لا أنسى|أرسل|راسل|اتصل ب|كلّم|كلم|راجع|اشترِ|اشتري|احجز|سجّل|سجل|ادفع|جهّز|جهز|أكمل|أنجز|سلّم|سلم|قدّم|حضّر|اطبع|todo)'+W).test(f))return 'task';
+ if(s&&(s.degree==='نص منقول'||s.degree==='تلخيص'||s.source)||/^["«“]/.test(t)||/\n\s*[—–]\s*\S/.test(t))return 'fw';
+ if(/(?:أشعر|شعرت|أحسست|أحس |تأملت|تأمّلت|خطر ببالي|خاطرة|في داخلي|يا رب|يارب|قلبي|روحي|حنين|اشتقت)/.test(f))return 'kh';
+ if(/(?:فكرة|مشروع|اقتراح|أقترح|ماذا لو|لماذا لا|لم لا|يمكن أن|يمكنني|سلسلة|كتاب عن|بحث عن|بحث في|مقال عن|مقالة|محاضرة|دورة|تطبيق|منشور|برنامج|إشكالية|[؟?])/.test(f))return 'idea';
+ return s&&MINE_DEG.includes(s.degree)?'idea':'fw'}
+const natOf=i=>i.nat&&NAT[i.nat]?i.nat:(i.task&&i.task.st)?'task':(i.lab&&i.lab.no)||i.idea?'idea':MINE_DEG.includes(i.degree)?(natGuess(i.text,{degree:'فكرة | خاطرة'})==='kh'?'kh':'idea'):'fw';
+const tskOpen=i=>natOf(i)==='task'&&i.task&&i.task.st!=='done';
+const tskLate=i=>tskOpen(i)&&i.task.due&&i.task.due<(i.task.time?Date.now():new Date().setHours(0,0,0,0));
+function tskWhen(i){const t=i.task||{};if(!t.due)return 'بلا موعد';const t0=new Date();t0.setHours(0,0,0,0);const dd=Math.round((new Date(t.due).setHours(0,0,0,0)-t0)/864e5);
+ const d=dd===0?'اليوم':dd===1?'غداً':dd===-1?'أمس':dd<0?'متأخرة '+(-dd)+' أيام':dd<7?nf({weekday:'long'}).format(new Date(t.due)):nf({day:'numeric',month:'long'}).format(new Date(t.due));
+ return d+(t.time?' · '+nf({hour:'numeric',minute:'2-digit'}).format(new Date(t.due)):'')}
+const natBd=i=>{const n=natOf(i);if(n==='fw')return `<span class="bd">${esc(i.degree)}</span>`;if(n==='task'){const t=i.task||{},st=TSK_ST[t.st]||TSK_ST.todo;return `<span class="bd nat tsk ${tskLate(i)?'late':''} ${t.st==='done'?'dn':''}">✅ ${st[1]}${t.st!=='done'?' · '+tskWhen(i):''}</span>`}return `<span class="bd nat">${NAT[n][0]} ${NAT[n][1]}</span>`};
 const dcol=n=>shelf(n).c;
 const IC={fold:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>',down:'<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',grad:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/>',
  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>',
@@ -214,6 +231,7 @@ function ibxRows(){const R=[],now=Date.now(),L=S.items.filter(i=>!isVault(i));
  const P=L.filter(pendHas).length,Sr=L.filter(inSort).length;if(P)R.push({cat:'lib',pri:4,ic:'⏳',lab:'بانتظار اعتمادك',v:P,act:'inbox',k:'p'});if(Sr)R.push({cat:'lib',pri:5,ic:'🧺',lab:'بطاقات للفرز',v:Sr,act:'inbox',k:'s'});
  const LE=L.filter(i=>i.lab&&i.lab.st==='eval').length;if(LE)R.push({cat:'lib',pri:4,ic:'🧪',lab:'أفكار تنتظر قرارك',v:LE,act:'ibx_lab',k:''});
  const F=L.filter(fuDue).length;if(F)R.push({cat:'me',pri:3,ic:'🔔',lab:'متابعات مستحقة',v:F,act:'inbox_fu',k:''});
+ const TL=L.filter(tskLate).length,TT=L.filter(i=>tskOpen(i)&&!tskLate(i)&&i.task.due&&dayKey(i.task.due)===dayKey(now)).length;if(TL)R.push({cat:'me',pri:1,ic:'⏰',lab:'مهام فات موعدها',v:TL,act:'inbox_pg',k:'me'});if(TT)R.push({cat:'me',pri:2,ic:'✅',lab:'مهام اليوم',v:TT,act:'inbox_pg',k:'me'});
  return R.sort((a,b)=>a.pri-b.pri)}
 function inboxHTML(){if(!S.items.length)return '';const R=ibxRows(),n=R.reduce((s,r)=>s+(r.v||1),0);
  return `<div class="ibx ${R.length?'on':''}"><div class="ibh" data-act="inbox_pg" data-k=""><i class="ibd"></i>الوارد${n?`<b class="ibn">${n}</b><small>يحتاج اطلاعك</small>`:''}<span class="ibmore">الوارد كله ›</span></div>
@@ -233,7 +251,8 @@ function vInbox(){const k=S.ibx||'';const R=ibxRows();const cnt=c=>R.filter(r=>r
   +(rv?`<div class="card ibc"><div><b>🔁 مراجعة البطاقات</b><small>${rv} بطاقة مستحقة اليوم</small></div><button class="btn s" data-act="tab" data-t="review">ابدأ</button></div>`:'');
  // الشخصي
  const F=L.filter(fuOpen).filter(i=>i.fu.due<Date.now()+3*DAY).sort((a,b)=>a.fu.due-b.fu.due);const ev=((S.cal&&S.cal.events)||[]).filter(e=>!isAppEv(e)&&dayKey(e.start)===dayKey(new Date()));
- const me=(F.length?`<div class="card"><b>🔔 متابعات الأفكار</b>${F.map(i=>`<div class="tkr ${fuDue(i)?'late':''}"><div class="tkm" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${fuLabel(i)}${i.fu.next?' · '+esc(i.fu.next):''}</small></div><div class="tks"><button data-act="fu_done" data-id="${i.id}">✓ تمت</button><button data-act="fu_snz" data-id="${i.id}">+٧ أيام</button></div></div>`).join('')}</div>`:'')
+ const T=L.filter(tskOpen).filter(i=>!i.task.due||i.task.due<Date.now()+14*DAY).sort((a,b)=>(a.task.due||9e15)-(b.task.due||9e15));
+ const me=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>✅ مهامي${T.length?' ('+T.length+')':''}</b><button class="btn g" data-act="tsk_new">＋ مهمة</button></div>${T.length?T.slice(0,10).map(i=>`<div class="tkr ${tskLate(i)?'late':''}"><div class="tkm" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${(TSK_ST[i.task.st]||TSK_ST.todo)[1]} · ${tskWhen(i)}</small></div><div class="tks">${i.task.st==='todo'?`<button data-act="tsk_st" data-from="list" data-id="${i.id}" data-k="doing">◐ بدأت</button>`:''}<button class="on" data-act="tsk_st" data-from="list" data-id="${i.id}" data-k="done">✓ أنجزت</button></div></div>`).join(''):'<div class="none">لا مهام مفتوحة ✓</div>'}</div>`+(F.length?`<div class="card"><b>🔔 متابعات الأفكار</b>${F.map(i=>`<div class="tkr ${fuDue(i)?'late':''}"><div class="tkm" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${fuLabel(i)}${i.fu.next?' · '+esc(i.fu.next):''}</small></div><div class="tks"><button data-act="fu_done" data-id="${i.id}">✓ تمت</button><button data-act="fu_snz" data-id="${i.id}">+٧ أيام</button></div></div>`).join('')}</div>`:'')
   +(ev.length?`<div class="card"><b>📅 مواعيد اليوم</b>${ev.slice(0,8).map(e=>`<div class="tkr"><div class="tkm"><b>${e.allDay?'طوال اليوم':nf({hour:'numeric',minute:'2-digit'}).format(new Date(e.start))} · ${esc(e.title)}</b></div></div>`).join('')}</div>`:'');
  const body=sec('st',st)+sec('lib',lib)+sec('me',me);
  return `<button class="lbk" data-act="nav_back"><span class="lbi">${ic('chev')}</span>${NAV.length&&NAV[NAV.length-1].tab!=='home'?'رجوع':'رجوع إلى الرئيسية'}</button><div class="scroll nbs"><span class="chip ${!k?'on':''}" data-act="ibx_tab" data-k="">الكل ${R.reduce((s,r)=>s+(r.v||1),0)}</span>${Object.entries(IBX_CAT).map(([c,[e,n]])=>`<span class="chip ${k===c?'on':''}" data-act="ibx_tab" data-k="${c}">${e} ${n} ${cnt(c)}</span>`).join('')}</div>
@@ -248,8 +267,8 @@ function pendUndo(i,k){const p=(i.pend||{})[k];if(!p)return;
  if(k==='ttl')i.title=p.ot||'';pendClr(i,k)}
 function pendOk(i,k){const ks=k?[k]:Object.keys(i.pend||{});if(ks.includes('cls')){try{clsLearn(i.text,{field:i.field,notebook:i.notebook,topic:i.topic},null,true)}catch(e){}}ks.forEach(x=>pendClr(i,x))}
 function goInbox(k){if(S.tab!=='lib')libFrom();S.tab='lib';S.inbox=k||'a';S.fieldF='';S.nbF='';S.topicF='';S.q='';S.sciShow=null;S.selMode=false;closeSheet();window.scrollTo(0,0);render()}
-const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,ref:refHas(i.ref)?i.ref:null,fu:i.fu||null,stage:i.stage||'',qa:i.qa&&i.qa.length?i.qa:null,mem:i.mem||null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,fs_s:i.fs_s==null?null:i.fs_s,fs_d:i.fs_d==null?null:i.fs_d,pr:i.pr||null,pend:pendHas(i)?i.pend:null,lab:i.lab&&i.lab.no?i.lab:null,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
-const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,fu:r.fu&&typeof r.fu==='object'?r.fu:null,stage:r.stage||'',qa:Array.isArray(r.qa)?r.qa:[],mem:r.mem&&typeof r.mem==='object'?r.mem:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,fs_s:r.fs_s==null?null:Number(r.fs_s),fs_d:r.fs_d==null?null:Number(r.fs_d),pr:r.pr||null,pend:r.pend&&typeof r.pend==='object'?r.pend:null,lab:r.lab&&typeof r.lab==='object'?r.lab:null,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
+const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,ref:refHas(i.ref)?i.ref:null,fu:i.fu||null,stage:i.stage||'',qa:i.qa&&i.qa.length?i.qa:null,mem:i.mem||null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,fs_s:i.fs_s==null?null:i.fs_s,fs_d:i.fs_d==null?null:i.fs_d,pr:i.pr||null,pend:pendHas(i)?i.pend:null,lab:i.lab&&i.lab.no?i.lab:null,nat:i.nat||null,task:i.task&&i.task.st?i.task:null,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
+const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,fu:r.fu&&typeof r.fu==='object'?r.fu:null,stage:r.stage||'',qa:Array.isArray(r.qa)?r.qa:[],mem:r.mem&&typeof r.mem==='object'?r.mem:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,fs_s:r.fs_s==null?null:Number(r.fs_s),fs_d:r.fs_d==null?null:Number(r.fs_d),pr:r.pr||null,pend:r.pend&&typeof r.pend==='object'?r.pend:null,lab:r.lab&&typeof r.lab==='object'?r.lab:null,nat:r.nat||'',task:r.task&&typeof r.task==='object'?r.task:null,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
 function save(){S.items.forEach(i=>{if(!String(i.notebook||'').trim()&&!isVault(i)&&i.field!==VAULT_LIB){i.field='صندوق الأفكار';i.notebook=SORT_SH}});persistLocal();
@@ -398,10 +417,9 @@ function itemCard(i,term){
  ${S.selMode?`<span class="pick" data-act="pick" data-id="${i.id}">${sel?ic('check'):''}</span>`:''}
  ${mStrip(i.media)}${i.title?`<div class="ttl"><span class="emo">${icoH(i.icon)}</span><span>${hl(i.title,term)}</span></div>`:''}<div class="tx">${hl(bodyNoTitle(i).replace(YTRE,'').trim()||(i.title?'':'فيديو يوتيوب'),term)}</div>
  <div class="m"><span class="bd"><i style="background:${dcol(i.field)}"></i>${i.notebook?shelfE(i.notebook):libE(i.field)} ${esc(i.notebook||i.field)}</span>
- <span class="bd">${esc(i.degree)}</span>${fuChip(i)}${srcChip(i)}
+ ${natBd(i)}${fuChip(i)}${srcChip(i)}
  ${i.topic?`<span class="bd">${esc(i.topic)}</span>`:''}
  ${i.links&&i.links.length?`<span class="bd">${ic('link').replace('class="i"','class="i" style="width:13px;height:13px"')} ${i.links.length}</span>`:''}
- ${i.idea?'<span class="bd" style="color:var(--accent)">خاطرة للمختبر</span>':''}
  ${i.fav?'<span style="color:var(--accent)">★</span>':''}${pendHas(i)?`<span class="bd pnb">⏳ بانتظار اعتمادك</span>`:''}${i.lab&&i.lab.no?`<span class="bd">🧪 #${i.lab.no} ${(LAB_ST[i.lab.st]||LAB_ST.new)[1]}</span>`:''}${S.selMode?'':`<span class="qna ita">${isVault(i)?'':`<button class="qib" data-act="mv_item" data-id="${i.id}" aria-label="نقل" title="نقل">${ic('fold')}</button>`}<button class="qib" data-act="i_copy" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="it_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button></span>`}</div>${pendBar(i)}</div>`}
 
 const BR_OUT='M70 160C40 140 40 90 75 70C95 40 140 28 180 32C225 28 275 42 300 75C322 100 325 140 305 162C296 172 281 176 268 172C240 182 200 186 165 182C130 190 95 185 70 160Z';
@@ -912,26 +930,28 @@ function render(){
 function openSheet(html){document.documentElement.classList.add('shon');$('#sheet').innerHTML='<div class="grab"></div>'+html;{const x=$('#sheet .hd [data-act=close]');if(x&&!x.previousElementSibling?.classList?.contains('hb')){const b=document.createElement('button');b.className='ib hb';b.dataset.act='go_home';b.setAttribute('aria-label','الرئيسية');b.title='الرئيسية';b.innerHTML=ic('home');x.parentNode.insertBefore(b,x);const w=document.createElement('span');w.className='hdb';x.parentNode.insertBefore(w,b);w.appendChild(b);w.appendChild(x)}}$('#ov').classList.add('on');requestAnimationFrame(()=>$('#sheet').classList.add('on'))}
 function closeSheet(){document.documentElement.classList.remove('shon');if(S.pendR){S.pendR=false;setTimeout(()=>{if(!$('#sheet').classList.contains('on'))render()},350)}if(capNew.length&&sb){sb.storage.from('media').remove(capNew);capMedia=capMedia.filter(m=>!capNew.includes(m.p));capNew=[]}$('#sheet').classList.remove('on');$('#ov').classList.remove('on')}
 $('#ov').onclick=closeSheet;
-let editId=null,capLinks=new Set(),capIdea=false;
+let editId=null,capLinks=new Set(),capIdea=false,capNat='',capNatManual=false,capTask=null;
 function sheetCapture(id,pre){
-dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object.assign({},pre||{}));capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;capRef=refHas(e.ref)?Object.assign({},e.ref):{};
+dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object.assign({},pre||{}));capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;capRef=refHas(e.ref)?Object.assign({},e.ref):{};capNatManual=!!(id||(pre&&pre.nat));capNat=id||(pre&&pre.nat)?natOf(e):'';capTask=e.task?Object.assign({},e.task):{st:'todo',due:0,time:false};
  const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
  openSheet(`<div class="hd"><h2>${id?'تعديل الفائدة':'فائدة جديدة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${id||pre?'':`<button type="button" class="btn s w" style="width:100%;margin-bottom:10px" data-act="cam_open">📷 التقاط من كتاب (صورة صفحة)</button>`}
  <div class="trow"><button type="button" class="emobtn" id="c_iconbtn" data-act="c_icons" aria-label="اختر رمزاً">${icoH(e.icon)||'✨'}</button><input id="c_title" class="f" placeholder="العنوان (يُقترح تلقائياً إن تركته فارغاً)" value="${esc(e.title||'')}"><button type="button" class="ib" data-act="c_title" aria-label="اقترح عنواناً">${ic('spark')}</button></div>
  <div id="c_iconpick" class="iconpick" hidden></div>
  <textarea id="c_text" class="f" placeholder="اكتب الفائدة هنا…&#10;(سطر أخير يبدأ بـ — يُلتقط كمصدر، مثل: — الموافقات، ص 12)">${esc(e.text)}</textarea>
- <div class="tash"><span>التشكيل</span><button type="button" data-act="c_tash" data-l="none">بلا تشكيل</button><button type="button" data-act="c_tash" data-l="partial">جزئي</button><button type="button" data-act="c_tash" data-l="full">كامل</button><button type="button" data-act="c_undo" id="c_undo" hidden title="تراجع">↶</button></div>
- <div class="srcbar"><span>المصادر</span><button type="button" data-act="src" data-t="quran">📖 آية</button><button type="button" data-act="src" data-t="hadith">📜 حديث</button><button type="button" data-act="src" data-t="turath">📚 التراث</button><button type="button" data-act="src" data-t="law">⚖️ قانون</button></div>
+ <div class="natbar" id="c_natbar">${natBtns()}</div>
+ <div id="c_task" class="tskbox" hidden>${tskFields(capTask)}</div>
+ <div class="tash" id="c_tashw"><span>التشكيل</span><button type="button" data-act="c_tash" data-l="none">بلا تشكيل</button><button type="button" data-act="c_tash" data-l="partial">جزئي</button><button type="button" data-act="c_tash" data-l="full">كامل</button><button type="button" data-act="c_undo" id="c_undo" hidden title="تراجع">↶</button></div>
+ <div class="srcbar" id="c_srcw"><span>المصادر</span><button type="button" data-act="src" data-t="quran">📖 آية</button><button type="button" data-act="src" data-t="hadith">📜 حديث</button><button type="button" data-act="src" data-t="turath">📚 التراث</button><button type="button" data-act="src" data-t="law">⚖️ قانون</button></div>
  <div id="srcpanel" class="srcpanel" hidden></div>
  <div id="c_sug" class="scroll" style="margin-top:8px"></div>
  ${S.aiOn?`<button class="btn ai w" data-act="c_ai" style="margin-top:4px">${ic('spark')} صنّف بالذكاء</button>`:''}
  <div class="two"><div><label class="l">المكتبة</label><select id="c_field" class="f">${SHELVES.map(d=>`<option ${e.field===d.n?'selected':''}>${esc(d.n)}</option>`).join('')}</select></div>
  <div><label class="l">الرف</label><select id="c_notebook" class="f">${nbOpts(e.field,e.notebook)}</select></div></div>
- <div class="two"><div><label class="l">الدرجة</label><select id="c_degree" class="f">${DEGREES.map(d=>`<option ${e.degree===d?'selected':''}>${d}</option>`).join('')}</select></div>
+ <div class="two" id="c_dtw"><div id="c_degw"><label class="l">الدرجة</label><select id="c_degree" class="f">${DEGREES.map(d=>`<option ${e.degree===d?'selected':''} ${d==='فكرة | خاطرة'&&!MINE_DEG.includes(e.degree)?'hidden':''}>${d}</option>`).join('')}</select></div>
  <div><label class="l">النوع</label><select id="c_type" class="f">${TYPES.map(t=>`<option ${e.type===t?'selected':''}>${t}</option>`).join('')}</select></div></div>
  <label class="l">الدفتر الفرعي (اختياري، ويمكن تفريعه بعلامة «>» مثل: الحضانة > مسقطات الحضانة)</label><input id="c_topic" class="f" list="tl" value="${esc(e.topic)}"><datalist id="tl">${topics().map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
- <details class="c" ${e.source||e.author||e.volume||refHas(e.ref)?'open':''}><summary>التوثيق <span class="refty">· بحسب النوع</span></summary>
+ <details class="c" id="c_refw" ${e.source||e.author||e.volume||refHas(e.ref)?'open':''}><summary>التوثيق <span class="refty">· بحسب النوع</span></summary>
   <div id="c_ref">${refFieldsHTML(e.type,e.ref)}</div>
   <div id="c_refpv" class="refpv">${srcLine(e)?'— '+esc(srcLine(e)):''}</div>
   ${S.aiOn?`<button type="button" class="btn ai w" data-act="c_refai" style="margin-top:8px">${ic('spark')} فكّ التوثيق إلى الخانات</button>`:''}
@@ -943,14 +963,28 @@ dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object
  <label class="l">الصور والفيديو</label><div class="mtools"><button type="button" data-act="m_img">${ic('img')}صورة</button><button type="button" data-act="m_vid">${ic('vid')}فيديو</button><button type="button" data-act="m_yt">${ic('yt')}يوتيوب</button></div>
  <input type="file" id="m_imgf" accept="image/*" multiple hidden><input type="file" id="m_vidf" accept="video/*" hidden>
  <div id="c_media" class="mgrid"></div>
- <div class="rel" data-act="c_idea" style="align-items:center"><input type="checkbox" id="c_idea" ${e.idea?'checked':''} style="margin:0"><span>${ic('bulb').replace('class="i"','class="i" style="width:18px;height:18px"')} خاطرة أُرسلها لاحقاً إلى مختبر الأفكار</span></div>
  <div id="c_rel"></div>
- <div class="row" style="margin-top:18px"><button class="btn" style="flex:1" data-act="c_save">حفظ</button>${id?`<button class="btn d" data-act="c_del" data-id="${id}">${ic('trash')}</button>`:''}</div>`);
+ <div class="row" style="margin-top:18px"><button class="btn" style="flex:1" data-act="c_save">حفظ</button>${S.aiOn&&!(e.lab&&e.lab.no)?`<button class="btn ai" id="c_savelab" style="flex:1.3" data-act="c_save_lab" hidden>🧪 احفظ واختبرها</button>`:''}${id?`<button class="btn d" data-act="c_del" data-id="${id}">${ic('trash')}</button>`:''}</div>`);
  $('#sheet').onchange=ev=>{const t=ev.target;if(!t.id||!t.id.startsWith('c_'))return;dirty.add(t.id);
   if(t.id==='c_field'){if(t.value===VAULT_LIB&&!VAULT.open){}$('#c_notebook').innerHTML=nbOpts(t.value,'');dirty.delete('c_notebook')}
   if(t.id==='c_type'){const cur=Object.assign(capRef||{},readRef());$('#c_ref').innerHTML=refFieldsHTML(t.value,cur);refSync()}
-  if(t.id==='c_notebook'&&t.value==='__new'){const nm=(prompt('اسم الرف الجديد')||'').trim();if(nm){setNb(nm)}else t.value=''}};$('#c_ref').oninput=ev=>{if(ev.target.classList.contains('rf')){capRef=Object.assign(capRef||{},{[ev.target.dataset.k]:ev.target.value.trim()});refSync()}};['c_author','c_source','c_volume'].forEach(id=>{const el=$('#'+id);el.addEventListener('input',()=>{const pv=$('#c_refpv');if(pv)pv.textContent=srcLine({author:$('#c_author').value,source:$('#c_source').value,volume:$('#c_volume').value})?'— '+srcLine({author:$('#c_author').value,source:$('#c_source').value,volume:$('#c_volume').value}):''})});const ta=$('#c_text');ta.oninput=debounce(()=>capSuggest(),350);capSuggest();renderCapMedia();$('#m_imgf').onchange=ev=>{upMedia([...ev.target.files],'img');ev.target.value=''};$('#m_vidf').onchange=ev=>{upMedia([...ev.target.files],'vid');ev.target.value=''};if(!id)setTimeout(()=>ta.focus(),300)
+  if(t.id==='c_notebook'&&t.value==='__new'){const nm=(prompt('اسم الرف الجديد')||'').trim();if(nm){setNb(nm)}else t.value=''}};$('#c_ref').oninput=ev=>{if(ev.target.classList.contains('rf')){capRef=Object.assign(capRef||{},{[ev.target.dataset.k]:ev.target.value.trim()});refSync()}};['c_author','c_source','c_volume'].forEach(id=>{const el=$('#'+id);el.addEventListener('input',()=>{const pv=$('#c_refpv');if(pv)pv.textContent=srcLine({author:$('#c_author').value,source:$('#c_source').value,volume:$('#c_volume').value})?'— '+srcLine({author:$('#c_author').value,source:$('#c_source').value,volume:$('#c_volume').value}):''})});const ta=$('#c_text');ta.oninput=debounce(()=>capSuggest(),350);capSuggest();natApply();renderCapMedia();$('#m_imgf').onchange=ev=>{upMedia([...ev.target.files],'img');ev.target.value=''};$('#m_vidf').onchange=ev=>{upMedia([...ev.target.files],'vid');ev.target.value=''};if(!id)setTimeout(()=>ta.focus(),300)
 }
+function natBtns(){return Object.entries(NAT).map(([k,v])=>`<button type="button" data-act="c_nat" data-k="${k}" class="${capNat===k?'on':''}" title="${v[2]}">${v[0]} ${v[1]}</button>`).join('')+(capNat&&!capNatManual?'<small>مقترح</small>':'')}
+function tskFields(t){t=t||{};const d=t.due?new Date(t.due):null,pad=n=>String(n).padStart(2,'0');
+ return `<div class="two"><div><label class="l" style="margin-top:0">الموعد (اختياري)</label><input type="date" id="c_tdate" class="f" value="${d?d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()):''}"></div><div><label class="l" style="margin-top:0">الساعة</label><input type="time" id="c_ttime" class="f" value="${d&&t.time?pad(d.getHours())+':'+pad(d.getMinutes()):''}"></div></div>
+ <label class="l">الحالة</label><div class="natbar c_tst" style="margin-top:0">${Object.entries(TSK_ST).map(([k,v])=>`<button type="button" data-act="c_tst" data-k="${k}" class="${(t.st||'todo')===k?'on':''}">${v[0]} ${v[1]}</button>`).join('')}</div>
+ <label class="rel" style="align-items:center"><input type="checkbox" id="c_tcal" ${t.cal?'checked disabled':''} style="margin:0"><span>📅 ${t.cal?'في تقويمك':'أضفها إلى تقويمي بتنبيه'}</span></label>`}
+function natApply(){const n=capNat||'fw',bar=$('#c_natbar');if(bar)bar.innerHTML=natBtns();
+ const hide=(id,h)=>{const el=$('#'+id);if(el)el.hidden=h};hide('c_task',n!=='task');hide('c_degw',n!=='fw');hide('c_dtw',n==='task');hide('c_refw',n==='task');hide('c_srcw',n==='task');hide('c_tashw',n==='task');hide('c_savelab',n!=='idea');
+ const h=$('#sheet .hd h2');if(h&&!editId)h.textContent=n==='fw'?'فائدة جديدة':NAT[n][1]+' جديدة';
+ if(!editId&&n==='task'&&!dirty.has('c_field')){$('#c_field').value='صندوق الأفكار';$('#c_notebook').innerHTML=nbOpts('صندوق الأفكار','');if(!dirty.has('c_notebook'))setNb(TASK_NB)}
+ const ta=$('#c_text');if(ta&&!editId)ta.placeholder=n==='task'?'ما المهمة؟ مثل: أرسل مذكرة الرد إلى المحامي':n==='idea'?'اكتب فكرتك…':n==='kh'?'اكتب خاطرتك…':'اكتب الفائدة هنا…\n(سطر أخير يبدأ بـ — يُلتقط كمصدر، مثل: — الموافقات، ص 12)'}
+function readTask(){const t=Object.assign({},capTask||{});const dv=($('#c_tdate')||{}).value,tv=($('#c_ttime')||{}).value;
+ if(dv){const [y,m,d]=dv.split('-').map(Number);const dt=new Date(y,m-1,d,9,0,0,0);if(tv){const [hh,mm]=tv.split(':').map(Number);dt.setHours(hh,mm)}t.due=dt.getTime();t.time=!!tv}else{t.due=0;t.time=false}
+ t.st=t.st||'todo';if(t.st==='done'&&!t.doneAt)t.doneAt=Date.now();if(t.st!=='done')delete t.doneAt;return t}
+async function tskCal(i){const to=await calTo();if(!to)throw new Error('اربط تقويم Google من الإعدادات أولاً');const t=i.task;if(!t||!t.due)throw new Error('حدّد موعداً للمهمة أولاً');
+ const r=await calApi('add',{target:to,event:{title:'✅ '+(i.title||autoTitle(i.text))+' — معين المعرفة',start:t.due,allDay:!t.time,dur:30,alarms:t.time?[60,10]:[600],notes:bodyNoTitle(i).slice(0,600)+'\n\nمن «معين المعرفة»'}});t.cal=r.id||true;save();return r}
 function nbOpts(sh,cur){
  const list=[...new Set([...(shelf(sh).nb||[]),...S.items.filter(i=>i.field===sh).map(i=>i.notebook).filter(Boolean)])].filter(n=>!(sh===VAULT_LIB&&!VAULT.open&&VAULT_SH.includes(n)));
  if(cur&&!list.includes(cur))list.push(cur);
@@ -962,11 +996,12 @@ function capSuggest(){
  const text=$('#c_text')?$('#c_text').value:'';const s=curSug=suggest(text,editId);
  if(!editId){[['field','c_field'],['type','c_type'],['degree','c_degree'],['source','c_source'],['volume','c_volume']].forEach(([k,id])=>{if(s[k]&&!dirty.has(id)&&$('#'+id)){const el=$('#'+id);if(el.tagName!=='SELECT'||[...el.options].some(o=>o.text===s[k])){const ch=el.value!==s[k];el.value=s[k];if(id==='c_field'&&ch&&!dirty.has('c_notebook'))$('#c_notebook').innerHTML=nbOpts(s[k],'')}}});
   if(s.notebook&&!dirty.has('c_notebook')&&$('#c_field').value===s.field)setNb(s.notebook)}
+if(!capNatManual){const g=text.trim().length>3?natGuess(text,{degree:s.degree==='فكرة | خاطرة'?'':s.degree,source:s.source}):'';if(g!==capNat){capNat=g;natApply()}}
  const chips=[];
  if(s.field)chips.push(`<span class="chip sug" data-act="c_apply" data-k="field" data-v="${esc(s.field)}">${esc(s.field)}</span>`);
  if(s.notebook)chips.push(`<span class="chip sug" data-act="c_apply" data-k="notebook" data-v="${esc(s.notebook)}">الرف: ${esc(s.notebook)}</span>`);
  if(s.type)chips.push(`<span class="chip sug" data-act="c_apply" data-k="type" data-v="${esc(s.type)}">نوع: ${esc(s.type)}</span>`);
- if(s.degree&&text.trim().length>10)chips.push(`<span class="chip sug" data-act="c_apply" data-k="degree" data-v="${esc(s.degree)}">${esc(s.degree)}</span>`);
+ if(s.degree&&text.trim().length>10&&(capNat||'fw')==='fw'&&s.degree!=='فكرة | خاطرة')chips.push(`<span class="chip sug" data-act="c_apply" data-k="degree" data-v="${esc(s.degree)}">${esc(s.degree)}</span>`);
  if(s.topic)chips.push(`<span class="chip sug" data-act="c_apply" data-k="topic" data-v="${esc(s.topic)}">دفتر فرعي: ${esc(s.topic)}</span>`);
  if(s.source)chips.push(`<span class="chip sug" data-act="c_apply" data-k="source" data-v="${esc(s.source)}">مصدر: ${esc(s.source)}</span>`);
  s.tags.forEach(t=>chips.push(`<span class="chip sug" data-act="c_apply" data-k="tag" data-v="${esc(t)}">#${esc(t)}</span>`));
@@ -979,10 +1014,10 @@ function applySug(k,v){
  if(k==='notebook'){setNb(v);dirty.add('c_notebook');return}
  if(k==='field'){set('c_field',v);$('#c_notebook').innerHTML=nbOpts(v,'');return}
  const map={type:'c_type',degree:'c_degree',topic:'c_topic',source:'c_source'};set(map[k],v)}
-function saveCapture(){
- let text=$('#c_text').value.trim();if(!text){toast('اكتب الفائدة أولاً');return}
+function saveCapture(lab){
+ let text=$('#c_text').value.trim();const nat=capNat||'fw';if(!text){toast(nat==='task'?'اكتب المهمة أولاً':'اكتب النص أولاً');return}
  if($('#c_source').value.trim()||$('#c_volume').value.trim()){const t2=text.replace(/\n\s*[—–-]{1,2}\s*[^\n]+$/,'').trim();if(t2)text=t2}
- const nbv=$('#c_notebook').value;const ttlTyped=!!$('#c_title').value.trim();const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),ref:(()=>{const r=readRef();return refHas(r)?r:null})(),src_state:'',idea:$('#c_idea').checked,links:[...capLinks],media:withYT(capMedia,text)};d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
+ const nbv=$('#c_notebook').value;const ttlTyped=!!$('#c_title').value.trim();const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),ref:(()=>{const r=readRef();return refHas(r)?r:null})(),src_state:'',idea:nat==='idea',nat,links:[...capLinks],media:withYT(capMedia,text)};if(nat!=='fw')d.degree='فكرة | خاطرة';else if(MINE_DEG.includes(d.degree))d.degree='تأليفي';if(nat==='task'){d.task=readTask();d.type='أخرى'}const wantCal=nat==='task'&&$('#c_tcal')&&$('#c_tcal').checked&&!$('#c_tcal').disabled;d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
  if(capUp>0){toast('انتظر حتى يكتمل الرفع');return}
  capNew=[];if(capGone.length&&sb){sb.storage.from('media').remove(capGone);capGone=[]}
  let savedId=editId;if(editId)Object.assign(S.items.find(i=>i.id===editId),d);else{const nw=fix(d);S.items.push(nw);savedId=nw.id}
@@ -990,24 +1025,34 @@ function saveCapture(){
  // روابط ثنائية الاتجاه
  const me=editId||S.items[S.items.length-1].id;
  d.links.forEach(id=>{const o=S.items.find(i=>i.id===id);if(o&&!o.links.includes(me))o.links.push(me)});
- save();closeSheet();toast(editId?'حُدّثت الفائدة':'حُفظت الفائدة ✓');if(S.tab==='home'||S.tab==='lib')render();else{S.tab='lib';render()}
+ save();closeSheet();const nm=nat==='fw'?'الفائدة':NAT[nat][1];toast(editId?'حُدّثت '+nm:'حُفظت '+nm+' ✓');if(S.tab==='home'||S.tab==='lib'||S.tab==='inbox')render();else{S.tab='lib';render()}
+ const sv=S.items.find(x=>x.id===savedId);
+ if(wantCal&&sv)tskCal(sv).then(()=>toast('أُضيفت إلى تقويمك ✓')).catch(e=>toast('تعذّر التقويم: '+e.message));
+ if(lab&&sv){toast('🧪 تُقيَّم الفكرة بمعاييرك…');labRun(savedId)}
 }
+function itNatRow(i){const n=natOf(i);
+ let h=`<div class="natbar it">${Object.entries(NAT).map(([k,v])=>`<button type="button" data-act="i_nat" data-id="${i.id}" data-k="${k}" class="${n===k?'on':''}" title="${v[2]}">${v[0]} ${v[1]}</button>`).join('')}</div>`;
+ if(n==='kh'&&!isVault(i))h+=`<button class="btn g w" style="margin:-2px 0 10px" data-act="i_nat" data-id="${i.id}" data-k="idea">💡 رقِّها إلى فكرة${S.aiOn?' واختبرها':''}</button>`;
+ if(n==='task'){const t=i.task||{st:'todo'};h+=`<div class="card tskbox"><div class="row" style="justify-content:space-between;align-items:center"><b>✅ ${(TSK_ST[t.st]||TSK_ST.todo)[1]}</b><small class="${tskLate(i)?'late':''}">${t.st==='done'&&t.doneAt?'أُنجزت '+nf({day:'numeric',month:'long'}).format(new Date(t.doneAt)):tskWhen(i)}</small></div>
+ <div class="natbar" style="margin:8px 0 0">${Object.entries(TSK_ST).map(([k,v])=>`<button data-act="tsk_st" data-id="${i.id}" data-k="${k}" class="${(t.st||'todo')===k?'on':''}">${v[0]} ${v[1]}</button>`).join('')}${t.due&&!t.cal?`<button data-act="tsk_cal" data-id="${i.id}">📅 إلى التقويم</button>`:t.cal?'<button disabled>📅 في تقويمك</button>':''}</div></div>`}
+ return h}
 function sheetItem(id){
  const i=S.items.find(x=>x.id===id);if(!i)return;
  const rel=(i.links||[]).map(l=>S.items.find(x=>x.id===l)).filter(Boolean);
  openSheet(`<div class="hd"><h2>${libE(i.field)} ${esc(i.field)}${i.notebook?' › '+shelfE(i.notebook)+' '+esc(i.notebook):''} <span style="color:var(--muted);font-weight:400;font-size:14px">· ${esc(i.type)}</span></h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${isBio(i)?bioView(i):`<div class="card">${i.title?`<div class="vttl"><span class="emo">${icoH(i.icon)}</span><span>${esc(i.title)}</span></div>`:''}<div class="serif" style="font-size:24px;line-height:2.05;white-space:pre-wrap">${linkify(bodyNoTitle(i).replace(YTRE,'').trim())}</div></div>${mView(i.media)}`}
- <div class="card" style="padding:6px 16px">${[['التوثيق',srcLine(i)],['الدرجة',i.degree],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]).map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>
- ${stageRow(i)}
- ${srcSection(i)}
+ ${itNatRow(i)}
+ ${(()=>{const kv=[['التوثيق',srcLine(i)],['الدرجة',natOf(i)==='fw'?i.degree:''],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]);return kv.length?`<div class="card" style="padding:6px 16px">${kv.map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>`:''})()}
+ ${natOf(i)==='task'?'':stageRow(i)}
+ ${natOf(i)==='task'?'':srcSection(i)}
  ${rel.length?`<div class="sec"><span>فوائد مرتبطة</span></div>${rel.map(r=>`<div class="rel" data-act="open" data-id="${r.id}"><span>${esc(r.text.slice(0,140))}${r.text.length>140?'…':''}</span></div>`).join('')}`:''}
  <div class="tool" style="margin-top:16px;grid-template-columns:repeat(4,1fr)"><button data-act="i_fav" data-id="${id}">${ic('star')}${i.fav?'إزالة':'مفضلة'}</button><button data-act="i_card" data-id="${id}">${ic('img')}بطاقة</button><button data-act="i_copy" data-id="${id}">${ic('copy')}نسخ</button><button data-act="i_edit" data-id="${id}">${ic('edit')}تعديل</button></div>
  ${isQuick(i)?`<button class="btn w" style="margin-top:12px" data-act="qn_arch" data-id="${id}">${ic('spark')} أرشفة ونقل${QSUG[id]?' ← '+esc(QSUG[id].field):''}</button>`:''}
  ${fuOpen(i)?`<div class="fubox" style="margin-top:12px" data-act="i_fu" data-id="${id}">🔔 متابعة: <b>${fuLabel(i)}</b>${i.fu.next?' · '+esc(i.fu.next):''}</div>`:''}
- <div class="two" style="margin-top:12px"><button class="btn ${i.field==='صندوق الأفكار'?'s':'g'}" data-act="i_fu" data-id="${id}">🔔 ${fuOpen(i)?'إدارة المتابعة':'تابع هذه الفكرة'}</button><button class="btn g" data-act="i_remind" data-id="${id}">⏰ ذكّرني</button></div>
- ${!isVault(i)&&S.aiOn?`<button class="btn ${i.lab&&i.lab.no?'g':'ai'} w" style="margin-top:12px" data-act="${i.lab&&i.lab.ev?'lab_open':'lab_go'}" data-id="${id}">🧪 ${i.lab&&i.lab.no?'الفكرة #'+i.lab.no+' في المختبر · '+(LAB_ST[i.lab.st]||LAB_ST.new)[1]:'إلى المختبر'}</button>`:''}
+ ${natOf(i)==='task'?'':`<div class="two" style="margin-top:12px"><button class="btn ${i.field==='صندوق الأفكار'?'s':'g'}" data-act="i_fu" data-id="${id}">🔔 ${fuOpen(i)?'إدارة المتابعة':'تابع هذه الفكرة'}</button><button class="btn g" data-act="i_remind" data-id="${id}">⏰ ذكّرني</button></div>`}
+ ${!isVault(i)&&S.aiOn&&(natOf(i)==='idea'||(i.lab&&i.lab.no))?`<button class="btn ${i.lab&&i.lab.no?'g':'ai'} w" style="margin-top:12px" data-act="${i.lab&&i.lab.ev?'lab_open':'lab_go'}" data-id="${id}">🧪 ${i.lab&&i.lab.no?'الفكرة #'+i.lab.no+' في المختبر · '+(LAB_ST[i.lab.st]||LAB_ST.new)[1]:'إلى المختبر'}</button>`:''}
  ${cloud&&user&&!isVault(i)?`<button class="btn g w" style="margin-top:12px" data-act="as_item" data-id="${id}">➕ إضافة رمز</button>`:''}
- ${cloud&&user?`<button class="btn s w" style="margin-top:12px" data-act="i_pub" data-id="${id}">${ic('share')} نشر على المنصات</button>`:''}
+ ${cloud&&user&&natOf(i)!=='task'?`<button class="btn s w" style="margin-top:12px" data-act="i_pub" data-id="${id}">${ic('share')} نشر على المنصات</button>`:''}
  ${S.aiOn&&isBio(i)?`<button class="btn ai w" style="margin-top:12px" data-act="bio_ai" data-id="${id}">${ic('spark')} ${i.bio?'أعد تنظيم الترجمة بالذكاء':'نظّم الترجمة في محاور بالذكاء'}</button>`:''}
  ${S.aiOn?`<button class="btn ai w" style="margin-top:12px" data-act="i_connect" data-id="${id}">${ic('link')} اقترح روابط بالذكاء</button>`:''}
  ${cmdBox(i)}`);hydrate($('#sheet'))
@@ -1826,7 +1871,7 @@ function qnRefresh(){const el=$('#qnlist');if(el){el.innerHTML=qnList();hydrate(
 function qnWire(){hydrate($('#qnlist'));const t=$('#qn_t');if(!t)return;t.oninput=()=>{S.qdraft=t.value;t.style.height='auto';t.style.height=Math.min(260,t.scrollHeight)+'px'};
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();A.qn_save()}};t.onfocus=()=>{S.qfocus=1};t.onblur=()=>{if(t.isConnected)S.qfocus=0};if(t.value)t.oninput();if(S.qfocus){t.focus();const n=t.value.length;t.setSelectionRange(n,n)}}
 function qnSave(){const t=$('#qn_t');const text=(t?t.value:S.qdraft||'').trim();if(!text){toast('اكتب الملاحظة أولاً');return}
-  const it=fix({text,field:'صندوق الأفكار',notebook:QN_NB,degree:'فكرة | خاطرة',source_app:'quick'});S.items.push(it);S.qdraft='';save();render();toast('دُوّنت ✓');qnClassify(it.id)}
+  const it=fix({text,field:'صندوق الأفكار',notebook:QN_NB,degree:'فكرة | خاطرة',source_app:'quick',nat:natGuess(text,{degree:'فكرة | خاطرة'})});if(it.nat==='task')it.task={st:'todo',due:0,time:false};S.items.push(it);S.qdraft='';save();render();toast('دُوّنت ✓');qnClassify(it.id)}
 /* تسجيل ملاحظة صوتية (الصوت نفسه، لا تحويله إلى نص) */
 let REC=null;const REC_MAX=10*60;
 const fmtDur=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
@@ -2092,7 +2137,7 @@ const SET_SECS=[
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
 const APP_VER='1.88';
 const CHLOG=[
-['1.88','21 ديسمبر 2026','مختبر الأفكار',['«🧪 إلى المختبر» في كل بطاقة: يصوغ الفكرة ويصنّفها، ويكشف المكرر والمتصل بها من سجل الأفكار ومن مكتبتك كلها، ويفرّق بين التشابه الظاهري والارتباط الفعلي','التقييم بمعاييرك الأربعة (القيمة، الجدة، الفائدة المضافة، الجودة) منفردة وداخل وحدتها، مع القوة والضعف وما ينقصها، وزوايا إبداعية لتطويرها، والمخرج المناسب لحجمها','قرارك: أعمل عليها الآن، احتفظ، ضمّها إلى وحدة، ادمجها، رافد لفكرة، حوّلها إلى منشور، حوّلها إلى مشروع ببطاقة إحالة تُنسخ لـClaude، أو ارفضها واحذفها ويبقى رقمها محجوزاً','المختبر هو السجل المركزي للأفكار بأرقامها التسلسلية، ونُقلت إليه فكرتا السجل السابق (1 و2)','«الوارد» يعرض الأفكار التي تنتظر قرارك','المربع الملوّن: قسم «📅 من تقويمك» يعرض مواعيدك أنت فقط، أما المواعيد التي أنشأها التطبيق (المراجعة الأسبوعية، المحاضرات، الاختبارات) فمكانها «الوارد»، وتبقى في تقويم Google بتنبيهاتها']],
+['1.88','21 ديسمبر 2026','مختبر الأفكار',['«🧪 إلى المختبر» في كل بطاقة: يصوغ الفكرة ويصنّفها، ويكشف المكرر والمتصل بها من سجل الأفكار ومن مكتبتك كلها، ويفرّق بين التشابه الظاهري والارتباط الفعلي','التقييم بمعاييرك الأربعة (القيمة، الجدة، الفائدة المضافة، الجودة) منفردة وداخل وحدتها، مع القوة والضعف وما ينقصها، وزوايا إبداعية لتطويرها، والمخرج المناسب لحجمها','قرارك: أعمل عليها الآن، احتفظ، ضمّها إلى وحدة، ادمجها، رافد لفكرة، حوّلها إلى منشور، حوّلها إلى مشروع ببطاقة إحالة تُنسخ لـClaude، أو ارفضها واحذفها ويبقى رقمها محجوزاً','المختبر هو السجل المركزي للأفكار بأرقامها التسلسلية، ونُقلت إليه فكرتا السجل السابق (1 و2)','«الوارد» يعرض الأفكار التي تنتظر قرارك','المربع الملوّن: قسم «📅 من تقويمك» يعرض مواعيدك أنت فقط، أما المواعيد التي أنشأها التطبيق (المراجعة الأسبوعية، المحاضرات، الاختبارات) فمكانها «الوارد»، وتبقى في تقويم Google بتنبيهاتها','طبيعة لكل ما تكتبه: 📚 فائدة · 💡 فكرة · 💭 خاطرة · ✅ مهمة. يقترحها التطبيق وأنت تكتب، وتغيّرها بضغطة، ولكل طبيعة مسار','زر «🧪 احفظ واختبرها» في نافذة الكتابة: يحفظ الفكرة ويرسلها إلى المختبر مباشرة','الخاطرة تُحفظ كما هي بلا تقييم، ويمكن ترقيتها إلى فكرة بزر واحد','المهام: موعد وحالة (لم تبدأ · جارية · أُنجزت) ورف «المهام»، وتظهر في الوارد › الشخصي مع زر «＋ مهمة»، ويمكن إضافتها إلى التقويم بتنبيه']],
 ['1.87','21 ديسمبر 2026','تنقّل أهدأ',['زر 🏠 للرئيسية في الشريط العلوي لكل الصفحات، وفي رأس كل نافذة منبثقة','زر الرجوع في صفحة الوارد يعيدك إلى الصفحة التي جئت منها','انتقال ناعم بين الصفحات (يُلغى تلقائياً إن فعّلت تقليل الحركة في جهازك)','المربع الملوّن في الرئيسية: عدد ما يحتاج اطلاعك في الأعلى، وأهم 3 أمور فقط','أعلى القائمة: رمزا «📥 الوارد» بعدّاد ما ينتظرك و«📅 التقويم»، بدل قسم «التنظيم» في آخرها']],
 ['1.86','21 ديسمبر 2026','صفحة الوارد',['«📥 الوارد» صفحة مستقلة في القائمة بجانب التقويم، بتبويبات: الكل، 🎓 الدراسة، 📚 المكتبة والتعلّم، 👤 الشخصي؛ وكل أمر تنفّذه في مكانه (حضرت، أُنجز، اعتمد، تمت، أجّل)','المربع الملوّن في الرئيسية صار ملخصاً: أهم 4 أمور مرتبة بالاستعجال، بوسم يدل على نوعها، ورابط «الوارد كله ›»','«المقررات» في القائمة صارت «دراستي»']],
 ['1.85','21 ديسمبر 2026','دراستي: نظام جامعي متكامل',['«المقررات» صارت «دراستي»: الجامعة › الدرجة › التخصص › الفصول › المساقات؛ وأُدرج فيها جامعة العين (بكالوريوس علم النفس التطبيقي، حرم أبوظبي) ومقرراتك السابقة، ودكتوراه جامعة القاهرة','ارفع الخطة الدراسية أو جدول الفصل (صورة أو PDF) فيستخرج المساقات وأيام المحاضرات وساعاتها والاختبارات، وتراجعها قبل الاستيراد','في كل مساق: المحاضرات الأسبوعية، والواجبات والكويزات والمنتصف والنهائي بحالاتها (أُنجز، قيد العمل، فاتني)','متابعة الحضور اليومية: حضرت، غبت، عذر، أو لليوم كله بضغطة؛ عدّاد غياب يحذّرك قبل الحد، وتعويض تلقائي لما فاتك','الدكتوراه: محطات الرسالة ولقاءات المشرف ومواعيد التسليم والرسوم والإجراءات، وللبكالوريوس الرسوم والتسجيل والإجراءات','التقويم: الاختبارات والواجبات بتنبيه قبلها بيوم وبساعتين، والمحاضرات تتكرر أسبوعياً حتى نهاية الفصل بتنبيه قبلها بـ30 دقيقة ومعها موقع حرم أبوظبي لتذكير وقت المغادرة','«الوارد» يعرض محاضرات اليوم، والمستحقات القريبة، وتسجيل الحضور']],
@@ -2252,6 +2297,12 @@ const A={
  field:d=>{S.fieldF=d.f;S.nbF='';S.topicF='';render()},
  nb:d=>{S.nbF=d.f;S.topicF='';render()},tpf:d=>{S.topicF=d.p;render()},
  i_fu:d=>sheetFU(d.id),
+ i_nat:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const was=natOf(i);i.nat=d.k;i.idea=d.k==='idea';if(d.k!=='fw'&&!MINE_DEG.includes(i.degree))i.degree='فكرة | خاطرة';if(d.k==='fw'&&MINE_DEG.includes(i.degree))i.degree='تأليفي';
+  if(d.k==='task'&&!(i.task&&i.task.st))i.task={st:'todo',due:0,time:false};save();toast(NAT[d.k][0]+' صارت '+NAT[d.k][1]);
+  if(was==='kh'&&d.k==='idea'&&S.aiOn&&!(i.lab&&i.lab.no)&&!isVault(i)){labRun(i.id);return}sheetItem(i.id);render()},
+ tsk_st:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;i.task=Object.assign(i.task||{},{st:d.k});if(d.k==='done')i.task.doneAt=Date.now();else delete i.task.doneAt;save();toast(d.k==='done'?'أُنجزت ✓':'حُدّثت المهمة');if(d.from!=='list')sheetItem(i.id);render()},
+ tsk_cal:async(d,el)=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;el.disabled=true;try{await tskCal(i);toast('أُضيفت إلى تقويمك ✓');sheetItem(i.id)}catch(e){toast(e.message);el.disabled=false}},
+ tsk_new:()=>sheetCapture(null,{nat:'task',field:'صندوق الأفكار',notebook:TASK_NB}),
  dup_open:()=>{openSheet('<div class="hd"><h2>🧹 كشف المكررات</h2></div><p class="muted">جارٍ الفحص…</p>');setTimeout(()=>sheetDups(true),30)},dup_go:()=>dupGo(),more:()=>{S.lim=(S.lim||60)+120;render()},
  anb_open:()=>{ANB.plan=null;anbSheet()},anb_go:()=>anbGo().catch(e=>{ANB.run=false;toast('تعذّر: '+e.message)}),
  srt_open:()=>sheetSort(),srt_ai:(d,el)=>{el.disabled=true;sortAI()},srt_stop:(d,el)=>{S.srtStop=1;el.disabled=true;el.textContent='يتوقف…'},
@@ -2282,7 +2333,9 @@ const A={
  rv_cfg:()=>sheetSrsCfg(),rv_cfgsave:()=>{const c={algo:$('#s_algo').value,ret:+$('#s_ret').value||0.9,newDay:Math.max(0,+$('#s_new').value||0),revDay:Math.max(10,+$('#s_rev').value||200),learn:$('#s_learn').value.split(/[\s,،]+/).map(Number).filter(x=>x>0),grad:Math.max(1,+$('#s_grad').value||1),easy:Math.max(1,+$('#s_easy').value||4)};if(!c.learn.length)c.learn=[1,10];localStorage.setItem('srscfg',JSON.stringify(c));PREFS.srs=c;prefsSave();closeSheet();render();toast('حُفظت الإعدادات في كل أجهزتك')},
  rv_reset:()=>{localStorage.removeItem('srscfg');delete PREFS.srs;prefsSave();closeSheet();render();toast('أُعيدت قيم أنكي الافتراضية')},rv_unsusp:()=>{S.items.forEach(i=>{if(i.srs==='susp')i.srs=i.reps?'review':'new'});save();closeSheet();render();toast('أُعيدت البطاقات المستبعدة')},
  login:()=>login(false),signup:()=>login(true),resend:(d,el,e)=>{e&&e.preventDefault&&e.preventDefault();resendConf()},logout,
- c_save:saveCapture,
+ c_save:()=>saveCapture(false),c_save_lab:()=>saveCapture(true),
+ c_nat:d=>{capNat=d.k;capNatManual=true;natApply()},
+ c_tst:(d,el)=>{capTask=Object.assign(capTask||{},{st:d.k});el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
  c_refai:async(d,el)=>{const t=$('#c_type').value,keys=refKeys(t);const leg=[$('#c_author').value,$('#c_source').value,$('#c_volume').value].map(x=>x.trim()).filter(Boolean).join(' | ');const tail=$('#c_text').value.trim().split('\n').slice(-4).join('\n');if(!leg&&!tail){toast('لا يوجد توثيق لفكّه');return}const lbl=el.innerHTML;el.disabled=true;el.textContent='جارٍ قراءة التوثيق…';try{const j=parseJSON(await ai('refparse',{type:t,keys:keys.map(([k,n])=>({k,n})),legacy:leg,tail}));if(!j||!j.fields)throw new Error('لم أفهم الرد');let n=0;document.querySelectorAll('#c_ref .rf').forEach(inp=>{const v=String(j.fields[inp.dataset.k]||'').trim();if(v){inp.value=v;n++}});if(j.type&&j.type!==t&&TYPES.includes(j.type)&&n===0){toast('يبدو أن النوع الأنسب: '+j.type)}capRef=Object.assign(capRef||{},readRef());refSync();toast(n?`مُلئت ${n} خانات — راجعها ثم احفظ`:'لم أجد ما يملأ الخانات')}catch(e){toast('تعذّر: '+e.message)}el.disabled=false;el.innerHTML=lbl},
  c_apply:d=>applySug(d.k,d.v),
  c_link:(d,el)=>{el.checked?capLinks.add(d.id):capLinks.delete(d.id)},
@@ -2311,7 +2364,7 @@ const A={
  it_del_now:id=>{const d={id};const i=S.items.find(x=>x.id===id);if(!i)return;const used=new Set();S.items.forEach(x=>{if(x.id!==d.id)(x.media||[]).forEach(m=>m.p&&used.add(m.p))});const dm=[...new Set((i.media||[]).filter(m=>m.p).map(m=>m.p))].filter(p=>!used.has(p));if(dm.length&&sb)sb.storage.from('media').remove(dm);S.items=S.items.filter(x=>x.id!==d.id);S.items.forEach(x=>x.links=(x.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);save();closeSheet();render()},
  c_del:d=>{if(confirm('حذف هذه الفائدة نهائياً؟')){const dm=((S.items.find(i=>i.id===d.id)||{}).media||[]).filter(m=>m.p).map(m=>m.p).concat(capMedia.filter(m=>m.p).map(m=>m.p));capNew=[];{const used=new Set();S.items.forEach(x=>{if(x.id!==d.id)(x.media||[]).forEach(m=>m.p&&used.add(m.p))});const dm2=[...new Set(dm)].filter(p=>!used.has(p));if(dm2.length&&sb)sb.storage.from('media').remove(dm2)}S.items=S.items.filter(i=>i.id!==d.id);S.items.forEach(i=>i.links=(i.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);save();closeSheet();render()}},
  c_ai:async(d,el)=>{const t=$('#c_text').value.trim();if(!t){toast('اكتب الفائدة أولاً');return}el.disabled=true;el.textContent='جارٍ التصنيف…';
-  try{const j=parseJSON(await ai('classify',{ex:clsEx(),text:t,topics:topics(),shelves:SHELVES.map(d=>({n:d.n,nb:[...new Set([...d.nb,...S.items.filter(i=>i.field===d.n).map(i=>i.notebook).filter(Boolean)])]}))}));if(j){const m={field:'c_field',type:'c_type',degree:'c_degree',topic:'c_topic',source:'c_source',author:'c_author',volume:'c_volume'};Object.entries(m).forEach(([k,id])=>{if(j[k]&&$('#'+id)){const el2=$('#'+id);if(el2.tagName==='SELECT'){if([...el2.options].some(o=>o.text===j[k]))el2.value=j[k]}else el2.value=j[k]}});if(j.field){$('#c_notebook').innerHTML=nbOpts($('#c_field').value,'');dirty.add('c_field')}if(j.notebook){setNb(j.notebook);dirty.add('c_notebook')}if(j.tags&&j.tags.length)$('#c_tags').value=j.tags.join('، ');if(j.title&&!$('#c_title').value.trim())$('#c_title').value=j.title;if(j.icon&&!capIconManual){capIcon=j.icon;$('#c_iconbtn').innerHTML=icoH(capIcon)}toast('صُنّفت ✓')}}catch(e){toast('تعذّر الذكاء، استخدم الاقتراحات المحلية')}
+  try{const j=parseJSON(await ai('classify',{ex:clsEx(),text:t,topics:topics(),shelves:SHELVES.map(d=>({n:d.n,nb:[...new Set([...d.nb,...S.items.filter(i=>i.field===d.n).map(i=>i.notebook).filter(Boolean)])]}))}));if(j){const m={field:'c_field',type:'c_type',degree:'c_degree',topic:'c_topic',source:'c_source',author:'c_author',volume:'c_volume'};Object.entries(m).forEach(([k,id])=>{if(j[k]&&$('#'+id)){const el2=$('#'+id);if(el2.tagName==='SELECT'){if([...el2.options].some(o=>o.text===j[k]))el2.value=j[k]}else el2.value=j[k]}});if(j.field){$('#c_notebook').innerHTML=nbOpts($('#c_field').value,'');dirty.add('c_field')}if(j.notebook){setNb(j.notebook);dirty.add('c_notebook')}if(j.tags&&j.tags.length)$('#c_tags').value=j.tags.join('، ');if(j.title&&!$('#c_title').value.trim())$('#c_title').value=j.title;if(j.nat&&NAT[j.nat]&&!capNatManual){capNat=j.nat;natApply()}if(j.icon&&!capIconManual){capIcon=j.icon;$('#c_iconbtn').innerHTML=icoH(capIcon)}toast('صُنّفت ✓')}}catch(e){toast('تعذّر الذكاء، استخدم الاقتراحات المحلية')}
   el.disabled=false;el.innerHTML=ic('spark')+' صنّف بالذكاء'},
  i_fav:d=>{const i=S.items.find(x=>x.id===d.id);i.fav=!i.fav;save();sheetItem(d.id);render()},
  i_copy:d=>sheetCopy(d.id),
