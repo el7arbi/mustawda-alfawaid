@@ -1192,16 +1192,16 @@ async function anbGo(){if(ANB.run)return;if(!sb||!user){toast('يلزم تسجي
  toast(`اكتمل الاستيراد: ${nn} فائدة جديدة${fl?` · أُكملت صور ${fl}`:''}${imgs?` · ${imgs} ملف وسائط`:''}${fail?` · تعذّر ${fail}`:''}`);ANB.plan=null}
 /* فرز «للفرز» بالذكاء */
 const SORT_SH='للفرز';let SORTQ=[];
-async function sortAI(){const L=S.items.filter(i=>SORTABLE(i)&&!i.sg&&!i.sgskip).slice(0,20);if(!L.length){sheetSort();return}const st=$('#srt_st');if(st)st.textContent='يقترح التوزيع… 0 / '+L.length;
+async function sortAI(){const L=S.items.filter(i=>SORTABLE(i)&&!i.sg&&!i.sgskip);if(!L.length){sheetSort();return}S.srtRun=1;S.srtStop=0;const st=$('#srt_st');if(st)st.innerHTML='يقترح التوزيع… 0 / '+L.length+` <button class="btn s" data-act="srt_stop">إيقاف</button>`;
  const sh=SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>({n:d.n,nb:d.nb}));let k=0;
- await Promise.all([0,1,2].map(async w=>{for(let j=w;j<L.length;j+=3){const i=L[j];try{const own=i.notebook!==SORT_SH?sh.filter(d=>d.n===i.field):sh;const r=parseJSON(await ai('classify',{text:(i.title?i.title+'\n':'')+i.text.slice(0,2500),shelves:own.length?own:sh,topics:topics()}));if(r&&r.field)i.sg={f:r.field,nb:r.notebook||'',t:r.topic||'',d:r.degree||'',ty:r.type||''}}catch(e){}k++;if(st)st.textContent=`يقترح التوزيع… ${k} / ${L.length}`}}));
- save();sheetSort()}
+ await Promise.all([0,1,2,3,4].map(async w=>{for(let j=w;j<L.length;j+=5){if(S.srtStop)break;const i=L[j];try{const own=i.notebook!==SORT_SH?sh.filter(d=>d.n===i.field):sh;const r=parseJSON(await ai('classify',{text:(i.title?i.title+'\n':'')+i.text.slice(0,2500),shelves:own.length?own:sh,topics:topics()}));if(r&&r.field)i.sg={f:r.field,nb:r.notebook||'',t:r.topic||'',d:r.degree||'',ty:r.type||''}}catch(e){}k++;if(k%25===0)save();const t=$('#srt_n');if(t)t.textContent=`${k} / ${L.length}`;else if(st)st.innerHTML=`يقترح التوزيع… <span id="srt_n">${k} / ${L.length}</span> <button class="btn s" data-act="srt_stop">إيقاف</button>`}}));
+ S.srtRun=0;save();sheetSort();toast(S.srtStop?'أُوقف الفرز — يكمل من حيث توقف':'اكتملت الاقتراحات ✓')}
 function sheetSort(){const L=S.items.filter(SORTABLE);const sg=L.filter(i=>i.sg);
  openSheet(`<div class="hd"><h2>✨ فرز «${SORT_SH}» وما بلا رف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <p class="muted" style="margin:0 0 8px">الباقي للفرز: ${L.length}. يقترح الذكاء مكان كل فكرة دفعةً من 20، وتقبل أو تتخطى.</p>
+ <p class="muted" style="margin:0 0 8px">الباقي للفرز: ${L.length}. يقترح الذكاء مكان كل ملاحظة دفعة واحدة، ويمكنك الإيقاف والإكمال متى شئت، ثم تقبل أو تتخطى.</p>
  ${sg.length?`<div class="srt">${sg.map(i=>`<div class="srow"><div class="stx" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>← ${esc(i.sg.f)}${i.sg.nb?' › '+esc(i.sg.nb):''}${i.sg.t?' › '+esc(i.sg.t):''}</small></div><button class="ib" data-act="srt_ok" data-id="${i.id}" title="قبول">${ic('check')}</button><button class="ib" data-act="srt_no" data-id="${i.id}" title="تخطٍّ">${ic('x')}</button></div>`).join('')}</div>
  <button class="btn s w" style="margin-top:12px" data-act="srt_all">قبول كل الاقتراحات (${sg.length})</button>`:''}
- ${S.aiOn&&L.some(i=>!i.sg)?`<button class="btn ai w" style="margin-top:10px" data-act="srt_ai">${ic('spark')} اقترح التوزيع لـ 20 فكرة</button>`:''}<div id="srt_st" class="muted" style="margin-top:8px"></div>`)}
+ ${S.aiOn&&!S.srtRun&&L.some(i=>!i.sg&&!i.sgskip)?`<button class="btn ai w" style="margin-top:10px" data-act="srt_ai">${ic('spark')} اقترح التوزيع للكل (${L.filter(i=>!i.sg&&!i.sgskip).length})</button>`:''}<div id="srt_st" class="muted" style="margin-top:8px"></div>`)}
 function srtApply(i){if(!i||!i.sg)return;const g=i.sg;if(SHELVES.some(d=>d.n===g.f)){i.field=g.f;i.notebook=g.nb||'';if(g.t)i.topic=g.t;if(g.ty&&TYPES.includes(g.ty))i.type=g.ty}delete i.sg}
 
 
@@ -2191,8 +2191,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.60';
+const APP_VER='1.61';
 const CHLOG=[
+['1.61','21 ديسمبر 2026','فرز أسرع',['زر الفرز الذكي يقترح التوزيع لكل الملاحظات دفعة واحدة، أسرع بنحو الضعف، مع زر إيقاف وإكمال.']],
 ['1.60','21 ديسمبر 2026','تنظيف المكررات',['حُذف 497 مكرراً من السحابة بعد دمج تاريخها وصورها في النسخة الباقية، ويحذفها التطبيق من الجهاز تلقائياً.','الفوائد المحذوفة لا تعود من نسخة قديمة على جهاز آخر.']],
 ['1.59','21 ديسمبر 2026','المرحلة الأولى: الأساس والتنظيم',['تخزين الفوائد على الجهاز في قاعدة بيانات المتصفح بدل الذاكرة المحدودة، فيبقى الحفظ سليماً مهما كثرت.','قوائم الفوائد تُعرض تدريجياً (60 ثم «عرض المزيد») فتبقى سريعة.','«كشف المكررات» في الإعدادات ← البيانات: يدمج المتطابق والمتقارب بعد مراجعتك.','«✨ فرز» يشمل الفوائد التي بلا رف في كل المكتبات.','الاستوديو مقسّم إلى ستة أقسام: التحديد، التوليد، النشر، التصدير، التوثيق، حزم Claude.','مكتبة «المعارف العامة»: المصطلحات والذكاء الاصطناعي والثقافة العامة والمقالات المفيدة.','قاعدة تصنيف: الأفكار والطلبات الشخصية مكانها صندوق الأفكار.']],
 ['1.58','21 ديسمبر 2026','استيراد الدفاتر الخاصة دون فتح القفل',['استيراد aNote يطابق ملاحظات الرفوف الخاصة ويضيف الناقص إليها دون الحاجة إلى فتحها بالرمز، وتبقى مقفلة.']],
@@ -2325,7 +2326,7 @@ const A={
  i_fu:d=>sheetFU(d.id),
  dup_open:()=>{openSheet('<div class="hd"><h2>🧹 كشف المكررات</h2></div><p class="muted">جارٍ الفحص…</p>');setTimeout(()=>sheetDups(true),30)},dup_go:()=>dupGo(),more:()=>{S.lim=(S.lim||60)+120;render()},
  anb_open:()=>{ANB.plan=null;anbSheet()},anb_go:()=>anbGo().catch(e=>{ANB.run=false;toast('تعذّر: '+e.message)}),
- srt_open:()=>sheetSort(),srt_ai:(d,el)=>{el.disabled=true;sortAI()},
+ srt_open:()=>sheetSort(),srt_ai:(d,el)=>{el.disabled=true;sortAI()},srt_stop:(d,el)=>{S.srtStop=1;el.disabled=true;el.textContent='يتوقف…'},
  srt_ok:d=>{const i=S.items.find(x=>x.id===d.id);srtApply(i);save();sheetSort();render()},
  srt_no:d=>{const i=S.items.find(x=>x.id===d.id);if(i){delete i.sg;i.sgskip=1}save();sheetSort()},
  srt_all:()=>{S.items.filter(i=>i.sg&&SORTABLE(i)).forEach(srtApply);save();sheetSort();render();toast('وُزّعت الأفكار ✓')},
