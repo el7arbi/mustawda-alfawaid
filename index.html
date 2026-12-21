@@ -1976,7 +1976,7 @@ function sheetItem(id){
  ${!isVault(i)&&S.aiOn&&(natOf(i)==='idea'||(i.lab&&i.lab.no))?`<button class="btn ${i.lab&&i.lab.no?'g':'ai'} w" style="margin-top:12px" data-act="${i.lab&&i.lab.ev?'lab_open':'lab_go'}" data-id="${id}">🧪 ${i.lab&&i.lab.no?'الفكرة #'+i.lab.no+' في المختبر · '+(LAB_ST[i.lab.st]||LAB_ST.new)[1]:'إلى المختبر'}</button>`:''}
  ${cloud&&user&&!isVault(i)?`<button class="btn g w" style="margin-top:12px" data-act="as_item" data-id="${id}">➕ إضافة رمز</button>`:''}
  ${S.aiOn&&!isVault(i)&&natOf(i)!=='task'?`<button class="btn g w" style="margin-top:12px" data-act="i_pw" data-id="${id}">✍️ إلى منشورات الأسبوع</button>`:''}
- ${cloud&&user&&natOf(i)!=='task'?`<button class="btn s w" style="margin-top:12px" data-act="i_pub" data-id="${id}">${ic('share')} نشر على المنصات</button>`:''}
+ ${cloud&&user&&natOf(i)!=='task'?`<button class="btn s w" style="margin-top:12px" data-act="i_pub" data-id="${id}">${ic('share')} نشر على المنصات</button>`:''}${cloud&&user&&!isVault(i)&&natOf(i)!=='task'?`<button class="btn g w" style="margin-top:12px" data-act="i_gen" data-id="${id}">🎨 صورة بالذكاء (Nano Banana)</button>`:''}
  ${S.aiOn&&isBio(i)?`<button class="btn ai w" style="margin-top:12px" data-act="bio_ai" data-id="${id}">${ic('spark')} ${i.bio?'أعد تنظيم الترجمة بالذكاء':'نظّم الترجمة في محاور بالذكاء'}</button>`:''}
  ${S.aiOn?`<button class="btn ai w" style="margin-top:12px" data-act="i_connect" data-id="${id}">${ic('link')} اقترح روابط بالذكاء</button>`:''}
  ${cmdBox(i)}`);hydrate($('#sheet'))
@@ -2402,7 +2402,7 @@ function usageCard(){
  <div class="row" style="margin-top:10px"><button class="btn" data-act="u_refresh">تحديث القياس</button></div></div>`;
 }
 /* ---------- النشر المباشر (إنستغرام وإكس) وقناة واتساب ---------- */
-let SOC=null,pubBlob=null,pubUrl='',storyBlob=null,storyUrl='',PUBUNDO=null;
+let GIPUB=null;let SOC=null,pubBlob=null,pubUrl='',storyBlob=null,storyUrl='',PUBUNDO=null;
 async function socApi(op,body){const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;if(!t)throw new Error('سجّل الدخول أولاً');
  const r=await fetch('/api/social',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({op,...(body||{})})});
  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||('خطأ '+r.status));return j}
@@ -2424,7 +2424,7 @@ async function socFinish(){let p=null;try{p=JSON.parse(localStorage.getItem('sc_
  if(Date.now()-p.t>600e3){toast('انتهت مهلة الربط، أعده من الإعدادات');return}
  const st=String(p.state||''),plat=st.split('.')[0],saved=localStorage.getItem('sc_state');localStorage.removeItem('sc_state');
  if(saved&&saved!==st){toast('رمز الربط لا يطابق؛ أعد المحاولة');return}
- try{if(plat==='g'){const r=await calApi('gcal_exchange',{code:p.code});CALST=null;toast('رُبط تقويم Google ('+(r.username||'')+') ✓');return}const r=plat==='x'?await socApi('x_exchange',{code:p.code,verifier:st.slice(2)}):await socApi('ig_exchange',{code:p.code});SOC=null;toast('رُبط '+(plat==='x'?'إكس':'إنستغرام')+' بحساب @'+(r.username||'')+' ✓')}
+ try{if(plat==='n'){const r=await gApi('/api/gnb','exchange',{code:p.code});GNB=null;toast('رُبط NotebookLM ('+(r.username||'')+') ✓');return}if(plat==='g'){const r=await calApi('gcal_exchange',{code:p.code});CALST=null;toast('رُبط تقويم Google ('+(r.username||'')+') ✓');return}const r=plat==='x'?await socApi('x_exchange',{code:p.code,verifier:st.slice(2)}):await socApi('ig_exchange',{code:p.code});SOC=null;toast('رُبط '+(plat==='x'?'إكس':'إنستغرام')+' بحساب @'+(r.username||'')+' ✓')}
  catch(e){toast('تعذّر إكمال الربط: '+e.message)}}
 function socCard(){if(!cloud||!user)return '';const c=SOC;
  const row=(p,n)=>{if(!c)return `<div class="kv"><span>${n}</span><span>…</span></div>`;if(c.err)return `<div class="kv"><span>${n}</span><span>تعذّر الفحص</span></div>`;const s=c[p];
@@ -2458,6 +2458,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault
  <div class="card pub"><div class="ph"><b>${brandIc('ig','sm')} إنستغرام</b>${st('ig')}</div>
   <div class="seg" style="display:flex;gap:8px;margin-bottom:8px"><button class="btn s" style="flex:1" data-act="p_fmt" data-f="post" data-id="${id}" id="p_fpost">بوست (4:5)</button><button class="btn g" style="flex:1" data-act="p_fmt" data-f="story" data-id="${id}" id="p_fstory">ستوري (9:16)</button></div>
   <div id="p_imgw" class="pimg"><div class="spnote">جارٍ تجهيز البطاقة…</div></div>
+  <button class="btn g w" style="width:100%;margin:6px 0" data-act="p_gen" data-id="${id}">🎨 بدّلها بصورة مولّدة (Nano Banana)</button>
   <div id="p_notew"><div class="spnote" style="margin-bottom:4px">ملاحظة داخل البطاقة (تظهر في صورة إنستغرام وإكس)</div>
    <input id="p_cnt" class="f" style="font-family:inherit;font-size:16px;margin-bottom:6px" placeholder="عنوان الملاحظة، مثل: معاني الكلمات"><textarea id="p_cnb" class="f" style="min-height:80px;font-family:inherit;font-size:16px" placeholder="نص قصير يظهر أسفل البطاقة"></textarea>
    <div class="row" style="margin-top:6px"><button class="btn g" data-act="p_slidere" data-id="${id}">حدّث البطاقة</button></div></div>
@@ -2472,7 +2473,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault
   <div class="spnote">اضغط «مشاركة»، ثم اختر واتساب، ثم قناة «مودة ورحمة الثقافية»، ثم أرسل. وإن لم يظهر النص مع الصورة فقد نسخه التطبيق: الصقه في خانة التعليق.</div></div>`);
  const ta=$('#p_x'),cnt=()=>{const t=xSplit(ta.value);const bad=t.filter(s=>xLen(s)>280).length;$('#xcnt').innerHTML=`${t.length>1?t.length+' تغريدات (افصل بينها بسطر ---)':'تغريدة واحدة'} · ${t.map(s=>xLen(s)).join(' / ')} حرفاً${bad?` · <b style="color:#ef4444">${bad} تتجاوز 280</b>`:''}`};ta.oninput=cnt;cnt();
  pubBlob=null;if(pubUrl){URL.revokeObjectURL(pubUrl);pubUrl=''}PUBUNDO=null;storyBlob=null;if(storyUrl){URL.revokeObjectURL(storyUrl);storyUrl=''}IGFMT='post';
- drawCard(i,{jpeg:true,text:cardText(i)}).then(b=>{pubBlob=b;pubUrl=URL.createObjectURL(b);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`});
+ const gp=GIPUB;GIPUB=null;(gp?Promise.resolve(gp):drawCard(i,{jpeg:true,text:cardText(i)})).then(b=>{pubBlob=b;pubUrl=URL.createObjectURL(b);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`+(gp?'<div class="spnote">صورة مولّدة بـ Nano Banana · «حدّث البطاقة» يعيد بطاقة التطبيق</div>':'')});
  if(sb)sb.from('social_posts').select('platform,url,created_at').eq('item_id',id).order('created_at',{ascending:false}).limit(6).then(({data})=>{const el=$('#pubprev');if(el&&data&&data.length)el.innerHTML=`<div class="card" style="padding:8px 16px">${data.map(p=>`<div class="kv"><span>نُشرت على ${p.platform==='x'?'إكس':'إنستغرام'} · ${new Date(p.created_at).toLocaleDateString('ar')}</span><span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">عرض ↗</a>`:''}</span></div>`).join('')}</div>`});
  if(!SOC)socLoad().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='النشر على المنصات'&&SOC&&!SOC.err)sheetPub(id)})}
 const FOCI=['نفسي','شرعي','فكري','أسري','اجتماعي','مهاري','قانوني'];
@@ -3054,14 +3055,14 @@ var SETSEC='';
 const SET_SECS=[
  ['acct','🔐','الحساب والأمان',()=>cloud?(user?user.email:'غير مسجّل'):'وضع محلي على هذا الجهاز'],
  ['look','🎨','المظهر',()=>(({classic:'كلاسيكي',ink:'كُنّاشة',ed:'تحرير',cosmos:'كوكبة'})[document.documentElement.dataset.skin||'cosmos']||'')+' · '+TOD_I[todPref()]+' '+TOD_N[todPref()]],
- ['svc','🔗','الربط بالخدمات',()=>'التقويم والنشر على المنصات'],
+ ['svc','🔗','الربط بالخدمات',()=>'التقويم والنشر و Google'],
  ['learn','📚','المحتوى والتعلّم',()=>'المصادر والمراجعة والإضافة بالجملة'],
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
 const APP_VER='1.96';
 const CHLOG=[
-['1.96','21 ديسمبر 2026','المحاضرات',['قسم «🎧 المحاضرات» في التعلّم: سجّل المحاضرة من التطبيق (تُحفظ أجزاءً كل 10 دقائق)، أو ارفع ملفاً صوتياً أو فيديو حتى 300 ميغابايت (ومنه جوجل درايف عبر «الملفات»)، أو الصق تفريغاً جاهزاً','التفريغ بخدمة ElevenLabs Scribe الأدق في العربية، مع تمييز المتحدثين','يُستخرج منها: ملخص منظّم، وفوائد، وبطاقات مراجعة، وأسئلة اختيار تدخل المراجعة المتباعدة، ومسودة منشور، والتفريغ الكامل منقّحاً','يقترح التطبيق المكتبة والرف من موضوعها، وتراجع كل شيء وتختار ما يُحفظ قبل الحفظ، وتوضع المحاضرة في مجلد باسمها','يُحذف التسجيل الصوتي بعد التفريغ إلا إن اخترت الاحتفاظ به، وتُستأنف المعالجة تلقائياً إن أُغلق التطبيق','ثلاثة أنواع تختار منها: «ملخص الأفكار والفوائد» للمضمون، و«ملخص شامل» لبناء المحاضرة وأسلوب المحاضر وأدلته وحقائقه، و«تفريغ كامل فقط» ثم تطلب منه ما تريد','بعد الحفظ: أضف نوع ملخص آخر، أو اكتب طلباً حراً على التفريغ فيُنفَّذ ويُحفظ في مجلد المحاضرة','📌 «لحظة مهمة» أثناء التسجيل: تعلّم الموضع فيصير فائدة مستقلة ويُبرز في الملخص','🔎 تخريج الآيات والأحاديث التي استشهد بها المحاضر من المصحف والدرر السنية مع درجة الحديث، ويُضاف التخريج إلى الملخص','🔗 مقارنة فوائد المحاضرة بمكتبتك: الجديد كلياً، وما يوافق أو يكمّل أو يخالف ما عندك، والمكرر لا يُختار تلقائياً، وتُربط البطاقات ببعضها','🏷 تسمية المتحدثين: «المتحدث 1» يصير اسم المحاضر و«المتحدث 2» سائلاً، في التفريغ كله']],
+['1.96','21 ديسمبر 2026','المحاضرات وخدمات Google',['📓 «أرسل إلى NotebookLM» في المحاضرة: يضع التفريغ والملخص مصدرين في دفتر باسمها، لتستعمل هناك الملخص الصوتي والخرائط الذهنية','🎨 «صورة بالذكاء (Nano Banana)» في البطاقة وفي صفحة النشر: يولّد صورة بلا نصوص، فترفقها بالبطاقة أو تحفظها في «الرموز والصور › مولّدة» أو تنشرها بدل بطاقة التطبيق','«خدمات Google» في الربط بالخدمات: حالة ElevenLabs و NotebookLM و Nano Banana، مع زر «فحص» لكل منها','قسم «🎧 المحاضرات» في التعلّم: سجّل المحاضرة من التطبيق (تُحفظ أجزاءً كل 10 دقائق)، أو ارفع ملفاً صوتياً أو فيديو حتى 300 ميغابايت (ومنه جوجل درايف عبر «الملفات»)، أو الصق تفريغاً جاهزاً','التفريغ بخدمة ElevenLabs Scribe الأدق في العربية، مع تمييز المتحدثين','يُستخرج منها: ملخص منظّم، وفوائد، وبطاقات مراجعة، وأسئلة اختيار تدخل المراجعة المتباعدة، ومسودة منشور، والتفريغ الكامل منقّحاً','يقترح التطبيق المكتبة والرف من موضوعها، وتراجع كل شيء وتختار ما يُحفظ قبل الحفظ، وتوضع المحاضرة في مجلد باسمها','يُحذف التسجيل الصوتي بعد التفريغ إلا إن اخترت الاحتفاظ به، وتُستأنف المعالجة تلقائياً إن أُغلق التطبيق','ثلاثة أنواع تختار منها: «ملخص الأفكار والفوائد» للمضمون، و«ملخص شامل» لبناء المحاضرة وأسلوب المحاضر وأدلته وحقائقه، و«تفريغ كامل فقط» ثم تطلب منه ما تريد','بعد الحفظ: أضف نوع ملخص آخر، أو اكتب طلباً حراً على التفريغ فيُنفَّذ ويُحفظ في مجلد المحاضرة','📌 «لحظة مهمة» أثناء التسجيل: تعلّم الموضع فيصير فائدة مستقلة ويُبرز في الملخص','🔎 تخريج الآيات والأحاديث التي استشهد بها المحاضر من المصحف والدرر السنية مع درجة الحديث، ويُضاف التخريج إلى الملخص','🔗 مقارنة فوائد المحاضرة بمكتبتك: الجديد كلياً، وما يوافق أو يكمّل أو يخالف ما عندك، والمكرر لا يُختار تلقائياً، وتُربط البطاقات ببعضها','🏷 تسمية المتحدثين: «المتحدث 1» يصير اسم المحاضر و«المتحدث 2» سائلاً، في التفريغ كله']],
 ['1.95','21 ديسمبر 2026','حجم الرموز',['الرموز في نافذة «🎨 الرموز» تظهر بحجمها الكامل داخل مربعاتها بدل الحجم الصغير، والمربعات أكبر قليلاً، ومعاينة الرمز المختار أكبر','إصلاح تداخل الرموز على الآيفون: كل رمز داخل مربعه بحجم ثابت']],
 ['1.94','21 ديسمبر 2026','جودة نصوص المنشورات',['ضوابط لغوية أدق في كتابة منشورات الأسبوع: لكل جملة معنى واضح، بلا ترجمة حرفية ولا عبارات متكلفة منقولة ولا تكرار ولا وسوم خارج الموضوع، وأرقام بصيغة واحدة','مراجعة ثانية تلقائية: مدقّق لغوي يقرأ كل منشور جملةً جملة ويصحح الركيك ويحوّل ضمير الغائب إلى صوتك قبل أن تراه، وتظهر قائمة «ما أصلحه المدقّق» في صفحة المنشور','زر «🧐 راجع لغة المسودات» لمراجعة المسودات الحالية دون تغيير الفوائد المختارة','صفحة «المكتبات» نفسها صار لها أنماط عرض: شجرة (كما كانت)، أو قائمة، أو مربعات للمكتبات','حذف آخر بطاقة في مجلد يُبقي المجلد فارغاً ولا يزيله، وحذف بطاقة صورتها واجهة الرف لا يحذف الصورة','الرفوف والمجلدات الفارغة تظهر في مربعات المكتبة والرف بعدد 0 كما تظهر في الشجرة','ترتيب جديد للمكتبات يبدأ بالشريعة ثم الآداب والرقائق ثم البحث العلمي ثم الفلسفة ثم علم النفس، وصندوق الأفكار آخراً','«✎ تعديل» للمكتبات والرفوف والمجلدات: رتّبها بالسحب من ≡، واحذفها بـ ⊖ مع نقل ما فيها من بطاقات إلى مكان تختاره، وعدّل اسمها ورمزها ولون المكتبة؛ والأقسام الأساسية في التطبيق محمية من الحذف']],
 ['1.93','21 ديسمبر 2026','طيّ الأقسام وأنماط العرض في كل القوائم',['أنماط العرض (قائمة، بطاقات، شبكة، مربعات) في كل صفحة فيها قائمة: الرئيسية «آخر ما أُضيف»، والاستوديو، والمحتوى والنشر، والتعلّم، ومختبر الأفكار، وركن التأليف ومشاريعه، والفوائد المحددة؛ ويتذكّر التطبيق اختيارك لكل صفحة','أقسام «ركن التأليف» تُطوى وتُفتح بالضغط على عنوانها، مع عدد ما فيها، وزرَّي «فتح الكل» و«طيّ الكل»، ويتذكّر التطبيق اختيارك لكل قسم','ملفات المشروع داخل كل مشروع تُطوى كذلك']],
@@ -3174,7 +3175,7 @@ function setSecBody(k){
  <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
  <div class="card"><b>شكل الدماغ</b><div class="chips" style="margin:10px 0 4px">${[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['plexus2','دماغ من الشبكة'],['glass','الزجاجي'],['glass2','الزجاجي الملوّن'],['glass3','الزجاجي الشبكي'],['neon','النيون الأزرق'],['net','الشبكة العصبية'],['threads','خيوط الأعصاب'],['glow','المضيء']].map(p=>`<span class="chip ${(localStorage.getItem('brain')||'poly')===p[0]?'on':''}" data-act="brainst" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
 `;
- if(k==='svc')return `${calCard()}${socCard()}${shareCard()}`;
+ if(k==='svc')return `${calCard()}${socCard()}${gCard()}${shareCard()}`;
  if(k==='learn')return `${srcCard()}
  <div class="card"><b>المراجعة المتباعدة</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">عدد البطاقات الجديدة والمراجعات في اليوم، وخطوات التعلّم والفواصل.</div><div class="row" style="margin-top:10px"><button class="btn g" data-act="rv_cfg">إعدادات المراجعة</button></div></div>
  <div class="card"><b>إضافة بالجملة</b><div style="color:var(--muted);font-size:13px">الصق عدة فوائد، كل فائدة في سطر.</div><textarea id="bulk" class="f" style="min-height:90px;font-size:16px;font-family:inherit"></textarea><button class="btn s" style="margin-top:8px" data-act="bulk">إضافة</button></div>
@@ -4999,8 +5000,8 @@ function sheetLect(id){const L=lcGet(id);if(!L)return;const st=LC_ST[L.st]||LC_S
   ${(r.refs||[]).length?`<div class="card"><b>🔎 تخريج الشواهد</b><div class="spnote" style="margin:2px 0 6px">أقرب نتيجة في المصحف والدرر السنية لكل ما استشهد به؛ تحقّق منها قبل النشر.</div>${r.refs.map(x=>`<div class="lcref"><b>${x.k==='hadith'?'حديث':'آية'}: «${esc(x.x)}»</b>${x.m?`<small>${esc(x.m.text)}</small><small>${x.m.grade?`<i class="g-${lcGrade(x.m.grade)}">${esc(x.m.grade)}</i> · `:''}${esc(x.m.src)}</small>`:'<small>لم يُعثر عليه بهذا اللفظ</small>'}</div>`).join('')}</div>`:''}
   ${(r.cards||[]).length?`<div class="card"><b>🃏 عيّنة من البطاقات</b>${r.cards.slice(0,3).map(c=>`<div class="lccd"><b>${esc(c.q)}</b><small>${esc(c.a)}</small></div>`).join('')}</div>`:''}`+lcSpkBox(L)+modeBox}
  else if(L.st==='done'){const p=L.place||{};body=`<div class="card"><b>✓ في المكتبة</b><div class="spnote" style="margin:4px 0 10px">${esc((p.f||'')+' › '+(p.nb||'')+' › '+(p.tp||''))} · ${(L.ids||[]).length} بطاقات${L.clean?' · '+esc(L.clean):''}</div>
-  <button class="btn s w" style="width:100%" data-act="lc_go" data-id="${L.id}">افتح مجلد المحاضرة</button></div>
-  ${lcSpkBox(L)}${L.txId&&S.items.some(x=>x.id===L.txId)?`<div class="card"><b>🧠 ماذا تريد من هذه المحاضرة أيضاً؟</b>${L.work?`<div class="spnote" style="margin:6px 0">${esc(L.work)}</div>`:''}
+  <button class="btn s w" style="width:100%" data-act="lc_go" data-id="${L.id}">افتح مجلد المحاضرة</button>${cloud&&user&&lcCoverId(L)?`<button class="btn g w" style="width:100%;margin-top:8px" data-act="i_gen" data-id="${lcCoverId(L)}">🎨 ولّد صورة لملخص المحاضرة</button>`:''}</div>
+  ${lcNbBox(L)}${lcSpkBox(L)}${L.txId&&S.items.some(x=>x.id===L.txId)?`<div class="card"><b>🧠 ماذا تريد من هذه المحاضرة أيضاً؟</b>${L.work?`<div class="spnote" style="margin:6px 0">${esc(L.work)}</div>`:''}
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${['ideas','full'].map(m=>`<button class="btn g" style="flex:1" data-act="lc_more" data-id="${L.id}" data-m="${m}" ${LCBUSY[L.id]?'disabled':''}>${LC_MODE[m][0]} ${LC_MODE[m][1]}${(L.made||[]).includes(m)?' ✓':''}</button>`).join('')}</div>
   <label class="l">أو اطلب ما تريد من التفريغ</label><textarea id="lc_ask" class="f" style="min-height:80px;font-family:inherit;font-size:15px" placeholder="مثل: استخرج الأمثلة والقصص التي ذكرها، أو اكتب منها مقالة قصيرة، أو قارن رأيه بما في مكتبتي عن الموضوع"></textarea>
   <button class="btn ai w" style="width:100%;margin-top:6px" data-act="lc_ask" data-id="${L.id}" ${LCBUSY[L.id]?'disabled':''}>${ic('spark')} نفّذ واحفظ في مجلد المحاضرة</button></div>`:''}`}
@@ -5018,6 +5019,83 @@ Object.assign(A,{lc_new:()=>sheetLectNew(),lc_open:d=>sheetLect(d.id),
  lc_remode:d=>{const L=lcGet(d.id);if(!L)return;L.mode=lcModeOf('lc_mode');L.res=null;L.st='tx';prefsSave();lcAfterTx(L)},lc_save:d=>{const L=lcGet(d.id);if(L)lcSaveLib(L)},
  lc_go:d=>{const L=lcGet(d.id);if(!L||!L.place)return;closeSheet();S.tab='lib';S.fieldF=L.place.f;S.nbF=L.place.nb;S.topicF=L.place.tp;S.q='';render();window.scrollTo(0,0)},
  lc_del:d=>{const L=lcGet(d.id);if(L)lcDel(L)}});
+/* ===== خدمات Google: Gemini Notebook (NotebookLM) و Nano Banana ===== */
+async function gApi(path,op,body){const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;if(!t)throw new Error('سجّل الدخول أولاً');
+ const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({op,...(body||{})})});let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.error||('خطأ '+r.status));e.code=j.code||'';throw e}return j}
+let GNB=null,GIMG=null;
+async function gnbStatus(force){if(!cloud||!user)return null;if(GNB&&!force)return GNB;try{GNB=await gApi('/api/gnb','status')}catch(e){GNB={err:e.message}}return GNB}
+async function gimgStatus(force){if(!cloud||!user)return null;if(GIMG&&!force)return GIMG;try{GIMG=await gApi('/api/img','ping')}catch(e){GIMG={err:e.message}}return GIMG}
+async function gnbConnect(){const c=await gnbStatus(true);if(!c||c.err){toast('تعذّر: '+((c&&c.err)||''));return}if(!c.ready){toast('أضف GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET في Vercel أولاً');return}
+ const st='n.'+rnd(12);localStorage.setItem('sc_state',st);
+ location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:c.client_id,redirect_uri:c.redirect,response_type:'code',scope:c.scope+' openid email',access_type:'offline',prompt:'consent',state:st})}
+function gCard(){if(!cloud||!user)return '';const n=GNB,g=GIMG;
+ const nb=!n?'…':n.err?'تعذّر الفحص':!n.ready?'<span style="color:var(--muted)">بانتظار مفاتيح Google في Vercel</span>':n.acc?`<bdi dir="ltr">${esc(n.acc)}</bdi> · <a href="#" data-act="gnb_test">فحص</a> · <a href="#" data-act="gnb_off">فصل</a>`:'<button class="btn s" data-act="gnb_on">ربط</button>';
+ const im=!g?'…':g.err?'تعذّر الفحص':g.ready?'<span style="color:#10b981">جاهز ✓</span> · <a href="#" data-act="gimg_test">فحص</a>':'<span style="color:var(--muted)">بانتظار GEMINI_API_KEY في Vercel</span>';
+ const rf=()=>setTimeout(()=>setRefresh('svc'),80);if(!n)gnbStatus().then(rf);if(LCKEY===null)lcKey().then(rf);if(!g)gimgStatus().then(rf);
+ return `<div class="card"><b>خدمات Google</b><div style="color:var(--muted);font-size:13px;margin:4px 0 6px;line-height:1.8">NotebookLM يستقبل تفريغ المحاضرة وملخصها مصدراً في دفتر جديد. و Nano Banana يولّد صور البطاقات والمنشورات على حساب رصيدك في Google.</div>
+ <div class="kv"><span>🎙 ElevenLabs (تفريغ المحاضرات)</span><span>${LCKEY===null?'…':LCKEY?'<span style="color:#10b981">جاهز ✓</span> · <a href="#" data-act="lc_test">فحص</a>':'<span style="color:var(--muted)">بانتظار ELEVENLABS_API_KEY في Vercel</span>'}</span></div>
+ <div class="kv"><span>📓 NotebookLM</span><span>${nb}</span></div><div class="kv"><span>🎨 Nano Banana (الصور)</span><span>${im}</span></div></div>`}
+/* إرسال المحاضرة إلى NotebookLM */
+function lcNbSources(L){const t=L.t||'محاضرة',S2=[];const tx=S.items.find(x=>x.id===L.txId);
+ if(tx&&String(tx.text||'').trim())S2.push({name:'تفريغ: '+t,md:'# تفريغ محاضرة: '+t+(L.by?'\n\nالمحاضر: '+L.by:'')+'\n\n'+tx.text});
+ const rest=(L.ids||[]).map(id=>S.items.find(x=>x.id===id)).filter(x=>x&&x.id!==L.txId&&!isVault(x));
+ if(rest.length)S2.push({name:'الملخص والفوائد: '+t,md:'# الملخص والفوائد: '+t+'\n\n'+rest.map(x=>'## '+(x.title||'')+'\n\n'+String(x.text||'')).join('\n\n')});
+ return S2}
+async function lcToNb(L){if(LCBUSY[L.id])return;const c=await gnbStatus(true);if(!c||c.err){toast('تعذّر: '+((c&&c.err)||''));return}
+ if(!c.acc){if(confirm('اربط NotebookLM بحساب Google أولاً؟ سينتقل التطبيق إلى صفحة الإذن في Google ثم يعود.'))gnbConnect();return}
+ let src=lcNbSources(L);if(!src.length){toast('لا يوجد تفريغ أو ملخص محفوظ للإرسال');return}
+ if(L.gnb&&L.gnb.nb){if(!confirm('أُرسلت هذه المحاضرة من قبل. أأضيف النسخة الحالية إلى الدفتر نفسه بوصفها تحديثاً؟ (لا تحذف واجهة Google المصادر القديمة، فاحذفها من الدفتر إن شئت)'))return;const d=new Date().toLocaleDateString('ar');src=src.map(x=>Object.assign(x,{name:x.name+' — تحديث '+d}))}
+ LCBUSY[L.id]=true;sheetLect(L.id);toast('يرسل إلى NotebookLM…');
+ try{const r=await gApi('/api/gnb','push',{title:L.t||'محاضرة',notebook:(L.gnb&&L.gnb.nb)||'',sources:src});lcUpd(L,{gnb:{nb:r.notebook,url:r.url,at:Date.now(),n:((L.gnb&&L.gnb.n)||0)+r.sources.length}});toast('أُضيفت '+r.sources.length+' مصادر إلى دفتر NotebookLM ✓')}
+ catch(e){toast('تعذّر الإرسال: '+e.message)}finally{delete LCBUSY[L.id];lcUpd(L,{});const s=$('#lcsheet');if(s&&s.dataset.id===L.id)sheetLect(L.id)}}
+const lcCoverId=L=>((L.ids||[]).find(id=>id!==L.txId&&S.items.some(x=>x.id===id))||'');
+function lcNbBox(L){if(!cloud||!user||!L.txId)return '';const g=L.gnb;
+ return `<div class="card"><b>📓 NotebookLM</b><div class="spnote" style="margin:4px 0 8px">${g?`أُرسلت إلى دفتر «${esc(L.t||'')}» (${g.n||0} مصادر) · ${new Date(g.at).toLocaleDateString('ar')}. افتحه هناك لتستمع إلى الملخص الصوتي أو ترى الخريطة الذهنية.`:'يضع التفريغ والملخص مصدرين في دفتر جديد باسم المحاضرة، لتستعمل هناك الملخص الصوتي والخرائط الذهنية من اشتراكك.'}</div>
+ <div class="row" style="gap:8px"><button class="btn ${g?'g':'s'}" style="flex:1" data-act="lc_nb" data-id="${L.id}" ${LCBUSY[L.id]?'disabled':''}>${g?'↻ أرسل النسخة الحالية مرة أخرى':'📓 أرسل إلى NotebookLM'}</button>${g&&g.url?`<a class="btn g" href="${esc(g.url)}" target="_blank" rel="noopener">افتح ↗</a>`:''}</div></div>`}
+/* Nano Banana: توليد الصور */
+const GI_STY={ill:['رسم توضيحي هادئ','A calm, elegant flat editorial illustration with soft natural colors and generous negative space'],photo:['صورة واقعية','A realistic, softly lit documentary-style photograph'],sym:['رمزي مجرد','A minimal symbolic abstract composition with geometric shapes and a warm muted palette'],water:['ألوان مائية','A gentle watercolor painting with paper texture']};
+const GI_R={'4:5':'بوست 4:5','1:1':'مربع 1:1','9:16':'ستوري 9:16','16:9':'عريض 16:9'};
+function giPrompt(i,sty,extra){const s=(GI_STY[sty]||GI_STY.ill)[1];const body=bodyNoTitle(i).replace(YTRE,'').trim().slice(0,700);
+ return `${s}. The image visually expresses the central idea of this Arabic note, without illustrating it literally word by word.\nTitle: ${i.title||''}\nIdea: ${body}\n${extra?'Extra direction from the author: '+extra+'\n':''}Strict rules: no text, letters, numbers, captions, watermarks or logos anywhere in the image. No depiction of prophets, angels or sacred figures. If people appear, they are modestly dressed in a Gulf Arab context and faces are not the focus. Respectful and suitable for a family-counseling and Islamic knowledge audience.`}
+let GI={blob:null,url:'',id:'',busy:false};
+function sheetImgGen(id,ctx){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault(i)){toast('محتوى الرفوف الخاصة لا يُرسل إلى خدمات خارجية');return}
+ GI={blob:null,url:'',id,busy:false,ctx:ctx||''};const ready=GIMG&&GIMG.ready;
+ openSheet(`<div class="hd"><h2>🎨 صورة بـ Nano Banana</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${GIMG&&!ready?`<div class="card"><b>⚠️ الخدمة غير مفعّلة</b><div class="spnote">أضف GEMINI_API_KEY في Vercel ثم أعد المحاولة.</div></div>`:''}
+ <div class="card"><b>${esc(i.title||autoTitle(i.text))}</b>
+  <div class="two" style="margin-top:8px"><div><label class="l" style="margin-top:0">الأسلوب</label><select id="gi_sty" class="f">${Object.entries(GI_STY).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div>
+  <div><label class="l" style="margin-top:0">المقاس</label><select id="gi_r" class="f">${Object.entries(GI_R).map(([k,v])=>`<option value="${k}" ${k===(ctx==='story'?'9:16':'4:5')?'selected':''}>${v}</option>`).join('')}</select></div></div>
+  <label class="l">الجودة</label><select id="gi_m" class="f"><option value="fast">سريعة · Nano Banana 2</option><option value="pro">احترافية · Nano Banana Pro</option></select><div class="spnote">السريعة بنحو 4.5 سنت للصورة، والاحترافية أغلى وأبطأ. تُخصم من رصيد Google.</div>
+  <label class="l">توجيه إضافي (اختياري)</label><textarea id="gi_x" class="f" style="min-height:70px;font-family:inherit;font-size:15px" placeholder="مثل: أسرة تتناول الإفطار، أو: باب مفتوح على ضوء الصباح"></textarea>
+  <button class="btn ai w" style="width:100%;margin-top:10px" data-act="gi_go" id="gi_go">${ic('spark')} ولّد الصورة</button></div>
+ <div id="gi_out"></div>`);
+ if(!GIMG)gimgStatus()}
+async function giGo(){if(GI.busy)return;const i=S.items.find(x=>x.id===GI.id);if(!i)return;const out=$('#gi_out'),b=$('#gi_go');GI.busy=true;if(b)b.disabled=true;
+ if(out)out.innerHTML='<div class="card"><div class="lcspin"></div><div style="text-align:center;margin-top:8px">يولّد الصورة… (10 إلى 40 ثانية)</div></div>';
+ try{const r=await gApi('/api/img','gen',{prompt:giPrompt(i,$('#gi_sty').value,$('#gi_x').value.trim()),ratio:$('#gi_r').value,model:$('#gi_m').value});
+  const bin=Uint8Array.from(atob(r.data),c=>c.charCodeAt(0));GI.blob=await giJpeg(new Blob([bin],{type:r.mime}));if(GI.url)URL.revokeObjectURL(GI.url);GI.url=URL.createObjectURL(GI.blob);
+  if(out)out.innerHTML=`<div class="card"><img src="${GI.url}" alt="" style="width:100%;border-radius:12px;display:block"><div class="spnote" style="margin:6px 0">صورة مولّدة بالذكاء الاصطناعي (Google Gemini). راجعها قبل النشر.</div>
+   ${GI.ctx?`<button class="btn s w" style="width:100%" data-act="gi_use">استعملها في المنشور</button>`:''}
+   <div class="row" style="gap:8px;margin-top:8px"><button class="btn ${GI.ctx?'g':'s'}" style="flex:1" data-act="gi_att">أرفقها بالبطاقة</button><button class="btn g" style="flex:1" data-act="gi_as">احفظها في الصور</button></div>
+   <button class="btn g w" style="width:100%;margin-top:8px" data-act="gi_go">↻ ولّد غيرها</button></div>`}
+ catch(e){if(out)out.innerHTML=`<div class="card"><b>⚠️ تعذّر التوليد</b><div class="spnote" style="margin-top:6px">${esc(e.message==='NO_KEY'?'أضف GEMINI_API_KEY في Vercel أولاً.':giErr(e.message))}</div></div>`}
+ finally{GI.busy=false;const b2=$('#gi_go');if(b2)b2.disabled=false}}
+function giErr(m){m=String(m||'');if(/429|RESOURCE_EXHAUSTED|prepay|quota/i.test(m))return 'نفد الرصيد أو الحصة في Google: تأكد من تفعيل رصيد اشتراكك في Google AI Studio وأن حساب الفوترة مربوط بالمشروع. ('+m.slice(0,160)+')';if(/40[13]|API key|PERMISSION/i.test(m))return 'المفتاح غير صالح أو لا يملك صلاحية: أعد إنشاءه في Google AI Studio. ('+m.slice(0,160)+')';if(/SAFETY|blocked|PROHIBITED/i.test(m))return 'رفضت Google الوصف لسبب يتعلق بسياسة المحتوى. عدّل التوجيه وأعد المحاولة.';return m}
+function giJpeg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('jpeg')),'image/jpeg',0.92)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('تعذّر قراءة الصورة'))};im.src=u})}
+async function giAttach(){const i=S.items.find(x=>x.id===GI.id);if(!i||!GI.blob)return;const p=`${user.id}/${i.id}-gen-${Date.now()}.jpg`;
+ const {error}=await sb.storage.from('media').upload(p,GI.blob,{contentType:'image/jpeg',upsert:false,cacheControl:'31536000'});if(error){toast('تعذّر الرفع: '+error.message);return}
+ i.media=(i.media||[]).concat([{k:'img',p,n:'صورة مولّدة',s:GI.blob.size}]);i.updated=Date.now();save();toast('أُرفقت بالبطاقة ✓');closeSheet();render();sheetItem(i.id)}
+async function giAsset(){const i=S.items.find(x=>x.id===GI.id);if(!GI.blob)return;const id=uid(),p=user.id+'/assets/'+id+'.jpg';
+ try{const {error}=await sb.storage.from('media').upload(p,GI.blob,{contentType:'image/jpeg',upsert:true});if(error)throw error;
+  const row={id,user_id:user.id,kind:'img',ref:p,title:String((i&&i.title)||'صورة مولّدة').slice(0,160),coll:'مولّدة',tags:'',lic:'مولّدة بالذكاء الاصطناعي',author:'Google Gemini (Nano Banana)',src:'',created:Date.now()};
+  const r=await sb.from('assets').insert(row);if(r.error)throw r.error;ASSETS=[row].concat(ASSETS||[]);toast('حُفظت في «الرموز والصور › مولّدة» ✓')}catch(e){toast('تعذّر الحفظ: '+(e.message||e))}}
+function giUse(){if(!GI.blob)return;GIPUB=GI.blob;sheetPub(GI.id);toast('ستُنشر الصورة المولّدة ✓')}
+Object.assign(A,{gnb_on:()=>gnbConnect(),gnb_off:async()=>{if(!confirm('فصل NotebookLM عن التطبيق؟'))return;try{await gApi('/api/gnb','off');await gnbStatus(true);sheetSettings();toast('فُصل NotebookLM')}catch(e){toast('تعذّر: '+e.message)}},
+ gnb_test:async()=>{toast('يفحص NotebookLM…');try{const r=await gApi('/api/gnb','test');toast('NotebookLM يعمل ✓ ('+r.count+' دفاتر)')}catch(e){toast('NotebookLM: '+e.message)}},
+ lc_test:async()=>{toast('يفحص مفتاح ElevenLabs…');try{await gApi('/api/lect','test');toast('ElevenLabs يعمل ✓')}catch(e){toast('ElevenLabs: '+(e.message==='NO_KEY'?'المفتاح غير مضاف':e.message))}},
+ gimg_test:async()=>{toast('يفحص مفتاح Gemini…');try{const r=await gApi('/api/img','test');toast('Nano Banana جاهز ✓ ('+r.model+')')}catch(e){toast('Gemini: '+giErr(e.message))}},
+ lc_nb:d=>{const L=lcGet(d.id);if(L)lcToNb(L)},i_gen:d=>sheetImgGen(d.id),p_gen:d=>sheetImgGen(d.id,'post'),gi_go:()=>giGo(),gi_att:()=>giAttach(),gi_as:()=>giAsset(),gi_use:()=>giUse()});
+
 function vLearn(){const sec=LN_SECS.find(x=>x[0]===S.lnSec&&x[0]!=='rev');
  if(!sec)return `${vwBar('التعلّم والتذكّر — استرجع، طبّق، راجع، قِس','nav','ln',VW_NAV,'list')}
  <div class="${navCls('ln')}">${LN_SECS.map(x=>`<button class="setrow" ${x[0]==='rev'?'data-act="tab" data-t="review"':`data-act="ln_sec" data-p="${x[0]}"`}><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`;

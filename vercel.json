@@ -1,6 +1,16 @@
 {
-  "functions": {
-    "api/lect.js": { "maxDuration": 300 },
-    "api/ai.js": { "maxDuration": 300 }
+ "functions": {
+  "api/lect.js": {
+   "maxDuration": 300
+  },
+  "api/ai.js": {
+   "maxDuration": 300
+  },
+  "api/img.js": {
+   "maxDuration": 120
+  },
+  "api/gnb.js": {
+   "maxDuration": 60
   }
+ }
 }
