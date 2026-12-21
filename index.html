@@ -649,6 +649,16 @@ html.jst .md>div,html.jst .md li,html.jst .md blockquote>div,html.jst .ed>div,ht
 .edt{flex:1;min-width:0;display:flex;flex-direction:column}.edt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.edt small{color:var(--muted);font-size:12px}
 .edb{border:0;background:#F4EFE6;color:#1B1830;border-radius:9px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
 .dh{font-size:24px;color:var(--muted);padding:4px 8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+.lcsrc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.lcbig{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.lcbig span{font-size:30px}.lcbig b{font-size:14px}.lcbig small{font-size:11px;color:var(--muted);line-height:1.5}
+.lcrec{text-align:center;padding:22px 16px}.lctm{font-size:44px;font-weight:800;letter-spacing:1px;direction:ltr;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.lcdot{width:18px;height:18px;border-radius:50%;background:#EF4444;margin:0 auto;animation:lcp 1.2s infinite}.lcdot.pz{animation:none;background:var(--muted)}
+@keyframes lcp{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}70%{box-shadow:0 0 0 14px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.lcspin{width:36px;height:36px;margin:6px auto 0;border:3px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:lcs 1s linear infinite}@keyframes lcs{to{transform:rotate(360deg)}}
+.lcsum{max-height:340px;overflow:auto;margin-top:6px}
+.lcfw{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line);cursor:pointer}.lcfw input{margin-top:5px}.lcfw span{display:flex;flex-direction:column;gap:2px}.lcfw small{color:var(--muted);font-size:13px;line-height:1.7}
+.lccd{padding:8px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:2px}.lccd small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -972,7 +982,7 @@ async function pull(){
  let tomb=new Set();try{for(let from=0;;from+=1000){const t=await sb.from('fawaid_tomb').select('id').range(from,from+999);if(t.error||!t.data)break;t.data.forEach(x=>tomb.add(x.id));if(t.data.length<1000)break}}catch(e){}
  const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id)&&!tomb.has(i.id));
  const all=remote.concat(lo);VAULT.items=all.filter(isVault);S.items=VAULT.open?all:all.filter(i=>!isVault(i));persistLocal(all);
- cstat='ok';LAST_PULL=Date.now();if(lo.length)sync();setTimeout(()=>srcSweep(),1200);try{srsMigrate()}catch(e){}setTimeout(()=>{try{pwAuto()}catch(e){}},4000);
+ cstat='ok';LAST_PULL=Date.now();if(lo.length)sync();setTimeout(()=>srcSweep(),1200);try{srsMigrate()}catch(e){}setTimeout(()=>{try{pwAuto()}catch(e){}},4000);setTimeout(()=>{try{lcResume()}catch(e){}},5000);
 }
 let LAST_PULL=0,REFR=false;
 async function refreshNow(force){if(REFR||!cloud||!user||!navigator.onLine)return;if(!force&&Date.now()-LAST_PULL<45000)return;REFR=true;
@@ -3042,8 +3052,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.95';
+const APP_VER='1.96';
 const CHLOG=[
+['1.96','21 ديسمبر 2026','المحاضرات',['قسم «🎧 المحاضرات» في التعلّم: سجّل المحاضرة من التطبيق (تُحفظ أجزاءً كل 10 دقائق)، أو ارفع ملفاً صوتياً أو فيديو حتى 300 ميغابايت (ومنه جوجل درايف عبر «الملفات»)، أو الصق تفريغاً جاهزاً','التفريغ بخدمة ElevenLabs Scribe الأدق في العربية، مع تمييز المتحدثين','يُستخرج منها: ملخص منظّم، وفوائد، وبطاقات مراجعة، وأسئلة اختيار تدخل المراجعة المتباعدة، ومسودة منشور، والتفريغ الكامل منقّحاً','يقترح التطبيق المكتبة والرف من موضوعها، وتراجع كل شيء وتختار ما يُحفظ قبل الحفظ، وتوضع المحاضرة في مجلد باسمها','يُحذف التسجيل الصوتي بعد التفريغ إلا إن اخترت الاحتفاظ به، وتُستأنف المعالجة تلقائياً إن أُغلق التطبيق']],
 ['1.95','21 ديسمبر 2026','حجم الرموز',['الرموز في نافذة «🎨 الرموز» تظهر بحجمها الكامل داخل مربعاتها بدل الحجم الصغير، والمربعات أكبر قليلاً، ومعاينة الرمز المختار أكبر','إصلاح تداخل الرموز على الآيفون: كل رمز داخل مربعه بحجم ثابت']],
 ['1.94','21 ديسمبر 2026','جودة نصوص المنشورات',['ضوابط لغوية أدق في كتابة منشورات الأسبوع: لكل جملة معنى واضح، بلا ترجمة حرفية ولا عبارات متكلفة منقولة ولا تكرار ولا وسوم خارج الموضوع، وأرقام بصيغة واحدة','مراجعة ثانية تلقائية: مدقّق لغوي يقرأ كل منشور جملةً جملة ويصحح الركيك ويحوّل ضمير الغائب إلى صوتك قبل أن تراه، وتظهر قائمة «ما أصلحه المدقّق» في صفحة المنشور','زر «🧐 راجع لغة المسودات» لمراجعة المسودات الحالية دون تغيير الفوائد المختارة','صفحة «المكتبات» نفسها صار لها أنماط عرض: شجرة (كما كانت)، أو قائمة، أو مربعات للمكتبات','حذف آخر بطاقة في مجلد يُبقي المجلد فارغاً ولا يزيله، وحذف بطاقة صورتها واجهة الرف لا يحذف الصورة','الرفوف والمجلدات الفارغة تظهر في مربعات المكتبة والرف بعدد 0 كما تظهر في الشجرة','ترتيب جديد للمكتبات يبدأ بالشريعة ثم الآداب والرقائق ثم البحث العلمي ثم الفلسفة ثم علم النفس، وصندوق الأفكار آخراً','«✎ تعديل» للمكتبات والرفوف والمجلدات: رتّبها بالسحب من ≡، واحذفها بـ ⊖ مع نقل ما فيها من بطاقات إلى مكان تختاره، وعدّل اسمها ورمزها ولون المكتبة؛ والأقسام الأساسية في التطبيق محمية من الحذف']],
 ['1.93','21 ديسمبر 2026','طيّ الأقسام وأنماط العرض في كل القوائم',['أنماط العرض (قائمة، بطاقات، شبكة، مربعات) في كل صفحة فيها قائمة: الرئيسية «آخر ما أُضيف»، والاستوديو، والمحتوى والنشر، والتعلّم، ومختبر الأفكار، وركن التأليف ومشاريعه، والفوائد المحددة؛ ويتذكّر التطبيق اختيارك لكل صفحة','أقسام «ركن التأليف» تُطوى وتُفتح بالضغط على عنوانها، مع عدد ما فيها، وزرَّي «فتح الكل» و«طيّ الكل»، ويتذكّر التطبيق اختيارك لكل قسم','ملفات المشروع داخل كل مشروع تُطوى كذلك']],
@@ -4786,12 +4797,165 @@ const LN_SECS=[
  ['memo','📖','المحفوظات',()=>{const M=memItems();return M.length?`${M.length} نصاً · ${M.filter(i=>(i.mem.due||0)<=Date.now()).length} للتسميع اليوم`:'آيات وأحاديث ومتون تحفظها مقطعاً مقطعاً'}],
  ['crs','🎓','دراستي',()=>{const c=studyCounts();const n=(PREFS.courses||[]).length;return [c.lec?c.lec+' محاضرة اليوم':'',c.due?c.due+' مستحق قريباً':'',n?n+' مساق':'جامعاتك ومساقاتك ومواعيدها'].filter(Boolean).join(' · ')}],
  ['mast','📈','خريطة الإتقان',()=>'ما ثبت عندك وما يحتاج مراجعة، وتأمل الأسبوع'],
- ['lect','🎧','المحاضرات',()=>'قريباً: سماع المحاضرات وتلخيصها'],
+ ['lect','🎧','المحاضرات',()=>{const L=lcList(),r=L.filter(x=>x.st==='rev').length,w=L.filter(x=>['up','stt','ai','rec'].includes(x.st)).length;return L.length?[L.length+' محاضرة',r?r+' بانتظار مراجعتك':'',w?w+' قيد المعالجة':''].filter(Boolean).join(' · '):'سجّل المحاضرة أو ارفعها، فتُفرَّغ وتُلخَّص وتُصنع منها بطاقات'}],
  ['lsci','🧠','تعلّم كيف تتعلّم',()=>lsciAll().length+' بطاقة من دراسات التعلم والذاكرة']];
+/* ---------- المحاضرات: تسجيل أو رفع، ثم تفريغ (ElevenLabs) وتلخيص وبطاقات (v1.96) ---------- */
+const LC_SEG=10*60*1000,LC_PART=45*1024*1024,LC_MAX=300*1024*1024,LC_INF='صندوق الأفكار',LC_INN='المحاضرات';
+const LC_ST={rec:['🎙','يُسجَّل الآن'],up:['⬆','يُرفع التسجيل'],stt:['✍️','يُفرَّغ'],tx:['📄','فُرِّغ'],ai:['✨','يُلخَّص'],rev:['👀','بانتظار مراجعتك'],done:['✓','في المكتبة'],err:['⚠️','تعذّر']};
+const LC_OKM=['audio/mp4','audio/m4a','audio/x-m4a','audio/aac','audio/webm','audio/ogg','audio/mpeg','audio/wav','video/mp4','video/quicktime','video/webm'];
+let LCREC=null,LCQ=Promise.resolve(),LCBUSY={},LCKEY=null;
+const lcList=()=>PREFS.lects||(PREFS.lects=[]);
+const lcGet=id=>lcList().find(x=>x.id===id);
+const lcT=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+function lcUpd(L,patch){Object.assign(L,patch||{});prefsSave();const sh=$('#lcsheet');if(sh&&sh.dataset.id===L.id&&!(L.st==='rev'&&$('#lc_f')))sheetLect(L.id);if(S.tab==='learn'&&S.lnSec==='lect'&&!$('#sheet.on'))render()}
+/* حفظ مؤقت للتسجيل في الجهاز حتى يكتمل رفعه */
+const lcDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('moeen-lect',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function idbDo(mode,fn){const d=await lcDB();return new Promise((ok,no)=>{const t=d.transaction('b',mode);const st=t.objectStore('b');let out;const q=fn(st);if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error)})}
+const idbPut=(k,v)=>idbDo('readwrite',st=>st.put(v,k)),idbGet=k=>idbDo('readonly',st=>st.get(k)),idbDel=k=>idbDo('readwrite',st=>st.delete(k)),idbKeys=()=>idbDo('readonly',st=>st.getAllKeys());
+function lcMime(t){const b=String(t||'').split(';')[0].toLowerCase();return LC_OKM.includes(b)?b:'audio/mp4'}
+function lcExt(t,name){const m=String(name||'').match(/\.([a-z0-9]{2,5})$/i);if(m)return m[1].toLowerCase();const b=lcMime(t);return b.includes('webm')?'webm':b.includes('mpeg')?'mp3':b.includes('wav')?'wav':b.includes('ogg')?'ogg':b.includes('quicktime')?'mov':b.startsWith('video')?'mp4':'m4a'}
+async function lcKey(){if(LCKEY!==null)return LCKEY;try{const {data}=await sb.auth.getSession();const r=await fetch('/api/lect',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify({op:'ping'})});const j=await r.json();LCKEY=!!j.ready}catch(e){LCKEY=false}return LCKEY}
+function lcInbox(){PREFS.shelves=PREFS.shelves||{};const L=PREFS.shelves[LC_INF]=PREFS.shelves[LC_INF]||[];if(!L.includes(LC_INN)){L.push(LC_INN);applyPrefs();prefsSave()}}
+function lcNew(o){const L=Object.assign({id:'lc'+uid(),t:'',by:'',dt:new Date().toISOString().slice(0,10),src:'file',keep:false,st:'up',segs:[],prog:'',err:'',res:null,ids:[],txId:'',created:Date.now()},o);lcList().unshift(L);prefsSave();return L}
+/* الرفع: الملف الكبير يُقسَّم أجزاءً دون حد المخزن، ويجمعها الخادم */
+async function lcUpBlob(L,k,blob,name){const seg=L.segs[k]=L.segs[k]||{k,parts:[],mime:lcMime(blob.type),ext:lcExt(blob.type,name),size:blob.size,up:false,tx:false};
+ const n=Math.max(1,Math.ceil(blob.size/LC_PART));
+ for(let j=seg.parts.length;j<n;j++){const part=blob.slice(j*LC_PART,Math.min(blob.size,(j+1)*LC_PART));const p=`${user.id}/lect/${L.id}/${k}-${j}.${seg.ext}`;let ok=false,er='';
+  for(let t=0;t<3&&!ok;t++){const {error}=await sb.storage.from('media').upload(p,part,{contentType:seg.mime,upsert:true});if(!error)ok=true;else{er=error.message;await new Promise(r=>setTimeout(r,1500*(t+1)))}}
+  if(!ok)throw new Error('تعذّر رفع جزء من التسجيل: '+er);seg.parts.push(p);if(n>1)lcUpd(L,{prog:`رُفع ${j+1} من ${n} أجزاء`})}
+ seg.up=true;prefsSave();return seg}
+async function lcFlushIDB(L){const ks=(await idbKeys().catch(()=>[])).filter(k=>String(k).startsWith(L.id+':')).sort((a,b)=>+String(a).split(':')[1]-+String(b).split(':')[1]);
+ for(const key of ks){const k=+String(key).split(':')[1];const v=await idbGet(key);if(v&&v.blob){await lcUpBlob(L,k,v.blob,v.name);await idbDel(key)}}}
+/* التفريغ */
+function lcTxItem(L){let i=L.txId&&S.items.find(x=>x.id===L.txId);if(!i){lcInbox();i=fix({title:'التفريغ الكامل: '+(L.t||'محاضرة'),text:'',field:LC_INF,notebook:LC_INN,type:'محاضرة',degree:'نص منقول',source:L.t||'',author:L.by||'',source_app:'lect',source_ref:L.id,created:Date.now(),next:Date.now()});S.items.push(i);L.txId=i.id}return i}
+async function lcStt(L){if(LCBUSY[L.id])return;LCBUSY[L.id]=1;try{await lcFlushIDB(L);
+ if(!(await lcKey())){lcUpd(L,{st:'err',err:'مفتاح ElevenLabs غير مضبوط بعد في Vercel (ELEVENLABS_API_KEY). أضفه ثم اضغط «أعد المحاولة».'});return}
+ const segs=L.segs.filter(s=>s&&s.up);if(!segs.length){lcUpd(L,{st:'err',err:'لا يوجد تسجيل مرفوع لهذه المحاضرة.'});return}
+ const it=lcTxItem(L);let off=segs.filter(s=>s.tx).reduce((a,s)=>a+(s.dur||0),0);
+ for(const s of segs){if(s.tx)continue;lcUpd(L,{st:'stt',prog:segs.length>1?`يُفرَّغ الجزء ${s.k+1} من ${segs.length}`:'يُفرَّغ التسجيل… قد يستغرق دقيقة أو أكثر',err:''});
+  const {data:su,error:se}=await sb.storage.from('media').createSignedUrls(s.parts,3600);if(se)throw new Error(se.message);
+  const {data}=await sb.auth.getSession();const r=await fetch('/api/lect',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify({op:'stt',urls:su.map(x=>x.signedUrl),name:`lecture.${s.ext}`,mime:s.mime})});
+  const j=await r.json().catch(()=>({error:'رد غير مفهوم ('+r.status+')'}));if(!r.ok)throw new Error(j.error==='NO_KEY'?'مفتاح ElevenLabs غير مضبوط في Vercel':j.error||'تعذّر التفريغ');
+  const many=(j.spk||0)>1,sp={};let n=0;const lab=x=>{if(!many||!x)return '';if(!sp[x])sp[x]=++n;return 'المتحدث '+sp[x]+': '};
+  const txt=(j.segs&&j.segs.length?j.segs.map(p=>lab(p.s)+p.x):[j.text]).join('\n\n');
+  it.text=(it.text?it.text+'\n\n':'')+(segs.length>1?`⏱ ${lcT(off)}\n\n`:'')+txt;off+=j.dur||0;s.dur=j.dur||0;s.tx=true;save();prefsSave()}
+ if(!L.keep){const ps=segs.flatMap(s=>s.parts);if(ps.length)sb.storage.from('media').remove(ps);segs.forEach(s=>{s.parts=[];s.gone=true})}
+ else{it.media=(it.media||[]).concat(segs.filter(s=>s.parts.length===1).map(s=>({k:'aud',p:s.parts[0],s:s.size,n:''})));save()}
+ lcUpd(L,{st:'tx',prog:'',err:''});LCBUSY[L.id]=0;if(S.aiOn)await lcAI(L)}
+ catch(e){lcUpd(L,{st:'err',err:String(e.message||e)})}finally{LCBUSY[L.id]=0}}
+/* التلخيص والفوائد والبطاقات */
+async function lcAI(L){if(LCBUSY[L.id])return;LCBUSY[L.id]=1;try{const it=lcTxItem(L);if(!String(it.text||'').trim()){lcUpd(L,{st:'err',err:'التفريغ فارغ.'});return}
+ lcUpd(L,{st:'ai',prog:'يُلخَّص ويُستخرج منه الفوائد والبطاقات… قرابة دقيقة أو دقيقتين',err:''});
+ const libs=SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>({n:d.n,nb:nbNames(d.n).filter(x=>!SYS_NB().includes(x))}));
+ const P={title:L.t,by:L.by,date:L.dt,text:it.text,libs,cards:true,post:true};let j=null;
+ for(let t=0;t<2&&!j;t++){try{j=parseJSON(await ai('lectsum',P))}catch(e){if(t)throw e}}
+ if(!j||!j.summary)throw new Error('رد غير مفهوم من الذكاء');
+ const cl=a=>Array.isArray(a)?a:[];j.fawaid=cl(j.fawaid).filter(x=>x&&(x.t||x.x)).slice(0,20);j.cards=cl(j.cards).filter(c=>c&&c.q&&c.a).slice(0,20);j.quiz=cl(j.quiz).filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length>1).slice(0,10);
+ if(!L.t&&j.title)L.t=String(j.title).slice(0,160);it.title='التفريغ الكامل: '+(L.t||j.title||'محاضرة');save();
+ lcUpd(L,{st:'rev',res:j,prog:''});toast('🎧 المحاضرة جاهزة لمراجعتك')}
+ catch(e){lcUpd(L,{st:'err',err:String(e.message||e),aiErr:1})}finally{LCBUSY[L.id]=0}}
+/* التسجيل من التطبيق: أجزاء كل 10 دقائق تُحفظ وتُرفع فوراً */
+async function lcRecStart(L){if(!navigator.mediaDevices||!window.MediaRecorder){toast('التسجيل غير مدعوم في هذا المتصفح');return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){toast('لم يُسمح باستعمال الميكروفون');lcUpd(L,{st:'err',err:'لم يُسمح باستعمال الميكروفون. اسمح به من إعدادات الآيفون ثم أعد المحاولة.'});return}
+ const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';
+ LCREC={L,stream,mt,k:L.segs.length,segT0:Date.now(),acc:0,run:Date.now(),paused:false,saved:0,rec:null,stopping:false,lock:null};
+ const mk=()=>{const R=LCREC;const chunks=[];const rec=new MediaRecorder(R.stream,mt?{mimeType:mt,audioBitsPerSecond:64000}:{});rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const blob=new Blob(chunks,{type:rec.mimeType||mt||'audio/mp4'});const k=R.k++;if(blob.size>2000){const key=L.id+':'+k;LCQ=LCQ.then(()=>idbPut(key,{blob,name:'rec.'+lcExt(blob.type)}).catch(()=>{})).then(()=>lcUpBlob(L,k,blob,'rec.'+lcExt(blob.type))).then(()=>idbDel(key)).then(()=>{R.saved++;lcRecPaint()}).catch(e=>{L.err='سيُعاد رفع جزء محفوظ في جهازك: '+(e.message||e);prefsSave()})}
+   if(!R.stopping&&LCREC===R){R.rec=mk();R.rec.start(5000);R.segT0=Date.now()}else if(R.stopping)lcRecDone(R)};return rec};
+ LCREC.rec=mk();LCREC.rec.start(5000);
+ try{LCREC.lock=await navigator.wakeLock.request('screen')}catch(e){}
+ LCREC.tick=setInterval(()=>{const R=LCREC;if(!R)return;if(!R.paused&&Date.now()-R.segT0>=LC_SEG&&R.rec.state==='recording')R.rec.stop();lcRecPaint()},1000);
+ lcUpd(L,{st:'rec',prog:'',err:''})}
+function lcRecSecs(){const R=LCREC;return R?(R.acc+(R.paused?0:Date.now()-R.run))/1000:0}
+function lcRecPaint(){const R=LCREC;if(!R)return;const t=$('#lc_tm');if(t)t.textContent=lcT(lcRecSecs());const s=$('#lc_sv');if(s)s.textContent=R.saved?`رُفع ${R.saved} ${R.saved===1?'جزء':'أجزاء'} من التسجيل بأمان`:'يُحفظ تلقائياً كل 10 دقائق'}
+function lcRecPause(){const R=LCREC;if(!R)return;if(R.paused){R.rec.resume();R.paused=false;R.run=Date.now()}else{R.rec.pause();R.paused=true;R.acc+=Date.now()-R.run}sheetLect(R.L.id)}
+function lcRecStop(){const R=LCREC;if(!R)return;R.stopping=true;if(!R.paused)R.acc+=Date.now()-R.run;try{R.rec.state!=='inactive'?R.rec.stop():lcRecDone(R)}catch(e){lcRecDone(R)}}
+function lcRecDone(R){clearInterval(R.tick);R.stream.getTracks().forEach(t=>t.stop());try{R.lock&&R.lock.release()}catch(e){}const L=R.L;L.dur=Math.round((R.acc)/1000);LCREC=null;lcUpd(L,{st:'up',prog:'يكتمل رفع التسجيل…'});LCQ.then(()=>lcStt(L))}
+document.addEventListener('visibilitychange',()=>{const R=LCREC;if(!R)return;if(document.visibilityState==='hidden'){if(!R.paused&&R.rec.state==='recording')R.rec.stop()}else{try{navigator.wakeLock.request('screen').then(l=>R.lock=l)}catch(e){}}});
+/* الملف المرفوع */
+async function lcFile(f){if(!f)return;if(f.size>LC_MAX){toast('الملف أكبر من 300 ميغابايت. صدّر الصوت وحده ثم ارفعه.');return}
+ const L=lcNew({t:($('#ln_t')||{}).value||f.name.replace(/\.[^.]+$/,''),by:($('#ln_by')||{}).value||'',keep:!!($('#ln_keep')||{}).checked,src:'file',prog:'يبدأ الرفع…'});sheetLect(L.id);
+ try{await lcUpBlob(L,0,f,f.name);lcUpd(L,{prog:''});await lcStt(L)}catch(e){lcUpd(L,{st:'err',err:String(e.message||e)})}}
+/* الحفظ في المكتبة */
+function lcSaveLib(L){const r=L.res||{};const f=$('#lc_f').value,nb=$('#lc_nb').value,tp=($('#lc_tp').value||L.t||'محاضرة').trim().replace(/>/g,'›'),t=($('#lc_t').value||L.t||tp).trim();
+ const ON={};['lc_o_sum','lc_o_cards','lc_o_tx','lc_o_post'].forEach(id=>{const x=$('#'+id);ON[id]=!!(x&&x.checked)});const on=id=>ON[id];if(!f||!nb){toast('اختر المكتبة والرف');return}
+ L.t=t;const base={field:f,notebook:nb,topic:tp,type:'محاضرة',source:t,author:L.by||'',source_app:'lect',source_ref:L.id,created:Date.now(),next:Date.now()};const ids=[];
+ if(on('lc_o_sum')||on('lc_o_cards')){const cards=on('lc_o_cards')?(r.cards||[]).map(c=>({id:uid(),t:c.t==='cloze'?'cloze':'qa',q:String(c.q).slice(0,600),a:String(c.a).slice(0,1500),b:0,due:0})).concat((r.quiz||[]).map(q=>({id:uid(),t:'qa',q:(String(q.q)+'\n'+q.o.map((o,k)=>'أبجد'[k]?['أ','ب','ج','د','هـ','و'][k]+') '+o:'').filter(Boolean).join('\n')).slice(0,600),a:(['أ','ب','ج','د','هـ','و'][+q.c||0]+') '+(q.o[+q.c||0]||'')+(q.e?' — '+q.e:'')).slice(0,1500),b:0,due:0}))):[];
+  const sm=fix(Object.assign({},base,{title:'ملخص المحاضرة: '+t,text:String(r.summary||'')+(L.by?`\n\n— المحاضر: ${L.by}`:'')+(L.dt?` · ${L.dt}`:''),degree:'تلخيص',qa:cards.length?cards:null}));S.items.push(sm);ids.push(sm.id)}
+ if(on('lc_o_sum'))document.querySelectorAll('.lc_fw:checked').forEach(x=>{const w=(r.fawaid||[])[+x.value];if(!w)return;const it=fix(Object.assign({},base,{title:String(w.t||'').slice(0,160),text:String(w.x||w.t||''),degree:'تلخيص',links:ids.length?[ids[0]]:[]}));S.items.push(it);ids.push(it.id)});
+ if(on('lc_o_post')&&r.post&&(r.post.ig||r.post.x)){const it=fix(Object.assign({},base,{title:'مسودة منشور: '+t,text:[r.post.ig?'## إنستغرام\n'+r.post.ig:'',r.post.x?'## إكس\n'+r.post.x:''].filter(Boolean).join('\n\n'),degree:'تأليفي'}));S.items.push(it);ids.push(it.id)}
+ const tx=S.items.find(x=>x.id===L.txId);
+ if(tx){if(on('lc_o_tx')){Object.assign(tx,{field:f,notebook:nb,topic:tp,title:'التفريغ الكامل: '+t,source:t,author:L.by||''});ids.push(tx.id)}else{S.items=S.items.filter(x=>x.id!==tx.id);L.txId=''}}
+ if(ids.length>1&&ids[0]){const sm=S.items.find(x=>x.id===ids[0]);if(sm)sm.links=[...new Set((sm.links||[]).concat(ids.slice(1)))]}
+ save();lcUpd(L,{st:'done',ids,place:{f,nb,tp},res:null,doneAt:Date.now()});toast('حُفظت المحاضرة في «'+f+' › '+nb+'» ✓');if(on('lc_o_tx')&&tx&&S.aiOn)lcClean(L)}
+async function lcClean(L){const it=S.items.find(x=>x.id===L.txId);if(!it||LCBUSY[L.id+'c'])return;LCBUSY[L.id+'c']=1;const P=String(it.text||'').split(/\n{2,}/),C=[];let cur='';
+ P.forEach(p=>{if((cur+p).length>6000&&cur){C.push(cur);cur=''}cur+=(cur?'\n\n':'')+p});if(cur)C.push(cur);const out=[];
+ try{for(let k=0;k<C.length;k++){lcUpd(L,{clean:`يُنقَّح التفريغ ${k+1} من ${C.length}`});if(/^⏱ /.test(C[k].trim())&&C[k].trim().length<12){out.push(C[k]);continue}let x='';try{x=String(await ai('lectclean',{text:C[k]})||'').trim()}catch(e){x=''}out.push(x&&x.length>C[k].length*.45?x:C[k])}
+  it.text=out.join('\n\n');save();lcUpd(L,{clean:'نُقّح ✓'})}catch(e){lcUpd(L,{clean:'تعذّر التنقيح، وبقي التفريغ كما هو'})}finally{LCBUSY[L.id+'c']=0}}
+function lcDel(L){if(!confirm('حذف هذه المحاضرة من القائمة؟'+(L.st!=='done'?'\nسيُحذف تفريغها والتسجيل غير المكتمل.':'\nالبطاقات المحفوظة في المكتبة تبقى.')))return;
+ if(L.st!=='done'){if(L.txId)S.items=S.items.filter(x=>x.id!==L.txId);const ps=L.segs.flatMap(s=>s.parts||[]);if(ps.length)sb.storage.from('media').remove(ps);idbKeys().then(ks=>ks.filter(k=>String(k).startsWith(L.id+':')).forEach(idbDel)).catch(()=>{});save()}
+ PREFS.lects=lcList().filter(x=>x.id!==L.id);prefsSave();closeSheet();render()}
+async function lcResume(){if(!cloud||!user)return;for(const L of lcList()){if(LCBUSY[L.id]||(LCREC&&LCREC.L===L))continue;
+ if(L.st==='rec'){L.st='up';prefsSave()}
+ if(L.st==='up'||L.st==='stt'){if(await lcKey())lcStt(L)}else if(L.st==='ai'&&S.aiOn)lcAI(L)}}
+/* الواجهة */
+function vLect(){const Ls=lcList();
+ return `<div class="card"><b>🎧 المحاضرات</b><div class="spnote" style="margin:4px 0 10px">سجّل المحاضرة أو ارفع تسجيلها، فتُفرَّغ نصاً، ثم تُستخرج منها الفوائد والملخص وبطاقات المراجعة، وتحفظها في المكان الذي تختاره.</div><button class="btn ai w" style="width:100%" data-act="lc_new">＋ محاضرة جديدة</button></div>
+ ${Ls.length?`${vwBar('محاضراتي','nav','lect',VW_NAV,'list')}<div class="${navCls('lect')}">${Ls.map(L=>{const st=LC_ST[L.st]||LC_ST.err;return `<button class="setrow" data-act="lc_open" data-id="${L.id}"><span class="sei">${st[0]}</span><span class="set"><b>${esc(L.t||'محاضرة بلا عنوان')}</b><small>${st[1]}${L.by?' · '+esc(L.by):''}${L.dur?' · '+lcT(L.dur):''}${L.place?' · '+esc(L.place.f+' › '+L.place.nb):''}</small></span><span class="sech">${ic('chev')}</span></button>`}).join('')}</div>`:'<div class="empty">لا محاضرات بعد.</div>'}`}
+function sheetLectNew(){openSheet(`<div class="hd"><h2>🎧 محاضرة جديدة</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
+ <label class="l" style="margin-top:0">العنوان (اختياري، يقترحه الذكاء إن تركته)</label><input id="ln_t" class="f" placeholder="مثل: مهارات الحوار الأسري">
+ <label class="l">المحاضر</label><input id="ln_by" class="f" placeholder="اسم المحاضر">
+ <label class="pchk" style="margin-top:10px"><input type="checkbox" id="ln_keep"> احفظ التسجيل الصوتي مع المحاضرة (يشغل مساحة من المخزن)</label>
+ <div id="ln_key" class="spnote" style="margin-top:8px"></div></div>
+ <div class="lcsrc"><button class="lcbig" data-act="lc_rec"><span>🎙</span><b>سجّل الآن</b><small>يُحفظ كل 10 دقائق</small></button>
+ <label class="lcbig"><span>📁</span><b>ارفع ملفاً</b><small>صوت أو فيديو حتى 300 ميغابايت، ومنه جوجل درايف</small><input id="ln_file" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.webm,.mp4,.mov" hidden></label>
+ <button class="lcbig" data-act="lc_paste"><span>📋</span><b>الصق تفريغاً</b><small>نص جاهز يُلخَّص مباشرة</small></button></div>
+ <div id="ln_pw" hidden><textarea id="ln_tx" class="f" style="min-height:180px;font-family:inherit;font-size:15px" placeholder="الصق نص المحاضرة هنا"></textarea><button class="btn ai w" style="width:100%;margin-top:8px" data-act="lc_pastego">${ic('spark')} لخّص واستخرج الفوائد</button></div>`);
+ const fi=$('#ln_file');if(fi)fi.onchange=()=>lcFile(fi.files[0]);
+ lcKey().then(ok=>{const k=$('#ln_key');if(k)k.innerHTML=ok?'✓ خدمة التفريغ جاهزة':'⚠️ خدمة التفريغ غير مفعّلة بعد: أضف المفتاح <bdi dir="ltr">ELEVENLABS_API_KEY</bdi> في إعدادات Vercel. يمكنك الآن لصق تفريغ جاهز.'})}
+function sheetLect(id){const L=lcGet(id);if(!L)return;const st=LC_ST[L.st]||LC_ST.err,r=L.res||{};
+ const head=`<div class="hd" id="lcsheet" data-id="${L.id}"><h2>${st[0]} ${esc(L.t||'محاضرة جديدة')}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="spnote" style="margin:-4px 0 10px">${st[1]}${L.by?' · '+esc(L.by):''}${L.dt?' · '+L.dt:''}${L.dur?' · '+lcT(L.dur):''}</div>`;
+ let body='';
+ if(L.st==='rec'&&LCREC&&LCREC.L===L)body=`<div class="card lcrec"><div class="lcdot ${LCREC.paused?'pz':''}"></div><div id="lc_tm" class="lctm">${lcT(lcRecSecs())}</div><div id="lc_sv" class="spnote"></div>
+  <div class="row" style="gap:10px;margin-top:14px"><button class="btn g" style="flex:1" data-act="lc_pause">${LCREC.paused?'▶ استئناف':'⏸ إيقاف مؤقت'}</button><button class="btn" style="flex:1;background:#DC2626;color:#fff" data-act="lc_stop">⏹ إنهاء وتفريغ</button></div>
+  <div class="spnote" style="margin-top:12px">أبقِ التطبيق مفتوحاً والشاشة مضاءة أثناء التسجيل؛ فالآيفون يوقف الميكروفون إذا أُغلقت الشاشة أو انتقلت إلى تطبيق آخر. وما سُجّل قبل ذلك يبقى محفوظاً.</div></div>`;
+ else if(['up','stt','ai'].includes(L.st))body=`<div class="card"><div class="lcspin"></div><div style="text-align:center;margin-top:8px">${esc(L.prog||st[1])}</div><div class="spnote" style="text-align:center;margin-top:6px">يمكنك إغلاق هذه النافذة؛ تستمر المعالجة ما دام التطبيق مفتوحاً، وتُستأنف عند فتحه لاحقاً.</div></div>`;
+ else if(L.st==='err')body=`<div class="card"><b>⚠️ تعذّر الإكمال</b><div class="spnote" style="margin:6px 0 10px">${esc(L.err||'')}</div><button class="btn s w" style="width:100%" data-act="lc_retry" data-id="${L.id}">↻ أعد المحاولة</button></div>`;
+ else if(L.st==='tx')body=`<div class="card"><b>📄 التفريغ جاهز</b><div class="spnote" style="margin:6px 0 10px">${S.aiOn?'':'فعّل الذكاء من الإعدادات لتلخيصها واستخراج فوائدها.'}</div>${S.aiOn?`<button class="btn ai w" style="width:100%" data-act="lc_ai" data-id="${L.id}">${ic('spark')} لخّص واستخرج الفوائد</button>`:''}${L.txId?`<button class="btn g w" style="width:100%;margin-top:8px" data-act="open" data-id="${L.txId}">افتح التفريغ</button>`:''}</div>`;
+ else if(L.st==='rev'){const libs=SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>d.n);const pf=r.place&&libs.includes(r.place.field)?r.place.field:libs[0];const nbs=nbNames(pf).filter(x=>!SYS_NB().includes(x));const pnb=r.place&&nbs.includes(r.place.notebook)?r.place.notebook:nbs[0];const t=L.t||r.title||'';
+  body=`<div class="card"><b>📍 مكان الحفظ</b>${r.place&&r.place.why?`<div class="spnote" style="margin:4px 0">اقتراح: ${esc(r.place.why)}</div>`:''}
+  <label class="l">عنوان المحاضرة</label><input id="lc_t" class="f" value="${esc(t)}">
+  <label class="l">المكتبة</label><select id="lc_f" class="f">${libs.map(x=>`<option ${x===pf?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  <label class="l">الرف</label><select id="lc_nb" class="f">${nbs.map(x=>`<option ${x===pnb?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  <label class="l">المجلد (باسم المحاضرة)</label><input id="lc_tp" class="f" value="${esc(t)}"></div>
+  <div class="card"><b>📦 ما يُحفظ</b>
+  <label class="pchk"><input type="checkbox" id="lc_o_sum" checked> الملخص المنظّم و${(r.fawaid||[]).length} فوائد</label>
+  <label class="pchk"><input type="checkbox" id="lc_o_cards" checked> ${(r.cards||[]).length} بطاقة مراجعة و${(r.quiz||[]).length} أسئلة اختيار (تدخل المراجعة المتباعدة)</label>
+  <label class="pchk"><input type="checkbox" id="lc_o_tx" checked> التفريغ الكامل منقّحاً</label>
+  ${r.post?`<label class="pchk"><input type="checkbox" id="lc_o_post" checked> مسودة منشور (إنستغرام وإكس)</label>`:''}
+  <button class="btn s w" style="width:100%;margin-top:12px" data-act="lc_save" data-id="${L.id}">احفظ في المكتبة</button></div>
+  <div class="card"><b>📝 الملخص</b><div class="lcsum">${mdView(String(r.summary||''))}</div></div>
+  <div class="card"><b>💡 الفوائد</b><div class="spnote" style="margin:2px 0 6px">ألغِ ما لا تريد حفظه.</div>${(r.fawaid||[]).map((w,k)=>`<label class="lcfw"><input type="checkbox" class="lc_fw" value="${k}" checked><span><b>${esc(w.t||'')}</b><small>${esc(w.x||'')}</small></span></label>`).join('')}</div>
+  ${(r.cards||[]).length?`<div class="card"><b>🃏 عيّنة من البطاقات</b>${r.cards.slice(0,3).map(c=>`<div class="lccd"><b>${esc(c.q)}</b><small>${esc(c.a)}</small></div>`).join('')}</div>`:''}`}
+ else if(L.st==='done'){const p=L.place||{};body=`<div class="card"><b>✓ في المكتبة</b><div class="spnote" style="margin:4px 0 10px">${esc((p.f||'')+' › '+(p.nb||'')+' › '+(p.tp||''))} · ${(L.ids||[]).length} بطاقات${L.clean?' · '+esc(L.clean):''}</div>
+  <button class="btn s w" style="width:100%" data-act="lc_go" data-id="${L.id}">افتح مجلد المحاضرة</button>${(L.ids||[]).length?`<button class="btn g w" style="width:100%;margin-top:8px" data-act="open" data-id="${L.ids[0]}">افتح الملخص</button>`:''}</div>`}
+ openSheet(head+body+`<button class="btn g w" style="width:100%;margin-top:10px" data-act="lc_del" data-id="${L.id}">🗑 احذف المحاضرة من القائمة</button>`);
+ const fs=$('#lc_f'),ns=$('#lc_nb');if(fs&&ns)fs.onchange=()=>{const L2=nbNames(fs.value).filter(x=>!SYS_NB().includes(x));ns.innerHTML=L2.map(x=>`<option>${esc(x)}</option>`).join('')};
+ const tt=$('#lc_t'),tp=$('#lc_tp');if(tt&&tp){let same=tt.value===tp.value;tp.oninput=()=>{same=false};tt.oninput=()=>{if(same)tp.value=tt.value}}
+ lcRecPaint()}
+Object.assign(A,{lc_new:()=>sheetLectNew(),lc_open:d=>sheetLect(d.id),
+ lc_rec:()=>{const L=lcNew({t:($('#ln_t')||{}).value||'',by:($('#ln_by')||{}).value||'',keep:!!($('#ln_keep')||{}).checked,src:'rec',st:'rec'});lcRecStart(L).then(()=>sheetLect(L.id))},
+ lc_pause:()=>lcRecPause(),lc_stop:()=>{if(confirm('إنهاء التسجيل وبدء التفريغ؟'))lcRecStop()},
+ lc_paste:()=>{const w=$('#ln_pw');if(w){w.hidden=false;$('#ln_tx').focus()}},
+ lc_pastego:()=>{const x=($('#ln_tx').value||'').trim();if(x.length<200){toast('النص قصير جداً');return}const L=lcNew({t:($('#ln_t')||{}).value||'',by:($('#ln_by')||{}).value||'',src:'paste',st:'tx'});const it=lcTxItem(L);it.text=x;save();prefsSave();sheetLect(L.id);if(S.aiOn)lcAI(L)},
+ lc_retry:d=>{const L=lcGet(d.id);if(!L)return;LCKEY=null;if(L.aiErr||L.segs.every(s=>s.tx||s.gone)&&L.txId){L.aiErr=0;lcAI(L)}else lcStt(L)},
+ lc_ai:d=>{const L=lcGet(d.id);if(L)lcAI(L)},lc_save:d=>{const L=lcGet(d.id);if(L)lcSaveLib(L)},
+ lc_go:d=>{const L=lcGet(d.id);if(!L||!L.place)return;closeSheet();S.tab='lib';S.fieldF=L.place.f;S.nbF=L.place.nb;S.topicF=L.place.tp;S.q='';render();window.scrollTo(0,0)},
+ lc_del:d=>{const L=lcGet(d.id);if(L)lcDel(L)}});
 function vLearn(){const sec=LN_SECS.find(x=>x[0]===S.lnSec&&x[0]!=='rev');
  if(!sec)return `${vwBar('التعلّم والتذكّر — استرجع، طبّق، راجع، قِس','nav','ln',VW_NAV,'list')}
  <div class="${navCls('ln')}">${LN_SECS.map(x=>`<button class="setrow" ${x[0]==='rev'?'data-act="tab" data-t="review"':`data-act="ln_sec" data-p="${x[0]}"`}><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`;
- const body={cards:lnCards,quiz:lnQuiz,case:lnCase,memo:lnMemo,crs:lnCrs,mast:lnMast,lsci:lnLsci,lect:()=>`<div class="card" style="line-height:2"><b>🎧 سماع المحاضرات وتلخيصها</b><div class="muted">قسم مؤجل بقرارك. حين تفعّله: تسجّل المحاضرة أو ترفع تسجيلاً أو رابطاً، فتُفرَّغ وتُلخَّص، وتُصنع منها بطاقات وأسئلة. يحتاج مفتاح خدمة تفريغ صوتي (ElevenLabs أو OpenAI).</div></div>`}[sec[0]];
+ const body={cards:lnCards,quiz:lnQuiz,case:lnCase,memo:lnMemo,crs:lnCrs,mast:lnMast,lsci:lnLsci,lect:vLect}[sec[0]];
  return `<div class="sthd"><button class="ib" data-act="ln_sec" data-p="">${ic('chev')}</button><h2>${sec[1]} ${sec[2]}</h2></div>${body()}`}
 Object.assign(A,{ln_sec:d=>{S.lnSec=d.p||'';if(d.p!=='crs')S.crs=null;render();window.scrollTo(0,0)}});
 /* ---------- معمل الأدوات: ركن التأليف، أدوات PDF، الصوتيات والفيديو، ملفاتي (درايف) ---------- */

@@ -649,6 +649,16 @@ html.jst .md>div,html.jst .md li,html.jst .md blockquote>div,html.jst .ed>div,ht
 .edt{flex:1;min-width:0;display:flex;flex-direction:column}.edt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.edt small{color:var(--muted);font-size:12px}
 .edb{border:0;background:#F4EFE6;color:#1B1830;border-radius:9px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
 .dh{font-size:24px;color:var(--muted);padding:4px 8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+.lcsrc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.lcbig{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.lcbig span{font-size:30px}.lcbig b{font-size:14px}.lcbig small{font-size:11px;color:var(--muted);line-height:1.5}
+.lcrec{text-align:center;padding:22px 16px}.lctm{font-size:44px;font-weight:800;letter-spacing:1px;direction:ltr;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.lcdot{width:18px;height:18px;border-radius:50%;background:#EF4444;margin:0 auto;animation:lcp 1.2s infinite}.lcdot.pz{animation:none;background:var(--muted)}
+@keyframes lcp{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}70%{box-shadow:0 0 0 14px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.lcspin{width:36px;height:36px;margin:6px auto 0;border:3px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:lcs 1s linear infinite}@keyframes lcs{to{transform:rotate(360deg)}}
+.lcsum{max-height:340px;overflow:auto;margin-top:6px}
+.lcfw{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line);cursor:pointer}.lcfw input{margin-top:5px}.lcfw span{display:flex;flex-direction:column;gap:2px}.lcfw small{color:var(--muted);font-size:13px;line-height:1.7}
+.lccd{padding:8px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:2px}.lccd small{color:var(--muted)}
 </style>
 </head>
 <body>

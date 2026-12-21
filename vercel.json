@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "api/lect.js": { "maxDuration": 300 },
+    "api/ai.js": { "maxDuration": 300 }
+  }
+}

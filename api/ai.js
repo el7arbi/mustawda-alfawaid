@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, weekpost: MAIN, weekedit: DEEP, statsai: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
+const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, weekpost: MAIN, weekedit: DEEP, lectsum: MAIN, lectclean: MAIN, statsai: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP, auth: MAIN };
 const pickModel = (mode, p = {}) => {
@@ -119,6 +119,29 @@ ${PW_LANG}
 "x":"تغريدة واحدة لا تتجاوز 260 حرفاً، أو سلسلة من 3 إلى 5 تغريدات مفصولة بسطر فيه --- فقط، تُختم بسؤال يستدعي الردود",
 "wa":"فائدة قصيرة لقناة واتساب لا تتجاوز 500 حرف، بصياغة دافئة، تُختم بالمصدر"}`;
   }
+  if (mode === 'lectsum') return `أنت مساعد علمي ليحيى الحربي، باحث ومستشار أسري يجمع الشريعة والقانون وعلم النفس والاجتماع. أمامك تفريغ آلي لمحاضرة صوتية (قد يحوي أخطاء سماع أو كلمات مكررة أو أسئلة الحضور). مهمتك أن تستخرج منه ما ينفعه في مكتبته المعرفية.
+الضوابط:
+- اعتمد على التفريغ وحده، ولا تضف معلومة أو مصدراً أو رقماً ليس فيه. إن التبست كلمة بسبب السماع فاختر الأرجح من السياق، ولا تخترع.
+- انسب الكلام إلى المحاضر إن عُرف اسمه، ولا تنسب ليحيى ما لم يقله.
+- الآيات والأحاديث: انقلها كما وردت في التفريغ، وإن بدا فيها خطأ سماع واضح فصحّحه إلى لفظها المعروف، ولا تضع تخريجاً لم يُذكر.
+- ${STYLE}
+${PW_LANG}
+أجب بـ JSON صالح فقط بلا أي نص قبله أو بعده، وتجنّب علامة التنصيص المزدوجة داخل النصوص (استعمل « »):
+{"title":"عنوان واضح للمحاضرة إن لم يُعطَ أو كان عاماً",
+"place":{"field":"أنسب مكتبة من القائمة بلفظها","notebook":"أنسب رف فيها بلفظه","why":"سبب في سطر"},
+"summary":"ملخص منظّم بصيغة ماركداون مبسطة: سطر تمهيد، ثم محاور بعناوين ## ، وتحت كل محور نقاط - قصيرة، ثم ## الخلاصة. بين 250 و700 كلمة بحسب طول المحاضرة",
+"fawaid":[{"t":"عنوان الفائدة","x":"نص الفائدة في 2 إلى 5 أسطر، مكتملة المعنى تُفهم وحدها"}],
+"cards":${p.cards ? '[{"t":"qa أو cloze","q":"السؤال، وفي cloze ضع مكان الكلمة المحذوفة ____","a":"الجواب المختصر"}]' : '[]'},
+"quiz":${p.cards ? '[{"q":"سؤال اختيار من متعدد","o":["خيار","خيار","خيار","خيار"],"c":0,"e":"سبب صحة الجواب في سطر"}]' : '[]'},
+"post":${p.post ? '{"ig":"كابشن إنستغرام بصوت يحيى المباشر لا يتجاوز 1200 حرف، ينسب الفكرة للمحاضر إن عُرف، ويختم بسؤال","x":"تغريدة أو سلسلة قصيرة بين تغريداتها سطر فيه --- فقط"}' : 'null'}}
+العدد: من 5 إلى 15 فائدة، ومن 8 إلى 15 بطاقة، ومن 5 إلى 8 أسئلة اختيار، بحسب غنى المحاضرة. لا تكرر الفائدة نفسها بألفاظ مختلفة.`;
+  if (mode === 'lectclean') return `أنت محرر تفريغات صوتية عربية. أمامك جزء من تفريغ آلي لمحاضرة. أعد كتابته نصاً مقروءاً:
+- أضف علامات الترقيم، وقسّمه إلى فقرات قصيرة بحسب المعنى.
+- احذف التكرار العارض وكلمات التردد (آآ، يعني يعني، إلخ) وأخطاء البدء المتكرر، دون أن تحذف معنى أو مثالاً.
+- صحّح أخطاء السماع الواضحة من السياق، وانقل الآيات والأحاديث بلفظها المعروف إن كان الخطأ فيها واضحاً.
+- لا تلخّص ولا تضف شيئاً من عندك، ولا تغيّر أسلوب المتحدث إلى أسلوب آخر.
+- إن وُجد «المتحدث 1:» و«المتحدث 2:» فأبقِها في أول الفقرة.
+أجب بالنص المحرَّر وحده، بلا مقدمة ولا خاتمة ولا علامات تنسيق.`;
   if (mode === 'weekedit') return `أنت مدقّق لغوي ومحرر أول لحساب يحيى الحربي «باحث ومستشار أسري». أمامك مسودة منشور كتبها محرر آخر من فائدة في مكتبة يحيى. مهمتك أن تراجعها جملةً جملة قبل أن يراها يحيى، وتعيدها مصحّحة.
 افحص كل جملة في كل الحقول، واسأل: هل لها معنى واضح؟ هل هي عربية طبيعية لا مترجمة؟ هل تضيف شيئاً؟ هل تطابق الفائدة الأصلية ولا تزيد عليها؟
 - احذف أو أعد صياغة كل جملة ركيكة أو غامضة أو بلا معنى أو مكررة أو حشو، وكل عبارة متكلّفة منقولة من الفائدة (إلا المقتبس بين « » والآيات والأحاديث فتبقى بلفظها).
@@ -361,6 +384,8 @@ function userMsg(mode, p) {
   if (mode === 'kw') return String(p.q || '').slice(0, 200);
   if (mode === 'statsai') return 'أرقام المنشورات (التاريخ · الصيغة · الوصول · الإرسال · الحفظ · التعليقات · بداية النص):\n' + (p.rows || []).slice(0, 40).map(r => String(r).slice(0, 260)).join('\n') + (p.extra ? '\n\n' + String(p.extra).slice(0, 1500) : '');
   if (mode === 'weekpost') return `الفائدة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}\nالتوثيق: ${String(p.cite || 'لا يوجد').slice(0, 300)}${p.note ? '\n\nملاحظات يحيى على هذا المنشور، طبّقها بدقة: ' + String(p.note).slice(0, 1200) : ''}${p.prev ? '\n\nالنسخة السابقة (عدّل عليها ولا تبدأ من الصفر):\n' + String(p.prev).slice(0, 4000) : ''}`;
+  if (mode === 'lectsum') return `المحاضرة: ${String(p.title || 'بلا عنوان').slice(0, 200)}\nالمحاضر: ${String(p.by || 'غير مذكور').slice(0, 120)}${p.date ? '\nالتاريخ: ' + String(p.date).slice(0, 40) : ''}\n\nالمكتبات والرفوف المتاحة للحفظ:\n${(p.libs || []).map(l => `${l.n}: ${(l.nb || []).join('، ')}`).join('\n').slice(0, 5000)}\n\nالتفريغ:\n${String(p.text || '').slice(0, 150000)}`;
+  if (mode === 'lectclean') return String(p.text || '').slice(0, 9000);
   if (mode === 'weekedit') return `الفائدة الأصلية:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}\nالتوثيق: ${String(p.cite || 'لا يوجد').slice(0, 300)}\n\nصيغة إنستغرام: ${String(p.fmt || '')}\n\nالمسودة للمراجعة:\n${String(p.draft || '').slice(0, 9000)}`;
   if (mode === 'lab') return `الفكرة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 4000)}\n\nالسجل (أفكار المختبر):\n${(p.log || []).slice(0, 60).map(x => `L${x.no}: ${String(x.ttl || '').slice(0, 90)}${x.unit ? ' [وحدة: ' + x.unit + ']' : ''}`).join('\n') || 'فارغ'}\n\nالوحدات القائمة: ${(p.units || []).map(u => u.name).join('، ') || 'لا شيء'}\n\nالمكتبة (أقرب الفوائد):\n${(p.nb || []).slice(0, 12).map((x, k) => `N${k + 1}: ${String(x.t || '').slice(0, 90)} — ${String(x.s || '').slice(0, 160)}`).join('\n') || 'لا شيء'}`;
   if (mode === 'cmd') { const it = p.item || {}; return `الأمر: ${String(p.cmd || '').slice(0, 1500)}\n\nالبطاقة:\nالعنوان: ${String(it.title || '').slice(0, 200)}\nمكانها الحالي: ${String(it.field || '')} › ${String(it.notebook || '')}${it.topic ? ' › ' + String(it.topic) : ''}\nالنوع: ${String(it.type || '')} | الدرجة: ${String(it.degree || '')} | فيها صورة: ${it.img ? 'نعم' : 'لا'}${it.pend ? ' | ينتظر اعتماده: ' + String(it.pend) : ''}\nالنص: ${String(it.text || '').slice(0, 1500)}\n\nالمكتبات والرفوف:\n${(p.libs || []).map(l => `${l.n}: ${(l.nb || []).join('، ')}`).join('\n').slice(0, 6000)}\n\nالأنواع: ${(p.types || []).join('، ')}\nالدرجات: ${(p.degrees || []).join('، ')}`; }
@@ -437,12 +462,12 @@ module.exports = async (req, res) => {
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);
-    if (!content || content.length > (['ask', 'quiz', 'outline', 'csum', 'case', 'auth'].includes(mode) ? 70000 : 24000)) return res.status(400).json({ error: 'bad input' });
+    if (!content || content.length > (mode === 'lectsum' ? 160000 : ['ask', 'quiz', 'outline', 'csum', 'case', 'auth'].includes(mode) ? 70000 : 24000)) return res.status(400).json({ error: 'bad input' });
     if (mode === 'sources') return res.status(200).json(await findSources(key, payload, content));
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' || mode === 'titles' || mode === 'weekpost' || mode === 'weekedit' ? 6000 : mode === 'rvp' || mode === 'lab' ? 3500 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'lectsum' ? 12000 : mode === 'lectclean' ? 6000 : mode === 'attrib' || mode === 'titles' || mode === 'weekpost' || mode === 'weekedit' ? 6000 : mode === 'rvp' || mode === 'lab' ? 3500 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });
