@@ -29,6 +29,8 @@ const SHELF_E={'الفقه وأصوله':'📗','الحديث النبوي':'�
 const KW_E=[[/العلاقة الزوجية|العلاقات|حب|مودة|عاطف/,'💞'],[/زوجي|زوجة|الزوجين|الزواج|طلاق|الطلاق|خطبة|مهر|المطلقة|نفقة|حضانة/,'💍'],[/قرآن|آية|تفسير|سورة/,'📖'],[/الحديث النبوي|حديث نبوي|ﷺ|رسول الله|قال النبي/,'📿'],[/فقه|فقهي|حلال|حرام|فتوى/,'🕌'],[/دعاء|ذكر|أذكار/,'🤲'],[/محكمة|قاض|قضاء|حكم قضائي|نقض|تمييز|استئناف/,'🏛️'],[/عقد|عقود|التزام|فسخ/,'📜'],[/تنفيذ|حجز/,'🔨'],[/إثبات|بينة|قرينة|شهادة|إقرار/,'🔍'],[/جريمة|جنائ|عقوبة|سجن|حبس/,'🛡️'],[/قانون|قانوني|تشريع|مادة|نص/,'⚖️'],
 [/أسرة|أسري|الأسر/,'🏡'],[/طفل|أطفال|الأبناء|تربية|مراهق/,'👨‍👧'],[/قلق|اكتئاب|صدمة|نفسي|مشاعر|انفعال/,'🧠'],[/علاج|إرشاد|جلسة|معالج/,'🛋️'],[/قيادة|إدارة|تخطيط|هدف|أهداف/,'🧭'],[/مال|اقتصاد|استثمار|تجارة|شركة/,'💰'],[/لغة|نحو|إعراب|بلاغة|كلمة/,'🔤'],[/قصيدة|الشعر|شاعر/,'🎼'],[/حكمة|حكم /,'💎'],[/بحث|منهج|دراسة|علمي/,'🔬'],[/كتاب|قراءة|مكتبة/,'📚'],[/فكرة|خاطرة|إبداع/,'💡'],[/سؤال|تساؤل|لماذا|كيف/,'❓'],[/مجتمع|اجتماع|ظاهرة/,'🌍'],[/ذكاء اصطناعي|AI|تقنية/,'🤖']];
 const libE=n=>LIB_E[n]||'📁';
+const shImg=(f,nb)=>((PREFS&&PREFS.shelfImg)||{})[f+'|'+nb]||'';
+const shelfIc=(f,nb)=>{const p=shImg(f,nb);return p?`<img class="shimg" data-sp="${esc(p)}" alt="">`:shelfE(nb)};
 const shelfE=n=>{if(!n)return '';if(SHELF_E[n])return SHELF_E[n];for(const [re,e] of KW_E)if(re.test(n))return e;return '📂'};
 function suggestIcon(i){const t=(i.title||'')+' '+String(i.text||'').slice(0,400);for(const [re,e] of KW_E)if(re.test(t))return e;return shelfE(i.notebook)||libE(i.field)}
 function autoTitle(text){let t=String(text||'').replace(/https?:\/\/\S+/g,'').trim();if(!t)return '';
@@ -542,11 +544,17 @@ function vLib(){
  const used=DOMAINS.filter(d=>S.items.some(i=>i.field===d.n));
  return `<div class="searchbar">${ic('search')}<input id="q" placeholder="ابحث في الفوائد والمصادر والرفوف…" value="${esc(S.q)}" type="search"></div>
  <div class="scroll"><span class="chip ${!S.fieldF?'on':''}" data-act="field" data-f="">الكل</span>${used.map(d=>`<span class="chip ${S.fieldF===d.n?'on':''}" data-act="field" data-f="${esc(d.n)}">${libE(d.n)} ${esc(d.n)}</span>`).join('')}</div>
- ${S.fieldF?(()=>{const nbs=mostCommon(S.items.filter(i=>i.field===S.fieldF).map(i=>i.notebook));return nbs.length?`<div class="scroll nbs"><span class="chip ${!S.nbF?'on':''}" data-act="nb" data-f="">كل الرفوف</span>${nbs.map(n=>`<span class="chip ${S.nbF===n?'on':''}" data-act="nb" data-f="${esc(n)}">${shelfE(n)} ${esc(n)}</span>`).join('')}</div>`:''})():''}
+ ${S.fieldF?(()=>{const nbs=mostCommon(S.items.filter(i=>i.field===S.fieldF).map(i=>i.notebook));return nbs.length?`<div class="scroll nbs"><span class="chip ${!S.nbF?'on':''}" data-act="nb" data-f="">كل الرفوف</span>${nbs.map(n=>`<span class="chip ${S.nbF===n?'on':''}" data-act="nb" data-f="${esc(n)}">${shelfIc(S.fieldF,n)} ${esc(n)}</span>`).join('')}</div>`:''})():''}
+ ${S.fieldF&&S.nbF&&!(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF))?(()=>{const p=shImg(S.fieldF,S.nbF);return `<div class="shban">${p?`<img class="shbig" data-sp="${esc(p)}" alt="">`:`<span class="shemo">${shelfE(S.nbF)}</span>`}<div class="sht"><b>${esc(S.nbF)}</b><small>${esc(S.fieldF)}</small></div><button class="btn s" data-act="shimg_pick">🖼 ${p?'تغيير':'صورة'} الرف</button></div>`})():''}
  ${S.topicF?`<div class="row" style="margin-bottom:8px"><span class="chip on" data-act="topicclr">${esc(S.topicF)} ${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</span></div>`:''}
  <div class="row" style="justify-content:space-between;margin:2px 0 8px"><span style="font-size:13px;color:var(--muted)">${l.length} نتيجة</span><a style="color:var(--primary);cursor:pointer;font-size:14px" data-act="selmode">${S.selMode?'إلغاء التحديد':'تحديد'}</a></div>
  ${S.selMode?`<div class="selbar"><span>${S.sel.size} محددة</span><span style="margin-right:auto"></span><a data-act="selall" style="cursor:pointer">تحديد الكل</a>${S.sel.size?`<a data-act="cp_many" style="cursor:pointer">نسخ</a>`:''}<a data-act="tab" data-t="studio" style="cursor:pointer;font-weight:700">إلى الاستوديو ‹</a></div>`:''}
  <div id="list">${l.length?l.map(i=>itemCard(i,S.q)).join(''):'<div class="empty">لا نتائج.</div>'}</div>`}
+function sheetShelfImg(){const f=S.fieldF,nb=S.nbF;if(!f||!nb)return;const cur=shImg(f,nb);
+ const ps=[...new Set(S.items.filter(i=>i.field===f&&i.notebook===nb).flatMap(i=>(i.media||[]).filter(m=>m.k==='img'&&m.p).map(m=>m.p)))].slice(0,90);
+ openSheet(`<div class="hd"><h2>🖼 صورة رف «${esc(nb)}»</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${ps.length?`<p class="muted" style="margin:0 0 10px">اختر صورة من صور هذا الرف لتظهر شعاراً له.</p><div class="shgrid">${ps.map(p=>`<img class="${p===cur?'on':''}" data-sp="${esc(p)}" data-act="shimg_set" data-p="${esc(p)}" alt="">`).join('')}</div>`:'<p class="muted">لا صور في هذا الرف بعد.</p>'}
+ ${cur?'<button class="btn w" data-act="shimg_set" data-p="" style="margin-top:12px">إزالة صورة الرف</button>':''}`);hydrate($('#sheet'))}
 function vMap(){
  const root={};SHELVES.forEach(d=>{root[d.n]={c:0,nb:{}};d.nb.forEach(n=>root[d.n].nb[n]={c:0,k:{}})});
  S.items.forEach(i=>{const f=i.field||'صندوق الأفكار',nb=i.notebook||'بلا رف';root[f]=root[f]||{c:0,nb:{}};root[f].c++;
@@ -561,7 +569,7 @@ function vMap(){
  const html=order.map(f=>{const v=root[f];const op=st.L.includes(f);const nbs=Object.entries(v.nb).sort((a,b)=>(b[1].c-a[1].c));const ns=nbs.length;
   const lockRow=f===VAULT_LIB?(VAULT.open?`<li><div class="n allnb" data-act="vault_lock"><span>🔓 الرفوف الخاصة مفتوحة · اضغط للإقفال</span></div></li>`:`<li><div class="n allnb" data-act="vault_open"><span>🔒 الرفوف الخاصة (${VAULT_SH.length}) · اضغط للفتح بالرمز</span>${VAULT.items.length?`<span class="cnt">${VAULT.items.length}</span>`:''}</div></li>`):'';
   const shelves=lockRow+nbs.filter(([nb])=>!(f===VAULT_LIB&&!VAULT.open&&VAULT_SH.includes(nb))).map(([nb,N])=>{const k=f+'|'+nb;const sub=Object.keys(N.k).length;const o2=st.o.includes(k);
-   return `<li class="${N.c?'':'z'}"><div class="n nbk"><span class="nbl" data-act="${sub?'mtog':'nbgo'}" data-k="${esc(k)}" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}">${nb==='بلا رف'?'🗂️':shelfE(nb)} ${esc(nb)}</span>${sub?`<span class="mini">${sub===1?'دفتر واحد':sub===2?'دفتران':sub<=10?sub+' دفاتر':sub+' دفتراً'}</span>`:''}<span class="cnt">${N.c}</span>${nb==='بلا رف'?'':`<button class="tg" data-act="newsub" data-f="${esc(f)}" data-n="${esc(nb)}" aria-label="مجلد فرعي جديد" title="مجلد فرعي جديد" style="font-size:18px;font-weight:700">＋</button>`}${sub?`<button class="tg ${o2?'op':''}" data-act="mtog" data-k="${esc(k)}" aria-label="${o2?'طيّ':'فتح'}">${ic('chev')}</button>`:`<button class="tg go" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}" aria-label="عرض">${ic('chev')}</button>`}</div>
+   return `<li class="${N.c?'':'z'}"><div class="n nbk"><span class="nbl" data-act="${sub?'mtog':'nbgo'}" data-k="${esc(k)}" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}">${nb==='بلا رف'?'🗂️':shelfIc(f,nb)} ${esc(nb)}</span>${sub?`<span class="mini">${sub===1?'دفتر واحد':sub===2?'دفتران':sub<=10?sub+' دفاتر':sub+' دفتراً'}</span>`:''}<span class="cnt">${N.c}</span>${nb==='بلا رف'?'':`<button class="tg" data-act="newsub" data-f="${esc(f)}" data-n="${esc(nb)}" aria-label="مجلد فرعي جديد" title="مجلد فرعي جديد" style="font-size:18px;font-weight:700">＋</button>`}${sub?`<button class="tg ${o2?'op':''}" data-act="mtog" data-k="${esc(k)}" aria-label="${o2?'طيّ':'فتح'}">${ic('chev')}</button>`:`<button class="tg go" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}" aria-label="عرض">${ic('chev')}</button>`}</div>
    ${sub&&o2?`<div class="subwrap"><div class="n allnb" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}"><span>📚 كل فوائد هذا الرف</span><span class="cnt">${N.c}</span></div>${ul(N.k)}</div>`:''}</li>`}).join('');
   return `<li class="card lib ${op?'open':''} ${v.c?'':'z'}"><div class="n lh" data-act="ltog" data-f="${esc(f)}"><i class="bar" style="background:${dcol(f)}"></i><span class="emo big">${libE(f)}</span><span class="lt"><b>${esc(f)}</b><small>${ns===1?'رف واحد':ns===2?'رفّان':ns<=10?ns+' رفوف':ns+' رفاً'} · ${v.c?fawaidN(v.c):'لا فوائد بعد'}</small></span><span class="cnt">${v.c}</span><span class="tg ${op?'op':''}">${ic('chev')}</span></div>
   ${op?`<ul class="shl">${v.c?`<li><div class="n allnb" data-act="domain" data-f="${esc(f)}"><span>📚 كل فوائد المكتبة</span><span class="cnt">${v.c}</span></div></li>`:''}${shelves}<li><div class="n allnb" data-act="newshelf" data-f="${esc(f)}"><span>＋ رف جديد</span></div></li></ul>`:''}</li>`}).join('');
@@ -1486,8 +1494,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.53';
+const APP_VER='1.54';
 const CHLOG=[
+['1.54','21 ديسمبر 2026','صورة لكل رف',['يمكن تعيين صورة (شعار) لأي رف من صور فوائده، فتظهر بجانب اسمه في المكتبات وفي رأس الرف.']],
 ['1.53','21 ديسمبر 2026','لون هادئ للتصميم العصري',['استُبدل الأخضر الفاقع في تصميم «تحرير» بالرمادي الحجري الهادئ، وصار الظل تحت زر الإضافة أسود.']],
 ['1.52','21 ديسمبر 2026','توثيق الأحاديث',['أحاديث الصحيحين: اسم الكتاب ورقم الحديث فقط، مثل: صحيح مسلم، رقم (2593).','بقية كتب الحديث: الكتاب، والمحقق، ورقم الحديث، ودرجته.','خانة جديدة للمحقق في نوع «حديث».']],
 ['1.51','21 ديسمبر 2026','عنوان مواعيد اليوم',['عنوانا «مواعيد اليوم» و«القادم» في الصفحة الرئيسية صارا بخط عريض واضح.']],
@@ -1607,6 +1616,8 @@ const A={
  tolib:()=>{S.tab='lib';S.selMode=true;render()},
  field:d=>{S.fieldF=d.f;S.nbF='';render()},
  nb:d=>{S.nbF=d.f;render()},
+ shimg_pick:()=>sheetShelfImg(),
+ shimg_set:async d=>{PREFS.shelfImg=PREFS.shelfImg||{};const k=S.fieldF+'|'+S.nbF;if(d.p)PREFS.shelfImg[k]=d.p;else delete PREFS.shelfImg[k];closeSheet();render();await prefsSave();toast(d.p?'تم تعيين صورة الرف ✓':'أُزيلت صورة الرف')},
  nbgo:(d,el,e)=>{e.stopPropagation();S.tab='lib';S.fieldF=d.f;S.nbF=d.n;S.topicF='';render()},
  vault_open:()=>sheetVault(),vault_go:()=>vaultGo(),vault_lock:()=>vaultLock(false),newlib:()=>sheetNewLib(),gp_focus:(d,el)=>{el.classList.toggle('on');const g=genPref();const box=el.parentElement;g.focus=[...box.querySelectorAll('.chip.on')].map(c=>c.dataset.v);gpSave(g)},nl_save:()=>saveNewLib(),newshelf:d=>newShelf(d.f),newsub:(d,el,e)=>{if(e)e.stopPropagation();newSub(d.f,d.n)},domain:d=>{S.tab='lib';S.fieldF=d.f;S.nbF='';S.topicF='';render()},
  topic:(d,el,e)=>{e.stopPropagation();S.tab='lib';S.topicF=d.p;S.fieldF='';S.nbF='';render()},
