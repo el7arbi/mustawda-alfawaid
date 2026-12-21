@@ -14,7 +14,7 @@ const SHELVES=[
  {n:'التنمية البشرية',c:'#FB923C',nb:['تطوير الذات','مهارات الحياة','القيادة والتخطيط','التدريب والكوتشنج','تمارين وتطبيقات']},
  {n:'الاقتصاد وإدارة الأعمال',c:'#A3E635',nb:['الإدارة','ريادة الأعمال','الاقتصاد والمال']},
  {n:'مكتبتي الخاصة',c:'#FDE68A',nb:['الملخصات','كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','مقالاتي في سبستيك','الهوية والرؤية والمنهج','برنامج البيت السعيد','مجتمعاتي ومبادراتي','موشكا والعطور','الدراسة الجامعية','الذكاء الاصطناعي','الكتب والرغبات المعرفية','روابط وبرامج','ثقافة عامة','مقالات مفيدة','مصطلحات ومفاهيم']},
- {n:'صندوق الأفكار',c:'#94A3B8',nb:['ملاحظات سريعة','أفكار جديدة','خزنة الأفكار الإبداعية','تساؤلات']}];
+ {n:'صندوق الأفكار',c:'#94A3B8',nb:['الأفكار السريعة','أفكار للمتابعة','أفكار جديدة','خزنة الأفكار الإبداعية','تساؤلات']}];
 const DOMAINS=SHELVES;
 /* ---------- رموز المكتبات والرفوف ---------- */
 const LIB_E={'الشريعة الإسلامية':'🕌','القانون':'⚖️','علم النفس':'🧠','الأسرة':'🏡','علم الاجتماع':'🌍','الفلسفة والفكر':'🦉','الآداب والرقائق والحكمة':'🌿','اللغة والبلاغة':'🖋️','التاريخ والسير والأعلام':'📜','التنمية البشرية':'🌱','الاقتصاد وإدارة الأعمال':'📈','مكتبتي الخاصة':'🗂️','صندوق الأفكار':'💡'};
@@ -25,7 +25,7 @@ const SHELF_E={'الفقه وأصوله':'📗','الحديث النبوي':'�
 'علم الاجتماع العام':'🌍','الظواهر الاجتماعية':'👥','دراسات وإحصائيات':'📊','الفلسفة':'🦉','الفكر والإصلاح':'🕊️','الإعصار الفكري':'🌪️','المعرفة ومناهج البحث':'🔬',
 'النحو واللغة':'🔤','الأدب':'📚','الشعر':'🎼','الحِكم':'💎','الأمثال الشعبية':'🗨️','تطوير الذات':'🚀','مهارات الحياة':'🧰','القيادة والتخطيط':'🗺️','التدريب والكوتشنج':'🎓','تمارين وتطبيقات':'🏋️',
 'الإدارة':'🗃️','ريادة الأعمال':'💼','الاقتصاد والمال':'💰','الملخصات':'📝','كتاباتي ومقالاتي':'✒️','مؤلفاتي وأبحاثي':'📕','تغريداتي':'🐦','منشوراتي في إنستغرام':'📸','مقالاتي في سبستيك':'📰','الهوية والرؤية والمنهج':'🧬','برنامج البيت السعيد':'📻','مجتمعاتي ومبادراتي':'🤲','موشكا والعطور':'🌸','الدراسة الجامعية':'🎓','الذكاء الاصطناعي':'🤖','الكتب والرغبات المعرفية':'📚','روابط وبرامج':'🔗','ثقافة عامة':'🌐','شخصيات وأعلام':'👤','مقالات مفيدة':'📄','مصطلحات ومفاهيم':'🏷️',
-'أفكار جديدة':'💡','خزنة الأفكار الإبداعية':'🔐','تساؤلات':'❓'};
+'الأفكار السريعة':'⚡','أفكار للمتابعة':'🔔','أفكار جديدة':'💡','خزنة الأفكار الإبداعية':'🔐','تساؤلات':'❓'};
 const KW_E=[[/العلاقة الزوجية|العلاقات|حب|مودة|عاطف/,'💞'],[/زوجي|زوجة|الزوجين|الزواج|طلاق|الطلاق|خطبة|مهر|المطلقة|نفقة|حضانة/,'💍'],[/قرآن|آية|تفسير|سورة/,'📖'],[/الحديث النبوي|حديث نبوي|ﷺ|رسول الله|قال النبي/,'📿'],[/فقه|فقهي|حلال|حرام|فتوى/,'🕌'],[/دعاء|ذكر|أذكار/,'🤲'],[/محكمة|قاض|قضاء|حكم قضائي|نقض|تمييز|استئناف/,'🏛️'],[/عقد|عقود|التزام|فسخ/,'📜'],[/تنفيذ|حجز/,'🔨'],[/إثبات|بينة|قرينة|شهادة|إقرار/,'🔍'],[/جريمة|جنائ|عقوبة|سجن|حبس/,'🛡️'],[/قانون|قانوني|تشريع|مادة|نص/,'⚖️'],
 [/أسرة|أسري|الأسر/,'🏡'],[/طفل|أطفال|الأبناء|تربية|مراهق/,'👨‍👧'],[/قلق|اكتئاب|صدمة|نفسي|مشاعر|انفعال/,'🧠'],[/علاج|إرشاد|جلسة|معالج/,'🛋️'],[/قيادة|إدارة|تخطيط|هدف|أهداف/,'🧭'],[/مال|اقتصاد|استثمار|تجارة|شركة/,'💰'],[/لغة|نحو|إعراب|بلاغة|كلمة/,'🔤'],[/قصيدة|الشعر|شاعر/,'🎼'],[/حكمة|حكم /,'💎'],[/بحث|منهج|دراسة|علمي/,'🔬'],[/كتاب|قراءة|مكتبة/,'📚'],[/فكرة|خاطرة|إبداع/,'💡'],[/سؤال|تساؤل|لماذا|كيف/,'❓'],[/مجتمع|اجتماع|ظاهرة/,'🌍'],[/ذكاء اصطناعي|AI|تقنية/,'🤖']];
 const libE=n=>LIB_E[n]||'📁';
@@ -104,7 +104,7 @@ const OLDF={'الوارد':['صندوق الأفكار',''],'شريعة':['ال�
  'الشريعة والقرآن':['الشريعة الإسلامية',''],'الأسرة والعلاقات':['الأسرة',''],'الفكر واللغة والأدب':['الفلسفة والفكر',''],'المجتمع والثقافة':['علم الاجتماع',''],'التطوير والقيادة':['التنمية البشرية',''],'الدراسة والتعلم':['مكتبتي الخاصة',''],'مجتمعاتي ومبادراتي':['مكتبتي الخاصة','مجتمعاتي ومبادراتي'],'العطور وموشكا':['مكتبتي الخاصة','موشكا والعطور'],'كتاباتي وإنتاجي':['مكتبتي الخاصة','']};
 const shelf=n=>SHELVES.find(d=>d.n===n)||SHELVES[SHELVES.length-1];
 const TYPES=['كتاب','بحث/مقال','آية','حديث','نص تشريعي','حكم قضائي','محاضرة','تغريدة','محادثة','تجربة','أخرى'];
-const DEGREES=['نص منقول','تلخيص','تأليفي','خاطرة وفكرة'];
+const DEGREES=['نص منقول','تلخيص','تأليفي','فكرة | خاطرة'];
 const dcol=n=>shelf(n).c;
 const IC={
  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>',
@@ -148,7 +148,7 @@ let S={deck:(()=>{try{return localStorage.getItem('deck')||''}catch(e){return ''
 function loadLocal(){let d=[];try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!d){for(const k of OLD){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.length){d=o;break}}catch(e){}}}
  S.items=(d||[]).map(fix);VAULT.items=S.items.filter(isVault);S.items=S.items.filter(i=>!isVault(i));if(VAULT.items.length){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}}}
-const fix=i=>{if(i&&i.degree==='خاطرتي')i.degree='خاطرة وفكرة';const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'خاطرة وفكرة',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',bio:null,ref:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
+const fix=i=>{if(i&&(i.degree==='خاطرتي'||i.degree==='خاطرة وفكرة'))i.degree='فكرة | خاطرة';if(i&&i.field==='صندوق الأفكار'&&i.notebook==='ملاحظات سريعة')i.notebook='الأفكار السريعة';const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'فكرة | خاطرة',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',bio:null,ref:null,fu:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
 loadLocal();
 document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
@@ -178,8 +178,8 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const rememberUser=u=>{try{if(u)localStorage.setItem('lastUser',JSON.stringify({id:u.id,email:u.email}));}catch(e){}};
 const cachedUser=()=>{try{return JSON.parse(localStorage.getItem('lastUser')||'null')}catch(e){return null}};
 let user=null,synced={},busy=false,cstat=cloud?'off':'local';
-const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,ref:refHas(i.ref)?i.ref:null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
-const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
+const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i.title||'',source_app:i.source_app||'',source_ref:i.source_ref||null,text:i.text,type:i.type,field:i.field,notebook:i.notebook||'',degree:i.degree,source:i.source,author:i.author,volume:i.volume,topic:i.topic,tags:i.tags,links:i.links||[],sources:i.sources||[],src_state:i.src_state||'',bio:i.bio||null,ref:refHas(i.ref)?i.ref:null,fu:i.fu||null,idea:!!i.idea,fav:!!i.fav,created:i.created,next:i.next,step:i.step,srs:i.srs||'new',ease:i.ease||2.5,ivl:i.ivl||0,reps:i.reps||0,lapses:i.lapses||0,fst:i.fst||null,lst:i.lst||null});
+const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,fu:r.fu&&typeof r.fu==='object'?r.fu:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S.items.filter(i=>!isVault(i))))}catch(e){}
@@ -254,7 +254,7 @@ function suggest(text,exclude){
  else if(/قال لي|محادث|سألني/.test(raw))res.type='محادثة';
  const q=raw.match(/(?:^|\n)\s*[—–-]{1,2}\s*(.+)$/m);
  if(q){const line=q[1].trim();const pg=line.match(/(?:ص|ج|الجزء|الصفحة)\s*[\d\u0660-\u0669\/\-]+.*$/);if(pg)res.volume=pg[0].trim();res.source=line.replace(pg?pg[0]:'','').replace(/[،,\s]+$/,'').trim();if(!res.type)res.type='كتاب'}
- res.degree=q||/^["«“]/.test(raw.trim())?'نص منقول':(/لخص|خلاصة|ملخص/.test(raw)?'تلخيص':'خاطرة وفكرة');
+ res.degree=q||/^["«“]/.test(raw.trim())?'نص منقول':(/لخص|خلاصة|ملخص/.test(raw)?'تلخيص':'فكرة | خاطرة');
  const sims=S.items.filter(i=>!exclude||i.id!==exclude).map(i=>({i,s:jac(t,toks(i.text+' '+i.topic+' '+i.tags))})).filter(x=>x.s>0.1).sort((a,b)=>b.s-a.s);
  res.related=sims.slice(0,4).map(x=>x.i);
  const near=sims.slice(0,5).map(x=>x.i);
@@ -317,7 +317,7 @@ function itemCard(i,term){
  ${S.selMode?`<span class="pick" data-act="pick" data-id="${i.id}">${sel?ic('check'):''}</span>`:''}
  ${mStrip(i.media)}${i.title?`<div class="ttl"><span class="emo">${esc(i.icon||'')}</span><span>${hl(i.title,term)}</span></div>`:''}<div class="tx">${hl(bodyNoTitle(i).replace(YTRE,'').trim()||(i.title?'':'فيديو يوتيوب'),term)}</div>
  <div class="m"><span class="bd"><i style="background:${dcol(i.field)}"></i>${i.notebook?shelfE(i.notebook):libE(i.field)} ${esc(i.notebook||i.field)}</span>
- <span class="bd">${esc(i.degree)}</span>${srcChip(i)}
+ <span class="bd">${esc(i.degree)}</span>${fuChip(i)}${srcChip(i)}
  ${i.topic?`<span class="bd">${esc(i.topic)}</span>`:''}
  ${i.links&&i.links.length?`<span class="bd">${ic('link').replace('class="i"','class="i" style="width:13px;height:13px"')} ${i.links.length}</span>`:''}
  ${i.idea?'<span class="bd" style="color:var(--accent)">خاطرة للمختبر</span>':''}
@@ -523,6 +523,35 @@ async function loadCal(force){
  }catch(e){S.cal={t:Date.now(),error:'net',events:[]}}
  S.calBusy=false;if(S.tab==='home')render();
 }
+
+/* ---------- متابعة الأفكار ---------- */
+const fuOpen=i=>!!(i&&i.fu&&i.fu.st==='open'&&i.fu.due);
+const dayEnd=(t=Date.now())=>{const d=new Date(t);d.setHours(23,59,59,999);return d.getTime()};
+const fuDue=i=>fuOpen(i)&&i.fu.due<=dayEnd();
+function fuLabel(i){if(!fuOpen(i))return '';const d=new Date(i.fu.due),t0=new Date();t0.setHours(0,0,0,0);const dd=Math.round((new Date(d).setHours(0,0,0,0)-t0)/864e5);
+ return dd<0?`متأخرة ${-dd===1?'يوماً':-dd===2?'يومين':-dd+' أيام'}`:dd===0?'اليوم':dd===1?'غداً':d.toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'})}
+const fuChip=i=>fuOpen(i)?`<span class="bd fu ${i.fu.due<Date.now()&&!fuDue(i)?'':''}${i.fu.due<new Date().setHours(0,0,0,0)?' late':''}">🔔 ${fuLabel(i)}</span>`:'';
+let fuPick=null;
+function sheetFU(id){const i=S.items.find(x=>x.id===id);if(!i)return;const f=i.fu||{};fuPick=f.st==='open'&&f.due?f.due:null;
+ const opt=(n,l)=>`<span class="chip" data-act="fu_q" data-n="${n}">${l}</span>`;
+ const ds=fuPick?new Date(fuPick):null,iso=ds?new Date(ds.getTime()-ds.getTimezoneOffset()*6e4).toISOString().slice(0,10):'';
+ openSheet(`<div class="hd"><h2>🔔 متابعة الفكرة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card" style="padding:12px 14px"><b>${esc(i.title||autoTitle(i.text))}</b></div>
+ ${fuOpen(i)?`<div class="fubox">الموعد الحالي: <b>${fuLabel(i)}</b>${f.next?`<br>الخطوة التالية: ${esc(f.next)}`:''}</div>`:''}
+ <label class="l">الخطوة التالية (اختياري)</label><input id="fu_next" class="f" value="${esc(f.next||'')}" placeholder="مثال: أبحث عن مصادر للفكرة، أعرضها على…">
+ <label class="l">متى أتابعها؟</label><div class="seg" style="flex-wrap:wrap">${opt(1,'غداً')}${opt(3,'بعد ٣ أيام')}${opt(7,'بعد أسبوع')}${opt(14,'بعد أسبوعين')}${opt(30,'بعد شهر')}</div>
+ <input id="fu_date" class="f" type="date" value="${iso}" style="margin-top:8px">
+ ${i.field==='صندوق الأفكار'&&i.notebook!==FU_NB?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="fu_move" checked> انقلها إلى رف «${FU_NB}»</label>`:''}
+ <label class="chk" style="margin-top:6px"><input type="checkbox" id="fu_cal"> أضف تذكيراً في التقويم أيضاً</label>
+ <button class="btn s w" style="margin-top:14px" data-act="fu_save" data-id="${id}">حفظ المتابعة</button>
+ ${fuOpen(i)?`<div class="two" style="margin-top:10px"><button class="btn s" data-act="fu_done" data-id="${id}">✓ تمت المتابعة</button><button class="btn g" data-act="fu_stop" data-id="${id}">إيقاف المتابعة</button></div>`:''}
+ ${(f.log||[]).length?`<div class="sec"><span>سجل المتابعة</span></div>${f.log.slice(-6).reverse().map(l=>`<div class="kv"><span>${new Date(l.t).toLocaleDateString('ar',{day:'numeric',month:'short'})}</span><span>${esc(l.a)}</span></div>`).join('')}`:''}`);
+ const dt=$('#fu_date');if(dt)dt.onchange=()=>{fuPick=dt.value?new Date(dt.value+'T09:00').getTime():null;document.querySelectorAll('[data-act=fu_q]').forEach(c=>c.classList.remove('on'))}}
+function fuLog(i,a){i.fu=i.fu||{};i.fu.log=(i.fu.log||[]).concat([{t:Date.now(),a}]).slice(-30)}
+function vFollow(){const L=S.items.filter(fuOpen).sort((a,b)=>a.fu.due-b.fu.due);if(!L.length)return '';const d=L.filter(fuDue);
+ const row=i=>`<div class="furow ${i.fu.due<new Date().setHours(0,0,0,0)?'late':''}"><div class="fut" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>🔔 ${fuLabel(i)}${i.fu.next?' · '+esc(i.fu.next):''}</small></div><button class="ib" data-act="fu_done" data-id="${i.id}" title="تمت">${ic('check')}</button><button class="ib" data-act="fu_snz" data-id="${i.id}" title="أجّل أسبوعاً">+٧</button></div>`;
+ return `<div class="card fucard"><div class="row" style="justify-content:space-between;align-items:center"><span class="hlb2">🔔 أفكار للمتابعة</span><a data-act="nbgo" data-f="صندوق الأفكار" data-n="${FU_NB}">عرض الكل (${L.length})</a></div>
+ ${d.length?d.slice(0,5).map(row).join(''):`<div class="muted" style="font-size:14px;margin-top:6px">لا متابعات مستحقة اليوم. أقربها: ${esc(L[0].title||autoTitle(L[0].text))} — ${fuLabel(L[0])}</div>`}</div>`}
 function vHome(){
  setTimeout(()=>{loadCal();loadUsage();qnWire();S.items.filter(isQuick).forEach(i=>{if(!QSUG[i.id])qnClassify(i.id)})},0);
  const d=due(),wk=S.items.filter(i=>i.created>Date.now()-7*864e5).length;
@@ -533,6 +562,7 @@ function vHome(){
  ${usageWarn()}
  ${heroHTML(d)}
  ${qnBox()}
+ ${vFollow()}
  <div class="card capture" data-act="new">${`<span class="ic">${ic('plus')}</span>`}<span>اكتب فائدة جديدة…</span></div>
  <div class="grid3"><div class="stat"><b>${S.items.length}</b><span>فائدة</span></div><div class="stat"><b>${new Set(S.items.filter(i=>i.notebook).map(i=>i.field+'|'+i.notebook)).size}</b><span>رف</span></div><div class="stat"><b>${wk}</b><span>هذا الأسبوع</span></div></div>
  ${vCons()}
@@ -540,7 +570,7 @@ function vHome(){
  <div class="sec"><span>آخر ما أُضيف</span><a data-act="tab" data-t="lib">عرض الكل</a></div>
  ${S.items.length?S.items.slice(-3).reverse().map(i=>itemCard(i)).join(''):'<div class="empty">ابدأ بإضافة أول فائدة لك ✦</div>'}`}
 function vLib(){
- const l=S.items.filter(matches).slice().reverse();
+ const l=S.items.filter(matches).slice().reverse();if(S.nbF===FU_NB)l.sort((a,b)=>(fuOpen(a)?a.fu.due:9e15)-(fuOpen(b)?b.fu.due:9e15));
  const used=DOMAINS.filter(d=>S.items.some(i=>i.field===d.n));
  return `<div class="searchbar">${ic('search')}<input id="q" placeholder="ابحث في الفوائد والمصادر والرفوف…" value="${esc(S.q)}" type="search"></div>
  <div class="scroll"><span class="chip ${!S.fieldF?'on':''}" data-act="field" data-f="">الكل</span>${used.map(d=>`<span class="chip ${S.fieldF===d.n?'on':''}" data-act="field" data-f="${esc(d.n)}">${libE(d.n)} ${esc(d.n)}</span>`).join('')}</div>
@@ -709,7 +739,8 @@ function sheetItem(id){
  ${rel.length?`<div class="sec"><span>فوائد مرتبطة</span></div>${rel.map(r=>`<div class="rel" data-act="open" data-id="${r.id}"><span>${esc(r.text.slice(0,140))}${r.text.length>140?'…':''}</span></div>`).join('')}`:''}
  <div class="tool" style="margin-top:16px;grid-template-columns:repeat(4,1fr)"><button data-act="i_fav" data-id="${id}">${ic('star')}${i.fav?'إزالة':'مفضلة'}</button><button data-act="i_card" data-id="${id}">${ic('img')}بطاقة</button><button data-act="i_copy" data-id="${id}">${ic('copy')}نسخ</button><button data-act="i_edit" data-id="${id}">${ic('edit')}تعديل</button></div>
  ${isQuick(i)?`<button class="btn w" style="margin-top:12px" data-act="qn_arch" data-id="${id}">${ic('spark')} أرشفة ونقل${QSUG[id]?' ← '+esc(QSUG[id].field):''}</button>`:''}
- <button class="btn g w" style="margin-top:12px" data-act="i_remind" data-id="${id}">⏰ ذكّرني بهذه الفائدة</button>
+ ${fuOpen(i)?`<div class="fubox" style="margin-top:12px" data-act="i_fu" data-id="${id}">🔔 متابعة: <b>${fuLabel(i)}</b>${i.fu.next?' · '+esc(i.fu.next):''}</div>`:''}
+ <div class="two" style="margin-top:12px"><button class="btn ${i.field==='صندوق الأفكار'?'s':'g'}" data-act="i_fu" data-id="${id}">🔔 ${fuOpen(i)?'إدارة المتابعة':'تابع هذه الفكرة'}</button><button class="btn g" data-act="i_remind" data-id="${id}">⏰ ذكّرني</button></div>
  ${cloud&&user?`<button class="btn s w" style="margin-top:12px" data-act="i_pub" data-id="${id}">${ic('share')} نشر على المنصات</button>`:''}
  ${S.aiOn&&isBio(i)?`<button class="btn ai w" style="margin-top:12px" data-act="bio_ai" data-id="${id}">${ic('spark')} ${i.bio?'أعد تنظيم الترجمة بالذكاء':'نظّم الترجمة في محاور بالذكاء'}</button>`:''}
  ${S.aiOn?`<button class="btn ai w" style="margin-top:12px" data-act="i_connect" data-id="${id}">${ic('link')} اقترح روابط بالذكاء</button>`:''}`);hydrate($('#sheet'))
@@ -879,7 +910,7 @@ document.addEventListener('visibilitychange',()=>{if(!LOCK.on())return;
 /* ---------- export ---------- */
 const picked=()=>{const a=[...S.sel].map(id=>S.items.find(i=>i.id===id)).filter(Boolean);return a};
 function need(){const a=picked();if(!a.length){toast('حدّد فوائد أولاً من المكتبة أو من الموضوع');return null}return a}
-function citation(i){const s=srcLine(i);return s?`— ${s}`:(i.degree==='خاطرة وفكرة'||i.degree==='خاطرتي'?'— خاطرتي':i.degree==='تأليفي'?'— يحيى الحربي':'')}
+function citation(i){const s=srcLine(i);return s?`— ${s}`:(i.degree==='فكرة | خاطرة'||i.degree==='خاطرة وفكرة'||i.degree==='خاطرتي'?'— خاطرتي':i.degree==='تأليفي'?'— يحيى الحربي':'')}
 function grouped(a){const m={};a.forEach(i=>{const k=i.field+(i.notebook?' › '+i.notebook:'')+(i.topic?' ‹ '+i.topic:'');(m[k]=m[k]||[]).push(i)});return m}
 function toMD(a,title){let o=`# ${title||'معين المعرفة ومداد العقل'}\n\n`;Object.entries(grouped(a)).forEach(([k,v])=>{o+=`## ${k}\n\n`;v.forEach(i=>{o+=`${i.text}\n\n${citation(i)}${i.tags?`  \nالوسوم: ${i.tags}`:''}${i.degree?`  \nالدرجة: ${i.degree}`:''}\n\n---\n\n`})});return o}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -1274,7 +1305,7 @@ async function pubWA(){const t=$('#p_wa').value;const img=$('#p_waimg')&&$('#p_w
  if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(t)}catch(e){}location.href='https://wa.me/?text='+encodeURIComponent(t)}
 /* ---------- التدوين السريع والأرشفة الذكية ---------- */
-const QN_NB='ملاحظات سريعة';
+const QN_NB='الأفكار السريعة';const FU_NB='أفكار للمتابعة';
 const isQuick=i=>i&&i.source_app==='quick';
 let QSUG=(()=>{try{return JSON.parse(localStorage.getItem('qsug')||'{}')}catch(e){return {}}})();
 const qsSave=()=>{try{localStorage.setItem('qsug',JSON.stringify(QSUG))}catch(e){}};
@@ -1296,7 +1327,7 @@ function qnRefresh(){const el=$('#qnlist');if(el){el.innerHTML=qnList();hydrate(
 function qnWire(){hydrate($('#qnlist'));const t=$('#qn_t');if(!t)return;t.oninput=()=>{S.qdraft=t.value;t.style.height='auto';t.style.height=Math.min(260,t.scrollHeight)+'px'};
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();A.qn_save()}};t.onfocus=()=>{S.qfocus=1};t.onblur=()=>{if(t.isConnected)S.qfocus=0};if(t.value)t.oninput();if(S.qfocus){t.focus();const n=t.value.length;t.setSelectionRange(n,n)}}
 function qnSave(){const t=$('#qn_t');const text=(t?t.value:S.qdraft||'').trim();if(!text){toast('اكتب الملاحظة أولاً');return}
-  const it=fix({text,field:'صندوق الأفكار',notebook:QN_NB,degree:'خاطرة وفكرة',source_app:'quick'});S.items.push(it);S.qdraft='';save();render();toast('دُوّنت ✓');qnClassify(it.id)}
+  const it=fix({text,field:'صندوق الأفكار',notebook:QN_NB,degree:'فكرة | خاطرة',source_app:'quick'});S.items.push(it);S.qdraft='';save();render();toast('دُوّنت ✓');qnClassify(it.id)}
 /* تسجيل ملاحظة صوتية (الصوت نفسه، لا تحويله إلى نص) */
 let REC=null;const REC_MAX=10*60;
 const fmtDur=x=>{x=Math.max(0,Math.round(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
@@ -1318,7 +1349,7 @@ async function qnSaveAudio(blob,type,dur){const ext=/mp4|aac|m4a/.test(type)?'m4
  const {error}=await sb.storage.from('media').upload(path,blob,{contentType:type,upsert:false,cacheControl:'31536000'});if(h)h.textContent='';
  if(error){toast('تعذّر حفظ التسجيل: '+(error.message||''));return}
  const typed=(($('#qn_t')||{}).value||S.qdraft||'').trim();const when=new Date().toLocaleString('ar',{weekday:'long',hour:'numeric',minute:'2-digit'});
- const it=fix({text:typed||('ملاحظة صوتية — '+when),title:typed?autoTitle(typed):'ملاحظة صوتية ('+fmtDur(dur)+')',icon:'🎙️',field:'صندوق الأفكار',notebook:QN_NB,degree:'خاطرة وفكرة',source_app:'quick',media:[{k:'aud',p:path,n:'ملاحظة صوتية',s:blob.size,d:Math.round(dur)}]});
+ const it=fix({text:typed||('ملاحظة صوتية — '+when),title:typed?autoTitle(typed):'ملاحظة صوتية ('+fmtDur(dur)+')',icon:'🎙️',field:'صندوق الأفكار',notebook:QN_NB,degree:'فكرة | خاطرة',source_app:'quick',media:[{k:'aud',p:path,n:'ملاحظة صوتية',s:blob.size,d:Math.round(dur)}]});
  S.items.push(it);S.qdraft='';save();render();toast('حُفظت الملاحظة الصوتية ✓');if(typed)qnClassify(it.id)}
 /* الأرشفة والنقل: تحرير لغوي + تنسيق + نقل إلى القسم */
 let archUndo=null,archProp=null;
@@ -1494,8 +1525,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.54';
+const APP_VER='1.55';
 const CHLOG=[
+['1.55','21 ديسمبر 2026','صندوق الأفكار والمتابعة',['رف «الأفكار السريعة» هو صندوق التقاط الأفكار (كان اسمه: ملاحظات سريعة).','رف جديد «أفكار للمتابعة»: لكل فكرة موعد متابعة وخطوة تالية، مع «تمت» و«أجّل أسبوعاً» وسجل للمتابعة، وتذكير اختياري في التقويم.','بطاقة «أفكار للمتابعة» في الصفحة الرئيسية تعرض المستحق اليوم والمتأخر.','الدرجة «خاطرة وفكرة» صار اسمها «فكرة | خاطرة».']],
 ['1.54','21 ديسمبر 2026','صورة لكل رف',['يمكن تعيين صورة (شعار) لأي رف من صور فوائده، فتظهر بجانب اسمه في المكتبات وفي رأس الرف.']],
 ['1.53','21 ديسمبر 2026','لون هادئ للتصميم العصري',['استُبدل الأخضر الفاقع في تصميم «تحرير» بالرمادي الحجري الهادئ، وصار الظل تحت زر الإضافة أسود.']],
 ['1.52','21 ديسمبر 2026','توثيق الأحاديث',['أحاديث الصحيحين: اسم الكتاب ورقم الحديث فقط، مثل: صحيح مسلم، رقم (2593).','بقية كتب الحديث: الكتاب، والمحقق، ورقم الحديث، ودرجته.','خانة جديدة للمحقق في نوع «حديث».']],
@@ -1616,6 +1648,14 @@ const A={
  tolib:()=>{S.tab='lib';S.selMode=true;render()},
  field:d=>{S.fieldF=d.f;S.nbF='';render()},
  nb:d=>{S.nbF=d.f;render()},
+ i_fu:d=>sheetFU(d.id),
+ fu_q:(d,el)=>{const t=new Date();t.setDate(t.getDate()+(+d.n));t.setHours(9,0,0,0);fuPick=t.getTime();document.querySelectorAll('[data-act=fu_q]').forEach(c=>c.classList.toggle('on',c===el));const dt=$('#fu_date');if(dt)dt.value=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)},
+ fu_save:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;if(!fuPick){toast('اختر موعد المتابعة');return}const next=$('#fu_next').value.trim(),mv=$('#fu_move')&&$('#fu_move').checked,cal=$('#fu_cal')&&$('#fu_cal').checked;
+  const had=fuOpen(i);i.fu=Object.assign(i.fu||{},{st:'open',due:fuPick,next});fuLog(i,(had?'تعديل الموعد: ':'بدء المتابعة: ')+new Date(fuPick).toLocaleDateString('ar',{day:'numeric',month:'long'}));if(mv){i.field='صندوق الأفكار';i.notebook=FU_NB}
+  save();closeSheet();toast('حُفظت المتابعة 🔔');render();if(cal){const t=new Date(fuPick);t.setHours(9,0,0,0);sheetEvent({title:'متابعة: '+(i.title||autoTitle(i.text)),notes:(next?'الخطوة التالية: '+next+'\n\n':'')+bodyNoTitle(i).slice(0,500),url:location.origin+'/#i='+i.id,date:t.getTime()})}},
+ fu_done:(d,el,e)=>{e&&e.stopPropagation();const i=S.items.find(x=>x.id===d.id);if(!i||!i.fu)return;i.fu.st='done';fuLog(i,'تمت المتابعة');save();closeSheet();render();toast('أحسنت ✓ أُغلقت المتابعة')},
+ fu_stop:d=>{const i=S.items.find(x=>x.id===d.id);if(!i||!i.fu)return;i.fu.st='off';fuLog(i,'أُوقفت المتابعة');save();closeSheet();render();toast('أُوقفت المتابعة')},
+ fu_snz:(d,el,e)=>{e&&e.stopPropagation();const i=S.items.find(x=>x.id===d.id);if(!fuOpen(i))return;const t=new Date(Math.max(i.fu.due,Date.now()));t.setDate(t.getDate()+7);t.setHours(9,0,0,0);i.fu.due=t.getTime();fuLog(i,'أُجّلت أسبوعاً');save();render();toast('أُجّلت إلى '+fuLabel(i))},
  shimg_pick:()=>sheetShelfImg(),
  shimg_set:async d=>{PREFS.shelfImg=PREFS.shelfImg||{};const k=S.fieldF+'|'+S.nbF;if(d.p)PREFS.shelfImg[k]=d.p;else delete PREFS.shelfImg[k];closeSheet();render();await prefsSave();toast(d.p?'تم تعيين صورة الرف ✓':'أُزيلت صورة الرف')},
  nbgo:(d,el,e)=>{e.stopPropagation();S.tab='lib';S.fieldF=d.f;S.nbF=d.n;S.topicF='';render()},
@@ -1831,7 +1871,7 @@ if(TMR&&TMR.end<=Date.now()){const l=TMR.label;TMR=null;try{localStorage.removeI
 const SURAH='الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس'.split(' ').map(x=>x.replace('_',' '));
 const SURAH_N=(()=>{const m={};SURAH.forEach((n,k)=>{m[norm(n)]=k+1;m[norm(n.replace(/^ال/,''))]=m[norm(n.replace(/^ال/,''))]||k+1});return m})();
 const ME_NB=['كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','مقالاتي في سبستيك','الهوية والرؤية والمنهج'];
-const isMine=i=>['خاطرتي','خاطرة وفكرة','تأليفي'].includes(i.degree)||ME_NB.includes(i.notebook)||i.topic==='مخططات وأوراق عمل';
+const isMine=i=>['خاطرتي','خاطرة وفكرة','فكرة | خاطرة','تأليفي'].includes(i.degree)||ME_NB.includes(i.notebook)||i.topic==='مخططات وأوراق عمل';
 const arDig=s=>String(s).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632);
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
 const SRC_KIND={quran:'آية',hadith:'حديث',law:'تشريع',judgment:'حكم قضائي',book:'كتاب',article:'مقال',study:'دراسة',web:'موقع',video:'فيديو',me:'كتاباتي'};
