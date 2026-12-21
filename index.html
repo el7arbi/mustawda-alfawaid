@@ -566,6 +566,12 @@ html[data-skin=cosmos] .spauto{color:#7FE7FF}
 #app.pgin{animation:pgin .22s ease-out}@keyframes pgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .hdb{display:inline-flex;gap:8px;align-items:center}
 @media(prefers-reduced-motion:reduce){#app.pgin{animation:none}}
+
+.drwq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.drwqi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:16px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;font:inherit;cursor:pointer}
+.drwqi.on{background:color-mix(in srgb,var(--primary) 16%,transparent);border-color:color-mix(in srgb,var(--primary) 40%,transparent)}
+.drwqi b{font-size:15px}.drwqe{position:relative;font-size:28px;line-height:1}
+.drwqe i{position:absolute;top:-6px;left:-12px;font-style:normal;font-size:11px;font-weight:700;background:#F59E0B;color:#fff;border-radius:999px;padding:1px 6px;min-width:18px;text-align:center}
 </style>
 </head>
 <body>
@@ -2670,7 +2676,7 @@ const SET_SECS=[
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
 const APP_VER='1.87';
 const CHLOG=[
-['1.87','21 ديسمبر 2026','تنقّل أهدأ',['زر 🏠 للرئيسية في الشريط العلوي لكل الصفحات، وفي رأس كل نافذة منبثقة','زر الرجوع في صفحة الوارد يعيدك إلى الصفحة التي جئت منها','انتقال ناعم بين الصفحات (يُلغى تلقائياً إن فعّلت تقليل الحركة في جهازك)','المربع الملوّن في الرئيسية: عدد ما يحتاج اطلاعك في الأعلى، وأهم 3 أمور فقط']],
+['1.87','21 ديسمبر 2026','تنقّل أهدأ',['زر 🏠 للرئيسية في الشريط العلوي لكل الصفحات، وفي رأس كل نافذة منبثقة','زر الرجوع في صفحة الوارد يعيدك إلى الصفحة التي جئت منها','انتقال ناعم بين الصفحات (يُلغى تلقائياً إن فعّلت تقليل الحركة في جهازك)','المربع الملوّن في الرئيسية: عدد ما يحتاج اطلاعك في الأعلى، وأهم 3 أمور فقط','أعلى القائمة: رمزا «📥 الوارد» بعدّاد ما ينتظرك و«📅 التقويم»، بدل قسم «التنظيم» في آخرها']],
 ['1.86','21 ديسمبر 2026','صفحة الوارد',['«📥 الوارد» صفحة مستقلة في القائمة بجانب التقويم، بتبويبات: الكل، 🎓 الدراسة، 📚 المكتبة والتعلّم، 👤 الشخصي؛ وكل أمر تنفّذه في مكانه (حضرت، أُنجز، اعتمد، تمت، أجّل)','المربع الملوّن في الرئيسية صار ملخصاً: أهم 4 أمور مرتبة بالاستعجال، بوسم يدل على نوعها، ورابط «الوارد كله ›»','«المقررات» في القائمة صارت «دراستي»']],
 ['1.85','21 ديسمبر 2026','دراستي: نظام جامعي متكامل',['«المقررات» صارت «دراستي»: الجامعة › الدرجة › التخصص › الفصول › المساقات؛ وأُدرج فيها جامعة العين (بكالوريوس علم النفس التطبيقي، حرم أبوظبي) ومقرراتك السابقة، ودكتوراه جامعة القاهرة','ارفع الخطة الدراسية أو جدول الفصل (صورة أو PDF) فيستخرج المساقات وأيام المحاضرات وساعاتها والاختبارات، وتراجعها قبل الاستيراد','في كل مساق: المحاضرات الأسبوعية، والواجبات والكويزات والمنتصف والنهائي بحالاتها (أُنجز، قيد العمل، فاتني)','متابعة الحضور اليومية: حضرت، غبت، عذر، أو لليوم كله بضغطة؛ عدّاد غياب يحذّرك قبل الحد، وتعويض تلقائي لما فاتك','الدكتوراه: محطات الرسالة ولقاءات المشرف ومواعيد التسليم والرسوم والإجراءات، وللبكالوريوس الرسوم والتسجيل والإجراءات','التقويم: الاختبارات والواجبات بتنبيه قبلها بيوم وبساعتين، والمحاضرات تتكرر أسبوعياً حتى نهاية الفصل بتنبيه قبلها بـ30 دقيقة ومعها موقع حرم أبوظبي لتذكير وقت المغادرة','«الوارد» يعرض محاضرات اليوم، والمستحقات القريبة، وتسجيل الحضور']],
 ['1.84','21 ديسمبر 2026','الرموز',['«🎨 الرموز»: مستودع لأيقونات ورسوم مفتوحة الترخيص تبحث فيه بالعربية: أيقونات مميزة بأنماط (ثلاثي الأبعاد، صلصال، زجاجي، ملصقات، باستيل، ملوّن، مرسوم باليد)، وإيموجي غير إيموجي الهاتف، ورموز علمية وطبية، ورسوم ويكيميديا وServier، وصور مفتوحة','حِزم جاهزة لتخصصاتك بضغطة: الشريعة، القانون، علم النفس، الأسرة، الاجتماع، الفكر، التنمية، الإدارة','«➕ إضافة رمز» في كل بطاقة يجعل الرمز المختار رمزها بدل الإيموجي، ومن الرموز أيضاً عند كتابة فائدة جديدة','كل رمز يُحفظ ومعه ترخيصه وصاحبه ورابطه؛ وترفع رموزك الخاصة، وتحفظ روابط Pinterest كمراجع إلهام','في «أسند المهمة للتطبيق» تقول: أضف لها رمز دماغ، فيختاره بنفسه']],
@@ -3653,11 +3659,11 @@ const MENU=[
  ['المكتبة',[['nav','home','🏠','الرئيسية'],['nav','lib','📚','فوائدي'],['nav','map','🗂','المكتبات'],['box','','💡','صندوق الأفكار'],['fu','','🔔','أفكار للمتابعة']]],
  ['التعلّم',[['nav','learn','🎓','صفحة التعلّم'],['nav','review','🔁','مراجعة اليوم'],['ln','cards','🃏','البطاقات'],['ln','quiz','📝','الاختبار الذاتي'],['ln','case','⚖️','مختبر الحالات'],['ln','memo','📖','المحفوظات'],['ln','crs','🎓','دراستي'],['ln','mast','📈','خريطة الإتقان'],['ln','lsci','🧠','تعلّم كيف تتعلّم']]],
  ['الإنتاج',[['nav','studio','✨','الاستوديو'],['st','pub','📤','النشر'],['st','exp','📄','التصدير']]],
- ['أدوات سريعة',[['act','ask_open','💬','اسأل مكتبتك'],['act','cam_open','📷','التقاط من كتاب'],['act','dup_open','🧹','تنظيم المكتبة']]],
- ['التنظيم',[['nav','inbox','📥','الوارد'],['nav','cal','📅','التقويم']]]];
+ ['أدوات سريعة',[['act','ask_open','💬','اسأل مكتبتك'],['act','cam_open','📷','التقاط من كتاب'],['act','dup_open','🧹','تنظيم المكتبة']]]];
 function drwInit(){if($('#drw'))return;const o=document.createElement('div');o.id='drwov';o.onclick=drwClose;const d=document.createElement('aside');d.id='drw';document.body.append(o,d)}
 function drwOpen(){drwInit();const d=$('#drw');
  d.innerHTML=`<div class="drwhd"><b>معين المعرفة</b><button class="ib" data-act="drw_x" aria-label="إغلاق">${ic('x')}</button></div>
+ ${(()=>{let n=0;try{n=ibxRows().reduce((s,r)=>s+(r.v||1),0)}catch(e){}return `<div class="drwq"><button class="drwqi ${S.tab==='inbox'?'on':''}" data-act="drw_go" data-k="nav" data-v="inbox"><span class="drwqe">📥${n?`<i>${n}</i>`:''}</span><b>الوارد</b></button><button class="drwqi ${S.tab==='cal'?'on':''}" data-act="drw_go" data-k="nav" data-v="cal"><span class="drwqe">📅</span><b>التقويم</b></button></div>`})()}
  ${MENU.map(([g,L])=>`<div class="drwg">${g}</div>${L.map(([k,v,e,n])=>`<button class="drwi ${(k==='nav'&&S.tab===v)||(k==='ln'&&S.tab==='learn'&&S.lnSec===v)?'on':''}" data-act="drw_go" data-k="${k}" data-v="${v}"><span>${e}</span>${n}</button>`).join('')}`).join('')}
  <div class="drwg">الإعدادات</div><button class="drwi" data-act="drw_go" data-k="tabs"><span>🧭</span>تخصيص الشريط السفلي</button><button class="drwi" data-act="drw_go" data-k="set"><span>⚙️</span>الإعدادات</button>`;
  requestAnimationFrame(()=>{$('#drw').classList.add('on');$('#drwov').classList.add('on')})}
