@@ -674,7 +674,7 @@ function vHome(){
  ${dm.length?`<div class="sec"><span>المكتبات</span></div><div class="dom">${dm.map(x=>`<div data-act="domain" data-f="${esc(x.n)}"><i style="background:${x.c}"></i><div><b>${esc(x.n)}</b><span>${x.n2} فائدة</span></div></div>`).join('')}</div>`:''}
  <div class="sec"><span>آخر ما أُضيف</span><a data-act="tab" data-t="lib">عرض الكل</a></div>
  ${S.items.length?S.items.slice(-3).reverse().map(i=>itemCard(i)).join(''):'<div class="empty">ابدأ بإضافة أول فائدة لك ✦</div>'}`}
-function tpfRow(){if(!S.fieldF||!S.nbF||(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF)))return '';
+function tpfRow(){if(!S.fieldF||!S.nbF||!S.topicF||(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF)))return '';
  const c={};S.items.forEach(i=>{if(i.field===S.fieldF&&i.notebook===S.nbF&&i.topic){const k=i.topic.split(/\s*>\s*/)[0];c[k]=(c[k]||0)+1}});
  const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);if(!ks.length)return '';
  return `<div class="scroll nbs"><span class="chip ${!S.topicF?'on':''}" data-act="tpf" data-p="">📂 كل المجلدات</span>${ks.map(k=>`<span class="chip ${S.topicF===k?'on':''}" data-act="tpf" data-p="${esc(k)}">📁 ${esc(k)} <small style="opacity:.7">${c[k]}</small></span>`).join('')}</div>`}
@@ -684,22 +684,42 @@ function libBack(){
  let t='';if(S.inbox)t=F&&T[F.t]?'رجوع إلى '+T[F.t]:'كل الفوائد';else if(S.sciShow)t='كل الفوائد';else if(S.nbF&&S.topicF)t='رجوع إلى '+S.nbF;else if(F&&T[F.t])t='رجوع إلى '+T[F.t];else if(S.nbF)t='رجوع إلى '+S.fieldF;else if(S.fieldF||S.topicF)t='كل الفوائد';
  return t?`<button class="lbk" data-act="lib_back"><span class="lbi">${ic('chev')}</span>${esc(t)}</button>`:'';
 }
+/* ---------- طرق العرض والإضافة من داخل المكان (v1.92) ---------- */
+const VW_ITEM={card:['▤','بطاقات'],list:['☰','قائمة'],grid:['▦','شبكة']},VW_BOX={grid:['▦','شبكة'],list:['☰','قائمة']};
+const vwCtx=()=>[S.fieldF||'*',S.nbF||'*',S.topicF||'*'].join('|');
+function vwGet(kind){let M={};try{M=JSON.parse(localStorage.getItem('vw_'+kind)||'{}')}catch(e){}return M[vwCtx()]||M._last||(kind==='item'?'card':'grid')}
+function vwSet(kind,v){let M={};try{M=JSON.parse(localStorage.getItem('vw_'+kind)||'{}')}catch(e){}M[vwCtx()]=v;M._last=v;try{localStorage.setItem('vw_'+kind,JSON.stringify(M))}catch(e){}}
+const vwSeg=(kind,cur,D)=>`<span class="vwseg" role="group" aria-label="طريقة العرض">${Object.entries(D).map(([k,v])=>`<button class="${cur===k?'on':''}" data-act="vw_set" data-k="${kind}" data-v="${k}" title="${v[1]}" aria-label="${v[1]}">${v[0]}</button>`).join('')}</span>`;
+function hereCtx(){if(S.inbox||S.sciShow||S.q)return null;let f=S.fieldF,nb=S.nbF,tp=S.topicF;if(!f&&tp){const it=S.items.find(i=>i.topic===tp||String(i.topic).startsWith(tp+' >'));if(it){f=it.field;nb=it.notebook}}if(!f)return null;if(f===VAULT_LIB&&VAULT_SH.includes(nb)&&!VAULT.open)return null;return {field:f,notebook:nb||'',topic:tp||''}}
+function hereBtn(){const c=hereCtx();if(!c)return '';const nm=c.topic?c.topic.split('>').pop().trim():c.notebook||c.field;return `<button class="btn w herebtn" data-act="new_here">${ic('plus')} إضافة في «${esc(nm)}»</button>`}
+function itemRow(i,term){const sel=S.sel.has(i.id),b=mdPlain(bodyNoTitle(i).replace(YTRE,'')).replace(/\s+/g,' ').trim();
+ return `<div class="irow ${sel?'sel':''}" data-act="open" data-id="${i.id}">${S.selMode?`<span class="pick" data-act="pick" data-id="${i.id}">${sel?ic('check'):''}</span>`:''}<span class="irico">${icoH(i.icon)||libE(i.field)}</span><span class="irt"><b>${hl(i.title||autoTitle(i.text),term)}</b><small>${hl(b.slice(0,110),term)}${b.length>110?'…':''}</small></span><span class="irm">${natOf(i)==='fw'?'':NAT[natOf(i)][0]}${i.fav?'<i class="fv">★</i>':''}</span></div>`}
+function itemTile(i,term){const sel=S.sel.has(i.id),img=(i.media||[]).find(m=>m.k==='img'&&m.p);
+ return `<div class="itile ${sel?'sel':''}" data-act="open" data-id="${i.id}" style="--lc:${dcol(i.field)}">${S.selMode?`<span class="pick" data-act="pick" data-id="${i.id}">${sel?ic('check'):''}</span>`:''}${img?`<img class="itimg" data-sp="${esc(img.p)}" alt="">`:`<span class="itico">${icoH(i.icon)||libE(i.field)}</span>`}<b>${hl(i.title||autoTitle(i.text),term)}</b><small>${esc(i.topic?i.topic.split('>').pop().trim():i.notebook||i.field)}</small></div>`}
+function boxesHTML(){if(S.inbox||S.sciShow||S.q)return '';const v=vwGet('box');let L=[],ttl='';
+ if(S.fieldF&&!S.nbF){ttl='الرفوف';const c={};S.items.filter(i=>i.field===S.fieldF).forEach(i=>{const n=i.notebook||'';c[n]=(c[n]||0)+1});
+  L=Object.entries(c).filter(([n])=>!(S.fieldF===VAULT_LIB&&!VAULT.open&&VAULT_SH.includes(n))).sort((a,b)=>b[1]-a[1]).map(([n,k])=>({act:'nb',arg:`data-f="${esc(n)}"`,e:n?shelfIc(S.fieldF,n):'🗂️',t:n||'بلا رف',c:k,sub:(()=>{const s2=new Set(S.items.filter(i=>i.field===S.fieldF&&i.notebook===n&&i.topic).map(i=>i.topic.split(/\s*>\s*/)[0]));return s2.size?s2.size+' مجلد':''})()}))}
+ else if(S.fieldF&&S.nbF&&!S.topicF){ttl='المجلدات';const c={};S.items.forEach(i=>{if(i.field===S.fieldF&&i.notebook===S.nbF&&i.topic){const k=i.topic.split(/\s*>\s*/)[0];c[k]=(c[k]||0)+1}});
+  L=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([n,k])=>({act:'tpf',arg:`data-p="${esc(n)}"`,e:'📁',t:n,c:k,sub:''}))}
+ if(!L.length)return '';
+ return `<div class="boxhd"><b>${ttl} <small>${L.length}</small></b>${vwSeg('box',v,VW_BOX)}</div><div class="boxes ${v}">${L.map(x=>`<button class="box" data-act="${x.act}" ${x.arg}><span class="bxe">${x.e}</span><span class="bxt"><b>${esc(x.t)}</b>${x.sub?`<small>${x.sub}</small>`:''}</span><span class="cnt">${x.c}</span></button>`).join('')}</div>`}
 function vLib(){
  const l=S.items.filter(matches).slice().reverse();if(S.inbox)l.sort((a,b)=>pendHas(b)-pendHas(a));if(S.nbF===FU_NB)l.sort((a,b)=>(fuOpen(a)?a.fu.due:9e15)-(fuOpen(b)?b.fu.due:9e15));
  const used=DOMAINS.filter(d=>S.items.some(i=>i.field===d.n));
  return `${libBack()}<div class="searchbar">${ic('search')}<input id="q" placeholder="ابحث في الفوائد والمصادر والرفوف…" value="${esc(S.q)}" type="search"></div>
  <button class="btn ai w" style="width:100%;margin:0 0 10px" data-act="ask_open">💬 اسأل مكتبتك</button>
  <div class="scroll"><span class="chip ${!S.fieldF?'on':''}" data-act="field" data-f="">الكل</span>${used.map(d=>`<span class="chip ${S.fieldF===d.n?'on':''}" data-act="field" data-f="${esc(d.n)}">${libE(d.n)} ${esc(d.n)}</span>`).join('')}</div>
- ${S.fieldF?(()=>{const nbs=mostCommon(S.items.filter(i=>i.field===S.fieldF).map(i=>i.notebook));return nbs.length?`<div class="scroll nbs"><span class="chip ${!S.nbF?'on':''}" data-act="nb" data-f="">كل الرفوف</span>${nbs.map(n=>`<span class="chip ${S.nbF===n?'on':''}" data-act="nb" data-f="${esc(n)}">${shelfIc(S.fieldF,n)} ${esc(n)}</span>`).join('')}</div>`:''})():''}
+ ${S.fieldF&&S.nbF?(()=>{const nbs=mostCommon(S.items.filter(i=>i.field===S.fieldF).map(i=>i.notebook));return nbs.length?`<div class="scroll nbs"><span class="chip ${!S.nbF?'on':''}" data-act="nb" data-f="">كل الرفوف</span>${nbs.map(n=>`<span class="chip ${S.nbF===n?'on':''}" data-act="nb" data-f="${esc(n)}">${shelfIc(S.fieldF,n)} ${esc(n)}</span>`).join('')}</div>`:''})():''}
  ${S.fieldF&&S.nbF&&!(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF))?(()=>{const p=shImg(S.fieldF,S.nbF);return `<div class="shban">${p?`<img class="shbig" data-sp="${esc(p)}" alt="">`:`<span class="shemo">${shelfE(S.nbF)}</span>`}<div class="sht"><b>${esc(S.nbF)}</b><small>${esc(S.fieldF)}</small></div>${S.nbF===SORT_SH?`<button class="btn ai" data-act="srt_open">✨ فرز</button>`:''}<button class="btn s" data-act="shimg_pick">🖼 ${p?'تغيير':'صورة'} الرف</button></div>`})():''}
  ${inboxBan()}
  ${S.sciShow?`<div class="row" style="margin-bottom:8px"><span class="chip on" data-act="sci_clr">🧪 نتائج التفريغ (${S.sciShow.length}) ${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</span></div>`:''}
  ${tpfRow()}
  ${stageFilterRow()}
  ${S.topicF&&!S.nbF?`<div class="row" style="margin-bottom:8px"><span class="chip on" data-act="topicclr">${esc(S.topicF)} ${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</span></div>`:''}
- <div class="row" style="justify-content:space-between;margin:2px 0 8px"><span style="font-size:13px;color:var(--muted)">${l.length} نتيجة</span><a style="color:var(--primary);cursor:pointer;font-size:14px" data-act="selmode">${S.selMode?'إلغاء التحديد':'تحديد'}</a></div>
+ ${hereBtn()}${boxesHTML()}
+ <div class="row" style="justify-content:space-between;align-items:center;margin:2px 0 8px;gap:8px"><span style="font-size:13px;color:var(--muted)">${l.length} نتيجة</span><span style="flex:1"></span>${l.length?vwSeg('item',vwGet('item'),VW_ITEM):''}<a style="color:var(--primary);cursor:pointer;font-size:14px" data-act="selmode">${S.selMode?'إلغاء التحديد':'تحديد'}</a></div>
  ${S.selMode?`<div class="selbar"><span>${S.sel.size} محددة</span><span style="margin-right:auto"></span><a data-act="selall" style="cursor:pointer">تحديد الكل</a>${S.sel.size?`<a data-act="cp_many" style="cursor:pointer">نسخ</a>`:''}<a data-act="tab" data-t="studio" style="cursor:pointer;font-weight:700">إلى الاستوديو ‹</a></div>`:''}
- <div id="list">${l.length?l.slice(0,listLim(l)).map(i=>itemCard(i,S.q)).join(''):'<div class="empty">لا نتائج.</div>'}</div>${l.length>S.lim?`<button class="btn g w more" data-act="more" style="margin-top:10px">عرض المزيد (${l.length-S.lim} متبقية)</button>`:''}`}
+ ${(()=>{const v=vwGet('item'),R=v==='list'?itemRow:v==='grid'?itemTile:itemCard;return `<div id="list" class="lv-${v}">${l.length?l.slice(0,listLim(l)).map(i=>R(i,S.q)).join(''):'<div class="empty">لا نتائج.</div>'}</div>`})()}${l.length>S.lim?`<button class="btn g w more" data-act="more" style="margin-top:10px">عرض المزيد (${l.length-S.lim} متبقية)</button>`:''}`}
 function sheetShelfImg(){const f=S.fieldF,nb=S.nbF;if(!f||!nb)return;const cur=shImg(f,nb);
  const ps=[...new Set(S.items.filter(i=>i.field===f&&i.notebook===nb).flatMap(i=>(i.media||[]).filter(m=>m.k==='img'&&m.p).map(m=>m.p)))].slice(0,90);
  openSheet(`<div class="hd"><h2>🖼 صورة رف «${esc(nb)}»</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -1044,7 +1064,7 @@ function edAuto(ed){const s=getSelection();if(!s.rangeCount)return;const r=s.get
  else if(k==='ol'){X('insertOrderedList');const r2=s.rangeCount&&s.getRangeAt(0);const ol=r2&&edUp(r2.startContainer,'OL',ed);if(ol)ol.dataset.t=v}else if(k==='q')X('formatBlock','<blockquote>');else X('formatBlock','<h'+(+k[1]+1)+'>')}
 let editId=null,capLinks=new Set(),capIdea=false,capNat='',capNatManual=false,capTask=null;
 function sheetCapture(id,pre){
-dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object.assign({},pre||{}));capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;capRef=refHas(e.ref)?Object.assign({},e.ref):{};capNatManual=!!(id||(pre&&pre.nat));capNat=id||(pre&&pre.nat)?natOf(e):'';capTask=e.task?Object.assign({},e.task):{st:'todo',due:0,time:false};
+dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object.assign({},pre||{}));capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;capRef=refHas(e.ref)?Object.assign({},e.ref):{};capNatManual=!!(id||(pre&&pre.nat));if(!id&&pre&&pre.field){dirty.add('c_field');if(pre.notebook)dirty.add('c_notebook')}capNat=id||(pre&&pre.nat)?natOf(e):'';capTask=e.task?Object.assign({},e.task):{st:'todo',due:0,time:false};
  const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
  openSheet(`<div class="hd"><h2>${id?'تعديل الفائدة':'فائدة جديدة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${id||pre?'':`<button type="button" class="btn s w" style="width:100%;margin-bottom:10px" data-act="cam_open">📷 التقاط من كتاب (صورة صفحة)</button>`}
@@ -2254,8 +2274,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.91';
+const APP_VER='1.92';
 const CHLOG=[
+['1.92','21 ديسمبر 2026','العرض والإضافة من داخل المكان',['زر «＋ إضافة في …» داخل كل مكتبة ورف ومجلد، فتُحفظ البطاقة في مكانها مباشرة، وزر «+» السفلي يفعل ذلك أيضاً حين تكون داخل مكان','طرق عرض البطاقات: بطاقات، أو قائمة مختصرة، أو شبكة، ويتذكر التطبيق اختيارك لكل مكتبة ورف ومجلد','داخل المكتبة تظهر رفوفها، وداخل الرف تظهر مجلداته، شبكةً أو قائمة بحسب اختيارك، مع عدد البطاقات في كل منها','«الحسابات المربوطة» في المحتوى والنشر تفتح صفحة الربط مباشرة']],
 ['1.91','21 ديسمبر 2026','المحتوى والنشر',['فرع مستقل «📣 المحتوى والنشر» في أعلى الاستوديو، يجمع: منشور اليوم، ومنشورات الأسبوع، والتوليد بالذكاء، والنشر المباشر وسجله، والأفكار التي قررت نشرها، وحصاد الأسبوع للقناة، وسياسة النشر، والحسابات المربوطة','صفحة «📊 الإحصاءات»: أعداد المتابعين وتغيّرها، ومؤشرات سياسة النشر (الإرسال لكل 1000 وصول، والحفظ، والردود)، وحسب الصيغة والمحور، وتجربة الأوقات، والأفضل والأضعف، مع جلب تلقائي من إنستغرام وإكس، وخانات سريعة لأرقام فيسبوك والقناة','تذكير بالمراجعة الشهرية في الوارد أول سبت من كل شهر، وزر يقرأ الأرقام ويقترح ما نغيّره','القائمة الجانبية بأقسام تُطوى وتُفتح، ويتذكر التطبيق ما فتحته، ويبقى القسم الذي أنت فيه مفتوحاً. وقسم جديد «المحتوى والنشر» فيها','منشورات الأسبوع أمتن: تكمل تلقائياً ما تعثّر تجهيزه حين تعود إلى التطبيق، وتعيد المحاولة عند انقطاع الشبكة، وتُكتب بصوتك مباشرة','العمل على المنشورات في قسم النشر، وما تنشره يُحفظ تلقائياً بطاقةً في «مكتبتي الخاصة › أرشيف المنشورات» بنصوص منصاته كلها، مرتبطاً بفائدته الأصل','في كل فائدة شارة تدلك: «في منشورات الأسبوع · اليوم والحالة»، أو «نُشر منها»، وفي بطاقة الأرشيف شارة إلى الفائدة الأصل']],
 ['1.90','21 ديسمبر 2026','مكان المنشورات',['بطاقة «📣 منشور اليوم» في الرئيسية: اعتمده أو راجعه أو انشره منها مباشرة','منشورات الأسبوع أول ما تراه في «الاستوديو»، بأيامها السبعة وحالة كل منشور']],
 ['1.89','21 ديسمبر 2026','منشورات الأسبوع',['دفعة أسبوعية بحسب «سياسة النشر ومنهجيته»: 7 منشورات من فوائدك بنسب المحاور (الأسرة 45%، النفس والمهارات 30%، القيم والحكم 20%، القانون الأسري 5%)، وجدولها: كاروسيل وريلز وبطاقة الجمعة','تُجهَّز تلقائياً حين تفتح التطبيق من يوم السبت، ولكل منشور نسخة لإنستغرام (وشرائح الكاروسيل أو نص الريلز) وفيسبوك وإكس وقناة واتساب','تعتمد كل منشور أو تراجعه أو تكتب ملاحظاتك فيُعاد صياغته، أو تستبدل فائدته، أو تتخطاه، أو «اعتمد الكل»','الأفكار التي قررت في المختبر أن تكون «منشوراً» تتقدّم في الاختيار، ولا تتكرر فائدة نُشرت من قبل','منشور اليوم يظهر في الوارد، و«📣 انشر» يفتح نافذة النشر بنصوص الدفعة، ثم «✓ نشرتُه»','حصاد الأسبوع لقناة «مودة ورحمة» يُبنى يوم الجمعة مما نشرته، وزر «✍️ إلى منشورات الأسبوع» في كل بطاقة','المحرر: أزرار أكبر بأيقونات بلون التطبيق، والترقيم في زر واحد (أرقام عربية، أرقام، حروف أبجدية)، والتنقيط في زر واحد (نقطة، دائرة، مربع، شرطة، صح، سهم)، وزر «ضبط الطرفين»، والشريط يختفي حين تنزل عن مربع الكتابة ويعود حين ترجع إليه']],
@@ -2399,7 +2420,7 @@ ${setSecBody(cur[0])}`);
 /* ---------- actions ---------- */
 const A={
  qsearch:()=>goSearch(),sci_clr:()=>{S.sciShow=null;render()},lib_back:()=>{const F=S.from;if(S.inbox){S.inbox=null;if(F){S.from=null;S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0))}else render();return}if(S.sciShow){S.sciShow=null;render();return}if(S.nbF&&S.topicF){S.topicF='';window.scrollTo(0,0);render();return}if(F){S.from=null;S.fieldF='';S.nbF='';S.topicF='';S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0));return}if(S.nbF&&S.topicF)S.topicF='';else if(S.nbF)S.nbF='';else{S.fieldF='';S.topicF=''}window.scrollTo(0,0);render()},tab:d=>{if(d.t==='inbox'&&S.tab!=='inbox'&&typeof navPush==='function'&&(NAV.length===0||NAV[NAV.length-1].tab!==S.tab))navPush();S.from=null;S.sciShow=null;S.inbox=null;S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
- new:()=>sheetCapture(),
+ new:()=>{const c=S.tab==='lib'&&hereCtx();sheetCapture(null,c||undefined)},new_here:()=>sheetCapture(null,hereCtx()),vw_set:d=>{vwSet(d.k,d.v);render()},
  close:closeSheet,
  theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
  st_sec:d=>{S.stSec=d.p||'';render();window.scrollTo(0,0)},
@@ -3631,7 +3652,7 @@ function vCont(){const pq=S.items.filter(i=>i.lab&&i.lab.pubq&&i.lab.st==='post'
  ${row('st_open','📊','الإحصاءات','المتابعون، والإرسال لكل 1000 وصول، والأفضل والأضعف، وتجربة الأوقات')}
  ${row('pw_open','📮','حصاد الأسبوع لقناة «مودة ورحمة»','يُبنى يوم الجمعة مما نشرته')}
  ${row('pub_doc','📜','سياسة النشر ومنهجيته','المحاور ونسبها، الجدول والأوقات، الضوابط التحريرية')}
- ${row('settings','🔗','الحسابات المربوطة','ربط إنستغرام وإكس للنشر المباشر')}</div>`}
+ ${row('set_sec','🔗','الحسابات المربوطة','ربط إنستغرام وإكس للنشر المباشر، وحالة الربط',' data-p="svc"')}</div>`}
 async function pwResume(){const w=pwCur();if(!w||PW_BUSY||!S.aiOn)return;const L=w.slots.filter(s=>s.id&&(s.st==='gen'||s.st==='err'));if(!L.length)return;PW_BUSY=true;try{for(const s of L)await pwGen(w.k,s.d)}finally{PW_BUSY=false}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{try{pwResume()}catch(e){}},1500)});
 function pwAuto(){if(!S.aiOn||!cloud||!user||PW_BUSY||PREFS.pwAuto===false)return;if(pwCur()){pwResume();return}if(!S.items.some(pwOk))return;pwBuild()}
