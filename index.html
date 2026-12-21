@@ -622,6 +622,12 @@ html.jst .md>div,html.jst .md li,html.jst .md blockquote>div,html.jst .ed>div,ht
 .plwa small{display:block;color:var(--muted);font-size:11px;text-align:start;margin-top:4px}
 .plsrc{font-size:13px;color:var(--primary);cursor:pointer;margin:4px 0 8px}
 .l .bri.sm,.ph .bri.sm,.kv .bri.sm{vertical-align:-5px}
+
+.foldh{margin:18px 0 8px}.foldt{display:flex;align-items:center;gap:8px;flex:1;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer;text-align:start}
+.foldi{display:inline-flex;transition:transform .2s;color:var(--muted)}.foldi .i{width:16px;height:16px}.fold.open .foldi{transform:rotate(-90deg)}
+.foldc{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;font-weight:600;color:var(--muted)}
+.foldb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}.fold.open .foldb{grid-template-rows:1fr}.foldin{overflow:hidden;min-height:0}
+.foldbar{display:flex;gap:6px;justify-content:flex-end;font-size:13px;color:var(--muted);margin:6px 0 -6px}
 </style>
 </head>
 <body>
@@ -2913,8 +2919,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.92';
+const APP_VER='1.93';
 const CHLOG=[
+['1.93','21 ديسمبر 2026','طيّ الأقسام',['أقسام «ركن التأليف» تُطوى وتُفتح بالضغط على عنوانها، مع عدد ما فيها، وزرَّي «فتح الكل» و«طيّ الكل»، ويتذكّر التطبيق اختيارك لكل قسم','ملفات المشروع داخل كل مشروع تُطوى كذلك']],
 ['1.92','21 ديسمبر 2026','العرض والإضافة من داخل المكان',['زر «＋ إضافة في …» داخل كل مكتبة ورف ومجلد، فتُحفظ البطاقة في مكانها مباشرة، وزر «+» السفلي يفعل ذلك أيضاً حين تكون داخل مكان','طرق عرض البطاقات: بطاقات، أو قائمة مختصرة، أو شبكة، ويتذكر التطبيق اختيارك لكل مكتبة ورف ومجلد','داخل المكتبة تظهر رفوفها، وداخل الرف تظهر مجلداته، شبكةً أو قائمة بحسب اختيارك، مع عدد البطاقات في كل منها','«الحسابات المربوطة» في المحتوى والنشر تفتح صفحة الربط مباشرة','صفحات مستقلة في «المحتوى والنشر» لمنشورات إنستغرام وفيسبوك وإكس وقناة «مودة ورحمة» (وتُضاف المنصات القادمة بالطريقة نفسها): ترى كل منشور كما سيظهر (البطاقة والكابشن، التغريدات بعدّاد الأحرف، رسالة القناة) وتعتمده أو تعدّله أو تنشره من مكانه، مع تصفية «بانتظار اعتمادك»','أيقونات المنصات الرسمية بدل الرموز العامة','«🎨 الرموز» تُفتح على مختارات رائجة في النمط المختار دون بحث، ومعها «🕘 الأكثر استعمالاً عندي» وحزم التخصصات، ويبقى البحث متاحاً']],
 ['1.91','21 ديسمبر 2026','المحتوى والنشر',['فرع مستقل «📣 المحتوى والنشر» في أعلى الاستوديو، يجمع: منشور اليوم، ومنشورات الأسبوع، والتوليد بالذكاء، والنشر المباشر وسجله، والأفكار التي قررت نشرها، وحصاد الأسبوع للقناة، وسياسة النشر، والحسابات المربوطة','صفحة «📊 الإحصاءات»: أعداد المتابعين وتغيّرها، ومؤشرات سياسة النشر (الإرسال لكل 1000 وصول، والحفظ، والردود)، وحسب الصيغة والمحور، وتجربة الأوقات، والأفضل والأضعف، مع جلب تلقائي من إنستغرام وإكس، وخانات سريعة لأرقام فيسبوك والقناة','تذكير بالمراجعة الشهرية في الوارد أول سبت من كل شهر، وزر يقرأ الأرقام ويقترح ما نغيّره','القائمة الجانبية بأقسام تُطوى وتُفتح، ويتذكر التطبيق ما فتحته، ويبقى القسم الذي أنت فيه مفتوحاً. وقسم جديد «المحتوى والنشر» فيها','منشورات الأسبوع أمتن: تكمل تلقائياً ما تعثّر تجهيزه حين تعود إلى التطبيق، وتعيد المحاولة عند انقطاع الشبكة، وتُكتب بصوتك مباشرة','العمل على المنشورات في قسم النشر، وما تنشره يُحفظ تلقائياً بطاقةً في «مكتبتي الخاصة › أرشيف المنشورات» بنصوص منصاته كلها، مرتبطاً بفائدته الأصل','في كل فائدة شارة تدلك: «في منشورات الأسبوع · اليوم والحالة»، أو «نُشر منها»، وفي بطاقة الأرشيف شارة إلى الفائدة الأصل']],
 ['1.90','21 ديسمبر 2026','مكان المنشورات',['بطاقة «📣 منشور اليوم» في الرئيسية: اعتمده أو راجعه أو انشره منها مباشرة','منشورات الأسبوع أول ما تراه في «الاستوديو»، بأيامها السبعة وحالة كل منشور']],
@@ -4839,11 +4846,19 @@ function auProjects(){const out=[];const seen=new Set();const sh=(SHELVES.find(d
  S.items.forEach(i=>{if(i.field!==AUTH_LIB||!i.topic)return;const p=i.topic.split('>')[0].trim();const k=auKey(i.notebook,p);if(p&&!seen.has(k)){seen.add(k);out.push({sh:i.notebook,p,k})}});return out}
 const auItems=pr=>S.items.filter(i=>i.field===AUTH_LIB&&i.notebook===pr.sh&&(i.topic||'').split('>')[0].trim()===pr.p);
 function auSt(k){PREFS.authp=PREFS.authp||{};return PREFS.authp[k]=PREFS.authp[k]||{stage:0,plan:null,mat:[]}}
+/* الطيّ والفتح للأقسام — يُتذكّر لكل قسم */
+let FOLD=null;function foldGet(){if(!FOLD){try{FOLD=JSON.parse(localStorage.getItem('fold')||'{}')}catch(e){FOLD={}}}return FOLD}
+function foldOpen(k,def){const F=foldGet();return k in F?!!F[k]:def}
+function foldSet(k,v){const F=foldGet();F[k]=v;try{localStorage.setItem('fold',JSON.stringify(F))}catch(e){}}
+function fold(k,head,cnt,body,def,ex){const o=foldOpen(k,def!==false);return `<div class="fold ${o?'open':''}" data-fk="${esc(k)}"><div class="sec foldh"><button type="button" class="foldt" data-act="fold" data-k="${esc(k)}" aria-expanded="${o}"><span class="foldi">${ic('chev')}</span><span>${head}</span>${cnt!=null&&cnt!==''?`<small class="foldc">${cnt}</small>`:''}</button>${ex||''}</div><div class="foldb"><div class="foldin">${body}</div></div></div>`}
+function foldBar(pfx){return `<div class="foldbar"><a class="lnk" data-act="fold_all" data-p="${esc(pfx)}" data-v="1">فتح الكل</a><span>·</span><a class="lnk" data-act="fold_all" data-p="${esc(pfx)}" data-v="0">طيّ الكل</a></div>`}
+Object.assign(A,{fold:(d,el)=>{const w=el.closest('.fold');const o=!w.classList.contains('open');w.classList.toggle('open',o);el.setAttribute('aria-expanded',o);foldSet(d.k,o)},
+ fold_all:d=>{const v=d.v==='1';document.querySelectorAll('.fold').forEach(w=>{const k=w.dataset.fk||'';if(!k.startsWith(d.p))return;w.classList.toggle('open',v);const b=w.querySelector('.foldt');if(b)b.setAttribute('aria-expanded',v);foldSet(k,v)})}});
 function vAuth(){
  const P=auProjects();if(!P.length)return `<div class="card muted">لا مشاريع بعد في «${AUTH_LIB}». أضف مجلداً فرعياً لمشروع داخل أحد رفوفها.</div>`;
  if(!AU.k){const by={};P.forEach(p=>(by[p.sh]=by[p.sh]||[]).push(p));
-  return Object.entries(by).map(([sh,L])=>`<div class="sec"><span>${shelfIc(AUTH_LIB,sh)} ${esc(sh)}</span></div><div class="card" style="padding:4px 14px">${L.map(p=>{const st=auSt(p.k);const n=auItems(p).length;
-   return `<div class="srow"><div class="stx" data-act="au_open" data-k="${esc(p.k)}"><b>${esc(p.p)}</b><small>${AU_ST[st.stage]} · ${n} ${n===1?'ملاحظة':'ملاحظات'}${st.mat&&st.mat.length?' · مادة: '+st.mat.length:''}</small></div><span class="auchip s${st.stage}">${AU_ST[st.stage]}</span></div>`}).join('')}</div>`).join('')}
+  const E=Object.entries(by);return (E.length>1?foldBar('au:'):'')+E.map(([sh,L])=>fold('au:'+sh,`${shelfIc(AUTH_LIB,sh)} ${esc(sh)}`,L.length,`<div class="card" style="padding:4px 14px">${L.map(p=>{const st=auSt(p.k);const n=auItems(p).length;
+   return `<div class="srow"><div class="stx" data-act="au_open" data-k="${esc(p.k)}"><b>${esc(p.p)}</b><small>${AU_ST[st.stage]} · ${n} ${n===1?'ملاحظة':'ملاحظات'}${st.mat&&st.mat.length?' · مادة: '+st.mat.length:''}</small></div><span class="auchip s${st.stage}">${AU_ST[st.stage]}</span></div>`}).join('')}</div>`)).join('')}
  const pr=P.find(x=>x.k===AU.k);if(!pr){AU.k='';return vAuth()}const st=auSt(pr.k);const its=auItems(pr);
  const groups={};its.forEach(i=>{const s=(i.topic||'').split('>').slice(1).map(x=>x.trim()).join(' › ')||'الفكرة الأصلية';(groups[s]=groups[s]||[]).push(i)});
  const plan=st.plan;const chs=plan&&plan.chapters||[];
@@ -4856,8 +4871,7 @@ function vAuth(){
  <div class="labg au">${tools.map(t=>`<button class="labt" data-act="au_do" data-k="${t[0]}" ${AU.busy?'disabled':''}><span>${t[1]}</span><b>${t[2]}</b><small>${t[3]}</small></button>`).join('')}</div>
  ${AU.busy?`<div class="labp"><span>${esc(AU.busy)}</span><i class="ind"></i></div>`:''}
  ${AU.out?`<div class="card"><div class="out" style="white-space:pre-wrap">${esc(AU.out)}</div><div class="row" style="margin-top:10px"><button class="btn s" data-act="au_copy">${ic('copy')} نسخ</button></div></div>`:''}
- <div class="sec"><span>ملفات المشروع في المكتبة (${its.length})</span></div>
- ${Object.entries(groups).map(([g,L])=>`<div class="card" style="padding:6px 14px"><div class="muted" style="font-size:13px;margin:6px 0">${esc(g)}</div>${L.map(i=>`<div class="srow"><div class="stx" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${esc(String(i.text).slice(0,90))}</small></div></div>`).join('')}</div>`).join('')}
+ ${fold('auf:'+pr.k,'ملفات المشروع في المكتبة',its.length,Object.entries(groups).map(([g,L])=>`<div class="card" style="padding:6px 14px"><div class="muted" style="font-size:13px;margin:6px 0">${esc(g)} <small>(${L.length})</small></div>${L.map(i=>`<div class="srow"><div class="stx" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${esc(String(i.text).slice(0,90))}</small></div></div>`).join('')}</div>`).join(''))}
  ${st.mat&&st.mat.length?`<div class="sec"><span>المادة المعتمدة (${st.mat.length})</span><a class="lnk" data-act="au_do" data-k="mat">تعديل</a></div><div class="card" style="padding:6px 14px">${st.mat.slice(0,12).map(id=>S.items.find(i=>i.id===id)).filter(Boolean).map(i=>`<div class="srow"><div class="stx" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${esc(i.field)}${i.notebook?' › '+esc(i.notebook):''}</small></div></div>`).join('')}${st.mat.length>12?`<div class="muted" style="font-size:13px;padding:6px 0">و${st.mat.length-12} أخرى</div>`:''}</div>`:''}`}
 const auCur=()=>auProjects().find(x=>x.k===AU.k);
 const auIdea=pr=>auItems(pr).filter(i=>!/>/.test(i.topic||'')).map(itxt).join('\n\n').slice(0,6000);
