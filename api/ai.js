@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, weekpost: MAIN, weekedit: DEEP, lectsum: MAIN, lectclean: MAIN, lectask: MAIN, statsai: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
+const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, weekpost: MAIN, weekedit: DEEP, lectsum: MAIN, lectclean: MAIN, lectask: MAIN, lectcmp: MAIN, statsai: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP, auth: MAIN };
 const pickModel = (mode, p = {}) => {
@@ -131,15 +131,21 @@ ${PW_LANG}
 {"title":"عنوان واضح للمحاضرة إن لم يُعطَ أو كان عاماً",
 "place":{"field":"أنسب مكتبة من القائمة بلفظها","notebook":"أنسب رف فيها بلفظه","why":"سبب في سطر"},
 "summary":"${p.mode === 'full' ? LECT_FULL : 'ملخص الأفكار والفوائد بصيغة ماركداون مبسطة: سطر تمهيد بفكرة المحاضرة، ثم الأفكار الرئيسة بعناوين ## وتحت كل فكرة نقاط - قصيرة تشرحها، ثم ## الخلاصة. يركّز على المضمون لا على طريقة العرض. بين 250 و700 كلمة بحسب طول المحاضرة'}",
-"fawaid":[{"t":"عنوان الفائدة","x":"نص الفائدة في 2 إلى 5 أسطر، مكتملة المعنى تُفهم وحدها"}],
+"fawaid":[{"t":"عنوان الفائدة","x":"نص الفائدة في 2 إلى 5 أسطر، مكتملة المعنى تُفهم وحدها","mk":false}],
+"refs":[{"k":"ayah أو hadith","x":"أظهر جملة من الآية أو الحديث كما وردت، بلا تشكيل، من 4 إلى 12 كلمة تصلح للبحث"}],
 "cards":${p.cards ? '[{"t":"qa أو cloze","q":"السؤال، وفي cloze ضع مكان الكلمة المحذوفة ____","a":"الجواب المختصر"}]' : '[]'},
 "quiz":${p.cards ? '[{"q":"سؤال اختيار من متعدد","o":["خيار","خيار","خيار","خيار"],"c":0,"e":"سبب صحة الجواب في سطر"}]' : '[]'},
 "post":${p.post ? '{"ig":"كابشن إنستغرام بصوت يحيى المباشر لا يتجاوز 1200 حرف، ينسب الفكرة للمحاضر إن عُرف، ويختم بسؤال","x":"تغريدة أو سلسلة قصيرة بين تغريداتها سطر فيه --- فقط"}' : 'null'}}
+المواضع المعلَّمة: إن وردت في المدخلات «مواضع علّمها يحيى» فاجعل لكل موضع منها فائدة مستقلة قيمتها mk:true وابدأ عنوانها بـ 📌، وأبرز معناها في الملخص. وما عداها mk:false.
+الشواهد: اذكر في refs كل آية أو حديث استشهد به المحاضر (12 بالأكثر)، ولا تذكر ما لم يرد.
 العدد: من 5 إلى 15 فائدة، ومن 8 إلى 15 بطاقة، ومن 5 إلى 8 أسئلة اختيار، بحسب غنى المحاضرة. لا تكرر الفائدة نفسها بألفاظ مختلفة.`;
   if (mode === 'lectask') return `أنت مساعد علمي ليحيى الحربي، باحث ومستشار أسري. أمامك تفريغ محاضرة، وطلب من يحيى عليه. نفّذ الطلب من التفريغ وحده، ولا تضف معلومة أو مصدراً ليس فيه، وانسب الكلام للمحاضر إن عُرف. إن لم يجد الطلب ما يكفيه في التفريغ فقل ذلك صراحة.
 ${STYLE}
 ${PW_LANG}
 أجب بماركداون مبسطة (عناوين ## ونقاط - وفقرات قصيرة)، بلا مقدمة عن نفسك ولا خاتمة مجاملة. السطر الأول عنوان قصير للناتج يبدأ بـ # .`;
+  if (mode === 'lectcmp') return `أنت مساعد علمي ليحيى الحربي. أمامك فوائد مستخرجة من محاضرة (مرقمة F)، وبطاقات من مكتبته قد تتصل بها (مرقمة N). قارن كل فائدة بالبطاقات واذكر العلاقات الحقيقية فقط، لا التشابه في الألفاظ.
+أنواع العلاقة: «مكرر» إن كانت الفكرة نفسها موجودة عنده، «يوافق» إن أيّدتها من جهة أخرى، «يكمّل» إن أضافت إليها تفصيلاً أو تطبيقاً، «يخالف» إن تعارضتا.
+أجب بـ JSON صالح فقط: {"rel":[{"f":0,"n":0,"r":"مكرر أو يوافق أو يكمّل أو يخالف","why":"سبب في سطر"}],"new":[أرقام الفوائد الجديدة كلياً على مكتبته]}`;
   if (mode === 'lectclean') return `أنت محرر تفريغات صوتية عربية. أمامك جزء من تفريغ آلي لمحاضرة. أعد كتابته نصاً مقروءاً:
 - أضف علامات الترقيم، وقسّمه إلى فقرات قصيرة بحسب المعنى.
 - احذف التكرار العارض وكلمات التردد (آآ، يعني يعني، إلخ) وأخطاء البدء المتكرر، دون أن تحذف معنى أو مثالاً.
@@ -389,8 +395,9 @@ function userMsg(mode, p) {
   if (mode === 'kw') return String(p.q || '').slice(0, 200);
   if (mode === 'statsai') return 'أرقام المنشورات (التاريخ · الصيغة · الوصول · الإرسال · الحفظ · التعليقات · بداية النص):\n' + (p.rows || []).slice(0, 40).map(r => String(r).slice(0, 260)).join('\n') + (p.extra ? '\n\n' + String(p.extra).slice(0, 1500) : '');
   if (mode === 'weekpost') return `الفائدة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}\nالتوثيق: ${String(p.cite || 'لا يوجد').slice(0, 300)}${p.note ? '\n\nملاحظات يحيى على هذا المنشور، طبّقها بدقة: ' + String(p.note).slice(0, 1200) : ''}${p.prev ? '\n\nالنسخة السابقة (عدّل عليها ولا تبدأ من الصفر):\n' + String(p.prev).slice(0, 4000) : ''}`;
-  if (mode === 'lectsum') return `المحاضرة: ${String(p.title || 'بلا عنوان').slice(0, 200)}\nالمحاضر: ${String(p.by || 'غير مذكور').slice(0, 120)}${p.date ? '\nالتاريخ: ' + String(p.date).slice(0, 40) : ''}\n\nالمكتبات والرفوف المتاحة للحفظ:\n${(p.libs || []).map(l => `${l.n}: ${(l.nb || []).join('، ')}`).join('\n').slice(0, 5000)}\n\nالتفريغ:\n${String(p.text || '').slice(0, 150000)}`;
+  if (mode === 'lectsum') return `المحاضرة: ${String(p.title || 'بلا عنوان').slice(0, 200)}\nالمحاضر: ${String(p.by || 'غير مذكور').slice(0, 120)}${p.date ? '\nالتاريخ: ' + String(p.date).slice(0, 40) : ''}${(p.marks || []).length ? '\n\nمواضع علّمها يحيى أثناء التسجيل بأنها مهمة:\n' + p.marks.slice(0, 30).map(m => `- عند ${String(m.at || '')}: ${String(m.x || '').slice(0, 700)}`).join('\n') : ''}\n\nالمكتبات والرفوف المتاحة للحفظ:\n${(p.libs || []).map(l => `${l.n}: ${(l.nb || []).join('، ')}`).join('\n').slice(0, 5000)}\n\nالتفريغ:\n${String(p.text || '').slice(0, 150000)}`;
   if (mode === 'lectclean') return String(p.text || '').slice(0, 9000);
+  if (mode === 'lectcmp') return `فوائد المحاضرة:\n${(p.fw || []).slice(0, 15).map(f => `F${f.i}: ${String(f.t || '').slice(0, 120)} — ${String(f.x || '').slice(0, 400)}`).join('\n')}\n\nمن مكتبته:\n${(p.cand || []).slice(0, 40).map(c => `N${c.n}: ${String(c.t || '').slice(0, 120)} — ${String(c.s || '').slice(0, 260)}`).join('\n')}`;
   if (mode === 'lectask') return `الطلب: ${String(p.ask || '').slice(0, 1500)}\n\nالمحاضرة: ${String(p.title || '').slice(0, 200)}\nالمحاضر: ${String(p.by || 'غير مذكور').slice(0, 120)}\n\nالتفريغ:\n${String(p.text || '').slice(0, 150000)}`;
   if (mode === 'weekedit') return `الفائدة الأصلية:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}\nالتوثيق: ${String(p.cite || 'لا يوجد').slice(0, 300)}\n\nصيغة إنستغرام: ${String(p.fmt || '')}\n\nالمسودة للمراجعة:\n${String(p.draft || '').slice(0, 9000)}`;
   if (mode === 'lab') return `الفكرة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 4000)}\n\nالسجل (أفكار المختبر):\n${(p.log || []).slice(0, 60).map(x => `L${x.no}: ${String(x.ttl || '').slice(0, 90)}${x.unit ? ' [وحدة: ' + x.unit + ']' : ''}`).join('\n') || 'فارغ'}\n\nالوحدات القائمة: ${(p.units || []).map(u => u.name).join('، ') || 'لا شيء'}\n\nالمكتبة (أقرب الفوائد):\n${(p.nb || []).slice(0, 12).map((x, k) => `N${k + 1}: ${String(x.t || '').slice(0, 90)} — ${String(x.s || '').slice(0, 160)}`).join('\n') || 'لا شيء'}`;
@@ -473,7 +480,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'lectsum' ? 14000 : mode === 'lectask' ? 8000 : mode === 'lectclean' ? 6000 : mode === 'attrib' || mode === 'titles' || mode === 'weekpost' || mode === 'weekedit' ? 6000 : mode === 'rvp' || mode === 'lab' ? 3500 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'lectsum' ? 14000 : mode === 'lectask' ? 8000 : mode === 'lectcmp' ? 2500 : mode === 'lectclean' ? 6000 : mode === 'attrib' || mode === 'titles' || mode === 'weekpost' || mode === 'weekedit' ? 6000 : mode === 'rvp' || mode === 'lab' ? 3500 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });

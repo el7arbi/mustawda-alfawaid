@@ -660,6 +660,12 @@ html.jst .md>div,html.jst .md li,html.jst .md blockquote>div,html.jst .ed>div,ht
 .lcfw{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line);cursor:pointer}.lcfw input{margin-top:5px}.lcfw span{display:flex;flex-direction:column;gap:2px}.lcfw small{color:var(--muted);font-size:13px;line-height:1.7}
 .lccd{padding:8px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:2px}.lccd small{color:var(--muted)}
 .lcmode{display:flex;flex-direction:column;gap:6px;margin-top:6px}.lcm{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer}.lcm input{margin-top:5px}.lcm span{display:flex;flex-direction:column;gap:2px}.lcm small{color:var(--muted);font-size:12.5px;line-height:1.6}.lcm:has(input:checked){border-color:var(--primary);background:var(--soft)}
+.lcmark{background:#F59E0B!important;color:#1B1830!important;font-weight:800}
+.lcfw.mk{background:color-mix(in srgb,#F59E0B 10%,transparent);border-radius:10px;padding-inline:6px}
+.lcnew{font-style:normal;font-size:11px;background:#10B981;color:#fff;border-radius:999px;padding:1px 8px;margin-inline-start:6px}
+.lcrel{display:block;margin-top:3px;font-size:12px!important}.lcrel.r-dup{color:#F59E0B!important}.lcrel.r-neg{color:#F87171!important}.lcrel.r-pos{color:#34D399!important}
+.lcref{padding:8px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:3px}.lcref small{color:var(--muted);font-size:13px;line-height:1.7}
+.lcref i{font-style:normal;font-weight:700}.lcref i.g-ok{color:#34D399}.lcref i.g-bad{color:#F87171}
 </style>
 </head>
 <body>
@@ -3055,7 +3061,7 @@ const SET_SECS=[
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
 const APP_VER='1.96';
 const CHLOG=[
-['1.96','21 ديسمبر 2026','المحاضرات',['قسم «🎧 المحاضرات» في التعلّم: سجّل المحاضرة من التطبيق (تُحفظ أجزاءً كل 10 دقائق)، أو ارفع ملفاً صوتياً أو فيديو حتى 300 ميغابايت (ومنه جوجل درايف عبر «الملفات»)، أو الصق تفريغاً جاهزاً','التفريغ بخدمة ElevenLabs Scribe الأدق في العربية، مع تمييز المتحدثين','يُستخرج منها: ملخص منظّم، وفوائد، وبطاقات مراجعة، وأسئلة اختيار تدخل المراجعة المتباعدة، ومسودة منشور، والتفريغ الكامل منقّحاً','يقترح التطبيق المكتبة والرف من موضوعها، وتراجع كل شيء وتختار ما يُحفظ قبل الحفظ، وتوضع المحاضرة في مجلد باسمها','يُحذف التسجيل الصوتي بعد التفريغ إلا إن اخترت الاحتفاظ به، وتُستأنف المعالجة تلقائياً إن أُغلق التطبيق','ثلاثة أنواع تختار منها: «ملخص الأفكار والفوائد» للمضمون، و«ملخص شامل» لبناء المحاضرة وأسلوب المحاضر وأدلته وحقائقه، و«تفريغ كامل فقط» ثم تطلب منه ما تريد','بعد الحفظ: أضف نوع ملخص آخر، أو اكتب طلباً حراً على التفريغ فيُنفَّذ ويُحفظ في مجلد المحاضرة']],
+['1.96','21 ديسمبر 2026','المحاضرات',['قسم «🎧 المحاضرات» في التعلّم: سجّل المحاضرة من التطبيق (تُحفظ أجزاءً كل 10 دقائق)، أو ارفع ملفاً صوتياً أو فيديو حتى 300 ميغابايت (ومنه جوجل درايف عبر «الملفات»)، أو الصق تفريغاً جاهزاً','التفريغ بخدمة ElevenLabs Scribe الأدق في العربية، مع تمييز المتحدثين','يُستخرج منها: ملخص منظّم، وفوائد، وبطاقات مراجعة، وأسئلة اختيار تدخل المراجعة المتباعدة، ومسودة منشور، والتفريغ الكامل منقّحاً','يقترح التطبيق المكتبة والرف من موضوعها، وتراجع كل شيء وتختار ما يُحفظ قبل الحفظ، وتوضع المحاضرة في مجلد باسمها','يُحذف التسجيل الصوتي بعد التفريغ إلا إن اخترت الاحتفاظ به، وتُستأنف المعالجة تلقائياً إن أُغلق التطبيق','ثلاثة أنواع تختار منها: «ملخص الأفكار والفوائد» للمضمون، و«ملخص شامل» لبناء المحاضرة وأسلوب المحاضر وأدلته وحقائقه، و«تفريغ كامل فقط» ثم تطلب منه ما تريد','بعد الحفظ: أضف نوع ملخص آخر، أو اكتب طلباً حراً على التفريغ فيُنفَّذ ويُحفظ في مجلد المحاضرة','📌 «لحظة مهمة» أثناء التسجيل: تعلّم الموضع فيصير فائدة مستقلة ويُبرز في الملخص','🔎 تخريج الآيات والأحاديث التي استشهد بها المحاضر من المصحف والدرر السنية مع درجة الحديث، ويُضاف التخريج إلى الملخص','🔗 مقارنة فوائد المحاضرة بمكتبتك: الجديد كلياً، وما يوافق أو يكمّل أو يخالف ما عندك، والمكرر لا يُختار تلقائياً، وتُربط البطاقات ببعضها','🏷 تسمية المتحدثين: «المتحدث 1» يصير اسم المحاضر و«المتحدث 2» سائلاً، في التفريغ كله']],
 ['1.95','21 ديسمبر 2026','حجم الرموز',['الرموز في نافذة «🎨 الرموز» تظهر بحجمها الكامل داخل مربعاتها بدل الحجم الصغير، والمربعات أكبر قليلاً، ومعاينة الرمز المختار أكبر','إصلاح تداخل الرموز على الآيفون: كل رمز داخل مربعه بحجم ثابت']],
 ['1.94','21 ديسمبر 2026','جودة نصوص المنشورات',['ضوابط لغوية أدق في كتابة منشورات الأسبوع: لكل جملة معنى واضح، بلا ترجمة حرفية ولا عبارات متكلفة منقولة ولا تكرار ولا وسوم خارج الموضوع، وأرقام بصيغة واحدة','مراجعة ثانية تلقائية: مدقّق لغوي يقرأ كل منشور جملةً جملة ويصحح الركيك ويحوّل ضمير الغائب إلى صوتك قبل أن تراه، وتظهر قائمة «ما أصلحه المدقّق» في صفحة المنشور','زر «🧐 راجع لغة المسودات» لمراجعة المسودات الحالية دون تغيير الفوائد المختارة','صفحة «المكتبات» نفسها صار لها أنماط عرض: شجرة (كما كانت)، أو قائمة، أو مربعات للمكتبات','حذف آخر بطاقة في مجلد يُبقي المجلد فارغاً ولا يزيله، وحذف بطاقة صورتها واجهة الرف لا يحذف الصورة','الرفوف والمجلدات الفارغة تظهر في مربعات المكتبة والرف بعدد 0 كما تظهر في الشجرة','ترتيب جديد للمكتبات يبدأ بالشريعة ثم الآداب والرقائق ثم البحث العلمي ثم الفلسفة ثم علم النفس، وصندوق الأفكار آخراً','«✎ تعديل» للمكتبات والرفوف والمجلدات: رتّبها بالسحب من ≡، واحذفها بـ ⊖ مع نقل ما فيها من بطاقات إلى مكان تختاره، وعدّل اسمها ورمزها ولون المكتبة؛ والأقسام الأساسية في التطبيق محمية من الحذف']],
 ['1.93','21 ديسمبر 2026','طيّ الأقسام وأنماط العرض في كل القوائم',['أنماط العرض (قائمة، بطاقات، شبكة، مربعات) في كل صفحة فيها قائمة: الرئيسية «آخر ما أُضيف»، والاستوديو، والمحتوى والنشر، والتعلّم، ومختبر الأفكار، وركن التأليف ومشاريعه، والفوائد المحددة؛ ويتذكّر التطبيق اختيارك لكل صفحة','أقسام «ركن التأليف» تُطوى وتُفتح بالضغط على عنوانها، مع عدد ما فيها، وزرَّي «فتح الكل» و«طيّ الكل»، ويتذكّر التطبيق اختيارك لكل قسم','ملفات المشروع داخل كل مشروع تُطوى كذلك']],
@@ -4842,29 +4848,48 @@ async function lcStt(L){if(LCBUSY[L.id])return;LCBUSY[L.id]=1;try{await lcFlushI
   const j=await r.json().catch(()=>({error:'رد غير مفهوم ('+r.status+')'}));if(!r.ok)throw new Error(j.error==='NO_KEY'?'مفتاح ElevenLabs غير مضبوط في Vercel':j.error||'تعذّر التفريغ');
   const many=(j.spk||0)>1,sp={};let n=0;const lab=x=>{if(!many||!x)return '';if(!sp[x])sp[x]=++n;return 'المتحدث '+sp[x]+': '};
   const txt=(j.segs&&j.segs.length?j.segs.map(p=>lab(p.s)+p.x):[j.text]).join('\n\n');
-  it.text=(it.text?it.text+'\n\n':'')+(segs.length>1?`⏱ ${lcT(off)}\n\n`:'')+txt;off+=j.dur||0;s.dur=j.dur||0;s.tx=true;save();prefsSave()}
+  it.text=(it.text?it.text+'\n\n':'')+(segs.length>1?`⏱ ${lcT(off)}\n\n`:'')+txt;
+  (L.marks||[]).forEach(m=>{if(m<off-1||m>off+(j.dur||0)+1)return;const near=(j.segs||[]).filter(p=>off+p.t>=m-45&&off+p.t<=m+8).map(p=>p.x).join(' ').slice(-700);if(near){L.markTx=(L.markTx||[]).filter(x=>x.t!==m).concat([{t:m,at:lcT(m),x:near}])}});
+  off+=j.dur||0;s.dur=j.dur||0;s.tx=true;save();prefsSave()}
  if(!L.keep){const ps=segs.flatMap(s=>s.parts);if(ps.length)sb.storage.from('media').remove(ps);segs.forEach(s=>{s.parts=[];s.gone=true})}
  else{it.media=(it.media||[]).concat(segs.filter(s=>s.parts.length===1).map(s=>({k:'aud',p:s.parts[0],s:s.size,n:''})));save()}
  lcUpd(L,{st:'tx',prog:'',err:''});LCBUSY[L.id]=0;await lcAfterTx(L)}
  catch(e){lcUpd(L,{st:'err',err:String(e.message||e)})}finally{LCBUSY[L.id]=0}}
 /* بعد التفريغ: التفريغ الكامل وحده لا يحتاج ذكاءً، وغيره يُلخَّص */
 async function lcAfterTx(L){if(L.mode==='raw'){const it=lcTxItem(L);const sg=suggest(String(it.text||'').slice(0,6000))||{};lcUpd(L,{st:'rev',res:{raw:1,place:{field:sg.field||'',notebook:sg.notebook||''}}});toast('🎧 التفريغ جاهز لمراجعتك');return}if(S.aiOn)await lcAI(L)}
+/* (ب) تخريج الآيات والأحاديث التي استشهد بها المحاضر */
+const lcGrade=g=>/موضوع|باطل|لا أصل|منكر|ضعيف/.test(g||'')?'bad':/صحيح|حسن|إسناده جيد|ثابت/.test(g||'')?'ok':'';
+async function lcTakhrij(j){for(const r of (j.refs||[])){try{const L=await srcFetch(r.k==='hadith'?'hadith':'quran',{q:r.x});const m=L&&L[0];if(!m){r.m=null;continue}
+ r.m=r.k==='hadith'?{text:String(m.text||'').slice(0,400),src:[m.muhaddith,m.source,m.page].filter(Boolean).join(' · '),grade:m.grade||'',rawi:m.rawi||''}:{text:String(m.text||'').slice(0,400),src:`سورة ${m.surah} ${m.ayah}`,grade:''}}catch(e){r.m=null}}}
+const lcRefsMd=refs=>(refs||[]).filter(r=>r.m).map(r=>r.k==='hadith'?`- «${r.x}…»: ${r.m.grade?'**'+r.m.grade+'** — ':''}${r.m.src}${r.m.rawi?' (الراوي: '+r.m.rawi+')':''}`:`- ﴿${r.m.text}﴾ [${r.m.src}]`).join('\n');
+/* (ج) مقارنة فوائد المحاضرة بمكتبتك */
+async function lcCompare(L,j){const P=S.items.filter(i=>!isVault(i)&&i.source_ref!==L.id&&i.field!==LC_INF);if(!P.length||!(j.fawaid||[]).length)return;
+ const cand=[],idx=new Map();(j.fawaid||[]).slice(0,12).forEach(w=>{kwRank(String(w.t||'')+' '+String(w.x||''),P).slice(0,3).forEach(i=>{if(!idx.has(i.id)){idx.set(i.id,cand.length);cand.push(i)}})});
+ if(!cand.length)return;const raw=await ai('lectcmp',{fw:j.fawaid.slice(0,12).map((w,k)=>({i:k,t:w.t,x:w.x})),cand:cand.slice(0,40).map((i,n)=>({n,t:i.title||autoTitle(i.text),s:mdPlain(String(i.text||'')).slice(0,260)}))});const o=parseJSON(raw)||{};
+ j.cmp={rel:(o.rel||[]).filter(r=>r&&cand[+r.n]&&j.fawaid[+r.f]).slice(0,30).map(r=>({f:+r.f,id:cand[+r.n].id,r:String(r.r||''),why:String(r.why||'').slice(0,200)})),neu:(o.new||[]).map(Number).filter(n=>j.fawaid[n])}}
+/* (ط) تسمية المتحدثين في التفريغ */
+function lcSpk(L){const it=L.txId&&S.items.find(x=>x.id===L.txId);if(!it)return [];const C={};String(it.text||'').split('\n').forEach(line=>{const m=line.match(/^(المتحدث \d+):/);if(m)C[m[1]]=(C[m[1]]||0)+1});return Object.entries(C).sort((a,b)=>b[1]-a[1])}
+function lcSpkBox(L){const sp=lcSpk(L);if(!sp.length)return '';return `<div class="card"><b>🏷 المتحدثون في التفريغ</b><div class="spnote" style="margin:4px 0 6px">سمِّ كل متحدث، فيُستبدل الاسم في التفريغ كله.</div>
+ ${sp.map(([a,n],k)=>`<label class="l">${a} <small>(${n} فقرة)</small></label><input class="f lc_sp" data-a="${a}" value="${esc(k===0?(L.by||'المحاضر'):'سائل')}">`).join('')}
+ <button class="btn g w" style="width:100%;margin-top:8px" data-act="lc_spk" data-id="${L.id}">طبّق الأسماء</button></div>`}
 /* التلخيص والفوائد والبطاقات */
 async function lcAI(L){if(LCBUSY[L.id])return;LCBUSY[L.id]=1;try{const it=lcTxItem(L);if(!String(it.text||'').trim()){lcUpd(L,{st:'err',err:'التفريغ فارغ.'});return}
  lcUpd(L,{st:'ai',prog:(L.mode==='full'?'يُعَدّ الملخص الشامل':'يُلخَّص')+' ويُستخرج منه الفوائد والبطاقات… قرابة دقيقة أو دقيقتين',err:''});
  const libs=SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>({n:d.n,nb:nbNames(d.n).filter(x=>!SYS_NB().includes(x))}));
- const P={title:L.t,by:L.by,date:L.dt,text:it.text,libs,cards:true,post:true,mode:L.mode==='full'?'full':'ideas'};let j=null;
+ const P={title:L.t,by:L.by,date:L.dt,text:it.text,libs,cards:true,post:true,mode:L.mode==='full'?'full':'ideas',marks:L.markTx||[]};let j=null;
  for(let t=0;t<2&&!j;t++){try{j=parseJSON(await ai('lectsum',P))}catch(e){if(t)throw e}}
  if(!j||!j.summary)throw new Error('رد غير مفهوم من الذكاء');
  const cl=a=>Array.isArray(a)?a:[];j.fawaid=cl(j.fawaid).filter(x=>x&&(x.t||x.x)).slice(0,20);j.cards=cl(j.cards).filter(c=>c&&c.q&&c.a).slice(0,20);j.quiz=cl(j.quiz).filter(q=>q&&q.q&&Array.isArray(q.o)&&q.o.length>1).slice(0,10);
  if(!L.t&&j.title)L.t=String(j.title).slice(0,160);it.title='التفريغ الكامل: '+(L.t||j.title||'محاضرة');save();
+ j.refs=cl(j.refs).filter(x=>x&&x.x).slice(0,12).map(x=>({k:/hadith|حديث/i.test(x.k)?'hadith':'ayah',x:String(x.x).slice(0,160)}));
+ lcUpd(L,{prog:'يُخرَّج ما استشهد به ويُقارن بمكتبتك…'});await Promise.all([lcTakhrij(j).catch(()=>{}),lcCompare(L,j).catch(()=>{})]);
  lcUpd(L,{st:'rev',res:j,prog:''});toast('🎧 المحاضرة جاهزة لمراجعتك')}
  catch(e){lcUpd(L,{st:'err',err:String(e.message||e),aiErr:1})}finally{LCBUSY[L.id]=0}}
 /* التسجيل من التطبيق: أجزاء كل 10 دقائق تُحفظ وتُرفع فوراً */
 async function lcRecStart(L){if(!navigator.mediaDevices||!window.MediaRecorder){toast('التسجيل غير مدعوم في هذا المتصفح');return}
  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){toast('لم يُسمح باستعمال الميكروفون');lcUpd(L,{st:'err',err:'لم يُسمح باستعمال الميكروفون. اسمح به من إعدادات الآيفون ثم أعد المحاولة.'});return}
  const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';
- LCREC={L,stream,mt,k:L.segs.length,segT0:Date.now(),acc:0,run:Date.now(),paused:false,saved:0,rec:null,stopping:false,lock:null};
+ LCREC={L,stream,mt,k:L.segs.length,segT0:Date.now(),acc:0,run:Date.now(),paused:false,saved:0,rec:null,stopping:false,lock:null,marks:(L.marks||[]).slice()};
  const mk=()=>{const R=LCREC;const chunks=[];const rec=new MediaRecorder(R.stream,mt?{mimeType:mt,audioBitsPerSecond:64000}:{});rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   rec.onstop=()=>{const blob=new Blob(chunks,{type:rec.mimeType||mt||'audio/mp4'});const k=R.k++;if(blob.size>2000){const key=L.id+':'+k;LCQ=LCQ.then(()=>idbPut(key,{blob,name:'rec.'+lcExt(blob.type)}).catch(()=>{})).then(()=>lcUpBlob(L,k,blob,'rec.'+lcExt(blob.type))).then(()=>idbDel(key)).then(()=>{R.saved++;lcRecPaint()}).catch(e=>{L.err='سيُعاد رفع جزء محفوظ في جهازك: '+(e.message||e);prefsSave()})}
    if(!R.stopping&&LCREC===R){R.rec=mk();R.rec.start(5000);R.segT0=Date.now()}else if(R.stopping)lcRecDone(R)};return rec};
@@ -4876,7 +4901,7 @@ function lcRecSecs(){const R=LCREC;return R?(R.acc+(R.paused?0:Date.now()-R.run)
 function lcRecPaint(){const R=LCREC;if(!R)return;const t=$('#lc_tm');if(t)t.textContent=lcT(lcRecSecs());const s=$('#lc_sv');if(s)s.textContent=R.saved?`رُفع ${R.saved} ${R.saved===1?'جزء':'أجزاء'} من التسجيل بأمان`:'يُحفظ تلقائياً كل 10 دقائق'}
 function lcRecPause(){const R=LCREC;if(!R)return;if(R.paused){R.rec.resume();R.paused=false;R.run=Date.now()}else{R.rec.pause();R.paused=true;R.acc+=Date.now()-R.run}sheetLect(R.L.id)}
 function lcRecStop(){const R=LCREC;if(!R)return;R.stopping=true;if(!R.paused)R.acc+=Date.now()-R.run;try{R.rec.state!=='inactive'?R.rec.stop():lcRecDone(R)}catch(e){lcRecDone(R)}}
-function lcRecDone(R){clearInterval(R.tick);R.stream.getTracks().forEach(t=>t.stop());try{R.lock&&R.lock.release()}catch(e){}const L=R.L;L.dur=Math.round((R.acc)/1000);LCREC=null;lcUpd(L,{st:'up',prog:'يكتمل رفع التسجيل…'});LCQ.then(()=>lcStt(L))}
+function lcRecDone(R){clearInterval(R.tick);R.stream.getTracks().forEach(t=>t.stop());try{R.lock&&R.lock.release()}catch(e){}const L=R.L;L.dur=Math.round((R.acc)/1000);L.marks=R.marks;LCREC=null;lcUpd(L,{st:'up',prog:'يكتمل رفع التسجيل…'});LCQ.then(()=>lcStt(L))}
 document.addEventListener('visibilitychange',()=>{const R=LCREC;if(!R)return;if(document.visibilityState==='hidden'){if(!R.paused&&R.rec.state==='recording')R.rec.stop()}else{try{navigator.wakeLock.request('screen').then(l=>R.lock=l)}catch(e){}}});
 /* الملف المرفوع */
 async function lcFile(f){if(!f)return;if(f.size>LC_MAX){toast('الملف أكبر من 300 ميغابايت. صدّر الصوت وحده ثم ارفعه.');return}
@@ -4886,8 +4911,8 @@ async function lcFile(f){if(!f)return;if(f.size>LC_MAX){toast('الملف أكب
 const lcSumTitle=(m,t)=>(m==='full'?'الملخص الشامل: ':'ملخص الأفكار والفوائد: ')+t;
 function lcMakeItems(L,r,pl,o){const t=L.t||pl.tp;const base={field:pl.f,notebook:pl.nb,topic:pl.tp,type:'محاضرة',source:t,author:L.by||'',source_app:'lect',source_ref:L.id,created:Date.now(),next:Date.now()};const ids=[];const AR=['أ','ب','ج','د','هـ','و'];
  if(o.sum||o.cards){const cards=o.cards?(r.cards||[]).map(c=>({id:uid(),t:c.t==='cloze'?'cloze':'qa',q:String(c.q).slice(0,600),a:String(c.a).slice(0,1500),b:0,due:0})).concat((r.quiz||[]).map(q=>({id:uid(),t:'qa',q:(String(q.q)+'\n'+q.o.slice(0,6).map((x,k)=>AR[k]+') '+x).join('\n')).slice(0,600),a:(AR[+q.c||0]+') '+(q.o[+q.c||0]||'')+(q.e?' — '+q.e:'')).slice(0,1500),b:0,due:0}))):[];
-  const sm=fix(Object.assign({},base,{title:lcSumTitle(r.mode,t),text:String(r.summary||'')+(L.by?`\n\n— المحاضر: ${L.by}`:'')+(L.dt?` · ${L.dt}`:''),degree:'تلخيص',qa:cards.length?cards:null}));S.items.push(sm);ids.push(sm.id)}
- if(o.sum)(r.fawaid||[]).forEach((w,k)=>{if(o.fw&&!o.fw.includes(k))return;const it=fix(Object.assign({},base,{title:String(w.t||'').slice(0,160),text:String(w.x||w.t||''),degree:'تلخيص',links:ids.length?[ids[0]]:[]}));S.items.push(it);ids.push(it.id)});
+  const rf=lcRefsMd(r.refs);const sm=fix(Object.assign({},base,{title:lcSumTitle(r.mode,t),text:String(r.summary||'')+(rf?'\n\n## تخريج الشواهد\n'+rf:'')+'\n\n— '+[L.by?'المحاضر: '+L.by:'',L.dt||''].filter(Boolean).join(' · '),degree:'تلخيص',qa:cards.length?cards:null}));S.items.push(sm);ids.push(sm.id)}
+ if(o.sum)(r.fawaid||[]).forEach((w,k)=>{if(o.fw&&!o.fw.includes(k))return;const rel=((r.cmp&&r.cmp.rel)||[]).filter(x=>x.f===k&&S.items.some(y=>y.id===x.id));const it=fix(Object.assign({},base,{title:String(w.t||'').slice(0,160),text:String(w.x||w.t||'')+(rel.length?'\n\n'+rel.map(x=>`↔ ${x.r}: «${(S.items.find(y=>y.id===x.id)||{}).title||''}» — ${x.why}`).join('\n'):''),degree:'تلخيص',links:(ids.length?[ids[0]]:[]).concat(rel.map(x=>x.id))}));S.items.push(it);ids.push(it.id);rel.forEach(x=>{const y=S.items.find(z=>z.id===x.id);if(y)y.links=[...new Set((y.links||[]).concat([it.id]))]})});
  if(o.post&&r.post&&(r.post.ig||r.post.x)){const it=fix(Object.assign({},base,{title:'مسودة منشور: '+t,text:[r.post.ig?'## إنستغرام\n'+r.post.ig:'',r.post.x?'## إكس\n'+r.post.x:''].filter(Boolean).join('\n\n'),degree:'تأليفي'}));S.items.push(it);ids.push(it.id)}
  if(ids.length>1){const sm=S.items.find(x=>x.id===ids[0]);if(sm)sm.links=[...new Set((sm.links||[]).concat(ids.slice(1)))]}
  return ids}
@@ -4942,7 +4967,8 @@ function sheetLect(id){const L=lcGet(id);if(!L)return;const st=LC_ST[L.st]||LC_S
  const head=`<div class="hd" id="lcsheet" data-id="${L.id}"><h2>${st[0]} ${esc(L.t||'محاضرة جديدة')}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="spnote" style="margin:-4px 0 10px">${st[1]}${L.by?' · '+esc(L.by):''}${L.dt?' · '+L.dt:''}${L.dur?' · '+lcT(L.dur):''}</div>`;
  let body='';
  if(L.st==='rec'&&LCREC&&LCREC.L===L)body=`<div class="card lcrec"><div class="lcdot ${LCREC.paused?'pz':''}"></div><div id="lc_tm" class="lctm">${lcT(lcRecSecs())}</div><div id="lc_sv" class="spnote"></div>
-  <div class="row" style="gap:10px;margin-top:14px"><button class="btn g" style="flex:1" data-act="lc_pause">${LCREC.paused?'▶ استئناف':'⏸ إيقاف مؤقت'}</button><button class="btn" style="flex:1;background:#DC2626;color:#fff" data-act="lc_stop">⏹ إنهاء وتفريغ</button></div>
+  <button class="btn w lcmark" style="width:100%;margin-top:14px" data-act="lc_mark">📌 لحظة مهمة <span id="lc_mk">${LCREC.marks.length?'('+LCREC.marks.length+')':''}</span></button>
+  <div class="row" style="gap:10px;margin-top:10px"><button class="btn g" style="flex:1" data-act="lc_pause">${LCREC.paused?'▶ استئناف':'⏸ إيقاف مؤقت'}</button><button class="btn" style="flex:1;background:#DC2626;color:#fff" data-act="lc_stop">⏹ إنهاء وتفريغ</button></div>
   <div class="spnote" style="margin-top:12px">أبقِ التطبيق مفتوحاً والشاشة مضاءة أثناء التسجيل؛ فالآيفون يوقف الميكروفون إذا أُغلقت الشاشة أو انتقلت إلى تطبيق آخر. وما سُجّل قبل ذلك يبقى محفوظاً.</div></div>`;
  else if(['up','stt','ai'].includes(L.st))body=`<div class="card"><div class="lcspin"></div><div style="text-align:center;margin-top:8px">${esc(L.prog||st[1])}</div><div class="spnote" style="text-align:center;margin-top:6px">يمكنك إغلاق هذه النافذة؛ تستمر المعالجة ما دام التطبيق مفتوحاً، وتُستأنف عند فتحه لاحقاً.</div></div>`;
  else if(L.st==='err')body=`<div class="card"><b>⚠️ تعذّر الإكمال</b><div class="spnote" style="margin:6px 0 10px">${esc(L.err||'')}</div><button class="btn s w" style="width:100%" data-act="lc_retry" data-id="${L.id}">↻ أعد المحاولة</button></div>`;
@@ -4956,7 +4982,7 @@ function sheetLect(id){const L=lcGet(id);if(!L)return;const st=LC_ST[L.st]||LC_S
   <label class="l">المجلد (باسم المحاضرة)</label><input id="lc_tp" class="f" value="${esc(t)}">
   <label class="pchk" style="margin-top:10px"><input type="checkbox" id="lc_clean" checked> نقّح التفريغ (ترقيم وفقرات وحذف التكرار) بعد الحفظ</label>
   <button class="btn s w" style="width:100%;margin-top:12px" data-act="lc_save" data-id="${L.id}">احفظ التفريغ في المكتبة</button></div>
-  <div class="card"><b>📄 بداية التفريغ</b><div class="spnote" style="white-space:pre-wrap;max-height:260px;overflow:auto;margin-top:6px">${esc(String((S.items.find(x=>x.id===L.txId)||{}).text||'').slice(0,2500))}</div></div>`+modeBox;
+  ${lcSpkBox(L)}<div class="card"><b>📄 بداية التفريغ</b><div class="spnote" style="white-space:pre-wrap;max-height:260px;overflow:auto;margin-top:6px">${esc(String((S.items.find(x=>x.id===L.txId)||{}).text||'').slice(0,2500))}</div></div>`+modeBox;
   else body=`<div class="card"><b>📍 مكان الحفظ</b>${r.place&&r.place.why?`<div class="spnote" style="margin:4px 0">اقتراح: ${esc(r.place.why)}</div>`:''}
   <label class="l">عنوان المحاضرة</label><input id="lc_t" class="f" value="${esc(t)}">
   <label class="l">المكتبة</label><select id="lc_f" class="f">${libs.map(x=>`<option ${x===pf?'selected':''}>${esc(x)}</option>`).join('')}</select>
@@ -4969,11 +4995,12 @@ function sheetLect(id){const L=lcGet(id);if(!L)return;const st=LC_ST[L.st]||LC_S
   ${r.post?`<label class="pchk"><input type="checkbox" id="lc_o_post" checked> مسودة منشور (إنستغرام وإكس)</label>`:''}
   <button class="btn s w" style="width:100%;margin-top:12px" data-act="lc_save" data-id="${L.id}">احفظ في المكتبة</button></div>
   <div class="card"><b>📝 ${L.mode==='full'?'الملخص الشامل':'ملخص الأفكار والفوائد'}</b><div class="lcsum">${mdView(String(r.summary||''))}</div></div>
-  <div class="card"><b>💡 الفوائد</b><div class="spnote" style="margin:2px 0 6px">ألغِ ما لا تريد حفظه.</div>${(r.fawaid||[]).map((w,k)=>`<label class="lcfw"><input type="checkbox" class="lc_fw" value="${k}" checked><span><b>${esc(w.t||'')}</b><small>${esc(w.x||'')}</small></span></label>`).join('')}</div>
-  ${(r.cards||[]).length?`<div class="card"><b>🃏 عيّنة من البطاقات</b>${r.cards.slice(0,3).map(c=>`<div class="lccd"><b>${esc(c.q)}</b><small>${esc(c.a)}</small></div>`).join('')}</div>`:''}`+modeBox}
+  <div class="card"><b>💡 الفوائد</b><div class="spnote" style="margin:2px 0 6px">ألغِ ما لا تريد حفظه.${r.cmp?` · ${r.cmp.neu.length} جديدة كلياً على مكتبتك`:''}</div>${(r.fawaid||[]).map((w,k)=>{const rel=((r.cmp&&r.cmp.rel)||[]).filter(x=>x.f===k);const dup=rel.some(x=>/مكرر/.test(x.r));return `<label class="lcfw ${w.mk?'mk':''}"><input type="checkbox" class="lc_fw" value="${k}" ${dup?'':'checked'}><span><b>${esc(w.t||'')}${r.cmp&&r.cmp.neu.includes(k)?' <i class="lcnew">جديدة</i>':''}</b><small>${esc(w.x||'')}</small>${rel.map(x=>{const y=S.items.find(z=>z.id===x.id);return y?`<small class="lcrel r-${/مكرر/.test(x.r)?'dup':/يخالف/.test(x.r)?'neg':'pos'}">↔ ${esc(x.r)}: «${esc(y.title||autoTitle(y.text))}» — ${esc(x.why)}</small>`:''}).join('')}</span></label>`}).join('')}</div>
+  ${(r.refs||[]).length?`<div class="card"><b>🔎 تخريج الشواهد</b><div class="spnote" style="margin:2px 0 6px">أقرب نتيجة في المصحف والدرر السنية لكل ما استشهد به؛ تحقّق منها قبل النشر.</div>${r.refs.map(x=>`<div class="lcref"><b>${x.k==='hadith'?'حديث':'آية'}: «${esc(x.x)}»</b>${x.m?`<small>${esc(x.m.text)}</small><small>${x.m.grade?`<i class="g-${lcGrade(x.m.grade)}">${esc(x.m.grade)}</i> · `:''}${esc(x.m.src)}</small>`:'<small>لم يُعثر عليه بهذا اللفظ</small>'}</div>`).join('')}</div>`:''}
+  ${(r.cards||[]).length?`<div class="card"><b>🃏 عيّنة من البطاقات</b>${r.cards.slice(0,3).map(c=>`<div class="lccd"><b>${esc(c.q)}</b><small>${esc(c.a)}</small></div>`).join('')}</div>`:''}`+lcSpkBox(L)+modeBox}
  else if(L.st==='done'){const p=L.place||{};body=`<div class="card"><b>✓ في المكتبة</b><div class="spnote" style="margin:4px 0 10px">${esc((p.f||'')+' › '+(p.nb||'')+' › '+(p.tp||''))} · ${(L.ids||[]).length} بطاقات${L.clean?' · '+esc(L.clean):''}</div>
   <button class="btn s w" style="width:100%" data-act="lc_go" data-id="${L.id}">افتح مجلد المحاضرة</button></div>
-  ${L.txId&&S.items.some(x=>x.id===L.txId)?`<div class="card"><b>🧠 ماذا تريد من هذه المحاضرة أيضاً؟</b>${L.work?`<div class="spnote" style="margin:6px 0">${esc(L.work)}</div>`:''}
+  ${lcSpkBox(L)}${L.txId&&S.items.some(x=>x.id===L.txId)?`<div class="card"><b>🧠 ماذا تريد من هذه المحاضرة أيضاً؟</b>${L.work?`<div class="spnote" style="margin:6px 0">${esc(L.work)}</div>`:''}
   <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${['ideas','full'].map(m=>`<button class="btn g" style="flex:1" data-act="lc_more" data-id="${L.id}" data-m="${m}" ${LCBUSY[L.id]?'disabled':''}>${LC_MODE[m][0]} ${LC_MODE[m][1]}${(L.made||[]).includes(m)?' ✓':''}</button>`).join('')}</div>
   <label class="l">أو اطلب ما تريد من التفريغ</label><textarea id="lc_ask" class="f" style="min-height:80px;font-family:inherit;font-size:15px" placeholder="مثل: استخرج الأمثلة والقصص التي ذكرها، أو اكتب منها مقالة قصيرة، أو قارن رأيه بما في مكتبتي عن الموضوع"></textarea>
   <button class="btn ai w" style="width:100%;margin-top:6px" data-act="lc_ask" data-id="${L.id}" ${LCBUSY[L.id]?'disabled':''}>${ic('spark')} نفّذ واحفظ في مجلد المحاضرة</button></div>`:''}`}
@@ -4983,11 +5010,11 @@ function sheetLect(id){const L=lcGet(id);if(!L)return;const st=LC_ST[L.st]||LC_S
  lcRecPaint()}
 Object.assign(A,{lc_new:()=>sheetLectNew(),lc_open:d=>sheetLect(d.id),
  lc_rec:()=>{const L=lcNew({t:($('#ln_t')||{}).value||'',by:($('#ln_by')||{}).value||'',keep:!!($('#ln_keep')||{}).checked,mode:lcModeOf('ln_mode'),src:'rec',st:'rec'});lcRecStart(L).then(()=>sheetLect(L.id))},
- lc_pause:()=>lcRecPause(),lc_stop:()=>{if(confirm('إنهاء التسجيل وبدء التفريغ؟'))lcRecStop()},
+ lc_pause:()=>lcRecPause(),lc_mark:()=>{const R=LCREC;if(!R)return;const t=lcRecSecs();R.marks.push(t);R.L.marks=R.marks;prefsSave();const m=$('#lc_mk');if(m)m.textContent='('+R.marks.length+')';toast('📌 عُلّمت عند '+lcT(t))},lc_stop:()=>{if(confirm('إنهاء التسجيل وبدء التفريغ؟'))lcRecStop()},
  lc_paste:()=>{const w=$('#ln_pw');if(w){w.hidden=false;$('#ln_tx').focus()}},
  lc_pastego:()=>{const x=($('#ln_tx').value||'').trim();if(x.length<200){toast('النص قصير جداً');return}const L=lcNew({t:($('#ln_t')||{}).value||'',by:($('#ln_by')||{}).value||'',mode:lcModeOf('ln_mode'),src:'paste',st:'tx'});const it=lcTxItem(L);it.text=x;save();prefsSave();sheetLect(L.id);lcAfterTx(L)},
  lc_retry:d=>{const L=lcGet(d.id);if(!L)return;LCKEY=null;if(L.aiErr||L.segs.every(s=>s.tx||s.gone)&&L.txId){L.aiErr=0;lcAI(L)}else lcStt(L)},
- lc_ai:d=>{const L=lcGet(d.id);if(L)lcAfterTx(L)},lc_more:d=>{const L=lcGet(d.id);if(L)lcMore(L,d.m)},lc_ask:d=>{const L=lcGet(d.id);if(L)lcAsk(L,($('#lc_ask')||{}).value)},
+ lc_ai:d=>{const L=lcGet(d.id);if(L)lcAfterTx(L)},lc_spk:d=>{const L=lcGet(d.id);const it=L&&S.items.find(x=>x.id===L.txId);if(!it)return;let t=String(it.text||''),n=0;document.querySelectorAll('.lc_sp').forEach(inp=>{const a=inp.dataset.a,v=inp.value.trim();if(!v||v===a)return;t=t.split('\n').map(line=>{if(line.startsWith(a+':')){n++;return v+':'+line.slice(a.length+1)}return line}).join('\n')});it.text=t;save();toast(n?'سُمّي المتحدثون في '+n+' فقرة ✓':'لا تغيير');sheetLect(L.id)},lc_more:d=>{const L=lcGet(d.id);if(L)lcMore(L,d.m)},lc_ask:d=>{const L=lcGet(d.id);if(L)lcAsk(L,($('#lc_ask')||{}).value)},
  lc_remode:d=>{const L=lcGet(d.id);if(!L)return;L.mode=lcModeOf('lc_mode');L.res=null;L.st='tx';prefsSave();lcAfterTx(L)},lc_save:d=>{const L=lcGet(d.id);if(L)lcSaveLib(L)},
  lc_go:d=>{const L=lcGet(d.id);if(!L||!L.place)return;closeSheet();S.tab='lib';S.fieldF=L.place.f;S.nbF=L.place.nb;S.topicF=L.place.tp;S.q='';render();window.scrollTo(0,0)},
  lc_del:d=>{const L=lcGet(d.id);if(L)lcDel(L)}});
