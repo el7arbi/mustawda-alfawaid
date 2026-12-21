@@ -198,7 +198,7 @@ async function sync(){
  busy=false;chrome();
 }
 async function pull(){
- const {data,error}=await sb.from('fawaid').select('*').order('created');
+ let data=[],error=null;for(let from=0;;from+=1000){const r=await sb.from('fawaid').select('*').order('created').order('id').range(from,from+999);if(r.error){error=r.error;break}data=data.concat(r.data||[]);if(!r.data||r.data.length<1000)break}
  if(error){cstat='err';console.error(error);return}
  const remote=data.map(unrow);synced={};remote.forEach(r=>synced[r.id]=sig(r));
  const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id));
@@ -666,6 +666,9 @@ function anbSheet(){const F=ANB.plan;if(!F){openSheet(`<div class="hd"><h2>📥 
 async function anbGo(){if(ANB.run)return;if(!sb||!user){toast('يلزم تسجيل الدخول');return}ANB.run=true;const sel=new Set([...document.querySelectorAll('.anbc:checked')].map(x=>x.dataset.f));const st=$('#anb_st');const say=t=>{if(st)st.textContent=t};
  const todo=ANB.notes.filter(n=>sel.has(n.folder)&&!n.inner&&(!n.dup||(n.media.length&&(()=>{const x=S.items.find(i=>i.id===n.dup);return x&&!(x.media||[]).length})())));
  const newLibs={},newSh={};let done=0,imgs=0,fail=0;const vaultRows=[];
+ todo.forEach(n=>{if(n.dup)return;const [f,nb]=anbTarget(n.folder,n.title);if(!SHELVES.some(d=>d.n===f))newLibs[f]=1;if(nb){const d=SHELVES.find(x=>x.n===f);if(!d||!d.nb.includes(nb)){newSh[f]=newSh[f]||new Set();newSh[f].add(nb)}}});
+ PREFS.libs=PREFS.libs||[];Object.keys(newLibs).forEach(n=>{if(!PREFS.libs.some(l=>l.n===n))PREFS.libs.push({n,e:n===BOOKS_LIB?'📚':'🗂️',c:n===BOOKS_LIB?'#B45309':'#94A3B8'})});
+ PREFS.shelves=PREFS.shelves||{};Object.entries(newSh).forEach(([f,s])=>{PREFS.shelves[f]=[...new Set((PREFS.shelves[f]||[]).concat([...s]))]});applyPrefs();
  for(const n of todo){done++;if(done%5===0)say(`يستورد… ${done} / ${todo.length}${imgs?' · صور '+imgs:''}${fail?' · تعذّر '+fail:''}`);
   let media=[];if(n.media.length){try{const d=nska(await zipRead(ANB.file,n.e));let c=0;for(const m of n.media){c++;const raw=d[m.key];if(!raw)continue;const isA=/voice|\.m4a$|\.aac$/i.test(m.key);const ext=(m.key.split('.').pop()||'jpg').toLowerCase();
      let blob=new Blob([raw],{type:isA?(ext==='aac'?'audio/aac':'audio/mp4'):(ext==='png'?'image/png':'image/jpeg')}),type=blob.type,e2=ext;if(!isA&&ext!=='gif'){const cb=await compressImg(blob);if(cb!==blob){blob=cb;type='image/jpeg';e2='jpg'}}
@@ -673,13 +676,10 @@ async function anbGo(){if(ANB.run)return;if(!sb||!user){toast('يلزم تسجي
      if(error){fail++;continue}imgs++;media.push(isA?{k:'aud',p:path,s:blob.size,n:''}:{k:'img',n:'',p:path,s:blob.size})}}catch(x){fail++}}
   if(n.dup){const x=S.items.find(i=>i.id===n.dup);if(x&&media.length){x.media=media;}continue}
   let [f,nb,tp]=anbTarget(n.folder,n.title);
-  if(!SHELVES.some(d=>d.n===f))newLibs[f]=1;if(nb){const d=SHELVES.find(x=>x.n===f);if(!d||!d.nb.includes(nb)){newSh[f]=newSh[f]||new Set();newSh[f].add(nb)}}
   if(f===BOOKS_LIB&&media.length){PREFS.shelfImg=PREFS.shelfImg||{};const k=f+'|'+nb;if(!PREFS.shelfImg[k])PREFS.shelfImg[k]=media[0].p}
   const it=fix({id:n.id,text:n.text||n.title||'صورة',title:n.title,field:f,notebook:nb,topic:tp,degree:anbDegree(n.folder),type:'أخرى',source_app:'anote',source_ref:n.uuid,created:n.created,next:Date.now(),media});
   if(isVault(it))vaultRows.push(it);else S.items.push(it)}
- PREFS.libs=PREFS.libs||[];Object.keys(newLibs).forEach(n=>{if(!PREFS.libs.some(l=>l.n===n))PREFS.libs.push({n,e:n===BOOKS_LIB?'📚':'🗂️',c:n===BOOKS_LIB?'#B45309':'#94A3B8'})});
- PREFS.shelves=PREFS.shelves||{};Object.entries(newSh).forEach(([f,s])=>{PREFS.shelves[f]=[...new Set((PREFS.shelves[f]||[]).concat([...s]))]});
- applyPrefs();await prefsSave();say('يحفظ في السحابة…');
+  await prefsSave();say('يحفظ في السحابة…');
  for(let k=0;k<vaultRows.length;k+=200){const {error}=await sb.from('fawaid').upsert(vaultRows.slice(k,k+200).map(row));if(error)fail++}if(VAULT.open)VAULT.items.push(...vaultRows);
  save();await sync();ANB.run=false;
  const nn=todo.filter(n=>!n.dup).length,fl=todo.filter(n=>n.dup).length;say('');closeSheet();render();
@@ -1639,8 +1639,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.56';
+const APP_VER='1.57';
 const CHLOG=[
+['1.57','21 ديسمبر 2026','إصلاحات بعد الاستيراد',['تحميل كل الفوائد من السحابة مهما كثر عددها (كان التحميل يتوقف عند 1000).','استيراد aNote: تُنشأ المكتبات والرفوف الجديدة قبل الفوائد، فلا تذهب فوائد «قائمة الكتب» إلى صندوق الأفكار.','إزالة وسم «كتاباتي» المكرر من بطاقة المصدر.']],
 ['1.56','21 ديسمبر 2026','استيراد aNote وفرز الأفكار',['استيراد نسخة aNote الاحتياطية من الإعدادات ← البيانات: يُقرأ الملف على الجهاز، وتُعرض خطة لكل دفتر (المكتبة والرف، والجديد والمكرر)، وتُرفع الصور والتسجيلات، وتُكمَل صور الفوائد التي نُقلت سابقاً بلا صور.','مكتبة «قائمة الكتب»: رف لكل دار نشر، وشعار الدار صورةً للرف.','رف «للفرز» في صندوق الأفكار مع زر «✨ فرز»: يقترح الذكاء مكان كل فكرة دفعة من 20، فتقبل أو تتخطى.','النسخ يشمل عنوان الفائدة مع نصها.','إصلاح تحرّك شريط التبويب السفلي عند فتح النوافذ على الجوال.']],
 ['1.55','21 ديسمبر 2026','صندوق الأفكار والمتابعة',['رف «الأفكار السريعة» هو صندوق التقاط الأفكار (كان اسمه: ملاحظات سريعة).','رف جديد «أفكار للمتابعة»: لكل فكرة موعد متابعة وخطوة تالية، مع «تمت» و«أجّل أسبوعاً» وسجل للمتابعة، وتذكير اختياري في التقويم.','بطاقة «أفكار للمتابعة» في الصفحة الرئيسية تعرض المستحق اليوم والمتأخر.','الدرجة «خاطرة وفكرة» صار اسمها «فكرة | خاطرة».']],
 ['1.54','21 ديسمبر 2026','صورة لكل رف',['يمكن تعيين صورة (شعار) لأي رف من صور فوائده، فتظهر بجانب اسمه في المكتبات وفي رأس الرف.']],
@@ -2038,7 +2039,7 @@ function srcBadge(s){return s.origin==='me'?'<span class="sb me">من كتابا
 function srcRow(i,s,manage){return `<div class="srow"><div class="sk">${s.kind==='me'?'✍️':s.kind==='quran'?'📖':s.kind==='hadith'?'📿':s.kind==='law'?'⚖️':s.kind==='judgment'?'🏛️':s.kind==='video'?'🎬':s.url?'🔗':'📚'}</div><div class="sbody">
  <b>${esc(s.title||hostOf(s.url))}</b>${s.author||s.work?`<small>${esc([s.author,s.work].filter(Boolean).join(' · '))}</small>`:''}
  ${s.note?`<small class="sn">${esc(s.note)}</small>`:''}
- <div class="sm">${srcBadge(s)}<span class="sb kd">${SRC_KIND[s.kind]||'مصدر'}</span>${s.url?`<a class="sb lk" href="${esc(s.url)}" target="_blank" rel="noopener">فتح الرابط ↗</a>`:''}</div>
+ <div class="sm">${srcBadge(s)}${s.origin==='me'||s.kind==='me'?'':`<span class="sb kd">${SRC_KIND[s.kind]||'مصدر'}</span>`}${s.url?`<a class="sb lk" href="${esc(s.url)}" target="_blank" rel="noopener">فتح الرابط ↗</a>`:''}</div>
  ${manage&&s.origin!=='me'?`<div class="sa">${s.status==='suggested'?`<a data-act="src_ok" data-id="${i.id}" data-s="${s.id}">✓ اعتماد</a>`:''}<a data-act="src_del" data-id="${i.id}" data-s="${s.id}">حذف</a></div>`:''}</div></div>`}
 function srcChip(i){const s=i.sources||[];if(!s.length)return `<span class="bd srcb no" data-act="srcs" data-id="${i.id}">📚 بلا مصدر</span>`;
  const sug=s.some(x=>x.status==='suggested');return `<span class="bd srcb ${sug?'sg':''}" data-act="srcs" data-id="${i.id}">📚 ${s.length===1?'مصدر':s.length+' مصادر'}${sug?' · مقترح':''}</span>`}
