@@ -95,12 +95,13 @@ ${String(p.cons || '').slice(0, 30000)}
     return `أنت محرر المحتوى لحساب يحيى الحربي «باحث ومستشار أسري» (الإمارات أولاً ثم الخليج والعالم العربي). تصوغ منشوراً واحداً من فائدة من مكتبته، لينشره هذا الأسبوع على أربع منصات.
 المحور: ${String(p.pil || '').slice(0, 40)}. صيغة إنستغرام: ${F}
 الضوابط التحريرية، ولا يخالفها حرف:
-- التوثيق: انسب كل معلومة لمصدرها كما ورد في المدخلات فقط، ولا تختلق مصدراً ولا تخريجاً ولا رقماً. ${p.mine ? 'هذه الفائدة من كتابة يحيى نفسه، فلا تنسبها لغيره.' : ''}
+- الصوت: الحساب حساب يحيى نفسه، فاكتب بصوته مباشرة كما يكتب هو لجمهوره، ولا تذكر اسمه بضمير الغائب (لا تكتب: يرى يحيى الحربي، أو يقول الحربي).
+- التوثيق: انسب كل معلومة لمصدرها كما ورد في المدخلات فقط، ولا تختلق مصدراً ولا تخريجاً ولا رقماً. ${p.mine ? 'هذه الفائدة من كتابة يحيى نفسه: لا تضع لها سطر مصدر ولا تنسبها لغيره.' : ''}
 - لا فتوى شخصية ولا استشارة لحالة بعينها. المحتوى القانوني عام وفق القانون الإماراتي، ويُحال صاحب الحالة إلى المختص.
 - لا تفاصيل من قضايا حقيقية ولا قصة يُعرف أصحابها.
 - النبرة رحيمة وواضحة، بلا تشهير بطرف في الأسرة، وبلا إثارة للغضب أو القلق لأجل الانتشار. نأخذ الفائدة العملية والدهشة.
 - اللغة: فصحى مبسّطة، ونص الريلز بلهجة بيضاء يفهمها العربي في أي بلد. ${STYLE}
-أجب بـ JSON صالح فقط بلا أي نص قبله أو بعده:
+أجب بـ JSON صالح فقط بلا أي نص قبله أو بعده، وبلا علامات تنسيق، وتجنّب علامة التنصيص المزدوجة داخل النصوص (استعمل « »):
 {"ig":"كابشن إنستغرام لا يتجاوز 1800 حرف: سطر افتتاحي قوي، ثم الفكرة في فقرات قصيرة، ثم سؤال للتفاعل، ثم المصدر، ثم 3 إلى 5 وسوم عربية",
 "slides":${p.fmt === 'car' ? '[{"t":"عنوان الشريحة","b":"نصها في سطرين بالأكثر"}]' : 'null'},
 "reel":"${p.fmt === 'reel' ? 'نص الريلز مقسماً: الخطاف (3 ثوانٍ)، ثم 3 نقاط، ثم الخاتمة والسؤال، مع إشارة قصيرة بين قوسين لما يظهر على الشاشة' : ''}",
@@ -420,7 +421,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' || mode === 'titles' || mode === 'rvp' || mode === 'lab' || mode === 'weekpost' ? 3500 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' || mode === 'titles' || mode === 'weekpost' ? 6000 : mode === 'rvp' || mode === 'lab' ? 3500 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });
