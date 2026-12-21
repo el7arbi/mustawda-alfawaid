@@ -2192,8 +2192,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.63';
+const APP_VER='1.64';
 const CHLOG=[
+['1.64','21 ديسمبر 2026','المصادر عبر Perplexity',['تقسيم الفوائد التي بلا مصدر إلى دفعات من 100 تُنسخ أو تُنزَّل ومعها التعليمات، واستيراد جدول النتائج مصادرَ مقترحة، واعتماد ما ثقته عالية دفعة واحدة.']],
 ['1.63','21 ديسمبر 2026','البحث الجماعي عن المصادر',['يبحث عن ثلاث فوائد في الوقت نفسه بدل واحدة، مع زر إيقاف وإكمال.','لا يرسل الرفوف المقفلة ولا المكتبة الشخصية ولا صندوق الأفكار ولا قائمة الكتب إلى البحث.']],
 ['1.62','21 ديسمبر 2026','إصلاح الشعار',['دوران الشعار في الشريط العلوي صار ثنائي الأبعاد، فلا يختفي على الآيفون.']],
 ['1.61','21 ديسمبر 2026','فرز أسرع',['زر الفرز الذكي يقترح التوزيع لكل الملاحظات دفعة واحدة، أسرع بنحو الضعف، مع زر إيقاف وإكمال.']],
@@ -2627,7 +2628,8 @@ function srcCard(){const all=S.items.filter(SRC_NEED),none=all.filter(i=>!(i.sou
  <div class="kv"><span>فوائد لها مصدر</span><span>${all.length-none.length} من ${all.length}</span></div>
  <div class="kv"><span>مصادر مقترحة تنتظر اعتمادك</span><span>${sug}</span></div>
  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="src_auto_cb" ${srcAutoOn()?'checked':''}> ابحث تلقائياً عن مصدر لكل فائدة جديدة بلا مصدر</label>
- ${S.aiOn&&none.length?`<button class="btn g w" style="width:100%;margin-top:10px" data-act="${srcBusy?'src_stop':'src_batch'}">${S.batch&&srcBusy?'جارٍ البحث… '+S.batch.done+'/'+S.batch.n+' · اضغط للإيقاف':'ابحث عن مصادر للفوائد التي بلا مصدر ('+none.filter(i=>i.src_state!=='notfound').length+')'}</button><div class="spnote">يُخصم من رصيد مفتاح Claude في Console. الكلفة التقريبية سنتان إلى خمسة سنتات للفائدة.</div>`:''}</div>`}
+ ${S.aiOn&&none.length?`<button class="btn g w" style="width:100%;margin-top:10px" data-act="${srcBusy?'src_stop':'src_batch'}">${S.batch&&srcBusy?'جارٍ البحث… '+S.batch.done+'/'+S.batch.n+' · اضغط للإيقاف':'ابحث عن مصادر للفوائد التي بلا مصدر ('+none.filter(i=>i.src_state!=='notfound').length+')'}</button><div class="spnote">يُخصم من رصيد مفتاح Claude في Console. الكلفة التقريبية سنتان إلى خمسة سنتات للفائدة.</div>`:''}
+ ${none.length||PREFS.extB?`<button class="btn s w" style="width:100%;margin-top:10px" data-act="ext_open">🌐 البحث عبر Perplexity (بلا كلفة على المفتاح)</button>`:''}</div>`}
 Object.assign(A,{
  srcs:d=>sheetSrc(d.id),
  src_ai:async(d,el)=>{const i=S.items.find(x=>x.id===d.id);el.disabled=true;el.textContent='جارٍ البحث في الويب…';try{await srcAI(i);sheetSrc(d.id)}catch(e){toast('تعذّر: '+e.message);el.disabled=false;el.textContent='ابحث عن مصدر بالذكاء'}},
@@ -2642,6 +2644,68 @@ Object.assign(A,{
   if(!confirm('سيبحث عن مصادر '+L.length+' فائدة واحدة تلو الأخرى، بكلفة تقريبية '+Math.ceil(L.length*0.035)+' دولار من رصيد مفتاح Claude. متابعة؟'))return;
   S.batch={n:L.length,done:0};srcQ=L.map(i=>i.id);srcRun();toast('بدأ البحث في الخلفية')}
 });
+// ===== البحث الخارجي عن المصادر (Perplexity / Gemini) =====
+const EXT_N=100,EXT_CH=350;
+const EXT_PROMPT=`أنت باحث توثيق دقيق. أمامك مجموعة فوائد، لكل فائدة رمز بين قوسين مثل [B01-001] ثم نصها (وقد يكون مقتطعاً من أوله).
+المطلوب: ابحث لكل فائدة عن مصدرها الأصلي: القائل أو المؤلف، والكتاب أو المقال الذي وردت فيه، ورابط يثبت ذلك.
+القواعد:
+1. لا تخمّن ولا تخترع كتاباً أو رابطاً أو رقم صفحة. إن لم تجد مصدراً موثوقاً فاكتب «لم يُعثر» في عمود القائل واترك بقية الأعمدة فارغة.
+2. الآية: اكتب اسم السورة ورقم الآية في عمود الكتاب. الحديث: اكتب كتاب الحديث ورقمه ودرجته إن وُجدت.
+3. الشعر: اكتب الشاعر، والديوان أو القصيدة إن عُرفت.
+4. انسخ الرمز كما هو حرفياً دون تغيير.
+5. أخرج جدولاً واحداً فيه سطر لكل رمز، بهذه الأعمدة فقط وبهذا الترتيب:
+| الرمز | القائل أو المؤلف | الكتاب أو المقال | الرابط | الثقة |
+والثقة إحدى ثلاث: عالية، متوسطة، ضعيفة.
+6. لا تكتب شيئاً قبل الجدول ولا بعده. إن طال الجواب فتوقّف عند آخر سطر كامل، وسأكتب لك «أكمل» فتكمل من الرمز التالي.`;
+const extCands=()=>S.items.filter(i=>SRC_NEED(i)&&!(i.sources||[]).length&&i.src_state!=='notfound');
+const extCode=(b,k)=>'B'+String(b+1).padStart(2,'0')+'-'+String(k+1).padStart(3,'0');
+function extBuild(){const L=extCands(),B=[];for(let k=0;k<L.length;k+=EXT_N)B.push(L.slice(k,k+EXT_N).map(i=>i.id));PREFS.extB={at:Date.now(),b:B,done:[]};prefsSave();return PREFS.extB}
+function extText(b){const ids=PREFS.extB.b[b];let t=EXT_PROMPT+`\n\n=== الفوائد: الدفعة ${b+1} من ${PREFS.extB.b.length} (${ids.length} فائدة) ===\n`;
+ ids.forEach((id,k)=>{const i=S.items.find(x=>x.id===id);if(!i)return;const body=bodyNoTitle(i).replace(/\s+/g,' ').trim().slice(0,EXT_CH);
+  const tt=String(i.title||'').replace(/\s+/g,' ').trim();t+=`\n[${extCode(b,k)}] ${tt&&!body.startsWith(tt.slice(0,20))?'العنوان: '+String(i.title).replace(/\s+/g,' ').slice(0,120)+' — ':''}${body}\n`});return t}
+function sheetExt(msg){const E=PREFS.extB,n=extCands().length;
+ openSheet(`<div class="hd"><h2>🌐 المصادر عبر Perplexity</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${msg?`<div style="margin-bottom:12px">${msg}</div>`:''}<p class="muted" style="margin:0 0 10px;line-height:1.9">١. انسخ دفعة أو نزّلها ملفاً.<br>٢. الصقها في Perplexity (فيها التعليمات جاهزة) أو أرفق الملف واكتب: نفّذ التعليمات في الملف.<br>٣. انسخ الجدول الذي يرجع والصقه في الأسفل، ثم «استيراد». تُضاف المصادر بعلامة «مقترح» حتى تعتمدها.</p>
+ ${E&&E.b.length?`<div class="srt">${E.b.map((ids,b)=>`<div class="srow"><div class="stx"><b>الدفعة ${b+1} من ${E.b.length}</b><small>${ids.length} فائدة${(E.done||[]).includes(b)?' · ✓ استوردت نتائجها':''}</small></div><button class="btn s" data-act="ext_cp" data-b="${b}">نسخ</button><button class="btn s" data-act="ext_dl" data-b="${b}">ملف</button></div>`).join('')}</div>`:''}
+ <button class="btn g w" style="width:100%;margin-top:10px" data-act="ext_new">${E?'إعادة تقسيم الدفعات':'تقسيم الفوائد إلى دفعات'} (${n} فائدة بلا مصدر)</button>
+ <label class="l" style="margin-top:16px;display:block">جدول النتائج من Perplexity</label>
+ <textarea id="ext_in" class="f" rows="6" dir="rtl" style="width:100%" placeholder="| الرمز | القائل أو المؤلف | الكتاب أو المقال | الرابط | الثقة |"></textarea>
+ <div class="row" style="margin-top:8px;gap:8px"><button class="btn s" data-act="ext_imp">استيراد النتائج</button><label class="btn s">رفع ملف النتائج<input type="file" id="ext_file" accept=".txt,.csv,.tsv,.md,text/*" hidden></label></div>
+ <div id="ext_res"></div>`)}
+function extImport(txt){const E=PREFS.extB;if(!E)return null;
+ const NF=/لم\s*ي[ُ]?عثر|غير معروف|لا يوجد|غير موجود|not found|unknown|^n\/?a$/i,CODE=/B\s*0*(\d{1,2})\s*[-–—_]\s*0*(\d{1,3})/i;
+ const clean=s=>String(s||'').replace(/\*\*|`/g,'').replace(/^[-—–\s]+$/,'').replace(/\[(\d+)\]/g,'').trim();
+ let add=0,nf=0,miss=0,hi=0;const seen=new Set(),bs=new Set();
+ String(txt||'').split(/\r?\n/).forEach(line=>{const m=line.match(CODE);if(!m||/^\s*\|?\s*[-:|\s]+$/.test(line))return;
+  const b=+m[1]-1,k=+m[2]-1,id=E.b[b]&&E.b[b][k];if(!id){miss++;return}
+  const key=b+'-'+k;if(seen.has(key))return;seen.add(key);bs.add(b);const i=S.items.find(x=>x.id===id);if(!i){miss++;return}
+  let c=(line.includes('|')?line.split('|'):line.split('\t')).map(x=>x.trim());const ci=c.findIndex(x=>CODE.test(x));c=c.slice(ci+1);
+  const au=clean(c[0]),wk=clean(c[1]),url=((c[2]||'')+' '+(c[1]||'')).match(/https?:\/\/[^\s)\]|>]+/),cf=c[3]||'';
+  const a2=NF.test(au)?'':au,w2=NF.test(wk)?'':wk,u=url?url[0]:'';
+  if(!a2&&!w2&&!u){if(!(i.sources||[]).length){i.src_state='notfound';i.src_note='لم يجده البحث الخارجي'}nf++;return}
+  const conf=/عال|high/i.test(cf)?'high':/متوسط|medium/i.test(cf)?'medium':'low';
+  if((i.sources||[]).some(s=>s.via==='ext'&&s.work===w2&&s.author===a2&&s.url===u))return;
+  if(conf==='high')hi++;
+  i.sources=(i.sources||[]).concat([{id:uid(),at:Date.now(),kind:w2?'book':'web',title:w2.replace(/https?:\/\/\S+/,'').trim()||a2||hostOf(u),author:a2,work:w2.replace(/https?:\/\/\S+/,'').trim(),url:u,note:'بحث خارجي',conf,origin:'ai',via:'ext',status:'suggested'}]);
+  i.src_state='searched';add++});
+ let lost=0;bs.forEach(b=>{E.b[b].forEach((id,k)=>{if(!seen.has(b+'-'+k))lost++})});
+ E.done=[...new Set([...(E.done||[]),...bs])];prefsSave();save();
+ return {add,nf,miss,hi,lost,rows:seen.size,bs:[...bs].map(b=>b+1)}}
+function extShow(r){if(!r){toast('قسّم الفوائد إلى دفعات أولاً');return}
+ const hiN=S.items.reduce((n,i)=>n+(i.sources||[]).filter(s=>s.via==='ext'&&s.conf==='high'&&s.status==='suggested').length,0);
+ sheetExt(`<div class="card" style="padding:12px 16px;line-height:1.9"><b>نتيجة الاستيراد${r.bs.length?' — الدفعة '+r.bs.join('، '):''}</b><br>
+ أُضيف مصدر مقترح لـ <b>${r.add}</b> فائدة (عالية الثقة: ${r.hi})<br>لم يُعثر على مصدر: ${r.nf}${r.lost?`<br>لم ترد في الجدول: ${r.lost} — اكتب لـ Perplexity «أكمل» أو أعد إرسال الدفعة`:''}${r.miss?`<br>رموز لم تُطابق: ${r.miss}`:''}</div>
+ ${hiN?`<button class="btn s w" style="width:100%;margin-top:8px" data-act="ext_okhi">اعتماد كل المصادر عالية الثقة (${hiN})</button>`:''}`)}
+Object.assign(A,{
+ ext_open:()=>sheetExt(),
+ ext_new:()=>{if(PREFS.extB&&!confirm('إعادة التقسيم تلغي ترقيم الدفعات الحالية، فلا تُستورد بعدها نتائج الدفعات القديمة. متابعة؟'))return;const E=extBuild();toast('قُسّمت إلى '+E.b.length+' دفعة');sheetExt()},
+ ext_cp:d=>copyText(extText(+d.b)),
+ ext_dl:async d=>{const b=+d.b,name=`مصادر - الدفعة ${b+1}.txt`,blob=new Blob([extText(b)],{type:'text/plain'});
+  try{const f=new File([blob],name,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}download(name,blob)},
+ ext_imp:()=>{const t=$('#ext_in').value;if(!t.trim()){toast('الصق الجدول أولاً');return}extShow(extImport(t))},
+ ext_okhi:()=>{let n=0;S.items.forEach(i=>(i.sources||[]).forEach(s=>{if(s.via==='ext'&&s.conf==='high'&&s.status==='suggested'){s.status='verified';s.vat=Date.now();n++}}));save();toast('اعتُمد '+n+' مصدراً ✓');sheetExt()}
+});
+document.addEventListener('change',async e=>{if(e.target.id==='ext_file'&&e.target.files[0]){const t=await e.target.files[0].text();extShow(extImport(t))}});
 document.addEventListener('change',e=>{if(e.target.id==='src_auto_cb'){try{localStorage.setItem('srcAuto',e.target.checked?'1':'0')}catch(x){}if(e.target.checked)srcSweep()}});
 setTimeout(()=>srcSweep(),6000);
 
