@@ -700,7 +700,7 @@ async function anbGo(){if(ANB.run)return;if(!sb||!user){toast('يلزم تسجي
 const SORT_SH='للفرز';let SORTQ=[];
 async function sortAI(){const L=S.items.filter(i=>SORTABLE(i)&&!i.sg&&!i.sgskip);if(!L.length){sheetSort();return}S.srtRun=1;S.srtStop=0;const st=$('#srt_st');if(st)st.innerHTML='يقترح التوزيع… 0 / '+L.length+` <button class="btn s" data-act="srt_stop">إيقاف</button>`;
  const sh=SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>({n:d.n,nb:d.nb}));let k=0;
- await Promise.all([0,1,2,3,4].map(async w=>{for(let j=w;j<L.length;j+=5){if(S.srtStop)break;const i=L[j];try{const own=i.notebook!==SORT_SH?sh.filter(d=>d.n===i.field):sh;const r=parseJSON(await ai('classify',{text:(i.title?i.title+'\n':'')+i.text.slice(0,2500),shelves:own.length?own:sh,topics:topics()}));if(r&&r.field)i.sg={f:r.field,nb:r.notebook||'',t:r.topic||'',d:r.degree||'',ty:r.type||''}}catch(e){}k++;if(k%25===0)save();const t=$('#srt_n');if(t)t.textContent=`${k} / ${L.length}`;else if(st)st.innerHTML=`يقترح التوزيع… <span id="srt_n">${k} / ${L.length}</span> <button class="btn s" data-act="srt_stop">إيقاف</button>`}}));
+ await Promise.all([0,1,2,3,4].map(async w=>{for(let j=w;j<L.length;j+=5){if(S.srtStop)break;const i=L[j];try{const own=i.notebook!==SORT_SH?sh.filter(d=>d.n===i.field):sh;const r=parseJSON(await ai('classify',{ex:clsEx(),text:(i.title?i.title+'\n':'')+i.text.slice(0,2500),shelves:own.length?own:sh,topics:topics()}));if(r&&r.field)i.sg={f:r.field,nb:r.notebook||'',t:r.topic||'',d:r.degree||'',ty:r.type||''}}catch(e){}k++;if(k%25===0)save();const t=$('#srt_n');if(t)t.textContent=`${k} / ${L.length}`;else if(st)st.innerHTML=`يقترح التوزيع… <span id="srt_n">${k} / ${L.length}</span> <button class="btn s" data-act="srt_stop">إيقاف</button>`}}));
  S.srtRun=0;save();sheetSort();toast(S.srtStop?'أُوقف الفرز — يكمل من حيث توقف':'اكتملت الاقتراحات ✓')}
 function sheetSort(){const L=S.items.filter(SORTABLE);const sg=L.filter(i=>i.sg);
  openSheet(`<div class="hd"><h2>✨ فرز «${SORT_SH}» وما بلا رف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -894,10 +894,11 @@ function applySug(k,v){
 function saveCapture(){
  let text=$('#c_text').value.trim();if(!text){toast('اكتب الفائدة أولاً');return}
  if($('#c_source').value.trim()||$('#c_volume').value.trim()){const t2=text.replace(/\n\s*[—–-]{1,2}\s*[^\n]+$/,'').trim();if(t2)text=t2}
- const nbv=$('#c_notebook').value;const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),ref:(()=>{const r=readRef();return refHas(r)?r:null})(),src_state:'',idea:$('#c_idea').checked,links:[...capLinks],media:withYT(capMedia,text)};d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
+ const nbv=$('#c_notebook').value;const ttlTyped=!!$('#c_title').value.trim();const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),ref:(()=>{const r=readRef();return refHas(r)?r:null})(),src_state:'',idea:$('#c_idea').checked,links:[...capLinks],media:withYT(capMedia,text)};d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
  if(capUp>0){toast('انتظر حتى يكتمل الرفع');return}
  capNew=[];if(capGone.length&&sb){sb.storage.from('media').remove(capGone);capGone=[]}
- if(editId)Object.assign(S.items.find(i=>i.id===editId),d);else S.items.push(fix(d));
+ let savedId=editId;if(editId)Object.assign(S.items.find(i=>i.id===editId),d);else{const nw=fix(d);S.items.push(nw);savedId=nw.id}
+ if(!ttlTyped&&S.aiOn&&savedId)setTimeout(()=>ttlOne(savedId),400);
  // روابط ثنائية الاتجاه
  const me=editId||S.items[S.items.length-1].id;
  d.links.forEach(id=>{const o=S.items.find(i=>i.id===id);if(o&&!o.links.includes(me))o.links.push(me)});
@@ -1486,13 +1487,52 @@ const isQuick=i=>i&&i.source_app==='quick';
 let QSUG=(()=>{try{return JSON.parse(localStorage.getItem('qsug')||'{}')}catch(e){return {}}})();
 const qsSave=()=>{try{localStorage.setItem('qsug',JSON.stringify(QSUG))}catch(e){}};
 const shelfList=()=>SHELVES.map(d=>({n:d.n,nb:[...new Set([...d.nb,...S.items.filter(i=>i.field===d.n).map(i=>i.notebook).filter(Boolean)])].filter(n=>n!==QN_NB)}));
-function qnSuggestLocal(i){const s=suggest(i.text,i.id);return s.field&&s.field!=='صندوق الأفكار'?{field:s.field,notebook:s.notebook||'',topic:s.topic||'',src:'local'}:null}
+const DEV_RE=/(كلود|claude|التطبيق|البرنامج|الاستي?ديو|الإعدادات|الاعدادات|الواجهة|الشريط السفلي|الصفحة الرئيسية|زر |خاصية|الأرشفة|الارشفة|التصنيف التلقائي|معين المعرفة|المكتبة الرقمية|الرفوف|إشعار|اشعار)/i;
+const SELF_RE=/(^|\s)(أريد|اريد|أرغب|ارغب|نريد|أتمنى|اتمنى|أقترح|اقترح|مقترح|لمناقشة|أتناقش|اتناقش|نتناقش|نناقش|ناقش|فكرة|فكره|تحسين|تطوير|إضافة|اضافة|يكون هناك|لابد من|لا بد من|ينبغي أن|يجب أن|ملاحظة لي|تذكير|مهمة)(\s|$)/;
+const QUOTE_RE=/(قال تعالى|قال الله|ﷺ|صلى الله عليه وسلم|رضي الله عنه|رحمه الله|رواه|المادة\s*\(?\d|^\s*[«"“]|^\s*\{)/;
+const CLS_RULES=[
+ ['✍️','ما تكتبه أنت بصيغة المتكلم: فكرة، أو طلب، أو مهمة، أو سؤال للنقاش','صندوق الأفكار'],
+ ['🛠️','أفكار تطوير التطبيق أو ما تريد مناقشته مع Claude','صندوق الأفكار › أفكار للمتابعة › تطوير التطبيق'],
+ ['📜','النص المنقول (آية، حديث، قول منسوب، مادة قانونية، اقتباس من كتاب)','المكتبة بحسب موضوعه، لا بحسب أسلوبه'],
+ ['🪶','«الحِكم والأمثال» للأقوال المأثورة المنسوبة والأمثال المتداولة فقط','لا تُوضع فيها عبارة لمجرد أنها موجزة'],
+ ['📖','التعريفات والفروق بين المصطلحات','رف «مصطلحات ومفاهيم» في مكتبة تخصصها'],
+ ['✒️','مشروعات الكتب والبحوث','مداد التأليف، في رف مجالها'],
+ ['❓','ما لم يتضح مكانه','صندوق الأفكار › للفرز'],
+ ['✋','تصنيفك اليدوي','يُحترم دائماً، ولا يغيّره الذكاء، ويتعلم منه في المرات القادمة']];
+function clsRule(text){const t=String(text||'');if(QUOTE_RE.test(t))return null;
+ if(DEV_RE.test(t)&&SELF_RE.test(t))return {field:'صندوق الأفكار',notebook:'أفكار للمتابعة',topic:'تطوير التطبيق',src:'rule',why:'فكرة لتطوير التطبيق أو للنقاش مع Claude'};
+ if(SELF_RE.test(t)&&/(^|\s)(أريد|اريد|أرغب|نريد|أتمنى|اتمنى|أقترح|اقترح|لمناقشة|أتناقش|اتناقش|نناقش)(\s|$)/.test(t))return {field:'صندوق الأفكار',notebook:'أفكار جديدة',topic:'',src:'rule',why:'كتبتها بصيغة المتكلم: فكرة أو طلب، لا فائدة منقولة'};
+ return null}
+const clsEx=()=>(PREFS.clsEx||[]).slice(-25);
+async function clsLearn(text,dest,from){if(!dest||!dest.field)return;if(from&&from.field===dest.field&&(from.notebook||'')===(dest.notebook||''))return;
+ PREFS.clsEx=(PREFS.clsEx||[]).filter(x=>x.t!==String(text).slice(0,220)).concat([{t:String(text).slice(0,220),f:dest.field,nb:dest.notebook||'',tp:dest.topic||''}]).slice(-40);await prefsSave()}
+function qnSuggestLocal(i){const r=clsRule(i.text);if(r)return r;const s=suggest(i.text,i.id);
+ const T=toks(i.text);let hits=0;const set=KWT[s.field];if(set)T.forEach(w=>{if(set.has(w))hits++});
+ return s.field&&s.field!=='صندوق الأفكار'&&hits>=2?{field:s.field,notebook:s.notebook||'',topic:s.topic||'',src:'local',why:'تقدير سريع بالكلمات، بانتظار رأي الذكاء'}:null}
 async function qnClassify(id){const i=S.items.find(x=>x.id===id);if(!i)return;
+ if(QSUG[id]&&QSUG[id].src==='manual')return;
  if(!QSUG[id]){const l=qnSuggestLocal(i);if(l){QSUG[id]=l;qsSave()}}
- if(!S.aiOn)return;
- try{const j=parseJSON(await ai('classify',{text:i.text,topics:topics(),shelves:shelfList()}));
-  if(j&&j.field&&SHELVES.some(d=>d.n===j.field)){QSUG[id]={field:j.field,notebook:j.notebook||'',topic:j.topic||'',src:'ai'};qsSave();if(S.tab==='home')qnRefresh()}}catch(e){}}
-const qnDest=id=>{const s=QSUG[id];return s?`${libE(s.field)} ${esc(s.field)}${s.notebook?' › '+esc(s.notebook):''}`:'<span style="opacity:.7">جارٍ تحديد القسم…</span>'};
+ if(!S.aiOn||(QSUG[id]&&QSUG[id].src==='rule'))return;
+ try{const j=parseJSON(await ai('classify',{ex:clsEx(),text:i.text,topics:topics(),shelves:shelfList(),ex:clsEx()}));
+  if(QSUG[id]&&QSUG[id].src==='manual')return;
+  if(j&&j.field&&SHELVES.some(d=>d.n===j.field)){QSUG[id]={field:j.field,notebook:j.notebook||'',topic:j.topic||'',src:'ai',why:j.why||'',conf:j.conf||''};qsSave();if(S.tab==='home')qnRefresh()}}catch(e){}}
+const qnDest=id=>{const s=QSUG[id];return `<a class="qdst" data-act="qn_cls" data-id="${id}" title="عدّل التصنيف">${s?`${libE(s.field)} ${esc(s.field)}${s.notebook?' › '+esc(s.notebook):''}${s.topic?' › '+esc(s.topic):''}${s.src==='manual'?' ✋':''}`:'<span style="opacity:.7">جارٍ تحديد القسم…</span>'} <span class="qed">✎</span></a>`};
+function sheetCls(id){const i=S.items.find(x=>x.id===id);if(!i)return;const s=QSUG[id]||qnSuggestLocal(i)||{field:'صندوق الأفكار',notebook:'للفرز',topic:''};
+ openSheet(`<div class="hd"><h2>تصنيف الملاحظة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card" style="font-size:15px;line-height:1.9;white-space:pre-wrap;max-height:160px;overflow:auto">${esc(String(i.text).slice(0,600))}</div>
+ ${s.why?`<div class="spnote" style="margin:0 0 10px">${s.src==='ai'?'🤖 سبب اختيار الذكاء':s.src==='rule'?'📏 قاعدة تصنيف':s.src==='manual'?'✋ تصنيفك':'🔤 تقدير بالكلمات'}: ${esc(s.why)}${s.conf==='low'?' (ثقة منخفضة)':''}</div>`:''}
+ <div class="card"><label class="l" style="margin-top:0">المكتبة</label><select id="k_field" class="f">${SHELVES.filter(d=>!(d.n===VAULT_LIB&&!VAULT.open)).map(d=>`<option ${d.n===s.field?'selected':''}>${esc(d.n)}</option>`).join('')}</select>
+ <label class="l">الرف</label><select id="k_nb" class="f">${nbOpts(s.field,s.notebook||'')}</select>
+ <label class="l">المجلد الفرعي (اختياري)</label><input id="k_tp" class="f" value="${esc(s.topic||'')}" placeholder="مثل: تطوير التطبيق"></div>
+ <div class="row" style="flex-wrap:wrap"><button class="btn w" data-act="cls_save" data-id="${id}">${ic('check')} اعتماد التصنيف</button><button class="btn g" data-act="cls_move" data-id="${id}">نقل الآن دون تحرير</button></div>
+ <a class="lnk" style="display:block;margin-top:12px" data-act="cls_rules">ما معايير التصنيف؟</a>`);
+ const f=$('#k_field');f.onchange=()=>{$('#k_nb').innerHTML=nbOpts(f.value,'')};
+ $('#k_nb').onchange=e=>{if(e.target.value==='__new'){const n=prompt('اسم الرف الجديد');if(n&&n.trim()){const o=document.createElement('option');o.textContent=n.trim();e.target.insertBefore(o,e.target.lastElementChild);e.target.value=n.trim()}else e.target.value=''}}}
+function clsRead(){const nb=$('#k_nb').value;return {field:$('#k_field').value,notebook:nb==='__new'?'':nb,topic:$('#k_tp').value.trim()}}
+function sheetClsRules(){openSheet(`<div class="hd"><h2>معايير التصنيف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <p class="muted" style="margin:0 0 10px;line-height:1.9">تُطبَّق بالترتيب: القاعدة الثابتة أولاً، ثم الذكاء الاصطناعي مع أمثلة من تصحيحاتك السابقة (${(PREFS.clsEx||[]).length})، ثم تقدير سريع بالكلمات إن تعذّر الذكاء.</p>
+ <div class="setlist">${CLS_RULES.map(r=>`<div class="setrow" style="cursor:default"><span class="sei">${r[0]}</span><span class="set"><b>${esc(r[1])}</b><small>← ${esc(r[2])}</small></span></div>`).join('')}</div>
+ ${(PREFS.clsEx||[]).length?`<button class="btn g w" style="width:100%;margin-top:12px" data-act="cls_forget">نسيان ما تعلّمه من تصحيحاتي</button>`:''}`)}
 function qnList(){const q=S.items.filter(isQuick).slice().reverse();if(!q.length)return '';
  return `<div class="sec"><span>ملاحظات بانتظار الأرشفة (${q.length})</span></div>${q.slice(0,6).map(i=>`<div class="card qni">${AUD_RE.test(i.text)?'':`<div class="qnx" data-act="open" data-id="${i.id}">${esc(String(i.text).slice(0,180))}${String(i.text).length>180?'…':''}</div>`}${(i.media||[]).filter(m=>m.k==='aud').map(m=>`<div class="maud">🎙️ <audio controls preload="metadata" data-sp="${esc(m.p)}"></audio>${m.d?`<span>${fmtDur(m.d)}</span>`:''}</div>`).join('')}
  <div class="qnf"><span class="qnd">← ${qnDest(i.id)}</span><span class="qna"><button class="qib" data-act="qn_cp" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="qn_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button><button class="btn s" data-act="qn_arch" data-id="${i.id}">${ic('spark')} أرشفة ونقل</button></span></div></div>`).join('')}${q.length>6?`<div class="spnote" style="text-align:center">و${q.length-6} أخرى في صندوق الأفكار › ${QN_NB}</div>`:''}`}
@@ -1533,8 +1573,9 @@ async function qnArchive(id,el){const i=S.items.find(x=>x.id===id);if(!i)return;
  if(AUD_RE.test(i.text)){const sg=QSUG[id];sheetArch(id,{text:i.text,title:i.title,icon:'🎙️',field:sg?sg.field:'صندوق الأفكار',notebook:sg?sg.notebook:'أفكار جديدة',topic:'',why:'ملاحظة صوتية بلا نص مكتوب؛ اختر المكتبة والرف المناسبين لها، ويمكنك تعديل العنوان ليدل على مضمونها.'});return}
  if(!S.aiOn){const s=QSUG[id]||qnSuggestLocal(i);sheetArch(id,{text:i.text,title:i.title,icon:i.icon,field:s?s.field:'صندوق الأفكار',notebook:s?s.notebook:'',topic:s?s.topic:'',why:'الذكاء الاصطناعي غير متاح الآن؛ نُقلت دون تحرير لغوي.'});return}
  const old=el?el.innerHTML:'';if(el){el.disabled=true;el.textContent='جارٍ التحرير…'}
- try{const j=parseJSON(await ai('archive',{text:i.text,topics:topics(),shelves:shelfList()}));if(!j||!j.text)throw new Error('رد غير صالح');
-  if(!SHELVES.some(d=>d.n===j.field))j.field=(QSUG[id]&&QSUG[id].field)||'صندوق الأفكار';sheetArch(id,j)}
+ try{const j=parseJSON(await ai('archive',{text:i.text,topics:topics(),shelves:shelfList(),ex:clsEx()}));if(!j||!j.text)throw new Error('رد غير صالح');
+  if(!SHELVES.some(d=>d.n===j.field))j.field=(QSUG[id]&&QSUG[id].field)||'صندوق الأفكار';
+  const m=QSUG[id];if(m&&(m.src==='manual'||m.src==='rule')){j.field=m.field;j.notebook=m.notebook;j.topic=m.topic;j.why=(m.src==='manual'?'تصنيفك اليدوي':'قاعدة: ')+(m.src==='rule'?m.why:'')}j.from={field:j.field,notebook:j.notebook};sheetArch(id,j)}
  catch(e){toast('تعذّرت الأرشفة: '+e.message)}finally{if(el&&document.body.contains(el)){el.disabled=false;el.innerHTML=old}}}
 function sheetArch(id,j){const i=S.items.find(x=>x.id===id);archProp=j;
  openSheet(`<div class="hd"><h2>أرشفة ونقل</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -1554,6 +1595,7 @@ function qnApply(id){const i=S.items.find(x=>x.id===id);if(!i)return;const j=arc
  const nb=$('#a_nb').value==='__new'?'':$('#a_nb').value;
  Object.assign(i,{text:$('#a_text').value.trim()||i.text,title:$('#a_title').value.trim()||i.title,icon:j.icon||i.icon,field:$('#a_field').value,notebook:nb,topic:$('#a_topic').value.trim(),
   tags:Array.isArray(j.tags)?j.tags.join('، '):(j.tags||i.tags),type:j.type||i.type,degree:j.degree||i.degree,source:j.source||i.source,author:j.author||i.author,source_app:''});
+ if(j.from&&!(QSUG[id]&&QSUG[id].src==='manual'))clsLearn(archUndo.prev.text,{field:i.field,notebook:i.notebook,topic:i.topic},j.from);
  delete QSUG[id];qsSave();save();closeSheet();render();
  toast(`نُقلت إلى ${i.field}${i.notebook?' › '+i.notebook:''} ✓ — للتراجع اضغط هنا`);const te=$('#toast');te.style.pointerEvents='auto';te.onclick=()=>{qnUndo();te.onclick=null};clearTimeout(toast.t);toast.t=setTimeout(()=>{te.classList.remove('on');te.style.pointerEvents='';te.onclick=null},5000)}
 function qnUndo(){const te=$('#toast');te.style.pointerEvents='';if(!archUndo)return;const i=S.items.find(x=>x.id===archUndo.id);if(i){Object.assign(i,archUndo.prev);save();render();toast('أُعيدت الملاحظة كما كانت')}archUndo=null}
@@ -1701,8 +1743,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.70';
+const APP_VER='1.71';
 const CHLOG=[
+['1.71','21 ديسمبر 2026','تصنيف أوضح وقابل للتعديل',['اضغط وجهة أي ملاحظة سريعة (← المكتبة › الرف ✎) لترى سبب التصنيف وتعدّله يدوياً: اعتماد التصنيف، أو النقل فوراً دون تحرير.','قاعدة ثابتة: أفكار تطوير التطبيق والنقاش مع Claude تذهب إلى صندوق الأفكار › أفكار للمتابعة › تطوير التطبيق، وما تكتبه بصيغة المتكلم لا يُعدّ حكمة.','الذكاء يتعلم من تصحيحاتك، ويمكنك مسح ما تعلّمه.','صفحة «معايير التصنيف» تشرح القواعد بالترتيب.','العنوان صار يلخّص فكرة الفائدة بدل أول سطر منها، ويبقى أول سطر في نص البطاقة. الفوائد الجديدة تُعنوَن تلقائياً، والقديمة بزر «عناوين تلخّص الفكرة» في الإعدادات ← المحتوى والتعلّم.']],
 ['1.70','21 ديسمبر 2026','معمل الأدوات وركن التأليف',['الاستوديو صار «معمل الأدوات» و«الإخراج والمشاركة».','ركن التأليف: لكل مشروع مراحله، وتقييم الفكرة، والخطة والفهرس، وجمع المادة من مكتبتك بالمعنى، وتقرير الفجوات، ومسودة فصل بحواشٍ من توثيق فوائدك، ومراجعة المشرف، وتصدير Word، وحزمة لمهارات Claude. كل خطوة تُحفظ في مجلد المشروع.','أدوات PDF داخل الجهاز: دمج، استخراج، حذف، تدوير، صور إلى PDF والعكس، علامة مائية، ترقيم، ضغط، واستخراج النص.','الصوتيات والفيديو داخل الجهاز: قصّ، تحويل الصيغة، استخراج الصوت، ضغط، كتم، GIF، دمج، تغيير السرعة.','ملفاتي: مدير ملفات على جوجل درايف بمجلدات ورفع وتنزيل وتثبيت وبحث، ونتائج الأدوات تُحفظ فيه بلمسة.','مكتبة «البحث العلمي ومناهجه»، ورف «المعرفة ومناهج البحث» صار «المعرفة والتفكير».']],
 ['1.69','21 ديسمبر 2026','مكتبة «مداد التأليف»',['مكتبة جديدة لمشاريع الكتب والبحوث، فيها سبعة رفوف بحسب المجالات: شرعي، قانوني، نفسي، اجتماعي، أسري، تطوير ذات، فكري. ولكل مشروع مجلد فرعي يضم أفكاره.','في «ملاحظات بانتظار الأرشفة» بالرئيسية: زرّا نسخ وحذف على كل بطاقة مباشرة.','إصلاح: المكتبات والرفوف المضافة من جهاز آخر تُقرأ قبل تحميل الفوائد، فلا تنتقل فوائدها مؤقتاً إلى صندوق الأفكار.']],
 ['1.68','21 ديسمبر 2026','صفحة التعلّم والقائمة الجانبية',['☰ قائمة جانبية لكل صفحات التطبيق وخدماته، وشريط سفلي من أربع صفحات تختارها والزر «+» في المنتصف.','🎓 صفحة التعلّم: البطاقات، والاختبار الذاتي بنظام جامعة العين، ومختبر الحالات، والمحفوظات، والمقررات، وخريطة الإتقان، و«تعلّم كيف تتعلّم».']],
@@ -1874,10 +1917,14 @@ const A={
  c_apply:d=>applySug(d.k,d.v),
  c_link:(d,el)=>{el.checked?capLinks.add(d.id):capLinks.delete(d.id)},
  c_idea:(d,el,e)=>{if(e.target.id!=='c_idea'){const c=$('#c_idea');c.checked=!c.checked}},
+ qn_cls:d=>sheetCls(d.id),cls_rules:()=>sheetClsRules(),
+ cls_save:async d=>{const i=S.items.find(x=>x.id===d.id);const v=clsRead();const prev=QSUG[d.id];QSUG[d.id]=Object.assign(v,{src:'manual',why:'اخترته بنفسك'});qsSave();closeSheet();qnRefresh();if(i)await clsLearn(i.text,v,prev);toast('اعتُمد التصنيف ✓ وسيتعلم منه')},
+ cls_move:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v=clsRead();const prev=QSUG[d.id];archUndo={id:i.id,prev:JSON.parse(JSON.stringify(i))};Object.assign(i,{field:v.field,notebook:v.notebook,topic:v.topic,source_app:''});delete QSUG[d.id];qsSave();save();closeSheet();render();await clsLearn(i.text,v,prev);toast('نُقلت إلى '+v.field+(v.notebook?' › '+v.notebook:'')+' ✓')},
+ cls_forget:async()=>{if(!confirm('نسيان كل أمثلة التصحيح التي تعلّم منها التصنيف؟'))return;PREFS.clsEx=[];await prefsSave();closeSheet();toast('نُسيت')},
  qn_cp:d=>{const i=S.items.find(x=>x.id===d.id);if(i)copyText(i.text)},qn_del:d=>{const i=S.items.find(x=>x.id===d.id);if(!i||!confirm('حذف هذه الملاحظة نهائياً؟'))return;const dm=(i.media||[]).filter(m=>m.p).map(m=>m.p);if(dm.length&&sb)sb.storage.from('media').remove([...new Set(dm)]);S.items=S.items.filter(x=>x.id!==d.id);S.items.forEach(x=>x.links=(x.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);delete QSUG[d.id];qsSave();save();render();toast('حُذفت ✓')},
  c_del:d=>{if(confirm('حذف هذه الفائدة نهائياً؟')){const dm=((S.items.find(i=>i.id===d.id)||{}).media||[]).filter(m=>m.p).map(m=>m.p).concat(capMedia.filter(m=>m.p).map(m=>m.p));capNew=[];if(dm.length&&sb)sb.storage.from('media').remove([...new Set(dm)]);S.items=S.items.filter(i=>i.id!==d.id);S.items.forEach(i=>i.links=(i.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);save();closeSheet();render()}},
  c_ai:async(d,el)=>{const t=$('#c_text').value.trim();if(!t){toast('اكتب الفائدة أولاً');return}el.disabled=true;el.textContent='جارٍ التصنيف…';
-  try{const j=parseJSON(await ai('classify',{text:t,topics:topics(),shelves:SHELVES.map(d=>({n:d.n,nb:[...new Set([...d.nb,...S.items.filter(i=>i.field===d.n).map(i=>i.notebook).filter(Boolean)])]}))}));if(j){const m={field:'c_field',type:'c_type',degree:'c_degree',topic:'c_topic',source:'c_source',author:'c_author',volume:'c_volume'};Object.entries(m).forEach(([k,id])=>{if(j[k]&&$('#'+id)){const el2=$('#'+id);if(el2.tagName==='SELECT'){if([...el2.options].some(o=>o.text===j[k]))el2.value=j[k]}else el2.value=j[k]}});if(j.field){$('#c_notebook').innerHTML=nbOpts($('#c_field').value,'');dirty.add('c_field')}if(j.notebook){setNb(j.notebook);dirty.add('c_notebook')}if(j.tags&&j.tags.length)$('#c_tags').value=j.tags.join('، ');if(j.title&&!$('#c_title').value.trim())$('#c_title').value=j.title;if(j.icon&&!capIconManual){capIcon=j.icon;$('#c_iconbtn').textContent=capIcon}toast('صُنّفت ✓')}}catch(e){toast('تعذّر الذكاء، استخدم الاقتراحات المحلية')}
+  try{const j=parseJSON(await ai('classify',{ex:clsEx(),text:t,topics:topics(),shelves:SHELVES.map(d=>({n:d.n,nb:[...new Set([...d.nb,...S.items.filter(i=>i.field===d.n).map(i=>i.notebook).filter(Boolean)])]}))}));if(j){const m={field:'c_field',type:'c_type',degree:'c_degree',topic:'c_topic',source:'c_source',author:'c_author',volume:'c_volume'};Object.entries(m).forEach(([k,id])=>{if(j[k]&&$('#'+id)){const el2=$('#'+id);if(el2.tagName==='SELECT'){if([...el2.options].some(o=>o.text===j[k]))el2.value=j[k]}else el2.value=j[k]}});if(j.field){$('#c_notebook').innerHTML=nbOpts($('#c_field').value,'');dirty.add('c_field')}if(j.notebook){setNb(j.notebook);dirty.add('c_notebook')}if(j.tags&&j.tags.length)$('#c_tags').value=j.tags.join('، ');if(j.title&&!$('#c_title').value.trim())$('#c_title').value=j.title;if(j.icon&&!capIconManual){capIcon=j.icon;$('#c_iconbtn').textContent=capIcon}toast('صُنّفت ✓')}}catch(e){toast('تعذّر الذكاء، استخدم الاقتراحات المحلية')}
   el.disabled=false;el.innerHTML=ic('spark')+' صنّف بالذكاء'},
  i_fav:d=>{const i=S.items.find(x=>x.id===d.id);i.fav=!i.fav;save();sheetItem(d.id);render()},
  i_copy:d=>sheetCopy(d.id),
@@ -2147,6 +2194,7 @@ function srcCard(){const all=S.items.filter(SRC_NEED),none=all.filter(i=>!(i.sou
  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="src_auto_cb" ${srcAutoOn()?'checked':''}> ابحث تلقائياً عن مصدر لكل فائدة جديدة بلا مصدر</label>
  ${S.aiOn&&none.length?`<button class="btn g w" style="width:100%;margin-top:10px" data-act="${srcBusy?'src_stop':'src_batch'}">${S.batch&&srcBusy?'جارٍ البحث… '+S.batch.done+'/'+S.batch.n+' · اضغط للإيقاف':'ابحث عن مصادر للفوائد التي بلا مصدر ('+none.filter(i=>i.src_state!=='notfound').length+')'}</button><div class="spnote">يُخصم من رصيد مفتاح Claude في Console. الكلفة التقريبية سنتان إلى خمسة سنتات للفائدة.</div>`:''}
  ${(()=>{const kc=knCands().length,kh=S.items.reduce((n,i)=>n+(i.sources||[]).filter(s=>s.via==='kn'&&s.conf==='high'&&s.status==='suggested').length,0);return S.aiOn&&(kc||knBusy)?`<button id="kn_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${knBusy?'kn_stop':'kn_run'}">${knBusy?'نسبة سريعة… '+knDone+'/'+knN+' (نُسب '+knAdd+') · اضغط للإيقاف':'⚡ نسبة سريعة من معرفة الذكاء ('+kc+') — قرابة '+Math.max(1,Math.ceil(kc*0.002))+' دولار'}</button>`+(kh?`<button class="btn s w" style="width:100%;margin-top:8px" data-act="kn_okhi">اعتماد ما نسبه بثقة عالية (${kh})</button>`:''):kh?`<button class="btn s w" style="width:100%;margin-top:10px" data-act="kn_okhi">اعتماد ما نسبه بثقة عالية (${kh})</button>`:''})()}
+ ${ttlBtn()}
  ${none.length||PREFS.extB?`<button class="btn s w" style="width:100%;margin-top:10px" data-act="ext_open">🌐 البحث عبر Perplexity (بلا كلفة على المفتاح)</button>`:''}</div>`}
 Object.assign(A,{
  srcs:d=>sheetSrc(d.id),
@@ -2181,6 +2229,24 @@ async function knRun(){if(knBusy)return;const L=knCands();if(!L.length){toast('�
   }catch(e){console.warn('kn',e)}
   knDone+=G.length;save();const kb=$('#kn_btn');if(kb)kb.textContent='نسبة سريعة… '+knDone+'/'+knN+' (نُسب '+knAdd+') · اضغط للإيقاف'}}));
  knBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:knStop?'أُوقفت النسبة السريعة — تكمل من حيث توقفت':'اكتملت: نُسبت '+knAdd+' من '+knN+' فائدة ✓')}
+/* ---------- عناوين ملخِّصة بالذكاء ---------- */
+const firstLine=t=>(String(t||'').split('\n').map(x=>x.trim()).find(Boolean)||'');
+const ttlNeed=i=>{if(isVault(i)||isBio(i))return false;const t=String(i.text||'').replace(YTRE,'').trim();if(t.length<40)return false;const h=nrm(i.title||'').replace(/…$/,'');if(!h)return true;
+ const f=nrm(firstLine(t));return f===h||(h.length>=8&&f.startsWith(h))||nrm(autoTitle(t))===h};
+let ttlBusy=false,ttlStop=false,ttlDone=0,ttlN=0,ttlAdd=0;
+async function ttlOne(id){const i=S.items.find(x=>x.id===id);if(!i||!S.aiOn)return;try{const j=parseJSON(await ai('title',{text:i.text}));if(j&&j.title&&ttlNeed(i)){i.title=String(j.title).replace(/^["«“]|["»”]$/g,'').trim();save();if(S.tab!=='home')render()}}catch(e){}}
+async function ttlRun(){if(ttlBusy)return;const L=S.items.filter(ttlNeed);if(!L.length){toast('كل العناوين ملخِّصة');return}
+ if(!confirm('سيكتب الذكاء الخفيف عنواناً يلخّص فكرة '+L.length+' فائدة بدل أول سطر منها، دفعات من 20. يبقى أول سطر في نص الفائدة كما هو. الكلفة التقريبية '+Math.max(1,Math.ceil(L.length*0.0008))+' دولار. متابعة؟'))return;
+ ttlBusy=true;ttlStop=false;ttlDone=0;ttlAdd=0;ttlN=L.length;const B=[];for(let k=0;k<L.length;k+=20)B.push(L.slice(k,k+20));setRefresh('learn');let bi=0,fatal='';
+ await Promise.all([0,1,2].map(async()=>{while(bi<B.length&&!ttlStop&&!fatal){const G=B[bi++];
+  try{const o=parseJSON(await ai('titles',{items:G.map((i,k)=>({c:String(k+1),h:i.title||'',t:String(i.text).replace(YTRE,'').replace(/\s+/g,' ').slice(0,1200)}))}))||{};
+   const got=new Map((o.r||[]).map(x=>[String(x.c),String(x.t||'').replace(/^["«“]|["»”]$/g,'').trim()]));
+   G.forEach((i,k)=>{const t=got.get(String(k+1));if(t&&t.length>=4&&nrm(t)!==nrm(i.title||'')){i.title=t;ttlAdd++}})}
+  catch(e){if(/credit|balance|401|403|not configured/i.test(e.message||''))fatal=e.message;console.warn('ttl',e)}
+  ttlDone+=G.length;save();const b=$('#ttl_btn');if(b)b.textContent='عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف'}}));
+ ttlBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:ttlStop?'أُوقف — يكمل من حيث توقف':'اكتمل: تغيّر عنوان '+ttlAdd+' فائدة ✓')}
+const ttlBtn=()=>{if(!S.aiOn)return '';const n=S.items.filter(ttlNeed).length;if(!n&&!ttlBusy)return '';return `<button id="ttl_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${ttlBusy?'ttl_stop':'ttl_run'}">${ttlBusy?'عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف':'🏷️ عناوين تلخّص الفكرة بدل أول سطر ('+n+')'}</button>`};
+Object.assign(A,{ttl_run:()=>ttlRun(),ttl_stop:()=>{ttlStop=true;toast('يتوقف بعد الدفعات الجارية')}});
 Object.assign(A,{kn_run:()=>knRun(),kn_stop:()=>{knStop=true;toast('يتوقف بعد الدفعات الجارية')},
  kn_okhi:()=>{let n=0;S.items.forEach(i=>(i.sources||[]).forEach(s=>{if(s.via==='kn'&&s.conf==='high'&&s.status==='suggested'){s.status='verified';s.vat=Date.now();n++}}));save();setRefresh('learn');toast('اعتُمد '+n+' مصدراً ✓')}});
 // ===== البحث الخارجي عن المصادر (Perplexity / Gemini) =====
