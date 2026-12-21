@@ -564,7 +564,7 @@ function vFollow(){const L=S.items.filter(fuOpen).sort((a,b)=>a.fu.due-b.fu.due)
  return `<div class="card fucard"><div class="row" style="justify-content:space-between;align-items:center"><span class="hlb2">🔔 أفكار للمتابعة</span><a data-act="nbgo" data-f="صندوق الأفكار" data-n="${FU_NB}">عرض الكل (${L.length})</a></div>
  ${d.length?d.slice(0,5).map(row).join(''):`<div class="muted" style="font-size:14px;margin-top:6px">لا متابعات مستحقة اليوم. أقربها: ${esc(L[0].title||autoTitle(L[0].text))} — ${fuLabel(L[0])}</div>`}</div>`}
 function vHome(){
- setTimeout(()=>{loadCal();loadUsage();qnWire();S.items.filter(isQuick).forEach(i=>{if(!QSUG[i.id])qnClassify(i.id)})},0);
+ setTimeout(()=>{loadCal();loadUsage();qnWire();S.items.filter(isQuick).forEach(i=>{const q=QSUG[i.id];if(!q)qnClassify(i.id);else if(q.src!=='manual'&&q.src!=='rule'){const r=clsRule(i.text);if(r){QSUG[i.id]=r;qsSave();qnRefresh()}}})},0);
  const d=due(),wk=S.items.filter(i=>i.created>Date.now()-7*864e5).length;
  const h=new Date().getHours(),g=h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير';
  const dm=DOMAINS.map(x=>({...x,n2:S.items.filter(i=>i.field===x.n).length})).filter(x=>x.n2>0);
