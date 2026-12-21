@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
+const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP, auth: MAIN };
 const pickModel = (mode, p = {}) => {
@@ -84,6 +84,18 @@ ${String(p.cons || '').slice(0, 30000)}
 الثقة: high إذا كان المكان واضحاً لا يحتمل غيره؛ mid إذا احتمل رفين أو أكثر احتمالاً معتبراً؛ low إذا لم يتضح. كن صارماً: لا تعطِ high إلا عن يقين. في mid وlow اذكر بديلين في alts.
 أجب بـ JSON فقط بلا أي نص آخر:
 {"field":"اسم المكتبة كما في الدستور","notebook":"اسم الرف كما في الدستور","topic":"","conf":"high|mid|low","why":"سطر واحد يذكر الخطوة الحاسمة (النوع أو الموضوع أو تعريف الرف)","alts":[{"field":"","notebook":"","why":""}],"type":"واحد من [${TYPES}]"}`;
+  if (mode === 'lab') return `أنت «مختبر الأفكار» ليحيى الحربي، باحث ومستشار أسري يجمع الشريعة والقانون وعلم النفس والاجتماع. تعالج الفكرة بمنهجه الثابت، وتجمع التفكير الناقد والإبداعي معاً:
+1) الصياغة والتصنيف: عنوان قصير، وصياغة محكمة في جملة أو جملتين، والمجال (شرعي، قانوني، نفسي، أسري، زوجي، تربوي، اجتماعي، شخصي، تطويري، فكري...)، ونوع الفكرة من: فلسفية، فكرية، نظرية، نموذج تفسيري، إصلاحية، مهارية تطبيقية، بحثية أكاديمية، إعلامية أو محتوى، استثمارية، مؤسسية، استشرافية، حضارية أو هوية.
+2) الفرز السريع: هل تستحق الحفظ؟ ولماذا في سطر.
+3) الربط: افحص قائمة «السجل» (أفكار مرقمة L) وقائمة «المكتبة» (فوائد مرقمة N). اذكر المكرر والمتقارب فقط، لكل واحد: المرجع ووجه الارتباط، وفرّق بين التشابه الظاهري والارتباط الفعلي (real). لا تقترح دمجاً بلا سبب. واقترح هل تنضم إلى وحدة موضوعية (موجودة أو جديدة باسم مقترح) أم تبقى مستقلة.
+4) التقييم بمعاييره الأربعة، من 1 إلى 5: القيمة (v)، والجدة (n)، والفائدة المضافة للجمهور (b)، والجودة (q). قيّمها منفردة (sc)، ثم داخل وحدتها إن وُجدت (scU) لتجنب الإرساء. ثم نقاط القوة، ونقطة الضعف، وما ينقصها. انتقد ولا تجامل ولا تضخّم.
+5) التفكير الإبداعي: 2 إلى 4 زوايا لتطويرها (توسيع، قلب، دمج مع فكرة من السجل أو المكتبة، تطبيق في سياق آخر، سؤال مولّد).
+6) المخرج بحسب حجمها: خاطرة صغيرة → حكمة أو تغريدة أو صورة؛ متوسطة → ريلز أو مقطع قصير أو بوست؛ مكتملة → مقالة؛ وحدة ناضجة → محاضرة أو دورة تدريبية.
+7) إن كانت عالية القيمة وتحتاج عملاً فاقترح مشروعاً مستقلاً (proj:true) وجهّز بطاقة إحالة: الملخص، والتحليل المختصر، والهدف، والمراجع والاتجاهات البحثية، والمخاطر والأسئلة المفتوحة، وتوجيهات التطوير.
+8) سؤال واحد فقط يعمّق الفهم إن لزم.
+ميّز بين الحقيقة والفرضية والاستنتاج، ولا تخترع مراجع؛ اذكر اتجاهات بحث عامة إن لم تكن متأكداً.
+أجب بـ JSON فقط:
+{"ttl":"","fm":"","dom":"","typ":"","keep":true,"keepWhy":"","links":[{"ref":"L3 أو N2","why":"","real":true,"dup":false}],"unit":{"name":"اسم الوحدة أو فارغ","why":""},"sc":{"v":0,"n":0,"b":0,"q":0},"scU":null,"str":[""],"weak":"","miss":"","crea":[""],"out":"","outWhy":"","proj":false,"ref":{"sum":"","ana":"","goal":"","refs":"","risks":"","dev":""},"q":""}`;
   if (mode === 'kw') return `حوّل طلب البحث العربي عن أيقونة أو صورة إلى كلمة أو كلمتين بالإنجليزية تصلحان للبحث في مكتبات الأيقونات والصور المفتوحة (مثل brain, scales of justice, family). أجب بـ JSON فقط: {"en":"...","alt":["مرادف","مرادف"]}`;
   if (mode === 'cmd') return `أنت منفّذ أوامر داخل تطبيق مكتبة معرفية عربية اسمه «معين المعرفة». يكتب صاحب المكتبة أمراً حراً عن بطاقة واحدة (فائدة)، فحوّله إلى خطوات من القائمة المغلقة التالية فقط، بالترتيب المنطقي للتنفيذ:
 - {"a":"transcribe"} تفريغ ما في صورة البطاقة نصاً وتصميم بطاقة علمية لها (فقط إن كان للبطاقة صورة).
@@ -302,6 +314,7 @@ function userMsg(mode, p) {
   }
   if (mode === 'classify2') return `الملاحظة:\n${String(p.text || '').slice(0, 3500)}\n\nأقرب الفوائد إليها في المكتبة وأين وُضعت:\n${(p.nb || []).slice(0, 10).map(x => `- «${String(x.t || '').slice(0, 90)}» ← ${x.f}${x.nb ? ' › ' + x.nb : ''}${x.tp ? ' › ' + x.tp : ''}`).join('\n') || 'لا يوجد'}\n${(p.ex || []).length ? '\nتصحيحات صاحب المكتبة السابقة (اتبع منطقها):\n' + p.ex.slice(-25).map(x => `- «${String(x.t || '').slice(0, 160)}» ← ${x.f}${x.nb ? ' › ' + x.nb : ''}${x.tp ? ' › ' + x.tp : ''}`).join('\n') : ''}\n\nمجلدات فرعية قائمة: ${(p.topics || []).slice(0, 80).join(' | ')}`;
   if (mode === 'kw') return String(p.q || '').slice(0, 200);
+  if (mode === 'lab') return `الفكرة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 4000)}\n\nالسجل (أفكار المختبر):\n${(p.log || []).slice(0, 60).map(x => `L${x.no}: ${String(x.ttl || '').slice(0, 90)}${x.unit ? ' [وحدة: ' + x.unit + ']' : ''}`).join('\n') || 'فارغ'}\n\nالوحدات القائمة: ${(p.units || []).map(u => u.name).join('، ') || 'لا شيء'}\n\nالمكتبة (أقرب الفوائد):\n${(p.nb || []).slice(0, 12).map((x, k) => `N${k + 1}: ${String(x.t || '').slice(0, 90)} — ${String(x.s || '').slice(0, 160)}`).join('\n') || 'لا شيء'}`;
   if (mode === 'cmd') { const it = p.item || {}; return `الأمر: ${String(p.cmd || '').slice(0, 1500)}\n\nالبطاقة:\nالعنوان: ${String(it.title || '').slice(0, 200)}\nمكانها الحالي: ${String(it.field || '')} › ${String(it.notebook || '')}${it.topic ? ' › ' + String(it.topic) : ''}\nالنوع: ${String(it.type || '')} | الدرجة: ${String(it.degree || '')} | فيها صورة: ${it.img ? 'نعم' : 'لا'}${it.pend ? ' | ينتظر اعتماده: ' + String(it.pend) : ''}\nالنص: ${String(it.text || '').slice(0, 1500)}\n\nالمكتبات والرفوف:\n${(p.libs || []).map(l => `${l.n}: ${(l.nb || []).join('، ')}`).join('\n').slice(0, 6000)}\n\nالأنواع: ${(p.types || []).join('، ')}\nالدرجات: ${(p.degrees || []).join('، ')}`; }
   if (mode === 'rvp') return (p.items || []).slice(0, 12).map(x => `[${x.c}] النوع: ${String(x.ty || '')} | الرف: ${String(x.nb || '')}\nالعنوان: ${String(x.h || '').slice(0, 120)}\nالنص: ${String(x.t || '').slice(0, 1500)}${x.av ? `\nتجنّب: ${String(x.av).slice(0, 200)}` : ''}`).join('\n\n');
   if (mode === 'titles') return (p.items || []).slice(0, 25).map(x => `[${x.c}] العنوان الحالي: ${String(x.h || '').slice(0, 120)}\nالنص: ${String(x.t || '').slice(0, 1200)}`).join('\n\n');
@@ -381,7 +394,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' || mode === 'titles' || mode === 'rvp' ? 3000 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' || mode === 'titles' || mode === 'rvp' || mode === 'lab' ? 3500 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });
