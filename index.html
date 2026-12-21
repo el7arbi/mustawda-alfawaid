@@ -2197,8 +2197,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.66';
+const APP_VER='1.67';
 const CHLOG=[
+['1.67','21 ديسمبر 2026','تفعيل البحث بالمعنى',['يُبنى فهرس البحث بالمعنى تلقائياً في الخلفية عند فتح التطبيق، ويتمهل ويعيد المحاولة إن بلغ حد السرعة.']],
 ['1.66','21 ديسمبر 2026','المرحلة الثانية: الالتقاط الذكي والسؤال',['📷 التقاط من كتاب: صوّر الصفحة فيُفرَّغ نصها كاملاً، أو المظلَّل منها فقط، أو جزء تحدده بإصبعك، مع الصفحة واختيار الكتاب من كتبك الأخيرة.','📲 الإضافة من زر المشاركة في أي تطبيق عبر اختصار iOS، فتصل الفائدة إلى «للفرز» ولو كان التطبيق مغلقاً.','مسار الفائدة: خام ← محررة ← موثّقة ← جاهزة للنشر، مع تصفية بحسب المرحلة.','💬 اسأل مكتبتك: جواب من فوائدك وحدها مع الإحالة إلى كل فائدة، وبحث بالمعنى متى أُضيف مفتاح Voyage.']],
 ['1.65','21 ديسمبر 2026','النسبة السريعة للمصادر',['زر «⚡ نسبة سريعة» ينسب الفوائد بلا مصدر من معرفة الذكاء الخفيف دون بحث في الويب، 15 فائدة في الطلب، بكلفة قرابة 3 سنتات لكل 10 فوائد.','ما لا يعرفه يتركه لبحثك اليدوي عند الحاجة، وما ينسبه يبقى «مقترحاً» حتى تعتمده، مع زر لاعتماد عالي الثقة دفعة واحدة.']],
 ['1.64','21 ديسمبر 2026','المصادر عبر Perplexity',['تقسيم الفوائد التي بلا مصدر إلى دفعات من 100 تُنسخ أو تُنزَّل ومعها التعليمات، واستيراد جدول النتائج مصادرَ مقترحة، واعتماد ما ثقته عالية دفعة واحدة.']],
@@ -2835,10 +2836,11 @@ const embText=i=>((i.title?i.title+'\n':'')+bodyNoTitle(i)).replace(/\s+/g,' ').
 const askPool=()=>S.items.filter(i=>!isVault(i)&&String(i.text||'').trim().length>8);
 const b2i=b=>{const s=atob(b),a=new Int8Array(s.length);for(let k=0;k<s.length;k++)a[k]=(s.charCodeAt(k)<<24)>>24;return a};
 function vecOf(id){if(EMV.has(id))return EMV.get(id);const e=EMB&&EMB.d[id];if(!e)return null;const v=b2i(e.v);let n=0;for(let k=0;k<v.length;k++)n+=v[k]*v[k];const o={v,n:Math.sqrt(n)||1};EMV.set(id,o);return o}
-async function embCall(texts,type){const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;
- const r=await fetch('/api/embed',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({texts,type})});const j=await r.json();if(!r.ok)throw new Error(j.error||'embed');return j.v}
+async function embCall(texts,type){for(let a=0;;a++){const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;
+ const r=await fetch('/api/embed',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({texts,type})});const j=await r.json().catch(()=>({}));
+ if(r.ok)return j.v;const m=String(j.error||r.status);if(a<6&&/rate|limit|429|too many|timeout|502|503/i.test(m+' '+r.status)){await new Promise(z=>setTimeout(z,Math.min(60000,5000*2**a)));continue}throw new Error(m)}}
 const embMissing=()=>askPool().filter(i=>{const e=EMB&&EMB.d[i.id];return !e||e.h!==hstr(embText(i))});
-async function embBuild(onp){if(embBusy)return;embBusy=true;await embLoad();const L=embMissing();let done=0,fail='';const B=[];for(let k=0;k<L.length;k+=48)B.push(L.slice(k,k+48));let bi=0;
+async function embBuild(onp){if(embBusy)return;embBusy=true;await embLoad();const L=embMissing();let done=0,fail='';const B=[];for(let k=0;k<L.length;k+=24)B.push(L.slice(k,k+24));let bi=0;
  await Promise.all([0,1].map(async()=>{while(bi<B.length&&!fail){const G=B[bi++];try{const v=await embCall(G.map(embText),'document');G.forEach((i,k)=>{EMB.d[i.id]={h:hstr(embText(i)),v:v[k]};EMV.delete(i.id)})}catch(e){fail=e.message}done+=G.length;if(onp)onp(done,L.length);if(bi%6===0)try{await IDBK.set('emb',EMB)}catch(e){}}}));
  try{await IDBK.set('emb',EMB)}catch(e){}embBusy=false;if(fail)throw new Error(fail);return L.length}
 function kwRank(q,P){const T=toks(q);if(!T.length)return [];const docs=P.map(i=>norm([i.title,i.text,i.topic,i.tags,i.author,i.notebook].join(' ')));
@@ -2854,7 +2856,7 @@ async function retrieve(q,n){const P=askPool();const kw=kwRank(q,P).slice(0,60);
 function askMeta(){if(EMB_ON===null){embProbe().then(()=>{const m=$('#ask_meta');if(m)m.innerHTML=askMeta()});return '…'}
  if(!EMB_ON)return 'البحث الآن بالكلمات (يتجاهل الهمزات والتشكيل). أضف مفتاح Voyage في Vercel للبحث بالمعنى.';
  const P=askPool().length,miss=EMB?embMissing().length:P;
- return miss>60?`فهرس المعنى: ${P-miss} من ${P}. <a data-act="emb_build" style="cursor:pointer;color:var(--primary)">${embBusy?'جارٍ البناء…':'ابنِ الفهرس الآن'}</a> (مجاني ضمن حصة Voyage، ويُحفظ في هذا الجهاز)`:`البحث بالمعنى مُفعّل ✓ (${P-miss} فائدة مفهرسة)`}
+ return miss>60?`فهرس المعنى: ${P-miss} من ${P}${embBusy?' — يُبنى تلقائياً في الخلفية…':''}. <a data-act="emb_build" style="cursor:pointer;color:var(--primary)">${embBusy?'':'ابنِ الفهرس الآن'}</a> (مجاني ضمن حصة Voyage، ويُحفظ في هذا الجهاز)`:`البحث بالمعنى مُفعّل ✓ (${P-miss} فائدة مفهرسة)`}
 function sheetAsk(){embLoad().then(()=>{const m=$('#ask_meta');if(m)m.innerHTML=askMeta()});
  openSheet(`<div class="hd"><h2>💬 اسأل مكتبتك</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <textarea id="ask_q" class="f" rows="3" style="width:100%" placeholder="مثال: ما الذي جمعته عن العناد عند الأطفال؟">${esc(S.askQ||'')}</textarea>
@@ -2862,6 +2864,8 @@ function sheetAsk(){embLoad().then(()=>{const m=$('#ask_meta');if(m)m.innerHTML=
  <div id="ask_meta" class="muted" style="margin:8px 0;font-size:13px">${askMeta()}</div>
  <div id="ask_out">${S.askOut||''}</div>`)}
 function askCards(L){return L.map(i=>itemCard(i)).join('')}
+async function embAuto(){try{if(!cloud||!user||embBusy||document.hidden)return;if(!(await embProbe()))return;await embLoad();const n=embMissing().length;if(!n)return;
+ const big=n>60;const k=await embBuild();if(big&&k)toast('اكتمل فهرس البحث بالمعنى ✓ ('+k+' فائدة)')}catch(e){console.warn('embAuto',e)}}
 Object.assign(A,{ask_open:()=>sheetAsk(),
  ask_find:async()=>{const q=$('#ask_q').value.trim();if(!q){toast('اكتب سؤالك');return}S.askQ=q;const o=$('#ask_out');o.innerHTML='<p class="muted">يبحث…</p>';
   try{const r=await retrieve(q,25);S.askOut=r.L.length?`<div class="sec"><span>أقرب ${r.L.length} فائدة ${r.mode==='sem'?'بالمعنى':'بالكلمات'}</span></div>${askCards(r.L)}`:'<div class="empty">لم أجد فوائد قريبة.</div>';o.innerHTML=S.askOut}catch(e){o.innerHTML='';toast('تعذّر البحث: '+e.message)}},
@@ -2879,7 +2883,7 @@ setTimeout(()=>srcSweep(),6000);
  await loadIDB();
  if(LOCK.on()&&cloud&&cachedUser())lockBoot();
  if(cloud){let ses=null,err=null;try{const r=await sb.auth.getSession();ses=r.data.session;err=r.error}catch(e){err=e}
-  if(ses){user=ses.user;rememberUser(user);await pull();await probeAI();socFinish()}
+  if(ses){user=ses.user;rememberUser(user);await pull();await probeAI();socFinish();setTimeout(embAuto,8000)}
   else{const cu=cachedUser();if(cu&&(err||!navigator.onLine)){user=cu;cstat='off'}}}
  render();
  if(cloud){sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user){const wasCached=!!(user&&!user.aud);user=ses.user;rememberUser(user);if(wasCached){pull().then(()=>{probeAI();render()})}socFinish()}});
