@@ -13,7 +13,7 @@ const SHELVES=[
  {n:'التاريخ والسير والأعلام',c:'#D6A770',nb:['السيرة النبوية','الصحابة والتابعون','التاريخ الإسلامي','التاريخ العام والحضارات','تراجم الأعلام والشخصيات']},
  {n:'التنمية البشرية',c:'#FB923C',nb:['تطوير الذات','مهارات الحياة','القيادة والتخطيط','التدريب والكوتشنج','تمارين وتطبيقات']},
  {n:'الاقتصاد وإدارة الأعمال',c:'#A3E635',nb:['الإدارة','ريادة الأعمال','الاقتصاد والمال']},
- {n:'مكتبتي الخاصة',c:'#FDE68A',nb:['الملخصات','كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','مقالاتي في سبستيك','الهوية والرؤية والمنهج','برنامج البيت السعيد','مجتمعاتي ومبادراتي','موشكا والعطور','الدراسة الجامعية','الذكاء الاصطناعي','الكتب والرغبات المعرفية','روابط وبرامج','ثقافة عامة','مقالات مفيدة','مصطلحات ومفاهيم']},
+ {n:'مكتبتي الخاصة',c:'#FDE68A',nb:['الملخصات','كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','مقالاتي في سبستيك','الهوية والرؤية والمنهج','برنامج البيت السعيد','مجتمعاتي ومبادراتي','الكتب والرغبات المعرفية','روابط وبرامج']},
  {n:'صندوق الأفكار',c:'#94A3B8',nb:['الأفكار السريعة','أفكار للمتابعة','للفرز','أفكار جديدة','خزنة الأفكار الإبداعية','تساؤلات']}];
 const DOMAINS=SHELVES;
 /* ---------- رموز المكتبات والرفوف ---------- */
@@ -51,8 +51,8 @@ const EN_MAP={'فوائد شرعية وفقهية':['الشريعة الإسلا
  'تلخيصاتي للكتب والدروس':['مكتبتي الخاصة','الملخصات'],'كتاباتي ومقالاتي':['مكتبتي الخاصة','كتاباتي ومقالاتي'],'مؤلفاتي وأبحاثي العلمية':['مكتبتي الخاصة','مؤلفاتي وأبحاثي'],'تغريدات تويتر - X':['مكتبتي الخاصة','تغريداتي'],'منشورات إنستغرام - Instagram':['مكتبتي الخاصة','منشوراتي في إنستغرام'],'مقالاتي في منصة سبستيك Substack':['مكتبتي الخاصة','مقالاتي في سبستيك'],'خزنة الافكار الابداعية':['صندوق الأفكار','خزنة الأفكار الإبداعية'],'تساؤلات؟؟':['صندوق الأفكار','تساؤلات'],'ملف الهوية الشخصية | الرؤية والمنهج':['مكتبتي الخاصة','الهوية والرؤية والمنهج'],'برنامج البيت السعيد':['مكتبتي الخاصة','برنامج البيت السعيد'],
  'مجتمع مودة ورحمة للثقافة الاجتماعية':['مكتبتي الخاصة','مجتمعاتي ومبادراتي','مودة ورحمة'],'مجتمع الحوار النفسي والإنساني':['مكتبتي الخاصة','مجتمعاتي ومبادراتي','مجتمع الحوار النفسي والإنساني'],'أكاديمية نماء للعلوم الإنسانية':['مكتبتي الخاصة','مجتمعاتي ومبادراتي','أكاديمية نماء'],'خدمة تواصل وتكاتف':['مكتبتي الخاصة','مجتمعاتي ومبادراتي','تواصل وتكاتف'],
  'صناعة العطور والدخون':['مكتبتي الخاصة','موشكا والعطور','صناعة العطور والدخون'],'موشكا للعطور':['مكتبتي الخاصة','موشكا والعطور','موشكا للعطور'],'مدونة موشكا للثقافة العطرية':['مكتبتي الخاصة','موشكا والعطور','مدونة موشكا'],
- 'الدراسة الجامعية':['مكتبتي الخاصة','الدراسة الجامعية'],'الذكاء الاصطناعي Ai':['مكتبتي الخاصة','الذكاء الاصطناعي'],'قائمة الكتب':['مكتبتي الخاصة','الكتب والرغبات المعرفية','قائمة الكتب'],'قائمة رغبات معرفية':['مكتبتي الخاصة','الكتب والرغبات المعرفية','رغبات معرفية'],'روابط وبرامج مميزة':['مكتبتي الخاصة','روابط وبرامج'],
- 'ثقافة عامة':['مكتبتي الخاصة','ثقافة عامة'],'شخصيات وأعلام':['التاريخ والسير والأعلام','تراجم الأعلام والشخصيات'],'مقالات مفيدة':['مكتبتي الخاصة','مقالات مفيدة'],'مصطلحات ومفاهيم':['مكتبتي الخاصة','مصطلحات ومفاهيم'],
+ 'الدراسة الجامعية':['مكتبتي الخاصة','الدراسة الجامعية'],'الذكاء الاصطناعي Ai':['المعارف العامة','الذكاء الاصطناعي'],'قائمة الكتب':['مكتبتي الخاصة','الكتب والرغبات المعرفية','قائمة الكتب'],'قائمة رغبات معرفية':['مكتبتي الخاصة','الكتب والرغبات المعرفية','رغبات معرفية'],'روابط وبرامج مميزة':['مكتبتي الخاصة','روابط وبرامج'],
+ 'ثقافة عامة':['المعارف العامة','ثقافة عامة'],'شخصيات وأعلام':['التاريخ والسير والأعلام','تراجم الأعلام والشخصيات'],'مقالات مفيدة':['المعارف العامة','مقالات مفيدة'],'مصطلحات ومفاهيم':['المعارف العامة','مصطلحات ومفاهيم'],
  "el7arbi's notebook":['صندوق الأفكار',''],'Scanner Pro':['صندوق الأفكار','']};
 // '*' = يوزّعه المشرف على رفوف المكتبة حسب المحتوى
 const NB2LIB=(()=>{const m={};SHELVES.forEach(d=>d.nb.forEach(n=>m[n]=d.n));return m})();
@@ -149,6 +149,14 @@ function loadLocal(){let d=[];try{d=JSON.parse(localStorage.getItem(KEY)||'null'
  if(!d){for(const k of OLD){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.length){d=o;break}}catch(e){}}}
  S.items=(d||[]).map(fix);VAULT.items=S.items.filter(isVault);S.items=S.items.filter(i=>!isVault(i));if(VAULT.items.length){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}}}
 const fix=i=>{if(i&&(i.degree==='خاطرتي'||i.degree==='خاطرة وفكرة'))i.degree='فكرة | خاطرة';if(i&&i.field==='صندوق الأفكار'&&i.notebook==='ملاحظات سريعة')i.notebook='الأفكار السريعة';const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'فكرة | خاطرة',source:'',author:'',volume:'',topic:'',tags:'',links:[],sources:[],src_state:'',bio:null,ref:null,fu:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
+
+/* ---------- تخزين محلي في IndexedDB ---------- */
+const IDBK={db:null,open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('moeen',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+ async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
+let _pt=null,IDB_OK=false;
+function persistLocal(arr){const a=(arr||S.items).filter(i=>!isVault(i));clearTimeout(_pt);_pt=setTimeout(async()=>{try{await IDBK.set(KEY,JSON.parse(JSON.stringify(a)));IDB_OK=true;try{localStorage.removeItem(KEY)}catch(e){}}catch(e){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(x){}}},350)}
+async function loadIDB(){try{const d=await IDBK.get(KEY);if(Array.isArray(d)&&d.length){IDB_OK=true;const all=d.map(fix);VAULT.items=VAULT.items.concat(all.filter(isVault));S.items=all.filter(i=>!isVault(i))}else if(S.items.length)persistLocal()}catch(e){}}
 loadLocal();
 document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
@@ -182,7 +190,7 @@ const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i
 const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,fu:r.fu&&typeof r.fu==='object'?r.fu:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S.items.filter(i=>!isVault(i))))}catch(e){}
+function save(){persistLocal();
  if(cloud&&user)sync();
  clearTimeout(driveT);driveT=setTimeout(()=>driveAuto(),12000);clearTimeout(srcTm);srcTm=setTimeout(()=>srcSweep(),1500)}
 var srcTm=null;
@@ -202,7 +210,7 @@ async function pull(){
  if(error){cstat='err';console.error(error);return}
  const remote=data.map(unrow);synced={};remote.forEach(r=>synced[r.id]=sig(r));
  const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id));
- const all=remote.concat(lo);VAULT.items=all.filter(isVault);S.items=VAULT.open?all:all.filter(i=>!isVault(i));try{localStorage.setItem(KEY,JSON.stringify(all.filter(i=>!isVault(i))))}catch(e){}
+ const all=remote.concat(lo);VAULT.items=all.filter(isVault);S.items=VAULT.open?all:all.filter(i=>!isVault(i));persistLocal(all);
  cstat='ok';if(lo.length)sync();setTimeout(()=>srcSweep(),1200);await prefsLoad();
 }
 async function login(signup){
@@ -302,6 +310,7 @@ function readRef(){const o={};document.querySelectorAll('#c_ref .rf').forEach(el
 function refSync(){const r=readRef();if(!refHas(r))return;const L=refLegacy($('#c_type').value,r);[['c_author','author'],['c_source','source'],['c_volume','volume']].forEach(([id,k])=>{const el=$('#'+id);if(el){el.value=L[k];dirty.add(id)}});const pv=$('#c_refpv');if(pv)pv.textContent=srcLine(L)?'— '+srcLine(L):''}
 let capRef=null;
 
+let _lk='';function listLim(l){const k=[S.fieldF,S.nbF,S.topicF,S.q,S.tab].join('|');if(k!==_lk){_lk=k;S.lim=60}S.lim=S.lim||60;return S.lim}
 function hl(t,term){t=esc(t);if(!term)return t;const w=esc(term.trim().split(/\s+/)[0]);if(!w)return t;try{return t.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),m=>`<span class="hl">${m}</span>`)}catch(e){return t}}
 function matches(i){
  if(S.fieldF&&i.field!==S.fieldF)return false;
@@ -579,7 +588,7 @@ function vLib(){
  ${S.topicF?`<div class="row" style="margin-bottom:8px"><span class="chip on" data-act="topicclr">${esc(S.topicF)} ${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</span></div>`:''}
  <div class="row" style="justify-content:space-between;margin:2px 0 8px"><span style="font-size:13px;color:var(--muted)">${l.length} نتيجة</span><a style="color:var(--primary);cursor:pointer;font-size:14px" data-act="selmode">${S.selMode?'إلغاء التحديد':'تحديد'}</a></div>
  ${S.selMode?`<div class="selbar"><span>${S.sel.size} محددة</span><span style="margin-right:auto"></span><a data-act="selall" style="cursor:pointer">تحديد الكل</a>${S.sel.size?`<a data-act="cp_many" style="cursor:pointer">نسخ</a>`:''}<a data-act="tab" data-t="studio" style="cursor:pointer;font-weight:700">إلى الاستوديو ‹</a></div>`:''}
- <div id="list">${l.length?l.map(i=>itemCard(i,S.q)).join(''):'<div class="empty">لا نتائج.</div>'}</div>`}
+ <div id="list">${l.length?l.slice(0,listLim(l)).map(i=>itemCard(i,S.q)).join(''):'<div class="empty">لا نتائج.</div>'}</div>${l.length>S.lim?`<button class="btn g w more" data-act="more" style="margin-top:10px">عرض المزيد (${l.length-S.lim} متبقية)</button>`:''}`}
 function sheetShelfImg(){const f=S.fieldF,nb=S.nbF;if(!f||!nb)return;const cur=shImg(f,nb);
  const ps=[...new Set(S.items.filter(i=>i.field===f&&i.notebook===nb).flatMap(i=>(i.media||[]).filter(m=>m.k==='img'&&m.p).map(m=>m.p)))].slice(0,90);
  openSheet(`<div class="hd"><h2>🖼 صورة رف «${esc(nb)}»</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -685,18 +694,46 @@ async function anbGo(){if(ANB.run)return;if(!sb||!user){toast('يلزم تسجي
  toast(`اكتمل الاستيراد: ${nn} فائدة جديدة${fl?` · أُكملت صور ${fl}`:''}${imgs?` · ${imgs} ملف وسائط`:''}${fail?` · تعذّر ${fail}`:''}`);ANB.plan=null}
 /* فرز «للفرز» بالذكاء */
 const SORT_SH='للفرز';let SORTQ=[];
-async function sortAI(){const L=S.items.filter(i=>i.field==='صندوق الأفكار'&&i.notebook===SORT_SH&&!i.sg&&!i.sgskip).slice(0,20);if(!L.length){sheetSort();return}const st=$('#srt_st');if(st)st.textContent='يقترح التوزيع… 0 / '+L.length;
+async function sortAI(){const L=S.items.filter(i=>SORTABLE(i)&&!i.sg&&!i.sgskip).slice(0,20);if(!L.length){sheetSort();return}const st=$('#srt_st');if(st)st.textContent='يقترح التوزيع… 0 / '+L.length;
  const sh=SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>({n:d.n,nb:d.nb}));let k=0;
- await Promise.all([0,1,2].map(async w=>{for(let j=w;j<L.length;j+=3){const i=L[j];try{const r=parseJSON(await ai('classify',{text:(i.title?i.title+'\n':'')+i.text.slice(0,2500),shelves:sh,topics:topics()}));if(r&&r.field)i.sg={f:r.field,nb:r.notebook||'',t:r.topic||'',d:r.degree||'',ty:r.type||''}}catch(e){}k++;if(st)st.textContent=`يقترح التوزيع… ${k} / ${L.length}`}}));
+ await Promise.all([0,1,2].map(async w=>{for(let j=w;j<L.length;j+=3){const i=L[j];try{const own=i.notebook!==SORT_SH?sh.filter(d=>d.n===i.field):sh;const r=parseJSON(await ai('classify',{text:(i.title?i.title+'\n':'')+i.text.slice(0,2500),shelves:own.length?own:sh,topics:topics()}));if(r&&r.field)i.sg={f:r.field,nb:r.notebook||'',t:r.topic||'',d:r.degree||'',ty:r.type||''}}catch(e){}k++;if(st)st.textContent=`يقترح التوزيع… ${k} / ${L.length}`}}));
  save();sheetSort()}
-function sheetSort(){const L=S.items.filter(i=>i.field==='صندوق الأفكار'&&i.notebook===SORT_SH);const sg=L.filter(i=>i.sg);
- openSheet(`<div class="hd"><h2>✨ فرز «${SORT_SH}»</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+function sheetSort(){const L=S.items.filter(SORTABLE);const sg=L.filter(i=>i.sg);
+ openSheet(`<div class="hd"><h2>✨ فرز «${SORT_SH}» وما بلا رف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <p class="muted" style="margin:0 0 8px">الباقي للفرز: ${L.length}. يقترح الذكاء مكان كل فكرة دفعةً من 20، وتقبل أو تتخطى.</p>
  ${sg.length?`<div class="srt">${sg.map(i=>`<div class="srow"><div class="stx" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>← ${esc(i.sg.f)}${i.sg.nb?' › '+esc(i.sg.nb):''}${i.sg.t?' › '+esc(i.sg.t):''}</small></div><button class="ib" data-act="srt_ok" data-id="${i.id}" title="قبول">${ic('check')}</button><button class="ib" data-act="srt_no" data-id="${i.id}" title="تخطٍّ">${ic('x')}</button></div>`).join('')}</div>
  <button class="btn s w" style="margin-top:12px" data-act="srt_all">قبول كل الاقتراحات (${sg.length})</button>`:''}
  ${S.aiOn&&L.some(i=>!i.sg)?`<button class="btn ai w" style="margin-top:10px" data-act="srt_ai">${ic('spark')} اقترح التوزيع لـ 20 فكرة</button>`:''}<div id="srt_st" class="muted" style="margin-top:8px"></div>`)}
 function srtApply(i){if(!i||!i.sg)return;const g=i.sg;if(SHELVES.some(d=>d.n===g.f)){i.field=g.f;i.notebook=g.nb||'';if(g.t)i.topic=g.t;if(g.ty&&TYPES.includes(g.ty))i.type=g.ty}delete i.sg}
 
+
+/* ---------- كشف المكررات ---------- */
+let DUPS=[];
+function findDups(){const items=S.items.filter(i=>!isVault(i));const W=10,idx=new Map(),sk=new Map(),ex=new Map();const grp=[];const used=new Set();
+ items.forEach(i=>{const s=anbSk(i.text);sk.set(i.id,s);if(s.length<25)return;if(ex.has(s)){grp.push({a:ex.get(s),b:i.id,t:'exact'});return}ex.set(s,i.id);for(let k=0;k+W<=s.length;k+=W){const g=s.slice(k,k+W);if(!idx.has(g))idx.set(g,[]);const a=idx.get(g);if(a.length<8)a.push(i.id)}});
+ grp.forEach(g=>{used.add(g.a);used.add(g.b)});
+ items.forEach(i=>{if(used.has(i.id))return;const s=sk.get(i.id);if(s.length<60)return;const c=new Map();for(let j=0;j+W<=s.length;j++){const a=idx.get(s.slice(j,j+W));if(a)a.forEach(id=>{if(id!==i.id)c.set(id,(c.get(id)||0)+1)})}
+  let best=null,bs=0;c.forEach((n,id)=>{if(used.has(id))return;const L=sk.get(id).length,ne=Math.max(1,Math.floor(L/W));const r=n/ne;if(r>=0.6&&n*W>=0.5*Math.min(s.length,L)&&r>bs){bs=r;best=id}});
+  if(best){grp.push({a:best,b:i.id,t:'near',r:Math.round(Math.min(1,bs)*100)});used.add(best);used.add(i.id)}});
+ const byId=new Map(items.map(i=>[i.id,i]));
+ return grp.map(g=>{let x=byId.get(g.a),y=byId.get(g.b);const score=i=>(i.source_app==='anote'?0:2)+(i.notebook?1:0)+((i.sources||[]).length?1:0)+(i.title?0.5:0);if(score(y)>score(x))[x,y]=[y,x];return {keep:x,drop:y,t:g.t,r:g.r,on:g.t==='exact'}})}
+function sheetDups(run){if(run)DUPS=findDups();const ex=DUPS.filter(d=>d.t==='exact').length,nr=DUPS.length-ex;
+ const lab=i=>`${esc(i.title||autoTitle(i.text))}<small>${esc(i.field)}${i.notebook?' › '+esc(i.notebook):''}${i.source_app==='anote'?' · aNote':''}</small>`;
+ openSheet(`<div class="hd"><h2>🧹 كشف المكررات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <p class="muted" style="margin:0 0 8px;line-height:1.8">${DUPS.length?`وُجد ${ex} مكرراً مطابقاً و${nr} متقارباً. تبقى النسخة المصنّفة، ويُنقل إليها تاريخ الكتابة الأقدم والصور إن نقصتها، ثم تُحذف الأخرى. المتقاربة غير محددة افتراضياً: راجعها قبل تحديدها.`:'لا مكررات. ✓'}</p>
+ <div class="dupl">${DUPS.slice(0,150).map((d,k)=>`<label class="dupr"><input type="checkbox" class="dupc" data-k="${k}" ${d.on?'checked':''}><div><div class="dk">✓ يبقى: ${lab(d.keep)}</div><div class="dd">✕ يُحذف: ${lab(d.drop)}</div><span class="dt">${d.t==='exact'?'مطابق':'متقارب '+d.r+'٪'}</span></div></label>`).join('')}</div>
+ ${DUPS.length>150?`<p class="muted" style="font-size:13px">تُعرض أول 150؛ بعد الدمج شغّل الكشف مرة أخرى.</p>`:''}
+ ${DUPS.length?`<button class="btn s w" style="margin-top:12px" data-act="dup_go">دمج المحدد وحذف المكرر</button>`:''}`)}
+function dupGo(){const ks=[...document.querySelectorAll('.dupc:checked')].map(x=>+x.dataset.k);if(!ks.length){toast('لم تحدد شيئاً');return}
+ if(!confirm(`سيُحذف ${ks.length} مكرراً بعد نقل تاريخه وصوره إلى النسخة الباقية. متابعة؟`))return;
+ const del=new Set();ks.forEach(k=>{const d=DUPS[k];if(!d||del.has(d.keep.id))return;const a=d.keep,b=d.drop;
+  if(b.created&&(!a.created||b.created<a.created)&&b.source_app==='anote')a.created=b.created;
+  if(!(a.media||[]).length&&(b.media||[]).length)a.media=b.media;
+  if(!a.title&&b.title)a.title=b.title;if(!(a.sources||[]).length&&(b.sources||[]).length)a.sources=b.sources;if(!a.fav&&b.fav)a.fav=true;
+  a.links=[...new Set((a.links||[]).concat(b.links||[]))].filter(x=>x!==b.id);del.add(b.id)});
+ S.items=S.items.filter(i=>!del.has(i.id));S.items.forEach(i=>{if(i.links&&i.links.some(x=>del.has(x)))i.links=i.links.filter(x=>!del.has(x))});
+ save();closeSheet();render();toast(`حُذف ${del.size} مكرراً ✓`)}
+const SORTABLE=i=>!isVault(i)&&((i.field==='صندوق الأفكار'&&i.notebook===SORT_SH)||(!i.notebook&&i.field!=='صندوق الأفكار'&&!isQuick(i)));
 function vMap(){
  const root={};SHELVES.forEach(d=>{root[d.n]={c:0,nb:{}};d.nb.forEach(n=>root[d.n].nb[n]={c:0,k:{}})});
  S.items.forEach(i=>{const f=i.field||'صندوق الأفكار',nb=i.notebook||'بلا رف';root[f]=root[f]||{c:0,nb:{}};root[f].c++;
@@ -717,26 +754,44 @@ function vMap(){
   ${op?`<ul class="shl">${v.c?`<li><div class="n allnb" data-act="domain" data-f="${esc(f)}"><span>📚 كل فوائد المكتبة</span><span class="cnt">${v.c}</span></div></li>`:''}${shelves}<li><div class="n allnb" data-act="newshelf" data-f="${esc(f)}"><span>＋ رف جديد</span></div></li></ul>`:''}</li>`}).join('');
  return `<div class="sec"><span>مكتباتك · ${order.length} مكتبة · ${totS} رفاً · ${fawaidN(S.items.length)}</span></div>
  <div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a>${VAULT.open?'<a data-act="vault_lock" style="font-weight:700">🔒 أقفل الرفوف الخاصة</a>':''}<a data-act="mall" data-v="1">فتح الكل</a><a data-act="mall" data-v="2">المكتبات فقط</a><a data-act="mall" data-v="0">طيّ الكل</a></div><ul class="tr">${html}</ul>`}
+const ST_SECS=[
+ ['sel','🎯','التحديد',()=>S.sel.size?`المحدد الآن: ${S.sel.size}`:'من المكتبة أو الأفكار أو المفضلة أو موضوع'],
+ ['gen','✨','التوليد بالذكاء',()=>'كابشن، كاروسيل، نص ريل، مقال، مخطط محاضرة'],
+ ['pub','📤','النشر',()=>'إنستغرام وإكس وقناة واتساب، وسجل ما نُشر'],
+ ['exp','📄','التصدير',()=>'بطاقة صورة، Word، PDF، Markdown، JSON'],
+ ['ref','📚','التوثيق والمراجع',()=>'النصوص مع مراجعها، أو قائمة المراجع وحدها'],
+ ['pack','📦','حزم Claude',()=>'حزمة الأفكار وحزمة المحتوى لمشاريعك']];
 function vStudio(){
  const sel=[...S.sel].map(id=>S.items.find(i=>i.id===id)).filter(Boolean);
- const ideas=S.items.filter(i=>i.idea);
- return `<div class="sec"><span>الاستوديو — إخراج ومشاركة</span></div>
- <div class="card"><div class="row" style="justify-content:space-between"><b>المحدد: ${sel.length} فائدة</b><a style="color:var(--primary);cursor:pointer" data-act="tolib">اختر من المكتبة</a></div>
+ const ideas=S.items.filter(i=>i.idea);const sec=ST_SECS.find(x=>x[0]===S.stSec);
+ const bar=`<div class="card stbar"><b>المحدد: ${sel.length} ${sel.length===1?'فائدة':'فوائد'}</b><a data-act="st_sec" data-p="sel">${sel.length?'تغيير':'حدّد'}</a></div>`;
+ if(!sec)return `<div class="sec"><span>الاستوديو — إخراج ومشاركة</span></div>${bar}
+ <div class="setlist">${ST_SECS.map(x=>`<button class="setrow" data-act="st_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`;
+ const need=sel.length?'':`<div class="card muted" style="font-size:14px">حدّد فوائد أولاً من قسم «التحديد».</div>`;
+ const head=`<div class="sthd"><button class="ib" data-act="st_sec" data-p="">${ic('chev')}</button><h2>${sec[1]} ${sec[2]}</h2></div>${S.stSec==='sel'?'':bar}`;
+ let body='';
+ if(S.stSec==='sel')body=`<div class="card"><div class="row" style="justify-content:space-between"><b>المحدد: ${sel.length} فائدة</b><a style="color:var(--primary);cursor:pointer" data-act="tolib">اختر من المكتبة</a></div>
  <label class="l">أو حدّد كل فوائد موضوع</label><select class="f" id="selTopic"><option value="">— اختر موضوعاً —</option>${topics().map(t=>`<option>${esc(t)}</option>`).join('')}</select>
- <div class="row" style="margin-top:10px"><span class="chip" data-act="selideas">كل خواطر المختبر (${ideas.length})</span><span class="chip" data-act="selfav">المفضلة</span><span class="chip" data-act="selclr">مسح التحديد</span></div></div>
- <div class="sec"><span>تصدير</span></div>
- <div class="tool">
-  <button data-act="x_card">${ic('img')}بطاقة صورة</button><button data-act="x_word">${ic('doc')}Word</button><button data-act="x_pdf">${ic('doc')}PDF</button>
-  <button data-act="x_md">${ic('md')}Markdown</button><button data-act="x_copy">${ic('copy')}نسخ</button><button data-act="x_json">${ic('cloud')}JSON</button></div>
- <div class="sec"><span>حِزم جاهزة لمشاريعك في Claude</span></div>
- <div class="tool" style="grid-template-columns:1fr 1fr"><button data-act="pack_idea">${ic('bulb')}حزمة مختبر الأفكار</button><button data-act="pack_content">${ic('spark')}حزمة المحتوى العربي</button></div>
- <div style="font-size:13px;color:var(--muted);margin-top:6px">تنسخ نصاً منسقاً جاهزاً تلصقه في مشروعك داخل Claude فتعمل عليه مهاراتك مباشرة.</div>
- <div class="sec"><span>توليد بالذكاء</span></div>
- <div class="card">${S.aiOn?`<div class="two"><div><label class="l" style="margin-top:0">النوع</label><select class="f" id="gKind"><option value="reel">نص ريل</option><option value="carousel">كاروسيل</option><option value="caption">كابشن</option><option value="essay">مقال قصير</option><option value="lecture">مخطط محاضرة</option></select></div></div>${genSel('g')}
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><span class="chip" data-act="selideas">كل خواطر المختبر (${ideas.length})</span><span class="chip" data-act="selfav">المفضلة</span><span class="chip" data-act="selclr">مسح التحديد</span></div></div>
+ ${sel.length?`<div class="sec"><span>الفوائد المحددة</span></div>${sel.slice(0,40).map(i=>`<div class="srow"><div class="stx" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${esc(i.field)}${i.notebook?' › '+esc(i.notebook):''}</small></div><button class="ib" data-act="pick" data-id="${i.id}" title="إزالة">${ic('x')}</button></div>`).join('')}${sel.length>40?`<div class="muted" style="text-align:center;font-size:13px;margin-top:6px">و${sel.length-40} أخرى</div>`:''}`:''}`;
+ else if(S.stSec==='gen')body=`<div class="card">${S.aiOn?`<div class="two"><div><label class="l" style="margin-top:0">النوع</label><select class="f" id="gKind"><option value="reel">نص ريل</option><option value="carousel">كاروسيل</option><option value="caption">كابشن</option><option value="essay">مقال قصير</option><option value="lecture">مخطط محاضرة</option></select></div></div>${genSel('g')}
  <label class="l">ملاحظة (اختياري)</label><input class="f" id="gNote" placeholder="مثال: وجّهه للأزواج الجدد">
  <div class="row" style="margin-top:12px"><button class="btn ai" data-act="g_run">${ic('spark')} ولّد</button><button class="btn g" data-act="g_idea">${ic('bulb')} قيّم كخواطر</button></div>`
- :`<div style="color:var(--muted);font-size:14px">يعمل التوليد بالذكاء بعد تسجيل الدخول وتفعيل مفتاح الذكاء في الإعدادات (انظر ملف التعليمات). الحزم أعلاه تعمل دائماً.</div>`}
- ${S.out?`<div class="out" id="out" style="margin-top:14px">${esc(S.out)}</div><div class="row" style="margin-top:10px"><button class="btn s" data-act="copyout">${ic('copy')} نسخ النتيجة</button></div>`:''}</div>`}
+ :`<div style="color:var(--muted);font-size:14px">يعمل التوليد بالذكاء بعد تسجيل الدخول وتفعيل مفتاح الذكاء في الإعدادات.</div>`}
+ ${S.out?`<div class="out" id="out" style="margin-top:14px">${esc(S.out)}</div><div class="row" style="margin-top:10px"><button class="btn s" data-act="copyout">${ic('copy')} نسخ النتيجة</button></div>`:''}</div>`;
+ else if(S.stSec==='pub'){body=(cloud&&user?(sel.length?`<div class="card" style="padding:6px 14px">${sel.slice(0,30).map(i=>`<div class="srow"><div class="stx" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${esc(i.field)}</small></div><button class="btn s" style="flex:none;padding:7px 12px;font-size:13px" data-act="i_pub" data-id="${i.id}">${ic('share')} نشر</button></div>`).join('')}</div>`:need):`<div class="card muted">النشر يتطلب تسجيل الدخول.</div>`)+`<div class="sec"><span>سجل ما نُشر</span></div><div id="publog" class="card" style="padding:6px 14px"><div class="muted" style="font-size:14px;padding:8px 0">جارٍ التحميل…</div></div>`;
+  setTimeout(pubLog,0)}
+ else if(S.stSec==='exp')body=`${need}<div class="tool">
+  <button data-act="x_card">${ic('img')}بطاقة صورة</button><button data-act="x_word">${ic('doc')}Word</button><button data-act="x_pdf">${ic('doc')}PDF</button>
+  <button data-act="x_md">${ic('md')}Markdown</button><button data-act="x_copy">${ic('copy')}نسخ</button><button data-act="x_json">${ic('cloud')}JSON</button></div>`;
+ else if(S.stSec==='ref')body=sel.length?`<div class="card"><div style="font-size:14px;line-height:1.9;color:var(--muted)">انسخ النصوص المحددة مع مراجعها، أو قائمة مراجعها وحدها مرتبة هجائياً بلا تكرار، بأسلوب: حاشية عربية، أو APA، أو Chicago، أو OSCOLA.</div><button class="btn s w" style="margin-top:12px" data-act="cp_many">${ic('copy')} نسخ التوثيق للمحدد (${sel.length})</button></div>`:need;
+ else if(S.stSec==='pack')body=`<div class="tool" style="grid-template-columns:1fr 1fr"><button data-act="pack_idea">${ic('bulb')}حزمة مختبر الأفكار</button><button data-act="pack_content">${ic('spark')}حزمة المحتوى العربي</button></div>
+ <div style="font-size:13px;color:var(--muted);margin-top:6px">تنسخ نصاً منسقاً جاهزاً تلصقه في مشروعك داخل Claude فتعمل عليه مهاراتك مباشرة.</div>`;
+ return head+body}
+async function pubLog(){const el=$('#publog');if(!el)return;if(!sb||!user){el.innerHTML='<div class="muted" style="font-size:14px;padding:8px 0">يتطلب تسجيل الدخول.</div>';return}
+ try{const {data,error}=await sb.from('social_posts').select('item_id,platform,url,created_at').order('created_at',{ascending:false}).limit(20);if(error)throw error;const e2=$('#publog');if(!e2)return;
+  e2.innerHTML=(data||[]).length?data.map(p=>{const i=S.items.find(x=>x.id===p.item_id);return `<div class="kv"><span>${p.platform==='x'?'إكس':p.platform==='wa'?'واتساب':'إنستغرام'} · ${new Date(p.created_at).toLocaleDateString('ar',{day:'numeric',month:'short'})} · ${esc(i?(i.title||autoTitle(i.text)):'فائدة')}</span><span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">عرض ↗</a>`:''}</span></div>`}).join(''):'<div class="muted" style="font-size:14px;padding:8px 0">لم يُنشر شيء بعد.</div>'}catch(e){const e2=$('#publog');if(e2)e2.innerHTML='<div class="muted" style="font-size:14px;padding:8px 0">تعذّر تحميل السجل.</div>'}}
+
 function chrome(){
  const dotc=!cloud?'off':cstat==='ok'?'':cstat==='err'?'err':'off';
  const titles={home:'معين المعرفة',lib:'فوائدي',map:'المكتبات',studio:'الاستوديو',review:'المراجعة',cal:'التقويم'};
@@ -1638,8 +1693,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.58';
+const APP_VER='1.59';
 const CHLOG=[
+['1.59','21 ديسمبر 2026','المرحلة الأولى: الأساس والتنظيم',['تخزين الفوائد على الجهاز في قاعدة بيانات المتصفح بدل الذاكرة المحدودة، فيبقى الحفظ سليماً مهما كثرت.','قوائم الفوائد تُعرض تدريجياً (60 ثم «عرض المزيد») فتبقى سريعة.','«كشف المكررات» في الإعدادات ← البيانات: يدمج المتطابق والمتقارب بعد مراجعتك.','«✨ فرز» يشمل الفوائد التي بلا رف في كل المكتبات.','الاستوديو مقسّم إلى ستة أقسام: التحديد، التوليد، النشر، التصدير، التوثيق، حزم Claude.','مكتبة «المعارف العامة»: المصطلحات والذكاء الاصطناعي والثقافة العامة والمقالات المفيدة.','قاعدة تصنيف: الأفكار والطلبات الشخصية مكانها صندوق الأفكار.']],
 ['1.58','21 ديسمبر 2026','استيراد الدفاتر الخاصة دون فتح القفل',['استيراد aNote يطابق ملاحظات الرفوف الخاصة ويضيف الناقص إليها دون الحاجة إلى فتحها بالرمز، وتبقى مقفلة.']],
 ['1.57','21 ديسمبر 2026','إصلاحات بعد الاستيراد',['تحميل كل الفوائد من السحابة مهما كثر عددها (كان التحميل يتوقف عند 1000).','استيراد aNote: تُنشأ المكتبات والرفوف الجديدة قبل الفوائد، فلا تذهب فوائد «قائمة الكتب» إلى صندوق الأفكار.','إزالة وسم «كتاباتي» المكرر من بطاقة المصدر.']],
 ['1.56','21 ديسمبر 2026','استيراد aNote وفرز الأفكار',['استيراد نسخة aNote الاحتياطية من الإعدادات ← البيانات: يُقرأ الملف على الجهاز، وتُعرض خطة لكل دفتر (المكتبة والرف، والجديد والمكرر)، وتُرفع الصور والتسجيلات، وتُكمَل صور الفوائد التي نُقلت سابقاً بلا صور.','مكتبة «قائمة الكتب»: رف لكل دار نشر، وشعار الدار صورةً للرف.','رف «للفرز» في صندوق الأفكار مع زر «✨ فرز»: يقترح الذكاء مكان كل فكرة دفعة من 20، فتقبل أو تتخطى.','النسخ يشمل عنوان الفائدة مع نصها.','إصلاح تحرّك شريط التبويب السفلي عند فتح النوافذ على الجوال.']],
@@ -1721,6 +1777,7 @@ function setSecBody(k){
  <div class="card"><b>إضافة بالجملة</b><div style="color:var(--muted);font-size:13px">الصق عدة فوائد، كل فائدة في سطر.</div><textarea id="bulk" class="f" style="min-height:90px;font-size:16px;font-family:inherit"></textarea><button class="btn s" style="margin-top:8px" data-act="bulk">إضافة</button></div>
 `;
  if(k==='data')return `
+ <div class="card"><b>🧹 تنظيم المكتبة</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">اكشف المكررات وادمجها، ووزّع أفكار «للفرز» والفوائد التي بلا رف.</div><div class="row" style="flex-wrap:wrap"><button class="btn s" data-act="dup_open">كشف المكررات</button><button class="btn g" data-act="srt_open">فرز ما بلا رف (${S.items.filter(SORTABLE).length})</button></div></div>
  <div class="card"><b>📥 استيراد نسخة aNote</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">استورد دفاترك من ملف النسخة الاحتياطية لتطبيق aNote، بنصوصها وصورها وتسجيلاتها، مع تجاوز ما سبق نقله.</div><button class="btn s" data-act="anb_open">اختر ملف النسخة</button></div>
  <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 6px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div><div style="color:var(--muted);font-size:14px;line-height:1.8">تُحفظ نسخة يومية تلقائياً في درايف: مشاريعي في كلود ← مختبر التطبيقات ← معين المعرفة ← 05 نسخ البيانات. للاسترجاع نزّل ملف JSON من اليوم المطلوب ثم اختره هنا.</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استرجاع من نسخة</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
 `;
@@ -1750,6 +1807,7 @@ const A={
  new:()=>sheetCapture(),
  close:closeSheet,
  theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
+ st_sec:d=>{S.stSec=d.p||'';render();window.scrollTo(0,0)},
  settings:()=>sheetSettings(''),set_sec:d=>sheetSettings(d.p),set_back:()=>sheetSettings(''),
  brainst:d=>{localStorage.setItem('brain',d.p);sheetSettings();render()},
  skin:d=>{document.documentElement.dataset.skin=d.p;localStorage.setItem('skin',d.p);applyTod();sheetSettings();render()},
@@ -1766,11 +1824,12 @@ const A={
  field:d=>{S.fieldF=d.f;S.nbF='';render()},
  nb:d=>{S.nbF=d.f;render()},
  i_fu:d=>sheetFU(d.id),
+ dup_open:()=>{openSheet('<div class="hd"><h2>🧹 كشف المكررات</h2></div><p class="muted">جارٍ الفحص…</p>');setTimeout(()=>sheetDups(true),30)},dup_go:()=>dupGo(),more:()=>{S.lim=(S.lim||60)+120;render()},
  anb_open:()=>{ANB.plan=null;anbSheet()},anb_go:()=>anbGo().catch(e=>{ANB.run=false;toast('تعذّر: '+e.message)}),
  srt_open:()=>sheetSort(),srt_ai:(d,el)=>{el.disabled=true;sortAI()},
  srt_ok:d=>{const i=S.items.find(x=>x.id===d.id);srtApply(i);save();sheetSort();render()},
  srt_no:d=>{const i=S.items.find(x=>x.id===d.id);if(i){delete i.sg;i.sgskip=1}save();sheetSort()},
- srt_all:()=>{S.items.filter(i=>i.sg&&i.notebook===SORT_SH).forEach(srtApply);save();sheetSort();render();toast('وُزّعت الأفكار ✓')},
+ srt_all:()=>{S.items.filter(i=>i.sg&&SORTABLE(i)).forEach(srtApply);save();sheetSort();render();toast('وُزّعت الأفكار ✓')},
  fu_q:(d,el)=>{const t=new Date();t.setDate(t.getDate()+(+d.n));t.setHours(9,0,0,0);fuPick=t.getTime();document.querySelectorAll('[data-act=fu_q]').forEach(c=>c.classList.toggle('on',c===el));const dt=$('#fu_date');if(dt)dt.value=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)},
  fu_save:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;if(!fuPick){toast('اختر موعد المتابعة');return}const next=$('#fu_next').value.trim(),mv=$('#fu_move')&&$('#fu_move').checked,cal=$('#fu_cal')&&$('#fu_cal').checked;
   const had=fuOpen(i);i.fu=Object.assign(i.fu||{},{st:'open',due:fuPick,next});fuLog(i,(had?'تعديل الموعد: ':'بدء المتابعة: ')+new Date(fuPick).toLocaleDateString('ar',{day:'numeric',month:'long'}));if(mv){i.field='صندوق الأفكار';i.notebook=FU_NB}
@@ -2017,7 +2076,7 @@ function srcAutoOn(){try{return localStorage.getItem('srcAuto')!=='0'}catch(e){r
 function srcSweep(){let ch=false;
  S.items.forEach(i=>{if(!i.src_state&&!isVault(i)){srcRefresh(i);ch=true}});
  if(S.aiOn&&srcAutoOn())S.items.filter(i=>!isVault(i)&&i.src_state==='none'&&!isMine(i)&&i.created>=SRC_SINCE&&!srcQ.includes(i.id)&&!(i.media||[]).some(m=>m.k==='img'&&!String(i.text||'').trim())).forEach(i=>srcQ.push(i.id));
- if(ch){try{localStorage.setItem(KEY,JSON.stringify(S.items.filter(i=>!isVault(i))))}catch(e){}if(cloud&&user)sync()}
+ if(ch){persistLocal();if(cloud&&user)sync()}
  srcRun()}
 async function srcRun(){if(srcBusy||!srcQ.length)return;srcBusy=true;
  while(srcQ.length){const id=srcQ.shift();const i=S.items.find(x=>x.id===id);if(!i)continue;
@@ -2080,6 +2139,7 @@ document.addEventListener('change',e=>{if(e.target.id==='src_auto_cb'){try{local
 setTimeout(()=>srcSweep(),6000);
 
 (async()=>{
+ await loadIDB();
  if(LOCK.on()&&cloud&&cachedUser())lockBoot();
  if(cloud){let ses=null,err=null;try{const r=await sb.auth.getSession();ses=r.data.session;err=r.error}catch(e){err=e}
   if(ses){user=ses.user;rememberUser(user);await pull();await probeAI();socFinish()}
