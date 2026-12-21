@@ -69,17 +69,60 @@ async function turath(q) {
   });
 }
 
+
+/* ---------- خزانة العناصر: مصادر مفتوحة مرخّصة ---------- */
+const IC_STYLES = {
+  soft3d: 'withicons-soft3d', clay: 'withicons-clay', glass: 'withicons-glass', sticker: 'withicons-sticker,streamline-stickies-color',
+  pastel: 'withicons-pastel', color: 'fluent-color,streamline-plump-color,streamline-kameleon-color,streamline-flex-color,fmicon-color,iconito,streamline-color',
+  hand: 'streamline-freehand-color', emoji: 'fluent-emoji-flat,openmoji,xero-emoji,streamline-emojis,emojione,fxemoji',
+  sci: 'healthicons,openmoji,fluent-emoji-flat,withicons-soft3d'
+};
+async function iconify(q, st) {
+  const pf = IC_STYLES[st] || IC_STYLES.soft3d;
+  const j = await getJSON(`https://api.iconify.design/search?query=${encodeURIComponent(q)}&limit=96&prefixes=${encodeURIComponent(pf)}`);
+  const col = j.collections || {};
+  return (j.icons || []).slice(0, 96).map(n => { const [p] = n.split(':'); const c = col[p] || {}; return { k: 'icon', ref: 'ic:' + n, title: n.split(':')[1].replace(/-/g, ' '), lic: (c.license && (c.license.spdx || c.license.title)) || '', author: (c.author && c.author.name) || c.name || p, src: 'https://icon-sets.iconify.design/' + p + '/' + n.split(':')[1] + '/' }; });
+}
+async function openverse(q) {
+  const j = await getJSON(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=30&mature=false`);
+  return (j.results || []).map(r => ({ k: 'img', thumb: r.thumbnail || r.url, url: r.url, title: r.title || '', lic: ('CC ' + String(r.license || '').toUpperCase() + ' ' + (r.license_version || '')).replace('CC PDM', 'ملك عام').replace('CC CC0', 'CC0').trim(), author: r.creator || '', src: r.foreign_landing_url || r.url }));
+}
+async function commons(q) {
+  const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url%7Cextmetadata%7Cmime&iiurlwidth=480&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap|drawing');
+  const j = await getJSON(u);
+  const pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+  return pages.map(p => { const ii = (p.imageinfo || [])[0] || {}; const m = ii.extmetadata || {}; const v = k => strip((m[k] && m[k].value) || '');
+    return { k: 'img', thumb: ii.thumburl || ii.url, url: ii.thumburl || ii.url, title: String(p.title || '').replace(/^File:/, '').replace(/\.[a-z]+$/i, ''), lic: v('LicenseShortName'), author: v('Artist').slice(0, 120), src: ii.descriptionurl || '' }; })
+    .filter(x => x.thumb);
+}
+const BAD_HOST = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[)/i;
+async function imgFetch(url) {
+  let u; try { u = new URL(url); } catch (e) { throw new Error('bad url'); }
+  if (u.protocol !== 'https:' || BAD_HOST.test(u.hostname)) throw new Error('bad url');
+  const r = await fetch(u.href, { headers: { 'user-agent': 'moeen-almarifa/1.0 (personal knowledge app)' }, redirect: 'follow' });
+  if (!r.ok) throw new Error('image ' + r.status);
+  const ct = String(r.headers.get('content-type') || '');
+  if (!/^image\//.test(ct)) throw new Error('not image');
+  const b = Buffer.from(await r.arrayBuffer());
+  if (b.length > 4 * 1024 * 1024) throw new Error('too big');
+  return [{ type: ct.split(';')[0], data: b.toString('base64') }];
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const who = await owner(req);
     if (who.error) return res.status(who.status).json({ error: who.error });
-    const t = String(req.query.t || ''), q = String(req.query.q || '').slice(0, 300), ref = req.query.ref;
+    const t = String(req.query.t || ''), q = String(req.query.q || '').slice(0, t === 'img' ? 1500 : 300), ref = req.query.ref;
     if (!q && !ref) return res.status(400).json({ error: 'empty' });
     let items = [];
     if (t === 'quran') items = await quran(q, ref);
     else if (t === 'hadith') items = await hadith(q);
     else if (t === 'turath') items = await turath(q);
+    else if (t === 'ic') items = await iconify(q, String(req.query.st || ''));
+    else if (t === 'ov') items = await openverse(q);
+    else if (t === 'wc') items = await commons(q);
+    else if (t === 'img') items = await imgFetch(q);
     else return res.status(400).json({ error: 'type' });
     return res.status(200).json({ items });
   } catch (e) {
