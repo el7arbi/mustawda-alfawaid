@@ -106,7 +106,7 @@ const shelf=n=>SHELVES.find(d=>d.n===n)||SHELVES[SHELVES.length-1];
 const TYPES=['كتاب','بحث/مقال','آية','حديث','نص تشريعي','حكم قضائي','محاضرة','تغريدة','محادثة','تجربة','أخرى'];
 const DEGREES=['نص منقول','تلخيص','تأليفي','فكرة | خاطرة'];
 const dcol=n=>shelf(n).c;
-const IC={down:'<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',grad:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/>',
+const IC={fold:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>',down:'<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',grad:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/>',
  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>',
  lib:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
@@ -332,7 +332,7 @@ function itemCard(i,term){
  ${i.topic?`<span class="bd">${esc(i.topic)}</span>`:''}
  ${i.links&&i.links.length?`<span class="bd">${ic('link').replace('class="i"','class="i" style="width:13px;height:13px"')} ${i.links.length}</span>`:''}
  ${i.idea?'<span class="bd" style="color:var(--accent)">خاطرة للمختبر</span>':''}
- ${i.fav?'<span style="color:var(--accent)">★</span>':''}${S.selMode?'':`<span class="qna ita"><button class="qib" data-act="i_copy" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="it_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button></span>`}</div></div>`}
+ ${i.fav?'<span style="color:var(--accent)">★</span>':''}${S.selMode?'':`<span class="qna ita">${isVault(i)?'':`<button class="qib" data-act="mv_item" data-id="${i.id}" aria-label="نقل" title="نقل">${ic('fold')}</button>`}<button class="qib" data-act="i_copy" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="it_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button></span>`}</div></div>`}
 
 const BR_OUT='M70 160C40 140 40 90 75 70C95 40 140 28 180 32C225 28 275 42 300 75C322 100 325 140 305 162C296 172 281 176 268 172C240 182 200 186 165 182C130 190 95 185 70 160Z';
 const BR_EXT='<path d="M262 172C250 195 275 212 300 200C318 190 312 168 295 166"/><path d="M246 178C249 198 247 220 241 240M228 180C232 200 230 222 224 240"/>';
@@ -1708,6 +1708,17 @@ function sheetCls(id,arch){const i=S.items.find(x=>x.id===id);if(!i)return;const
  <a class="lnk" style="display:block;margin-top:12px" data-act="cls_rules">كيف يعمل التصنيف؟</a>`);
  const f=$('#k_field');f.onchange=()=>{$('#k_nb').innerHTML=nbOpts(f.value,'')};
  $('#k_nb').onchange=e=>{if(e.target.value==='__new'){const n=prompt('اسم الرف الجديد');if(n&&n.trim()){const o=document.createElement('option');o.textContent=n.trim();e.target.insertBefore(o,e.target.lastElementChild);e.target.value=n.trim()}else e.target.value=''}}}
+function tpList(f,nb){const c={};S.items.forEach(x=>{if(x.field===f&&(x.notebook||'')===(nb||'')&&x.topic)c[x.topic]=(c[x.topic]||0)+1});(PREFS.subs&&PREFS.subs[f+'|'+nb]||[]).forEach(n=>{c[n]=c[n]||0});return Object.keys(c).sort((a,b)=>c[b]-c[a])}
+function sheetMove(id){const i=S.items.find(x=>x.id===id);if(!i)return;const tl=tpList(i.field,i.notebook);
+ openSheet(`<div class="hd"><h2>${ic('fold')} نقل الفائدة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card" style="font-size:15px;line-height:1.8;max-height:110px;overflow:auto"><b>${esc(i.title||'')}</b>${i.title?'<br>':''}${esc(cpBody(i).replace(i.title||'','').trim().slice(0,260))}</div>
+ <div class="spnote" style="margin:0 0 10px">مكانها الآن: ${libE(i.field)} ${esc(i.field)}${i.notebook?' › '+esc(i.notebook):''}${i.topic?' › '+esc(i.topic):''}</div>
+ ${i.notebook?`<label class="l" style="margin-top:0">إلى مجلد آخر في رف «${esc(i.notebook)}»</label><div class="cchips" style="flex-direction:row;flex-wrap:wrap">${tl.filter(t=>t!==i.topic).map(t=>`<button class="chip" data-act="mv_tp" data-id="${id}" data-t="${esc(t)}">📁 ${esc(t)}</button>`).join('')}${i.topic?`<button class="chip" data-act="mv_tp" data-id="${id}" data-t="">بلا مجلد</button>`:''}</div>`:''}
+ <label class="l">أو إلى مكان آخر</label><div id="mv_sg"><button class="btn ai w" data-act="mv_ai" data-id="${id}" style="width:100%">✨ اقترح لي المكان المناسب</button></div>
+ <div class="card"><label class="l" style="margin-top:0">المكتبة</label><select id="k_field" class="f">${SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>`<option ${d.n===i.field?'selected':''}>${esc(d.n)}</option>`).join('')}</select><label class="l">الرف</label><select id="k_nb" class="f">${nbOpts(i.field,i.notebook||'')}</select><label class="l">المجلد (اختياري)</label><input id="k_tp" class="f" list="k_tpl" value="${esc(i.topic||'')}" placeholder="اختر مجلداً أو اكتب اسماً جديداً"><datalist id="k_tpl">${tl.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+ <button class="btn w" data-act="pk_ok" data-id="${id}" data-k="mv">${ic('check')} نقل إلى هنا</button>
+ <p class="spnote" style="margin-top:8px">كل نقل تقوم به يُحفظ مثالاً يتعلم منه التصنيف المحكم، ويُسجَّل في «سجل النقل» فتستطيع التراجع عنه.</p>`);
+ const f=$('#k_field'),nb=$('#k_nb'),dl=()=>{$('#k_tpl').innerHTML=tpList(f.value,nb.value).map(t=>`<option value="${esc(t)}">`).join('')};f.onchange=()=>{nb.innerHTML=nbOpts(f.value,'');$('#k_tp').value='';dl()};nb.onchange=()=>{$('#k_tp').value='';dl()}}
 function sheetPick(id,k){const i=S.items.find(x=>x.id===id);if(!i)return;const f0=i.sg?i.sg.f:i.field,n0=i.sg?i.sg.nb:i.notebook;
  openSheet(`<div class="hd"><h2>اختر المكان</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card" style="font-size:15px;line-height:1.8;max-height:120px;overflow:auto">${esc(String(i.text).slice(0,400))}</div>
  <div class="card"><label class="l" style="margin-top:0">المكتبة</label><select id="k_field" class="f">${SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>`<option ${d.n===f0?'selected':''}>${esc(d.n)}</option>`).join('')}</select><label class="l">الرف</label><select id="k_nb" class="f">${nbOpts(f0,n0||'')}</select><label class="l">المجلد الفرعي (اختياري)</label><input id="k_tp" class="f" value=""></div>
@@ -1971,8 +1982,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.75';
+const APP_VER='1.76';
 const CHLOG=[
+['1.76','21 ديسمبر 2026','زر النقل على كل بطاقة',['أيقونة «نقل» بجانب النسخ والحذف على كل بطاقة في القائمة.','تفتح صفحة النقل: مجلدات الرف نفسه للنقل بضغطة، أو اختيار مكتبة ورف ومجلد آخر، مع زر «اقترح لي المكان المناسب».','كل نقل يُحفظ مثالاً يتعلم منه التصنيف المحكم، ويُسجَّل في سجل النقل مع إمكان التراجع.']],
 ['1.75','21 ديسمبر 2026','زر الرجوع، ومجلدات الرفوف، وحذف من البطاقة',['زر «رجوع» أعلى قائمة الفوائد: يعيدك إلى المكان الذي جئت منه (المكتبات أو الرئيسية)، أو من المجلد إلى الرف، ومن الرف إلى المكتبة.','داخل الرف صار سطر بالمجلدات وعدد الفوائد في كل مجلد، تضغط أحدها فتظهر فوائده وحدها.','قُسّمت 1,440 فائدة على مجلدات بحسب الموضوع في 12 رفاً كبيراً، منها الشعر والأدب بحسب أغراض الأبيات، والحكم والأمثال، وتطوير الذات.','أيقونتا النسخ والحذف ظاهرتان على كل بطاقة في القائمة، دون الحاجة إلى فتحها.']],
 ['1.74','21 ديسمبر 2026','المراجعة بخوارزمية FSRS',['صارت المراجعة المتباعدة تعمل بخوارزمية FSRS: تقدّر لكل بطاقة استقرارها وصعوبتها واحتمال تذكرك لها، وتعيدها قبل أن تنساها بقليل.','تختار نسبة التذكر المطلوبة من إعدادات المراجعة (90% موصى بها)، ويمكن الرجوع إلى SM-2.','البطاقات القديمة تنتقل تلقائياً عند أول مراجعة لها دون أن تفقد تاريخها.']],
 ['1.73','21 ديسمبر 2026','بطاقة لكل كتاب',['زر في الإعدادات ← المحتوى والتعلّم يقرأ صور «قائمة الكتب» بالذكاء، ويُنشئ لكل كتاب بطاقة مستقلة: الغلاف، والعنوان، والمؤلف، والناشر، والموضوع، وملخص إن كان الكتاب معروفاً. بطاقات الناشرين الأصلية تبقى كما هي.','حذف فائدة لا يحذف صورة تستعملها فائدة أخرى.']],
@@ -2165,7 +2177,9 @@ const A={
  aud_keep:async d=>{PREFS.audOk=(PREFS.audOk||[]).concat([d.id]).slice(-3000);const i=S.items.find(x=>x.id===d.id);if(i)clsLearn(i.text,{field:i.field,notebook:i.notebook,topic:i.topic},null,true);else await prefsSave();sheetAud()},
  aud_move:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;moveItem(i,{field:d.f,notebook:d.n},'مراجعة الاتساق');save();await clsLearn(i.text,{field:d.f,notebook:d.n},null,true);sheetAud();render()},
  aud_other:d=>sheetPick(d.id,'aud'),
- pk_ok:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v=clsRead();if(d.k==='srt'){i.sg=i.sg||{};srtApply(i,v,true);save();sheetSort();render();return}moveItem(i,v,d.k==='aud'?'مراجعة الاتساق':'نقل يدوي');save();await clsLearn(i.text,v,null,true);if(d.k==='aud')sheetAud();else closeSheet();render()},
+ pk_ok:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v=clsRead();if(d.k==='srt'){i.sg=i.sg||{};srtApply(i,v,true);save();sheetSort();render();return}if(d.k==='mv'&&v.field===i.field&&(v.notebook||'')===(i.notebook||'')&&(v.topic||'')===(i.topic||'')){toast('هي في هذا المكان أصلاً');return}moveItem(i,v,d.k==='aud'?'مراجعة الاتساق':'نقل يدوي');save();await clsLearn(i.text,v,null,true);if(d.k==='aud')sheetAud();else closeSheet();render();if(d.k==='mv')toast('نُقلت إلى '+(v.notebook||v.field)+(v.topic?' › '+v.topic:'')+' ✓')},
+ mv_item:d=>sheetMove(d.id),mv_tp:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v={field:i.field,notebook:i.notebook||'',topic:d.t};moveItem(i,v,'نقل يدوي');save();await clsLearn(i.text,v,null,true);closeSheet();render();toast(d.t?'نُقلت إلى مجلد '+d.t+' ✓':'أُخرجت من المجلد ✓')},
+ mv_ai:async d=>{const i=S.items.find(x=>x.id===d.id);const box=$('#mv_sg');if(!i||!box||isVault(i))return;if(!S.aiOn){toast('الذكاء الاصطناعي متوقف في الإعدادات');return}box.innerHTML='<div class="spnote">يقرأ الفائدة ويقارنها بدستور التصنيف…</div>';let s=null;try{s=await clsDecide(i)}catch(e){}if(!$('#mv_sg'))return;if(!s){box.innerHTML='<div class="spnote">تعذّر الاقتراح الآن، اختر المكان بنفسك.</div>';return}box.innerHTML=altChips(s,'cls_pick',d.id)+'<div class="spnote" style="margin:4px 0 0">اضغط اقتراحاً فيملأ الحقول بالأسفل، ثم «نقل إلى هنا».</div>'},
 
  cls_save:async d=>{const i=S.items.find(x=>x.id===d.id);const v=clsRead();const prev=QSUG[d.id];QSUG[d.id]=Object.assign(v,{src:'manual',why:'اخترته بنفسك'});qsSave();closeSheet();qnRefresh();if(i)await clsLearn(i.text,v,prev,prev&&prev.src==='ai'&&prev.conf!=='high');toast('اعتُمد التصنيف ✓ وسيتعلم منه');if(d.a)setTimeout(()=>qnArchive(d.id,null),200)},
  cls_move:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v=clsRead();const prev=QSUG[d.id];archUndo={id:i.id,prev:JSON.parse(JSON.stringify(i))};moveItem(i,v,'نقل يدوي لملاحظة سريعة');i.source_app='';delete QSUG[d.id];qsSave();save();closeSheet();render();await clsLearn(i.text,v,prev);toast('نُقلت إلى '+v.field+(v.notebook?' › '+v.notebook:'')+' ✓')},
