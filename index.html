@@ -338,7 +338,7 @@ details.c summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:15px}
 .b-poly .turn{transform-box:view-box;transform-origin:50% 50%;animation:turn 10s ease-in-out infinite alternate}
 @keyframes turn{0%{transform:perspective(600px) rotateY(-14deg)}100%{transform:perspective(600px) rotateY(14deg)}}
 @media (prefers-reduced-motion:reduce){.brain *{animation:none!important}}
-.nbs{margin-top:-2px}.tr .nbk span:first-child{font-weight:600}
+.nbs{margin-top:-2px}.it .m .ita{margin-inline-start:auto;gap:6px}.it .m .ita .qib{width:34px;height:34px;border-radius:10px}.it .m .ita .qib svg{width:17px;height:17px}.lbk{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 12px 7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.lbk .lbi{display:inline-flex}.lbk svg{width:18px;height:18px;transform:scaleX(-1)}.tr .nbk span:first-child{font-weight:600}
 
 /* brand + media */
 h1.brand{display:flex;align-items:center;gap:8px}h1.brand img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(90,200,255,.45))}h1.brand.bh{font-size:23px;gap:10px}h1.brand.bh img{width:54px;height:42px;filter:drop-shadow(0 0 8px rgba(90,200,255,.6)) drop-shadow(0 0 2px rgba(255,255,255,.35));animation:qglow 5.5s ease-in-out infinite;will-change:filter,transform}
@@ -856,7 +856,7 @@ function itemCard(i,term){
  ${i.topic?`<span class="bd">${esc(i.topic)}</span>`:''}
  ${i.links&&i.links.length?`<span class="bd">${ic('link').replace('class="i"','class="i" style="width:13px;height:13px"')} ${i.links.length}</span>`:''}
  ${i.idea?'<span class="bd" style="color:var(--accent)">خاطرة للمختبر</span>':''}
- ${i.fav?'<span style="color:var(--accent)">★</span>':''}</div></div>`}
+ ${i.fav?'<span style="color:var(--accent)">★</span>':''}${S.selMode?'':`<span class="qna ita"><button class="qib" data-act="i_copy" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="it_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button></span>`}</div></div>`}
 
 const BR_OUT='M70 160C40 140 40 90 75 70C95 40 140 28 180 32C225 28 275 42 300 75C322 100 325 140 305 162C296 172 281 176 268 172C240 182 200 186 165 182C130 190 95 185 70 160Z';
 const BR_EXT='<path d="M262 172C250 195 275 212 300 200C318 190 312 168 295 166"/><path d="M246 178C249 198 247 220 241 240M228 180C232 200 230 222 224 240"/>';
@@ -1104,16 +1104,27 @@ function vHome(){
  ${dm.length?`<div class="sec"><span>المكتبات</span></div><div class="dom">${dm.map(x=>`<div data-act="domain" data-f="${esc(x.n)}"><i style="background:${x.c}"></i><div><b>${esc(x.n)}</b><span>${x.n2} فائدة</span></div></div>`).join('')}</div>`:''}
  <div class="sec"><span>آخر ما أُضيف</span><a data-act="tab" data-t="lib">عرض الكل</a></div>
  ${S.items.length?S.items.slice(-3).reverse().map(i=>itemCard(i)).join(''):'<div class="empty">ابدأ بإضافة أول فائدة لك ✦</div>'}`}
+function tpfRow(){if(!S.fieldF||!S.nbF||(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF)))return '';
+ const c={};S.items.forEach(i=>{if(i.field===S.fieldF&&i.notebook===S.nbF&&i.topic){const k=i.topic.split(/\s*>\s*/)[0];c[k]=(c[k]||0)+1}});
+ const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);if(!ks.length)return '';
+ return `<div class="scroll nbs"><span class="chip ${!S.topicF?'on':''}" data-act="tpf" data-p="">📂 كل المجلدات</span>${ks.map(k=>`<span class="chip ${S.topicF===k?'on':''}" data-act="tpf" data-p="${esc(k)}">📁 ${esc(k)} <small style="opacity:.7">${c[k]}</small></span>`).join('')}</div>`}
+function libFrom(){if(S.tab!=='lib')S.from={t:S.tab,y:window.scrollY}}
+function libBack(){
+ const F=S.from,T={home:'الرئيسية',map:'المكتبات',studio:'الاستوديو',learn:'التعلّم',review:'المراجعة',cal:'التقويم'};
+ let t='';if(S.nbF&&S.topicF)t='رجوع إلى '+S.nbF;else if(F&&T[F.t])t='رجوع إلى '+T[F.t];else if(S.nbF)t='رجوع إلى '+S.fieldF;else if(S.fieldF||S.topicF)t='كل الفوائد';
+ return t?`<button class="lbk" data-act="lib_back"><span class="lbi">${ic('chev')}</span>${esc(t)}</button>`:'';
+}
 function vLib(){
  const l=S.items.filter(matches).slice().reverse();if(S.nbF===FU_NB)l.sort((a,b)=>(fuOpen(a)?a.fu.due:9e15)-(fuOpen(b)?b.fu.due:9e15));
  const used=DOMAINS.filter(d=>S.items.some(i=>i.field===d.n));
- return `<div class="searchbar">${ic('search')}<input id="q" placeholder="ابحث في الفوائد والمصادر والرفوف…" value="${esc(S.q)}" type="search"></div>
+ return `${libBack()}<div class="searchbar">${ic('search')}<input id="q" placeholder="ابحث في الفوائد والمصادر والرفوف…" value="${esc(S.q)}" type="search"></div>
  <button class="btn ai w" style="width:100%;margin:0 0 10px" data-act="ask_open">💬 اسأل مكتبتك</button>
  <div class="scroll"><span class="chip ${!S.fieldF?'on':''}" data-act="field" data-f="">الكل</span>${used.map(d=>`<span class="chip ${S.fieldF===d.n?'on':''}" data-act="field" data-f="${esc(d.n)}">${libE(d.n)} ${esc(d.n)}</span>`).join('')}</div>
  ${S.fieldF?(()=>{const nbs=mostCommon(S.items.filter(i=>i.field===S.fieldF).map(i=>i.notebook));return nbs.length?`<div class="scroll nbs"><span class="chip ${!S.nbF?'on':''}" data-act="nb" data-f="">كل الرفوف</span>${nbs.map(n=>`<span class="chip ${S.nbF===n?'on':''}" data-act="nb" data-f="${esc(n)}">${shelfIc(S.fieldF,n)} ${esc(n)}</span>`).join('')}</div>`:''})():''}
  ${S.fieldF&&S.nbF&&!(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF))?(()=>{const p=shImg(S.fieldF,S.nbF);return `<div class="shban">${p?`<img class="shbig" data-sp="${esc(p)}" alt="">`:`<span class="shemo">${shelfE(S.nbF)}</span>`}<div class="sht"><b>${esc(S.nbF)}</b><small>${esc(S.fieldF)}</small></div>${S.nbF===SORT_SH?`<button class="btn ai" data-act="srt_open">✨ فرز</button>`:''}<button class="btn s" data-act="shimg_pick">🖼 ${p?'تغيير':'صورة'} الرف</button></div>`})():''}
+ ${tpfRow()}
  ${stageFilterRow()}
- ${S.topicF?`<div class="row" style="margin-bottom:8px"><span class="chip on" data-act="topicclr">${esc(S.topicF)} ${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</span></div>`:''}
+ ${S.topicF&&!S.nbF?`<div class="row" style="margin-bottom:8px"><span class="chip on" data-act="topicclr">${esc(S.topicF)} ${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</span></div>`:''}
  <div class="row" style="justify-content:space-between;margin:2px 0 8px"><span style="font-size:13px;color:var(--muted)">${l.length} نتيجة</span><a style="color:var(--primary);cursor:pointer;font-size:14px" data-act="selmode">${S.selMode?'إلغاء التحديد':'تحديد'}</a></div>
  ${S.selMode?`<div class="selbar"><span>${S.sel.size} محددة</span><span style="margin-right:auto"></span><a data-act="selall" style="cursor:pointer">تحديد الكل</a>${S.sel.size?`<a data-act="cp_many" style="cursor:pointer">نسخ</a>`:''}<a data-act="tab" data-t="studio" style="cursor:pointer;font-weight:700">إلى الاستوديو ‹</a></div>`:''}
  <div id="list">${l.length?l.slice(0,listLim(l)).map(i=>itemCard(i,S.q)).join(''):'<div class="empty">لا نتائج.</div>'}</div>${l.length>S.lim?`<button class="btn g w more" data-act="more" style="margin-top:10px">عرض المزيد (${l.length-S.lim} متبقية)</button>`:''}`}
@@ -2484,8 +2495,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.74';
+const APP_VER='1.75';
 const CHLOG=[
+['1.75','21 ديسمبر 2026','زر الرجوع، ومجلدات الرفوف، وحذف من البطاقة',['زر «رجوع» أعلى قائمة الفوائد: يعيدك إلى المكان الذي جئت منه (المكتبات أو الرئيسية)، أو من المجلد إلى الرف، ومن الرف إلى المكتبة.','داخل الرف صار سطر بالمجلدات وعدد الفوائد في كل مجلد، تضغط أحدها فتظهر فوائده وحدها.','قُسّمت 1,440 فائدة على مجلدات بحسب الموضوع في 12 رفاً كبيراً، منها الشعر والأدب بحسب أغراض الأبيات، والحكم والأمثال، وتطوير الذات.','أيقونتا النسخ والحذف ظاهرتان على كل بطاقة في القائمة، دون الحاجة إلى فتحها.']],
 ['1.74','21 ديسمبر 2026','المراجعة بخوارزمية FSRS',['صارت المراجعة المتباعدة تعمل بخوارزمية FSRS: تقدّر لكل بطاقة استقرارها وصعوبتها واحتمال تذكرك لها، وتعيدها قبل أن تنساها بقليل.','تختار نسبة التذكر المطلوبة من إعدادات المراجعة (90% موصى بها)، ويمكن الرجوع إلى SM-2.','البطاقات القديمة تنتقل تلقائياً عند أول مراجعة لها دون أن تفقد تاريخها.']],
 ['1.73','21 ديسمبر 2026','بطاقة لكل كتاب',['زر في الإعدادات ← المحتوى والتعلّم يقرأ صور «قائمة الكتب» بالذكاء، ويُنشئ لكل كتاب بطاقة مستقلة: الغلاف، والعنوان، والمؤلف، والناشر، والموضوع، وملخص إن كان الكتاب معروفاً. بطاقات الناشرين الأصلية تبقى كما هي.','حذف فائدة لا يحذف صورة تستعملها فائدة أخرى.']],
 ['1.72','21 ديسمبر 2026','التصنيف المحكم',['دستور التصنيف: تعريف لكل مكتبة ورف، فيه ما يدخل وما لا يدخل وأين يذهب، ويُعدَّل من الإعدادات ← البيانات.','القرار يمر بخطوات ثابتة: القاعدة، ثم الدستور، ثم النظائر (أين وُضعت أقرب الفوائد)، ثم تصحيحاتك، بنموذج أدق.','ميزان ثقة: ما تيقّنه يُعتمد، وما تردد فيه يعرض عليك اقتراحاته بأسبابها لتختار، ويتعلم من اختيارك.','سجل النقل: كل نقل بمصدره ووجهته وسببه، مع الإرجاع والبحث «أين ذهبت فائدتي؟».','مراجعة الاتساق: تكشف بالمعنى الفوائد التي تبدو في غير رفها، بلا كلفة ذكاء.']],
@@ -2611,7 +2623,7 @@ ${setSecBody(cur[0])}`);
  nw.forEach(i=>S.items.push(unrow(i)));save();render();toast('استُرجعت '+nw.length+' فائدة ✓');f.value=''}catch(e){toast('ملف غير صالح')}};r.readAsText(file)}}
 /* ---------- actions ---------- */
 const A={
- qsearch:()=>goSearch(),tab:d=>{S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
+ qsearch:()=>goSearch(),lib_back:()=>{const F=S.from;if(S.nbF&&S.topicF){S.topicF='';window.scrollTo(0,0);render();return}if(F){S.from=null;S.fieldF='';S.nbF='';S.topicF='';S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0));return}if(S.nbF&&S.topicF)S.topicF='';else if(S.nbF)S.nbF='';else{S.fieldF='';S.topicF=''}window.scrollTo(0,0);render()},tab:d=>{S.from=null;S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
  new:()=>sheetCapture(),
  close:closeSheet,
  theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
@@ -2629,8 +2641,8 @@ const A={
  selideas:()=>{S.sel=new Set(S.items.filter(i=>i.idea).map(i=>i.id));render()},
  selfav:()=>{S.sel=new Set(S.items.filter(i=>i.fav).map(i=>i.id));render()},
  tolib:()=>{S.tab='lib';S.selMode=true;render()},
- field:d=>{S.fieldF=d.f;S.nbF='';render()},
- nb:d=>{S.nbF=d.f;render()},
+ field:d=>{S.fieldF=d.f;S.nbF='';S.topicF='';render()},
+ nb:d=>{S.nbF=d.f;S.topicF='';render()},tpf:d=>{S.topicF=d.p;render()},
  i_fu:d=>sheetFU(d.id),
  dup_open:()=>{openSheet('<div class="hd"><h2>🧹 كشف المكررات</h2></div><p class="muted">جارٍ الفحص…</p>');setTimeout(()=>sheetDups(true),30)},dup_go:()=>dupGo(),more:()=>{S.lim=(S.lim||60)+120;render()},
  anb_open:()=>{ANB.plan=null;anbSheet()},anb_go:()=>anbGo().catch(e=>{ANB.run=false;toast('تعذّر: '+e.message)}),
@@ -2650,9 +2662,9 @@ const A={
  fu_snz:(d,el,e)=>{e&&e.stopPropagation();const i=S.items.find(x=>x.id===d.id);if(!fuOpen(i))return;const t=new Date(Math.max(i.fu.due,Date.now()));t.setDate(t.getDate()+7);t.setHours(9,0,0,0);i.fu.due=t.getTime();fuLog(i,'أُجّلت أسبوعاً');save();render();toast('أُجّلت إلى '+fuLabel(i))},
  shimg_pick:()=>sheetShelfImg(),
  shimg_set:async d=>{PREFS.shelfImg=PREFS.shelfImg||{};const k=S.fieldF+'|'+S.nbF;if(d.p)PREFS.shelfImg[k]=d.p;else delete PREFS.shelfImg[k];closeSheet();render();await prefsSave();toast(d.p?'تم تعيين صورة الرف ✓':'أُزيلت صورة الرف')},
- nbgo:(d,el,e)=>{e.stopPropagation();S.tab='lib';S.fieldF=d.f;S.nbF=d.n;S.topicF='';render()},
+ nbgo:(d,el,e)=>{e.stopPropagation();libFrom();S.tab='lib';window.scrollTo(0,0);S.fieldF=d.f;S.nbF=d.n;S.topicF='';render()},
  vault_open:()=>sheetVault(),vault_go:()=>vaultGo(),vault_lock:()=>vaultLock(false),newlib:()=>sheetNewLib(),gp_focus:(d,el)=>{el.classList.toggle('on');const g=genPref();const box=el.parentElement;g.focus=[...box.querySelectorAll('.chip.on')].map(c=>c.dataset.v);gpSave(g)},nl_save:()=>saveNewLib(),newshelf:d=>newShelf(d.f),newsub:(d,el,e)=>{if(e)e.stopPropagation();newSub(d.f,d.n)},domain:d=>{S.tab='lib';S.fieldF=d.f;S.nbF='';S.topicF='';render()},
- topic:(d,el,e)=>{e.stopPropagation();S.tab='lib';S.topicF=d.p;S.fieldF='';S.nbF='';render()},
+ topic:(d,el,e)=>{e.stopPropagation();libFrom();S.tab='lib';window.scrollTo(0,0);S.topicF=d.p;S.fieldF='';S.nbF='';render()},
  topicclr:()=>{S.topicF='';render()},
  rv_deck:d=>{S.deck=d.k;try{localStorage.setItem('deck',d.k)}catch(e){}render()},rv_start:()=>{S.rvOn=true;S.rv={show:false,typed:''};window.scrollTo(0,0);render()},rv_home:()=>{if(S.rvOn)markStudyDay();S.rvOn=false;render()},
  rv_show:()=>{const t=$('#rv_typed');S.rv={show:true,typed:t?t.value.trim():''};render()},rv_g:d=>{srsGrade(d.id,+d.g);markStudyDay()},rv_undo:()=>srsUndoLast(),rv_now:d=>{S.rvForce=d.id;render()},
@@ -2683,6 +2695,7 @@ const A={
  cls_move:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v=clsRead();const prev=QSUG[d.id];archUndo={id:i.id,prev:JSON.parse(JSON.stringify(i))};moveItem(i,v,'نقل يدوي لملاحظة سريعة');i.source_app='';delete QSUG[d.id];qsSave();save();closeSheet();render();await clsLearn(i.text,v,prev);toast('نُقلت إلى '+v.field+(v.notebook?' › '+v.notebook:'')+' ✓')},
  cls_forget:async()=>{if(!confirm('نسيان كل أمثلة التصحيح التي تعلّم منها التصنيف؟'))return;PREFS.clsEx=[];await prefsSave();closeSheet();toast('نُسيت')},
  qn_cp:d=>{const i=S.items.find(x=>x.id===d.id);if(i)copyText(i.text)},qn_del:d=>{const i=S.items.find(x=>x.id===d.id);if(!i||!confirm('حذف هذه الملاحظة نهائياً؟'))return;const dm=(i.media||[]).filter(m=>m.p).map(m=>m.p);if(dm.length&&sb)sb.storage.from('media').remove([...new Set(dm)]);S.items=S.items.filter(x=>x.id!==d.id);S.items.forEach(x=>x.links=(x.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);delete QSUG[d.id];qsSave();save();render();toast('حُذفت ✓')},
+ it_del:d=>{const i=S.items.find(x=>x.id===d.id);if(!i||!confirm('حذف هذه الفائدة نهائياً؟\n«'+String(i.title||cpBody(i)).slice(0,60)+'»'))return;const used=new Set();S.items.forEach(x=>{if(x.id!==d.id)(x.media||[]).forEach(m=>m.p&&used.add(m.p))});const dm=[...new Set((i.media||[]).filter(m=>m.p).map(m=>m.p))].filter(p=>!used.has(p));if(dm.length&&sb)sb.storage.from('media').remove(dm);S.items=S.items.filter(x=>x.id!==d.id);S.items.forEach(x=>x.links=(x.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);save();render();toast('حُذفت ✓')},
  c_del:d=>{if(confirm('حذف هذه الفائدة نهائياً؟')){const dm=((S.items.find(i=>i.id===d.id)||{}).media||[]).filter(m=>m.p).map(m=>m.p).concat(capMedia.filter(m=>m.p).map(m=>m.p));capNew=[];{const used=new Set();S.items.forEach(x=>{if(x.id!==d.id)(x.media||[]).forEach(m=>m.p&&used.add(m.p))});const dm2=[...new Set(dm)].filter(p=>!used.has(p));if(dm2.length&&sb)sb.storage.from('media').remove(dm2)}S.items=S.items.filter(i=>i.id!==d.id);S.items.forEach(i=>i.links=(i.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);save();closeSheet();render()}},
  c_ai:async(d,el)=>{const t=$('#c_text').value.trim();if(!t){toast('اكتب الفائدة أولاً');return}el.disabled=true;el.textContent='جارٍ التصنيف…';
   try{const j=parseJSON(await ai('classify',{ex:clsEx(),text:t,topics:topics(),shelves:SHELVES.map(d=>({n:d.n,nb:[...new Set([...d.nb,...S.items.filter(i=>i.field===d.n).map(i=>i.notebook).filter(Boolean)])]}))}));if(j){const m={field:'c_field',type:'c_type',degree:'c_degree',topic:'c_topic',source:'c_source',author:'c_author',volume:'c_volume'};Object.entries(m).forEach(([k,id])=>{if(j[k]&&$('#'+id)){const el2=$('#'+id);if(el2.tagName==='SELECT'){if([...el2.options].some(o=>o.text===j[k]))el2.value=j[k]}else el2.value=j[k]}});if(j.field){$('#c_notebook').innerHTML=nbOpts($('#c_field').value,'');dirty.add('c_field')}if(j.notebook){setNb(j.notebook);dirty.add('c_notebook')}if(j.tags&&j.tags.length)$('#c_tags').value=j.tags.join('، ');if(j.title&&!$('#c_title').value.trim())$('#c_title').value=j.title;if(j.icon&&!capIconManual){capIcon=j.icon;$('#c_iconbtn').textContent=capIcon}toast('صُنّفت ✓')}}catch(e){toast('تعذّر الذكاء، استخدم الاقتراحات المحلية')}
@@ -3266,7 +3279,7 @@ Object.assign(A,{menu:()=>drwOpen(),drw_x:()=>drwClose(),
   if(k==='nav'){A.tab({t:v});return}
   if(k==='ln'){S.lnSec=v;A.tab({t:'learn'});return}
   if(k==='st'){S.stSec=v;A.tab({t:'studio'});return}
-  if(k==='box'||k==='fu'){S.fieldF='صندوق الأفكار';S.nbF=k==='fu'?FU_NB:'';S.q='';A.tab({t:'lib'});return}
+  if(k==='box'||k==='fu'){const y=window.scrollY;S.fieldF='صندوق الأفكار';S.nbF=k==='fu'?FU_NB:'';S.q='';A.tab({t:'lib'});S.from={t:'home',y};render();return}
   if(k==='act'){A[v]&&A[v]({});return}
   if(k==='tabs'){sheetTabs();return}
   if(k==='set'){sheetSettings('');return}},
