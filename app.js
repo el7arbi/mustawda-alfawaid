@@ -231,7 +231,7 @@ function ibxRows(){const R=[],now=Date.now(),L=S.items.filter(i=>!isVault(i));
  if(wkDue())R.push({cat:'lib',pri:2,ic:'🗓',lab:'حان موعد مراجعتك الأسبوعية',v:null,act:'inbox',k:'a',btn:`<button data-act="wk_done">أنهيتها ✓</button>`});
  const P=L.filter(pendHas).length,Sr=L.filter(inSort).length;if(P)R.push({cat:'lib',pri:4,ic:'⏳',lab:'بانتظار اعتمادك',v:P,act:'inbox',k:'p'});if(Sr)R.push({cat:'lib',pri:5,ic:'🧺',lab:'بطاقات للفرز',v:Sr,act:'inbox',k:'s'});
  const LE=L.filter(i=>i.lab&&i.lab.st==='eval').length;if(LE)R.push({cat:'lib',pri:4,ic:'🧪',lab:'أفكار تنتظر قرارك',v:LE,act:'ibx_lab',k:''});
- const F=L.filter(fuDue).length;if(F)R.push({cat:'me',pri:3,ic:'🔔',lab:'متابعات مستحقة',v:F,act:'inbox_fu',k:''});try{R.push(...pwInbox())}catch(e){}
+ const F=L.filter(fuDue).length;if(F)R.push({cat:'me',pri:3,ic:'🔔',lab:'متابعات مستحقة',v:F,act:'inbox_fu',k:''});try{R.push(...pwInbox())}catch(e){}try{if(stMonthly())R.push({cat:'lib',pri:3,ic:'📊',lab:'المراجعة الشهرية للمنشورات',v:null,act:'st_open',k:'',btn:`<button data-act="st_rev_done">أنهيتها ✓</button>`})}catch(e){}
  const TL=L.filter(tskLate).length,TT=L.filter(i=>tskOpen(i)&&!tskLate(i)&&i.task.due&&dayKey(i.task.due)===dayKey(now)).length;if(TL)R.push({cat:'me',pri:1,ic:'⏰',lab:'مهام فات موعدها',v:TL,act:'inbox_pg',k:'me'});if(TT)R.push({cat:'me',pri:2,ic:'✅',lab:'مهام اليوم',v:TT,act:'inbox_pg',k:'me'});
  return R.sort((a,b)=>a.pri-b.pri)}
 function inboxHTML(){if(!S.items.length)return '';const R=ibxRows(),n=R.reduce((s,r)=>s+(r.v||1),0);
@@ -2250,7 +2250,7 @@ const SET_SECS=[
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
 const APP_VER='1.91';
 const CHLOG=[
-['1.91','21 ديسمبر 2026','المحتوى والنشر',['فرع مستقل «📣 المحتوى والنشر» في أعلى الاستوديو، يجمع: منشور اليوم، ومنشورات الأسبوع، والتوليد بالذكاء، والنشر المباشر وسجله، والأفكار التي قررت نشرها، وحصاد الأسبوع للقناة، وسياسة النشر، والحسابات المربوطة']],
+['1.91','21 ديسمبر 2026','المحتوى والنشر',['فرع مستقل «📣 المحتوى والنشر» في أعلى الاستوديو، يجمع: منشور اليوم، ومنشورات الأسبوع، والتوليد بالذكاء، والنشر المباشر وسجله، والأفكار التي قررت نشرها، وحصاد الأسبوع للقناة، وسياسة النشر، والحسابات المربوطة','صفحة «📊 الإحصاءات»: أعداد المتابعين وتغيّرها، ومؤشرات سياسة النشر (الإرسال لكل 1000 وصول، والحفظ، والردود)، وحسب الصيغة والمحور، وتجربة الأوقات، والأفضل والأضعف، مع جلب تلقائي من إنستغرام وإكس، وخانات سريعة لأرقام فيسبوك والقناة','تذكير بالمراجعة الشهرية في الوارد أول سبت من كل شهر، وزر يقرأ الأرقام ويقترح ما نغيّره']],
 ['1.90','21 ديسمبر 2026','مكان المنشورات',['بطاقة «📣 منشور اليوم» في الرئيسية: اعتمده أو راجعه أو انشره منها مباشرة','منشورات الأسبوع أول ما تراه في «الاستوديو»، بأيامها السبعة وحالة كل منشور']],
 ['1.89','21 ديسمبر 2026','منشورات الأسبوع',['دفعة أسبوعية بحسب «سياسة النشر ومنهجيته»: 7 منشورات من فوائدك بنسب المحاور (الأسرة 45%، النفس والمهارات 30%، القيم والحكم 20%، القانون الأسري 5%)، وجدولها: كاروسيل وريلز وبطاقة الجمعة','تُجهَّز تلقائياً حين تفتح التطبيق من يوم السبت، ولكل منشور نسخة لإنستغرام (وشرائح الكاروسيل أو نص الريلز) وفيسبوك وإكس وقناة واتساب','تعتمد كل منشور أو تراجعه أو تكتب ملاحظاتك فيُعاد صياغته، أو تستبدل فائدته، أو تتخطاه، أو «اعتمد الكل»','الأفكار التي قررت في المختبر أن تكون «منشوراً» تتقدّم في الاختيار، ولا تتكرر فائدة نُشرت من قبل','منشور اليوم يظهر في الوارد، و«📣 انشر» يفتح نافذة النشر بنصوص الدفعة، ثم «✓ نشرتُه»','حصاد الأسبوع لقناة «مودة ورحمة» يُبنى يوم الجمعة مما نشرته، وزر «✍️ إلى منشورات الأسبوع» في كل بطاقة','المحرر: أزرار أكبر بأيقونات بلون التطبيق، والترقيم في زر واحد (أرقام عربية، أرقام، حروف أبجدية)، والتنقيط في زر واحد (نقطة، دائرة، مربع، شرطة، صح، سهم)، وزر «ضبط الطرفين»، والشريط يختفي حين تنزل عن مربع الكتابة ويعود حين ترجع إليه']],
 ['1.88','21 ديسمبر 2026','مختبر الأفكار',['«🧪 إلى المختبر» في كل بطاقة: يصوغ الفكرة ويصنّفها، ويكشف المكرر والمتصل بها من سجل الأفكار ومن مكتبتك كلها، ويفرّق بين التشابه الظاهري والارتباط الفعلي','التقييم بمعاييرك الأربعة (القيمة، الجدة، الفائدة المضافة، الجودة) منفردة وداخل وحدتها، مع القوة والضعف وما ينقصها، وزوايا إبداعية لتطويرها، والمخرج المناسب لحجمها','قرارك: أعمل عليها الآن، احتفظ، ضمّها إلى وحدة، ادمجها، رافد لفكرة، حوّلها إلى منشور، حوّلها إلى مشروع ببطاقة إحالة تُنسخ لـClaude، أو ارفضها واحذفها ويبقى رقمها محجوزاً','المختبر هو السجل المركزي للأفكار بأرقامها التسلسلية، ونُقلت إليه فكرتا السجل السابق (1 و2)','«الوارد» يعرض الأفكار التي تنتظر قرارك','المربع الملوّن: قسم «📅 من تقويمك» يعرض مواعيدك أنت فقط، أما المواعيد التي أنشأها التطبيق (المراجعة الأسبوعية، المحاضرات، الاختبارات) فمكانها «الوارد»، وتبقى في تقويم Google بتنبيهاتها','طبيعة لكل ما تكتبه: 📚 فائدة · 💡 فكرة · 💭 خاطرة · ✅ مهمة. يقترحها التطبيق وأنت تكتب، وتغيّرها بضغطة، ولكل طبيعة مسار','زر «🧪 احفظ واختبرها» في نافذة الكتابة: يحفظ الفكرة ويرسلها إلى المختبر مباشرة','الخاطرة تُحفظ كما هي بلا تقييم، ويمكن ترقيتها إلى فكرة بزر واحد','المهام: موعد وحالة (لم تبدأ · جارية · أُنجزت) ورف «المهام»، وتظهر في الوارد › الشخصي مع زر «＋ مهمة»، ويمكن إضافتها إلى التقويم بتنبيه','محرّر منسّق: يتحول «-» أو «١.» أو «[]» أو «#» أو «>» إلى قائمة أو عنوان أو اقتباس وأنت تكتب، وزر «Aa أدوات التنسيق» يُظهر شريط الأدوات ويخفيه، ويتذكر اختيارك: تراجع وإعادة، ترقيم وتنقيط وقائمة مهام، عريض ومائل وتسطير، عنوان واقتباس وفاصل وإزاحة، تمييز بالقلم ولون الخط ورابط، ومسح التنسيق. ويُحفظ النص نظيفاً للبحث والذكاء والتصدير','أزرار التعديل والنسخ والمفضلة والبطاقة والنقل صارت أعلى نافذة البطاقة، ومعها صف الطبيعة']],
@@ -3548,6 +3548,7 @@ const pwDate=(w,d)=>new Date(w.sat+d*DAY+12*36e5);
 async function pwBuild(force){if(PW_BUSY)return;if(!S.aiOn){toast('فعّل الذكاء من الإعدادات أولاً');return}
  const sat=pwSat(),k=dayKey(sat);if(pwCur()&&!force)return;
  const used=new Set();const slots=pwPlan(sat).map(([p,f],d)=>{let it=pwPick(p,used);if(!it&&p==='law')it=pwPick('fam',used);if(it)used.add(it.id);return {d,p,f,id:it?it.id:'',st:it?'gen':'empty'}});
+ if(PREFS.pubw&&PREFS.pubw.k!==k){const H=PREFS.pubHist||(PREFS.pubHist=[]);H.unshift(PREFS.pubw);if(H.length>12)H.length=12}
  PREFS.pubw={k,sat,at:Date.now(),slots};prefsSave();render();pwRefresh();
  PW_BUSY=true;try{for(const s of slots)if(s.id)await pwGen(k,s.d)}finally{PW_BUSY=false}toast('✍️ منشورات الأسبوع جاهزة لاعتمادك')}
 async function pwGen(k,d,note){let s=pwSlot(k,d);if(!s||!s.id)return;const i=S.items.find(x=>x.id===s.id);if(!i){s.st='empty';return}
@@ -3615,6 +3616,7 @@ function vCont(){const pq=S.items.filter(i=>i.lab&&i.lab.pubq&&i.lab.st==='post'
  <div class="setlist">${row('st_sec','✨','التوليد بالذكاء','كابشن، كاروسيل، نص ريل، مقال، مخطط محاضرة من الفوائد المحددة',' data-p="gen"')}
  ${row('st_sec','📤','النشر المباشر وسجل ما نُشر','إنستغرام وإكس وقناة واتساب',' data-p="pub"')}
  ${row('lab_list','💡','أفكار قررتَ نشرها',pq?pq+' فكرة من مختبر الأفكار، وتتقدّم في دفعة الأسبوع':'ما تحوّله في المختبر إلى «منشور» يظهر هنا',' data-s="post"')}
+ ${row('st_open','📊','الإحصاءات','المتابعون، والإرسال لكل 1000 وصول، والأفضل والأضعف، وتجربة الأوقات')}
  ${row('pw_open','📮','حصاد الأسبوع لقناة «مودة ورحمة»','يُبنى يوم الجمعة مما نشرته')}
  ${row('pub_doc','📜','سياسة النشر ومنهجيته','المحاور ونسبها، الجدول والأوقات، الضوابط التحريرية')}
  ${row('settings','🔗','الحسابات المربوطة','ربط إنستغرام وإكس للنشر المباشر')}</div>`}
@@ -3642,6 +3644,68 @@ Object.assign(A,{pub_doc:()=>window.open(PUB_DOC,'_blank','noopener'),pw_open:()
  i_pw:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const w=pwCur();if(!w){toast('جهّز دفعة الأسبوع أولاً');sheetWeek();return}if(w.slots.some(s=>s.id===i.id)){toast('هي في دفعة هذا الأسبوع');sheetWeek();return}
   const p=pwPil(i)||'val';const free=w.slots.filter(s=>s.st!=='done'&&s.st!=='ok'&&s.st!=='gen');const s=free.find(x=>x.p===p)||free.find(x=>x.st==='empty'||x.st==='skip')||free[0];if(!s){toast('لا مكان: كل منشورات الأسبوع معتمدة');return}
   if(!confirm(`تضعها في منشور ${PW_DAYS[s.d]} (${PW_PIL[s.p][1]} · ${PW_FMT[s.f][1]}) بدل ما فيه؟`))return;s.id=i.id;s.tx=null;s.st='gen';prefsSave();sheetWeek();pwGen(w.k,s.d)}});
+
+/* ---------- إحصاءات المنشورات (v1.91) — المؤشرات من «سياسة النشر ومنهجيته» ---------- */
+let STB=null,STBUSY=false;
+const stNum=n=>n==null||isNaN(n)?'—':new Intl.NumberFormat('en',{maximumFractionDigits:n<10?1:0}).format(n);
+const stAvg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const sendsK=m=>m&&m.reach?(m.shares||0)/m.reach*1000:null;
+async function stLoad(withX){if(STBUSY)return;STBUSY=true;try{
+ let posts=[];try{const {data}=await sb.from('social_posts').select('platform,post_id,item_id,url,created_at').order('created_at',{ascending:false}).limit(200);posts=data||[]}catch(e){}
+ const xids=posts.filter(p=>p.platform==='x').map(p=>p.post_id).slice(0,50);
+ const r=await socApi('stats',{ig:true,x:!!withX,xids});
+ const st=PREFS.stats||(PREFS.stats={hist:[]});st.at=Date.now();st.posts=posts.map(p=>({pl:p.platform,pid:p.post_id,item:p.item_id,url:p.url,ts:p.created_at}));
+ if(r.ig&&!r.ig.err){st.ig=r.ig}else if(r.ig)st.igErr=r.ig.err;
+ if(r.x&&!r.x.err){st.x=r.x;st.xAt=Date.now()}else if(r.x)st.xErr=r.x.err;
+ if(r.ig&&!r.ig.err)delete st.igErr;if(r.x&&!r.x.err)delete st.xErr;
+ const k=dayKey(Date.now()),h=st.hist.find(x=>x.d===k)||(st.hist.push({d:k}),st.hist[st.hist.length-1]);if(st.ig&&st.ig.acc)h.ig=st.ig.acc.followers;if(st.x&&st.x.acc)h.x=st.x.acc.followers;
+ if(st.hist.length>400)st.hist.splice(0,st.hist.length-400);prefsSave()}catch(e){toast('تعذّر جلب الأرقام: '+(e.message||e))}finally{STBUSY=false}}
+function stDelta(k){const H=((PREFS.stats||{}).hist||[]).filter(x=>x[k]!=null);if(H.length<2)return '';const last=H[H.length-1],wk=H.filter(x=>x.d<=dayKey(Date.now()-7*DAY)).pop()||H[0];const d=last[k]-wk[k];return d?`<small class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${stNum(Math.abs(d))} خلال ${wk===H[0]&&H[0].d>dayKey(Date.now()-7*DAY)?'المدة المسجلة':'أسبوع'}</small>`:'<small>ثابت</small>'}
+function stJoin(){const st=PREFS.stats||{},M=(st.ig&&st.ig.media)||[],P=st.posts||[];
+ // ربط منشورات الأسابيع بالوسائط: عبر سجل النشر (item_id) أولاً
+ const byPid={};M.forEach(m=>byPid[m.id]=m);const rows=[];
+ const weeks=[PREFS.pubw,...(PREFS.pubHist||[])].filter(Boolean);
+ weeks.forEach(w=>w.slots.forEach(s=>{if(s.st!=='done')return;const p=P.find(x=>x.pl==='ig'&&x.item===s.id);const m=p&&byPid[p.pid];rows.push({w,s,m,i:S.items.find(x=>x.id===s.id)})}));
+ return rows}
+function sheetStats(){const st=PREFS.stats||{},ig=st.ig,x=st.x,M=(ig&&ig.media)||[],m30=M.filter(m=>new Date(m.ts)>Date.now()-30*DAY),man=st.man||{};
+ const rows=stJoin(),k=(a,f)=>stAvg(a.map(f));
+ const best=[...m30].filter(m=>m.reach).sort((a,b)=>sendsK(b)-sendsK(a));
+ const pil=Object.keys(PW_PIL).map(p=>{const R=rows.filter(r=>r.s.p===p&&r.m);return [p,R.length,k(R,r=>r.m.reach),k(R,r=>sendsK(r.m))]}).filter(r=>r[1]);
+ const fmt=['car','reel','img'].map(t=>{const R=m30.filter(m=>m.type===t&&m.reach);return [t,R.length,k(R,m=>m.reach),k(R,m=>sendsK(m)),k(R,m=>m.saved)]}).filter(r=>r[1]);
+ const hr=[['قبل العصر',m=>new Date(m.ts).getHours()<15],['بعد العصر',m=>new Date(m.ts).getHours()>=15]].map(([n,f])=>{const R=m30.filter(m=>m.reach&&f(m));return [n,R.length,k(R,m=>m.reach)]}).filter(r=>r[1]);
+ const FN={car:'كاروسيل',reel:'ريلز',img:'صورة'};const mc=(t,v,sub)=>`<div class="stc"><small>${t}</small><b>${v}</b>${sub||''}</div>`;
+ const done=rows.slice(0,14);
+ openSheet(`<div class="hd" id="stsheet"><h2>📊 إحصاءات المنشورات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="spnote" style="margin:-4px 0 8px">${st.at?'آخر تحديث: '+nf({day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(st.at)):'لم تُجلب الأرقام بعد'} · المؤشرات بحسب سياسة النشر، والمراجعة شهرية لا يومية</div>
+ <div class="row" style="gap:8px;margin-bottom:10px"><button class="btn s" style="flex:1" data-act="st_load" ${STBUSY?'disabled':''}>${STBUSY?'يجلب…':'↻ حدّث أرقام إنستغرام'}</button><button class="btn g" data-act="st_loadx" title="قراءة إكس تستهلك من رصيد X API">↻ إكس</button></div>
+ ${st.igErr?`<div class="card warn">⚠️ إنستغرام: ${esc(st.igErr)}</div>`:''}${ig&&ig.insErr?`<div class="card warn">⚠️ عدد المتابعين يصل، أما تفاصيل كل منشور فتحتاج صلاحية «الإحصاءات» في ربط إنستغرام. أعد الربط من الإعدادات وفعّلها إن طلبها منك. (${esc(ig.insErr.slice(0,90))})</div>`:''}${st.xErr?`<div class="card warn">⚠️ إكس: ${esc(st.xErr)}</div>`:''}
+ <div class="sec"><span>👥 المتابعون</span></div>
+ <div class="stg">${mc('إنستغرام',ig?stNum(ig.acc.followers):'—',stDelta('ig'))}${mc('إكس',x?stNum(x.acc.followers):'—',stDelta('x'))}
+  <div class="stc"><small>قناة «مودة ورحمة»</small><input class="f stin" type="number" inputmode="numeric" data-sm="wa" value="${man.wa||''}" placeholder="أدخل العدد"></div><div class="stc"><small>فيسبوك</small><input class="f stin" type="number" inputmode="numeric" data-sm="fb" value="${man.fb||''}" placeholder="أدخل العدد"></div></div>
+ <div class="sec"><span>📈 إنستغرام آخر 30 يوماً (${m30.length} منشور)</span></div>
+ <div class="stg">${mc('الإرسال لكل 1000 وصول',stNum(k(m30,sendsK)),'<small>المؤشر الرئيس</small>')}${mc('متوسط الوصول',stNum(k(m30,m=>m.reach)))}${mc('متوسط الحفظ',stNum(k(m30,m=>m.saved)))}${mc('متوسط التعليقات',stNum(k(m30,m=>m.com)))}</div>
+ ${fmt.length?`<div class="card"><b>حسب الصيغة</b><table class="stt"><tr><th>الصيغة</th><th>عدد</th><th>الوصول</th><th>الإرسال/1000</th><th>الحفظ</th></tr>${fmt.map(r=>`<tr><td>${FN[r[0]]}</td><td>${r[1]}</td><td>${stNum(r[2])}</td><td><b>${stNum(r[3])}</b></td><td>${stNum(r[4])}</td></tr>`).join('')}</table></div>`:''}
+ ${pil.length?`<div class="card"><b>حسب المحور</b> <small class="spnote">من منشورات الأسبوع المرتبطة بالنشر المباشر</small><table class="stt"><tr><th>المحور</th><th>عدد</th><th>الوصول</th><th>الإرسال/1000</th></tr>${pil.map(r=>`<tr><td>${PW_PIL[r[0]][0]} ${PW_PIL[r[0]][1]}</td><td>${r[1]}</td><td>${stNum(r[2])}</td><td><b>${stNum(r[3])}</b></td></tr>`).join('')}</table></div>`:''}
+ ${hr.length>1?`<div class="card"><b>⏰ تجربة الأوقات</b><table class="stt"><tr><th>الوقت</th><th>عدد</th><th>متوسط الوصول</th></tr>${hr.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${stNum(r[2])}</td></tr>`).join('')}</table><div class="spnote">الحكم بعد 6 أسابيع من التناوب، لا قبلها.</div></div>`:''}
+ ${best.length>=4?`<div class="card"><b>🏆 الأفضل والأضعف (الإرسال لكل 1000)</b>${[...best.slice(0,3).map(m=>['▲',m]),...best.slice(Math.max(3,best.length-3)).reverse().map(m=>['▼',m])].map(([t,m])=>`<a class="tkr stlk" href="${esc(m.link||'#')}" target="_blank" rel="noopener"><div class="tkm"><b>${t} ${esc((m.cap||'').split('\n')[0].slice(0,60)||FN[m.type])}</b><small>${FN[m.type]} · وصول ${stNum(m.reach)} · إرسال ${stNum(m.shares)} · حفظ ${stNum(m.saved)}</small></div><span class="stbig">${stNum(sendsK(m))}</span></a>`).join('')}</div>`:''}
+ ${x&&x.tweets&&x.tweets.length?`<div class="sec"><span>𝕏 إكس</span></div><div class="stg">${mc('متوسط الردود',stNum(stAvg(x.tweets.map(t=>t.reply_count))),'<small>المؤشر الرئيس</small>')}${mc('متوسط إعادة النشر',stNum(stAvg(x.tweets.map(t=>t.retweet_count))))}${mc('متوسط الإعجاب',stNum(stAvg(x.tweets.map(t=>t.like_count))))}${mc('تغريدات',x.tweets.length)}</div>`:''}
+ <div class="sec"><span>✍️ أرقام فيسبوك والقناة</span></div>
+ <div class="card"><div class="spnote" style="margin-bottom:6px">فيسبوك وقناة واتساب غير مربوطتين، فاكتب أرقام كل منشور بعد يومين من نشره.</div>
+ ${done.length?done.map(r=>{const v=(r.s.mm||{});const inp=(k2,ph)=>`<input class="f stin sm" type="number" inputmode="numeric" data-mk="${r.w.k}|${r.s.d}|${k2}" value="${v[k2]!=null?v[k2]:''}" placeholder="${ph}">`;return `<div class="stm"><b>${PW_DAYS[r.s.d]} ${nf({day:'numeric',month:'short'}).format(pwDate(r.w,r.s.d))} · ${esc(r.i?(r.i.title||autoTitle(r.i.text)):'')}</b><div class="stmi"><span>فيسبوك</span>${inp('fbs','مشاركات')}${inp('fbc','تعليقات')}<span>القناة</span>${inp('wav','مشاهدات')}${inp('war','تفاعلات')}</div></div>`}).join(''):'<div class="spnote">تظهر هنا المنشورات التي ضغطت عليها «✓ نشرتُه».</div>'}</div>
+ ${(()=>{const R=rows.filter(r=>r.s.mm);if(!R.length)return '';return `<div class="stg">${mc('فيسبوك: متوسط المشاركات',stNum(k(R,r=>r.s.mm.fbs)),'<small>المؤشر الرئيس</small>')}${mc('فيسبوك: متوسط التعليقات',stNum(k(R,r=>r.s.mm.fbc)))}${mc('القناة: متوسط المشاهدات',stNum(k(R,r=>r.s.mm.wav)),'<small>المؤشر الرئيس</small>')}${mc('القناة: متوسط التفاعلات',stNum(k(R,r=>r.s.mm.war)))}</div>`})()}
+ <div class="card"><b>🗓 المراجعة الشهرية</b><div class="spnote">أول سبت من كل شهر مع المراجعة الأسبوعية: أفضل 3 منشورات وأضعف 3، وما الذي نغيّره. ونقارن كل شهر قالبين للمحور نفسه.</div>${S.aiOn&&M.length?`<button class="btn ai w" style="margin-top:8px" data-act="st_ai">${ic('spark')} اقرأ الأرقام واقترح ما نغيّره</button><div id="st_aiout" class="out" style="margin-top:8px;display:none"></div>`:''}</div>`);
+ const stSave=debounce(()=>prefsSave(),700);$('#sheet').oninput=ev=>{const t=ev.target;if(!t.classList.contains('stin'))return;const v=t.value===''?null:+t.value;const st2=PREFS.stats||(PREFS.stats={hist:[]});
+  if(t.dataset.sm){st2.man=st2.man||{};st2.man[t.dataset.sm]=v;const h=st2.hist.find(x=>x.d===dayKey(Date.now()))||(st2.hist.push({d:dayKey(Date.now())}),st2.hist[st2.hist.length-1]);h[t.dataset.sm]=v}
+  else if(t.dataset.mk){const [wk,d,k2]=t.dataset.mk.split('|');const w=[PREFS.pubw,...(PREFS.pubHist||[])].find(x=>x&&x.k===wk);const s=w&&w.slots.find(x=>x.d===+d);if(s){s.mm=s.mm||{};s.mm[k2]=v}}
+  stSave()}}
+function stMonthly(){const d=new Date();return d.getDay()===6&&d.getDate()<=7&&(PREFS.stRev||'')!==dayKey(Date.now())}
+Object.assign(A,{st_open:()=>{sheetStats();const st=PREFS.stats;if(cloud&&user&&(!st||!st.at||Date.now()-st.at>6*36e5))stLoad(false).then(()=>{if($('#stsheet'))sheetStats()})},
+ st_load:async(d,el)=>{el.disabled=true;el.textContent='يجلب…';await stLoad(false);sheetStats()},
+ st_loadx:async(d,el)=>{if(!confirm('قراءة أرقام إكس تستهلك من رصيد X API. أتابع؟'))return;el.disabled=true;await stLoad(true);sheetStats()},
+ st_rev_done:()=>{PREFS.stRev=dayKey(Date.now());prefsSave();render()},
+ st_ai:async(d,el)=>{const st=PREFS.stats||{},M=((st.ig&&st.ig.media)||[]).slice(0,30);el.disabled=true;el.textContent='يقرأ الأرقام…';
+  try{const R=stJoin().filter(r=>r.m);const t=await ai('statsai',{rows:M.map(m=>`${String(m.ts).slice(0,10)} · ${m.type} · ${m.reach||0} · ${m.shares||0} · ${m.saved||0} · ${m.com} · ${String(m.cap||'').replace(/\s+/g,' ').slice(0,80)}`),extra:R.length?'المحاور: '+R.map(r=>PW_PIL[r.s.p][1]+' ← وصول '+(r.m.reach||0)+'، إرسال '+(r.m.shares||0)).join(' | '):''});
+   const o=$('#st_aiout');if(o){o.style.display='block';o.textContent=String(t)}}catch(e){toast('تعذّر: '+e.message)}el.disabled=false;el.textContent='اقرأ الأرقام واقترح ما نغيّره'}});
 
 function studyInit(){if(PREFS.study&&PREFS.study.progs)return PREFS.study;
  const aau={id:'p_'+uid(),uni:'جامعة العين',deg:'بكالوريوس',major:'علم النفس التطبيقي',campus:'حرم أبوظبي',loc:AAU_LOC,tasks:[]};

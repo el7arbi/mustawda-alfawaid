@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, weekpost: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
+const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, weekpost: MAIN, statsai: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP, auth: MAIN };
 const pickModel = (mode, p = {}) => {
@@ -84,6 +84,12 @@ ${String(p.cons || '').slice(0, 30000)}
 الثقة: high إذا كان المكان واضحاً لا يحتمل غيره؛ mid إذا احتمل رفين أو أكثر احتمالاً معتبراً؛ low إذا لم يتضح. كن صارماً: لا تعطِ high إلا عن يقين. في mid وlow اذكر بديلين في alts.
 أجب بـ JSON فقط بلا أي نص آخر:
 {"field":"اسم المكتبة كما في الدستور","notebook":"اسم الرف كما في الدستور","topic":"","conf":"high|mid|low","why":"سطر واحد يذكر الخطوة الحاسمة (النوع أو الموضوع أو تعريف الرف)","alts":[{"field":"","notebook":"","why":""}],"type":"واحد من [${TYPES}]"}`;
+  if (mode === 'statsai') return `أنت محلل محتوى لحساب يحيى الحربي «باحث ومستشار أسري» (الإمارات ثم الخليج والعالم العربي). المحاور: الأسرة 45%، النفس والمهارات 30%، القيم والحكم 20%، القانون الأسري 5%. المؤشر الرئيس في إنستغرام: الإرسال إلى الآخرين لكل 1000 وصول، ثم الحفظ ومدة المشاهدة في الريلز.
+اقرأ الأرقام المعطاة وحدها، ولا تخترع رقماً، وإن قلّت البيانات فقل إن الحكم مبكر. اكتب بالعربية الفصحى المبسطة وبإيجاز:
+1. ما نجح أكثر ولماذا (صيغة، محور، افتتاحية، وقت).
+2. ما ضعف ولماذا.
+3. ثلاثة تغييرات محددة نجربها الشهر القادم، كل منها قابل للقياس.
+وتذكّر أن أثر اليوم والساعة أضعف مما تقوله تقارير الشركات، فلا تبالغ فيه. ${STYLE}`;
   if (mode === 'weekpost') {
     const F = { car: 'كاروسيل من 6 إلى 8 شرائح: الأولى خطّاف بعنوان لافت، ثم شريحة لكل نقطة بعنوان قصير وسطرين بالأكثر، والأخيرة خلاصة ودعوة إلى الحفظ والإرسال لمن يحتاجها.', reel: 'ريلز من 30 إلى 45 ثانية يؤديه يحيى بنفسه أمام الكاميرا.', card: 'بطاقة واحدة (صورة) فيها الفكرة مكثفة، وتصلح حكمةً تُحفظ وتُرسل.' }[p.fmt] || '';
     return `أنت محرر المحتوى لحساب يحيى الحربي «باحث ومستشار أسري» (الإمارات أولاً ثم الخليج والعالم العربي). تصوغ منشوراً واحداً من فائدة من مكتبته، لينشره هذا الأسبوع على أربع منصات.
@@ -332,6 +338,7 @@ function userMsg(mode, p) {
   }
   if (mode === 'classify2') return `الملاحظة:\n${String(p.text || '').slice(0, 3500)}\n\nأقرب الفوائد إليها في المكتبة وأين وُضعت:\n${(p.nb || []).slice(0, 10).map(x => `- «${String(x.t || '').slice(0, 90)}» ← ${x.f}${x.nb ? ' › ' + x.nb : ''}${x.tp ? ' › ' + x.tp : ''}`).join('\n') || 'لا يوجد'}\n${(p.ex || []).length ? '\nتصحيحات صاحب المكتبة السابقة (اتبع منطقها):\n' + p.ex.slice(-25).map(x => `- «${String(x.t || '').slice(0, 160)}» ← ${x.f}${x.nb ? ' › ' + x.nb : ''}${x.tp ? ' › ' + x.tp : ''}`).join('\n') : ''}\n\nمجلدات فرعية قائمة: ${(p.topics || []).slice(0, 80).join(' | ')}`;
   if (mode === 'kw') return String(p.q || '').slice(0, 200);
+  if (mode === 'statsai') return 'أرقام المنشورات (التاريخ · الصيغة · الوصول · الإرسال · الحفظ · التعليقات · بداية النص):\n' + (p.rows || []).slice(0, 40).map(r => String(r).slice(0, 260)).join('\n') + (p.extra ? '\n\n' + String(p.extra).slice(0, 1500) : '');
   if (mode === 'weekpost') return `الفائدة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}\nالتوثيق: ${String(p.cite || 'لا يوجد').slice(0, 300)}${p.note ? '\n\nملاحظات يحيى على هذا المنشور، طبّقها بدقة: ' + String(p.note).slice(0, 1200) : ''}${p.prev ? '\n\nالنسخة السابقة (عدّل عليها ولا تبدأ من الصفر):\n' + String(p.prev).slice(0, 4000) : ''}`;
   if (mode === 'lab') return `الفكرة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 4000)}\n\nالسجل (أفكار المختبر):\n${(p.log || []).slice(0, 60).map(x => `L${x.no}: ${String(x.ttl || '').slice(0, 90)}${x.unit ? ' [وحدة: ' + x.unit + ']' : ''}`).join('\n') || 'فارغ'}\n\nالوحدات القائمة: ${(p.units || []).map(u => u.name).join('، ') || 'لا شيء'}\n\nالمكتبة (أقرب الفوائد):\n${(p.nb || []).slice(0, 12).map((x, k) => `N${k + 1}: ${String(x.t || '').slice(0, 90)} — ${String(x.s || '').slice(0, 160)}`).join('\n') || 'لا شيء'}`;
   if (mode === 'cmd') { const it = p.item || {}; return `الأمر: ${String(p.cmd || '').slice(0, 1500)}\n\nالبطاقة:\nالعنوان: ${String(it.title || '').slice(0, 200)}\nمكانها الحالي: ${String(it.field || '')} › ${String(it.notebook || '')}${it.topic ? ' › ' + String(it.topic) : ''}\nالنوع: ${String(it.type || '')} | الدرجة: ${String(it.degree || '')} | فيها صورة: ${it.img ? 'نعم' : 'لا'}${it.pend ? ' | ينتظر اعتماده: ' + String(it.pend) : ''}\nالنص: ${String(it.text || '').slice(0, 1500)}\n\nالمكتبات والرفوف:\n${(p.libs || []).map(l => `${l.n}: ${(l.nb || []).join('، ')}`).join('\n').slice(0, 6000)}\n\nالأنواع: ${(p.types || []).join('، ')}\nالدرجات: ${(p.degrees || []).join('، ')}`; }

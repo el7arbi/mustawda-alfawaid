@@ -135,6 +135,34 @@ async function xPost(auth, { tweets, item_id, image_url, images }) {
   return { ids: out, url };
 }
 
+/* ---------- الإحصاءات: تُقرأ عند الطلب فقط ---------- */
+async function igStats(auth) {
+  const { tok, id } = await igToken(auth);
+  const acc = await jfetch(`${IGG}/${id}?` + form({ fields: 'followers_count,media_count,username', access_token: tok }));
+  const list = ((await jfetch(`${IGG}/${id}/media?` + form({ fields: 'id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count', limit: '30', access_token: tok }))).data) || [];
+  let insErr = '';
+  const media = await Promise.all(list.map(async m => {
+    const o = { id: m.id, ts: m.timestamp, link: m.permalink, type: m.media_product_type === 'REELS' ? 'reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'car' : 'img', cap: String(m.caption || '').slice(0, 140), like: m.like_count || 0, com: m.comments_count || 0 };
+    for (const metric of ['reach,saved,shares,views,total_interactions', 'reach,saved,shares,total_interactions', 'reach,saved']) {
+      try {
+        const r = await jfetch(`${IGG}/${m.id}/insights?` + form({ metric, access_token: tok }));
+        (r.data || []).forEach(x => { o[x.name] = (x.values && x.values[0] && x.values[0].value) || (x.total_value && x.total_value.value) || 0 });
+        break;
+      } catch (e) { insErr = String(e.message || e).slice(0, 200) }
+    }
+    return o;
+  }));
+  return { acc: { followers: acc.followers_count || 0, media: acc.media_count || 0, username: acc.username || '' }, media, insErr: media.some(m => m.reach != null) ? '' : insErr };
+}
+async function xStats(auth, ids) {
+  const tok = await xToken(auth);
+  const me = (await jfetch('https://api.x.com/2/users/me?user.fields=public_metrics', { headers: { Authorization: 'Bearer ' + tok } })).data || {};
+  const L = [].concat(ids || []).map(String).filter(x => /^\d+$/.test(x)).slice(0, 50);
+  let tweets = [];
+  if (L.length) tweets = ((await jfetch('https://api.x.com/2/tweets?' + form({ ids: L.join(','), 'tweet.fields': 'public_metrics,created_at' }), { headers: { Authorization: 'Bearer ' + tok } })).data || []).map(t => ({ id: t.id, ts: t.created_at, ...(t.public_metrics || {}) }));
+  return { acc: { followers: (me.public_metrics && me.public_metrics.followers_count) || 0, username: me.username || '' }, tweets };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
@@ -152,6 +180,12 @@ module.exports = async (req, res) => {
     if (op === 'ig_publish') return res.json(await igPublish(auth, b));
     if (op === 'x_exchange') { if (!X.secret) throw Object.assign(new Error('X_CLIENT_SECRET غير مضبوط في Vercel'), { status: 503 }); return res.json(await xExchange(auth, b.code, b.verifier)) }
     if (op === 'x_post') return res.json(await xPost(auth, b));
+    if (op === 'stats') {
+      const out = {};
+      if (b.ig !== false) { try { out.ig = await igStats(auth) } catch (e) { out.ig = { err: String(e.message || e).slice(0, 300) } } }
+      if (b.x) { try { out.x = await xStats(auth, b.xids) } catch (e) { out.x = { err: String(e.message || e).slice(0, 300) } } }
+      return res.json(out);
+    }
     if (op === 'disconnect') { await db(auth, `social_accounts?platform=eq.${b.platform === 'x' ? 'x' : 'ig'}`, { method: 'DELETE' }); return res.json({ ok: true }) }
     return res.status(400).json({ error: 'op' });
   } catch (e) {
