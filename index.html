@@ -4161,7 +4161,8 @@ async function pwBuild(force){if(PW_BUSY)return;if(!S.aiOn){toast('فعّل ال
  PW_BUSY=true;try{for(const s of slots)if(s.id)await pwGen(k,s.d)}finally{PW_BUSY=false}toast('✍️ منشورات الأسبوع جاهزة لاعتمادك')}
 async function pwGen(k,d,note){let s=pwSlot(k,d);if(!s||!s.id)return;const i=S.items.find(x=>x.id===s.id);if(!i){s.st='empty';return}
  s.st='gen';pwRefresh(d);const prev=note&&s.tx?JSON.stringify(s.tx):'';
- try{const j=parseJSON(await ai('weekpost',{fmt:s.f,pil:PW_PIL[s.p][1],title:i.title||'',text:pwBody(i),cite:srcLine(i)||'',mine:isMine(i),note:note||'',prev}));
+ try{const P={fmt:s.f,pil:PW_PIL[s.p][1],title:i.title||'',text:pwBody(i),cite:srcLine(i)||'',mine:isMine(i),note:note||'',prev};let raw;for(let t=0;t<2;t++){try{raw=await ai('weekpost',P);break}catch(e){if(t||!/load failed|failed to fetch|network|timeout|504|502/i.test(String(e.message||e)))throw e;await new Promise(r=>setTimeout(r,2500))}}
+  let j=null;for(let t=0;t<2&&!j;t++){try{j=parseJSON(raw)}catch(e){if(t)throw e;raw=await ai('weekpost',P)}}
   if(!j||!j.ig)throw new Error('رد غير مفهوم');s=pwSlot(k,d)||s;
   s.tx={ig:String(j.ig).slice(0,2200),fb:String(j.fb||''),x:String(j.x||''),wa:String(j.wa||''),slides:Array.isArray(j.slides)?j.slides.filter(x=>x&&(x.t||x.b)).slice(0,10).map(x=>({t:String(x.t||''),b:String(x.b||'')})):null,reel:String(j.reel||'')};s.st='draft';s.gat=Date.now()}
  catch(e){s=pwSlot(k,d)||s;s.st='err';s.er=String(e.message||e).slice(0,120)}
@@ -4228,7 +4229,9 @@ function vCont(){const pq=S.items.filter(i=>i.lab&&i.lab.pubq&&i.lab.st==='post'
  ${row('pw_open','📮','حصاد الأسبوع لقناة «مودة ورحمة»','يُبنى يوم الجمعة مما نشرته')}
  ${row('pub_doc','📜','سياسة النشر ومنهجيته','المحاور ونسبها، الجدول والأوقات، الضوابط التحريرية')}
  ${row('settings','🔗','الحسابات المربوطة','ربط إنستغرام وإكس للنشر المباشر')}</div>`}
-function pwAuto(){if(!S.aiOn||!cloud||!user||PW_BUSY||PREFS.pwAuto===false)return;if(pwCur())return;if(!S.items.some(pwOk))return;pwBuild()}
+async function pwResume(){const w=pwCur();if(!w||PW_BUSY||!S.aiOn)return;const L=w.slots.filter(s=>s.id&&(s.st==='gen'||s.st==='err'));if(!L.length)return;PW_BUSY=true;try{for(const s of L)await pwGen(w.k,s.d)}finally{PW_BUSY=false}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{try{pwResume()}catch(e){}},1500)});
+function pwAuto(){if(!S.aiOn||!cloud||!user||PW_BUSY||PREFS.pwAuto===false)return;if(pwCur()){pwResume();return}if(!S.items.some(pwOk))return;pwBuild()}
 function pwInbox(){const w=pwCur(),R=[];if(!w){if(S.aiOn&&S.items.length)R.push({cat:'lib',pri:4,ic:'✍️',lab:'جهّز دفعة منشورات الأسبوع',v:null,act:'pw_open',k:''});return R}
  const dr=w.slots.filter(s=>s.st==='draft').length;if(dr)R.push({cat:'lib',pri:3,ic:'✍️',lab:'منشورات الأسبوع بانتظار اعتمادك',v:dr,act:'pw_open',k:''});
  const td=w.slots.find(s=>dayKey(pwDate(w,s.d))===dayKey(Date.now())&&(s.st==='ok'||s.st==='draft'));if(td)R.push({cat:'me',pri:2,ic:'📣',lab:'منشور اليوم: '+PW_FMT[td.f][1]+' · '+PW_PIL[td.p][1],v:null,act:'pw_slot_or',k:String(td.d)});return R}
