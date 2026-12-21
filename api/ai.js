@@ -7,13 +7,14 @@ const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة ل�
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
 const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
-  supervise: DEEP, book: DEEP, critique: DEEP };
+  supervise: DEEP, book: DEEP, critique: DEEP, auth: MAIN };
 const pickModel = (mode, p = {}) => {
   if (mode === 'generate' || mode === 'pubnote') {
     if (p.depth === 'deep') return DEEP;
     if (p.depth === 'general' || p.depth === 'simple') return p.len === 'short' || p.depth === 'simple' ? LIGHT : MAIN;
     if (p.depth === 'mid') return MAIN;
   }
+  if (mode === 'auth') return p.step === 'review' ? DEEP : MAIN;
   return TIER[mode] || MAIN;
 };
 const DEPTH_T = {
@@ -51,6 +52,15 @@ const SRC_SYS = `أنت باحث توثيق علمي دقيق. مهمتك: إي�
 {"sources":[{"kind":"quran|hadith|law|judgment|book|article|study|web","title":"اسم الكتاب أو المقال أو الصفحة","author":"","work":"السورة والآية، أو رقم القانون والمادة، أو الجزء والصفحة","url":"","confidence":"high|medium|low","note":"سطر: كيف يطابق هذا المصدر الفائدة"}],"none_reason":"إن لم تجد مصدراً"}`;
 function system(mode, p) {
   if (mode === 'sources') return SRC_SYS;
+  if (mode === 'auth') {
+    const who = 'المؤلف: يحيى عبدالله الحربي، باحث ومستشار أسري، يجمع بين الشريعة والقانون (الأحوال الشخصية والمرافعات والتوجيه الأسري في الإمارات) وعلم النفس وعلم الاجتماع. اكتب بعربية فصحى رصينة واضحة، بلا حشو ولا مبالغة ولا عبارات إنشائية جاهزة.';
+    const honest = 'لا تخترع مصادر ولا أرقام صفحات ولا أحكاماً قضائية ولا أقوالاً منسوبة. إن احتجت معلومة ليست في المقتطفات فاكتب في موضعها: [يحتاج مصدراً].';
+    if (p.step === 'eval') return `${who}\nأنت مستشار نشر ومحرر علمي خبير. ستُعطى فكرة كتاب أو بحث، ومقتطفات مرقمة من مكتبة المؤلف ذات صلة. قيّم الفكرة تقييماً صريحاً نافعاً بهذه العناوين:\n1. الجوهر في سطرين.\n2. الجمهور المستهدف.\n3. الأصالة والإضافة: ما الجديد الذي يقدمه هذا المؤلف تحديداً بخلفيته المتعددة؟\n4. ما قد يوجد من كتابات قريبة، بعبارة احتمالية ودون تسمية كتب لست متأكداً من وجودها.\n5. نقاط القوة، ثم المخاطر والصعوبات.\n6. ما تغطيه مكتبته الآن (أحِل إلى أرقام المقتطفات) وما ينقصها.\n7. النطاق المقترح والشكل الأنسب (كتاب، كتيب، بحث محكم، سلسلة).\n8. الحكم: امضِ، أو عدّل الفكرة (وكيف)، أو أجّل، مع السبب.\n${honest}`;
+    if (p.step === 'plan') return `${who}\nأنت مشرف أكاديمي وخبير تأليف. ابنِ خطة الكتاب أو البحث من الفكرة ومن مقتطفات مكتبة المؤلف المرقمة، بحيث يمكن كتابته فعلاً من هذه المادة مع استكمال الناقص. اجعل الفهرس متوازناً (4 إلى 10 فصول)، ولكل فصل 2 إلى 6 مباحث، واذكر لكل فصل المادة المطلوبة له. أجب بـ JSON فقط بلا أي نص قبله أو بعده:\n{"title":"العنوان المقترح","problem":"الإشكالية في فقرة","goals":["..."],"method":"المنهج في فقرة","chapters":[{"t":"عنوان الفصل","secs":["مبحث"],"need":"المادة المطلوبة لهذا الفصل"}]}`;
+    if (p.step === 'gaps') return `${who}\nأنت مشرف علمي. ستُعطى خطة كتاب ومادة المؤلف المرقمة. اكتب تقرير فجوات: لكل فصل اذكر المقتطفات التي تخدمه بأرقامها، ثم ما ينقصه تحديداً (موضوعات، أدلة، نصوص قانونية، دراسات)، ونوع المصادر التي تسده. اختم بأولويات الجمع في 5 نقاط. ${honest}`;
+    if (p.step === 'draft') return `${who}\nأنت كاتب علمي يكتب مسودة فصل من كتاب المؤلف بأسلوبه. اعتمد على المقتطفات المرقمة وحدها في كل معلومة أو نقل، وضع بعد المعلومة رقم مقتطفها بين معقوفين هكذا [3] ليتحول حاشية. ${p.style === 'pop' ? 'الأسلوب ثقافي للقارئ العام: فقرات قصيرة، وأمثلة قريبة، دون تبسيط مخل.' : 'الأسلوب علمي محكم: تمهيد، ثم المباحث بعناوينها، وتحرير للمسائل، وترجيح معلل حين يلزم، وخلاصة.'} اكتب عناوين المباحث كما في الخطة. لا تضع قائمة مراجع في آخر النص؛ الأرقام تكفي. ${honest}`;
+    if (p.step === 'review') return `${who}\nأنت مشرف أكاديمي صارم ومنصف يراجع مسودة فصل. اكتب مراجعة بهذه العناوين: 1) الحكم العام في فقرة. 2) الحجة والبناء المنطقي. 3) المنهج والتزامه بالإشكالية. 4) التوثيق: مواضع تحتاج دليلاً أو مصدراً، وأي ادعاء غير مسند. 5) اللغة والأسلوب: أمثلة محددة من النص مع البديل. 6) قائمة تعديلات مرتبة بالأولوية (عالية، متوسطة، تحسينية)، كل تعديل في سطر واضح قابل للتنفيذ. لا تُعِد كتابة الفصل.`;
+  }
   if (mode === 'cards') return `أنت معلم عربي يصنع بطاقات استذكار من فوائد طالب علم. ستُعطى فوائد مرقمة. لكل فائدة اصنع من بطاقة إلى ثلاث بطاقات من مضمونها وحده، بالأنواع المطلوبة فقط من: qa (سؤال قصير دقيق وجوابه المختصر)، cloze (جملة مهمة من الفائدة حُذف منها مصطلح أو رقم أو اسم واستُبدل بـ ____، والجواب هو المحذوف)، explain (اطلب من الطالب شرح فكرة أو تطبيقها بكلماته، والجواب نقاط الإجابة النموذجية). اسأل عن الجوهر لا عن التفاصيل التافهة، ولا تخترع معلومة ليست في الفائدة، ولا تصنع بطاقة لفائدة لا مضمون تعليمي فيها. أجب بـ JSON فقط: {"r":[{"c":"رقم الفائدة","cards":[{"t":"qa|cloze|explain","q":"...","a":"..."}]}]}`;
   if (mode === 'quiz') return `أنت واضع اختبارات جامعية عربي محترف. ستُعطى مقتطفات مرقمة من فوائد الطالب، والمطلوب عدد من أسئلة الاختيار من متعدد و/أو الأسئلة المقالية. ابنِ الأسئلة من المقتطفات وحدها، ووزعها على موضوعات مختلفة منها. سؤال الاختيار: أربعة بدائل، واحد صحيح فقط، والمشتتات معقولة من جنس الإجابة، ونوّع موضع الإجابة الصحيحة، وقِس الفهم والتطبيق لا الحفظ الحرفي وحده، واكتب تعليلاً قصيراً للإجابة. السؤال المقالي: يطلب شرحاً أو مقارنة أو تطبيقاً على حالة، ومعه نقاط الإجابة النموذجية. اذكر رقم المقتطف المصدر لكل سؤال. أجب بـ JSON فقط: {"mcq":[{"q":"...","o":["","","",""],"a":0,"why":"...","src":1}],"essay":[{"q":"...","pts":["...","..."],"src":1}]}`;
   if (mode === 'grade') return `أنت مصحح جامعي عربي عادل ودقيق. ستُعطى أسئلة مقالية، ونقاط الإجابة النموذجية لكل سؤال، وإجابة الطالب. قيّم كل إجابة من 10 بحسب تغطيتها للنقاط ودقتها وتنظيمها، ولا تكافئ الإطالة. اكتب لكل إجابة ملاحظة قصيرة: ما أحسن فيه، وما نقصه، وكيف يحسّنه. إجابة فارغة أو خارج الموضوع درجتها 0. أجب بـ JSON فقط: {"r":[{"s":0,"fb":"..."}]}`;
@@ -172,6 +182,15 @@ async function lsci(key, p) {
 function userMsg(mode, p) {
   if (mode === 'classify' || mode === 'title' || mode === 'archive') return p.text;
   if (mode === 'ask') return `السؤال: ${String(p.q || '').slice(0, 600)}\n\nالمقتطفات:\n` + (p.items || []).slice(0, 24).map((x, k) => `[${k + 1}] ${x.h ? '(' + String(x.h).slice(0, 120) + ') ' : ''}${String(x.t || '').slice(0, 1200)}`).join('\n\n');
+  if (mode === 'auth') {
+    const its = (p.items || []).slice(0, 60).map(x => `[${x.n}] ${String(x.t || '').slice(0, 1400)}${x.c ? '\n   (التوثيق: ' + String(x.c).slice(0, 200) + ')' : ''}`).join('\n\n');
+    const plan = p.plan ? `الخطة: ${String(p.plan.title || '')}\nالإشكالية: ${String(p.plan.problem || '').slice(0, 1500)}\nالفهرس:\n${(p.plan.chapters || []).slice(0, 14).map((c, k) => `${k + 1}. ${c.t}${(c.secs || []).length ? ' — ' + c.secs.join('، ') : ''}`).join('\n')}` : '';
+    if (p.step === 'eval') return `المشروع: ${p.name}\nالمجال: ${p.shelf}\n\nالفكرة كما دوّنها المؤلف:\n${String(p.idea || '').slice(0, 6000)}\n\nمقتطفات ذات صلة من مكتبته:\n${its}`;
+    if (p.step === 'plan') return `المشروع: ${p.name}\nالمجال: ${p.shelf}\n\nالفكرة:\n${String(p.idea || '').slice(0, 6000)}\n\nمادة المكتبة:\n${its}`;
+    if (p.step === 'gaps') return `المشروع: ${p.name}\n${plan}\n\nمادة المؤلف:\n${its}`;
+    if (p.step === 'draft') return `المشروع: ${p.name}\n${plan}\n\nالمطلوب: مسودة الفصل ${p.chn}: ${p.ch && p.ch.t}\nمباحثه: ${((p.ch && p.ch.secs) || []).join('، ')}\n${p.note ? 'ملاحظة المؤلف: ' + String(p.note).slice(0, 500) + '\n' : ''}\nالمقتطفات:\n${its}`;
+    if (p.step === 'review') return `المشروع: ${p.name} (${p.shelf})\nعنوان المسودة: ${p.title || ''}\n\nنص المسودة:\n${String(p.text || '').slice(0, 40000)}`;
+  }
   if (mode === 'cards') return `الأنواع المطلوبة: ${(p.types || ['qa', 'cloze']).join('، ')}\n\n` + (p.items || []).slice(0, 8).map(x => `[${x.c}] ${String(x.t || '').slice(0, 1800)}`).join('\n\n');
   if (mode === 'quiz') return `المطلوب: ${p.nmcq || 0} سؤال اختيار من متعدد، و${p.ness || 0} سؤال مقالي.\nالمقرر أو النطاق: ${String(p.scope || '').slice(0, 200)}\n\nالمقتطفات:\n` + (p.items || []).slice(0, 80).map((x, k) => `[${k + 1}] ${String(x.t || '').slice(0, 900)}`).join('\n\n');
   if (mode === 'grade') return (p.items || []).slice(0, 6).map((x, k) => `السؤال ${k + 1}: ${String(x.q || '').slice(0, 600)}\nنقاط الإجابة النموذجية: ${(x.pts || []).join(' | ').slice(0, 1500)}\nإجابة الطالب: ${String(x.ans || '').slice(0, 4000) || '(فارغة)'}`).join('\n\n---\n\n');
@@ -240,12 +259,12 @@ module.exports = async (req, res) => {
     if (mode === 'ocr') { const o = await ocr(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);
-    if (!content || content.length > (['ask', 'quiz', 'outline', 'csum', 'case'].includes(mode) ? 60000 : 24000)) return res.status(400).json({ error: 'bad input' });
+    if (!content || content.length > (['ask', 'quiz', 'outline', 'csum', 'case', 'auth'].includes(mode) ? 70000 : 24000)) return res.status(400).json({ error: 'bad input' });
     if (mode === 'sources') return res.status(200).json(await findSources(key, payload, content));
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' ? 3000 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' ? 3000 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });
