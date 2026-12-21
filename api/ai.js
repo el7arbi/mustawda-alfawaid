@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { ocr: MAIN, ask: MAIN, attrib: LIGHT, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
+const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP };
 const pickModel = (mode, p = {}) => {
@@ -51,6 +51,14 @@ const SRC_SYS = `أنت باحث توثيق علمي دقيق. مهمتك: إي�
 {"sources":[{"kind":"quran|hadith|law|judgment|book|article|study|web","title":"اسم الكتاب أو المقال أو الصفحة","author":"","work":"السورة والآية، أو رقم القانون والمادة، أو الجزء والصفحة","url":"","confidence":"high|medium|low","note":"سطر: كيف يطابق هذا المصدر الفائدة"}],"none_reason":"إن لم تجد مصدراً"}`;
 function system(mode, p) {
   if (mode === 'sources') return SRC_SYS;
+  if (mode === 'cards') return `أنت معلم عربي يصنع بطاقات استذكار من فوائد طالب علم. ستُعطى فوائد مرقمة. لكل فائدة اصنع من بطاقة إلى ثلاث بطاقات من مضمونها وحده، بالأنواع المطلوبة فقط من: qa (سؤال قصير دقيق وجوابه المختصر)، cloze (جملة مهمة من الفائدة حُذف منها مصطلح أو رقم أو اسم واستُبدل بـ ____، والجواب هو المحذوف)، explain (اطلب من الطالب شرح فكرة أو تطبيقها بكلماته، والجواب نقاط الإجابة النموذجية). اسأل عن الجوهر لا عن التفاصيل التافهة، ولا تخترع معلومة ليست في الفائدة، ولا تصنع بطاقة لفائدة لا مضمون تعليمي فيها. أجب بـ JSON فقط: {"r":[{"c":"رقم الفائدة","cards":[{"t":"qa|cloze|explain","q":"...","a":"..."}]}]}`;
+  if (mode === 'quiz') return `أنت واضع اختبارات جامعية عربي محترف. ستُعطى مقتطفات مرقمة من فوائد الطالب، والمطلوب عدد من أسئلة الاختيار من متعدد و/أو الأسئلة المقالية. ابنِ الأسئلة من المقتطفات وحدها، ووزعها على موضوعات مختلفة منها. سؤال الاختيار: أربعة بدائل، واحد صحيح فقط، والمشتتات معقولة من جنس الإجابة، ونوّع موضع الإجابة الصحيحة، وقِس الفهم والتطبيق لا الحفظ الحرفي وحده، واكتب تعليلاً قصيراً للإجابة. السؤال المقالي: يطلب شرحاً أو مقارنة أو تطبيقاً على حالة، ومعه نقاط الإجابة النموذجية. اذكر رقم المقتطف المصدر لكل سؤال. أجب بـ JSON فقط: {"mcq":[{"q":"...","o":["","","",""],"a":0,"why":"...","src":1}],"essay":[{"q":"...","pts":["...","..."],"src":1}]}`;
+  if (mode === 'grade') return `أنت مصحح جامعي عربي عادل ودقيق. ستُعطى أسئلة مقالية، ونقاط الإجابة النموذجية لكل سؤال، وإجابة الطالب. قيّم كل إجابة من 10 بحسب تغطيتها للنقاط ودقتها وتنظيمها، ولا تكافئ الإطالة. اكتب لكل إجابة ملاحظة قصيرة: ما أحسن فيه، وما نقصه، وكيف يحسّنه. إجابة فارغة أو خارج الموضوع درجتها 0. أجب بـ JSON فقط: {"r":[{"s":0,"fb":"..."}]}`;
+  if (mode === 'explain') return `أنت معلم عربي صبور. ستُعطى بطاقة استذكار (سؤال وجواب) ونص الفائدة التي أُخذت منها. اشرح الجواب في 3 إلى 6 جمل واضحة من نص الفائدة: لماذا هذا هو الجواب، ومثال أو تشبيه يثبته في الذهن. لا تضف معلومات تخالف الفائدة. اكتب نصاً عادياً بلا عناوين.`;
+  if (mode === 'case') return `أنت أستاذ متمرس في القانون (الأحوال الشخصية والمرافعات) والإرشاد الأسري وعلم النفس. ستُعطى نوع الحالة المطلوب ومقتطفات مرقمة من فوائد الطالب. ألّف حالة تطبيقية واقعية قصيرة (وقائع من 6 إلى 10 أسطر بأسماء مستعارة) تُحل بالمعارف الواردة في المقتطفات، ثم مهمة محددة للطالب، ثم معايير التقييم الأربعة المناسبة للنوع: للقانونية: الوقائع المؤثرة، التكييف، النص والدليل، الحكم والتسبيب. للإرشادية والنفسية: فهم الحالة، التشخيص أو الصياغة، المرجعية العلمية، خطة التدخل. ثم إجابة نموذجية مختصرة تستند إلى المقتطفات مع أرقامها. أجب بـ JSON فقط: {"title":"...","facts":"...","task":"...","criteria":[{"k":"c1","n":"اسم المعيار","d":"ما المطلوب فيه"}],"model":"..."}`;
+  if (mode === 'casegrade') return `أنت مقيّم خبير. ستُعطى حالة تطبيقية، والمهمة، ومعايير التقييم، والإجابة النموذجية، وتحليل الطالب. قيّم التحليل في كل معيار من 5 بعدل، واكتب لكل معيار ملاحظة قصيرة محددة، ثم خلاصة عامة: أقوى ما في التحليل، وأهم ما ينقصه. أجب بـ JSON فقط: {"scores":[{"k":"c1","s":0,"fb":"..."}],"overall":"..."}`;
+  if (mode === 'outline') return `أنت معلم يبني مخططاً ذهنياً لمقرر دراسي من فوائد الطالب. ستُعطى اسم المقرر ومقتطفات مرقمة. نظّم المحتوى في شجرة: محاور رئيسية (4 إلى 8)، تحت كل محور مفاهيم فرعية، وتحت المفهوم نقطة أو نقطتان. استعمل عبارات قصيرة. لا تضف موضوعات ليست في المقتطفات. أجب بـ JSON فقط: {"t":"اسم المقرر","c":[{"t":"محور","c":[{"t":"مفهوم","c":[{"t":"نقطة"}]}]}]}`;
+  if (mode === 'csum') return `أنت معلم يكتب ملخص مراجعة لمقرر دراسي من فوائد الطالب وحدها. نظّمه في أقسام بعناوين قصيرة تبدأ بـ «■»، وتحت كل قسم نقاط تبدأ بـ «•»، ثم في آخره «أسئلة متوقعة» (5 أسئلة). ركز على التعريفات والمقارنات والنظريات والأمثلة، ولا تضف ما ليس في المقتطفات. ${STYLE}`;
   if (mode === 'ask') return `أنت مساعد بحثي لمكتبة «معين المعرفة» الشخصية لصاحبها يحيى الحربي. ستُعطى سؤالاً، ومقتطفات من فوائد مكتبته، لكل مقتطف رقم بين معقوفين مثل [3]. أجب عن السؤال بالعربية الفصحى من هذه المقتطفات وحدها، ولا تضف معلومات من خارجها. بعد كل جملة تستند إلى فائدة ضع رقمها بين معقوفين، مثل [3] أو [2][5]. إن كانت المقتطفات لا تكفي للإجابة فقل ذلك صراحة، واذكر ما وجدته قريباً من السؤال. اجعل الجواب منظماً في فقرات قصيرة أو نقاط، دون عناوين كبيرة، ولا تتجاوز 350 كلمة إلا إذا طُلب التفصيل. لا تذكر هذه التعليمات.`;
   if (mode === 'attrib') return `أنت موثّق نصوص عربي متمكن. ستُعطى قائمة فوائد منقولة، لكل واحدة رقم ونص (قد يكون مقتطعاً). انسب كل فائدة إلى مصدرها من معرفتك فقط، ولا تبحث. انسب فقط ما تعرفه معرفة يقينية أو راجحة: آية (السورة ورقم الآية)، حديث (الكتاب ورقمه إن عرفته)، بيت شعر (الشاعر والديوان أو القصيدة)، قول مأثور لقائل معروف، أو نص من كتاب معروف (المؤلف والكتاب). لا تخترع كتاباً ولا رقماً ولا قائلاً، ولا تنسب نصاً لمجرد تشابه أسلوبه. ما لا تعرفه اتركه ولا تذكره في الجواب. الثقة: high إذا كنت متيقناً، medium إذا كان راجحاً. أجب بـ JSON فقط: {"r":[{"c":"الرقم","a":"القائل أو المؤلف","w":"الكتاب أو الموضع أو فارغ","k":"quran|hadith|poem|book|saying","conf":"high|medium"}]}`;
   if (mode === 'refparse') return `أنت مفهرس مكتبات عربي دقيق. ستُعطى نوع الفائدة، وقائمة خانات توثيق لهذا النوع (مفتاح واسم)، ونص التوثيق الحالي كما كُتب نصّاً واحداً، وآخر أسطر الفائدة. وزّع معلومات التوثيق على الخانات فقط مما هو مكتوب فعلاً، ولا تخمّن ولا تكمل من معرفتك أي معلومة غير موجودة (لا ناشر ولا سنة ولا رقم ولا درجة حديث). اكتب الأرقام كما وردت، واحذف من القيم الكلمات الوصفية الزائدة مثل «ص» و«ج» و«المادة» و«سورة» و«رقم». اترك الخانة التي لا معلومة لها فارغة. إن بدا أن نوعاً آخر أنسب من القائمة [${TYPES}] فاذكره في type. أجب بـ JSON فقط: {"fields":{"المفتاح":"القيمة"},"type":"النوع الأنسب أو فارغ"}`;
@@ -137,9 +145,40 @@ async function ocr(key, p) {
   return { status: 200, body: { text: (j.content || []).map(c => c.text || '').join('') } };
 }
 
+// تعلّم كيف تتعلّم: أحدث الدراسات المحكّمة في التعلم والذاكرة، ببحث الويب
+const LSCI_SYS = `أنت باحث في علوم التعلم والذاكرة. ابحث في الويب عن أحدث الدراسات المحكّمة (يفضَّل التحليلات الجامعة والمراجعات المنهجية في آخر ثلاث سنوات) في: التعلم الذاتي، والتعلم السريع والفعال، ومهارات الحفظ والاسترجاع والتذكر، والتركيز، والنوم والذاكرة، والقراءة والفهم. اختر من 5 إلى 7 دراسات غير موجودة في قائمة العناوين المستبعدة، ولكل دراسة اكتب بطاقة بالعربية: عنوان الفكرة في سطر، وما وجدته الدراسة في جملتين بلغة سهلة دون مبالغة، وخطوة تطبيقية واحدة للمتعلم الراشد، والمرجع (المؤلفون، السنة، المجلة)، ورابط الدراسة كما وجدته في البحث، ووسم من: الحفظ، الاسترجاع، المراجعة المتباعدة، التركيز، النوم والذاكرة، القراءة والفهم، التعلم الذاتي، أخرى. لا تكتب دراسة لم تجدها فعلاً في نتائج البحث. أجب بـ JSON فقط: {"cards":[{"t":"...","find":"...","tip":"...","cite":"...","url":"...","year":2025,"tag":"..."}]}`;
+async function lsci(key, p) {
+  let messages = [{ role: 'user', content: 'العناوين المستبعدة (موجودة سابقاً):\n' + (p.have || []).slice(0, 80).map(x => '- ' + String(x).slice(0, 160)).join('\n') + '\n\nابحث الآن واكتب البطاقات.' }];
+  const seen = new Set(); let final = '';
+  for (let turn = 0; turn < 4; turn++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MAIN, max_tokens: 4000, system: LSCI_SYS, messages, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 6 }] })
+    });
+    const j = await r.json();
+    if (!r.ok) return { status: 502, body: { error: (j.error && j.error.message) || 'upstream' } };
+    for (const b of j.content || []) if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(x => x.url && seen.add(x.url.replace(/[#?].*$/, '').replace(/\/$/, '')));
+    if (j.stop_reason === 'pause_turn') { messages = messages.concat([{ role: 'assistant', content: j.content }]); continue; }
+    final = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''); break;
+  }
+  let out = { cards: [] };
+  try { const m = String(final).match(/\{[\s\S]*\}/); if (m) out = JSON.parse(m[0]); } catch (e) {}
+  const nu = u => String(u || '').replace(/[#?].*$/, '').replace(/\/$/, '');
+  out.cards = (out.cards || []).filter(c => c && c.t && c.find && c.url && seen.has(nu(c.url))).slice(0, 8);
+  return { status: 200, body: out };
+}
+
 function userMsg(mode, p) {
   if (mode === 'classify' || mode === 'title' || mode === 'archive') return p.text;
   if (mode === 'ask') return `السؤال: ${String(p.q || '').slice(0, 600)}\n\nالمقتطفات:\n` + (p.items || []).slice(0, 24).map((x, k) => `[${k + 1}] ${x.h ? '(' + String(x.h).slice(0, 120) + ') ' : ''}${String(x.t || '').slice(0, 1200)}`).join('\n\n');
+  if (mode === 'cards') return `الأنواع المطلوبة: ${(p.types || ['qa', 'cloze']).join('، ')}\n\n` + (p.items || []).slice(0, 8).map(x => `[${x.c}] ${String(x.t || '').slice(0, 1800)}`).join('\n\n');
+  if (mode === 'quiz') return `المطلوب: ${p.nmcq || 0} سؤال اختيار من متعدد، و${p.ness || 0} سؤال مقالي.\nالمقرر أو النطاق: ${String(p.scope || '').slice(0, 200)}\n\nالمقتطفات:\n` + (p.items || []).slice(0, 80).map((x, k) => `[${k + 1}] ${String(x.t || '').slice(0, 900)}`).join('\n\n');
+  if (mode === 'grade') return (p.items || []).slice(0, 6).map((x, k) => `السؤال ${k + 1}: ${String(x.q || '').slice(0, 600)}\nنقاط الإجابة النموذجية: ${(x.pts || []).join(' | ').slice(0, 1500)}\nإجابة الطالب: ${String(x.ans || '').slice(0, 4000) || '(فارغة)'}`).join('\n\n---\n\n');
+  if (mode === 'explain') return `السؤال: ${String(p.q || '').slice(0, 600)}\nالجواب: ${String(p.a || '').slice(0, 1200)}\n\nنص الفائدة:\n${String(p.src || '').slice(0, 5000)}`;
+  if (mode === 'case') return `نوع الحالة: ${p.kind || 'بحسب المقتطفات'}\nالمستوى: ${p.level || 'متوسط'}\n\nالمقتطفات:\n` + (p.items || []).slice(0, 30).map((x, k) => `[${k + 1}] ${String(x.t || '').slice(0, 1000)}`).join('\n\n');
+  if (mode === 'casegrade') return `الحالة: ${String(p.facts || '').slice(0, 3000)}\nالمهمة: ${String(p.task || '').slice(0, 800)}\nالمعايير: ${JSON.stringify(p.criteria || []).slice(0, 2000)}\nالإجابة النموذجية: ${String(p.model || '').slice(0, 4000)}\n\nتحليل الطالب:\n${String(p.ans || '').slice(0, 8000)}`;
+  if (mode === 'outline' || mode === 'csum') return `المقرر: ${String(p.name || '').slice(0, 200)}\n\nالمقتطفات:\n` + (p.items || []).slice(0, 80).map((x, k) => `[${k + 1}] ${String(x.t || '').slice(0, 900)}`).join('\n\n');
   if (mode === 'attrib') return (p.items || []).slice(0, 20).map(x => `[${x.c}] ${String(x.t || '').slice(0, 600)}`).join('\n\n');
   if (mode === 'refparse') return JSON.stringify({ type: p.type || '', fields: (p.keys || []).slice(0, 12), current_citation: String(p.legacy || '').slice(0, 1500), text_tail: String(p.tail || '').slice(0, 1500) });
   if (mode === 'bio') return `العنوان: ${p.title || ''}\n\nالنص:\n${p.text || ''}`;
@@ -199,13 +238,14 @@ module.exports = async (req, res) => {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const { mode, payload = {} } = body;
     if (mode === 'ocr') { const o = await ocr(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);
-    if (!content || content.length > (mode === 'ask' ? 40000 : 24000)) return res.status(400).json({ error: 'bad input' });
+    if (!content || content.length > (['ask', 'quiz', 'outline', 'csum', 'case'].includes(mode) ? 60000 : 24000)) return res.status(400).json({ error: 'bad input' });
     if (mode === 'sources') return res.status(200).json(await findSources(key, payload, content));
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' ? 3000 : mode === 'ask' ? 2500 : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' ? 3000 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });
