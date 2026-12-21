@@ -557,6 +557,10 @@ html[data-skin=cosmos] .spauto{color:#7FE7FF}
 .tks button.on{background:var(--primary);color:#fff}.tks button svg{width:12px;height:12px}
 .tkf{margin-top:8px}.tkf summary{cursor:pointer;color:var(--primary);font-weight:700;font-size:14px}.tkf .two{margin-top:6px}
 .prg summary small{color:var(--muted)}.attday+.attday{border-top:1px dashed color-mix(in srgb,currentColor 15%,transparent);margin-top:6px}
+
+.ibx .ibh{cursor:pointer}.ibx .ibmore{margin-inline-start:auto;font-size:12.5px;font-weight:600;opacity:.85}
+.ibx .ibt{font-style:normal;font-size:12px;opacity:.75;margin-inline-end:5px}
+.ibc{display:flex;align-items:center;justify-content:space-between;gap:10px}.ibc>div{display:flex;flex-direction:column}.ibc small{color:var(--muted);font-size:12.5px}.ibc .btn{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -706,6 +710,7 @@ const IC={fold:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
  chev:'<path d="m15 6-6 6 6 6"/>',
+ inbox:'<path d="M3.5 13.5 6 5.5h12l2.5 8V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19z"/><path d="M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3"/>'
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${IC[n]}</svg>`;
@@ -775,17 +780,40 @@ const WK_D=['الأحد','الاثنين','الثلاثاء','الأربعاء',
 function wkCfg(){if(!PREFS.wk){PREFS.wk={d:6,last:Date.now()};setTimeout(()=>prefsSave(),0)}return PREFS.wk}
 function wkDue(){const w=wkCfg(),t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()-w.d+7)%7));return (w.last||0)<t.getTime()}
 function inboxCounts(){const L=S.items.filter(i=>!isVault(i));const st=studyCounts();return {p:L.filter(pendHas).length,s:L.filter(inSort).length,f:L.filter(fuDue).length,w:wkDue(),lec:st.lec,first:st.first,due:st.due,att:st.att}}
-function inboxHTML(){if(!S.items.length)return '';const c=inboxCounts(),n=c.p+c.s+c.f+(c.w?1:0)+c.due+c.att;
- const r=(act,k,lab,v,extra)=>`<div class="ibr" data-act="${act}" data-k="${k}"><span>${lab}</span><span class="ibv">${extra||''}${v!=null?`<b>${v}</b>`:''}</span></div>`;
- return `<div class="ibx ${n?'on':''}"><div class="ibh"><i class="ibd"></i>الوارد${n?` <small>${n} يحتاج منك</small>`:''}</div>
- ${c.w?r('inbox','a','🗓 حان موعد مراجعتك الأسبوعية',null,`<button data-act="wk_done">أنهيتها ✓</button>`):''}
- ${c.p?r('inbox','p','⏳ بانتظار اعتمادك',c.p):''}
- ${c.s?r('inbox','s','🧺 بطاقات للفرز',c.s):''}
- ${c.f?r('inbox_fu','','🔔 متابعات مستحقة',c.f):''}
- ${c.lec?r('study_go','','🎓 محاضرات اليوم'+(c.first?' · أولها '+c.first:''),c.lec):''}
- ${c.due?r('study_go','','📚 مستحقات دراسية قريبة',c.due):''}
- ${c.att?r('study_go','','🗓 سجّل حضورك',c.att):''}
- ${n?'':'<div class="none">لا شيء ينتظرك الآن ✓</div>'}</div>`}
+/* ---------- صفحة الوارد المقسّمة (v1.86) ---------- */
+const IBX_CAT={st:['🎓','الدراسة'],lib:['📚','المكتبة والتعلّم'],me:['👤','الشخصي']};
+function ibxRows(){const R=[],now=Date.now(),L=S.items.filter(i=>!isVault(i));
+ if(PREFS.study){const att=attPending();if(att.length)R.push({cat:'st',pri:1,ic:'🗓',lab:'سجّل حضورك',v:att.length,act:'inbox_pg',k:'st'});
+  const tk=allTasks().filter(x=>tkOpen(x.t));const od=tk.filter(x=>tkDue(x.t)<now).length,soon=tk.filter(x=>{const d=tkDue(x.t);return d>=now&&d<now+3*DAY}).length;
+  if(od)R.push({cat:'st',pri:1,ic:'⏰',lab:'مواعيد دراسية فات موعدها',v:od,act:'inbox_pg',k:'st'});if(soon)R.push({cat:'st',pri:3,ic:'📚',lab:'مستحقات دراسية خلال 3 أيام',v:soon,act:'inbox_pg',k:'st'});
+  const lec=sessionsOn(sod()).filter(x=>sod()+hm(x.s.e||x.s.s)*6e4>now);if(lec.length)R.push({cat:'st',pri:2,ic:'🎓',lab:'محاضرات اليوم · أولها '+fmtT(lec[0].s.s),v:lec.length,act:'inbox_pg',k:'st'})}
+ if(wkDue())R.push({cat:'lib',pri:2,ic:'🗓',lab:'حان موعد مراجعتك الأسبوعية',v:null,act:'inbox',k:'a',btn:`<button data-act="wk_done">أنهيتها ✓</button>`});
+ const P=L.filter(pendHas).length,Sr=L.filter(inSort).length;if(P)R.push({cat:'lib',pri:4,ic:'⏳',lab:'بانتظار اعتمادك',v:P,act:'inbox',k:'p'});if(Sr)R.push({cat:'lib',pri:5,ic:'🧺',lab:'بطاقات للفرز',v:Sr,act:'inbox',k:'s'});
+ const F=L.filter(fuDue).length;if(F)R.push({cat:'me',pri:3,ic:'🔔',lab:'متابعات مستحقة',v:F,act:'inbox_fu',k:''});
+ return R.sort((a,b)=>a.pri-b.pri)}
+function inboxHTML(){if(!S.items.length)return '';const R=ibxRows(),n=R.reduce((s,r)=>s+(r.v||1),0);
+ return `<div class="ibx ${R.length?'on':''}"><div class="ibh" data-act="inbox_pg" data-k=""><i class="ibd"></i>الوارد${n?` <small>${n} يحتاج منك</small>`:''}<span class="ibmore">الوارد كله ›</span></div>
+ ${R.slice(0,4).map(r=>`<div class="ibr" data-act="${r.act}" data-k="${r.k}"><span><i class="ibt">${IBX_CAT[r.cat][0]}</i>${r.ic} ${esc(r.lab)}</span><span class="ibv">${r.btn||''}${r.v!=null?`<b>${r.v}</b>`:''}</span></div>`).join('')}
+ ${R.length>4?`<div class="ibr" data-act="inbox_pg" data-k=""><span>و${R.length-4} أمور أخرى</span><span class="ibv">›</span></div>`:''}
+ ${R.length?'':'<div class="none">لا شيء ينتظرك الآن ✓</div>'}</div>`}
+function vInbox(){const k=S.ibx||'';const R=ibxRows();const cnt=c=>R.filter(r=>r.cat===c).reduce((s,r)=>s+(r.v||1),0);
+ const sec=(c,body)=>(!k||k===c)&&body?`<div class="sec"><span>${IBX_CAT[c][0]} ${IBX_CAT[c][1]}</span></div>${body}`:'';
+ // الدراسة
+ let st='';if(PREFS.study){const now=Date.now();const lec=sessionsOn(sod());const tk=allTasks().filter(x=>tkOpen(x.t)&&tkDue(x.t)<now+14*DAY).sort((a,b)=>tkDue(a.t)-tkDue(b.t));tk.forEach(x=>{x.showC=true;if(!x.c&&x.p)x.c={name:x.p.uni}});
+  st=(lec.length?`<div class="card"><b>🎓 محاضرات اليوم</b>${lec.map(x=>{const past=sod()+hm(x.s.e||x.s.s)*6e4<now;return `<div class="tkr"><div class="tkm" data-act="crs_open_ln" data-id="${x.c.id}"><b>${fmtT(x.s.s)}${x.s.e?' – '+fmtT(x.s.e):''} · ${esc(x.c.name)}</b><small>${esc(x.s.room||'')}</small></div>${past||(x.c.att||{})[x.key]?attBtns(x):''}</div>`}).join('')}</div>`:'')+stAtt()+(tk.length?`<div class="card"><b>📌 الواجبات والاختبارات والمواعيد (14 يوماً)</b>${tk.map(tkRow).join('')}</div>`:'')}
+ // المكتبة
+ const L=S.items.filter(i=>!isVault(i)),P=L.filter(pendHas),Sr=L.filter(inSort).length,rv=srsQueue('').total;
+ const lib=(wkDue()?`<div class="card ibc"><div><b>🗓 المراجعة الأسبوعية</b><small>اعتمد ما ينتظرك وافرز ما بقي، ثم أنهِ المراجعة</small></div><button class="btn s" data-act="wk_done">أنهيتها ✓</button></div>`:'')
+  +(P.length?`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>⏳ بانتظار اعتمادك (${P.length})</b><button class="btn g" data-act="inbox" data-k="p">افتح الرف</button></div>${P.slice(0,6).map(i=>`<div class="tkr"><div class="tkm" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${Object.keys(i.pend).map(x=>PEND_L[x]).join('، ')}</small></div><div class="tks"><button class="on" data-act="pnd_ok" data-id="${i.id}" data-k="">✓ اعتمد</button><button data-act="open" data-id="${i.id}">افتح</button></div></div>`).join('')}${P.length>6?`<div class="spnote">و${P.length-6} غيرها في الرف</div>`:''}</div>`:'')
+  +(Sr?`<div class="card ibc"><div><b>🧺 بطاقات للفرز (${Sr})</b><small>بلا تصنيف بعد</small></div><span class="tks"><button data-act="srt_open">✨ فرز</button><button data-act="inbox" data-k="s">افتح</button></span></div>`:'')
+  +(rv?`<div class="card ibc"><div><b>🔁 مراجعة البطاقات</b><small>${rv} بطاقة مستحقة اليوم</small></div><button class="btn s" data-act="tab" data-t="review">ابدأ</button></div>`:'');
+ // الشخصي
+ const F=L.filter(fuOpen).filter(i=>i.fu.due<Date.now()+3*DAY).sort((a,b)=>a.fu.due-b.fu.due);const ev=((S.cal&&S.cal.events)||[]).filter(e=>dayKey(e.start)===dayKey(new Date()));
+ const me=(F.length?`<div class="card"><b>🔔 متابعات الأفكار</b>${F.map(i=>`<div class="tkr ${fuDue(i)?'late':''}"><div class="tkm" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${fuLabel(i)}${i.fu.next?' · '+esc(i.fu.next):''}</small></div><div class="tks"><button data-act="fu_done" data-id="${i.id}">✓ تمت</button><button data-act="fu_snz" data-id="${i.id}">+٧ أيام</button></div></div>`).join('')}</div>`:'')
+  +(ev.length?`<div class="card"><b>📅 مواعيد اليوم</b>${ev.slice(0,8).map(e=>`<div class="tkr"><div class="tkm"><b>${e.allDay?'طوال اليوم':nf({hour:'numeric',minute:'2-digit'}).format(new Date(e.start))} · ${esc(e.title)}</b></div></div>`).join('')}</div>`:'');
+ const body=sec('st',st)+sec('lib',lib)+sec('me',me);
+ return `<div class="sthd"><h2>📥 الوارد</h2></div><div class="scroll nbs"><span class="chip ${!k?'on':''}" data-act="ibx_tab" data-k="">الكل ${R.reduce((s,r)=>s+(r.v||1),0)}</span>${Object.entries(IBX_CAT).map(([c,[e,n]])=>`<span class="chip ${k===c?'on':''}" data-act="ibx_tab" data-k="${c}">${e} ${n} ${cnt(c)}</span>`).join('')}</div>
+ ${body||'<div class="empty">لا شيء ينتظرك هنا الآن ✓</div>'}`}
 function inboxBan(){if(!S.inbox)return '';const L=S.items.filter(i=>!isVault(i));const P=L.filter(pendHas).length,Sr=L.filter(inSort).length,w=wkCfg();
  return `<div class="shban ibxban"><span class="shemo">📥</span><div class="sht"><b>بانتظار متابعتك</b><small>ما صنّفه التطبيق بثقة متوسطة أو أنتجه ويحتاج اعتمادك، وما بقي بلا تصنيف</small></div></div>
  <div class="scroll nbs"><span class="chip ${S.inbox==='a'?'on':''}" data-act="inbox" data-k="a">الكل ${P+Sr}</span><span class="chip ${S.inbox==='p'?'on':''}" data-act="inbox" data-k="p">⏳ للاعتماد ${P}</span><span class="chip ${S.inbox==='s'?'on':''}" data-act="inbox" data-k="s">🧺 للفرز ${Sr}</span></div>
@@ -1450,7 +1478,7 @@ function authView(){return `<div style="padding:30px 0 10px;text-align:center"><
 function render(){
  if(cloud&&!user){$('#top').innerHTML='';$('#tabs').innerHTML='';$('#app').innerHTML=authView();return}
  chrome();document.body.dataset.tab=S.tab;
- const v=({home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview,cal:vCal,learn:vLearn}[S.tab]||vHome)();
+ const v=({home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview,cal:vCal,learn:vLearn,inbox:vInbox}[S.tab]||vHome)();
  const keep=document.activeElement&&document.activeElement.id==='q';
  $('#app').innerHTML=v;hydrate($('#app'));
  if(keep){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
@@ -2636,8 +2664,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.85';
+const APP_VER='1.86';
 const CHLOG=[
+['1.86','21 ديسمبر 2026','صفحة الوارد',['«📥 الوارد» صفحة مستقلة في القائمة بجانب التقويم، بتبويبات: الكل، 🎓 الدراسة، 📚 المكتبة والتعلّم، 👤 الشخصي؛ وكل أمر تنفّذه في مكانه (حضرت، أُنجز، اعتمد، تمت، أجّل)','المربع الملوّن في الرئيسية صار ملخصاً: أهم 4 أمور مرتبة بالاستعجال، بوسم يدل على نوعها، ورابط «الوارد كله ›»','«المقررات» في القائمة صارت «دراستي»']],
 ['1.85','21 ديسمبر 2026','دراستي: نظام جامعي متكامل',['«المقررات» صارت «دراستي»: الجامعة › الدرجة › التخصص › الفصول › المساقات؛ وأُدرج فيها جامعة العين (بكالوريوس علم النفس التطبيقي، حرم أبوظبي) ومقرراتك السابقة، ودكتوراه جامعة القاهرة','ارفع الخطة الدراسية أو جدول الفصل (صورة أو PDF) فيستخرج المساقات وأيام المحاضرات وساعاتها والاختبارات، وتراجعها قبل الاستيراد','في كل مساق: المحاضرات الأسبوعية، والواجبات والكويزات والمنتصف والنهائي بحالاتها (أُنجز، قيد العمل، فاتني)','متابعة الحضور اليومية: حضرت، غبت، عذر، أو لليوم كله بضغطة؛ عدّاد غياب يحذّرك قبل الحد، وتعويض تلقائي لما فاتك','الدكتوراه: محطات الرسالة ولقاءات المشرف ومواعيد التسليم والرسوم والإجراءات، وللبكالوريوس الرسوم والتسجيل والإجراءات','التقويم: الاختبارات والواجبات بتنبيه قبلها بيوم وبساعتين، والمحاضرات تتكرر أسبوعياً حتى نهاية الفصل بتنبيه قبلها بـ30 دقيقة ومعها موقع حرم أبوظبي لتذكير وقت المغادرة','«الوارد» يعرض محاضرات اليوم، والمستحقات القريبة، وتسجيل الحضور']],
 ['1.84','21 ديسمبر 2026','الرموز',['«🎨 الرموز»: مستودع لأيقونات ورسوم مفتوحة الترخيص تبحث فيه بالعربية: أيقونات مميزة بأنماط (ثلاثي الأبعاد، صلصال، زجاجي، ملصقات، باستيل، ملوّن، مرسوم باليد)، وإيموجي غير إيموجي الهاتف، ورموز علمية وطبية، ورسوم ويكيميديا وServier، وصور مفتوحة','حِزم جاهزة لتخصصاتك بضغطة: الشريعة، القانون، علم النفس، الأسرة، الاجتماع، الفكر، التنمية، الإدارة','«➕ إضافة رمز» في كل بطاقة يجعل الرمز المختار رمزها بدل الإيموجي، ومن الرموز أيضاً عند كتابة فائدة جديدة','كل رمز يُحفظ ومعه ترخيصه وصاحبه ورابطه؛ وترفع رموزك الخاصة، وتحفظ روابط Pinterest كمراجع إلهام','في «أسند المهمة للتطبيق» تقول: أضف لها رمز دماغ، فيختاره بنفسه']],
 ['1.83','21 ديسمبر 2026','أسند المهمة للتطبيق',['أسفل كل بطاقة تفتحها مستطيل «أسند المهمة للتطبيق»: اكتب المطلوب بكلماتك (فرّغ الصورة، اربطها بمصدر، انقلها إلى مكتبة كذا، غيّر العنوان، تابعها بعد أسبوع…) فيفهمه وينفّذه خطوة خطوة أمامك','تبقى الأزرار اليدوية كما هي، فلك أن تعمل بنفسك أو تُسند العمل','الحذف لا يتم إلا بعد تأكيدك، وما لا يستطيعه التطبيق يخبرك به بدل أن يخمّن','النقل بأمرك يعلّم التصنيف المحكم، ويُسقط «بانتظار اعتمادك» عن تصنيفها']],
@@ -3392,7 +3421,7 @@ async function ttlRun(){if(ttlBusy)return;const L=S.items.filter(ttlNeed);if(!L.
   ttlDone+=G.length;save();const b=$('#ttl_btn');if(b)b.textContent='عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف'}}));
  ttlBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:ttlStop?'أُوقف — يكمل من حيث توقف':'اكتمل: تغيّر عنوان '+ttlAdd+' فائدة ✓')}
 const ttlBtn=()=>{if(!S.aiOn)return '';const n=S.items.filter(ttlNeed).length;if(!n&&!ttlBusy)return '';return `<button id="ttl_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${ttlBusy?'ttl_stop':'ttl_run'}">${ttlBusy?'عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف':'🏷️ عناوين تلخّص الفكرة بدل أول سطر ('+n+')'}</button>`};
-Object.assign(A,{cmd_go:d=>cmdRun(d.id),
+Object.assign(A,{cmd_go:d=>cmdRun(d.id),inbox_pg:d=>{S.ibx=d.k||'';A.tab({t:'inbox'})},ibx_tab:d=>{S.ibx=d.k;render()},crs_open_ln:d=>{S.lnSec='crs';S.crs=d.id;A.tab({t:'learn'});S.crs=d.id;render()},
  inbox:d=>goInbox(d.k),
  inbox_fu:()=>{libFrom();S.tab='lib';S.inbox=null;S.fieldF='صندوق الأفكار';S.nbF=FU_NB;S.topicF='';S.q='';window.scrollTo(0,0);render()},
  pnd_ok:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;pendOk(i,d.k);save();render();toast('اعتُمد ✓')},
@@ -3608,15 +3637,15 @@ Object.assign(A,{ask_open:()=>sheetAsk(),
  emb_build:async()=>{if(embBusy)return;const m=$('#ask_meta');try{const n=await embBuild((d,t)=>{const x=$('#ask_meta');if(x)x.textContent=`يبني فهرس المعنى… ${d} / ${t}`});toast('اكتمل فهرس المعنى ✓ ('+n+')')}catch(e){toast('توقف البناء: '+e.message)}const x=$('#ask_meta');if(x)x.innerHTML=askMeta()}});
 // ===================== المرحلة الثالثة: التعلّم والتذكّر (1.68) =====================
 // ---------- القائمة الجانبية والشريط القابل للتخصيص ----------
-const PAGES={home:['home','الرئيسية'],lib:['lib','فوائدي'],map:['map','المكتبات'],studio:['spark','الاستوديو'],learn:['grad','التعلّم'],cal:['cal','التقويم'],review:['play','المراجعة']};
+const PAGES={home:['home','الرئيسية'],lib:['lib','فوائدي'],map:['map','المكتبات'],studio:['spark','الاستوديو'],learn:['grad','التعلّم'],cal:['cal','التقويم'],review:['play','المراجعة'],inbox:['inbox','الوارد']};
 const TABS_DEF=['home','lib','studio','learn'];
 const tabsSel=()=>{const t=(PREFS.tabs||[]).filter(k=>PAGES[k]);return t.length===4?t:TABS_DEF};
 const MENU=[
  ['المكتبة',[['nav','home','🏠','الرئيسية'],['nav','lib','📚','فوائدي'],['nav','map','🗂','المكتبات'],['box','','💡','صندوق الأفكار'],['fu','','🔔','أفكار للمتابعة']]],
- ['التعلّم',[['nav','learn','🎓','صفحة التعلّم'],['nav','review','🔁','مراجعة اليوم'],['ln','cards','🃏','البطاقات'],['ln','quiz','📝','الاختبار الذاتي'],['ln','case','⚖️','مختبر الحالات'],['ln','memo','📖','المحفوظات'],['ln','crs','🎓','المقررات'],['ln','mast','📈','خريطة الإتقان'],['ln','lsci','🧠','تعلّم كيف تتعلّم']]],
+ ['التعلّم',[['nav','learn','🎓','صفحة التعلّم'],['nav','review','🔁','مراجعة اليوم'],['ln','cards','🃏','البطاقات'],['ln','quiz','📝','الاختبار الذاتي'],['ln','case','⚖️','مختبر الحالات'],['ln','memo','📖','المحفوظات'],['ln','crs','🎓','دراستي'],['ln','mast','📈','خريطة الإتقان'],['ln','lsci','🧠','تعلّم كيف تتعلّم']]],
  ['الإنتاج',[['nav','studio','✨','الاستوديو'],['st','pub','📤','النشر'],['st','exp','📄','التصدير']]],
  ['أدوات سريعة',[['act','ask_open','💬','اسأل مكتبتك'],['act','cam_open','📷','التقاط من كتاب'],['act','dup_open','🧹','تنظيم المكتبة']]],
- ['التنظيم',[['nav','cal','📅','التقويم']]]];
+ ['التنظيم',[['nav','inbox','📥','الوارد'],['nav','cal','📅','التقويم']]]];
 function drwInit(){if($('#drw'))return;const o=document.createElement('div');o.id='drwov';o.onclick=drwClose;const d=document.createElement('aside');d.id='drw';document.body.append(o,d)}
 function drwOpen(){drwInit();const d=$('#drw');
  d.innerHTML=`<div class="drwhd"><b>معين المعرفة</b><button class="ib" data-act="drw_x" aria-label="إغلاق">${ic('x')}</button></div>
