@@ -200,7 +200,7 @@ async function sync(){
   const up=S.items.filter(i=>sig(i)!==synced[i.id]).map(row);
   for(let k=0;k<up.length;k+=300){const part=up.slice(k,k+300);const {error}=await sb.from('fawaid').upsert(part);if(error)throw error;part.forEach(r=>synced[r.id]=JSON.stringify(unrow(r)))}
   const ids=new Set(S.items.map(i=>i.id).concat(VAULT.items.map(i=>i.id)));const gone=Object.keys(synced).filter(id=>!ids.has(id));
-  if(gone.length){const {error}=await sb.from('fawaid').delete().in('id',gone);if(error)throw error;gone.forEach(id=>delete synced[id])}
+  if(gone.length){const {error}=await sb.from('fawaid').delete().in('id',gone);if(error)throw error;try{await sb.from('fawaid_tomb').upsert(gone.map(id=>({id,user_id:user.id,reason:'app'})))}catch(e){}gone.forEach(id=>delete synced[id])}
   cstat='ok';
  }catch(e){cstat='err';console.error(e)}
  busy=false;chrome();
@@ -209,7 +209,8 @@ async function pull(){
  let data=[],error=null;for(let from=0;;from+=1000){const r=await sb.from('fawaid').select('*').order('created').order('id').range(from,from+999);if(r.error){error=r.error;break}data=data.concat(r.data||[]);if(!r.data||r.data.length<1000)break}
  if(error){cstat='err';console.error(error);return}
  const remote=data.map(unrow);synced={};remote.forEach(r=>synced[r.id]=sig(r));
- const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id));
+ let tomb=new Set();try{for(let from=0;;from+=1000){const t=await sb.from('fawaid_tomb').select('id').range(from,from+999);if(t.error||!t.data)break;t.data.forEach(x=>tomb.add(x.id));if(t.data.length<1000)break}}catch(e){}
+ const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id)&&!tomb.has(i.id));
  const all=remote.concat(lo);VAULT.items=all.filter(isVault);S.items=VAULT.open?all:all.filter(i=>!isVault(i));persistLocal(all);
  cstat='ok';if(lo.length)sync();setTimeout(()=>srcSweep(),1200);await prefsLoad();
 }
@@ -1693,8 +1694,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.59';
+const APP_VER='1.60';
 const CHLOG=[
+['1.60','21 ديسمبر 2026','تنظيف المكررات',['حُذف 497 مكرراً من السحابة بعد دمج تاريخها وصورها في النسخة الباقية، ويحذفها التطبيق من الجهاز تلقائياً.','الفوائد المحذوفة لا تعود من نسخة قديمة على جهاز آخر.']],
 ['1.59','21 ديسمبر 2026','المرحلة الأولى: الأساس والتنظيم',['تخزين الفوائد على الجهاز في قاعدة بيانات المتصفح بدل الذاكرة المحدودة، فيبقى الحفظ سليماً مهما كثرت.','قوائم الفوائد تُعرض تدريجياً (60 ثم «عرض المزيد») فتبقى سريعة.','«كشف المكررات» في الإعدادات ← البيانات: يدمج المتطابق والمتقارب بعد مراجعتك.','«✨ فرز» يشمل الفوائد التي بلا رف في كل المكتبات.','الاستوديو مقسّم إلى ستة أقسام: التحديد، التوليد، النشر، التصدير، التوثيق، حزم Claude.','مكتبة «المعارف العامة»: المصطلحات والذكاء الاصطناعي والثقافة العامة والمقالات المفيدة.','قاعدة تصنيف: الأفكار والطلبات الشخصية مكانها صندوق الأفكار.']],
 ['1.58','21 ديسمبر 2026','استيراد الدفاتر الخاصة دون فتح القفل',['استيراد aNote يطابق ملاحظات الرفوف الخاصة ويضيف الناقص إليها دون الحاجة إلى فتحها بالرمز، وتبقى مقفلة.']],
 ['1.57','21 ديسمبر 2026','إصلاحات بعد الاستيراد',['تحميل كل الفوائد من السحابة مهما كثر عددها (كان التحميل يتوقف عند 1000).','استيراد aNote: تُنشأ المكتبات والرفوف الجديدة قبل الفوائد، فلا تذهب فوائد «قائمة الكتب» إلى صندوق الأفكار.','إزالة وسم «كتاباتي» المكرر من بطاقة المصدر.']],
