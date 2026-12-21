@@ -641,6 +641,14 @@ html.jst .md>div,html.jst .md li,html.jst .md blockquote>div,html.jst .ed>div,ht
 .lorow b{flex:1;font-size:15px}.lon{width:22px;text-align:center;color:var(--muted);font-size:12px}.loe{font-size:20px}
 .lob{display:flex;gap:4px}.lob .ib{width:36px;height:36px;font-size:14px}.lob .ib[disabled]{opacity:.3}
 .lorow{transition:background .3s,border-color .3s}.lorow.lofl{border-color:var(--primary);background:var(--soft)}
+.edl{display:flex;flex-direction:column;gap:6px}
+.edr{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);transition:background .3s,border-color .3s,box-shadow .2s}
+.edr.drg{box-shadow:0 10px 28px rgba(0,0,0,.35);border-color:var(--primary);transform:scale(1.02);position:relative;z-index:3}
+.edx{width:28px;height:28px;border-radius:50%;border:0;background:#EF4444;color:#fff;font-size:20px;font-weight:800;line-height:1;cursor:pointer;flex:none}.edx[disabled]{background:var(--line);color:var(--muted);cursor:default}
+.ede{font-size:22px;width:30px;text-align:center;flex:none}.ede .shimg{width:30px;height:30px;border-radius:8px;object-fit:cover}
+.edt{flex:1;min-width:0;display:flex;flex-direction:column}.edt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.edt small{color:var(--muted);font-size:12px}
+.edb{border:0;background:#F4EFE6;color:#1B1830;border-radius:9px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
+.dh{font-size:24px;color:var(--muted);padding:4px 8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
 </style>
 </head>
 <body>
@@ -741,8 +749,12 @@ const LIB_ORDER_DEF=['الشريعة الإسلامية','الآداب والر�
 /* ترتيب المكتبات: ترتيبك المحفوظ أولاً، ثم المقترح، وما لم يُذكر يأتي قبل صندوق الأفكار */
 function libOrderApply(){const O=(PREFS.libOrder&&PREFS.libOrder.length?PREFS.libOrder:LIB_ORDER_DEF);const pos=n=>{const k=O.indexOf(n);return k<0?(n==='صندوق الأفكار'?1e4:5e3):k};
  const idx=new Map(SHELVES.map((d,k)=>[d.n,k]));SHELVES.sort((a,b)=>pos(a.n)-pos(b.n)||idx.get(a.n)-idx.get(b.n))}
-applyPrefs();libOrderApply();
-async function prefsLoad(){if(!cloud||!user)return;try{const {data,error}=await sb.from('user_prefs').select('data').maybeSingle();if(error)throw error;if(data&&data.data){PREFS=Object.assign({libs:[],shelves:{},subs:{}},data.data);try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs();libOrderApply()}}catch(e){console.warn('prefs',e)}}
+function applyEdits(){(PREFS.libDel||[]).forEach(n=>{const k=SHELVES.findIndex(d=>d.n===n);if(k>=0)SHELVES.splice(k,1)});
+ Object.entries(PREFS.libStyle||{}).forEach(([n,st])=>{const d=SHELVES.find(x=>x.n===n);if(st&&st.e)LIB_E[n]=st.e;if(d&&st&&st.c)d.c=st.c});
+ Object.entries(PREFS.nbDel||{}).forEach(([lib,arr])=>{const d=SHELVES.find(x=>x.n===lib);if(d)d.nb=d.nb.filter(n=>!(arr||[]).includes(n))});
+ Object.assign(SHELF_E,PREFS.nbE||{});SHELVES.forEach(d=>d.nb.forEach(n=>{NB2LIB[n]=NB2LIB[n]||d.n}))}
+applyPrefs();applyEdits();libOrderApply();
+async function prefsLoad(){if(!cloud||!user)return;try{const {data,error}=await sb.from('user_prefs').select('data').maybeSingle();if(error)throw error;if(data&&data.data){PREFS=Object.assign({libs:[],shelves:{},subs:{}},data.data);try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs();applyEdits();libOrderApply()}}catch(e){console.warn('prefs',e)}}
 async function prefsSave(){try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}if(!cloud||!user)return;const {error}=await sb.from('user_prefs').upsert({user_id:user.id,data:PREFS,updated_at:new Date().toISOString()});if(error)toast('حُفظ على هذا الجهاز فقط: '+error.message)}
 const LIB_COLS=['#F472B6','#F59E0B','#10B981','#38BDF8','#8B5CF6','#EF4444','#14B8A6','#E879F9'];
 function sheetNewLib(){openSheet(`<div class="hd"><h2>مكتبة جديدة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -1370,11 +1382,11 @@ function itemTile(i,term){const sel=S.sel.has(i.id),img=(i.media||[]).find(m=>m.
  return `<div class="itile ${sel?'sel':''}" data-act="open" data-id="${i.id}" style="--lc:${dcol(i.field)}">${S.selMode?`<span class="pick" data-act="pick" data-id="${i.id}">${sel?ic('check'):''}</span>`:''}${img?`<img class="itimg" data-sp="${esc(img.p)}" alt="">`:`<span class="itico">${icoH(i.icon)||libE(i.field)}</span>`}<b>${hl(i.title||autoTitle(i.text),term)}</b><small>${esc(i.topic?i.topic.split('>').pop().trim():i.notebook||i.field)}</small></div>`}
 function boxesHTML(){if(S.inbox||S.sciShow||S.q)return '';const v=vwGet('box');let L=[],ttl='';
  if(S.fieldF&&!S.nbF){ttl='الرفوف';const c={};((SHELVES.find(d=>d.n===S.fieldF)||{nb:[]}).nb||[]).forEach(n=>{c[n]=0});S.items.filter(i=>i.field===S.fieldF).forEach(i=>{const n=i.notebook||'';c[n]=(c[n]||0)+1});
-  L=Object.entries(c).filter(([n])=>!(S.fieldF===VAULT_LIB&&!VAULT.open&&VAULT_SH.includes(n))).sort((a,b)=>b[1]-a[1]).map(([n,k])=>({act:'nb',arg:`data-f="${esc(n)}"`,e:n?shelfIc(S.fieldF,n):'🗂️',t:n||'بلا رف',c:k,sub:(()=>{const s2=new Set(S.items.filter(i=>i.field===S.fieldF&&i.notebook===n&&i.topic).map(i=>i.topic.split(/\s*>\s*/)[0]));return s2.size?s2.size+' مجلد':''})()}))}
+  L=ordE(Object.entries(c).filter(([n])=>!(S.fieldF===VAULT_LIB&&!VAULT.open&&VAULT_SH.includes(n))),(PREFS.nbOrder||{})[S.fieldF]).map(([n,k])=>({act:'nb',arg:`data-f="${esc(n)}"`,e:n?shelfIc(S.fieldF,n):'🗂️',t:n||'بلا رف',c:k,sub:(()=>{const s2=new Set(S.items.filter(i=>i.field===S.fieldF&&i.notebook===n&&i.topic).map(i=>i.topic.split(/\s*>\s*/)[0]));return s2.size?s2.size+' مجلد':''})()}))}
  else if(S.fieldF&&S.nbF&&!S.topicF){ttl='المجلدات';const c={};((PREFS.subs||{})[S.fieldF+'|'+S.nbF]||[]).forEach(n=>{const k=String(n).split('>')[0].trim();if(k)c[k]=0});S.items.forEach(i=>{if(i.field===S.fieldF&&i.notebook===S.nbF&&i.topic){const k=i.topic.split(/\s*>\s*/)[0];c[k]=(c[k]||0)+1}});
-  L=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([n,k])=>({act:'tpf',arg:`data-p="${esc(n)}"`,e:'📁',t:n,c:k,sub:''}))}
+  L=ordE(Object.entries(c),(PREFS.tpOrder||{})[S.fieldF+'|'+S.nbF]).map(([n,k])=>({act:'tpf',arg:`data-p="${esc(n)}"`,e:'📁',t:n,c:k,sub:''}))}
  if(!L.length)return '';
- return `<div class="boxhd"><b>${ttl} <small>${L.length}</small></b>${vwSeg('box',v,VW_BOX)}</div><div class="boxes ${v}">${L.map(x=>`<button class="box" data-act="${x.act}" ${x.arg}><span class="bxe">${x.e}</span><span class="bxt"><b>${esc(x.t)}</b>${x.sub?`<small>${x.sub}</small>`:''}</span><span class="cnt">${x.c}</span></button>`).join('')}</div>`}
+ return `<div class="boxhd"><b>${ttl} <small>${L.length}</small></b><span class="vwbr">${S.fieldF===VAULT_LIB?'':`<a class="lnk" data-act="ed_open" data-k="${S.nbF?'tp':'nb'}">✎ تعديل</a>`}${vwSeg('box',v,VW_BOX)}</span></div><div class="boxes ${v}">${L.map(x=>`<button class="box" data-act="${x.act}" ${x.arg}><span class="bxe">${x.e}</span><span class="bxt"><b>${esc(x.t)}</b>${x.sub?`<small>${x.sub}</small>`:''}</span><span class="cnt">${x.c}</span></button>`).join('')}</div>`}
 function vLib(){
  const l=S.items.filter(matches).slice().reverse();if(S.inbox)l.sort((a,b)=>pendHas(b)-pendHas(a));if(S.nbF===FU_NB)l.sort((a,b)=>(fuOpen(a)?a.fu.due:9e15)-(fuOpen(b)?b.fu.due:9e15));
  const used=DOMAINS.filter(d=>S.items.some(i=>i.field===d.n));
@@ -1538,10 +1550,86 @@ function dupGo(){const ks=[...document.querySelectorAll('.dupc:checked')].map(x=
  S.items=S.items.filter(i=>!del.has(i.id));S.items.forEach(i=>{if(i.links&&i.links.some(x=>del.has(x)))i.links=i.links.filter(x=>!del.has(x))});
  save();closeSheet();render();toast(`حُذف ${del.size} مكرراً ✓`)}
 const SORTABLE=i=>!isVault(i)&&((i.field==='صندوق الأفكار'&&i.notebook===SORT_SH)||(!i.notebook&&i.field!=='صندوق الأفكار'&&!isQuick(i)));
-function sheetLibOrder(){const L=SHELVES.map(d=>d.n);
- openSheet(`<div class="hd"><h2>↕ ترتيب المكتبات</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="spnote" style="margin:-4px 0 10px">قدّم المكتبة أو أخّرها بالسهمين، أو اضغط ⤒ لتصير الأولى. يُحفظ الترتيب فوراً ويظهر في كل مكان.</div>
- <div class="lord">${L.map((n,k)=>`<div class="lorow"><span class="lon">${k+1}</span><span class="loe">${libE(n)}</span><b>${esc(n)}</b><span class="lob"><button class="ib" data-act="lo_mv" data-k="${k}" data-v="top" ${k?'':'disabled'} aria-label="الأولى">⤒</button><button class="ib" data-act="lo_mv" data-k="${k}" data-v="-1" ${k?'':'disabled'} aria-label="قدّم">▲</button><button class="ib" data-act="lo_mv" data-k="${k}" data-v="1" ${k<L.length-1?'':'disabled'} aria-label="أخّر">▼</button></span></div>`).join('')}</div>
- <button class="btn g w" style="margin-top:10px" data-act="lo_def">↺ الترتيب المقترح</button>`)}
+/* ---------- وضع التعديل: ترتيب بالسحب، وحذف، وتعديل — للمكتبات والرفوف والمجلدات (v1.94) ---------- */
+const SYS_LIB=()=>[VAULT_LIB,'صندوق الأفكار',AUTH_LIB,BOOKS_LIB,'مكتبتي الخاصة'];
+const SYS_NB=()=>[...VAULT_SH,SORT_SH,TASK_NB,'الأفكار السريعة',PW_ARC];
+const ED={k:'lib',f:'',nb:''};
+function ordE(E,O){if(O&&O.length){const p=n=>{const k=O.indexOf(n);return k<0?1e4:k};return E.slice().sort((a,b)=>p(a[0])-p(b[0])||b[1]-a[1])}return E.slice().sort((a,b)=>b[1]-a[1])}
+function tpSort(E,key){const O=(PREFS.tpOrder||{})[key];if(!O||!O.length)return E;const p=n=>{const k=O.indexOf(n);return k<0?1e4:k};return E.slice().sort((a,b)=>p(a[0])-p(b[0]))}
+function nbNames(f){const d=SHELVES.find(x=>x.n===f);const st=new Set(d?d.nb:[]);S.items.forEach(i=>{if(i.field===f&&i.notebook)st.add(i.notebook)});return [...st].filter(n=>!VAULT_SH.includes(n)||f!==VAULT_LIB)}
+function tpNames(f,nb){const st=new Set();S.items.forEach(i=>{if(i.field===f&&(i.notebook||'')===nb&&i.topic){const k=i.topic.split('>')[0].trim();if(k)st.add(k)}});((PREFS.subs||{})[f+'|'+nb]||[]).forEach(n=>{const k=String(n).split('>')[0].trim();if(k)st.add(k)});return [...st]}
+const tpHas=(i,t)=>{const x=String(i.topic||'').trim();return x===t||x.startsWith(t+' >')||x.startsWith(t+'>')};
+function edCount(k,f,nb,n){return S.items.filter(i=>k==='lib'?i.field===n:k==='nb'?i.field===f&&i.notebook===n:i.field===f&&(i.notebook||'')===nb&&tpHas(i,n)).length}
+function edList(){const {k,f,nb}=ED;if(k==='lib')return SHELVES.map(d=>d.n);
+ if(k==='nb')return ordE(nbNames(f).map(n=>[n,edCount('nb',f,'',n)]),(PREFS.nbOrder||{})[f]).map(x=>x[0]);
+ return ordE(tpNames(f,nb).map(n=>[n,edCount('tp',f,nb,n)]),(PREFS.tpOrder||{})[f+'|'+nb]).map(x=>x[0])}
+const edProt=(k,f,n)=>k==='lib'?SYS_LIB().includes(n):k==='nb'?SYS_NB().includes(n)||f===VAULT_LIB:false;
+const edIc=(k,f,n)=>k==='lib'?libE(n):k==='nb'?shelfIc(f,n):'📁';
+function sheetEd(k,f,nb){if(k)Object.assign(ED,{k,f:f||'',nb:nb||''});const L=edList(),t={lib:'المكتبات',nb:'رفوف «'+ED.f+'»',tp:'مجلدات «'+ED.nb+'»'}[ED.k];
+ openSheet(`<div class="hd"><h2>✎ تعديل ${esc(t)}</h2><button class="btn s" style="padding:8px 16px" data-act="ed_done">تم</button></div>
+ <div class="spnote" style="margin:-4px 0 10px">اسحب من ≡ لتغيير الترتيب، واضغط ⊖ للحذف، و«تعديل» للاسم والرمز${ED.k==='lib'?' واللون':''}.</div>
+ <div class="edl">${L.map(n=>{const c=edCount(ED.k,ED.f,ED.nb,n),pr=edProt(ED.k,ED.f,n);return `<div class="edr" data-n="${esc(n)}"><button class="edx" data-act="ed_del" data-n="${esc(n)}" ${pr?'disabled title="قسم أساسي لا يُحذف"':''} aria-label="حذف">−</button><span class="ede">${edIc(ED.k,ED.f,n)}</span><span class="edt"><b>${esc(n)}</b><small>${c?fawaidN(c):'فارغ'}</small></span><button class="edb" data-act="ed_item" data-n="${esc(n)}">تعديل</button><span class="dh" aria-label="اسحب لتغيير الترتيب">≡</span></div>`}).join('')||'<div class="empty">لا شيء هنا بعد.</div>'}</div>
+ ${ED.k==='lib'?`<button class="btn g w" style="margin-top:12px" data-act="lo_def">↺ الترتيب المقترح</button>`:''}`);hydrate($('#sheet'))}
+function edSaveOrder(L){const {k,f,nb}=ED;if(k==='lib'){PREFS.libOrder=L;libOrderApply()}else if(k==='nb'){PREFS.nbOrder=PREFS.nbOrder||{};PREFS.nbOrder[f]=L}else{PREFS.tpOrder=PREFS.tpOrder||{};PREFS.tpOrder[f+'|'+nb]=L}prefsSave();render()}
+/* السحب من الخطوط الثلاثة */
+let EDRAG=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.dh');if(!h)return;const r=h.closest('.edr');if(!r)return;e.preventDefault();EDRAG={r,list:r.parentNode,id:e.pointerId,moved:false};r.classList.add('drg');try{h.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointermove',e=>{if(!EDRAG||e.pointerId!==EDRAG.id)return;e.preventDefault();const y=e.clientY,{r,list}=EDRAG;
+ const sibs=[...list.children].filter(x=>x!==r&&x.classList.contains('edr'));let before=null;for(const x of sibs){const b=x.getBoundingClientRect();if(y<b.top+b.height/2){before=x;break}}
+ if(before!==r.nextElementSibling&&!(before===null&&r===list.lastElementChild)){list.insertBefore(r,before);EDRAG.moved=true}
+ const sh=$('#sheet');if(sh){const b=sh.getBoundingClientRect();if(y<b.top+70)sh.scrollTop-=12;else if(y>b.bottom-70)sh.scrollTop+=12}},{passive:false});
+const edDrop=e=>{if(!EDRAG)return;const {r,list,moved}=EDRAG;EDRAG=null;r.classList.remove('drg');if(moved){r.classList.add('lofl');setTimeout(()=>r.classList.remove('lofl'),700);edSaveOrder([...list.querySelectorAll('.edr')].map(x=>x.dataset.n))}};
+document.addEventListener('pointerup',edDrop);document.addEventListener('pointercancel',edDrop);
+function sheetEdItem(n){const {k,f}=ED,pr=edProt(k,f,n),custom=k!=='lib'||(PREFS.libs||[]).some(L=>L.n===n);const canName=!pr&&custom;
+ const curE=k==='lib'?libE(n):k==='nb'?shelfE(n):'',curC=k==='lib'?(SHELVES.find(d=>d.n===n)||{}).c:'';
+ openSheet(`<div class="hd"><h2>تعديل «${esc(n)}»</h2><button class="ib" data-act="ed_back">${ic('x')}</button></div><div class="card">
+ <label class="l" style="margin-top:0">الاسم</label><input id="ed_n" class="f" value="${esc(n)}" ${canName?'':'disabled'}>${canName?'':`<div class="spnote">${pr?'قسم أساسي يعتمد عليه التطبيق، فيبقى اسمه.':'مكتبة أساسية في التطبيق، فيبقى اسمها؛ ويمكنك تغيير رمزها ولونها.'}</div>`}
+ ${k!=='tp'?`<label class="l">الرمز</label><input id="ed_e" class="f" value="${esc(curE)}" style="width:90px;text-align:center;font-size:22px">`:''}
+ ${k==='lib'?`<label class="l">اللون</label><div class="row" style="gap:10px;flex-wrap:wrap">${[...new Set([curC].concat(LIB_COLS,['#34D399','#60A5FA','#A78BFA','#FB7185','#FBBF24','#94A3B8']))].filter(Boolean).map(c=>`<label style="cursor:pointer"><input type="radio" name="ed_c" value="${c}" ${c===curC?'checked':''} style="display:none"><i class="nlc" style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${c}"></i></label>`).join('')}</div>`:''}
+ <button class="btn s w" style="width:100%;margin-top:14px" data-act="ed_save" data-n="${esc(n)}">حفظ</button></div>`);
+ document.querySelectorAll('input[name=ed_c]').forEach(r=>{const up=()=>document.querySelectorAll('.nlc').forEach(i=>i.style.outline=i.previousElementSibling.checked?'3px solid #fff':'none');r.onchange=up;up()})}
+function renKeys(obj,fn){if(!obj)return obj;const o={};Object.entries(obj).forEach(([k,v])=>{o[fn(k)]=v});return o}
+function edRename(n,to){const {k,f,nb}=ED;if(!to||to===n)return true;
+ if(k==='lib'){if(SHELVES.some(d=>d.n===to)){toast('توجد مكتبة بهذا الاسم');return false}
+  S.items.forEach(i=>{if(i.field===n)i.field=to});const d=SHELVES.find(x=>x.n===n);if(d)d.n=to;(PREFS.libs||[]).forEach(L=>{if(L.n===n)L.n=to});LIB_E[to]=LIB_E[n];
+  if(PREFS.shelves&&PREFS.shelves[n]){PREFS.shelves[to]=PREFS.shelves[n];delete PREFS.shelves[n]}
+  const fk=x=>x.startsWith(n+'|')?to+x.slice(n.length):x;PREFS.subs=renKeys(PREFS.subs,fk);PREFS.shelfImg=renKeys(PREFS.shelfImg,fk);PREFS.tpOrder=renKeys(PREFS.tpOrder,fk);PREFS.nbOrder=renKeys(PREFS.nbOrder,x=>x===n?to:x);PREFS.nbDel=renKeys(PREFS.nbDel,x=>x===n?to:x);
+  if(PREFS.libOrder)PREFS.libOrder=PREFS.libOrder.map(x=>x===n?to:x);if(PREFS.libStyle&&PREFS.libStyle[n]){PREFS.libStyle[to]=PREFS.libStyle[n];delete PREFS.libStyle[n]}libOrderApply()}
+ else if(k==='nb'){if(nbNames(f).includes(to)){toast('يوجد رف بهذا الاسم في المكتبة');return false}
+  S.items.forEach(i=>{if(i.field===f&&i.notebook===n)i.notebook=to});const d=SHELVES.find(x=>x.n===f);const builtin=d&&!((PREFS.shelves||{})[f]||[]).includes(n)&&d.nb.includes(n);
+  if(d)d.nb=d.nb.map(x=>x===n?to:x);PREFS.shelves=PREFS.shelves||{};PREFS.shelves[f]=((PREFS.shelves[f]||[]).filter(x=>x!==n)).concat([to]);
+  if(builtin){PREFS.nbDel=PREFS.nbDel||{};PREFS.nbDel[f]=[...new Set((PREFS.nbDel[f]||[]).concat([n]))]}
+  const ok=f+'|'+n,nk=f+'|'+to,mv=o=>{if(o&&o[ok]!==undefined){o[nk]=o[ok];delete o[ok]}};PREFS.subs=PREFS.subs||{};mv(PREFS.subs);mv(PREFS.shelfImg);mv(PREFS.tpOrder);
+  if(PREFS.nbOrder&&PREFS.nbOrder[f])PREFS.nbOrder[f]=PREFS.nbOrder[f].map(x=>x===n?to:x);if(PREFS.nbE&&PREFS.nbE[n]){PREFS.nbE[to]=PREFS.nbE[n]}NB2LIB[to]=f}
+ else{if(tpNames(f,nb).includes(to)){toast('يوجد مجلد بهذا الاسم في الرف');return false}
+  S.items.forEach(i=>{if(i.field===f&&(i.notebook||'')===nb&&tpHas(i,n)){const rest=String(i.topic).trim().slice(n.length);i.topic=to+rest}});
+  const key=f+'|'+nb;if(PREFS.subs&&PREFS.subs[key])PREFS.subs[key]=PREFS.subs[key].map(x=>{const t=String(x).trim();return t===n||t.startsWith(n+' >')||t.startsWith(n+'>')?to+t.slice(n.length):x});
+  if(PREFS.tpOrder&&PREFS.tpOrder[key])PREFS.tpOrder[key]=PREFS.tpOrder[key].map(x=>x===n?to:x);if(S.topicF&&(S.topicF===n||S.topicF.startsWith(n+' >')))S.topicF=to+S.topicF.slice(n.length)}
+ return true}
+function sheetEdDel(n){const {k,f,nb}=ED,c=edCount(k,f,nb,n);const libs=SHELVES.map(d=>d.n).filter(x=>x!==VAULT_LIB&&!(k==='lib'&&x===n));
+ const tl=k==='tp'?f:(libs.includes('صندوق الأفكار')?'صندوق الأفكار':libs[0]);
+ const what={lib:'المكتبة',nb:'الرف',tp:'المجلد'}[k];
+ openSheet(`<div class="hd"><h2>حذف ${what} «${esc(n)}»</h2><button class="ib" data-act="ed_back">${ic('x')}</button></div><div class="card">
+ ${c?`<div style="line-height:1.9">في ${what} <b>${fawaidN(c)}</b>. لن تُحذف، بل تُنقل إلى:</div>
+ ${k==='tp'?`<select id="ed_tt" class="f" style="margin-top:8px"><option value="">بلا مجلد (تبقى في رف «${esc(nb)}»)</option>${tpNames(f,nb).filter(x=>x!==n).map(x=>`<option>${esc(x)}</option>`).join('')}</select>`
+ :`<label class="l">المكتبة</label><select id="ed_tl" class="f">${libs.map(x=>`<option ${x===tl?'selected':''}>${esc(x)}</option>`).join('')}</select><label class="l">الرف</label><select id="ed_tn" class="f"></select>`}`
+ :`<div style="line-height:1.9">${what} فارغ، وسيُحذف مباشرة.</div>`}
+ <div class="row" style="margin-top:14px;gap:8px"><button class="btn" style="flex:1;background:#DC2626;color:#fff" data-act="ed_delgo" data-n="${esc(n)}">${c?'انقل واحذف':'احذف'}</button><button class="btn g" style="flex:1" data-act="ed_back">إلغاء</button></div></div>`);
+ const ls=$('#ed_tl'),ns=$('#ed_tn');if(ls&&ns){const fill=()=>{const L=nbNames(ls.value).filter(x=>!(ls.value===f&&k==='nb'&&x===n)&&!(ls.value===VAULT_LIB));const def=ls.value==='صندوق الأفكار'?SORT_SH:L[0];ns.innerHTML=(L.length?L:[SORT_SH]).map(x=>`<option ${x===def?'selected':''}>${esc(x)}</option>`).join('')};ls.onchange=fill;fill()}}
+function edDelete(n){const {k,f,nb}=ED;const tl=($('#ed_tl')||{}).value,tn=($('#ed_tn')||{}).value,tt=$('#ed_tt')?$('#ed_tt').value:null;let moved=0;
+ if(k==='lib'){S.items.forEach(i=>{if(i.field===n){i.field=tl||'صندوق الأفكار';i.notebook=tn||SORT_SH;moved++}});
+  if((PREFS.libs||[]).some(L=>L.n===n))PREFS.libs=PREFS.libs.filter(L=>L.n!==n);else{PREFS.libDel=[...new Set((PREFS.libDel||[]).concat([n]))]}
+  const k2=SHELVES.findIndex(d=>d.n===n);if(k2>=0)SHELVES.splice(k2,1);if(PREFS.libOrder)PREFS.libOrder=PREFS.libOrder.filter(x=>x!==n);
+  const dropK=o=>{if(o)Object.keys(o).forEach(x=>{if(x.startsWith(n+'|'))delete o[x]})};dropK(PREFS.subs);dropK(PREFS.shelfImg);dropK(PREFS.tpOrder);if(PREFS.shelves)delete PREFS.shelves[n];if(PREFS.nbOrder)delete PREFS.nbOrder[n];if(S.fieldF===n){S.fieldF='';S.nbF='';S.topicF=''}}
+ else if(k==='nb'){S.items.forEach(i=>{if(i.field===f&&i.notebook===n){i.field=tl||'صندوق الأفكار';i.notebook=tn||SORT_SH;moved++}});
+  const d=SHELVES.find(x=>x.n===f);const builtin=d&&d.nb.includes(n)&&!((PREFS.shelves||{})[f]||[]).includes(n);if(d)d.nb=d.nb.filter(x=>x!==n);
+  if(PREFS.shelves&&PREFS.shelves[f])PREFS.shelves[f]=PREFS.shelves[f].filter(x=>x!==n);if(builtin){PREFS.nbDel=PREFS.nbDel||{};PREFS.nbDel[f]=[...new Set((PREFS.nbDel[f]||[]).concat([n]))]}
+  const key=f+'|'+n,tk=(tl||'')+'|'+(tn||'');if(PREFS.subs&&PREFS.subs[key]){PREFS.subs[tk]=[...new Set((PREFS.subs[tk]||[]).concat(PREFS.subs[key]))];delete PREFS.subs[key]}if(PREFS.shelfImg)delete PREFS.shelfImg[key];if(PREFS.tpOrder)delete PREFS.tpOrder[key];
+  if(PREFS.nbOrder&&PREFS.nbOrder[f])PREFS.nbOrder[f]=PREFS.nbOrder[f].filter(x=>x!==n);if(S.fieldF===f&&S.nbF===n){S.nbF='';S.topicF=''}}
+ else{S.items.forEach(i=>{if(i.field===f&&(i.notebook||'')===nb&&tpHas(i,n)){const rest=String(i.topic).trim().slice(n.length).replace(/^\s*>\s*/,'');i.topic=tt?(tt+(rest?' > '+rest:'')):'';moved++}});
+  const key=f+'|'+nb;if(PREFS.subs&&PREFS.subs[key])PREFS.subs[key]=PREFS.subs[key].filter(x=>{const t=String(x).trim();return !(t===n||t.startsWith(n+' >')||t.startsWith(n+'>'))});
+  if(PREFS.tpOrder&&PREFS.tpOrder[key])PREFS.tpOrder[key]=PREFS.tpOrder[key].filter(x=>x!==n);if(S.topicF&&(S.topicF===n||S.topicF.startsWith(n+' >')))S.topicF=''}
+ save();prefsSave();return moved}
 function vMap(){
  const root={};SHELVES.forEach(d=>{root[d.n]={c:0,nb:{}};d.nb.forEach(n=>root[d.n].nb[n]={c:0,k:{}})});
  S.items.forEach(i=>{const f=i.field||'صندوق الأفكار',nb=i.notebook||'بلا رف';root[f]=root[f]||{c:0,nb:{}};root[f].c++;
@@ -1550,21 +1638,21 @@ function vMap(){
   p.forEach(k=>{path.push(k);n[k]=n[k]||{c:0,k:{},path:path.join(' > ')};n[k].c++;n=n[k].k})});
  Object.entries(PREFS.subs||{}).forEach(([key,arr])=>{const [f,nb]=key.split('|');if(!root[f])return;const N=root[f].nb[nb]=root[f].nb[nb]||{c:0,k:{}};(arr||[]).forEach(n=>{let o=N.k,path=[];String(n).split('>').map(x=>x.trim()).filter(Boolean).forEach(seg=>{path.push(seg);o[seg]=o[seg]||{c:0,k:{},path:path.join(' > ')};o=o[seg].k})})});
  const st=mapSt();
- const ul=o=>'<ul>'+Object.entries(o).map(([k,v])=>`<li><div class="n" data-act="topic" data-p="${esc(v.path)}"><span>📒 ${esc(k)}</span><span class="cnt">${v.c}</span></div>${Object.keys(v.k).length?ul(v.k):''}</li>`).join('')+'</ul>';
+ const ul=(o,top)=>'<ul>'+(top?tpSort(Object.entries(o),top):Object.entries(o)).map(([k,v])=>`<li><div class="n" data-act="topic" data-p="${esc(v.path)}"><span>📒 ${esc(k)}</span><span class="cnt">${v.c}</span></div>${Object.keys(v.k).length?ul(v.k):''}</li>`).join('')+'</ul>';
  const order=SHELVES.map(d=>d.n).concat(Object.keys(root).filter(n=>!SHELVES.some(d=>d.n===n)));
  const totS=order.reduce((a,f)=>a+Object.keys(root[f].nb).length,0);
- const html=order.map(f=>{const v=root[f];const op=st.L.includes(f);const nbs=Object.entries(v.nb).sort((a,b)=>(b[1].c-a[1].c));const ns=nbs.length;
+ const html=order.map(f=>{const v=root[f];const op=st.L.includes(f);const nbs=(()=>{const E=Object.entries(v.nb),O=(PREFS.nbOrder||{})[f];if(O&&O.length){const p=n=>{const k=O.indexOf(n);return k<0?1e4:k};return E.sort((a,b)=>p(a[0])-p(b[0])||b[1].c-a[1].c)}return E.sort((a,b)=>(b[1].c-a[1].c))})();const ns=nbs.length;
   const lockRow=f===VAULT_LIB?(VAULT.open?`<li><div class="n allnb" data-act="vault_lock"><span>🔓 الرفوف الخاصة مفتوحة · اضغط للإقفال</span></div></li>`:`<li><div class="n allnb" data-act="vault_open"><span>🔒 الرفوف الخاصة (${VAULT_SH.length}) · اضغط للفتح بالرمز</span>${VAULT.items.length?`<span class="cnt">${VAULT.items.length}</span>`:''}</div></li>`):'';
   const shelves=lockRow+nbs.filter(([nb])=>!(f===VAULT_LIB&&!VAULT.open&&VAULT_SH.includes(nb))).map(([nb,N])=>{const k=f+'|'+nb;const sub=Object.keys(N.k).length;const o2=st.o.includes(k);
    return `<li class="${N.c?'':'z'}"><div class="n nbk"><span class="nbl" data-act="${sub?'mtog':'nbgo'}" data-k="${esc(k)}" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}">${nb==='بلا رف'?'🗂️':shelfIc(f,nb)} ${esc(nb)}</span>${sub?`<span class="mini">${sub===1?'دفتر واحد':sub===2?'دفتران':sub<=10?sub+' دفاتر':sub+' دفتراً'}</span>`:''}<span class="cnt">${N.c}</span>${nb==='بلا رف'?'':`<button class="tg" data-act="newsub" data-f="${esc(f)}" data-n="${esc(nb)}" aria-label="مجلد فرعي جديد" title="مجلد فرعي جديد" style="font-size:18px;font-weight:700">＋</button>`}${sub?`<button class="tg ${o2?'op':''}" data-act="mtog" data-k="${esc(k)}" aria-label="${o2?'طيّ':'فتح'}">${ic('chev')}</button>`:`<button class="tg go" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}" aria-label="عرض">${ic('chev')}</button>`}</div>
-   ${sub&&o2?`<div class="subwrap"><div class="n allnb" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}"><span>📚 كل فوائد هذا الرف</span><span class="cnt">${N.c}</span></div>${ul(N.k)}</div>`:''}</li>`}).join('');
+   ${sub&&o2?`<div class="subwrap"><div class="n allnb" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}"><span>📚 كل فوائد هذا الرف</span><span class="cnt">${N.c}</span></div>${ul(N.k,k)}</div>`:''}</li>`}).join('');
   return `<li class="card lib ${op?'open':''} ${v.c?'':'z'}"><div class="n lh" data-act="ltog" data-f="${esc(f)}"><i class="bar" style="background:${dcol(f)}"></i><span class="emo big">${libE(f)}</span><span class="lt"><b>${esc(f)}</b><small>${ns===1?'رف واحد':ns===2?'رفّان':ns<=10?ns+' رفوف':ns+' رفاً'} · ${v.c?fawaidN(v.c):'لا فوائد بعد'}</small></span><span class="cnt">${v.c}</span><span class="tg ${op?'op':''}">${ic('chev')}</span></div>
   ${op?`<ul class="shl">${v.c?`<li><div class="n allnb" data-act="domain" data-f="${esc(f)}"><span>📚 كل فوائد المكتبة</span><span class="cnt">${v.c}</span></div></li>`:''}${shelves}<li><div class="n allnb" data-act="newshelf" data-f="${esc(f)}"><span>＋ رف جديد</span></div></li></ul>`:''}</li>`}).join('');
  const mv=vwGet('box','map','tree'),hdr=`<div class="sec vwbar"><span>مكتباتك · ${order.length} مكتبة · ${totS} رفاً · ${fawaidN(S.items.length)}</span>${vwSeg('box',mv,{tree:['🌳','شجرة'],list:['☰','قائمة'],grid:['▦','مربعات']},'map')}</div>`;
  if(mv!=='tree'){const B=order.map(f=>{const v=root[f],ns=Object.keys(v.nb).length;return `<button class="box" data-act="domain" data-f="${esc(f)}" style="--lc:${dcol(f)}"><span class="bxe">${libE(f)}</span><span class="bxt"><b>${esc(f)}</b><small>${ns===1?'رف واحد':ns===2?'رفّان':ns<=10?ns+' رفوف':ns+' رفاً'} · ${v.c?fawaidN(v.c):'لا فوائد بعد'}</small></span></button>`}).join('');
-  return hdr+`<div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a><a data-act="lib_order">↕ ترتيب المكتبات</a></div><div class="boxes ${mv} libboxes">${B}</div>`}
+  return hdr+`<div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a><a data-act="ed_open" data-k="lib" style="font-weight:700">✎ تعديل المكتبات</a></div><div class="boxes ${mv} libboxes">${B}</div>`}
  return `${hdr}
- <div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a>${VAULT.open?'<a data-act="vault_lock" style="font-weight:700">🔒 أقفل الرفوف الخاصة</a>':''}<a data-act="lib_order">↕ ترتيب المكتبات</a><a data-act="mall" data-v="1">فتح الكل</a><a data-act="mall" data-v="2">المكتبات فقط</a><a data-act="mall" data-v="0">طيّ الكل</a></div><ul class="tr">${html}</ul>`}
+ <div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a>${VAULT.open?'<a data-act="vault_lock" style="font-weight:700">🔒 أقفل الرفوف الخاصة</a>':''}<a data-act="ed_open" data-k="lib" style="font-weight:700">✎ تعديل المكتبات</a><a data-act="mall" data-v="1">فتح الكل</a><a data-act="mall" data-v="2">المكتبات فقط</a><a data-act="mall" data-v="0">طيّ الكل</a></div><ul class="tr">${html}</ul>`}
 const ST_SECS=[
  ['sel','🎯','التحديد',()=>S.sel.size?`المحدد الآن: ${S.sel.size}`:'من المكتبة أو الأفكار أو المفضلة أو موضوع'],
  ['gen','✨','التوليد بالذكاء',()=>'كابشن، كاروسيل، نص ريل، مقال، مخطط محاضرة'],
@@ -2956,7 +3044,7 @@ const SET_SECS=[
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
 const APP_VER='1.94';
 const CHLOG=[
-['1.94','21 ديسمبر 2026','جودة نصوص المنشورات',['ضوابط لغوية أدق في كتابة منشورات الأسبوع: لكل جملة معنى واضح، بلا ترجمة حرفية ولا عبارات متكلفة منقولة ولا تكرار ولا وسوم خارج الموضوع، وأرقام بصيغة واحدة','مراجعة ثانية تلقائية: مدقّق لغوي يقرأ كل منشور جملةً جملة ويصحح الركيك ويحوّل ضمير الغائب إلى صوتك قبل أن تراه، وتظهر قائمة «ما أصلحه المدقّق» في صفحة المنشور','زر «🧐 راجع لغة المسودات» لمراجعة المسودات الحالية دون تغيير الفوائد المختارة','صفحة «المكتبات» نفسها صار لها أنماط عرض: شجرة (كما كانت)، أو قائمة، أو مربعات للمكتبات','حذف آخر بطاقة في مجلد يُبقي المجلد فارغاً ولا يزيله، وحذف بطاقة صورتها واجهة الرف لا يحذف الصورة','الرفوف والمجلدات الفارغة تظهر في مربعات المكتبة والرف بعدد 0 كما تظهر في الشجرة','ترتيب جديد للمكتبات يبدأ بالشريعة ثم الآداب والرقائق ثم البحث العلمي ثم الفلسفة ثم علم النفس، وصندوق الأفكار آخراً','«↕ ترتيب المكتبات» في صفحة المكتبات: قدّم أي مكتبة أو أخّرها بالسهمين، أو اجعلها الأولى، أو ارجع إلى الترتيب المقترح']],
+['1.94','21 ديسمبر 2026','جودة نصوص المنشورات',['ضوابط لغوية أدق في كتابة منشورات الأسبوع: لكل جملة معنى واضح، بلا ترجمة حرفية ولا عبارات متكلفة منقولة ولا تكرار ولا وسوم خارج الموضوع، وأرقام بصيغة واحدة','مراجعة ثانية تلقائية: مدقّق لغوي يقرأ كل منشور جملةً جملة ويصحح الركيك ويحوّل ضمير الغائب إلى صوتك قبل أن تراه، وتظهر قائمة «ما أصلحه المدقّق» في صفحة المنشور','زر «🧐 راجع لغة المسودات» لمراجعة المسودات الحالية دون تغيير الفوائد المختارة','صفحة «المكتبات» نفسها صار لها أنماط عرض: شجرة (كما كانت)، أو قائمة، أو مربعات للمكتبات','حذف آخر بطاقة في مجلد يُبقي المجلد فارغاً ولا يزيله، وحذف بطاقة صورتها واجهة الرف لا يحذف الصورة','الرفوف والمجلدات الفارغة تظهر في مربعات المكتبة والرف بعدد 0 كما تظهر في الشجرة','ترتيب جديد للمكتبات يبدأ بالشريعة ثم الآداب والرقائق ثم البحث العلمي ثم الفلسفة ثم علم النفس، وصندوق الأفكار آخراً','«✎ تعديل» للمكتبات والرفوف والمجلدات: رتّبها بالسحب من ≡، واحذفها بـ ⊖ مع نقل ما فيها من بطاقات إلى مكان تختاره، وعدّل اسمها ورمزها ولون المكتبة؛ والأقسام الأساسية في التطبيق محمية من الحذف']],
 ['1.93','21 ديسمبر 2026','طيّ الأقسام وأنماط العرض في كل القوائم',['أنماط العرض (قائمة، بطاقات، شبكة، مربعات) في كل صفحة فيها قائمة: الرئيسية «آخر ما أُضيف»، والاستوديو، والمحتوى والنشر، والتعلّم، ومختبر الأفكار، وركن التأليف ومشاريعه، والفوائد المحددة؛ ويتذكّر التطبيق اختيارك لكل صفحة','أقسام «ركن التأليف» تُطوى وتُفتح بالضغط على عنوانها، مع عدد ما فيها، وزرَّي «فتح الكل» و«طيّ الكل»، ويتذكّر التطبيق اختيارك لكل قسم','ملفات المشروع داخل كل مشروع تُطوى كذلك']],
 ['1.92','21 ديسمبر 2026','العرض والإضافة من داخل المكان',['زر «＋ إضافة في …» داخل كل مكتبة ورف ومجلد، فتُحفظ البطاقة في مكانها مباشرة، وزر «+» السفلي يفعل ذلك أيضاً حين تكون داخل مكان','طرق عرض البطاقات: بطاقات، أو قائمة مختصرة، أو شبكة، ويتذكر التطبيق اختيارك لكل مكتبة ورف ومجلد','داخل المكتبة تظهر رفوفها، وداخل الرف تظهر مجلداته، شبكةً أو قائمة بحسب اختيارك، مع عدد البطاقات في كل منها','«الحسابات المربوطة» في المحتوى والنشر تفتح صفحة الربط مباشرة','صفحات مستقلة في «المحتوى والنشر» لمنشورات إنستغرام وفيسبوك وإكس وقناة «مودة ورحمة» (وتُضاف المنصات القادمة بالطريقة نفسها): ترى كل منشور كما سيظهر (البطاقة والكابشن، التغريدات بعدّاد الأحرف، رسالة القناة) وتعتمده أو تعدّله أو تنشره من مكانه، مع تصفية «بانتظار اعتمادك»','أيقونات المنصات الرسمية بدل الرموز العامة','«🎨 الرموز» تُفتح على مختارات رائجة في النمط المختار دون بحث، ومعها «🕘 الأكثر استعمالاً عندي» وحزم التخصصات، ويبقى البحث متاحاً']],
 ['1.91','21 ديسمبر 2026','المحتوى والنشر',['فرع مستقل «📣 المحتوى والنشر» في أعلى الاستوديو، يجمع: منشور اليوم، ومنشورات الأسبوع، والتوليد بالذكاء، والنشر المباشر وسجله، والأفكار التي قررت نشرها، وحصاد الأسبوع للقناة، وسياسة النشر، والحسابات المربوطة','صفحة «📊 الإحصاءات»: أعداد المتابعين وتغيّرها، ومؤشرات سياسة النشر (الإرسال لكل 1000 وصول، والحفظ، والردود)، وحسب الصيغة والمحور، وتجربة الأوقات، والأفضل والأضعف، مع جلب تلقائي من إنستغرام وإكس، وخانات سريعة لأرقام فيسبوك والقناة','تذكير بالمراجعة الشهرية في الوارد أول سبت من كل شهر، وزر يقرأ الأرقام ويقترح ما نغيّره','القائمة الجانبية بأقسام تُطوى وتُفتح، ويتذكر التطبيق ما فتحته، ويبقى القسم الذي أنت فيه مفتوحاً. وقسم جديد «المحتوى والنشر» فيها','منشورات الأسبوع أمتن: تكمل تلقائياً ما تعثّر تجهيزه حين تعود إلى التطبيق، وتعيد المحاولة عند انقطاع الشبكة، وتُكتب بصوتك مباشرة','العمل على المنشورات في قسم النشر، وما تنشره يُحفظ تلقائياً بطاقةً في «مكتبتي الخاصة › أرشيف المنشورات» بنصوص منصاته كلها، مرتبطاً بفائدته الأصل','في كل فائدة شارة تدلك: «في منشورات الأسبوع · اليوم والحالة»، أو «نُشر منها»، وفي بطاقة الأرشيف شارة إلى الفائدة الأصل']],
@@ -3219,8 +3307,15 @@ const A={
  law_open:()=>{const l=LAWS[+$('#lawsel').value];window.open(lawUrl(l.id),'_blank','noopener')},
  mtog:d=>{const st=mapSt();st.o=st.o.includes(d.k)?st.o.filter(x=>x!==d.k):[...st.o,d.k];mapSave(st);render()},
  ltog:d=>{const st=mapSt();st.L=st.L.includes(d.f)?st.L.filter(x=>x!==d.f):[...st.L,d.f];mapSave(st);render()},
- lib_order:()=>sheetLibOrder(),lo_mv:d=>{const L=SHELVES.map(x=>x.n),k=+d.k;const [n]=L.splice(k,1);L.splice(d.v==='top'?0:Math.max(0,Math.min(L.length,k+ +d.v)),0,n);PREFS.libOrder=L;libOrderApply();prefsSave();const sh=$('#sheet'),y=sh?sh.scrollTop:0;sheetLibOrder();if(sh)sh.scrollTop=y;const nk=d.v==='top'?0:L.indexOf(n);const r=document.querySelectorAll('.lorow')[nk];if(r){r.classList.add('lofl');setTimeout(()=>r.classList.remove('lofl'),700)}render()},
- lo_def:()=>{PREFS.libOrder=null;libOrderApply();prefsSave();sheetLibOrder();render();toast('عاد الترتيب المقترح ✓')},mall:d=>{const st={o:[],L:[]};if(d.v!=='0')st.L=[...new Set(SHELVES.map(x=>x.n).concat(S.items.map(i=>i.field)))];if(d.v==='1')st.o=[...new Set(S.items.filter(i=>i.topic&&i.topic.trim()).map(i=>(i.field||'صندوق الأفكار')+'|'+(i.notebook||'بلا رف')))];mapSave(st);render()},
+ ed_open:d=>{const k=d.k||'lib';if(k==='lib')sheetEd('lib');else if(k==='nb')sheetEd('nb',S.fieldF);else sheetEd('tp',S.fieldF,S.nbF)},ed_done:()=>{closeSheet();render()},ed_back:()=>sheetEd(),
+ ed_item:d=>sheetEdItem(d.n),ed_del:d=>sheetEdDel(d.n),
+ ed_save:d=>{const n=d.n,{k,f}=ED;const nm=($('#ed_n')||{}).value;const to=String(nm||n).trim();const e=$('#ed_e')?$('#ed_e').value.trim():'';const c=(document.querySelector('input[name=ed_c]:checked')||{}).value;
+  if(!edRename(n,to))return;const nn=to||n;
+  if(k==='lib'){PREFS.libStyle=PREFS.libStyle||{};const st=PREFS.libStyle[nn]=Object.assign({},PREFS.libStyle[nn]);if(e){st.e=e;LIB_E[nn]=e}if(c){st.c=c;const dd=SHELVES.find(x=>x.n===nn);if(dd)dd.c=c}(PREFS.libs||[]).forEach(L=>{if(L.n===nn){if(e)L.e=e;if(c)L.c=c}})}
+  else if(k==='nb'&&e&&e!==shelfE(nn)){PREFS.nbE=PREFS.nbE||{};PREFS.nbE[nn]=e;SHELF_E[nn]=e}
+  save();prefsSave();toast('حُفظ ✓');sheetEd();render()},
+ ed_delgo:d=>{const m=edDelete(d.n);toast(m?'نُقلت '+fawaidN(m)+' وحُذف ✓':'حُذف ✓');sheetEd();render()},
+ lo_def:()=>{PREFS.libOrder=null;libOrderApply();prefsSave();sheetEd('lib');render();toast('عاد الترتيب المقترح ✓')},mall:d=>{const st={o:[],L:[]};if(d.v!=='0')st.L=[...new Set(SHELVES.map(x=>x.n).concat(S.items.map(i=>i.field)))];if(d.v==='1')st.o=[...new Set(S.items.filter(i=>i.topic&&i.topic.trim()).map(i=>(i.field||'صندوق الأفكار')+'|'+(i.notebook||'بلا رف')))];mapSave(st);render()},
  c_icons:()=>{const el=$('#c_iconpick');if(!el.hidden){el.hidden=true;return}el.innerHTML=`<div class="row" style="gap:8px;margin-bottom:6px"><div class="ipauto" style="flex:1" data-act="c_icon" data-e="">✨ تلقائي حسب الموضوع</div>${cloud&&user?`<div class="ipauto" style="flex:1" data-act="c_icons_lib">🎨 الرموز</div>`:''}</div>`+ICON_SETS.map(([n,str])=>`<div class="iph">${n}</div><div class="ipg">${[...new Intl.Segmenter('ar',{granularity:'grapheme'}).segment(str)].map(x=>`<button type="button" data-act="c_icon" data-e="${x.segment}">${x.segment}</button>`).join('')}</div>`).join('');el.hidden=false},
  c_icon:d=>{capIconManual=!!d.e;capIcon=d.e||suggestIcon({title:$('#c_title').value,text:$('#c_text').value,field:$('#c_field').value,notebook:$('#c_notebook').value});$('#c_iconbtn').innerHTML=icoH(capIcon);$('#c_iconpick').hidden=true},
  c_title:async(d,el)=>{const t=$('#c_text').value.trim();if(!t){toast('اكتب الفائدة أولاً');return}
