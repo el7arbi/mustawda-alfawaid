@@ -212,8 +212,14 @@ async function pull(){
  let tomb=new Set();try{for(let from=0;;from+=1000){const t=await sb.from('fawaid_tomb').select('id').range(from,from+999);if(t.error||!t.data)break;t.data.forEach(x=>tomb.add(x.id));if(t.data.length<1000)break}}catch(e){}
  const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id)&&!tomb.has(i.id));
  const all=remote.concat(lo);VAULT.items=all.filter(isVault);S.items=VAULT.open?all:all.filter(i=>!isVault(i));persistLocal(all);
- cstat='ok';if(lo.length)sync();setTimeout(()=>srcSweep(),1200);
+ cstat='ok';LAST_PULL=Date.now();if(lo.length)sync();setTimeout(()=>srcSweep(),1200);try{srsMigrate()}catch(e){}
 }
+let LAST_PULL=0,REFR=false;
+async function refreshNow(force){if(REFR||!cloud||!user||!navigator.onLine)return;if(!force&&Date.now()-LAST_PULL<45000)return;REFR=true;
+ try{let w=0;while(busy&&w<40){await new Promise(r=>setTimeout(r,250));w++}if(S.items.some(i=>sig(i)!==synced[i.id]))await sync();await pull();
+  const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName),sheet=$('#sheet')&&$('#sheet').classList.contains('on');
+  if(!typing&&!sheet){const y=window.scrollY;render();requestAnimationFrame(()=>window.scrollTo(0,y))}else S.pendR=true}catch(e){}REFR=false}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNow()});window.addEventListener('pageshow',e=>{if(e.persisted)refreshNow()});
 async function login(signup){
  const email=$('#a_email').value.trim(),password=$('#a_pass').value;
  if(!email||password.length<6){toast('أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف فأكثر');return}
@@ -834,7 +840,7 @@ function render(){
 }
 /* ---------- sheet ---------- */
 function openSheet(html){document.documentElement.classList.add('shon');$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#ov').classList.add('on');requestAnimationFrame(()=>$('#sheet').classList.add('on'))}
-function closeSheet(){document.documentElement.classList.remove('shon');if(capNew.length&&sb){sb.storage.from('media').remove(capNew);capMedia=capMedia.filter(m=>!capNew.includes(m.p));capNew=[]}$('#sheet').classList.remove('on');$('#ov').classList.remove('on')}
+function closeSheet(){document.documentElement.classList.remove('shon');if(S.pendR){S.pendR=false;setTimeout(()=>{if(!$('#sheet').classList.contains('on'))render()},350)}if(capNew.length&&sb){sb.storage.from('media').remove(capNew);capMedia=capMedia.filter(m=>!capNew.includes(m.p));capNew=[]}$('#sheet').classList.remove('on');$('#ov').classList.remove('on')}
 $('#ov').onclick=closeSheet;
 let editId=null,capLinks=new Set(),capIdea=false;
 function sheetCapture(id,pre){
@@ -1809,7 +1815,9 @@ function qnUndo(){const te=$('#toast');te.style.pointerEvents='';if(!archUndo)re
 /* ---------- المراجعة المتباعدة: FSRS (افتراضياً) أو SM-2 ---------- */
 const DAY=864e5,MIN=6e4;
 const SRSD={algo:'fsrs',ret:0.9,newDay:20,revDay:200,learn:[1,10],relearn:[10],grad:1,easy:4,ease:2.5,easyBonus:1.3,hard:1.2,minEase:1.3,maxIvl:36500};
-const srsCfg=()=>{try{return Object.assign({},SRSD,JSON.parse(localStorage.getItem('srscfg')||'{}'))}catch(e){return {...SRSD}}};
+const srsCfg=()=>{let loc={};try{loc=JSON.parse(localStorage.getItem('srscfg')||'{}')}catch(e){}return Object.assign({},SRSD,PREFS.srs||loc)};
+function srsDays(){let a=[];try{a=JSON.parse(localStorage.getItem('srsdays')||'[]')}catch(e){}return [...new Set(a.concat(PREFS.srsDays||[]))].sort((x,y)=>x-y).slice(-400)}
+function srsMigrate(){let ch=false;try{const loc=JSON.parse(localStorage.getItem('srscfg')||'null');if(loc&&!PREFS.srs){PREFS.srs=loc;ch=true}}catch(e){}const d=srsDays();if(d.length!==(PREFS.srsDays||[]).length){PREFS.srsDays=d;ch=true}if(ch&&cloud&&user)prefsSave()}
 const sod=(t=Date.now())=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const eod=()=>sod()+DAY-1;
 const inDeck=(i,deck)=>{if(!deck)return true;const [f,nb]=deck.split('|');return i.field===f&&(!nb||i.notebook===nb)};
@@ -1885,8 +1893,8 @@ function srsGrade(id,g){const i=S.items.find(x=>x.id===id);if(!i)return;srsUndo=
 function srsUndoLast(){if(!srsUndo)return;const i=S.items.find(x=>x.id===srsUndo.id);if(i){Object.assign(i,srsUndo.prev);save();S.rv={show:false,typed:''};S.rvForce=i.id;render();toast('تراجعت عن آخر تقدير')}srsUndo=null}
 function srsStats(){const T=sod();const st={nw:0,learn:0,young:0,mature:0,susp:0};S.items.filter(i=>!isQuick(i)).forEach(i=>{if(i.srs==='susp')st.susp++;else if(i.srs==='new')st.nw++;else if(i.srs!=='review')st.learn++;else if(i.ivl>=21)st.mature++;else st.young++});
  st.today=S.items.filter(i=>i.lst>=T).length;
- let streak=0;try{const days=JSON.parse(localStorage.getItem('srsdays')||'[]');const set=new Set(days);let d=sod();if(!set.has(d))d-=DAY;while(set.has(d)){streak++;d-=DAY}}catch(e){}st.streak=streak;return st}
-function markStudyDay(){try{const a=new Set(JSON.parse(localStorage.getItem('srsdays')||'[]'));a.add(sod());localStorage.setItem('srsdays',JSON.stringify([...a].slice(-400)))}catch(e){}}
+ let streak=0;try{const days=srsDays();const set=new Set(days);let d=sod();if(!set.has(d))d-=DAY;while(set.has(d)){streak++;d-=DAY}}catch(e){}st.streak=streak;return st}
+function markStudyDay(){try{const a=srsDays(),t=sod();if(a.includes(t))return;a.push(t);const L=a.slice(-400);localStorage.setItem('srsdays',JSON.stringify(L));PREFS.srsDays=L;prefsSave()}catch(e){}}
 function deckRows(){const rows=[{k:'',n:'كل المكتبات',e:'🧠'}];SHELVES.forEach(d=>{if(S.items.some(i=>i.field===d.n&&studyable(i)))rows.push({k:d.n,n:d.n,e:libE(d.n)})});
  return rows.map(r=>{const q=srsQueue(r.k);return `<div class="deck ${S.deck===r.k?'on':''}" data-act="rv_deck" data-k="${esc(r.k)}"><span class="dn">${r.e} ${esc(r.n)}</span><span class="dc"><b class="cn">${q.nw.length}</b><b class="cl">${q.learn.length}</b><b class="cr">${q.rev.length}</b></span></div>`}).join('')}
 /* ---------- مثير البطاقة: سؤال أو حجب عبارة ---------- */
@@ -2009,8 +2017,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.78';
+const APP_VER='1.79';
 const CHLOG=[
+['1.79','21 ديسمبر 2026','التطبيق نفسه على كل أجهزتك',['يجلب التطبيق آخر البيانات تلقائياً كلما عدت إليه من الخلفية، فما أضفته في الآيباد أو سامسونج يظهر في الآيفون دون إغلاقه.','قبل الجلب يرفع ما لم يُحفظ بعد من تعديلاتك، فلا يضيع شيء.','لا يُعاد رسم الشاشة وأنت تكتب أو وصفحة مفتوحة؛ ينتظر حتى تغلقها.','إعدادات المراجعة (الخوارزمية ونسبة التذكر وحدود اليوم) وعدّاد الأيام المتتالية صارت محفوظة في حسابك، واحدة في كل الأجهزة.']],
 ['1.78','21 ديسمبر 2026','الشعار يظهر فوراً',['شعار الريشة في الرئيسية صار صورة واحدة مضمّنة في التطبيق، فيظهر مع أول فتح دون تأخير.']],
 ['1.77','21 ديسمبر 2026','مراجعة تختبرك فعلاً',['صارت واجهة البطاقة لا تعرض العنوان ولا النص كاملاً، بل مثيراً يُلزمك بالاسترجاع.','الحديث والآية والشعر والحكمة والمثل: يظهر النص وقد حُجبت عبارته الجوهرية، فتستحضرها.','الفوائد الشارحة والمفاهيم: يظهر سؤال جوابه خلاصة الفائدة.','عند كشف الجواب تظهر الفائدة كاملة، والعبارة المحجوبة مظلّلة.','تحت البطاقة: «سؤال آخر» أو «عبارة أخرى»، و«تعديل البطاقة» لتكتب السؤال أو تختار العبارة بنفسك.','تُصنع الأسئلة حين تصل البطاقة إلى المراجعة أول مرة، دفعات صغيرة بالنموذج الخفيف، ثم تُحفظ فلا تتكرر كلفتها.']],
 ['1.76','21 ديسمبر 2026','زر النقل على كل بطاقة',['أيقونة «نقل» بجانب النسخ والحذف على كل بطاقة في القائمة.','تفتح صفحة النقل: مجلدات الرف نفسه للنقل بضغطة، أو اختيار مكتبة ورف ومجلد آخر، مع زر «اقترح لي المكان المناسب».','كل نقل يُحفظ مثالاً يتعلم منه التصنيف المحكم، ويُسجَّل في سجل النقل مع إمكان التراجع.']],
@@ -2188,8 +2197,8 @@ const A={
  pr_edit:d=>sheetPrEdit(d.id),pr_save:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const k=$('#pr_k').value;if(k==='q'){const q=$('#pr_q').value.trim();if(q.length<4){toast('اكتب السؤال');return}i.pr={k:'q',q,m:'me',at:Date.now()}}else{const h=prFind(rvBody(i),$('#pr_h').value.trim());if(!h){toast('العبارة غير موجودة في النص كما كُتبت');return}i.pr={k:'c',h,m:'me',at:Date.now()}}save();closeSheet();S.rv.show=false;render();toast('حُفظت البطاقة ✓')},
  rv_show:()=>{const t=$('#rv_typed');S.rv={show:true,typed:t?t.value.trim():''};render()},rv_g:d=>{srsGrade(d.id,+d.g);markStudyDay()},rv_undo:()=>srsUndoLast(),rv_now:d=>{S.rvForce=d.id;render()},
  rv_susp:d=>{const i=S.items.find(x=>x.id===d.id);if(!confirm('استبعاد هذه الفائدة من المراجعة؟ تبقى في مكتبتك، ويمكن إعادتها من إعدادات المراجعة.'))return;i.srs='susp';save();S.rv={show:false,typed:''};render();toast('استُبعدت من المراجعة')},
- rv_cfg:()=>sheetSrsCfg(),rv_cfgsave:()=>{const c={algo:$('#s_algo').value,ret:+$('#s_ret').value||0.9,newDay:Math.max(0,+$('#s_new').value||0),revDay:Math.max(10,+$('#s_rev').value||200),learn:$('#s_learn').value.split(/[\s,،]+/).map(Number).filter(x=>x>0),grad:Math.max(1,+$('#s_grad').value||1),easy:Math.max(1,+$('#s_easy').value||4)};if(!c.learn.length)c.learn=[1,10];localStorage.setItem('srscfg',JSON.stringify(c));closeSheet();render();toast('حُفظت الإعدادات')},
- rv_reset:()=>{localStorage.removeItem('srscfg');closeSheet();render();toast('أُعيدت قيم أنكي الافتراضية')},rv_unsusp:()=>{S.items.forEach(i=>{if(i.srs==='susp')i.srs=i.reps?'review':'new'});save();closeSheet();render();toast('أُعيدت البطاقات المستبعدة')},
+ rv_cfg:()=>sheetSrsCfg(),rv_cfgsave:()=>{const c={algo:$('#s_algo').value,ret:+$('#s_ret').value||0.9,newDay:Math.max(0,+$('#s_new').value||0),revDay:Math.max(10,+$('#s_rev').value||200),learn:$('#s_learn').value.split(/[\s,،]+/).map(Number).filter(x=>x>0),grad:Math.max(1,+$('#s_grad').value||1),easy:Math.max(1,+$('#s_easy').value||4)};if(!c.learn.length)c.learn=[1,10];localStorage.setItem('srscfg',JSON.stringify(c));PREFS.srs=c;prefsSave();closeSheet();render();toast('حُفظت الإعدادات في كل أجهزتك')},
+ rv_reset:()=>{localStorage.removeItem('srscfg');delete PREFS.srs;prefsSave();closeSheet();render();toast('أُعيدت قيم أنكي الافتراضية')},rv_unsusp:()=>{S.items.forEach(i=>{if(i.srs==='susp')i.srs=i.reps?'review':'new'});save();closeSheet();render();toast('أُعيدت البطاقات المستبعدة')},
  login:()=>login(false),signup:()=>login(true),resend:(d,el,e)=>{e&&e.preventDefault&&e.preventDefault();resendConf()},logout,
  c_save:saveCapture,
  c_refai:async(d,el)=>{const t=$('#c_type').value,keys=refKeys(t);const leg=[$('#c_author').value,$('#c_source').value,$('#c_volume').value].map(x=>x.trim()).filter(Boolean).join(' | ');const tail=$('#c_text').value.trim().split('\n').slice(-4).join('\n');if(!leg&&!tail){toast('لا يوجد توثيق لفكّه');return}const lbl=el.innerHTML;el.disabled=true;el.textContent='جارٍ قراءة التوثيق…';try{const j=parseJSON(await ai('refparse',{type:t,keys:keys.map(([k,n])=>({k,n})),legacy:leg,tail}));if(!j||!j.fields)throw new Error('لم أفهم الرد');let n=0;document.querySelectorAll('#c_ref .rf').forEach(inp=>{const v=String(j.fields[inp.dataset.k]||'').trim();if(v){inp.value=v;n++}});if(j.type&&j.type!==t&&TYPES.includes(j.type)&&n===0){toast('يبدو أن النوع الأنسب: '+j.type)}capRef=Object.assign(capRef||{},readRef());refSync();toast(n?`مُلئت ${n} خانات — راجعها ثم احفظ`:'لم أجد ما يملأ الخانات')}catch(e){toast('تعذّر: '+e.message)}el.disabled=false;el.innerHTML=lbl},
