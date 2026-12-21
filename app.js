@@ -633,7 +633,7 @@ function nska(buf){const p=bplist(buf),O=p.$objects;const R=(v,d)=>{if(v&&typeof
  const root=O[p.$top.root.UID];const o={};for(const k in root)if(k!=='$class')o[k]=R(root[k],0);return o}
 const anbClean=t=>String(t||'').replace(/<\/?@[a-zA-Z_]+[^>]*?\/?>/g,'').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();
 const anbSk=t=>String(t||'').normalize('NFKC').replace(/ـ/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A0-9a-zA-Z\u0660-\u0669]/g,'');
-function anbIndex(){const W=10,idx=new Map(),len=new Map(),ex=new Map(),byT=new Map();const all=S.items.concat(VAULT.open?VAULT.items:[]);
+function anbIndex(){const W=10,idx=new Map(),len=new Map(),ex=new Map(),byT=new Map();const all=S.items.concat(VAULT.open?[]:VAULT.items);
  all.forEach(i=>{const s=anbSk(i.text);if(s.length<4){if(i.title)byT.set(anbSk(i.title),i.id);return}ex.set(s,i.id);len.set(i.id,s.length);for(let k=0;k+W<=s.length;k+=W){const g=s.slice(k,k+W);if(!idx.has(g))idx.set(g,[]);const a=idx.get(g);if(a.length<6)a.push(i.id)}});
  return {W,idx,len,ex,byT}}
 function anbDup(I,text,title){const s=anbSk(text);if(s.length<4){const t=anbSk(title);return t&&I.byT.has(t)?I.byT.get(t):null}if(I.ex.has(s))return I.ex.get(s);
@@ -650,21 +650,20 @@ async function anbScan(file){ANB.file=file;ANB.notes=[];ANB.folders={};const st=
    ANB.notes.push({e,uuid:d.NOTE_39||('x'+e.lho),folder:ANB.folders[d.NOTE_42]||'بلا دفتر',title,text,created:d.NOTE_8?Math.round(d.NOTE_8*1000):Date.now(),media:media.map(x=>({key:x,size:d[x].length}))})}catch(x){console.warn(x)}}
  say('مطابقة مع فوائدك الحالية…');await new Promise(r=>setTimeout(r,0));const I=anbIndex();const seen=new Set();const ids=new Set(S.items.map(i=>i.id).concat(VAULT.items.map(i=>i.id)));
  ANB.notes.forEach(n=>{n.id='an-'+String(n.uuid).toLowerCase();const s=anbSk(n.text)||('T'+anbSk(n.title));if(ids.has(n.id)){n.dup=n.id;return}if(s.length>3&&seen.has(s)){n.inner=true;return}seen.add(s);n.dup=anbDup(I,n.text,n.title)});
- const F={};ANB.notes.forEach(n=>{const f=F[n.folder]=F[n.folder]||{n:0,nw:0,dup:0,img:0,fill:0};f.n++;if(n.inner)return;if(n.dup){f.dup++;const x=S.items.find(i=>i.id===n.dup);if(x&&!(x.media||[]).length&&n.media.length)f.fill++}else{f.nw++;f.img+=n.media.length}});
+ const F={};ANB.notes.forEach(n=>{const f=F[n.folder]=F[n.folder]||{n:0,nw:0,dup:0,img:0,fill:0};f.n++;if(n.inner)return;if(n.dup){f.dup++;const x=S.items.find(i=>i.id===n.dup)||VAULT.items.find(i=>i.id===n.dup);if(x&&!(x.media||[]).length&&n.media.length)f.fill++}else{f.nw++;f.img+=n.media.length}});
  ANB.plan=F;anbSheet()}
 function anbSheet(){const F=ANB.plan;if(!F){openSheet(`<div class="hd"><h2>📥 استيراد نسخة aNote</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <p class="muted" style="line-height:1.9">اختر ملف النسخة الاحتياطية من تطبيق aNote (ملف zip). يُقرأ الملف على جهازك، ثم ترى قبل الاستيراد أين سيذهب كل دفتر، وكم فيه من جديد ومكرر.</p>
- ${!VAULT.open&&PREFS.vault?'<p class="cpmiss">الرفوف الخاصة مقفلة: افتحها أولاً حتى تُطابَق الملاحظات الخاصة مع الموجود فلا تتكرر.</p>':''}
  <input type="file" id="anb_f" accept=".zip,.anb,application/zip" class="f" style="margin-top:10px"><div id="anb_st" class="muted" style="margin-top:10px"></div>`);
  $('#anb_f').onchange=e=>{const f=e.target.files[0];if(f)anbScan(f).catch(x=>{const s=$('#anb_st');if(s)s.textContent='تعذّر: '+x.message})};return}
- const rows=Object.entries(F).sort((a,b)=>b[1].nw-a[1].nw);const vlocked=f=>{const t=anbTarget(f,'');return t[0]===VAULT_LIB&&!VAULT.open};
+ const rows=Object.entries(F).sort((a,b)=>b[1].nw-a[1].nw);const vlocked=f=>false;
  openSheet(`<div class="hd"><h2>📥 خطة الاستيراد</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <p class="muted" style="margin:0 0 8px">${ANB.notes.length} ملاحظة في ${rows.length} دفتراً. المحدد يُستورد، والمكرر يُتجاوز${rows.some(r=>r[1].fill)?'، وتُكمَل صور الفوائد الموجودة التي نُقلت بلا صور':''}.</p>
  <div class="anbt">${rows.map(([f,v])=>{const t=anbTarget(f,'');const dest=f===BOOKS_LIB?'قائمة الكتب › رف لكل دار':`${t[0]}${t[1]?' › '+t[1]:''}`;const on=(v.nw>0||v.fill>0)&&!vlocked(f);
   return `<label class="anbr"><input type="checkbox" class="anbc" data-f="${esc(f)}" ${on?'checked':''} ${vlocked(f)?'disabled':''}><span class="anbn"><b>${esc(f)}</b><small>← ${esc(dest)}${vlocked(f)?' · 🔒 افتح الرفوف الخاصة':''}</small></span><span class="anbk"><b>${v.nw}</b> جديد${v.dup?` · ${v.dup} موجود`:''}${v.img?` · 🖼 ${v.img}`:''}${v.fill?` · يُكمل ${v.fill}`:''}</span></label>`}).join('')}</div>
  <button class="btn s w" style="margin-top:14px" data-act="anb_go">استورد المحدد</button><div id="anb_st" class="muted" style="margin-top:10px"></div>`)}
 async function anbGo(){if(ANB.run)return;if(!sb||!user){toast('يلزم تسجيل الدخول');return}ANB.run=true;const sel=new Set([...document.querySelectorAll('.anbc:checked')].map(x=>x.dataset.f));const st=$('#anb_st');const say=t=>{if(st)st.textContent=t};
- const todo=ANB.notes.filter(n=>sel.has(n.folder)&&!n.inner&&(!n.dup||(n.media.length&&(()=>{const x=S.items.find(i=>i.id===n.dup);return x&&!(x.media||[]).length})())));
+ const todo=ANB.notes.filter(n=>sel.has(n.folder)&&!n.inner&&(!n.dup||(n.media.length&&(()=>{const x=S.items.find(i=>i.id===n.dup)||VAULT.items.find(i=>i.id===n.dup);return x&&!(x.media||[]).length})())));
  const newLibs={},newSh={};let done=0,imgs=0,fail=0;const vaultRows=[];
  todo.forEach(n=>{if(n.dup)return;const [f,nb]=anbTarget(n.folder,n.title);if(!SHELVES.some(d=>d.n===f))newLibs[f]=1;if(nb){const d=SHELVES.find(x=>x.n===f);if(!d||!d.nb.includes(nb)){newSh[f]=newSh[f]||new Set();newSh[f].add(nb)}}});
  PREFS.libs=PREFS.libs||[];Object.keys(newLibs).forEach(n=>{if(!PREFS.libs.some(l=>l.n===n))PREFS.libs.push({n,e:n===BOOKS_LIB?'📚':'🗂️',c:n===BOOKS_LIB?'#B45309':'#94A3B8'})});
@@ -674,13 +673,13 @@ async function anbGo(){if(ANB.run)return;if(!sb||!user){toast('يلزم تسجي
      let blob=new Blob([raw],{type:isA?(ext==='aac'?'audio/aac':'audio/mp4'):(ext==='png'?'image/png':'image/jpeg')}),type=blob.type,e2=ext;if(!isA&&ext!=='gif'){const cb=await compressImg(blob);if(cb!==blob){blob=cb;type='image/jpeg';e2='jpg'}}
      if(blob.size>50*1024*1024)continue;const path=`${user.id}/${n.id}-${c}.${e2}`;const {error}=await sb.storage.from('media').upload(path,blob,{contentType:type,upsert:true,cacheControl:'31536000'});
      if(error){fail++;continue}imgs++;media.push(isA?{k:'aud',p:path,s:blob.size,n:''}:{k:'img',n:'',p:path,s:blob.size})}}catch(x){fail++}}
-  if(n.dup){const x=S.items.find(i=>i.id===n.dup);if(x&&media.length){x.media=media;}continue}
+  if(n.dup){const x=S.items.find(i=>i.id===n.dup)||VAULT.items.find(i=>i.id===n.dup);if(x&&media.length){x.media=media;if(isVault(x)&&!S.items.includes(x))vaultRows.push(x)}continue}
   let [f,nb,tp]=anbTarget(n.folder,n.title);
   if(f===BOOKS_LIB&&media.length){PREFS.shelfImg=PREFS.shelfImg||{};const k=f+'|'+nb;if(!PREFS.shelfImg[k])PREFS.shelfImg[k]=media[0].p}
   const it=fix({id:n.id,text:n.text||n.title||'صورة',title:n.title,field:f,notebook:nb,topic:tp,degree:anbDegree(n.folder),type:'أخرى',source_app:'anote',source_ref:n.uuid,created:n.created,next:Date.now(),media});
   if(isVault(it))vaultRows.push(it);else S.items.push(it)}
   await prefsSave();say('يحفظ في السحابة…');
- for(let k=0;k<vaultRows.length;k+=200){const {error}=await sb.from('fawaid').upsert(vaultRows.slice(k,k+200).map(row));if(error)fail++}if(VAULT.open)VAULT.items.push(...vaultRows);
+ for(let k=0;k<vaultRows.length;k+=200){const {error}=await sb.from('fawaid').upsert(vaultRows.slice(k,k+200).map(row));if(error)fail++}vaultRows.forEach(r=>{if(!VAULT.items.includes(r))VAULT.items.push(r)});
  save();await sync();ANB.run=false;
  const nn=todo.filter(n=>!n.dup).length,fl=todo.filter(n=>n.dup).length;say('');closeSheet();render();
  toast(`اكتمل الاستيراد: ${nn} فائدة جديدة${fl?` · أُكملت صور ${fl}`:''}${imgs?` · ${imgs} ملف وسائط`:''}${fail?` · تعذّر ${fail}`:''}`);ANB.plan=null}
@@ -1639,8 +1638,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.57';
+const APP_VER='1.58';
 const CHLOG=[
+['1.58','21 ديسمبر 2026','استيراد الدفاتر الخاصة دون فتح القفل',['استيراد aNote يطابق ملاحظات الرفوف الخاصة ويضيف الناقص إليها دون الحاجة إلى فتحها بالرمز، وتبقى مقفلة.']],
 ['1.57','21 ديسمبر 2026','إصلاحات بعد الاستيراد',['تحميل كل الفوائد من السحابة مهما كثر عددها (كان التحميل يتوقف عند 1000).','استيراد aNote: تُنشأ المكتبات والرفوف الجديدة قبل الفوائد، فلا تذهب فوائد «قائمة الكتب» إلى صندوق الأفكار.','إزالة وسم «كتاباتي» المكرر من بطاقة المصدر.']],
 ['1.56','21 ديسمبر 2026','استيراد aNote وفرز الأفكار',['استيراد نسخة aNote الاحتياطية من الإعدادات ← البيانات: يُقرأ الملف على الجهاز، وتُعرض خطة لكل دفتر (المكتبة والرف، والجديد والمكرر)، وتُرفع الصور والتسجيلات، وتُكمَل صور الفوائد التي نُقلت سابقاً بلا صور.','مكتبة «قائمة الكتب»: رف لكل دار نشر، وشعار الدار صورةً للرف.','رف «للفرز» في صندوق الأفكار مع زر «✨ فرز»: يقترح الذكاء مكان كل فكرة دفعة من 20، فتقبل أو تتخطى.','النسخ يشمل عنوان الفائدة مع نصها.','إصلاح تحرّك شريط التبويب السفلي عند فتح النوافذ على الجوال.']],
 ['1.55','21 ديسمبر 2026','صندوق الأفكار والمتابعة',['رف «الأفكار السريعة» هو صندوق التقاط الأفكار (كان اسمه: ملاحظات سريعة).','رف جديد «أفكار للمتابعة»: لكل فكرة موعد متابعة وخطوة تالية، مع «تمت» و«أجّل أسبوعاً» وسجل للمتابعة، وتذكير اختياري في التقويم.','بطاقة «أفكار للمتابعة» في الصفحة الرئيسية تعرض المستحق اليوم والمتأخر.','الدرجة «خاطرة وفكرة» صار اسمها «فكرة | خاطرة».']],
