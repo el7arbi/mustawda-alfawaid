@@ -83,6 +83,14 @@ async function iconify(q, st) {
   const col = j.collections || {};
   return (j.icons || []).slice(0, 96).map(n => { const [p] = n.split(':'); const c = col[p] || {}; return { k: 'icon', ref: 'ic:' + n, title: n.split(':')[1].replace(/-/g, ' '), lic: (c.license && (c.license.spdx || c.license.title)) || '', author: (c.author && c.author.name) || c.name || p, src: 'https://icon-sets.iconify.design/' + p + '/' + n.split(':')[1] + '/' }; });
 }
+/* الرموز الرائجة: مجموعة مختارة من أكثر الموضوعات طلباً، تُعرض قبل البحث */
+const IC_FEAT = ['book','brain','heart','family','home','lightbulb','star','target','calendar','chat','trophy','mosque','scale','graduation cap','leaf','rocket','shield','handshake','clock','pen','globe','child','money','gift'];
+async function iconFeat(st) {
+  const R = await Promise.all(IC_FEAT.map(t => iconify(t, st).catch(() => [])));
+  const seen = new Set(), out = [];
+  R.forEach(L => L.slice(0, 4).forEach(x => { if (!seen.has(x.ref)) { seen.add(x.ref); out.push(x); } }));
+  return out.slice(0, 96);
+}
 async function openverse(q) {
   const j = await getJSON(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=30&mature=false`);
   return (j.results || []).map(r => ({ k: 'img', thumb: r.thumbnail || r.url, url: r.url, title: r.title || '', lic: ('CC ' + String(r.license || '').toUpperCase() + ' ' + (r.license_version || '')).replace('CC PDM', 'ملك عام').replace('CC CC0', 'CC0').trim(), author: r.creator || '', src: r.foreign_landing_url || r.url }));
@@ -120,6 +128,7 @@ module.exports = async (req, res) => {
     else if (t === 'hadith') items = await hadith(q);
     else if (t === 'turath') items = await turath(q);
     else if (t === 'ic') items = await iconify(q, String(req.query.st || ''));
+    else if (t === 'icf') items = await iconFeat(String(req.query.st || ''));
     else if (t === 'ov') items = await openverse(q);
     else if (t === 'wc') items = await commons(q);
     else if (t === 'img') items = await imgFetch(q);

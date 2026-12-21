@@ -608,8 +608,8 @@ html.jst .md>div,html.jst .md li,html.jst .md blockquote>div,html.jst .ed>div,ht
 .bri-ig{background:#E4405F}.bri-x{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}.bri-wa{background:#25D366}.bri-fb{background:#0866FF}
 .sei .bri{width:40px;height:40px}
 .plt{display:flex;align-items:center;gap:8px}.plt .bri{width:32px;height:32px;border-radius:10px}
-.plbtns{display:flex;gap:8px;margin-top:10px}.plbtns button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 6px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.plbtns .bri{width:24px;height:24px;border-radius:7px}
+.plbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px;margin-top:10px}.plbtns button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.plbtns .bri{width:24px;height:24px;border-radius:7px}.plimg+.plcap{margin-top:0}.plcap+.plimg{margin-top:8px}
 .plp .plh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}.plp .plh b{flex:1;font-size:14px}
 .plp.gen{opacity:.75}.pltm{white-space:nowrap;color:var(--muted);font-weight:500;font-size:13px}
 .plme{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.plme>span:nth-child(2){flex:1;display:flex;flex-direction:column;line-height:1.3}.plme small{color:var(--muted);font-size:12px}
