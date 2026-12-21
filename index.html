@@ -714,7 +714,7 @@ const row=i=>({id:i.id,user_id:user.id,media:i.media||[],icon:i.icon||'',title:i
 const unrow=r=>fix({id:r.id,media:r.media||[],icon:r.icon||'',title:r.title||'',source_app:r.source_app||'',source_ref:r.source_ref||null,text:r.text,type:r.type,field:r.field,notebook:r.notebook||'',degree:r.degree,source:r.source,author:r.author,volume:r.volume,topic:r.topic,tags:r.tags,links:r.links||[],sources:Array.isArray(r.sources)?r.sources:[],src_state:r.src_state||'',bio:r.bio&&typeof r.bio==='object'?r.bio:null,ref:r.ref&&typeof r.ref==='object'?r.ref:null,fu:r.fu&&typeof r.fu==='object'?r.fu:null,stage:r.stage||'',qa:Array.isArray(r.qa)?r.qa:[],mem:r.mem&&typeof r.mem==='object'?r.mem:null,idea:r.idea,fav:r.fav,created:Number(r.created),next:Number(r.next),step:r.step,fs_s:r.fs_s==null?null:Number(r.fs_s),fs_d:r.fs_d==null?null:Number(r.fs_d),pr:r.pr||null,srs:r.srs||'new',ease:Number(r.ease)||2.5,ivl:Number(r.ivl)||0,reps:r.reps||0,lapses:r.lapses||0,fst:r.fst?Number(r.fst):null,lst:r.lst?Number(r.lst):null});
 const sig=i=>JSON.stringify(unrow(row(i)));
 let saveT=null,driveT=null;
-function save(){persistLocal();
+function save(){S.items.forEach(i=>{if(!String(i.notebook||'').trim()&&!isVault(i)&&i.field!==VAULT_LIB){i.field='صندوق الأفكار';i.notebook=SORT_SH}});persistLocal();
  if(cloud&&user)sync();
  clearTimeout(driveT);driveT=setTimeout(()=>driveAuto(),12000);clearTimeout(srcTm);srcTm=setTimeout(()=>srcSweep(),1500)}
 var srcTm=null;
@@ -844,6 +844,7 @@ let capRef=null;
 let _lk='';function listLim(l){const k=[S.fieldF,S.nbF,S.topicF,S.q,S.tab].join('|');if(k!==_lk){_lk=k;S.lim=60}S.lim=S.lim||60;return S.lim}
 function hl(t,term){t=esc(t);if(!term)return t;const w=esc(term.trim().split(/\s+/)[0]);if(!w)return t;try{return t.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),m=>`<span class="hl">${m}</span>`)}catch(e){return t}}
 function matches(i){
+ if(S.sciShow&&!S.sciShow.includes(i.id))return false;
  if(S.fieldF&&i.field!==S.fieldF)return false;
  if(S.nbF&&i.notebook!==S.nbF)return false;
  if(S.stF&&stageOf(i)!==S.stF)return false;
@@ -1117,7 +1118,7 @@ function tpfRow(){if(!S.fieldF||!S.nbF||(S.fieldF===VAULT_LIB&&VAULT_SH.includes
 function libFrom(){if(S.tab!=='lib')S.from={t:S.tab,y:window.scrollY}}
 function libBack(){
  const F=S.from,T={home:'الرئيسية',map:'المكتبات',studio:'الاستوديو',learn:'التعلّم',review:'المراجعة',cal:'التقويم'};
- let t='';if(S.nbF&&S.topicF)t='رجوع إلى '+S.nbF;else if(F&&T[F.t])t='رجوع إلى '+T[F.t];else if(S.nbF)t='رجوع إلى '+S.fieldF;else if(S.fieldF||S.topicF)t='كل الفوائد';
+ let t='';if(S.sciShow)t='كل الفوائد';else if(S.nbF&&S.topicF)t='رجوع إلى '+S.nbF;else if(F&&T[F.t])t='رجوع إلى '+T[F.t];else if(S.nbF)t='رجوع إلى '+S.fieldF;else if(S.fieldF||S.topicF)t='كل الفوائد';
  return t?`<button class="lbk" data-act="lib_back"><span class="lbi">${ic('chev')}</span>${esc(t)}</button>`:'';
 }
 function vLib(){
@@ -1128,6 +1129,7 @@ function vLib(){
  <div class="scroll"><span class="chip ${!S.fieldF?'on':''}" data-act="field" data-f="">الكل</span>${used.map(d=>`<span class="chip ${S.fieldF===d.n?'on':''}" data-act="field" data-f="${esc(d.n)}">${libE(d.n)} ${esc(d.n)}</span>`).join('')}</div>
  ${S.fieldF?(()=>{const nbs=mostCommon(S.items.filter(i=>i.field===S.fieldF).map(i=>i.notebook));return nbs.length?`<div class="scroll nbs"><span class="chip ${!S.nbF?'on':''}" data-act="nb" data-f="">كل الرفوف</span>${nbs.map(n=>`<span class="chip ${S.nbF===n?'on':''}" data-act="nb" data-f="${esc(n)}">${shelfIc(S.fieldF,n)} ${esc(n)}</span>`).join('')}</div>`:''})():''}
  ${S.fieldF&&S.nbF&&!(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF))?(()=>{const p=shImg(S.fieldF,S.nbF);return `<div class="shban">${p?`<img class="shbig" data-sp="${esc(p)}" alt="">`:`<span class="shemo">${shelfE(S.nbF)}</span>`}<div class="sht"><b>${esc(S.nbF)}</b><small>${esc(S.fieldF)}</small></div>${S.nbF===SORT_SH?`<button class="btn ai" data-act="srt_open">✨ فرز</button>`:''}<button class="btn s" data-act="shimg_pick">🖼 ${p?'تغيير':'صورة'} الرف</button></div>`})():''}
+ ${S.sciShow?`<div class="row" style="margin-bottom:8px"><span class="chip on" data-act="sci_clr">🧪 نتائج التفريغ (${S.sciShow.length}) ${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</span></div>`:''}
  ${tpfRow()}
  ${stageFilterRow()}
  ${S.topicF&&!S.nbF?`<div class="row" style="margin-bottom:8px"><span class="chip on" data-act="topicclr">${esc(S.topicF)} ${ic('x').replace('class="i"','class="i" style="width:14px;height:14px"')}</span></div>`:''}
@@ -2541,8 +2543,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.80';
+const APP_VER='1.81';
 const CHLOG=[
+['1.81','21 ديسمبر 2026','تفريغ الصور وتصميمها علمياً',['زر «🧪 تفريغ الصور وتصميمها علمياً» في الإعدادات ← المحتوى والتعلّم: يقرأ الصور التي لا نص معها، ويفرّغ ما فيها نصاً مرتباً بعنوان يلخصه.','ثم يصمم لكل صورة بطاقة علمية بهوية مستقلة عن المنشورات: خلفية فاتحة، وعناصر مرقمة، وخطوات، وجداول ومقارنات، وحلقات وأهرامات بحسب طبيعة المحتوى.','تصير البطاقة العلمية الصورة الأولى، ويبقى الأصل محفوظاً بعدها.','تجربة أولى على 10 بطاقات قبل تشغيلها على الكل، وتظهر النتائج مجمّعة بعد الانتهاء.','أي بطاقة تُحفظ بلا رف تذهب إلى «للفرز» تلقائياً.']],
 ['1.80','21 ديسمبر 2026','عمودان على الشاشات العريضة',['على الشاشات العريضة (الفولد مفتوحاً، والآيباد أفقياً) تتسع قائمة الفوائد وتظهر البطاقات في عمودين متجاورين.','الجوال والشاشة الخارجية للفولد يبقيان بعمود واحد كما هما.']],
 ['1.79','21 ديسمبر 2026','التطبيق نفسه على كل أجهزتك',['يجلب التطبيق آخر البيانات تلقائياً كلما عدت إليه من الخلفية، فما أضفته في الآيباد أو سامسونج يظهر في الآيفون دون إغلاقه.','قبل الجلب يرفع ما لم يُحفظ بعد من تعديلاتك، فلا يضيع شيء.','لا يُعاد رسم الشاشة وأنت تكتب أو وصفحة مفتوحة؛ ينتظر حتى تغلقها.','إعدادات المراجعة (الخوارزمية ونسبة التذكر وحدود اليوم) وعدّاد الأيام المتتالية صارت محفوظة في حسابك، واحدة في كل الأجهزة.']],
 ['1.78','21 ديسمبر 2026','الشعار يظهر فوراً',['شعار الريشة في الرئيسية صار صورة واحدة مضمّنة في التطبيق، فيظهر مع أول فتح دون تأخير.']],
@@ -2674,7 +2677,7 @@ ${setSecBody(cur[0])}`);
  nw.forEach(i=>S.items.push(unrow(i)));save();render();toast('استُرجعت '+nw.length+' فائدة ✓');f.value=''}catch(e){toast('ملف غير صالح')}};r.readAsText(file)}}
 /* ---------- actions ---------- */
 const A={
- qsearch:()=>goSearch(),lib_back:()=>{const F=S.from;if(S.nbF&&S.topicF){S.topicF='';window.scrollTo(0,0);render();return}if(F){S.from=null;S.fieldF='';S.nbF='';S.topicF='';S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0));return}if(S.nbF&&S.topicF)S.topicF='';else if(S.nbF)S.nbF='';else{S.fieldF='';S.topicF=''}window.scrollTo(0,0);render()},tab:d=>{S.from=null;S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
+ qsearch:()=>goSearch(),sci_clr:()=>{S.sciShow=null;render()},lib_back:()=>{const F=S.from;if(S.sciShow){S.sciShow=null;render();return}if(S.nbF&&S.topicF){S.topicF='';window.scrollTo(0,0);render();return}if(F){S.from=null;S.fieldF='';S.nbF='';S.topicF='';S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0));return}if(S.nbF&&S.topicF)S.topicF='';else if(S.nbF)S.nbF='';else{S.fieldF='';S.topicF=''}window.scrollTo(0,0);render()},tab:d=>{S.from=null;S.sciShow=null;S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
  new:()=>sheetCapture(),
  close:closeSheet,
  theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
@@ -3024,7 +3027,7 @@ function srcCard(){const all=S.items.filter(SRC_NEED),none=all.filter(i=>!(i.sou
  ${S.aiOn&&none.length?`<button class="btn g w" style="width:100%;margin-top:10px" data-act="${srcBusy?'src_stop':'src_batch'}">${S.batch&&srcBusy?'جارٍ البحث… '+S.batch.done+'/'+S.batch.n+' · اضغط للإيقاف':'ابحث عن مصادر للفوائد التي بلا مصدر ('+none.filter(i=>i.src_state!=='notfound').length+')'}</button><div class="spnote">يُخصم من رصيد مفتاح Claude في Console. الكلفة التقريبية سنتان إلى خمسة سنتات للفائدة.</div>`:''}
  ${(()=>{const kc=knCands().length,kh=S.items.reduce((n,i)=>n+(i.sources||[]).filter(s=>s.via==='kn'&&s.conf==='high'&&s.status==='suggested').length,0);return S.aiOn&&(kc||knBusy)?`<button id="kn_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${knBusy?'kn_stop':'kn_run'}">${knBusy?'نسبة سريعة… '+knDone+'/'+knN+' (نُسب '+knAdd+') · اضغط للإيقاف':'⚡ نسبة سريعة من معرفة الذكاء ('+kc+') — قرابة '+Math.max(1,Math.ceil(kc*0.002))+' دولار'}</button>`+(kh?`<button class="btn s w" style="width:100%;margin-top:8px" data-act="kn_okhi">اعتماد ما نسبه بثقة عالية (${kh})</button>`:''):kh?`<button class="btn s w" style="width:100%;margin-top:10px" data-act="kn_okhi">اعتماد ما نسبه بثقة عالية (${kh})</button>`:''})()}
  ${ttlBtn()}
- ${bkBtn()}
+ ${bkBtn()}${sciBtn()}
  ${none.length||PREFS.extB?`<button class="btn s w" style="width:100%;margin-top:10px" data-act="ext_open">🌐 البحث عبر Perplexity (بلا كلفة على المفتاح)</button>`:''}</div>`}
 Object.assign(A,{
  srcs:d=>sheetSrc(d.id),
@@ -3083,6 +3086,83 @@ async function bkRun(){if(bkBusy)return;const L=bkTodo();if(!L.length){toast('ك
  save();await prefsSave();bkBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:bkStop?'أُوقف — يكمل من حيث توقف':'اكتمل: أُنشئت '+bkAdd+' بطاقة كتاب ✓')}
 const bkBtn=()=>{if(!S.aiOn||!cloud||!user)return '';const n=bkTodo().length;if(!n&&!bkBusy)return '';return `<button id="bk_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${bkBusy?'bk_stop':'bk_run'}">${bkBusy?'بطاقات الكتب… '+bkDone+'/'+bkN+' (أُنشئ '+bkAdd+') · اضغط للإيقاف':'📚 بطاقة لكل كتاب من صور «'+BOOKS_LIB+'» ('+n+' صورة)'}</button>`};
 Object.assign(A,{bk_run:()=>bkRun(),bk_stop:()=>{bkStop=true;toast('يتوقف بعد الصور الجارية')}});
+/* ---------- البطاقة العلمية: تفريغ الصور وتصميمها بهوية علمية مستقلة ---------- */
+const SCI_W=1080,SCI_M=64;
+const SF=(w,s)=>`${w} ${s}px "IBM Plex Sans Arabic","Noto Naskh Arabic",sans-serif`;
+function sciPal(f){const p=cardPal(f);return {d:p.b1,a:p.a,l:p.al}}
+function sciRR(x,X,Y,w,h,r){r=Math.min(r,h/2,w/2);x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function sciLines(x,t,font,w){return String(t||'').trim()?wrapT(x,String(t).trim(),font,w):[]}
+function sciTxt(x,L,X,Y,lh,font,col,draw,al){if(draw&&L.length){x.font=font;x.fillStyle=col;x.textAlign=al||'right';L.forEach((l,k)=>x.fillText(l,X,Y+k*lh))}return L.length*lh}
+function sciNum(x,n,cx,cy,r,P,draw){if(!draw)return;x.fillStyle=P.d;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#fff';x.font=SF(700,Math.round(r*1.05));x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),cx,cy+1);x.textBaseline='top'}
+const SCI_BODY={
+ list(x,d,P,draw,y){const W=SCI_W-2*SCI_M,R=SCI_W-SCI_M;(d.items||[]).forEach((it,k)=>{const hl=sciLines(x,it.h,SF(700,34),W-120),tl=sciLines(x,it.t,SF(500,29),W-120);const h=Math.max(104,52+hl.length*48+tl.length*44);
+   if(draw){x.fillStyle='#fff';sciRR(x,SCI_M,y,W,h,22);x.fill();x.strokeStyle='#E4E6EC';x.lineWidth=2;x.stroke();x.fillStyle=P.a;sciRR(x,R-10,y,10,h,5);x.fill()}
+   sciNum(x,k+1,R-56,y+52,26,P,draw);let yy=y+26;yy+=sciTxt(x,hl,R-100,yy,48,SF(700,34),'#14161B',draw);sciTxt(x,tl,R-100,yy,44,SF(500,29),'#4A5060',draw);y+=h+18});return y},
+ definition(x,d,P,draw,y){return SCI_BODY.list(x,d,P,draw,y)},
+ steps(x,d,P,draw,y){const W=SCI_W-2*SCI_M,R=SCI_W-SCI_M,cx=R-34,its=d.items||[];its.forEach((it,k)=>{const hl=sciLines(x,it.h,SF(700,34),W-110),tl=sciLines(x,it.t,SF(500,29),W-110);const h=Math.max(96,hl.length*48+tl.length*44+30);
+   if(draw&&k<its.length-1){x.strokeStyle=P.a;x.lineWidth=5;x.setLineDash([2,12]);x.lineCap='round';x.beginPath();x.moveTo(cx,y+70);x.lineTo(cx,y+h+14);x.stroke();x.setLineDash([])}
+   sciNum(x,k+1,cx,y+34,32,P,draw);let yy=y+8;yy+=sciTxt(x,hl,R-90,yy,48,SF(700,34),'#14161B',draw);sciTxt(x,tl,R-90,yy,44,SF(500,29),'#4A5060',draw);y+=h+20});return y},
+ table(x,d,P,draw,y){let cols=(d.cols||[]).slice(0,3),rows=(d.rows||[]).filter(r=>Array.isArray(r)).slice(0,10);if(!cols.length||!rows.length)return SCI_BODY.list(x,d,P,draw,y);
+   const n=cols.length,G=12,W=SCI_W-2*SCI_M,cw=(W-G*(n-1))/n,colX=j=>SCI_W-SCI_M-j*(cw+G);
+   const hh=Math.max(...cols.map(c=>sciLines(x,c,SF(700,31),cw-36).length))*44+30;
+   cols.forEach((c,j)=>{if(draw){x.fillStyle=j?P.a:P.d;sciRR(x,colX(j)-cw,y,cw,hh,18);x.fill()}sciTxt(x,sciLines(x,c,SF(700,31),cw-36),colX(j)-cw/2,y+15,44,SF(700,31),j?'#14161B':'#fff',draw,'center')});y+=hh+G;
+   rows.forEach((r,ri)=>{const L=cols.map((_,j)=>sciLines(x,r[j]||'',SF(j?500:600,28),cw-36));const h=Math.max(...L.map(l=>l.length))*42+30;
+    cols.forEach((_,j)=>{if(draw){x.fillStyle=ri%2?'#F3F4F7':'#fff';sciRR(x,colX(j)-cw,y,cw,h,14);x.fill();x.strokeStyle='#E4E6EC';x.lineWidth=2;x.stroke()}sciTxt(x,L[j],colX(j)-18,y+15,42,SF(j?500:600,28),j?'#3A3F4C':'#14161B',draw)});y+=h+G});return y},
+ compare(x,d,P,draw,y){return SCI_BODY.table(x,d,P,draw,y)},
+ cycle(x,d,P,draw,y){const its=(d.items||[]).slice(0,7),n=its.length;if(n<3)return SCI_BODY.list(x,d,P,draw,y);const cx=SCI_W/2,cy=y+330,R=250,r=92;
+   if(draw){x.strokeStyle=P.a;x.lineWidth=6;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+    for(let k=0;k<n;k++){const a=-Math.PI/2+(k+.5)*2*Math.PI/n,ax=cx+R*Math.cos(a),ay=cy+R*Math.sin(a);x.save();x.translate(ax,ay);x.rotate(a+Math.PI/2);x.fillStyle=P.a;x.beginPath();x.moveTo(12,0);x.lineTo(-10,-11);x.lineTo(-10,11);x.closePath();x.fill();x.restore()}
+    x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,R-r-24,0,7);x.fill()}
+   its.forEach((it,k)=>{const a=-Math.PI/2+k*2*Math.PI/n,nx=cx+R*Math.cos(a),ny=cy+R*Math.sin(a);if(draw){x.fillStyle=P.d;x.beginPath();x.arc(nx,ny,r,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=6;x.stroke()}
+    const L=sciLines(x,it.h,SF(700,26),r*1.6).slice(0,3);sciTxt(x,L,nx,ny-L.length*17,34,SF(700,26),'#fff',draw,'center')});
+   const cl=sciLines(x,d.center||d.title,SF(700,30),(R-r-40)*1.6).slice(0,4);sciTxt(x,cl,cx,cy-cl.length*21,42,SF(700,30),P.d,draw,'center');
+   y=cy+R+r+40;return SCI_BODY.legend(x,its,P,draw,y)},
+ pyramid(x,d,P,draw,y){const its=(d.items||[]).slice(0,7),n=its.length;if(n<2)return SCI_BODY.list(x,d,P,draw,y);const W=SCI_W-2*SCI_M,lh=96,cx=SCI_W/2;
+   its.forEach((it,k)=>{const wt=240+(W-240)*k/n,wb=240+(W-240)*(k+1)/n,yy=y+k*(lh+8);if(draw){x.fillStyle=k%2?P.a:P.d;x.beginPath();x.moveTo(cx-wt/2,yy);x.lineTo(cx+wt/2,yy);x.lineTo(cx+wb/2,yy+lh);x.lineTo(cx-wb/2,yy+lh);x.closePath();x.fill()}
+    const L=sciLines(x,it.h,SF(700,30),wt-40).slice(0,2);sciTxt(x,L,cx,yy+lh/2-L.length*20,40,SF(700,30),k%2?'#14161B':'#fff',draw,'center')});
+   y+=n*(lh+8)+30;return SCI_BODY.legend(x,its,P,draw,y)},
+ legend(x,its,P,draw,y){const W=SCI_W-2*SCI_M,R=SCI_W-SCI_M;its.forEach((it,k)=>{if(!it.t)return;const L=sciLines(x,(it.h?it.h+': ':'')+it.t,SF(500,28),W-70);sciNum(x,k+1,R-20,y+20,18,P,draw);sciTxt(x,L,R-54,y,42,SF(500,28),'#3A3F4C',draw);y+=L.length*42+16});return y}
+};
+function sciLay(x,d,P,draw){const W=SCI_W-2*SCI_M,R=SCI_W-SCI_M;x.direction='rtl';x.textBaseline='top';let y=60;
+ x.font=SF(600,26);const bd=String(d._badge||'').slice(0,60),bw=x.measureText(bd).width+44;if(draw&&bd){x.fillStyle=P.d;sciRR(x,R-bw,y,bw,50,25);x.fill();x.fillStyle='#fff';x.textAlign='right';x.fillText(bd,R-22,y+10)}y+=bd?78:0;
+ y+=sciTxt(x,sciLines(x,d.title,SF(700,56),W),R,y,74,SF(700,56),'#14161B',draw);
+ if(d.sub)y+=8+sciTxt(x,sciLines(x,d.sub,SF(500,30),W),R,y+8,44,SF(500,30),'#5B6170',draw);
+ y+=22;if(draw){x.fillStyle=P.a;sciRR(x,R-140,y,140,8,4);x.fill();x.fillStyle=P.d;sciRR(x,R-176,y,26,8,4);x.fill()}y+=44;
+ y=(SCI_BODY[d.layout]||SCI_BODY.list)(x,d,P,draw,y);
+ if(d.note){const L=sciLines(x,d.note,SF(600,30),W-80),h=L.length*44+44;y+=8;if(draw){x.fillStyle=P.l+'55';sciRR(x,SCI_M,y,W,h,22);x.fill();x.fillStyle=P.d;sciRR(x,R-8,y,8,h,4);x.fill()}sciTxt(x,L,R-36,y+22,44,SF(600,30),'#14161B',draw);y+=h+12}
+ y+=30;if(draw){x.strokeStyle='#DADDE4';x.lineWidth=2;x.beginPath();x.moveTo(SCI_M,y);x.lineTo(R,y);x.stroke();x.textAlign='right';x.font=SF(700,28);x.fillStyle=P.d;x.fillText('يحيى الحربي',R,y+22);x.font=SF(500,22);x.fillStyle='#8A90A0';x.fillText('بطاقة علمية',R,y+58);
+  if(d.source){x.textAlign='left';x.font=SF(500,22);x.fillStyle='#8A90A0';const sl=sciLines(x,'المصدر: '+d.source,SF(500,22),W*0.55).slice(0,2);sl.forEach((l,k)=>x.fillText(l,SCI_M,y+24+k*30))}}
+ return y+100}
+async function drawSci(i,d){await loadF();try{await document.fonts.load(SF(700,40))}catch(e){}const P=sciPal(i.field);d=Object.assign({},d);if(!d._badge)d._badge=[i.notebook||i.field,(i.topic||'').split('>').pop().trim()].filter(Boolean).join(' · ');
+ const m=document.createElement('canvas').getContext('2d');const H=Math.min(3600,Math.max(700,Math.ceil(sciLay(m,d,P,false))));const c=document.createElement('canvas');c.width=SCI_W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#FAFAF7';x.fillRect(0,0,SCI_W,H);x.fillStyle='rgba(20,22,27,.045)';for(let a=32;a<SCI_W;a+=32)for(let b=32;b<H;b+=32){x.beginPath();x.arc(a,b,1.3,0,7);x.fill()}
+ x.fillStyle=P.d;x.fillRect(0,0,SCI_W,14);x.fillStyle=P.a;x.fillRect(0,14,SCI_W,4);
+ sciLay(x,d,P,true);return new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
+const SCI_SKIP=new Set([VAULT_LIB,BOOKS_LIB,'مكتبتي الخاصة','صناعة العطور']);
+const sciCand=()=>{const done=new Set(PREFS.sciDone||[]);return S.items.filter(i=>!done.has(i.id)&&!String(i.id).startsWith('bk-')&&!isVault(i)&&!SCI_SKIP.has(i.field)&&(i.media||[]).some(m=>m.k==='img'&&m.p)&&String(i.text||'').replace(/\s/g,'').length<=12)};
+let sciBusy=false,sciStop=false,sciN=0,sciK=0,sciOK=0;
+function sheetSci(){const L=sciCand(),T=L.filter(i=>!/مخططات/.test(i.topic||''));
+ openSheet(`<div class="hd"><h2>🧪 تفريغ الصور وتصميمها علمياً</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <p class="muted" style="margin:0 0 12px;line-height:1.8">يقرأ الذكاء كل صورة، ويفرّغ ما فيها نصاً مرتباً في متن البطاقة بعنوان يلخصها، ثم يصمم لها بطاقة علمية بهويتك العلمية (مستقلة عن هوية المنشورات) تصير الصورة الأولى، ويبقى الأصل محفوظاً بعدها. الصور التي لا معلومات فيها تُترك كما هي.</p>
+ <button class="btn ai w" style="width:100%;margin-bottom:8px" data-act="sci_run" data-k="t10">تجربة على ${Math.min(10,T.length)} بطاقات من غير «مخططات وأوراق عمل»</button>
+ <button class="btn s w" style="width:100%;margin-bottom:8px" data-act="sci_run" data-k="all">كل بطاقات المعرفة (${L.length} بطاقة، نحو ${Math.max(1,Math.round(L.length*0.025))} دولار)</button>
+ <div class="spnote">تُستثنى: المكتبة الشخصية، وقائمة الكتب، ومكتبتي الخاصة، وصناعة العطور.</div>`)}
+async function sciRun(k){if(sciBusy)return;let L=sciCand();if(k==='t10')L=L.filter(i=>!/مخططات/.test(i.topic||'')).slice(0,10);if(!L.length){toast('لا صور تحتاج تفريغاً');return}
+ closeSheet();sciBusy=true;sciStop=false;sciN=L.length;sciK=0;sciOK=0;setRefresh('learn');let qi=0,fatal='';const ids=[];
+ await Promise.all([0,1].map(async()=>{while(qi<L.length&&!sciStop&&!fatal){const i=L[qi++];const m=(i.media||[]).find(z=>z.k==='img'&&z.p);
+  try{const img=await bkImg(m.p);const o=parseJSON(await ai('imgsci',{img,f:i.field,nb:i.notebook}))||{};
+   if(o.kind==='info'&&String(o.text||'').trim()){const old=String(i.title||'').trim();i.text=String(o.text).trim();if(!old||old==='صورة'||old.length<4)i.title=String(o.title||'').trim().slice(0,120)||old;
+    const d=o.design||{};if((d.items&&d.items.length)||(d.rows&&d.rows.length)){const blob=await drawSci(i,d);const np=user.id+'/'+i.id+'-sci-'+Date.now()+'.jpg';const {error}=await sb.storage.from('media').upload(np,blob,{contentType:'image/jpeg',upsert:true});
+     if(!error)i.media=[{k:'img',p:np,n:'بطاقة علمية',s:blob.size}].concat(i.media||[])}
+    if(i.field==='صندوق الأفكار'&&i.notebook===SORT_SH){try{const s2=await clsDecide(i);if(s2&&s2.conf==='high')moveItem(i,{field:s2.field,notebook:s2.notebook,topic:s2.topic||''},'تفريغ صورة')}catch(e){}}
+    sciOK++;ids.push(i.id)}
+   PREFS.sciDone=(PREFS.sciDone||[]).concat([i.id])}
+  catch(e){if(/credit|balance|401|403|not configured/i.test(e.message||''))fatal=e.message;console.warn('sci',e)}
+  sciK++;if(sciK%5===0){save();prefsSave()}const b=$('#sci_btn');if(b)b.textContent='تفريغ الصور… '+sciK+'/'+sciN+' · اضغط للإيقاف'}}));
+ save();await prefsSave();sciBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:sciStop?'أُوقف — يكمل من حيث توقف':'اكتمل: فُرّغت '+sciOK+' صورة وصُممت ✓');
+ if(ids.length&&!fatal){S.tab='lib';S.fieldF='';S.nbF='';S.topicF='';S.q='';S.sciShow=ids;render()}}
+const sciBtn=()=>{if(!S.aiOn||!cloud||!user)return '';const n=sciCand().length;if(!n&&!sciBusy)return '';return `<button id="sci_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${sciBusy?'sci_stop':'sci_open'}">${sciBusy?'تفريغ الصور… '+sciK+'/'+sciN+' · اضغط للإيقاف':'🧪 تفريغ الصور وتصميمها علمياً ('+n+' صورة)'}</button>`};
+Object.assign(A,{sci_open:()=>sheetSci(),sci_run:d=>sciRun(d.k),sci_stop:()=>{sciStop=true;toast('يتوقف بعد الصور الجارية')}});
 /* ---------- عناوين ملخِّصة بالذكاء ---------- */
 const firstLine=t=>(String(t||'').split('\n').map(x=>x.trim()).find(Boolean)||'');
 const ttlNeed=i=>{if(isVault(i)||isBio(i))return false;const t=String(i.text||'').replace(YTRE,'').trim();if(t.length<40)return false;const h=nrm(i.title||'').replace(/…$/,'');if(!h)return true;

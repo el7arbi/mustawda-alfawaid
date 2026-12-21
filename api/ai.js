@@ -187,6 +187,28 @@ async function ocr(key, p) {
 }
 
 // بطاقات الكتب من صور الأغلفة والرفوف
+async function imgsci(key, p) {
+  const img = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
+  if (!img || img.length > 6000000) return { status: 400, body: { error: 'bad image' } };
+  const sys = `أنت محرر معرفي ومصمم إنفوغرافيك علمي، تعمل في مكتبة يحيى الحربي (مكتبتها: «${String(p.f || '').slice(0, 60)}»، رفها: «${String(p.nb || '').slice(0, 60)}»). ستُعطى صورة: مخطط، أو ورقة عمل، أو جدول، أو شريحة، أو بطاقة معلومة، أو صورة لا معلومات فيها.
+1) إن لم تكن فيها معلومات معرفية تستحق التفريغ (صورة شخصية، منظر، شعار، إيصال، لقطة بلا محتوى) فأجب: {"kind":"none"}.
+2) وإلا ففرّغ كل ما فيها من معلومات نصاً عربياً دقيقاً مرتباً بترتيب الصورة، دون أن تضيف معلومة ليست فيها ودون أن تحذف شيئاً. إن كانت بلغة أجنبية ففرّغها بلغتها ثم أضف ترجمة عربية. استعمل في التفريغ: سطراً يبدأ بـ## للعنوان الفرعي، وسطراً يبدأ بـ- للنقطة. واذكر المصدر إن ظهر في الصورة.
+3) ثم صمّم لها بطاقة علمية تبرز المعلومة: اختر layout من: list (نقاط أو عناصر)، steps (خطوات متسلسلة)، compare (مقارنة بين جانبين أو ثلاثة)، table (جدول)، cycle (حلقة أو دورة)، pyramid (هرم أو مستويات)، definition (مفهوم وتعريف ومكونات). اكتب المحتوى مختصراً محكماً بالعربية الفصحى.
+أجب بـ JSON فقط:
+{"kind":"info","title":"عنوان يلخص المحتوى","text":"التفريغ الكامل","design":{"layout":"list","title":"عنوان قصير حتى 8 كلمات","sub":"سطر تعريفي حتى 14 كلمة أو فارغ","items":[{"h":"عنوان العنصر حتى 5 كلمات","t":"شرح حتى 18 كلمة"}],"cols":["عنوان العمود"],"rows":[["خلية","خلية"]],"note":"خلاصة حتى 20 كلمة أو فارغ","source":"المصدر إن ظهر أو فارغ"}}
+- items من 3 إلى 8 (لكل الأنواع ما عدا table وcompare). وفي cycle وpyramid اجعل h كلمة أو كلمتين.
+- في compare وtable: cols أسماء الأعمدة (2 أو 3)، وrows صفوف الخلايا بعدد الأعمدة (حتى 8 صفوف، والخلية حتى 12 كلمة)، ويجوز ترك items فارغة.`;
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MAIN, max_tokens: 5000, system: sys,
+      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } }, { type: 'text', text: 'فرّغ الصورة وصمّم بطاقتها العلمية بحسب التعليمات.' }] }] })
+  });
+  const j = await r.json();
+  if (!r.ok) return { status: 502, body: { error: (j.error && j.error.message) || 'upstream' } };
+  return { status: 200, body: { text: (j.content || []).map(c => c.text || '').join('') } };
+}
+
 async function bookcov(key, p) {
   const img = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
   if (!img || img.length > 6000000) return { status: 400, body: { error: 'bad image' } };
@@ -311,6 +333,7 @@ module.exports = async (req, res) => {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const { mode, payload = {} } = body;
     if (mode === 'ocr') { const o = await ocr(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'imgsci') { const o = await imgsci(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);
