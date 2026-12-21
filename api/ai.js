@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
+const TIER = { attrib: LIGHT, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP };
 const pickModel = (mode, p = {}) => {
@@ -51,6 +51,7 @@ const SRC_SYS = `أنت باحث توثيق علمي دقيق. مهمتك: إي�
 {"sources":[{"kind":"quran|hadith|law|judgment|book|article|study|web","title":"اسم الكتاب أو المقال أو الصفحة","author":"","work":"السورة والآية، أو رقم القانون والمادة، أو الجزء والصفحة","url":"","confidence":"high|medium|low","note":"سطر: كيف يطابق هذا المصدر الفائدة"}],"none_reason":"إن لم تجد مصدراً"}`;
 function system(mode, p) {
   if (mode === 'sources') return SRC_SYS;
+  if (mode === 'attrib') return `أنت موثّق نصوص عربي متمكن. ستُعطى قائمة فوائد منقولة، لكل واحدة رقم ونص (قد يكون مقتطعاً). انسب كل فائدة إلى مصدرها من معرفتك فقط، ولا تبحث. انسب فقط ما تعرفه معرفة يقينية أو راجحة: آية (السورة ورقم الآية)، حديث (الكتاب ورقمه إن عرفته)، بيت شعر (الشاعر والديوان أو القصيدة)، قول مأثور لقائل معروف، أو نص من كتاب معروف (المؤلف والكتاب). لا تخترع كتاباً ولا رقماً ولا قائلاً، ولا تنسب نصاً لمجرد تشابه أسلوبه. ما لا تعرفه اتركه ولا تذكره في الجواب. الثقة: high إذا كنت متيقناً، medium إذا كان راجحاً. أجب بـ JSON فقط: {"r":[{"c":"الرقم","a":"القائل أو المؤلف","w":"الكتاب أو الموضع أو فارغ","k":"quran|hadith|poem|book|saying","conf":"high|medium"}]}`;
   if (mode === 'refparse') return `أنت مفهرس مكتبات عربي دقيق. ستُعطى نوع الفائدة، وقائمة خانات توثيق لهذا النوع (مفتاح واسم)، ونص التوثيق الحالي كما كُتب نصّاً واحداً، وآخر أسطر الفائدة. وزّع معلومات التوثيق على الخانات فقط مما هو مكتوب فعلاً، ولا تخمّن ولا تكمل من معرفتك أي معلومة غير موجودة (لا ناشر ولا سنة ولا رقم ولا درجة حديث). اكتب الأرقام كما وردت، واحذف من القيم الكلمات الوصفية الزائدة مثل «ص» و«ج» و«المادة» و«سورة» و«رقم». اترك الخانة التي لا معلومة لها فارغة. إن بدا أن نوعاً آخر أنسب من القائمة [${TYPES}] فاذكره في type. أجب بـ JSON فقط: {"fields":{"المفتاح":"القيمة"},"type":"النوع الأنسب أو فارغ"}`;
   if (mode === 'classify') {
     const sh = (p.shelves || []).map(x => `- ${x.n}: ${(x.nb || []).join('، ') || '(بلا رفوف)'}`).join('\n');
@@ -115,6 +116,7 @@ ${STYLE}`;
 
 function userMsg(mode, p) {
   if (mode === 'classify' || mode === 'title' || mode === 'archive') return p.text;
+  if (mode === 'attrib') return (p.items || []).slice(0, 20).map(x => `[${x.c}] ${String(x.t || '').slice(0, 600)}`).join('\n\n');
   if (mode === 'refparse') return JSON.stringify({ type: p.type || '', fields: (p.keys || []).slice(0, 12), current_citation: String(p.legacy || '').slice(0, 1500), text_tail: String(p.tail || '').slice(0, 1500) });
   if (mode === 'bio') return `العنوان: ${p.title || ''}\n\nالنص:\n${p.text || ''}`;
   if (mode === 'sources') return `المكتبة: ${p.field || ''}${p.notebook ? ' › ' + p.notebook : ''}\nما ذُكر في الفائدة عن مصدرها: ${p.known || 'لا شيء'}\n\nنص الفائدة:\n${String(p.text || '').slice(0, 6000)}`;
@@ -178,7 +180,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' ? 3000 : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });

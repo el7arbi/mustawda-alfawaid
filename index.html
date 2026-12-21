@@ -2192,8 +2192,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.64';
+const APP_VER='1.65';
 const CHLOG=[
+['1.65','21 ديسمبر 2026','النسبة السريعة للمصادر',['زر «⚡ نسبة سريعة» ينسب الفوائد بلا مصدر من معرفة الذكاء الخفيف دون بحث في الويب، 15 فائدة في الطلب، بكلفة قرابة 3 سنتات لكل 10 فوائد.','ما لا يعرفه يتركه لبحثك اليدوي عند الحاجة، وما ينسبه يبقى «مقترحاً» حتى تعتمده، مع زر لاعتماد عالي الثقة دفعة واحدة.']],
 ['1.64','21 ديسمبر 2026','المصادر عبر Perplexity',['تقسيم الفوائد التي بلا مصدر إلى دفعات من 100 تُنسخ أو تُنزَّل ومعها التعليمات، واستيراد جدول النتائج مصادرَ مقترحة، واعتماد ما ثقته عالية دفعة واحدة.']],
 ['1.63','21 ديسمبر 2026','البحث الجماعي عن المصادر',['يبحث عن ثلاث فوائد في الوقت نفسه بدل واحدة، مع زر إيقاف وإكمال.','لا يرسل الرفوف المقفلة ولا المكتبة الشخصية ولا صندوق الأفكار ولا قائمة الكتب إلى البحث.']],
 ['1.62','21 ديسمبر 2026','إصلاح الشعار',['دوران الشعار في الشريط العلوي صار ثنائي الأبعاد، فلا يختفي على الآيفون.']],
@@ -2629,6 +2630,7 @@ function srcCard(){const all=S.items.filter(SRC_NEED),none=all.filter(i=>!(i.sou
  <div class="kv"><span>مصادر مقترحة تنتظر اعتمادك</span><span>${sug}</span></div>
  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="src_auto_cb" ${srcAutoOn()?'checked':''}> ابحث تلقائياً عن مصدر لكل فائدة جديدة بلا مصدر</label>
  ${S.aiOn&&none.length?`<button class="btn g w" style="width:100%;margin-top:10px" data-act="${srcBusy?'src_stop':'src_batch'}">${S.batch&&srcBusy?'جارٍ البحث… '+S.batch.done+'/'+S.batch.n+' · اضغط للإيقاف':'ابحث عن مصادر للفوائد التي بلا مصدر ('+none.filter(i=>i.src_state!=='notfound').length+')'}</button><div class="spnote">يُخصم من رصيد مفتاح Claude في Console. الكلفة التقريبية سنتان إلى خمسة سنتات للفائدة.</div>`:''}
+ ${(()=>{const kc=knCands().length,kh=S.items.reduce((n,i)=>n+(i.sources||[]).filter(s=>s.via==='kn'&&s.conf==='high'&&s.status==='suggested').length,0);return S.aiOn&&(kc||knBusy)?`<button class="btn ai w" style="width:100%;margin-top:10px" data-act="${knBusy?'kn_stop':'kn_run'}">${knBusy?'نسبة سريعة… '+knDone+'/'+knN+' (نُسب '+knAdd+') · اضغط للإيقاف':'⚡ نسبة سريعة من معرفة الذكاء ('+kc+') — قرابة '+Math.max(1,Math.ceil(kc*0.002))+' دولار'}</button>`+(kh?`<button class="btn s w" style="width:100%;margin-top:8px" data-act="kn_okhi">اعتماد ما نسبه بثقة عالية (${kh})</button>`:''):kh?`<button class="btn s w" style="width:100%;margin-top:10px" data-act="kn_okhi">اعتماد ما نسبه بثقة عالية (${kh})</button>`:''})()}
  ${none.length||PREFS.extB?`<button class="btn s w" style="width:100%;margin-top:10px" data-act="ext_open">🌐 البحث عبر Perplexity (بلا كلفة على المفتاح)</button>`:''}</div>`}
 Object.assign(A,{
  srcs:d=>sheetSrc(d.id),
@@ -2644,6 +2646,27 @@ Object.assign(A,{
   if(!confirm('سيبحث عن مصادر '+L.length+' فائدة واحدة تلو الأخرى، بكلفة تقريبية '+Math.ceil(L.length*0.035)+' دولار من رصيد مفتاح Claude. متابعة؟'))return;
   S.batch={n:L.length,done:0};srcQ=L.map(i=>i.id);srcRun();toast('بدأ البحث في الخلفية')}
 });
+
+// ===== النسبة السريعة من معرفة الذكاء (Haiku بلا بحث) =====
+let knBusy=false,knStop=false,knDone=0,knN=0,knAdd=0;
+const knCands=()=>S.items.filter(i=>SRC_NEED(i)&&!(i.sources||[]).length&&!['notfound','kn_none'].includes(i.src_state));
+async function knRun(){if(knBusy)return;const L=knCands();if(!L.length){toast('لا فوائد تنتظر النسبة السريعة');return}
+ if(!confirm('سينسب الذكاء الخفيف (بلا بحث في الويب) '+L.length+' فائدة من معرفته، دفعات من 15. الكلفة التقريبية '+Math.max(1,Math.ceil(L.length*0.002))+' دولار من رصيد مفتاح Claude. ما لا يعرفه يتركه. متابعة؟'))return;
+ knBusy=true;knStop=false;knDone=0;knAdd=0;knN=L.length;const B=[];for(let k=0;k<L.length;k+=15)B.push(L.slice(k,k+15));render();
+ const {data}=await sb.auth.getSession();const tk=data.session&&data.session.access_token;let bi=0,fatal='';
+ await Promise.all([0,1,2].map(async()=>{while(bi<B.length&&!knStop&&!fatal){const G=B[bi++];
+  try{const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({mode:'attrib',payload:{items:G.map((i,k)=>({c:String(k+1),t:(i.title&&!bodyNoTitle(i).startsWith(String(i.title).slice(0,20))?i.title+' — ':'')+bodyNoTitle(i).replace(/\s+/g,' ').slice(0,600)}))}})});
+   const j=await r.json();if(!r.ok){if(/credit|balance|401|403|not configured/i.test(j.error||''))fatal=j.error;throw new Error(j.error)}
+   const o=parseJSON(j.text)||{};const got=new Map((o.r||[]).map(x=>[String(x.c),x]));
+   G.forEach((i,k)=>{const x=got.get(String(k+1));if(x&&(x.a||x.w)&&/high|medium/.test(x.conf||'')){
+     const kind={quran:'quran',hadith:'hadith'}[x.k]||'book';
+     i.sources=(i.sources||[]).concat([{id:uid(),at:Date.now(),kind,title:x.w||x.a,author:x.a||'',work:x.w||'',url:'',note:'من معرفة الذكاء دون بحث — يحتاج تحقق',conf:x.conf,origin:'ai',via:'kn',status:'suggested'}]);i.src_state='searched';knAdd++}
+    else i.src_state='kn_none'});
+  }catch(e){console.warn('kn',e)}
+  knDone+=G.length;save();if(S.tab==='set')render()}}));
+ knBusy=false;render();toast(fatal?'توقف: '+fatal:knStop?'أُوقفت النسبة السريعة — تكمل من حيث توقفت':'اكتملت: نُسبت '+knAdd+' من '+knN+' فائدة ✓')}
+Object.assign(A,{kn_run:()=>knRun(),kn_stop:()=>{knStop=true;toast('يتوقف بعد الدفعات الجارية')},
+ kn_okhi:()=>{let n=0;S.items.forEach(i=>(i.sources||[]).forEach(s=>{if(s.via==='kn'&&s.conf==='high'&&s.status==='suggested'){s.status='verified';s.vat=Date.now();n++}}));save();render();toast('اعتُمد '+n+' مصدراً ✓')}});
 // ===== البحث الخارجي عن المصادر (Perplexity / Gemini) =====
 const EXT_N=100,EXT_CH=350;
 const EXT_PROMPT=`أنت باحث توثيق دقيق. أمامك مجموعة فوائد، لكل فائدة رمز بين قوسين مثل [B01-001] ثم نصها (وقد يكون مقتطعاً من أوله).
