@@ -181,6 +181,26 @@ async function ocr(key, p) {
   return { status: 200, body: { text: (j.content || []).map(c => c.text || '').join('') } };
 }
 
+// بطاقات الكتب من صور الأغلفة والرفوف
+async function bookcov(key, p) {
+  const img = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
+  if (!img || img.length > 6000000) return { status: 400, body: { error: 'bad image' } };
+  const sys = `أنت أمين مكتبة عربي خبير بالكتب العربية ودور النشر. ستُعطى صورة من مكتبة يحيى الحربي الورقية، وهي إما غلاف كتاب، أو كعوب كتب مصفوفة على رف، أو صفحة عنوان، أو قائمة كتب، أو صورة لا علاقة لها بالكتب. ودار النشر المتوقعة: «${String(p.pub || 'غير معروفة').slice(0, 120)}».
+لكل كتاب تقرأ عنوانه بوضوح في الصورة: اكتب العنوان كما هو مطبوع، والمؤلف إن ظهر أو عرفته يقيناً، والمحقق أو المترجم إن ظهر، والناشر إن ظهر وإلا فالناشر المتوقع، وعدد الأجزاء إن ظهر.
+ثم اكتب ملخصاً في جملتين أو ثلاث عن موضوع الكتب ومنهجه، فقط إن كنت تعرف هذا الكتاب معرفة يقينية، وإلا فاتركه فارغاً، ولا تخمّن من العنوان. واذكر موضوعه العام في كلمتين.
+لا تخترع كتاباً لا يظهر عنوانه، ولا تكمل عنواناً مقطوعاً من خيالك؛ إن لم يُقرأ العنوان كاملاً فاكتب ما ظهر منه واجعل conf منخفضة.
+أجب بـ JSON فقط: {"kind":"cover|spines|title_page|list|other","books":[{"title":"","author":"","editor":"","publisher":"","vols":"","subject":"","summary":"","conf":"high|mid|low"}]}`;
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MAIN, max_tokens: 3000, system: sys,
+      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } }, { type: 'text', text: 'استخرج الكتب الظاهرة بحسب التعليمات.' }] }] })
+  });
+  const j = await r.json();
+  if (!r.ok) return { status: 502, body: { error: (j.error && j.error.message) || 'upstream' } };
+  return { status: 200, body: { text: (j.content || []).map(c => c.text || '').join('') } };
+}
+
 // تعلّم كيف تتعلّم: أحدث الدراسات المحكّمة في التعلم والذاكرة، ببحث الويب
 const LSCI_SYS = `أنت باحث في علوم التعلم والذاكرة. ابحث في الويب عن أحدث الدراسات المحكّمة (يفضَّل التحليلات الجامعة والمراجعات المنهجية في آخر ثلاث سنوات) في: التعلم الذاتي، والتعلم السريع والفعال، ومهارات الحفظ والاسترجاع والتذكر، والتركيز، والنوم والذاكرة، والقراءة والفهم. اختر من 5 إلى 7 دراسات غير موجودة في قائمة العناوين المستبعدة، ولكل دراسة اكتب بطاقة بالعربية: عنوان الفكرة في سطر، وما وجدته الدراسة في جملتين بلغة سهلة دون مبالغة، وخطوة تطبيقية واحدة للمتعلم الراشد، والمرجع (المؤلفون، السنة، المجلة)، ورابط الدراسة كما وجدته في البحث، ووسم من: الحفظ، الاسترجاع، المراجعة المتباعدة، التركيز، النوم والذاكرة، القراءة والفهم، التعلم الذاتي، أخرى. لا تكتب دراسة لم تجدها فعلاً في نتائج البحث. أجب بـ JSON فقط: {"cards":[{"t":"...","find":"...","tip":"...","cite":"...","url":"...","year":2025,"tag":"..."}]}`;
 async function lsci(key, p) {
@@ -285,6 +305,7 @@ module.exports = async (req, res) => {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const { mode, payload = {} } = body;
     if (mode === 'ocr') { const o = await ocr(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);
     if (!content || content.length > (['ask', 'quiz', 'outline', 'csum', 'case', 'auth'].includes(mode) ? 70000 : 24000)) return res.status(400).json({ error: 'bad input' });
