@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, titles: LIGHT, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
+const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP, auth: MAIN };
 const pickModel = (mode, p = {}) => {
@@ -69,6 +69,21 @@ function system(mode, p) {
     if (p.step === 'draft') return `${who}\nأنت كاتب علمي يكتب مسودة فصل من كتاب المؤلف بأسلوبه. اعتمد على المقتطفات المرقمة وحدها في كل معلومة أو نقل، وضع بعد المعلومة رقم مقتطفها بين معقوفين هكذا [3] ليتحول حاشية. ${p.style === 'pop' ? 'الأسلوب ثقافي للقارئ العام: فقرات قصيرة، وأمثلة قريبة، دون تبسيط مخل.' : 'الأسلوب علمي محكم: تمهيد، ثم المباحث بعناوينها، وتحرير للمسائل، وترجيح معلل حين يلزم، وخلاصة.'} اكتب عناوين المباحث كما في الخطة. لا تضع قائمة مراجع في آخر النص؛ الأرقام تكفي. ${honest}`;
     if (p.step === 'review') return `${who}\nأنت مشرف أكاديمي صارم ومنصف يراجع مسودة فصل. اكتب مراجعة بهذه العناوين: 1) الحكم العام في فقرة. 2) الحجة والبناء المنطقي. 3) المنهج والتزامه بالإشكالية. 4) التوثيق: مواضع تحتاج دليلاً أو مصدراً، وأي ادعاء غير مسند. 5) اللغة والأسلوب: أمثلة محددة من النص مع البديل. 6) قائمة تعديلات مرتبة بالأولوية (عالية، متوسطة، تحسينية)، كل تعديل في سطر واضح قابل للتنفيذ. لا تُعِد كتابة الفصل.`;
   }
+  if (mode === 'classify2') return `أنت أمين مكتبة معرفية شخصية دقيق لصاحبها يحيى الحربي (باحث ومستشار أسري، شريعة وقانون وعلم نفس). مهمتك أن تقرر مكان ملاحظة واحدة في المكتبة بحسب «دستور التصنيف» الآتي، وهو المرجع الوحيد الملزم:
+
+${String(p.cons || '').slice(0, 30000)}
+
+خطوات القرار بالترتيب:
+1) من القائل؟ إن كان يحيى نفسه يكتب فكرة أو طلباً أو مهمة أو سؤالاً لم يكتمل فمكانها «صندوق الأفكار». وإن كانت مقالة أو خاطرة مكتملة من إنشائه فمكانها «مكتبتي الخاصة».
+2) ما نوع النص؟ آية، حديث، أثر، مادة قانونية، حكم قضائي، قول منسوب، تعريف مصطلح، ترجمة شخصية، تمرين، إحصائية، تأمل.
+3) ما موضوعه الأساسي؟ احكم بالموضوع لا بالأسلوب ولا بكلمة عابرة فيه.
+4) اختر الرف الذي يطابق تعريفه في الدستور، واحترم عبارة «لا يدخل فيه» وتوجيهها.
+5) استأنس بالنظائر (أين وُضعت أقرب الفوائد إليها) وبتصحيحات صاحب المكتبة، وإن خالفتها فاذكر السبب.
+6) المجلد الفرعي اختياري: استعمل اسماً قائماً إن طابق بوضوح، وإلا فاتركه فارغاً.
+
+الثقة: high إذا كان المكان واضحاً لا يحتمل غيره؛ mid إذا احتمل رفين أو أكثر احتمالاً معتبراً؛ low إذا لم يتضح. كن صارماً: لا تعطِ high إلا عن يقين. في mid وlow اذكر بديلين في alts.
+أجب بـ JSON فقط بلا أي نص آخر:
+{"field":"اسم المكتبة كما في الدستور","notebook":"اسم الرف كما في الدستور","topic":"","conf":"high|mid|low","why":"سطر واحد يذكر الخطوة الحاسمة (النوع أو الموضوع أو تعريف الرف)","alts":[{"field":"","notebook":"","why":""}],"type":"واحد من [${TYPES}]"}`;
   if (mode === 'titles') return `أنت محرر عناوين في مكتبة معرفية عربية. ستُعطى فوائد مرقمة، لكل واحدة نصها وعنوانها الحالي (وهو غالباً أول سطر منها). اكتب لكل فائدة عنواناً جديداً يلخّص فكرتها وجوهرها في 3 إلى 9 كلمات، كأنه خلاصة ما يخرج به القارئ منها: لا تنقل أول سطر ولا عبارة منها حرفياً، ولا تبالغ، ولا تضع علامات تنصيص. إن كانت الفائدة آية أو حديثاً أو قولاً منسوباً فاجعل العنوان معناها أو موضوعها. أجب بـ JSON فقط: {"r":[{"c":"الرقم","t":"العنوان"}]}`;
   if (mode === 'cards') return `أنت معلم عربي يصنع بطاقات استذكار من فوائد طالب علم. ستُعطى فوائد مرقمة. لكل فائدة اصنع من بطاقة إلى ثلاث بطاقات من مضمونها وحده، بالأنواع المطلوبة فقط من: qa (سؤال قصير دقيق وجوابه المختصر)، cloze (جملة مهمة من الفائدة حُذف منها مصطلح أو رقم أو اسم واستُبدل بـ ____، والجواب هو المحذوف)، explain (اطلب من الطالب شرح فكرة أو تطبيقها بكلماته، والجواب نقاط الإجابة النموذجية). اسأل عن الجوهر لا عن التفاصيل التافهة، ولا تخترع معلومة ليست في الفائدة، ولا تصنع بطاقة لفائدة لا مضمون تعليمي فيها. أجب بـ JSON فقط: {"r":[{"c":"رقم الفائدة","cards":[{"t":"qa|cloze|explain","q":"...","a":"..."}]}]}`;
   if (mode === 'quiz') return `أنت واضع اختبارات جامعية عربي محترف. ستُعطى مقتطفات مرقمة من فوائد الطالب، والمطلوب عدد من أسئلة الاختيار من متعدد و/أو الأسئلة المقالية. ابنِ الأسئلة من المقتطفات وحدها، ووزعها على موضوعات مختلفة منها. سؤال الاختيار: أربعة بدائل، واحد صحيح فقط، والمشتتات معقولة من جنس الإجابة، ونوّع موضع الإجابة الصحيحة، وقِس الفهم والتطبيق لا الحفظ الحرفي وحده، واكتب تعليلاً قصيراً للإجابة. السؤال المقالي: يطلب شرحاً أو مقارنة أو تطبيقاً على حالة، ومعه نقاط الإجابة النموذجية. اذكر رقم المقتطف المصدر لكل سؤال. أجب بـ JSON فقط: {"mcq":[{"q":"...","o":["","","",""],"a":0,"why":"...","src":1}],"essay":[{"q":"...","pts":["...","..."],"src":1}]}`;
@@ -202,6 +217,7 @@ function userMsg(mode, p) {
     if (p.step === 'draft') return `المشروع: ${p.name}\n${plan}\n\nالمطلوب: مسودة الفصل ${p.chn}: ${p.ch && p.ch.t}\nمباحثه: ${((p.ch && p.ch.secs) || []).join('، ')}\n${p.note ? 'ملاحظة المؤلف: ' + String(p.note).slice(0, 500) + '\n' : ''}\nالمقتطفات:\n${its}`;
     if (p.step === 'review') return `المشروع: ${p.name} (${p.shelf})\nعنوان المسودة: ${p.title || ''}\n\nنص المسودة:\n${String(p.text || '').slice(0, 40000)}`;
   }
+  if (mode === 'classify2') return `الملاحظة:\n${String(p.text || '').slice(0, 3500)}\n\nأقرب الفوائد إليها في المكتبة وأين وُضعت:\n${(p.nb || []).slice(0, 10).map(x => `- «${String(x.t || '').slice(0, 90)}» ← ${x.f}${x.nb ? ' › ' + x.nb : ''}${x.tp ? ' › ' + x.tp : ''}`).join('\n') || 'لا يوجد'}\n${(p.ex || []).length ? '\nتصحيحات صاحب المكتبة السابقة (اتبع منطقها):\n' + p.ex.slice(-25).map(x => `- «${String(x.t || '').slice(0, 160)}» ← ${x.f}${x.nb ? ' › ' + x.nb : ''}${x.tp ? ' › ' + x.tp : ''}`).join('\n') : ''}\n\nمجلدات فرعية قائمة: ${(p.topics || []).slice(0, 80).join(' | ')}`;
   if (mode === 'titles') return (p.items || []).slice(0, 25).map(x => `[${x.c}] العنوان الحالي: ${String(x.h || '').slice(0, 120)}\nالنص: ${String(x.t || '').slice(0, 1200)}`).join('\n\n');
   if (mode === 'cards') return `الأنواع المطلوبة: ${(p.types || ['qa', 'cloze']).join('، ')}\n\n` + (p.items || []).slice(0, 8).map(x => `[${x.c}] ${String(x.t || '').slice(0, 1800)}`).join('\n\n');
   if (mode === 'quiz') return `المطلوب: ${p.nmcq || 0} سؤال اختيار من متعدد، و${p.ness || 0} سؤال مقالي.\nالمقرر أو النطاق: ${String(p.scope || '').slice(0, 200)}\n\nالمقتطفات:\n` + (p.items || []).slice(0, 80).map((x, k) => `[${k + 1}] ${String(x.t || '').slice(0, 900)}`).join('\n\n');
@@ -276,7 +292,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' || mode === 'titles' ? 3000 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'attrib' || mode === 'titles' ? 3000 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });

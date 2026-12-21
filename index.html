@@ -136,7 +136,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .qmic{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--primary);display:grid;place-items:center;cursor:pointer}
 .qmic.on{background:#ef4444;color:#fff;border-color:#ef4444;animation:qpulse 1.2s infinite}@keyframes qpulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
 .maud{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;color:var(--muted)}.maud audio{flex:1;height:38px;min-width:0;max-width:calc(100% - 64px)}.mview .maud{grid-column:1/-1;width:100%}.a-t{display:grid;place-items:center;background:var(--soft)}
-.qni{padding:12px 14px}.qnx{font-size:16px;line-height:1.85;cursor:pointer;white-space:pre-wrap}.qnf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}.qnd{font-size:13px;color:var(--muted)}.qdst{color:inherit;cursor:pointer;text-decoration:none}.qed{color:var(--primary);font-size:14px;margin-inline-start:2px}.qna{display:flex;align-items:center;gap:8px;margin-inline-start:auto}.qib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:transparent;border:1px solid var(--line,rgba(127,127,127,.25));color:var(--muted);cursor:pointer;padding:0}.qib svg{width:19px;height:19px}.qib.d:hover,.qib.d:active{color:#EF4444;border-color:#EF4444}
+.qni{padding:12px 14px}.qnx{font-size:16px;line-height:1.85;cursor:pointer;white-space:pre-wrap}.qnf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}.qnd{font-size:13px;color:var(--muted)}.setrow.wrap small{white-space:normal;overflow:visible;text-overflow:clip;display:block;line-height:1.7}.cchips{display:flex;flex-direction:column;gap:6px;margin:8px 0}.cchip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;padding:9px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.cchip b{font-size:14px}.cchip small{font-size:12px;color:var(--muted);line-height:1.6}.cchip.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,transparent)}.cfw{font-size:12px;color:#D97706;font-weight:700}.qdst{color:inherit;cursor:pointer;text-decoration:none}.qed{color:var(--primary);font-size:14px;margin-inline-start:2px}.qna{display:flex;align-items:center;gap:8px;margin-inline-start:auto}.qib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:transparent;border:1px solid var(--line,rgba(127,127,127,.25));color:var(--muted);cursor:pointer;padding:0}.qib svg{width:19px;height:19px}.qib.d:hover,.qib.d:active{color:#EF4444;border-color:#EF4444}
 .srsst{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:12px 6px}.srsst b{display:block;font-size:22px}.srsst span{font-size:12px;color:var(--muted)}
 .deck{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px dashed var(--line);cursor:pointer;font-size:15px}.deck:last-child{border-bottom:0}.deck.on .dn{color:var(--primary);font-weight:700}.deck.hd2{cursor:default;font-size:12px;color:var(--muted)}
 .dc{display:flex;gap:4px}.dc b{min-width:44px;text-align:center;font-weight:700}.deck.hd2 .dc b{font-weight:500;font-size:11px}.cn{color:#3B82F6}.cl{color:#EF4444}.cr{color:#10B981}.dc b.u{text-decoration:underline;text-underline-offset:4px}
@@ -1224,17 +1224,18 @@ async function anbGo(){if(ANB.run)return;if(!sb||!user){toast('يلزم تسجي
 const SORT_SH='للفرز';let SORTQ=[];
 async function sortAI(){const L=S.items.filter(i=>SORTABLE(i)&&!i.sg&&!i.sgskip);if(!L.length){sheetSort();return}S.srtRun=1;S.srtStop=0;const st=$('#srt_st');if(st)st.innerHTML='يقترح التوزيع… 0 / '+L.length+` <button class="btn s" data-act="srt_stop">إيقاف</button>`;
  const sh=SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>({n:d.n,nb:d.nb}));let k=0;
- await Promise.all([0,1,2,3,4].map(async w=>{for(let j=w;j<L.length;j+=5){if(S.srtStop)break;const i=L[j];try{const own=i.notebook!==SORT_SH?sh.filter(d=>d.n===i.field):sh;const r=parseJSON(await ai('classify',{ex:clsEx(),text:(i.title?i.title+'\n':'')+i.text.slice(0,2500),shelves:own.length?own:sh,topics:topics()}));if(r&&r.field)i.sg={f:r.field,nb:r.notebook||'',t:r.topic||'',d:r.degree||'',ty:r.type||''}}catch(e){}k++;if(k%25===0)save();const t=$('#srt_n');if(t)t.textContent=`${k} / ${L.length}`;else if(st)st.innerHTML=`يقترح التوزيع… <span id="srt_n">${k} / ${L.length}</span> <button class="btn s" data-act="srt_stop">إيقاف</button>`}}));
+ await Promise.all([0,1,2,3,4].map(async w=>{for(let j=w;j<L.length;j+=5){if(S.srtStop)break;const i=L[j];try{const r=await clsDecide(i);if(r&&r.field)i.sg={f:r.field,nb:r.notebook||'',t:r.topic||'',ty:r.type||'',conf:r.conf||'mid',why:r.why||'',alts:r.alts||[]}}catch(e){}k++;if(k%25===0)save();const t=$('#srt_n');if(t)t.textContent=`${k} / ${L.length}`;else if(st)st.innerHTML=`يقترح التوزيع… <span id="srt_n">${k} / ${L.length}</span> <button class="btn s" data-act="srt_stop">إيقاف</button>`}}));
  S.srtRun=0;save();sheetSort();toast(S.srtStop?'أُوقف الفرز — يكمل من حيث توقف':'اكتملت الاقتراحات ✓')}
-function sheetSort(){const L=S.items.filter(SORTABLE);const sg=L.filter(i=>i.sg);
+function sheetSort(){const L=S.items.filter(SORTABLE);const sg=L.filter(i=>i.sg);const hi=sg.filter(i=>i.sg.conf==='high'||!i.sg.conf);
+ const row=i=>{const g=i.sg;const sure=g.conf==='high'||!g.conf;return `<div class="card" style="padding:10px 14px"><div class="stx" style="display:flex;flex-direction:column;gap:2px" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>${esc(String(i.text).slice(0,110))}</small></div>
+  ${sure?`<div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><small style="color:var(--muted)">← ${esc(g.f)}${g.nb?' › '+esc(g.nb):''}${g.t?' › '+esc(g.t):''}</small><span><button class="ib" data-act="srt_ok" data-id="${i.id}" title="قبول">${ic('check')}</button><button class="ib" data-act="srt_no" data-id="${i.id}" title="تخطٍّ">${ic('x')}</button></span></div>`
+  :`<div class="cfw" style="margin-top:6px">⚠️ غير متأكد — اختر:</div>${altChips({field:g.f,notebook:g.nb,topic:g.t,why:g.why,alts:g.alts},'srt_pick',i.id)}<div class="row" style="gap:8px;margin-top:4px"><button class="btn g" style="padding:6px 10px;font-size:13px" data-act="srt_other" data-id="${i.id}">مكان آخر…</button><button class="btn g" style="padding:6px 10px;font-size:13px" data-act="srt_no" data-id="${i.id}">تخطٍّ</button></div>`}</div>`};
  openSheet(`<div class="hd"><h2>✨ فرز «${SORT_SH}» وما بلا رف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <p class="muted" style="margin:0 0 8px">الباقي للفرز: ${L.length}. يقترح الذكاء مكان كل ملاحظة دفعة واحدة، ويمكنك الإيقاف والإكمال متى شئت، ثم تقبل أو تتخطى.</p>
- ${sg.length?`<div class="srt">${sg.map(i=>`<div class="srow"><div class="stx" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>← ${esc(i.sg.f)}${i.sg.nb?' › '+esc(i.sg.nb):''}${i.sg.t?' › '+esc(i.sg.t):''}</small></div><button class="ib" data-act="srt_ok" data-id="${i.id}" title="قبول">${ic('check')}</button><button class="ib" data-act="srt_no" data-id="${i.id}" title="تخطٍّ">${ic('x')}</button></div>`).join('')}</div>
- <button class="btn s w" style="margin-top:12px" data-act="srt_all">قبول كل الاقتراحات (${sg.length})</button>`:''}
- ${S.aiOn&&!S.srtRun&&L.some(i=>!i.sg&&!i.sgskip)?`<button class="btn ai w" style="margin-top:10px" data-act="srt_ai">${ic('spark')} اقترح التوزيع للكل (${L.filter(i=>!i.sg&&!i.sgskip).length})</button>`:''}<div id="srt_st" class="muted" style="margin-top:8px"></div>`)}
-function srtApply(i){if(!i||!i.sg)return;const g=i.sg;if(SHELVES.some(d=>d.n===g.f)){i.field=g.f;i.notebook=g.nb||'';if(g.t)i.topic=g.t;if(g.ty&&TYPES.includes(g.ty))i.type=g.ty}delete i.sg}
-
-
+ <p class="muted" style="margin:0 0 8px">الباقي للفرز: ${L.length}. يقرر الذكاء بالدستور والنظائر؛ ما تيقّنه يعرضه للقبول، وما تردد فيه يعرض عليك اقتراحاته لتختار. كل اختيار منك يتعلم منه.</p>
+ ${hi.length?`<button class="btn s w" style="margin-bottom:10px;width:100%" data-act="srt_all">قبول كل ما ثقته عالية (${hi.length})</button>`:''}
+ ${sg.length?`<div class="srt">${sg.slice().sort((a,b)=>(a.sg.conf==='high')-(b.sg.conf==='high')).slice(0,60).map(row).join('')}</div>`:''}
+ ${S.aiOn&&!S.srtRun&&L.some(i=>!i.sg&&!i.sgskip)?`<button class="btn ai w" style="margin-top:10px;width:100%" data-act="srt_ai">${ic('spark')} اقترح التوزيع للكل (${L.filter(i=>!i.sg&&!i.sgskip).length})</button>`:''}<div id="srt_st" class="muted" style="margin-top:8px"></div>`)}
+function srtApply(i,to,learn){if(!i||!i.sg)return;const g=i.sg;const d=to||{field:g.f,notebook:g.nb||'',topic:g.t||''};if(clsOk(d.field)){moveItem(i,{field:d.field,notebook:d.notebook,topic:d.topic||i.topic||''},'فرز بالذكاء'+(learn?' باختيارك':''));if(!to&&g.ty&&TYPES.includes(g.ty))i.type=g.ty;if(learn)clsLearn(i.text,d,null,true)}delete i.sg}
 /* ---------- كشف المكررات ---------- */
 let DUPS=[];
 function findDups(){const items=S.items.filter(i=>!isVault(i));const W=10,idx=new Map(),sk=new Map(),ex=new Map();const grp=[];const used=new Set();
@@ -2011,6 +2012,174 @@ const isQuick=i=>i&&i.source_app==='quick';
 let QSUG=(()=>{try{return JSON.parse(localStorage.getItem('qsug')||'{}')}catch(e){return {}}})();
 const qsSave=()=>{try{localStorage.setItem('qsug',JSON.stringify(QSUG))}catch(e){}};
 const shelfList=()=>SHELVES.map(d=>({n:d.n,nb:[...new Set([...d.nb,...S.items.filter(i=>i.field===d.n).map(i=>i.notebook).filter(Boolean)])].filter(n=>n!==QN_NB)}));
+/* ---------- دستور التصنيف: تعريف كل مكتبة ورف وحدوده (قابل للتعديل من الإعدادات) ---------- */
+const CLS_DEF={
+'الشريعة الإسلامية':{_:'العلوم الشرعية: القرآن والسنة والفقه والعقيدة وأقوال السلف.',
+ 'التفسير والتدبر':['آية أو آيات مع تفسيرها أو تدبرها أو وقفات عندها.','الآية المستشهد بها في شأن أسري ← الأسرة › إشراقات أسرية في القرآن. الدعاء القرآني ← الأدعية والأذكار.'],
+ 'الحديث النبوي':['نص حديث نبوي أو شرحه أو قصة من السنة.','قول صحابي أو تابعي ← آثار الصحابة والسلف.'],
+ 'آثار الصحابة والسلف':['أقوال الصحابة والتابعين وأئمة العلماء المتقدمين ومواقفهم، منسوبة إليهم.','قول معاصر أو حكمة بلا قائل سلفي ← الآداب والرقائق › الحِكم والأمثال. موعظة قلبية بلا نسبة ← الزهد والرقائق.'],
+ 'الفقه وأصوله':['الأحكام الفقهية والقواعد الفقهية والأصولية والمقاصد.','حكم الأحوال الشخصية في القانون والقضاء الإماراتي ← القانون › الأحوال الشخصية. فتوى لسائل محدد ← الفتاوى.'],
+ 'الفتاوى':['سؤال وجوابه من مفتٍ أو عالم.',''],
+ 'العقيدة والتوحيد':['الإيمان والتوحيد والغيبيات والقدر والعين والسحر والمس.',''],
+ 'الأديان والتيارات الفكرية':['الأديان الأخرى والفرق والتيارات المعاصرة (الإلحاد، النسوية، الليبرالية، قانون الجذب) من منظور شرعي.','النقاش الفلسفي المجرد ← الفلسفة والفكر.'],
+ 'الأدعية والأذكار':['الأدعية والأذكار وفضلها وآدابها.',''],
+ 'مصطلحات ومفاهيم':['تعريف مصطلح شرعي أو الفرق بين مصطلحين شرعيين.','']},
+'الآداب والرقائق والحكمة':{_:'الأخلاق والسلوك ومواعظ القلب والحكمة والأدب.',
+ 'الحِكم والأمثال':['قول مأثور قصير منسوب إلى قائل معروف، أو مثل متداول، أو حكمة مشهورة متناقلة.','خاطرة كتبها يحيى بنفسه ← مكتبتي الخاصة أو صندوق الأفكار. كلام طويل يشرح خُلقاً ← الآداب والفضائل. قول سلفي موثق ← الشريعة › آثار الصحابة والسلف. لا تُوضع جملة هنا لمجرد أنها موجزة.'],
+ 'الآداب والفضائل':['الأخلاق والفضائل والسلوك ومعاملة الناس (القناعة، الحلم، الكرم، الصدق).','العلاقة مع الله ومواعظ القلب ← الزهد والرقائق.'],
+ 'مكارم الأخلاق':['مثل «الآداب والفضائل»؛ يُفضَّل الوضع في «الآداب والفضائل».',''],
+ 'الزهد والرقائق':['مواعظ القلب والعلاقة مع الله والدنيا والآخرة والموت.',''],
+ 'الشعر والأدب':['أبيات شعرية وقصائد (فصحى ونبطية) ونصوص أدبية.',''],
+ 'مصطلحات ومفاهيم':['تعريف خُلق أو فضيلة أو الفرق بين خُلقين.','']},
+'الأسرة':{_:'الحياة الزوجية والأسرية والتربية والتوجيه الأسري من منظور إرشادي تطبيقي.',
+ 'الإرشاد الزواجي والعلاقات':['العلاقة بين الزوجين: التواصل، والخلافات وحلها، والمودة، والحقوق في سياق إرشادي.','ما يُنقل عن جوتمان ← مبادئ جوتمان. الحكم القانوني ← القانون › الأحوال الشخصية.'],
+ 'مبادئ جوتمان':['كل ما يُنقل عن جون وجولي جوتمان ونظريتهما وأبحاثهما.',''],
+ 'تربية الأبناء':['تربية الأطفال والمراهقين والعلاقة الوالدية وأساليبها.','نظريات النمو النفسي ← علم النفس › علم نفس النمو.'],
+ 'قضايا الأسرة والمجتمع':['قضايا الرجل والمرأة والفروق بينهما، والأسرة الممتدة، والظواهر الأسرية العامة.','أرقام ونتائج دراسات ← علم الاجتماع › دراسات وإحصائيات.'],
+ 'إشراقات أسرية في القرآن':['آية قرآنية في سياق أسري مع تأمل أسري فيها.',''],
+ 'التوجيه الأسري':['عمل لجان التوجيه الأسري في المحاكم: إجراءاته، وحالاته، وإشكالاته العملية، ومهارات الموجه.','النص القانوني المجرد ← القانون.'],
+ 'الأسرة':['رف عام قديم؛ لا يُصنَّف إليه، واختر رفاً محدداً.',''],
+ 'مصطلحات ومفاهيم':['تعريف مفهوم أسري أو تربوي أو الفرق بين مفهومين.','']},
+'القانون':{_:'القانون والقضاء، بأولوية للقانون الإماراتي.',
+ 'المدخل لدراسة القانون':['القاعدة القانونية وخصائصها ومصادرها وتفسيرها وتاريخ القانون.',''],
+ 'المرافعات المدنية':['الدعوى والاختصاص والخصومة والطعون والإجراءات القضائية.',''],
+ 'التنفيذ':['السند التنفيذي وإشكالات التنفيذ وإجراءاته.',''],
+ 'الأحوال الشخصية':['الزواج والطلاق والعدة والحضانة والنفقة في القانون والقضاء.',''],
+ 'الإثبات':['وسائل الإثبات وقواعده وحجيته.',''],
+ 'القانون المدني':['العقود والالتزامات والمسؤولية المدنية.',''],
+ 'القانون العام والجنائي':['القانون الإداري والدستوري والجنائي.',''],
+ 'الوساطة والصلح':['الوساطة الأسرية والصلح القضائي والحلول البديلة للنزاعات.',''],
+ 'الصياغة والمهارات القانونية':['الكتابة القانونية والمذكرات وقراءة القضايا ومهارات المحامي والقاضي.',''],
+ 'أحكام قضائية مختارة':['نص حكم قضائي أو مبدأ قضائي مع رقمه وجهته.',''],
+ 'فوائد قانونية عامة':['ثقافة قانونية لا تنتمي إلى فرع محدد.','إن ناسب فرع محدد فضعه فيه.'],
+ 'مصطلحات ومفاهيم':['تعريف مصطلح قانوني أو الفرق بين مصطلحين قانونيين.','']},
+'علم النفس':{_:'علم النفس نظرياً وتطبيقياً.',
+ 'علم النفس العام':['النظريات والمفاهيم الأساسية: الشخصية، والذات، والدوافع، والانفعالات، والسلوك، والتعلم، وأوراق العمل العامة.',''],
+ 'الإرشاد والعلاج النفسي':['مدارس العلاج النفسي وتقنياته وأدوات الجلسات والتمارين العلاجية.','العلاج الواقعي ونظرية الاختيار ← رفها الخاص.'],
+ 'العلاج الواقعي ونظرية الاختيار':['ويليام جلاسر، والحاجات الخمس، ونظرية الاختيار، والعلاج الواقعي.',''],
+ 'الصحة النفسية':['الاضطرابات النفسية (القلق، الاكتئاب) والوقاية منها والرفاه النفسي.',''],
+ 'علم نفس النمو':['مراحل النمو عبر العمر وخصائص كل مرحلة.',''],
+ 'مصطلحات ومفاهيم':['تعريف مصطلح نفسي أو الفرق بين مصطلحين نفسيين.','']},
+'علم الاجتماع':{_:'المجتمع ونظرياته وظواهره وإحصاءاته.',
+ 'علم الاجتماع العام':['النظريات والمدارس والمفاهيم الاجتماعية.',''],
+ 'الظواهر الاجتماعية':['تحليل ظاهرة اجتماعية محددة.',''],
+ 'دراسات وإحصائيات':['أرقام ونتائج دراسات وإحصاءات (الطلاق، الزواج، العزوف…).',''],
+ 'مصطلحات ومفاهيم':['تعريف مصطلح اجتماعي أو الفرق بين مصطلحين.','']},
+'التنمية البشرية':{_:'تطوير الذات والمهارات العملية والقيادة والتدريب.',
+ 'تطوير الذات':['العادات والأهداف والتحفيز وإدارة الذات والوقت.',''],
+ 'مهارات الحياة':['مهارات عملية: التواصل، والإقناع، والقراءة، والاحتواء، والتفاوض.',''],
+ 'تمارين وتطبيقات':['تمرين أو أداة تطبيقية قابلة للتنفيذ (جدول، تقنية، خطوات).','التمرين العلاجي النفسي ← علم النفس › الإرشاد والعلاج النفسي.'],
+ 'القيادة والتخطيط':['التخطيط والإدارة والقيادة وأدواتها (سوات، الأهداف).',''],
+ 'التدريب والكوتشنج':['تصميم البرامج التدريبية والكوتشنج وأسئلته وأدواته.',''],
+ 'مصطلحات ومفاهيم':['تعريف مصطلح في التنمية والتدريب أو الفرق بين مصطلحين.','']},
+'الفلسفة والفكر':{_:'الفلسفة ونظرية المعرفة والتفكير والقضايا الفكرية.',
+ 'الفلسفة':['الفلاسفة والمذاهب والأسئلة الفلسفية.',''],
+ 'الفكر والإصلاح':['القضايا الفكرية المعاصرة والإصلاح والمفكرون.',''],
+ 'الإعصار الفكري':['تاريخ الأفكار الكبرى والتحولات الفكرية (النهضة، الثورات العلمية).',''],
+ 'المعرفة والتفكير':['نظرية المعرفة والتفكير الناقد ومهارات التعلم والتحصيل.','مناهج البحث العلمي ← البحث العلمي ومناهجه.'],
+ 'مصطلحات ومفاهيم':['تعريف مصطلح فلسفي أو فكري أو الفرق بين مصطلحين.','']},
+'اللغة والبلاغة':{_:'العربية: المفردات والنحو والبلاغة.',
+ 'المعاجم والفروق اللغوية':['معاني المفردات والفروق بين الألفاظ؛ وهو رف المصطلحات اللغوية.',''],
+ 'النحو والصرف':['قواعد النحو والصرف والإملاء.',''],
+ 'البلاغة':['البلاغة والعروض.','']},
+'التاريخ والسير والأعلام':{_:'التاريخ وتراجم الأعلام.',
+ 'تراجم الأعلام والشخصيات':['ترجمة شخصية: سيرتها وأعمالها.',''],
+ 'السيرة النبوية':['أحداث السيرة النبوية ودروسها.',''],
+ 'مصطلحات ومفاهيم':['تعريف مصطلح تاريخي.','']},
+'الاقتصاد وإدارة الأعمال':{_:'الاقتصاد والمال والإدارة وريادة الأعمال.',
+ 'الإدارة':['الإدارة والتنظيم والاتصال المؤسسي.',''],'الاقتصاد والمال':['الاقتصاد والمال والعمل.',''],'ريادة الأعمال':['المشاريع وريادة الأعمال.',''],'مصطلحات ومفاهيم':['تعريف مصطلح اقتصادي أو إداري.','']},
+'البحث العلمي ومناهجه':{_:'مناهج البحث العلمي وأدواته وكتابة الرسائل.',
+ 'أسس البحث العلمي':['المنهج العلمي وأهداف العلم والفجوات البحثية والمشكلة والفرضيات.',''],
+ 'مناهج البحث الشرعي والقانوني':['مناهج البحث في الشريعة والقانون وقراءة المتون والنصوص.',''],
+ 'مناهج البحث النفسي والاجتماعي':['المناهج الكمية والكيفية في العلوم الإنسانية.',''],
+ 'الإحصاء وتحليل البيانات':['الإحصاء وأدواته وتحليل البيانات.',''],
+ 'كتابة الرسائل والأبحاث':['بناء الرسالة وفصولها والصياغة الأكاديمية.',''],
+ 'التوثيق والإحالات':['التوثيق والحواشي وأساليب الإحالة.',''],
+ 'التحكيم والنشر':['التحكيم والنشر في المجلات والمناقشة.',''],
+ 'المهارات والأدوات البحثية':['دورات البحث، وأدوات البحث والذكاء الاصطناعي فيه، وعادات الباحث.',''],
+ 'مصطلحات ومفاهيم':['تعريف مصطلح منهجي.','']},
+'المعارف العامة':{_:'معارف متنوعة لا تخص تخصصاً بعينه.',
+ 'ثقافة عامة':['معلومات متنوعة لا تنتمي إلى تخصص من تخصصات المكتبة.','إن ناسبت مكتبة متخصصة فضعها فيها.'],
+ 'الذكاء الاصطناعي':['أدوات الذكاء الاصطناعي وأوامره (البرومبتات) وأخباره.',''],
+ 'مقالات مفيدة':['مقالة كاملة منقولة في موضوع عام.','مقالة في تخصص معين ← مكتبة ذلك التخصص.'],
+ 'مصطلحات ومفاهيم':['مصطلح عام لا يخص تخصصاً.','']},
+'صناعة العطور':{_:'العطور ومشروع موشكا.',
+ 'موشكا للعطور':['منتجات موشكا وأسماؤها وتسويقها وطرق استعمالها.',''],'المواد والتركيبات':['مكونات العطور وتركيباتها وطرق صناعتها.',''],'مدونة موشكا':['مقالات مدونة موشكا.',''],'مصطلحات ومفاهيم':['تعريف مصطلح عطري.','']},
+'صندوق الأفكار':{_:'ما كتبه يحيى بنفسه من أفكار وطلبات وأسئلة لم تكتمل بعد.',
+ 'الأفكار السريعة':['محطة مؤقتة للملاحظات قبل أرشفتها؛ لا يُصنَّف إليها.',''],
+ 'أفكار جديدة':['أفكار يحيى وخواطره وتأملاته الشخصية الخام.','الخاطرة المكتملة المنشورة ← مكتبتي الخاصة › كتاباتي ومقالاتي.'],
+ 'أفكار للمتابعة':['أفكار ومهام تحتاج متابعة أو تنفيذاً، ومنها تطوير التطبيق (مجلد «تطوير التطبيق»).',''],
+ 'تساؤلات':['أسئلة وإشكالات علمية يريد بحثها.',''],
+ 'خزنة الأفكار الإبداعية':['أفكار مشاريع وورش وبرامج ومنتجات وتطبيقات.','فكرة كتاب أو بحث ← مداد التأليف.'],
+ 'للفرز':['ما لم يتضح مكانه بعد.','']},
+'مكتبتي الخاصة':{_:'إنتاج يحيى المكتمل: كتاباته وملخصاته ومشاركاته.',
+ 'كتاباتي ومقالاتي':['مقالات يحيى وخواطره المكتملة ومنشوراته.',''],'مجتمعاتي ومبادراتي':['مشاركاته في المجتمعات والمبادرات.',''],'الملخصات':['ملخصات يحيى لكتب ودورات وبرامج.',''],
+ 'الهوية والرؤية والمنهج':['هويته الشخصية ورؤيته ومنهجه.',''],'منشوراتي في إنستغرام':['منشوراته في إنستغرام.',''],'روابط وبرامج':['روابط وبرامج وتطبيقات.',''],
+ 'مؤلفاتي وأبحاثي':['مؤلفاته وأبحاثه المنجزة.','مشروع كتاب قيد التأليف ← مداد التأليف.'],'تغريداتي':['تغريداته.',''],'برنامج البيت السعيد':['مواد برنامج البيت السعيد الإذاعي.',''],
+ 'مقالاتي في سبستيك':['مقالاته في سبستيك.',''],'الكتب والرغبات المعرفية':['كتب ودورات يرغب فيها.','']},
+'مداد التأليف':{_:'مشروعات كتب يحيى وبحوثه قيد التأليف؛ لا تُصنَّف إليها إلا مادة تخص مشروعاً بعينه، والمجلد الفرعي هو اسم المشروع.'},
+'قائمة الكتب':{_:'بطاقات الكتب الورقية عند يحيى بحسب الناشر؛ لا تُصنَّف إليها الفوائد.'}};
+/* ---------- محرك التصنيف: الدستور + النظائر + ميزان الثقة + سجل النقل ---------- */
+const nbList=f=>[...new Set([...((SHELVES.find(d=>d.n===f)||{}).nb||[]),...S.items.filter(i=>i.field===f).map(i=>i.notebook).filter(Boolean)])];
+const clsScope=(f,nb)=>{const o=((PREFS.cls||{})[f]||{})[nb];return o||((CLS_DEF[f]||{})[nb])||null};
+const clsLibDesc=f=>((PREFS.cls||{})[f]||{})._||(CLS_DEF[f]||{})._||'';
+function clsConst(){return SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>{const L=nbList(d.n).filter(n=>!(d.n==='صندوق الأفكار'&&n===QN_NB));
+ return `## ${d.n}${clsLibDesc(d.n)?' — '+clsLibDesc(d.n):''}\n`+L.map(n=>{const s=clsScope(d.n,n);return `- ${n}${s&&s[0]?': '+s[0]:''}${s&&s[1]?' | لا يدخل فيه: '+s[1]:''}`}).join('\n')}).join('\n')}
+const nbPool=()=>S.items.filter(i=>!isVault(i)&&!isQuick(i)&&i.notebook&&i.field!==AUTH_LIB&&!(i.field==='صندوق الأفكار'&&['للفرز','الأفكار السريعة','أفكار للفرز'].includes(i.notebook)));
+async function clsNeighbors(i,n){const P=nbPool().filter(x=>x.id!==i.id);let L=[];
+ try{if(await embProbe()){await embLoad();let v=vecOf(i.id);if(!v){const e=b2i((await embCall([embText(i)],'document'))[0]);let q=0;for(let k=0;k<e.length;k++)q+=e[k]*e[k];v={v:e,n:Math.sqrt(q)||1}}
+  L=P.map(x=>{const o=vecOf(x.id);if(!o)return null;let d=0;for(let k=0;k<v.v.length;k++)d+=v.v[k]*o.v[k];return {x,s:d/(v.n*o.n)}}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,n).map(y=>y.x)}}catch(e){console.warn('nb',e)}
+ if(!L.length)L=kwRank(itxt(i).slice(0,500),P).slice(0,n);
+ return L.map(x=>({t:String(x.title||autoTitle(x.text)).slice(0,90),f:x.field,nb:x.notebook,tp:String(x.topic||'').split('>')[0].trim()}))}
+const clsOk=(f,n)=>f&&f!==VAULT_LIB&&SHELVES.some(d=>d.n===f)&&(!n||nbList(f).includes(n));
+async function clsDecide(i){const r=clsRule(i.text);if(r)return Object.assign({conf:'high',alts:[]},r);if(!S.aiOn)return null;
+ const nb=await clsNeighbors(i,8);
+ const j=parseJSON(await ai('classify2',{cons:clsConst(),text:(i.title&&!String(i.text).trim().startsWith(String(i.title).slice(0,15))?i.title+'\n':'')+String(i.text).slice(0,3000),nb,ex:clsEx(),topics:topics().slice(0,80)}));
+ if(!j||!j.field)return null;let conf=['high','mid','low'].includes(j.conf)?j.conf:'mid';
+ if(!clsOk(j.field,j.notebook))conf='low';
+ const alts=(j.alts||[]).filter(a=>a&&clsOk(a.field,a.notebook)&&!(a.field===j.field&&(a.notebook||'')===(j.notebook||''))).slice(0,2).map(a=>({field:a.field,notebook:a.notebook||'',topic:a.topic||'',why:a.why||''}));
+ const cnt={};nb.forEach(x=>{const k=x.f+'|'+x.nb;cnt[k]=(cnt[k]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+ if(conf==='high'&&top&&top[1]>=5&&!cnt[j.field+'|'+(j.notebook||'')]){conf='mid';const [f,n]=top[0].split('|');if(!alts.some(a=>a.field===f&&a.notebook===n))alts.unshift({field:f,notebook:n,topic:'',why:'هنا وُضعت أغلب الفوائد المشابهة لها'})}
+ return {field:j.field,notebook:j.notebook||'',topic:j.topic||'',conf,why:j.why||'',alts:alts.slice(0,2),src:'ai',type:j.type||''}}
+const confTag=s=>!s?'':s.src==='manual'?'✋':s.conf==='high'||s.src==='rule'?'':'<span class="cfw">⚠️ يحتاج قرارك</span>';
+function logMove(i,from,to,why){PREFS.mvLog=(PREFS.mvLog||[]).concat([{id:i.id,t:String(i.title||autoTitle(i.text)).slice(0,80),from,to,why:why||'',at:Date.now()}]).slice(-400)}
+const locStr=o=>o?`${o.f||o.field||''}${(o.nb||o.notebook)?' › '+(o.nb||o.notebook):''}${(o.tp||o.topic)?' › '+(o.tp||o.topic):''}`:'';
+function moveItem(i,to,why){const from={f:i.field,nb:i.notebook||'',tp:i.topic||''};i.field=to.field;i.notebook=to.notebook||'';if(to.topic!=null)i.topic=to.topic||'';logMove(i,from,{f:i.field,nb:i.notebook,tp:i.topic},why)}
+const altChips=(s,act,id)=>{const L=[s].concat(s.alts||[]).filter(x=>x&&x.field);return `<div class="cchips">${L.map((a,k)=>`<button class="cchip ${k?'':'on'}" data-act="${act}" data-id="${id}" data-f="${esc(a.field)}" data-n="${esc(a.notebook||'')}" data-t="${esc(a.topic||'')}"><b>${libE(a.field)} ${esc(a.field)}${a.notebook?' › '+esc(a.notebook):''}${a.topic?' › '+esc(a.topic):''}</b>${(k?a.why:s.why)?`<small>${esc(k?a.why:s.why)}</small>`:''}</button>`).join('')}</div>`};
+
+/* سجل النقل */
+function sheetMoves(q){const L=(PREFS.mvLog||[]).slice().reverse().filter(m=>!q||nrm(m.t+' '+locStr(m.from)+' '+locStr(m.to)).includes(nrm(q))).slice(0,120);
+ openSheet(`<div class="hd"><h2>🧭 سجل النقل</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <p class="muted" style="margin:0 0 8px">كل فائدة نُقلت: من أين، وإلى أين، ومتى، ولماذا. «إرجاع» يعيدها إلى مكانها السابق.</p>
+ <div class="row" style="gap:8px;margin-bottom:8px"><input class="f" id="mv_q" placeholder="أين ذهبت فائدتي؟ ابحث بالعنوان أو الرف" value="${esc(q||'')}" style="flex:1"><button class="btn s" data-act="mv_find">بحث</button></div>
+ ${L.length?`<div class="card" style="padding:4px 14px">${L.map(m=>{const i=S.items.find(x=>x.id===m.id);const here=i&&i.field===(m.to.f)&&(i.notebook||'')===(m.to.nb||'');
+  return `<div class="srow"><div class="stx" ${i?`data-act="open" data-id="${i.id}"`:''}><b>${esc(m.t)}</b><small>${esc(locStr(m.from)||'—')} ← ${esc(locStr(m.to))}<br>${new Date(m.at).toLocaleString('ar',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${m.why?' · '+esc(m.why):''}${i&&!here?' · نُقلت بعدها':''}${i?'':' · حُذفت'}</small></div>${i&&here&&m.from&&m.from.f?`<button class="btn g" style="flex:none;padding:6px 10px;font-size:13px" data-act="mv_undo" data-at="${m.at}" data-id="${m.id}">إرجاع</button>`:''}</div>`}).join('')}</div>`:'<div class="muted">لا شيء في السجل بعد.</div>'}`)}
+
+/* محرر الدستور */
+function sheetCons(f){if(!f){openSheet(`<div class="hd"><h2>📜 دستور التصنيف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <p class="muted" style="margin:0 0 10px;line-height:1.9">لكل مكتبة وصف، ولكل رف: ما يدخل فيه، وما لا يدخل فيه وأين يذهب. يقرؤه الذكاء في كل قرار تصنيف، وأي تعديل منك يسري فوراً.</p>
+ <div class="setlist">${SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>{const L=nbList(d.n);const n=L.filter(x=>{const s=clsScope(d.n,x);return s&&s[0]}).length;return `<button class="setrow" data-act="cons_lib" data-f="${esc(d.n)}"><span class="sei">${libE(d.n)}</span><span class="set"><b>${esc(d.n)}</b><small>${n} من ${L.length} رفاً معرّفة${(PREFS.cls||{})[d.n]?' · فيه تعديلاتك':''}</small></span><span class="sech">${ic('chev')}</span></button>`}).join('')}</div>`);return}
+ const L=nbList(f);openSheet(`<div class="hd"><h2>${libE(f)} ${esc(f)}</h2><button class="ib" data-act="cons_lib" data-f="">${ic('chev')}</button></div>
+ <label class="l" style="margin-top:0">وصف المكتبة</label><textarea class="f" id="cs__" rows="2">${esc(clsLibDesc(f))}</textarea>
+ ${L.map((n,k)=>{const s=clsScope(f,n)||['',''];return `<div class="card" style="margin-top:10px"><b>${shelfIc(f,n)} ${esc(n)}</b><label class="l">يدخل فيه</label><textarea class="f" id="cs_${k}a" rows="2">${esc(s[0]||'')}</textarea><label class="l">لا يدخل فيه (وأين يذهب)</label><textarea class="f" id="cs_${k}b" rows="2">${esc(s[1]||'')}</textarea></div>`}).join('')}
+ <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn w" data-act="cons_save" data-f="${esc(f)}">${ic('check')} حفظ</button>${(PREFS.cls||{})[f]?`<button class="btn g" data-act="cons_reset" data-f="${esc(f)}">استعادة الصياغة الأصلية</button>`:''}</div>`)}
+
+/* مراجعة الاتساق بالمعنى */
+const AUD={L:null,busy:false};
+async function audRun(){if(AUD.busy)return;AUD.busy=true;sheetAud();try{if(!(await embProbe()))throw new Error('البحث بالمعنى غير مفعّل');await embLoad();const miss=embMissing();if(miss.length)await embBuild((a,b)=>{const el=$('#aud_st');if(el)el.textContent='يجهّز بصمات المعنى '+a+' / '+b});
+ const skipF=new Set([VAULT_LIB,'صندوق الأفكار','مكتبتي الخاصة',AUTH_LIB,'قائمة الكتب']);const P=nbPool().filter(i=>!skipF.has(i.field)&&i.notebook!=='مصطلحات ومفاهيم'&&vecOf(i.id));
+ const C={};P.forEach(i=>{const k=i.field+'|'+i.notebook;const o=vecOf(i.id);const c=C[k]=C[k]||{s:new Float32Array(o.v.length),n:0};for(let j=0;j<o.v.length;j++)c.s[j]+=o.v[j]/o.n;c.n++});
+ const keys=Object.keys(C).filter(k=>C[k].n>=4);keys.forEach(k=>{const c=C[k];let q=0;for(let j=0;j<c.s.length;j++)q+=c.s[j]*c.s[j];c.q=Math.sqrt(q)||1});
+ const ok=new Set(PREFS.audOk||[]);const out=[];
+ P.forEach(i=>{if(ok.has(i.id))return;const own=i.field+'|'+i.notebook;if(!C[own]||C[own].n<4)return;const o=vecOf(i.id);const sim=k=>{const c=C[k];let d=0;for(let j=0;j<o.v.length;j++)d+=o.v[j]*c.s[j];return d/(o.n*c.q)};
+  const so=sim(own);let bk='',bs=-1;keys.forEach(k=>{if(k===own)return;const s=sim(k);if(s>bs){bs=s;bk=k}});if(bk&&bs-so>0.05)out.push({i,own,bk,m:bs-so})});
+ AUD.L=out.sort((a,b)=>b.m-a.m).slice(0,80)}catch(e){toast('تعذّرت المراجعة: '+e.message);AUD.L=null}AUD.busy=false;sheetAud()}
+function sheetAud(){const L=(AUD.L||[]).filter(x=>S.items.includes(x.i)&&x.i.field+'|'+x.i.notebook===x.own);
+ openSheet(`<div class="hd"><h2>🔍 مراجعة الاتساق</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <p class="muted" style="margin:0 0 8px;line-height:1.9">تقارن معنى كل فائدة بمعنى رفها وبمعنى الرفوف الأخرى، وتعرض التي تبدو أقرب إلى رف آخر. لا يُنقل شيء إلا بقرارك، وكل قرار يتعلم منه التصنيف. (تُستثنى المصطلحات وصندوق الأفكار ومكتبتي الخاصة ومداد التأليف.)</p>
+ ${AUD.busy?`<div class="labp"><span id="aud_st">يحلل المكتبة…</span><i class="ind"></i></div>`:AUD.L===null?`<button class="btn ai w" style="width:100%" data-act="aud_run">${ic('spark')} ابدأ المراجعة (بلا كلفة ذكاء)</button>`:
+ L.length?`<div class="muted" style="font-size:13px;margin-bottom:6px">${L.length} فائدة مشكوك في مكانها، الأوضح أولاً</div>${L.slice(0,40).map(x=>{const [f,n]=x.bk.split('|');return `<div class="card" style="padding:10px 14px"><div class="stx" style="display:flex;flex-direction:column;gap:2px" data-act="open" data-id="${x.i.id}"><b>${esc(x.i.title||autoTitle(x.i.text))}</b><small>${esc(String(x.i.text).slice(0,120))}</small></div>
+  <div class="cchips"><button class="cchip on" data-act="aud_keep" data-id="${x.i.id}"><b>إبقاؤها في ${esc(x.i.notebook)}</b><small>${esc(x.i.field)}</small></button><button class="cchip" data-act="aud_move" data-id="${x.i.id}" data-f="${esc(f)}" data-n="${esc(n)}"><b>نقلها إلى ${esc(n)}</b><small>${esc(f)}</small></button><button class="cchip" data-act="aud_other" data-id="${x.i.id}"><b>مكان آخر…</b></button></div></div>`}).join('')}`:'<div class="card">لا فوائد مشكوك في مكانها الآن ✓</div>'}`)}
 const DEV_RE=/(كلود|claude|التطبيق|البرنامج|الاستي?ديو|الإعدادات|الاعدادات|الواجهة|الشريط السفلي|الصفحة الرئيسية|زر |خاصية|الأرشفة|الارشفة|التصنيف التلقائي|معين المعرفة|المكتبة الرقمية|الرفوف|إشعار|اشعار)/i;
 const SELF_RE=/(^|\s)(أريد|اريد|أرغب|ارغب|نريد|أتمنى|اتمنى|أقترح|اقترح|مقترح|لمناقشة|أتناقش|اتناقش|نتناقش|نناقش|ناقش|فكرة|فكره|تحسين|تطوير|إضافة|اضافة|يكون هناك|لابد من|لا بد من|ينبغي أن|يجب أن|ملاحظة لي|تذكير|مهمة)(\s|$)/;
 const QUOTE_RE=/(قال تعالى|قال الله|ﷺ|صلى الله عليه وسلم|رضي الله عنه|رحمه الله|رواه|المادة\s*\(?\d|^\s*[«"“]|^\s*\{)/;
@@ -2028,35 +2197,48 @@ function clsRule(text){const t=String(text||'');if(QUOTE_RE.test(t))return null;
  if(SELF_RE.test(t)&&/(^|\s)(أريد|اريد|أرغب|نريد|أتمنى|اتمنى|أقترح|اقترح|لمناقشة|أتناقش|اتناقش|نناقش)(\s|$)/.test(t))return {field:'صندوق الأفكار',notebook:'أفكار جديدة',topic:'',src:'rule',why:'كتبتها بصيغة المتكلم: فكرة أو طلب، لا فائدة منقولة'};
  return null}
 const clsEx=()=>(PREFS.clsEx||[]).slice(-25);
-async function clsLearn(text,dest,from){if(!dest||!dest.field)return;if(from&&from.field===dest.field&&(from.notebook||'')===(dest.notebook||''))return;
+async function clsLearn(text,dest,from,force){if(!dest||!dest.field)return;if(!force&&from&&from.field===dest.field&&(from.notebook||'')===(dest.notebook||''))return;
  PREFS.clsEx=(PREFS.clsEx||[]).filter(x=>x.t!==String(text).slice(0,220)).concat([{t:String(text).slice(0,220),f:dest.field,nb:dest.notebook||'',tp:dest.topic||''}]).slice(-40);await prefsSave()}
 function qnSuggestLocal(i){const r=clsRule(i.text);if(r)return r;const s=suggest(i.text,i.id);
  const T=toks(i.text);let hits=0;const set=KWT[s.field];if(set)T.forEach(w=>{if(set.has(w))hits++});
  return s.field&&s.field!=='صندوق الأفكار'&&hits>=2?{field:s.field,notebook:s.notebook||'',topic:s.topic||'',src:'local',why:'تقدير سريع بالكلمات، بانتظار رأي الذكاء'}:null}
-async function qnClassify(id){const i=S.items.find(x=>x.id===id);if(!i)return;
+const CLS_INF=new Map();
+function qnClassify(id){if(CLS_INF.has(id))return CLS_INF.get(id);const p=qnClassify2(id).finally(()=>CLS_INF.delete(id));CLS_INF.set(id,p);return p}
+async function qnClassify2(id){const i=S.items.find(x=>x.id===id);if(!i)return;
  if(QSUG[id]&&QSUG[id].src==='manual')return;
  if(!QSUG[id]){const l=qnSuggestLocal(i);if(l){QSUG[id]=l;qsSave()}}
  if(!S.aiOn||(QSUG[id]&&QSUG[id].src==='rule'))return;
- try{const j=parseJSON(await ai('classify',{ex:clsEx(),text:i.text,topics:topics(),shelves:shelfList(),ex:clsEx()}));
-  if(QSUG[id]&&QSUG[id].src==='manual')return;
-  if(j&&j.field&&SHELVES.some(d=>d.n===j.field)){QSUG[id]={field:j.field,notebook:j.notebook||'',topic:j.topic||'',src:'ai',why:j.why||'',conf:j.conf||''};qsSave();if(S.tab==='home')qnRefresh()}}catch(e){}}
-const qnDest=id=>{const s=QSUG[id];return `<a class="qdst" data-act="qn_cls" data-id="${id}" title="عدّل التصنيف">${s?`${libE(s.field)} ${esc(s.field)}${s.notebook?' › '+esc(s.notebook):''}${s.topic?' › '+esc(s.topic):''}${s.src==='manual'?' ✋':''}`:'<span style="opacity:.7">جارٍ تحديد القسم…</span>'} <span class="qed">✎</span></a>`};
-function sheetCls(id){const i=S.items.find(x=>x.id===id);if(!i)return;const s=QSUG[id]||qnSuggestLocal(i)||{field:'صندوق الأفكار',notebook:'للفرز',topic:''};
- openSheet(`<div class="hd"><h2>تصنيف الملاحظة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card" style="font-size:15px;line-height:1.9;white-space:pre-wrap;max-height:160px;overflow:auto">${esc(String(i.text).slice(0,600))}</div>
- ${s.why?`<div class="spnote" style="margin:0 0 10px">${s.src==='ai'?'🤖 سبب اختيار الذكاء':s.src==='rule'?'📏 قاعدة تصنيف':s.src==='manual'?'✋ تصنيفك':'🔤 تقدير بالكلمات'}: ${esc(s.why)}${s.conf==='low'?' (ثقة منخفضة)':''}</div>`:''}
+ try{const d=await clsDecide(i);if(QSUG[id]&&QSUG[id].src==='manual')return;if(d){QSUG[id]=d;qsSave();if(S.tab==='home')qnRefresh()}}catch(e){console.warn('cls',e)}}
+const qnDest=id=>{const s=QSUG[id];return `<a class="qdst" data-act="qn_cls" data-id="${id}" title="عدّل التصنيف">${s?`${libE(s.field)} ${esc(s.field)}${s.notebook?' › '+esc(s.notebook):''}${s.topic?' › '+esc(s.topic):''} ${confTag(s)}`:'<span style="opacity:.7">جارٍ تحديد القسم…</span>'} <span class="qed">✎</span></a>`};
+function sheetCls(id,arch){const i=S.items.find(x=>x.id===id);if(!i)return;const s=QSUG[id]||qnSuggestLocal(i)||{field:'صندوق الأفكار',notebook:'للفرز',topic:''};const unsure=s.src==='ai'&&s.conf!=='high';
+ openSheet(`<div class="hd"><h2>${unsure?'⚠️ أين أضعها؟':'تصنيف الملاحظة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card" style="font-size:15px;line-height:1.9;white-space:pre-wrap;max-height:150px;overflow:auto">${esc(String(i.text).slice(0,600))}</div>
+ ${unsure?`<p class="muted" style="margin:0 0 6px">الذكاء غير متأكد. اختر أحد الاقتراحات أو حدّد مكاناً آخر، وسيتعلم من اختيارك.</p>${altChips(s,'cls_pick',id)}`:s.why?`<div class="spnote" style="margin:0 0 10px">${s.src==='ai'?'🤖 سبب الاختيار (ثقة عالية)':s.src==='rule'?'📏 قاعدة ثابتة':s.src==='manual'?'✋ تصنيفك':'🔤 تقدير بالكلمات'}: ${esc(s.why)}</div>`:''}
  <div class="card"><label class="l" style="margin-top:0">المكتبة</label><select id="k_field" class="f">${SHELVES.filter(d=>!(d.n===VAULT_LIB&&!VAULT.open)).map(d=>`<option ${d.n===s.field?'selected':''}>${esc(d.n)}</option>`).join('')}</select>
  <label class="l">الرف</label><select id="k_nb" class="f">${nbOpts(s.field,s.notebook||'')}</select>
  <label class="l">المجلد الفرعي (اختياري)</label><input id="k_tp" class="f" value="${esc(s.topic||'')}" placeholder="مثل: تطوير التطبيق"></div>
- <div class="row" style="flex-wrap:wrap"><button class="btn w" data-act="cls_save" data-id="${id}">${ic('check')} اعتماد التصنيف</button><button class="btn g" data-act="cls_move" data-id="${id}">نقل الآن دون تحرير</button></div>
- <a class="lnk" style="display:block;margin-top:12px" data-act="cls_rules">ما معايير التصنيف؟</a>`);
+ <div class="row" style="flex-wrap:wrap">${arch?`<button class="btn w" data-act="cls_save" data-id="${id}" data-a="1">${ic('check')} اعتماد ثم التحرير والأرشفة</button>`:`<button class="btn w" data-act="cls_save" data-id="${id}">${ic('check')} اعتماد التصنيف</button>`}<button class="btn g" data-act="cls_move" data-id="${id}">نقل الآن دون تحرير</button></div>
+ <a class="lnk" style="display:block;margin-top:12px" data-act="cls_rules">كيف يعمل التصنيف؟</a>`);
  const f=$('#k_field');f.onchange=()=>{$('#k_nb').innerHTML=nbOpts(f.value,'')};
  $('#k_nb').onchange=e=>{if(e.target.value==='__new'){const n=prompt('اسم الرف الجديد');if(n&&n.trim()){const o=document.createElement('option');o.textContent=n.trim();e.target.insertBefore(o,e.target.lastElementChild);e.target.value=n.trim()}else e.target.value=''}}}
+function sheetPick(id,k){const i=S.items.find(x=>x.id===id);if(!i)return;const f0=i.sg?i.sg.f:i.field,n0=i.sg?i.sg.nb:i.notebook;
+ openSheet(`<div class="hd"><h2>اختر المكان</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card" style="font-size:15px;line-height:1.8;max-height:120px;overflow:auto">${esc(String(i.text).slice(0,400))}</div>
+ <div class="card"><label class="l" style="margin-top:0">المكتبة</label><select id="k_field" class="f">${SHELVES.filter(d=>d.n!==VAULT_LIB).map(d=>`<option ${d.n===f0?'selected':''}>${esc(d.n)}</option>`).join('')}</select><label class="l">الرف</label><select id="k_nb" class="f">${nbOpts(f0,n0||'')}</select><label class="l">المجلد الفرعي (اختياري)</label><input id="k_tp" class="f" value=""></div>
+ <button class="btn w" data-act="pk_ok" data-id="${id}" data-k="${k}">${ic('check')} نقل إلى هنا</button>`);
+ const f=$('#k_field');f.onchange=()=>{$('#k_nb').innerHTML=nbOpts(f.value,'')}}
 function clsRead(){const nb=$('#k_nb').value;return {field:$('#k_field').value,notebook:nb==='__new'?'':nb,topic:$('#k_tp').value.trim()}}
-function sheetClsRules(){openSheet(`<div class="hd"><h2>معايير التصنيف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <p class="muted" style="margin:0 0 10px;line-height:1.9">تُطبَّق بالترتيب: القاعدة الثابتة أولاً، ثم الذكاء الاصطناعي مع أمثلة من تصحيحاتك السابقة (${(PREFS.clsEx||[]).length})، ثم تقدير سريع بالكلمات إن تعذّر الذكاء.</p>
- <div class="setlist">${CLS_RULES.map(r=>`<div class="setrow" style="cursor:default"><span class="sei">${r[0]}</span><span class="set"><b>${esc(r[1])}</b><small>← ${esc(r[2])}</small></span></div>`).join('')}</div>
- ${(PREFS.clsEx||[]).length?`<button class="btn g w" style="width:100%;margin-top:12px" data-act="cls_forget">نسيان ما تعلّمه من تصحيحاتي</button>`:''}`)}
+function sheetClsRules(){const st=[
+ ['1','📏','القواعد الثابتة أولاً','ما تكتبه بصيغة المتكلم يذهب إلى صندوق الأفكار، وأفكار تطوير التطبيق إلى «أفكار للمتابعة ← تطوير التطبيق». تُطبَّق دون ذكاء ودون كلفة.'],
+ ['2','📜','دستور التصنيف','لكل رف تعريف: ما يدخل فيه، وما لا يدخل وأين يذهب. يقرؤه الذكاء كاملاً في كل قرار، ويحكم بالموضوع لا بالأسلوب.'],
+ ['3','🧲','النظائر','يجلب أقرب 8 فوائد في المعنى من مكتبتك ويرى أين وُضعت، فيتّسق القرار مع ما سبق.'],
+ ['4','✋','تصحيحاتك','آخر 25 قراراً صحّحته أنت تُعرض عليه أمثلةً يتبع منطقها.'],
+ ['5','⚖️','ميزان الثقة','ثقة عالية: يُعتمد. ثقة متوسطة أو منخفضة: يعرض عليك اقتراحين أو ثلاثة بأسبابها وتختار. وإن خالف قراره أغلب النظائر خُفّضت ثقته تلقائياً.'],
+ ['6','🧭','سجل النقل','كل نقل يُسجَّل بمصدره ووجهته وسببه، ويمكن إرجاعه.'],
+ ['7','🔍','مراجعة الاتساق','فحص دوري بالمعنى يكشف الفوائد التي تبدو أقرب إلى رف آخر، ويعرضها عليك.']];
+ openSheet(`<div class="hd"><h2>كيف يعمل التصنيف؟</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="setlist">${st.map(r=>`<div class="setrow wrap" style="cursor:default"><span class="sei">${r[1]}</span><span class="set"><b>${r[0]}. ${r[2]}</b><small>${r[3]}</small></span></div>`).join('')}</div>
+ <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn s" data-act="cons_lib" data-f="">📜 الدستور</button><button class="btn g" data-act="mv_open">🧭 سجل النقل</button><button class="btn g" data-act="aud_open">🔍 مراجعة الاتساق</button></div>
+ <div class="muted" style="font-size:13px;margin-top:10px">أمثلة التصحيح المحفوظة: ${(PREFS.clsEx||[]).length}${(PREFS.clsEx||[]).length?` · <a class="lnk" data-act="cls_forget">مسحها</a>`:''}</div>`)}
 function qnList(){const q=S.items.filter(isQuick).slice().reverse();if(!q.length)return '';
  return `<div class="sec"><span>ملاحظات بانتظار الأرشفة (${q.length})</span></div>${q.slice(0,6).map(i=>`<div class="card qni">${AUD_RE.test(i.text)?'':`<div class="qnx" data-act="open" data-id="${i.id}">${esc(String(i.text).slice(0,180))}${String(i.text).length>180?'…':''}</div>`}${(i.media||[]).filter(m=>m.k==='aud').map(m=>`<div class="maud">🎙️ <audio controls preload="metadata" data-sp="${esc(m.p)}"></audio>${m.d?`<span>${fmtDur(m.d)}</span>`:''}</div>`).join('')}
  <div class="qnf"><span class="qnd">← ${qnDest(i.id)}</span><span class="qna"><button class="qib" data-act="qn_cp" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="qn_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button><button class="btn s" data-act="qn_arch" data-id="${i.id}">${ic('spark')} أرشفة ونقل</button></span></div></div>`).join('')}${q.length>6?`<div class="spnote" style="text-align:center">و${q.length-6} أخرى في صندوق الأفكار › ${QN_NB}</div>`:''}`}
@@ -2096,10 +2278,12 @@ let archUndo=null,archProp=null;
 async function qnArchive(id,el){const i=S.items.find(x=>x.id===id);if(!i)return;
  if(AUD_RE.test(i.text)){const sg=QSUG[id];sheetArch(id,{text:i.text,title:i.title,icon:'🎙️',field:sg?sg.field:'صندوق الأفكار',notebook:sg?sg.notebook:'أفكار جديدة',topic:'',why:'ملاحظة صوتية بلا نص مكتوب؛ اختر المكتبة والرف المناسبين لها، ويمكنك تعديل العنوان ليدل على مضمونها.'});return}
  if(!S.aiOn){const s=QSUG[id]||qnSuggestLocal(i);sheetArch(id,{text:i.text,title:i.title,icon:i.icon,field:s?s.field:'صندوق الأفكار',notebook:s?s.notebook:'',topic:s?s.topic:'',why:'الذكاء الاصطناعي غير متاح الآن؛ نُقلت دون تحرير لغوي.'});return}
+ if(!QSUG[id]||QSUG[id].src==='local'){if(el){el.disabled=true;el.textContent='يحدد المكان…'}await qnClassify(id);if(el){el.disabled=false}}
+ {const q=QSUG[id];if(q&&q.src==='ai'&&q.conf!=='high'){if(el)el.innerHTML=ic('spark')+' أرشفة ونقل';sheetCls(id,true);return}}
  const old=el?el.innerHTML:'';if(el){el.disabled=true;el.textContent='جارٍ التحرير…'}
  try{const j=parseJSON(await ai('archive',{text:i.text,topics:topics(),shelves:shelfList(),ex:clsEx()}));if(!j||!j.text)throw new Error('رد غير صالح');
   if(!SHELVES.some(d=>d.n===j.field))j.field=(QSUG[id]&&QSUG[id].field)||'صندوق الأفكار';
-  const m=QSUG[id];if(m&&(m.src==='manual'||m.src==='rule')){j.field=m.field;j.notebook=m.notebook;j.topic=m.topic;j.why=(m.src==='manual'?'تصنيفك اليدوي':'قاعدة: ')+(m.src==='rule'?m.why:'')}j.from={field:j.field,notebook:j.notebook};sheetArch(id,j)}
+  const m=QSUG[id];if(m&&m.src!=='local'&&m.field){j.field=m.field;j.notebook=m.notebook;j.topic=m.topic||j.topic;j.why=m.src==='manual'?'تصنيفك اليدوي':m.src==='rule'?'قاعدة: '+m.why:(m.why||j.why)}j.from={field:j.field,notebook:j.notebook};sheetArch(id,j)}
  catch(e){toast('تعذّرت الأرشفة: '+e.message)}finally{if(el&&document.body.contains(el)){el.disabled=false;el.innerHTML=old}}}
 function sheetArch(id,j){const i=S.items.find(x=>x.id===id);archProp=j;
  openSheet(`<div class="hd"><h2>أرشفة ونقل</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -2120,6 +2304,7 @@ function qnApply(id){const i=S.items.find(x=>x.id===id);if(!i)return;const j=arc
  Object.assign(i,{text:$('#a_text').value.trim()||i.text,title:$('#a_title').value.trim()||i.title,icon:j.icon||i.icon,field:$('#a_field').value,notebook:nb,topic:$('#a_topic').value.trim(),
   tags:Array.isArray(j.tags)?j.tags.join('، '):(j.tags||i.tags),type:j.type||i.type,degree:j.degree||i.degree,source:j.source||i.source,author:j.author||i.author,source_app:''});
  if(j.from&&!(QSUG[id]&&QSUG[id].src==='manual'))clsLearn(archUndo.prev.text,{field:i.field,notebook:i.notebook,topic:i.topic},j.from);
+ logMove(i,{f:archUndo.prev.field,nb:archUndo.prev.notebook||'',tp:archUndo.prev.topic||''},{f:i.field,nb:i.notebook,tp:i.topic},'أرشفة ملاحظة سريعة');prefsSave();
  delete QSUG[id];qsSave();save();closeSheet();render();
  toast(`نُقلت إلى ${i.field}${i.notebook?' › '+i.notebook:''} ✓ — للتراجع اضغط هنا`);const te=$('#toast');te.style.pointerEvents='auto';te.onclick=()=>{qnUndo();te.onclick=null};clearTimeout(toast.t);toast.t=setTimeout(()=>{te.classList.remove('on');te.style.pointerEvents='';te.onclick=null},5000)}
 function qnUndo(){const te=$('#toast');te.style.pointerEvents='';if(!archUndo)return;const i=S.items.find(x=>x.id===archUndo.id);if(i){Object.assign(i,archUndo.prev);save();render();toast('أُعيدت الملاحظة كما كانت')}archUndo=null}
@@ -2267,8 +2452,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.71';
+const APP_VER='1.72';
 const CHLOG=[
+['1.72','21 ديسمبر 2026','التصنيف المحكم',['دستور التصنيف: تعريف لكل مكتبة ورف، فيه ما يدخل وما لا يدخل وأين يذهب، ويُعدَّل من الإعدادات ← البيانات.','القرار يمر بخطوات ثابتة: القاعدة، ثم الدستور، ثم النظائر (أين وُضعت أقرب الفوائد)، ثم تصحيحاتك، بنموذج أدق.','ميزان ثقة: ما تيقّنه يُعتمد، وما تردد فيه يعرض عليك اقتراحاته بأسبابها لتختار، ويتعلم من اختيارك.','سجل النقل: كل نقل بمصدره ووجهته وسببه، مع الإرجاع والبحث «أين ذهبت فائدتي؟».','مراجعة الاتساق: تكشف بالمعنى الفوائد التي تبدو في غير رفها، بلا كلفة ذكاء.']],
 ['1.71','21 ديسمبر 2026','تصنيف أوضح وقابل للتعديل',['اضغط وجهة أي ملاحظة سريعة (← المكتبة › الرف ✎) لترى سبب التصنيف وتعدّله يدوياً: اعتماد التصنيف، أو النقل فوراً دون تحرير.','قاعدة ثابتة: أفكار تطوير التطبيق والنقاش مع Claude تذهب إلى صندوق الأفكار › أفكار للمتابعة › تطوير التطبيق، وما تكتبه بصيغة المتكلم لا يُعدّ حكمة.','الذكاء يتعلم من تصحيحاتك، ويمكنك مسح ما تعلّمه.','صفحة «معايير التصنيف» تشرح القواعد بالترتيب.','العنوان صار يلخّص فكرة الفائدة بدل أول سطر منها، ويبقى أول سطر في نص البطاقة. الفوائد الجديدة تُعنوَن تلقائياً، والقديمة بزر «عناوين تلخّص الفكرة» في الإعدادات ← المحتوى والتعلّم.']],
 ['1.70','21 ديسمبر 2026','معمل الأدوات وركن التأليف',['الاستوديو صار «معمل الأدوات» و«الإخراج والمشاركة».','ركن التأليف: لكل مشروع مراحله، وتقييم الفكرة، والخطة والفهرس، وجمع المادة من مكتبتك بالمعنى، وتقرير الفجوات، ومسودة فصل بحواشٍ من توثيق فوائدك، ومراجعة المشرف، وتصدير Word، وحزمة لمهارات Claude. كل خطوة تُحفظ في مجلد المشروع.','أدوات PDF داخل الجهاز: دمج، استخراج، حذف، تدوير، صور إلى PDF والعكس، علامة مائية، ترقيم، ضغط، واستخراج النص.','الصوتيات والفيديو داخل الجهاز: قصّ، تحويل الصيغة، استخراج الصوت، ضغط، كتم، GIF، دمج، تغيير السرعة.','ملفاتي: مدير ملفات على جوجل درايف بمجلدات ورفع وتنزيل وتثبيت وبحث، ونتائج الأدوات تُحفظ فيه بلمسة.','مكتبة «البحث العلمي ومناهجه»، ورف «المعرفة ومناهج البحث» صار «المعرفة والتفكير».']],
 ['1.69','21 ديسمبر 2026','مكتبة «مداد التأليف»',['مكتبة جديدة لمشاريع الكتب والبحوث، فيها سبعة رفوف بحسب المجالات: شرعي، قانوني، نفسي، اجتماعي، أسري، تطوير ذات، فكري. ولكل مشروع مجلد فرعي يضم أفكاره.','في «ملاحظات بانتظار الأرشفة» بالرئيسية: زرّا نسخ وحذف على كل بطاقة مباشرة.','إصلاح: المكتبات والرفوف المضافة من جهاز آخر تُقرأ قبل تحميل الفوائد، فلا تنتقل فوائدها مؤقتاً إلى صندوق الأفكار.']],
@@ -2364,6 +2550,7 @@ function setSecBody(k){
 `;
  if(k==='data')return `
  <div class="card"><b>🧹 تنظيم المكتبة</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">اكشف المكررات وادمجها، ووزّع أفكار «للفرز» والفوائد التي بلا رف.</div><div class="row" style="flex-wrap:wrap"><button class="btn s" data-act="dup_open">كشف المكررات</button><button class="btn g" data-act="srt_open">فرز ما بلا رف (${S.items.filter(SORTABLE).length})</button></div></div>
+ <div class="card"><b>⚖️ التصنيف المحكم</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">دستور يعرّف كل رف وحدوده، وسجل لكل نقل مع الإرجاع، ومراجعة اتساق تكشف الفوائد التي في غير مكانها.</div><div class="row" style="flex-wrap:wrap"><button class="btn s" data-act="cons_lib" data-f="">📜 الدستور</button><button class="btn g" data-act="mv_open">🧭 سجل النقل</button><button class="btn g" data-act="aud_open">🔍 مراجعة الاتساق</button><button class="btn g" data-act="cls_rules">كيف يعمل؟</button></div></div>
  <div class="card"><b>📥 استيراد نسخة aNote</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">استورد دفاترك من ملف النسخة الاحتياطية لتطبيق aNote، بنصوصها وصورها وتسجيلاتها، مع تجاوز ما سبق نقله.</div><button class="btn s" data-act="anb_open">اختر ملف النسخة</button></div>
  <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 6px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div><div style="color:var(--muted);font-size:14px;line-height:1.8">تُحفظ نسخة يومية تلقائياً في درايف: مشاريعي في كلود ← مختبر التطبيقات ← معين المعرفة ← 05 نسخ البيانات. للاسترجاع نزّل ملف JSON من اليوم المطلوب ثم اختره هنا.</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استرجاع من نسخة</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
 `;
@@ -2416,7 +2603,10 @@ const A={
  srt_open:()=>sheetSort(),srt_ai:(d,el)=>{el.disabled=true;sortAI()},srt_stop:(d,el)=>{S.srtStop=1;el.disabled=true;el.textContent='يتوقف…'},
  srt_ok:d=>{const i=S.items.find(x=>x.id===d.id);srtApply(i);save();sheetSort();render()},
  srt_no:d=>{const i=S.items.find(x=>x.id===d.id);if(i){delete i.sg;i.sgskip=1}save();sheetSort()},
- srt_all:()=>{S.items.filter(i=>i.sg&&SORTABLE(i)).forEach(srtApply);save();sheetSort();render();toast('وُزّعت الأفكار ✓')},
+ srt_all:()=>{const L=S.items.filter(i=>i.sg&&SORTABLE(i)&&(i.sg.conf==='high'||!i.sg.conf));L.forEach(i=>srtApply(i));save();prefsSave();sheetSort();render();toast('نُقلت '+L.length+' فائدة ✓')},
+ srt_pick:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;srtApply(i,{field:d.f,notebook:d.n,topic:d.t},true);save();sheetSort();render()},
+ srt_other:d=>sheetPick(d.id,'srt'),
+
  fu_q:(d,el)=>{const t=new Date();t.setDate(t.getDate()+(+d.n));t.setHours(9,0,0,0);fuPick=t.getTime();document.querySelectorAll('[data-act=fu_q]').forEach(c=>c.classList.toggle('on',c===el));const dt=$('#fu_date');if(dt)dt.value=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)},
  fu_save:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;if(!fuPick){toast('اختر موعد المتابعة');return}const next=$('#fu_next').value.trim(),mv=$('#fu_move')&&$('#fu_move').checked,cal=$('#fu_cal')&&$('#fu_cal').checked;
   const had=fuOpen(i);i.fu=Object.assign(i.fu||{},{st:'open',due:fuPick,next});fuLog(i,(had?'تعديل الموعد: ':'بدء المتابعة: ')+new Date(fuPick).toLocaleDateString('ar',{day:'numeric',month:'long'}));if(mv){i.field='صندوق الأفكار';i.notebook=FU_NB}
@@ -2442,8 +2632,21 @@ const A={
  c_link:(d,el)=>{el.checked?capLinks.add(d.id):capLinks.delete(d.id)},
  c_idea:(d,el,e)=>{if(e.target.id!=='c_idea'){const c=$('#c_idea');c.checked=!c.checked}},
  qn_cls:d=>sheetCls(d.id),cls_rules:()=>sheetClsRules(),
- cls_save:async d=>{const i=S.items.find(x=>x.id===d.id);const v=clsRead();const prev=QSUG[d.id];QSUG[d.id]=Object.assign(v,{src:'manual',why:'اخترته بنفسك'});qsSave();closeSheet();qnRefresh();if(i)await clsLearn(i.text,v,prev);toast('اعتُمد التصنيف ✓ وسيتعلم منه')},
- cls_move:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v=clsRead();const prev=QSUG[d.id];archUndo={id:i.id,prev:JSON.parse(JSON.stringify(i))};Object.assign(i,{field:v.field,notebook:v.notebook,topic:v.topic,source_app:''});delete QSUG[d.id];qsSave();save();closeSheet();render();await clsLearn(i.text,v,prev);toast('نُقلت إلى '+v.field+(v.notebook?' › '+v.notebook:'')+' ✓')},
+ cls_pick:(d,el)=>{const f=$('#k_field');if(!f)return;f.value=d.f;$('#k_nb').innerHTML=nbOpts(d.f,d.n);$('#k_tp').value=d.t||'';document.querySelectorAll('.cchip').forEach(b=>b.classList.toggle('on',b===el))},
+ mv_open:()=>sheetMoves(''),mv_find:()=>sheetMoves(($('#mv_q')||{}).value||''),
+ mv_undo:async d=>{const m=(PREFS.mvLog||[]).find(x=>String(x.at)===d.at&&x.id===d.id);const i=S.items.find(x=>x.id===d.id);if(!m||!i)return;moveItem(i,{field:m.from.f,notebook:m.from.nb,topic:m.from.tp},'إرجاع');save();await prefsSave();sheetMoves(($('#mv_q')||{}).value||'');render();toast('أُرجعت إلى '+locStr(m.from))},
+ cons_lib:d=>sheetCons(d.f||''),
+ cons_save:async d=>{const f=d.f;const L=nbList(f);const o={};const ds=$('#cs__').value.trim();if(ds!==(CLS_DEF[f]||{})._)o._=ds;L.forEach((n,k)=>{const a=$('#cs_'+k+'a').value.trim(),b=$('#cs_'+k+'b').value.trim();const df=(CLS_DEF[f]||{})[n]||['',''];if(a!==(df[0]||'')||b!==(df[1]||''))o[n]=[a,b]});
+  PREFS.cls=PREFS.cls||{};if(Object.keys(o).length)PREFS.cls[f]=o;else delete PREFS.cls[f];await prefsSave();toast('حُفظ الدستور ✓');sheetCons('')},
+ cons_reset:async d=>{if(!confirm('استعادة الصياغة الأصلية لهذه المكتبة وحذف تعديلاتك عليها؟'))return;delete (PREFS.cls||{})[d.f];await prefsSave();sheetCons(d.f)},
+ aud_open:()=>sheetAud(),aud_run:()=>audRun(),
+ aud_keep:async d=>{PREFS.audOk=(PREFS.audOk||[]).concat([d.id]).slice(-3000);const i=S.items.find(x=>x.id===d.id);if(i)clsLearn(i.text,{field:i.field,notebook:i.notebook,topic:i.topic},null,true);else await prefsSave();sheetAud()},
+ aud_move:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;moveItem(i,{field:d.f,notebook:d.n},'مراجعة الاتساق');save();await clsLearn(i.text,{field:d.f,notebook:d.n},null,true);sheetAud();render()},
+ aud_other:d=>sheetPick(d.id,'aud'),
+ pk_ok:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v=clsRead();if(d.k==='srt'){i.sg=i.sg||{};srtApply(i,v,true);save();sheetSort();render();return}moveItem(i,v,d.k==='aud'?'مراجعة الاتساق':'نقل يدوي');save();await clsLearn(i.text,v,null,true);if(d.k==='aud')sheetAud();else closeSheet();render()},
+
+ cls_save:async d=>{const i=S.items.find(x=>x.id===d.id);const v=clsRead();const prev=QSUG[d.id];QSUG[d.id]=Object.assign(v,{src:'manual',why:'اخترته بنفسك'});qsSave();closeSheet();qnRefresh();if(i)await clsLearn(i.text,v,prev,prev&&prev.src==='ai'&&prev.conf!=='high');toast('اعتُمد التصنيف ✓ وسيتعلم منه');if(d.a)setTimeout(()=>qnArchive(d.id,null),200)},
+ cls_move:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const v=clsRead();const prev=QSUG[d.id];archUndo={id:i.id,prev:JSON.parse(JSON.stringify(i))};moveItem(i,v,'نقل يدوي لملاحظة سريعة');i.source_app='';delete QSUG[d.id];qsSave();save();closeSheet();render();await clsLearn(i.text,v,prev);toast('نُقلت إلى '+v.field+(v.notebook?' › '+v.notebook:'')+' ✓')},
  cls_forget:async()=>{if(!confirm('نسيان كل أمثلة التصحيح التي تعلّم منها التصنيف؟'))return;PREFS.clsEx=[];await prefsSave();closeSheet();toast('نُسيت')},
  qn_cp:d=>{const i=S.items.find(x=>x.id===d.id);if(i)copyText(i.text)},qn_del:d=>{const i=S.items.find(x=>x.id===d.id);if(!i||!confirm('حذف هذه الملاحظة نهائياً؟'))return;const dm=(i.media||[]).filter(m=>m.p).map(m=>m.p);if(dm.length&&sb)sb.storage.from('media').remove([...new Set(dm)]);S.items=S.items.filter(x=>x.id!==d.id);S.items.forEach(x=>x.links=(x.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);delete QSUG[d.id];qsSave();save();render();toast('حُذفت ✓')},
  c_del:d=>{if(confirm('حذف هذه الفائدة نهائياً؟')){const dm=((S.items.find(i=>i.id===d.id)||{}).media||[]).filter(m=>m.p).map(m=>m.p).concat(capMedia.filter(m=>m.p).map(m=>m.p));capNew=[];if(dm.length&&sb)sb.storage.from('media').remove([...new Set(dm)]);S.items=S.items.filter(i=>i.id!==d.id);S.items.forEach(i=>i.links=(i.links||[]).filter(l=>l!==d.id));S.sel.delete(d.id);save();closeSheet();render()}},
