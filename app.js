@@ -876,13 +876,14 @@ const ST_SECS=[
 function vStudio(){
  const sel=[...S.sel].map(id=>S.items.find(i=>i.id===id)).filter(Boolean);
  if(LAB_KEYS.includes(S.stSec))return vLab();
+ if(S.stSec==='cont')return vCont();
  const ideas=S.items.filter(i=>i.idea);const sec=ST_SECS.find(x=>x[0]===S.stSec);
  const bar=`<div class="card stbar"><b>المحدد: ${sel.length} ${sel.length===1?'فائدة':'فوائد'}</b><a data-act="st_sec" data-p="sel">${sel.length?'تغيير':'حدّد'}</a></div>`;
- if(!sec)return `${pwStudioCard()}<div class="sec"><span>معمل الأدوات</span></div><div class="setlist">${LAB_SECS.map(x=>`<button class="setrow" data-act="st_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>
+ if(!sec)return `${contHubCard()}<div class="sec"><span>معمل الأدوات</span></div><div class="setlist">${LAB_SECS.map(x=>`<button class="setrow" data-act="st_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>
  <div class="sec"><span>الإخراج والمشاركة</span></div>${bar}
- <div class="setlist">${ST_SECS.map(x=>`<button class="setrow" data-act="st_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`;
+ <div class="setlist">${ST_SECS.filter(x=>!['gen','pub'].includes(x[0])).map(x=>`<button class="setrow" data-act="st_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`;
  const need=sel.length?'':`<div class="card muted" style="font-size:14px">حدّد فوائد أولاً من قسم «التحديد».</div>`;
- const head=`<div class="sthd"><button class="ib" data-act="st_sec" data-p="">${ic('chev')}</button><h2>${sec[1]} ${sec[2]}</h2></div>${S.stSec==='sel'?'':bar}`;
+ const head=`<div class="sthd"><button class="ib" data-act="st_sec" data-p="${['gen','pub'].includes(S.stSec)?'cont':''}">${ic('chev')}</button><h2>${sec[1]} ${sec[2]}</h2></div>${S.stSec==='sel'?'':bar}`;
  let body='';
  if(S.stSec==='sel')body=`<div class="card"><div class="row" style="justify-content:space-between"><b>المحدد: ${sel.length} فائدة</b><a style="color:var(--primary);cursor:pointer" data-act="tolib">اختر من المكتبة</a></div>
  <label class="l">أو حدّد كل فوائد موضوع</label><select class="f" id="selTopic"><option value="">— اختر موضوعاً —</option>${topics().map(t=>`<option>${esc(t)}</option>`).join('')}</select>
@@ -2247,8 +2248,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.90';
+const APP_VER='1.91';
 const CHLOG=[
+['1.91','21 ديسمبر 2026','المحتوى والنشر',['فرع مستقل «📣 المحتوى والنشر» في أعلى الاستوديو، يجمع: منشور اليوم، ومنشورات الأسبوع، والتوليد بالذكاء، والنشر المباشر وسجله، والأفكار التي قررت نشرها، وحصاد الأسبوع للقناة، وسياسة النشر، والحسابات المربوطة']],
 ['1.90','21 ديسمبر 2026','مكان المنشورات',['بطاقة «📣 منشور اليوم» في الرئيسية: اعتمده أو راجعه أو انشره منها مباشرة','منشورات الأسبوع أول ما تراه في «الاستوديو»، بأيامها السبعة وحالة كل منشور']],
 ['1.89','21 ديسمبر 2026','منشورات الأسبوع',['دفعة أسبوعية بحسب «سياسة النشر ومنهجيته»: 7 منشورات من فوائدك بنسب المحاور (الأسرة 45%، النفس والمهارات 30%، القيم والحكم 20%، القانون الأسري 5%)، وجدولها: كاروسيل وريلز وبطاقة الجمعة','تُجهَّز تلقائياً حين تفتح التطبيق من يوم السبت، ولكل منشور نسخة لإنستغرام (وشرائح الكاروسيل أو نص الريلز) وفيسبوك وإكس وقناة واتساب','تعتمد كل منشور أو تراجعه أو تكتب ملاحظاتك فيُعاد صياغته، أو تستبدل فائدته، أو تتخطاه، أو «اعتمد الكل»','الأفكار التي قررت في المختبر أن تكون «منشوراً» تتقدّم في الاختيار، ولا تتكرر فائدة نُشرت من قبل','منشور اليوم يظهر في الوارد، و«📣 انشر» يفتح نافذة النشر بنصوص الدفعة، ثم «✓ نشرتُه»','حصاد الأسبوع لقناة «مودة ورحمة» يُبنى يوم الجمعة مما نشرته، وزر «✍️ إلى منشورات الأسبوع» في كل بطاقة','المحرر: أزرار أكبر بأيقونات بلون التطبيق، والترقيم في زر واحد (أرقام عربية، أرقام، حروف أبجدية)، والتنقيط في زر واحد (نقطة، دائرة، مربع، شرطة، صح، سهم)، وزر «ضبط الطرفين»، والشريط يختفي حين تنزل عن مربع الكتابة ويعود حين ترجع إليه']],
 ['1.88','21 ديسمبر 2026','مختبر الأفكار',['«🧪 إلى المختبر» في كل بطاقة: يصوغ الفكرة ويصنّفها، ويكشف المكرر والمتصل بها من سجل الأفكار ومن مكتبتك كلها، ويفرّق بين التشابه الظاهري والارتباط الفعلي','التقييم بمعاييرك الأربعة (القيمة، الجدة، الفائدة المضافة، الجودة) منفردة وداخل وحدتها، مع القوة والضعف وما ينقصها، وزوايا إبداعية لتطويرها، والمخرج المناسب لحجمها','قرارك: أعمل عليها الآن، احتفظ، ضمّها إلى وحدة، ادمجها، رافد لفكرة، حوّلها إلى منشور، حوّلها إلى مشروع ببطاقة إحالة تُنسخ لـClaude، أو ارفضها واحذفها ويبقى رقمها محجوزاً','المختبر هو السجل المركزي للأفكار بأرقامها التسلسلية، ونُقلت إليه فكرتا السجل السابق (1 و2)','«الوارد» يعرض الأفكار التي تنتظر قرارك','المربع الملوّن: قسم «📅 من تقويمك» يعرض مواعيدك أنت فقط، أما المواعيد التي أنشأها التطبيق (المراجعة الأسبوعية، المحاضرات، الاختبارات) فمكانها «الوارد»، وتبقى في تقويم Google بتنبيهاتها','طبيعة لكل ما تكتبه: 📚 فائدة · 💡 فكرة · 💭 خاطرة · ✅ مهمة. يقترحها التطبيق وأنت تكتب، وتغيّرها بضغطة، ولكل طبيعة مسار','زر «🧪 احفظ واختبرها» في نافذة الكتابة: يحفظ الفكرة ويرسلها إلى المختبر مباشرة','الخاطرة تُحفظ كما هي بلا تقييم، ويمكن ترقيتها إلى فكرة بزر واحد','المهام: موعد وحالة (لم تبدأ · جارية · أُنجزت) ورف «المهام»، وتظهر في الوارد › الشخصي مع زر «＋ مهمة»، ويمكن إضافتها إلى التقويم بتنبيه','محرّر منسّق: يتحول «-» أو «١.» أو «[]» أو «#» أو «>» إلى قائمة أو عنوان أو اقتباس وأنت تكتب، وزر «Aa أدوات التنسيق» يُظهر شريط الأدوات ويخفيه، ويتذكر اختيارك: تراجع وإعادة، ترقيم وتنقيط وقائمة مهام، عريض ومائل وتسطير، عنوان واقتباس وفاصل وإزاحة، تمييز بالقلم ولون الخط ورابط، ومسح التنسيق. ويُحفظ النص نظيفاً للبحث والذكاء والتصدير','أزرار التعديل والنسخ والمفضلة والبطاقة والنقل صارت أعلى نافذة البطاقة، ومعها صف الطبيعة']],
@@ -3603,12 +3605,25 @@ function pwStudioCard(){const w=pwCur();if(!w)return `<div class="card pwsc" dat
  const n=k=>w.slots.filter(s=>s.st===k).length;return `<div class="card pwsc" data-act="pw_open"><div class="pwh"><b>✍️ منشورات الأسبوع</b><span class="pwst">${n('draft')?n('draft')+' بانتظار اعتمادك':'افتح ›'}</span></div>
  <div class="pwdots">${w.slots.map(s=>`<span class="pwd ${s.st} ${dayKey(pwDate(w,s.d))===dayKey(Date.now())?'today':''}" title="${PW_DAYS[s.d]} · ${(PW_ST[s.st]||PW_ST.draft)[1]}"><i>${PW_DAYS[s.d].replace('ال','').slice(0,2)}</i>${(PW_ST[s.st]||PW_ST.draft)[0]}</span>`).join('')}</div>
  <div class="spnote">${n('ok')} معتمد · ${n('done')} نُشر · ${n('gen')?n('gen')+' تُجهَّز · ':''}من ${nf({day:'numeric',month:'long'}).format(pwDate(w,0))}</div></div>`}
+const PUB_DOC='https://claude.ai/artifact/G2m7swjzSM1bYav4jv9JTY';
+function contHubCard(){const w=pwCur(),dr=w?w.slots.filter(s=>s.st==='draft').length:0,pq=S.items.filter(i=>i.lab&&i.lab.pubq&&i.lab.st==='post').length;
+ return `<button class="card conthub" data-act="st_sec" data-p="cont"><span class="chi">📣</span><span class="cht"><b>المحتوى والنشر</b><small>${w?`منشورات الأسبوع${dr?' · '+dr+' بانتظار اعتمادك':''}`:'منشورات الأسبوع، التوليد، النشر، أفكار للنشر'}${pq?' · '+pq+' فكرة للنشر':''}</small></span><span class="sech">${ic('chev')}</span></button>`}
+function vCont(){const pq=S.items.filter(i=>i.lab&&i.lab.pubq&&i.lab.st==='post').length;
+ const row=(act,ico,t,sub,ex)=>`<button class="setrow" data-act="${act}"${ex||''}><span class="sei">${ico}</span><span class="set"><b>${t}</b><small>${sub}</small></span><span class="sech">${ic('chev')}</span></button>`;
+ return `<div class="sthd"><button class="ib" data-act="st_sec" data-p="">${ic('chev')}</button><h2>📣 المحتوى والنشر</h2></div>
+ ${pwTodayCard()}${pwStudioCard()}
+ <div class="setlist">${row('st_sec','✨','التوليد بالذكاء','كابشن، كاروسيل، نص ريل، مقال، مخطط محاضرة من الفوائد المحددة',' data-p="gen"')}
+ ${row('st_sec','📤','النشر المباشر وسجل ما نُشر','إنستغرام وإكس وقناة واتساب',' data-p="pub"')}
+ ${row('lab_list','💡','أفكار قررتَ نشرها',pq?pq+' فكرة من مختبر الأفكار، وتتقدّم في دفعة الأسبوع':'ما تحوّله في المختبر إلى «منشور» يظهر هنا',' data-s="post"')}
+ ${row('pw_open','📮','حصاد الأسبوع لقناة «مودة ورحمة»','يُبنى يوم الجمعة مما نشرته')}
+ ${row('pub_doc','📜','سياسة النشر ومنهجيته','المحاور ونسبها، الجدول والأوقات، الضوابط التحريرية')}
+ ${row('settings','🔗','الحسابات المربوطة','ربط إنستغرام وإكس للنشر المباشر')}</div>`}
 function pwAuto(){if(!S.aiOn||!cloud||!user||PW_BUSY||PREFS.pwAuto===false)return;if(pwCur())return;if(!S.items.some(pwOk))return;pwBuild()}
 function pwInbox(){const w=pwCur(),R=[];if(!w){if(S.aiOn&&S.items.length)R.push({cat:'lib',pri:4,ic:'✍️',lab:'جهّز دفعة منشورات الأسبوع',v:null,act:'pw_open',k:''});return R}
  const dr=w.slots.filter(s=>s.st==='draft').length;if(dr)R.push({cat:'lib',pri:3,ic:'✍️',lab:'منشورات الأسبوع بانتظار اعتمادك',v:dr,act:'pw_open',k:''});
  const td=w.slots.find(s=>dayKey(pwDate(w,s.d))===dayKey(Date.now())&&(s.st==='ok'||s.st==='draft'));if(td)R.push({cat:'me',pri:2,ic:'📣',lab:'منشور اليوم: '+PW_FMT[td.f][1]+' · '+PW_PIL[td.p][1],v:null,act:'pw_slot_or',k:String(td.d)});return R}
 function pwUse(id){const u=PREFS.pubUsed||(PREFS.pubUsed=[]);if(!u.includes(id))u.push(id);if(u.length>800)u.splice(0,u.length-800)}
-Object.assign(A,{pw_open:()=>sheetWeek(),pw_build:()=>{pwBuild();setTimeout(()=>sheetWeek(),50)},pw_rebuild:()=>{if(!confirm('إعادة تجهيز الدفعة كلها؟ ستُستبدل المسودات غير المعتمدة.'))return;pwBuild(true);setTimeout(()=>sheetWeek(),50)},
+Object.assign(A,{pub_doc:()=>window.open(PUB_DOC,'_blank','noopener'),pw_open:()=>sheetWeek(),pw_build:()=>{pwBuild();setTimeout(()=>sheetWeek(),50)},pw_rebuild:()=>{if(!confirm('إعادة تجهيز الدفعة كلها؟ ستُستبدل المسودات غير المعتمدة.'))return;pwBuild(true);setTimeout(()=>sheetWeek(),50)},
  pw_ok:d=>{const s=pwSlot(pwCur().k,+d.d);s.st='ok';prefsSave();pwRefresh(+d.d);render();toast('اعتُمد ✓')},
  pw_okall:()=>{const w=pwCur();w.slots.forEach(s=>{if(s.st==='draft')s.st='ok'});prefsSave();sheetWeek();render();toast('اعتُمدت الدفعة ✓')},
  pw_done:d=>{const w=pwCur(),s=w&&pwSlot(w.k,+d.d);if(!s)return;s.st='done';s.pat=Date.now();pwUse(s.id);const i=S.items.find(x=>x.id===s.id);if(i&&i.lab&&i.lab.pubq&&i.lab.st==='post'){i.lab.st='prod';save()}prefsSave();toast('نُشر ✓');sheetWeek();render()},
