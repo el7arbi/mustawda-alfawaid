@@ -43,7 +43,7 @@ function sheetInvAsk(id){const x=FIN.tx.find(t=>t.id===id);if(!x)return;FIN.invT
  <p class="spnote">${esc(x.note||x.cat)} · <b>${finFmt(x.amount)}</b><br>احفظ نسخة واضحة منها في أرشيف الفواتير، لتجدها عند الحاجة.</p>
  <div class="invq"><button class="btn" data-act="inv_pick" data-c="1">📷 صوّرها الآن</button><button class="btn g" data-act="inv_pick">📎 أرفق صورة أو PDF</button></div>
  <div class="row" style="gap:8px;margin-top:10px"><button class="btn g" style="flex:1" data-act="inv_later" data-id="${id}">⏰ لاحقاً</button><button class="btn g" style="flex:1" data-act="inv_none" data-id="${id}">✕ بلا فاتورة</button></div>`)}
-function invPick(cam,o){let i=$('#inv_in');if(!i){i=document.createElement('input');i.type='file';i.id='inv_in';i.hidden=true;document.body.appendChild(i)}i.accept=cam?'image/*':'image/*,application/pdf';if(cam)i.setAttribute('capture','environment');else i.removeAttribute('capture');i.value='';i.onchange=()=>{const f=i.files[0];if(f)invFromFile(f,o)};i.click()}
+function invPick(cam,o){if(cam){docScan({title:'صوّر الفاتورة'}).then(f=>{if(f)invFromFile(f,o)});return}let i=$('#inv_in');if(!i){i=document.createElement('input');i.type='file';i.id='inv_in';i.hidden=true;document.body.appendChild(i)}i.accept=cam?'image/*':'image/*,application/pdf';if(cam)i.setAttribute('capture','environment');else i.removeAttribute('capture');i.value='';i.onchange=()=>{const f=i.files[0];if(f)invFromFile(f,o)};i.click()}
 
 /* ---- نموذج المراجعة ---- */
 function sheetInvForm(){const D=FIN.invD;if(!D)return;const a=D.ai&&!D.ai.err?D.ai:{},tx=D.txId&&FIN.tx.find(t=>t.id===D.txId);
