@@ -351,7 +351,11 @@ async function ai(mode,payload,_try){
   throw new Error(navigator.onLine?'انقطع الاتصال بالخادم، حاول مرة أخرى وأبقِ التطبيق مفتوحاً حتى ينتهي':'لا يوجد اتصال بالإنترنت')}
  const j=await r.json().catch(()=>({error:'رد غير مفهوم من الخادم ('+r.status+')'}));if(!r.ok)throw new Error(j.error||'خطأ');return j.text;
 }
-const parseJSON=t=>{const m=String(t).match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null};
+/* قراءة JSON من رد الذكاء بتسامح: يزيل أسوار الشيفرة، وإن انقطع الرد في منتصفه أغلق الأقواس والنصوص المفتوحة */
+function jsonFix(t){let out='',st=[],q=false,esc=false;for(const ch of t){out+=ch;if(q){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')q=false;continue}if(ch==='"')q=true;else if(ch==='{'||ch==='[')st.push(ch==='{'?'}':']');else if(ch==='}'||ch===']')st.pop()}
+ if(q)out+='"';out=out.replace(/[,:\s]+$/,'').replace(/,\s*"[^"]*"$/,'');while(st.length)out+=st.pop();return out.replace(/,(\s*[}\]])/g,'$1')}
+const parseJSON=t=>{t=String(t||'').replace(/```(?:json)?/gi,'');const a=t.indexOf('{');if(a<0)return null;const b=t.lastIndexOf('}');
+ if(b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}try{return JSON.parse(jsonFix(t.slice(a)))}catch(e){throw new Error('جاء رد الذكاء ناقصاً، أعد المحاولة')}};
 /* ---------- local smart suggestions ---------- */
 const KW={
  'الشريعة الإسلامية':'فقه حديث ايه اية تفسير الله رسول نبي فتوي شرع قرءان قران صلاه زكاه اصول مقاصد سنه فقيه صحابي سلف دعاء ذكر',
