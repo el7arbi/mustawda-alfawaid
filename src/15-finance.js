@@ -1,4 +1,4 @@
-/* ---------- ماليّتي: إدارة الشؤون المالية (v2.09 · المرحلة الأولى) ---------- */
+/* ---------- الإدارة المالية: إدارة الشؤون المالية (v2.09 · المرحلة الأولى) ---------- */
 const FIN={tx:[],ob:[],loaded:false,loading:false,mo:'',ent:'',pv:null,sec:'dash'};
 const FIN_ENTS=[{id:'me',n:'مصاريفي الشخصية',e:'👤',k:'شخصي|مصاريفي|لي'},{id:'h1',n:'الزوجة الأولى (أم فاطمة)',e:'🏠',k:'البيت الأول|البيت الاول|بيت أم فاطمة|بيت ام فاطمة|أم فاطمة|ام فاطمة|فاطمة|الزوجة الأولى|الزوجة الاولى'},{id:'h2',n:'الزوجة الثانية (أم عبدالله)',e:'🏡',k:'البيت الثاني|بيت أم عبدالله|بيت ام عبدالله|أم عبدالله|ام عبدالله|ام عبد الله|أم عبد الله|عبدالله|الزوجة الثانية'}];
 const FIN_OUT=[['طعام ومطاعم','🍽','مطعم مطاعم غداء عشاء فطور قهوة كافيه كوفي طلبات talabat deliveroo ستاربكس مكدونالدز برجر بيتزا شاورما وجبة'],
@@ -49,7 +49,7 @@ async function finDel(tb,id){const {error}=await sb.from(tb).delete().eq('id',id
 function finAdv(o){const d=new Date(o.due);if(o.freq==='monthly')d.setMonth(d.getMonth()+1);else if(o.freq==='yearly')d.setFullYear(d.getFullYear()+1);else if(o.freq==='weekly')d.setDate(d.getDate()+7);else return null;return d.getTime()}
 function finScope(L){return FIN.ent?L.filter(x=>x.ent===FIN.ent):L}
 function vFin(){
- if(!VAULT.open)return `<div class="emp" style="margin-top:18px"><div class="emi">🔒</div><b>ماليّتي مقفلة</b><p>بياناتك المالية لا تُحمَّل ولا تظهر إلا بعد فتحها برمزك السري، وتُقفل تلقائياً بعد خمس دقائق من عدم الاستعمال.</p><button class="btn ai" data-act="vault_open">🔓 افتح بالرمز</button></div>`;
+ if(!VAULT.open)return `<div class="emp" style="margin-top:18px"><div class="emi">🔒</div><b>الإدارة المالية مقفلة</b><p>بياناتك المالية لا تُحمَّل ولا تظهر إلا بعد فتحها برمزك السري، وتُقفل تلقائياً بعد خمس دقائق من عدم الاستعمال.</p><button class="btn ai" data-act="vault_open">🔓 افتح بالرمز</button></div>`;
  if(!FIN.loaded){finLoad();return `<div class="skl">${'<div class="sk"><i class="a"></i><i class="b"></i><i class="c"></i></div>'.repeat(3)}</div>`}
  const F=finSet();if(!FIN.mo)FIN.mo=finMoKey(Date.now());const mo=FIN.mo,pm=finMoShift(mo,-1),sec=FIN.sec||'dash';
  const isCur=mo===finMoKey(Date.now());const AL=finAlerts(),nb=AL.filter(x=>x.k!=='b').length;
@@ -141,7 +141,7 @@ function sheetFinBud(){const F=finSet();const e=FIN.ent||F.ents[0].id;
  <button class="btn w" style="margin-top:12px" data-act="bud_save">✓ احفظ الميزانية</button>`);
  const sel=$('#bd_e');if(sel)sel.onchange=()=>{FIN.budE=sel.value;document.querySelectorAll('.bdi').forEach(i=>{i.value=F.bud[sel.value+'|'+i.dataset.c]||''})}}
 function sheetFinSet(){const F=finSet();
- openSheet(`<div class="hd"><h2>⚙ إعداد ماليّتي</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ openSheet(`<div class="hd"><h2>⚙ إعداد الإدارة المالية</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="sec"><span>الجهات</span></div><div class="card">${F.ents.map(e=>`<div class="row" style="gap:6px;margin-bottom:8px"><input class="f fse" data-id="${e.id}" value="${esc(e.e)}" style="width:54px;text-align:center"><input class="f fsn" data-id="${e.id}" value="${esc(e.n)}" style="flex:1"></div>`).join('')}<small class="muted">يظهر في الأزرار ما بين القوسين إن وُجد، مثل: الزوجة الأولى (أم فاطمة) ← أم فاطمة.</small><button class="btn g w" data-act="fs_addent">＋ جهة أخرى</button></div>
  <button class="btn g w" style="margin-top:10px" data-act="fn_mem">👨‍👩‍👧 أفراد كل بيت والعاملات</button><div class="row" style="gap:8px;margin-top:8px"><button class="btn g" style="flex:1" data-act="fn_cats">🏷 البنود</button><button class="btn g" style="flex:1" data-act="fn_cmp">⚖️ مقارنة البيوت</button></div>
  <div class="sec"><span>العملة الأساسية</span></div><select id="fs_cur" class="f">${['AED','SAR','USD','EUR','EGP','KWD','QAR','OMR','BHD'].map(c=>`<option ${F.cur===c?'selected':''}>${c}</option>`).join('')}</select>
@@ -197,7 +197,7 @@ function finActs(){Object.assign(A,{fn_txt:()=>{FIN.txt=!FIN.txt;render();if(FIN
  fs_save:()=>{const F=finSet();document.querySelectorAll('.fsn').forEach(i=>{const e=F.ents.find(x=>x.id===i.dataset.id);if(e&&i.value.trim())e.n=i.value.trim()});document.querySelectorAll('.fse').forEach(i=>{const e=F.ents.find(x=>x.id===i.dataset.id);if(e&&i.value.trim())e.e=i.value.trim()});F.cur=$('#fs_cur').value;prefsSave();closeSheet();render();toast('حُفظ ✓')}})}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='fn_q'){e.preventDefault();A.fn_parse()}});
 
-/* ---------- ماليّتي: الالتقاط الآلي والذكاء (v2.09 · المرحلتان الثانية والثالثة) ---------- */
+/* ---------- الإدارة المالية: الالتقاط الآلي والذكاء (v2.09 · المرحلتان الثانية والثالثة) ---------- */
 FIN.rev=[];FIN.chat=[];FIN.inboxN=0;
 const finKeyOf=x=>String(x.note||x.merchant||x.cat||'').toLowerCase().replace(/[0-9٠-٩#*\-_.]+/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,3).join(' ');
 function finIsDup(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.some(x=>x.kind===it.kind&&Math.abs(x.amount-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5)}
@@ -288,7 +288,7 @@ function sheetFinRep(){const RP=finReps();openSheet(`<div class="hd"><h2>📑 ا
 function finRepRows(k){const R=finRange(k);return finScope(FIN.tx).filter(x=>R.includes(finMoKey(x.ts))).sort((a,b)=>a.ts-b.ts)}
 /* الربط الآلي: رسائل البنك والبريد */
 function sheetFinLink(tok){const url=CFG.SUPABASE_URL+'/rest/v1/rpc/fin_inbox_add';
- const gs=`// ماليّتي — يرسل رسائل البنوك من هذا البريد إلى التطبيق كل ساعة
+ const gs=`// الإدارة المالية — يرسل رسائل البنوك من هذا البريد إلى التطبيق كل ساعة
 const TOKEN = '${tok||'ضع_رمزك_هنا'}';
 const URL = '${url}';
 const KEY = '${CFG.SUPABASE_ANON_KEY}';
@@ -306,11 +306,11 @@ function run(){
   });
 }`;FIN.gs=gs;
  openSheet(`<div class="hd"><h2>🔗 الربط الآلي</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card">${tok?`<b>رمزك السري (يظهر الآن فقط):</b><code class="fcode">${esc(tok)}</code><button class="btn g" data-act="sh_cp" data-v="${esc(tok)}">نسخ الرمز</button><p class="spnote">ضعه في الاختصار وفي برنامج البريد. إن تسرّب فأنشئ رمزاً جديداً فيبطل القديم.</p>`:`<p class="spnote">يحتاج الربط رمزاً سرياً خاصاً بماليّتي، منفصلاً عن رمز المشاركة.</p><button class="btn" data-act="fl_tok">${FIN.tokOn?'أنشئ رمزاً جديداً (يبطل القديم)':'أنشئ الرمز'}</button>`}</div>
+ <div class="card">${tok?`<b>رمزك السري (يظهر الآن فقط):</b><code class="fcode">${esc(tok)}</code><button class="btn g" data-act="sh_cp" data-v="${esc(tok)}">نسخ الرمز</button><p class="spnote">ضعه في الاختصار وفي برنامج البريد. إن تسرّب فأنشئ رمزاً جديداً فيبطل القديم.</p>`:`<p class="spnote">يحتاج الربط رمزاً سرياً خاصاً بالإدارة المالية، منفصلاً عن رمز المشاركة.</p><button class="btn" data-act="fl_tok">${FIN.tokOn?'أنشئ رمزاً جديداً (يبطل القديم)':'أنشئ الرمز'}</button>`}</div>
  <div class="sec"><span>📱 رسائل البنك على الآيفون</span></div><div class="card fstep"><b>١.</b> افتح تطبيق «الاختصارات» ← «الأتمتة» ← «＋» ← «الرسالة». في «المرسل» اختر جهة البنك، و«يحتوي على» اكتب كلمة مثل «تم خصم» أو «Purchase»، واختر «تشغيل فوراً».<br>
  <b>٢.</b> أضف إجراء «الحصول على محتويات عنوان URL» وضع فيه:<code class="fcode">${esc(url)}</code><button class="btn g" data-act="sh_cp" data-v="${esc(url)}">نسخ العنوان</button><br>الطريقة <b>POST</b>. الرؤوس: <code>apikey</code> وقيمته المفتاح العام <button class="btn g" data-act="sh_cp" data-v="${esc(CFG.SUPABASE_ANON_KEY)}">نسخ المفتاح العام</button>، و<code>Content-Type</code> وقيمته <code>application/json</code>.<br>
  نص الطلب JSON بثلاثة حقول: <code>p_token</code> رمزك، و<code>p_text</code> المتغير «الرسالة ← المحتوى»، و<code>p_src</code> وقيمته <code>sms</code>.<br>
- <b>٣.</b> كرّر الأتمتة لكل بنك. تصل الحركات إلى «📥 الوارد» عند فتح ماليّتي، فتراجعها بنقرة.</div>
+ <b>٣.</b> كرّر الأتمتة لكل بنك. تصل الحركات إلى «📥 الوارد» عند فتح الإدارة المالية، فتراجعها بنقرة.</div>
  <div class="sec"><span>✉️ بريد الخصم (Gmail وبقية الحسابات)</span></div><div class="card fstep"><b>١.</b> اختر حساب Gmail واحداً يكون «المجمِّع». وفي حساباتك الأخرى (Outlook وiCloud وغيرها) أنشئ قاعدة تحوّل رسائل البنوك وحدها إليه.<br>
  <b>٢.</b> في حساب المجمِّع افتح <b>script.google.com</b> ← «مشروع جديد»، والصق هذا البرنامج${tok?' (فيه رمزك)':' (ضع رمزك مكان العبارة المحددة)'}، وعدّل سطر QUERY بعناوين بنوكك:<button class="btn g" data-act="fl_cpgs">نسخ البرنامج</button><pre class="fcode" dir="ltr">${esc(gs)}</pre>
  <b>٣.</b> اضغط «تشغيل» مرة واحدة ووافق على الأذونات، ثم من «المشغّلات» (الساعة) أضف مشغّلاً لدالة run «بحسب الوقت ← كل ساعة».</div>
@@ -356,14 +356,14 @@ function finActs2(){Object.assign(A,{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='ماليتي '+(k==='yr'?new Date().getFullYear():finRange(k)[0])+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)},
  rp_pdf:()=>{const k=$('#rp_k').value,L=finRepRows(k);if(!L.length){toast('لا حركات في هذه الفترة');return}const by={};L.filter(x=>x.kind==='out').forEach(x=>{by[x.cat]=(by[x.cat]||0)+x.amount});const out=L.filter(x=>x.kind==='out').reduce((a,x)=>a+x.amount,0),inc=L.filter(x=>x.kind==='in').reduce((a,x)=>a+x.amount,0);
   const ttl=k==='yr'?'سنة '+new Date().getFullYear():finMoName(finRange(k)[0]);
-  const h=`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>تقرير ماليّتي — ${ttl}</title><style>body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma;margin:28px;color:#111}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:right}.s{display:flex;gap:20px;margin:10px 0}.s div{border:1px solid #ddd;border-radius:10px;padding:10px 14px}</style><h1>تقرير ماليّتي — ${ttl}${FIN.ent?' · '+esc(finEnt(FIN.ent).n):''}</h1><div class="s"><div>المصروف<br><b>${finFmt(out)}</b></div><div>الدخل<br><b>${finFmt(inc)}</b></div><div>المتبقي<br><b>${finFmt(inc-out)}</b></div></div><h3>حسب البند</h3><table>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${finFmt(v)}</td><td>${Math.round(v*100/out)}%</td></tr>`).join('')}</table><h3>الحركات</h3><table><tr><th>التاريخ</th><th>الوصف</th><th>البند</th><th>الجهة</th><th>المبلغ</th></tr>${L.map(x=>`<tr><td>${new Date(x.ts).toISOString().slice(0,10)}</td><td>${esc(x.note)}</td><td>${esc(x.cat)}</td><td>${esc(finEnt(x.ent).n)}</td><td>${x.kind==='in'?'+':'−'}${finFmt(x.amount)}</td></tr>`).join('')}</table><script>setTimeout(()=>print(),400)<\/script></html>`;
+  const h=`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>تقرير الإدارة المالية — ${ttl}</title><style>body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma;margin:28px;color:#111}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:right}.s{display:flex;gap:20px;margin:10px 0}.s div{border:1px solid #ddd;border-radius:10px;padding:10px 14px}</style><h1>تقرير الإدارة المالية — ${ttl}${FIN.ent?' · '+esc(finEnt(FIN.ent).n):''}</h1><div class="s"><div>المصروف<br><b>${finFmt(out)}</b></div><div>الدخل<br><b>${finFmt(inc)}</b></div><div>المتبقي<br><b>${finFmt(inc-out)}</b></div></div><h3>حسب البند</h3><table>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${finFmt(v)}</td><td>${Math.round(v*100/out)}%</td></tr>`).join('')}</table><h3>الحركات</h3><table><tr><th>التاريخ</th><th>الوصف</th><th>البند</th><th>الجهة</th><th>المبلغ</th></tr>${L.map(x=>`<tr><td>${new Date(x.ts).toISOString().slice(0,10)}</td><td>${esc(x.note)}</td><td>${esc(x.cat)}</td><td>${esc(finEnt(x.ent).n)}</td><td>${x.kind==='in'?'+':'−'}${finFmt(x.amount)}</td></tr>`).join('')}</table><script>setTimeout(()=>print(),400)<\/script></html>`;
   const w=window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank');if(!w)toast('اسمح بفتح النوافذ لطباعة التقرير')},
  fn_link:async()=>{try{const {data}=await sb.rpc('fin_token_on');FIN.tokOn=!!data}catch(e){}sheetFinLink('')},
  fl_tok:async()=>{if(FIN.tokOn&&!confirm('الرمز الجديد يبطل القديم، فيتوقف الاختصار وبرنامج البريد حتى تضع الرمز الجديد. متابعة؟'))return;try{const b=crypto.getRandomValues(new Uint8Array(24));const tok=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tok)))].map(x=>x.toString(16).padStart(2,'0')).join('');const {error}=await sb.rpc('fin_token_set',{p_hash:h});if(error)throw error;FIN.tokOn=true;sheetFinLink(tok)}catch(e){toast('تعذّر إنشاء الرمز: '+(e.message||e))}},
  fl_cpgs:()=>copyText(FIN.gs||'')})}
 document.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('frs')){const r=FIN.rev.find(x=>x.rid===e.target.dataset.id);if(r)r.cat=e.target.value.replace(/^\S+\s/,'')}});
 
-/* ---------- ماليّتي: الحسابات البنكية، والتنبيهات والتذكيرات، والواجهة المقسّمة (v2.09) ---------- */
+/* ---------- الإدارة المالية: الحسابات البنكية، والتنبيهات والتذكيرات، والواجهة المقسّمة (v2.09) ---------- */
 const FIN_BANKS=[['enbd','الإمارات دبي الوطني','emiratesnbd.com','#00448B','ENBD'],['fab','بنك أبوظبي الأول','bankfab.com','#1F2A6B','FAB'],['adcb','بنك أبوظبي التجاري','adcb.com','#C8102E','ADCB'],['adib','مصرف أبوظبي الإسلامي','adib.ae','#00843D','ADIB'],
  ['dib','بنك دبي الإسلامي','dib.ae','#00704A','DIB'],['ei','الإمارات الإسلامي','emiratesislamic.ae','#004B87','EI'],['mashreq','بنك المشرق','mashreq.com','#F26522','MQ'],['rak','بنك رأس الخيمة','rakbank.ae','#E30613','RAK'],
  ['cbd','بنك دبي التجاري','cbd.ae','#00A3A1','CBD'],['hilal','مصرف الهلال','alhilalbank.ae','#7A1F5C','AHB'],['sib','مصرف الشارقة الإسلامي','sib.ae','#005A9C','SIB'],['ajman','مصرف عجمان','ajmanbank.ae','#8C1D40','AJB'],
@@ -414,18 +414,18 @@ function sheetFinRem(){const F=finSet(),R=F.rem,T=calTargets();const ob=FIN.ob.f
  <label class="l">التقويم</label><select id="rm_t" class="f">${T.map(([k,n])=>`<option value="${k}" ${(R.cal||localStorage.getItem('calTarget')||'')===k?'selected':''}>${n}</option>`).join('')}</select>
  <label class="pchk" style="margin-top:10px"><input type="checkbox" id="rm_auto" ${R.auto?'checked':''}> أضف كل التزام جديد إلى التقويم تلقائياً</label>
  <button class="btn w" style="margin-top:10px" data-act="rm_all">${inCal?`أضف الباقي (${ob.length-inCal}) إلى التقويم`:`أضف الالتزامات (${ob.length}) إلى التقويم`}</button>${inCal?`<small class="muted">في التقويم الآن: ${inCal}</small>`:''}</div>
- <div class="card"><b>📱 إشعار عند فتح ماليّتي</b><p class="spnote" style="margin:6px 0">ملخص يومي واحد بعدد المستحقات (بلا مبالغ) يظهر حين تفتح التطبيق.</p><label class="pchk"><input type="checkbox" id="rm_push" ${R.push?'checked':''}> فعّل الإشعار</label></div>
+ <div class="card"><b>📱 إشعار عند فتح الإدارة المالية</b><p class="spnote" style="margin:6px 0">ملخص يومي واحد بعدد المستحقات (بلا مبالغ) يظهر حين تفتح التطبيق.</p><label class="pchk"><input type="checkbox" id="rm_push" ${R.push?'checked':''}> فعّل الإشعار</label></div>
  <div class="card"><b>⏳ موعد التنبيه الافتراضي للالتزامات الجديدة</b><div class="chips" style="margin-top:8px">${[[0,'يوم الموعد'],[1,'قبل يوم'],[3,'قبل 3 أيام'],[7,'قبل أسبوع']].map(([v,t])=>`<button type="button" class="chip ${R.days===v?'on':''}" data-act="chs" data-t="rm_d" data-v="${v}">${t}</button>`).join('')}</div><input type="hidden" id="rm_d" value="${R.days}"></div>
  <button class="btn w" data-act="rm_save">✓ احفظ</button>`)}
-function finCalEv(o){const d=new Date(o.due);d.setHours(9,0,0,0);const r=o.remind||0;return {title:'🔔 '+o.title+' — '+finFmt(o.amount,o.cur),start:d.getTime(),allDay:false,dur:15,alarms:r?[r*1440,0]:[0],rrule:o.freq==='monthly'?'MONTHLY':o.freq==='yearly'?'YEARLY':o.freq==='weekly'?'WEEKLY':'',notes:'من ماليّتي · '+finEntS(finEnt(o.ent)),url:''}}
+function finCalEv(o){const d=new Date(o.due);d.setHours(9,0,0,0);const r=o.remind||0;return {title:'🔔 '+o.title+' — '+finFmt(o.amount,o.cur),start:d.getTime(),allDay:false,dur:15,alarms:r?[r*1440,0]:[0],rrule:o.freq==='monthly'?'MONTHLY':o.freq==='yearly'?'YEARLY':o.freq==='weekly'?'WEEKLY':'',notes:'من الإدارة المالية · '+finEntS(finEnt(o.ent)),url:''}}
 async function finCalAdd(L,to){if(!L.length)return 0;
  if(to==='google'||to==='icloud'){let n=0;for(const o of L){try{await calApi('add',{target:to,event:finCalEv(o)});o.meta={...(o.meta||{}),cal:to};await finPut('fin_ob',o);n++}catch(e){toast('تعذّر: '+(e.message||e));break}}return n}
  const ics=L.map(o=>buildICS({...finCalEv(o),start:new Date(finCalEv(o).start),alarm:String((o.remind||0)*1440)})).map((s,i)=>i?s.replace(/^[\s\S]*?BEGIN:VEVENT/,'BEGIN:VEVENT').replace(/END:VCALENDAR\s*$/,''):s.replace(/END:VCALENDAR\s*$/,'')).join('\r\n')+'\r\nEND:VCALENDAR';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='التزاماتي.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
  for(const o of L){o.meta={...(o.meta||{}),cal:'file'};await finPut('fin_ob',o)}return L.length}
 function finNotify(){try{const R=finSet().rem;if(!R.push||!window.Notification||Notification.permission!=='granted'||!navigator.serviceWorker)return;const k=new Date().toDateString();if(localStorage.getItem('finNt')===k)return;
- const now=Date.now(),L=FIN.ob.filter(o=>finDated(o)&&o.due<now+((o.remind||0)+1)*864e5),sq=finSalAsk();const pq=!sq&&finSpecAsk();if(pq){localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('🗓️ ماليّتي',{body:`راتبك ينزل ${pq.dd===1?'غداً':pq.dd===0?'اليوم':'بعد يومين'}: هل توجد التزامات خاصة بهذا الشهر؟ اذكرها لأرتّبها وتُستقطع عند نزوله`,icon:'icon-192.png',tag:'fin'}));return}if(sq){localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('💼 ماليّتي',{body:`صباح الخير يا يحيى، هل استلمت راتب ${sq.mo}؟ افتح ماليّتي وأكّد بنقرة`,icon:'icon-192.png',tag:'fin'}));return}if(!L.length)return;const late=L.filter(o=>o.due<now-864e5).length;
- localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('💰 ماليّتي',{body:(()=>{const td=L.filter(o=>o.due<=new Date().setHours(23,59,59,999));return td.length?`هل سدّدت ${td.length===1?'«'+td[0].title+'»':td.length+' دفعات'} اليوم؟ افتح ماليّتي وأكّد بنقرة`:`${L.length} من مدفوعاتك مستحقة قريباً${late?'، منها '+late+' متأخرة':''}`})(),icon:'icon-192.png',tag:'fin'}))}catch(e){}}
+ const now=Date.now(),L=FIN.ob.filter(o=>finDated(o)&&o.due<now+((o.remind||0)+1)*864e5),sq=finSalAsk();const pq=!sq&&finSpecAsk();if(pq){localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('🗓️ الإدارة المالية',{body:`راتبك ينزل ${pq.dd===1?'غداً':pq.dd===0?'اليوم':'بعد يومين'}: هل توجد التزامات خاصة بهذا الشهر؟ اذكرها لأرتّبها وتُستقطع عند نزوله`,icon:'icon-192.png',tag:'fin'}));return}if(sq){localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('💼 الإدارة المالية',{body:`صباح الخير يا يحيى، هل استلمت راتب ${sq.mo}؟ افتح الإدارة المالية وأكّد بنقرة`,icon:'icon-192.png',tag:'fin'}));return}if(!L.length)return;const late=L.filter(o=>o.due<now-864e5).length;
+ localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('💰 الإدارة المالية',{body:(()=>{const td=L.filter(o=>o.due<=new Date().setHours(23,59,59,999));return td.length?`هل سدّدت ${td.length===1?'«'+td[0].title+'»':td.length+' دفعات'} اليوم؟ افتح الإدارة المالية وأكّد بنقرة`:`${L.length} من مدفوعاتك مستحقة قريباً${late?'، منها '+late+' متأخرة':''}`})(),icon:'icon-192.png',tag:'fin'}))}catch(e){}}
 function finAfterLoad(){finNotify();if(!FIN.pulled){FIN.pulled=1;finInboxPull()}finTipLoad();finMonthly();wishAuto();invBoxPull().then(()=>{if((FIN.invBox||[]).length&&S.tab==='fin')render()})}
 /* الحسابات */
 function finAccHTML(){const A0=finAccs().filter(a=>!FIN.ent||a.ent===FIN.ent);
@@ -501,7 +501,7 @@ function finActs3(){Object.assign(A,{
  acc_del:d=>{const F=finSet();if(!confirm('حذف هذا الحساب من القائمة؟ الحركات المسجّلة تبقى.'))return;F.acc=F.acc.filter(a=>a.id!==d.id);prefsSave();closeSheet();render()},
  fa_acc:(d,el)=>{if(!FIN.add)return;FIN.add.acc=d.a;el.parentNode.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===el));const a=finAcc(d.a);if(a&&a.ent){FIN.add.ent=a.ent;document.querySelectorAll('#fa_e .chip').forEach(b=>b.classList.toggle('on',b.dataset.e===a.ent))}}})}
 
-/* ---------- ماليّتي: لوحة اليوم، والحاسبات الثلاث (v2.09) ---------- */
+/* ---------- الإدارة المالية: لوحة اليوم، والحاسبات الثلاث (v2.09) ---------- */
 const finToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function finMoStats(k,L){L=L||finScope(FIN.tx);const M=L.filter(x=>finMoKey(x.ts)===k);const out=M.filter(x=>x.kind==='out').reduce((a,x)=>a+x.amount,0),inc=M.filter(x=>x.kind==='in').reduce((a,x)=>a+x.amount,0);return {M,out,inc}}
 function finSafeV(){const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+1,0,23,59).getTime(),left=Math.max(1,Math.ceil((end-now)/864e5));const {out,inc}=finMoStats(finMoKey(Date.now()));const due=finScope(FIN.ob).filter(o=>finDated(o)&&o.due<=end).reduce((a,o)=>a+o.amount,0);return {v:inc-out-due,day:(inc-out-due)/left,inc,out,due,left}}
@@ -559,7 +559,7 @@ function sheetFinFlow(){const ks=[5,4,3,2,1,0].map(n=>finMoShift(FIN.mo,-n)),R=k
  <div class="fkp"><div><small>متوسط ما يتبقى شهرياً</small><b class="${avgS<0?'neg':'pos'}">${sv.length?finFmt(avgS):'—'}</b></div><div><small>لو ادّخرته سنة</small><b>${sv.length&&avgS>0?finFmt(avgS*12):'—'}</b></div></div>`)}
 function finActs4(){Object.assign(A,{fc_out:()=>sheetFinOut(),fc_in:()=>sheetFinIn(),fc_flow:()=>sheetFinFlow(),fc_addin:()=>{closeSheet();sheetFinAdd('راتب','in')},tip_new:()=>finTipLoad(true)})}
 
-/* ---------- ماليّتي: مصروف لا أعرف بنده، والخصم المجهول، والكشوف الدورية وتقاريرها، وتقرير الاتحاد للمعلومات الائتمانية (v2.10) ---------- */
+/* ---------- الإدارة المالية: مصروف لا أعرف بنده، والخصم المجهول، والكشوف الدورية وتقاريرها، وتقرير الاتحاد للمعلومات الائتمانية (v2.10) ---------- */
 function finAskBox(){return `<div class="fnask"><div class="searchbar"><span style="font-size:18px">❓</span><input id="fn_q" placeholder="مصروف لا تعرف بنده؟ أو «أريد شراء…»" autocomplete="off" enterkeyhint="done"></div><button class="tb ask" data-act="fn_parse" aria-label="صنّفه"><span>✓</span><small>صنّفه</small></button></div>`}
 function sheetFinAsk(r,raw){const F=finSet();FIN.ask={...r,rec:'once',fq:'monthly',raw};const L=finOutFor(r.ent);if(!L.some(x=>x[0]===r.cat))r.cat='أخرى';
  const ch=(t,v,A0)=>`<div class="chips">${A0.map(([k,n])=>`<button type="button" class="chip ${String(v)===String(k)?'on':''}" data-act="chs" data-t="${t}" data-v="${k}">${n}</button>`).join('')}</div><input type="hidden" id="${t}" value="${esc(String(v))}">`;
@@ -649,7 +649,7 @@ function finActs5(){Object.assign(A,{
   toast(n?`أُضيف ${n} ديناً. عدّل موعد كل قسط ونسبة فائدته من «الالتزامات»`:'التسهيلات مضافة من قبل');closeSheet();render()},
  ae_print:()=>{const R=finSet().aecb;if(!R)return;const act=R.facilities.filter(f=>!/مغلق|closed/i.test(f.status));finPrintDoc('ملخص التقرير الائتماني '+(R.date||''),`<p>الدرجة: <b>${R.score||'—'}</b> (${aecbBand(R.score)[1]})</p><p>${esc(R.summary||'')}</p><table><tr><th>الجهة</th><th>النوع</th><th>الحد</th><th>الرصيد</th><th>القسط</th><th>متأخر</th></tr>${act.map(f=>`<tr><td>${esc(f.lender)}</td><td>${esc(f.type)}</td><td>${finFmt(f.limit)}</td><td>${finFmt(f.balance)}</td><td>${finFmt(f.installment)}</td><td>${finFmt(f.overdue)}</td></tr>`).join('')}</table><p>شيكات مرتجعة: ${R.bounced.count} · استعلامات: ${R.enquiries}</p>${(R.tips||[]).length?'<h3>لتحسين السجل</h3><ul>'+R.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':''}`)}})}
 
-/* ---------- ماليّتي: البنود الخاصة، وإخفاء البنود لكل جهة، ومقارنة البيوت (v2.10) ---------- */
+/* ---------- الإدارة المالية: البنود الخاصة، وإخفاء البنود لكل جهة، ومقارنة البيوت (v2.10) ---------- */
 function finCatsSync(){const F=PREFS.fin||{};(F.cats||[]).forEach(c=>{if(!FIN_OUT.some(x=>x[0]===c[0])){const i=FIN_OUT.findIndex(x=>x[0]==='أخرى');FIN_OUT.splice(i<0?FIN_OUT.length:i,0,[c[0],c[1]||'🏷',c[2]||''])}});
  for(let i=FIN_OUT.length-1;i>=0;i--){const n=FIN_OUT[i][0];if(FIN_OUT[i].cu&&!(F.cats||[]).some(c=>c[0]===n))FIN_OUT.splice(i,1)}FIN_OUT.forEach(x=>{if((F.cats||[]).some(c=>c[0]===x[0]))x.cu=1})}
 const finHid=(e)=>{const F=finSet();return (F.hide&&e&&F.hide[e])||[]};
@@ -683,7 +683,7 @@ function finActs6(){Object.assign(A,{
  fn_cmp:()=>{closeSheet();sheetFinCmp()},
  cmp_e:d=>{const F=finSet();let L=FIN.cmpE||F.ents.filter(e=>e.id!=='me').map(e=>e.id);L=L.includes(d.e)?L.filter(x=>x!==d.e):L.concat(d.e);if(!L.length)return;FIN.cmpE=F.ents.map(e=>e.id).filter(id=>L.includes(id));sheetFinCmp()}})}
 
-/* ---------- ماليّتي: أرشفة التقارير في رف «المالية والتركة»، وأفراد كل بيت (v2.10) ---------- */
+/* ---------- الإدارة المالية: أرشفة التقارير في رف «المالية والتركة»، وأفراد كل بيت (v2.10) ---------- */
 const FIN_ARC_NB='المالية والتركة',FIN_ARC_TP='التقارير المالية';
 function finArchive(title,text,ref,deg){try{if(!VAULT.open)return;const old=S.items.find(i=>i.source_app==='maliyyati'&&i.source_ref===ref);
  if(old){old.title=title;old.text=text}else{const it=fix({title,text,field:VAULT_LIB,notebook:FIN_ARC_NB,topic:FIN_ARC_TP,degree:deg||'تلخيص',type:'أخرى',source_app:'maliyyati',source_ref:ref,icon:'📑'});Object.assign(it,{field:VAULT_LIB,notebook:FIN_ARC_NB,topic:FIN_ARC_TP});S.items.push(it)}save()}catch(e){console.warn('archive',e)}}
@@ -844,7 +844,7 @@ function finActs13(){Object.assign(A,{
  fn_due_all:async()=>{const L=finDueNow();let n=0;for(const o of L){if(await A.fn_ob_paid({id:o.id,q:1})){n++;finDueOut(o.id)}}toast('✓ سُجّل سداد '+n+' دفعة');closeSheet()}})}
 finActs13();
 
-/* خريطة ماليّتي: صفحاتها الفرعية من القائمة الرئيسية ومن داخل الشاشة (v2.13) */
+/* خريطة الإدارة المالية: صفحاتها الفرعية من القائمة الرئيسية ومن داخل الشاشة (v2.13) */
 function finGo(v){if(!v)return;S.favV=false;if(v[0]==='!'){FIN.sec='dash';A.tab({t:'fin'});const f=v.slice(1);if(VAULT.open&&FIN.loaded&&A[f])setTimeout(()=>A[f]({}),120);else FIN.after=f}else{FIN.sec=v;A.tab({t:'fin'});scrollTo({top:0})}}
 function finMapStrip(sec){return `<div class="fnmap">${FIN_MAP.filter(([v])=>v[0]==='!'&&(v!=='!fn_due'||finDueNow().length)).map(([v,e,n])=>`<button class="fnmi" data-act="fn_go" data-v="${v}"><span>${e}</span>${n}${v==='!fn_due'&&finDueNow().length?`<i>${finDueNow().length}</i>`:''}</button>`).join('')}</div>`}
 function sheetFinSubs(){const L=FIN.ob.filter(o=>o.kind==='sub').sort((a,b)=>(b.active-a.active)||a.due-b.due);const mo=L.filter(o=>o.active).reduce((a,o)=>a+(o.freq==='yearly'?o.amount/12:o.freq==='weekly'?o.amount*52/12:o.amount)*(o.cur&&o.cur!==finSet().cur&&o.cur==='USD'?3.6725:1),0);

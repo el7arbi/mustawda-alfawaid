@@ -287,10 +287,10 @@ async function pubLog(){const el=$('#publog');if(!el)return;if(!sb||!user){el.in
 
 function chrome(){
  const dotc=!cloud?'off':cstat==='ok'?'':cstat==='err'?'err':'off';
- const titles={fin:'ماليّتي',home:'معين المعرفة',lib:'فوائدي',map:'المكتبات',studio:'الاستوديو',review:'المراجعة',cal:'التقويم',learn:'التعلّم',inbox:'الوارد'};
+ const titles={fin:'الإدارة المالية',uni:'الدراسة الجامعية',home:'معين المعرفة',lib:'فوائدي',map:'المكتبات',studio:'الاستوديو',review:'المراجعة',cal:'التقويم',learn:'التعلّم الذاتي',inbox:'الوارد'};
  const top=$('#top'),sig=S.tab+(S.favV?'*':'')+'|'+(document.documentElement.dataset.skin||'');
  if(top.dataset.sig===sig&&top.querySelector('.wrap')){const d=top.querySelector('.dot');if(d)d.className='dot '+dotc}
- else{top.dataset.sig=sig;top.innerHTML=`<div class="wrap"><button class="ib" data-act="menu" aria-label="القائمة">${ic('menu')}</button><h1 class="brand ${S.tab==='home'?'bh':''}">${S.tab==='home'?QLOGO:''}${(S.tab==='lib'&&S.favV?'المفضلة':titles[S.tab])||''}</h1>${document.documentElement.dataset.skin==='cosmos'?'':`<button class="ib" data-act="theme" aria-label="المظهر">${ic('moon')}</button>`}${S.tab==='home'?'':`<button class="ib hb" data-act="go_home" aria-label="الرئيسية" title="الرئيسية">${ic('home')}</button>`}<button class="ib" data-act="qsearch" aria-label="بحث">${ic('search')}</button><button class="ib" data-act="settings" aria-label="الإعدادات">${ic('gear')}<span class="dot ${dotc}"></span></button></div>`}
+ else{top.dataset.sig=sig;top.innerHTML=`<div class="wrap"><button class="ib" data-act="menu" aria-label="القائمة">${ic('menu')}</button><h1 class="brand ${S.tab==='home'?'bh':''} ${((S.tab==='lib'&&S.favV?'المفضلة':titles[S.tab])||'').length>9?'lng':''}">${S.tab==='home'?QLOGO:''}${(S.tab==='lib'&&S.favV?'المفضلة':titles[S.tab])||''}</h1>${document.documentElement.dataset.skin==='cosmos'?'':`<button class="ib" data-act="theme" aria-label="المظهر">${ic('moon')}</button>`}${S.tab==='home'?'':`<button class="ib hb" data-act="go_home" aria-label="الرئيسية" title="الرئيسية">${ic('home')}</button>`}<button class="ib" data-act="qsearch" aria-label="بحث">${ic('search')}</button><button class="ib" data-act="settings" aria-label="الإعدادات">${ic('gear')}<span class="dot ${dotc}"></span></button></div>`}
  const t=(k,i,n)=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-t="${k}">${ic(i)}<span>${n}</span></button>`;
  const TB=tabsSel().map(k=>t(k,PAGES[k][0],PAGES[k][1]));$('#tabs').innerHTML=TB[0]+TB[1]+`<button class="fab" data-act="new" aria-label="فائدة جديدة">${ic('plus')}</button>`+TB[2]+TB[3];
 }
@@ -303,7 +303,7 @@ let PGKEY=null,PULLED=false;
 function render(){if(S.tab!=='home')HED=false;if(S.tab!=='lib')S.favV=false;if(LED&&!ledOn())LED=null;
  if(cloud&&!user){$('#top').innerHTML='';$('#tabs').innerHTML='';$('#app').innerHTML=authView();return}
  chrome();if(document.body.dataset.tab!==S.tab){const ap=$('#app');if(ap){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}}document.body.dataset.tab=S.tab;
- const v=({fin:vFin,home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview,cal:vCal,learn:vLearn,inbox:vInbox}[S.tab]||vHome)();
+ const v=({fin:vFin,home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview,cal:vCal,learn:vLearn,inbox:vInbox,uni:vUni}[S.tab]||vHome)();
  const keep=document.activeElement&&document.activeElement.id==='q';
  $('#app').innerHTML=v;hydrate($('#app'));{const k=[S.tab,S.fieldF,S.nbF,S.topicF,S.favV?1:0,S.inbox||'',S.lnSec||'',S.stSec||''].join('|');if(k!==PGKEY){const ap=$('#app');if(PGKEY!==null){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}PGKEY=k}}
  if(keep){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}

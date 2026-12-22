@@ -289,8 +289,8 @@ function progBlock(p){const C=crsOf(p),T=(PREFS.study.terms||[]).filter(t=>t.pro
  ${p.thesis?`<div class="spnote" style="margin:6px 0">محطات الرسالة ومواعيدها، ولقاءات المشرف، والرسوم والإجراءات.</div>`:byTerm+`<details class="tkf"><summary>➕ مساق جديد</summary><input id="nc_n_${p.id}" class="f" placeholder="اسم المساق"><div class="two"><input id="nc_c_${p.id}" class="f" placeholder="رمز المساق (اختياري)"><select id="nc_t_${p.id}" class="f">${T.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}<option value="__new">فصل جديد…</option></select></div><button class="btn s w" style="width:100%;margin-top:6px" data-act="nc_add" data-p="${p.id}">أضف المساق</button></details>`}
  <div class="sec" style="margin-top:8px"><span>${p.thesis?'المحطات والمواعيد':'الرسوم والإجراءات'}</span></div>${tasks.map(t=>tkRow({t,p,c:null,sc:'p:'+p.id})).join('')||'<div class="spnote">لا مواعيد بعد.</div>'}${tkForm('p:'+p.id,p.thesis?TK_TH:TK_PRG)}
  <div class="row" style="justify-content:flex-end;margin-top:6px"><a class="spnote" style="cursor:pointer" data-act="prg_edit" data-id="${p.id}">تعديل البرنامج</a></div></details>`}
-function lnCrs(){studyInit();const C=PREFS.courses||[];if(S.crs){const c=C.find(x=>x.id===S.crs);if(c)return crsView(c);S.crs=null}
- return `${stToday()}${stAtt()}${stUpcoming()}${PREFS.study.progs.map(progBlock).join('')}
+function lnCrs(noTop){studyInit();const C=PREFS.courses||[];if(S.crs){const c=C.find(x=>x.id===S.crs);if(c)return crsView(c);S.crs=null}
+ return `${noTop?'':stToday()+stAtt()+stUpcoming()}${PREFS.study.progs.map(progBlock).join('')}
  <div class="card"><b>⬆ ارفع الخطة الدراسية أو جدول الفصل</b><div class="spnote" style="margin:4px 0 8px">صورة أو PDF؛ يستخرج التطبيق المساقات وأيام المحاضرات وساعاتها والاختبارات، ثم تراجعها قبل اعتمادها.</div>
  <select id="sp_p" class="f">${PREFS.study.progs.filter(p=>!p.thesis).map(p=>`<option value="${p.id}">${esc(p.uni)} › ${esc(p.deg)} › ${esc(p.major)}</option>`).join('')}</select>
  <label class="btn ai w" style="display:block;text-align:center;width:100%;margin-top:8px;cursor:pointer" id="sp_lbl">${ic('spark')} اختر الملف<input id="sp_f" type="file" accept="image/*,application/pdf" hidden></label></div>
@@ -321,12 +321,12 @@ function crsView(c){const L=crsItems(c),cards=L.reduce((n,i)=>n+(i.qa||[]).lengt
  <div class="two" style="margin-top:8px"><button class="btn s" data-act="crs_upd" data-id="${c.id}">حفظ</button><button class="btn g" data-act="crs_del" data-id="${c.id}">حذف المساق</button></div></details>`}
 async function calTo(){await calStatus();const c=CALST||{};if(c.google&&c.google.acc)return 'google';if(c.icloud&&c.icloud.ready)return 'icloud';return null}
 async function tkCal(x){const to=await calTo();if(!to)throw new Error('اربط تقويم Google من الإعدادات أولاً');const t=x.t,k=TK[t.k]||TK.proc,exam=['mid','fin','quiz'].includes(t.k);
- const p=x.p||(x.c&&stProg(x.c.prog));const ev={title:`${k[0]} ${t.t&&t.t!==k[1]?k[1]+': '+t.t:k[1]}${x.c?' — '+x.c.name:p?' — '+p.uni:''}`,start:tkDue(t),allDay:!t.time,dur:exam?120:60,alarms:t.time?[1440,120]:[1440],location:exam&&p&&p.loc?p.loc:'',notes:'من «دراستي» في معين المعرفة'};
+ const p=x.p||(x.c&&stProg(x.c.prog));const ev={title:`${k[0]} ${t.t&&t.t!==k[1]?k[1]+': '+t.t:k[1]}${x.c?' — '+x.c.name:p?' — '+p.uni:''}`,start:tkDue(t),allDay:!t.time,dur:exam?120:60,alarms:t.time?[1440,120]:[1440],location:exam&&p&&p.loc?p.loc:'',notes:'من «الدراسة الجامعية» في معين المعرفة'};
  const r=await calApi('add',{target:to,event:ev});t.cal=r.id||true;return r}
 async function slCal(c){const to=await calTo();if(!to)throw new Error('اربط تقويم Google من الإعدادات أولاً');const p=stProg(c.prog),tm=stTerm(c.term);let n=0;
  for(const s of (c.slots||[])){if(s.cal)continue;let day=sod();if(tm&&tm.start&&new Date(tm.start+'T00:00').getTime()>day)day=new Date(tm.start+'T00:00').getTime();while(new Date(day).getDay()!==+s.d)day+=DAY;
   const until=tm&&tm.end?';UNTIL='+tm.end.replace(/-/g,'')+'T235959Z':'';const loc=/أونلاين|online|zoom|teams/i.test(s.room||'')?'':(p&&p.loc?p.loc:'');
-  const ev={title:'🎓 '+c.name+(s.room?' · '+s.room:''),start:day+hm(s.s)*6e4,dur:Math.max(30,hm(s.e||s.s)-hm(s.s))||60,alarms:[30],rrule:'WEEKLY;BYDAY='+WDC[s.d]+until,location:loc,notes:'محاضرة أسبوعية — من «دراستي» في معين المعرفة'};
+  const ev={title:'🎓 '+c.name+(s.room?' · '+s.room:''),start:day+hm(s.s)*6e4,dur:Math.max(30,hm(s.e||s.s)-hm(s.s))||60,alarms:[30],rrule:'WEEKLY;BYDAY='+WDC[s.d]+until,location:loc,notes:'محاضرة أسبوعية — من «الدراسة الجامعية» في معين المعرفة'};
   await calApi('add',{target:to,event:ev});s.cal=true;n++}return n}
 function imgToJpeg(f){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.85))};im.onerror=rej;im.src=URL.createObjectURL(f)})}
 const fileB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});

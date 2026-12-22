@@ -1,4 +1,4 @@
-/* ---------- ماليّتي: أرشيف الفواتير (v2.11) ----------
+/* ---------- الإدارة المالية: أرشيف الفواتير (v2.11) ----------
    كل فاتورة بطاقة مقفلة في «المكتبة الشخصية ← المالية والتركة ← الفواتير»، وفهرسها في PREFS.fin.invs.
    الصورة تُقصّ وتُقوَّم بزوايا يحدّدها الذكاء، ويُرفع تباينها، ويُفحص وضوحها قبل الحفظ. */
 const INV_TP='الفواتير';
@@ -75,7 +75,7 @@ function sheetInvArc(){const I=invIdx(),F0=FIN.invF||(FIN.invF={y:'',e:'',k:''})
  ${W.length?`<div class="sec"><span>⏰ مشتريات بانتظار فاتورتها (${W.length})</span></div><div class="wl">${W.slice(0,10).map(x=>`<div class="wi"><span class="wiq">${finCatE(x.cat)}</span><span class="wit"><b>${esc(x.note||x.cat)}</b><small>${finDay(x.ts)} · ${finFmt(x.amount)}</small></span><button class="tbp" data-act="inv_for" data-id="${x.id}">📷 أضفها</button></div>`).join('')}</div>`:''}
  ${I.length?`<div class="chips" style="margin-top:12px"><button type="button" class="chip ${!F0.y?'on':''}" data-act="inv_f" data-f="y" data-v="">كل السنوات</button>${yrs.map(y=>`<button type="button" class="chip ${F0.y===y?'on':''}" data-act="inv_f" data-f="y" data-v="${y}">${y}</button>`).join('')}</div>
  <div class="chips"><button type="button" class="chip ${!F0.e?'on':''}" data-act="inv_f" data-f="e" data-v="">كل البيوت</button>${finSet().ents.map(e=>`<button type="button" class="chip ${F0.e===e.id?'on':''}" data-act="inv_f" data-f="e" data-v="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div>
- ${L.length?INV_K.filter(([k])=>g[k]).map(([k,t,e])=>`<div class="sec"><span>${e} ${t}</span><small class="muted">${g[k].length} · ${finFmt(g[k].reduce((s,v)=>s+(+v.a||0),0))}</small></div><div class="wl">${g[k].sort((a,b)=>(b.d||'').localeCompare(a.d||'')).map(invRow).join('')}</div>`).join(''):`<div class="spnote">لا فواتير بهذه التصفية.</div>`}`:`<div class="emp"><div class="emi">🧾</div><b>الأرشيف فارغ</b><p>صوّر أول فاتورة، أو سجّل شراءً في ماليّتي وسأسألك عن فاتورته.</p></div>`}`)}
+ ${L.length?INV_K.filter(([k])=>g[k]).map(([k,t,e])=>`<div class="sec"><span>${e} ${t}</span><small class="muted">${g[k].length} · ${finFmt(g[k].reduce((s,v)=>s+(+v.a||0),0))}</small></div><div class="wl">${g[k].sort((a,b)=>(b.d||'').localeCompare(a.d||'')).map(invRow).join('')}</div>`).join(''):`<div class="spnote">لا فواتير بهذه التصفية.</div>`}`:`<div class="emp"><div class="emi">🧾</div><b>الأرشيف فارغ</b><p>صوّر أول فاتورة، أو سجّل شراءً في الإدارة المالية وسأسألك عن فاتورته.</p></div>`}`)}
 function sheetInvView(id){const v=invIdx().find(x=>x.id===id);if(!v)return;const it=S.items.find(i=>i.id===id),K=invK(v.k),E=finEnt(v.e);
  openSheet(`<div class="hd"><h2>${K[2]} ${esc(v.m)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${it?mView(it.media):''}
@@ -107,7 +107,7 @@ async function invBuildPdf(list,title){const {PDFDocument}=await pdfLib();const 
  if(miss)toast('تعذّر تضمين '+miss+' فاتورة');return new Blob([await doc.save()],{type:'application/pdf'})}
 async function invShare(blob,name){const f=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}download(name,blob)}
 function sheetInvMail(){const url=CFG.SUPABASE_URL+'/rest/v1/rpc/fin_inv_add';
- const gs=`// ماليّتي — يرسل فواتير البريد إلى أرشيف الفواتير، مرة كل يوم
+ const gs=`// الإدارة المالية — يرسل فواتير البريد إلى أرشيف الفواتير، مرة كل يوم
 const TOKEN = 'ضع_رمزك_هنا'; // الرمز نفسه الذي في «الربط الآلي»
 const URL = '${url}';
 const KEY = '${CFG.SUPABASE_ANON_KEY}';
