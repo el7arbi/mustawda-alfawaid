@@ -303,7 +303,7 @@ async function sync(){
 }
 async function pull(){
  let data=[],error=null;for(let from=0;;from+=1000){const r=await sb.from('fawaid').select('*').order('created').order('id').range(from,from+999);if(r.error){error=r.error;break}data=data.concat(r.data||[]);if(!r.data||r.data.length<1000)break}
- if(error){cstat='err';console.error(error);return}
+ PULLED=true;if(error){cstat='err';console.error(error);return}
  await prefsLoad();const remote=data.map(unrow);synced={};remote.forEach(r=>synced[r.id]=sig(r));
  let tomb=new Set();try{for(let from=0;;from+=1000){const t=await sb.from('fawaid_tomb').select('id').range(from,from+999);if(t.error||!t.data)break;t.data.forEach(x=>tomb.add(x.id));if(t.data.length<1000)break}}catch(e){}
  const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id)&&!tomb.has(i.id));
@@ -799,7 +799,12 @@ function shView(l){const m=srtGet(),nf=(S.formF?1:0)+(S.stF?1:0),tm=m==='topic';
  ${S.nbF&&tm&&!S.q&&l.length?shTip(l):''}
  ${S.nbF?boxesHTML():''}
  ${S.selMode?`<div class="selbar"><span>${S.sel.size} محددة</span><span style="margin-right:auto"></span><a data-act="selall" style="cursor:pointer">تحديد الكل</a>${S.sel.size?`<a data-act="cp_many" style="cursor:pointer">نسخ</a>`:''}<a data-act="tab" data-t="studio" style="cursor:pointer;font-weight:700">إلى الاستوديو ‹</a></div>`:''}
- ${S.favV&&!S.fieldF&&!S.q?(l.length?favList(l):'<div class="empty" style="text-align:center;padding:30px 10px;color:var(--muted)">لا مفضلة بعد. انقر ☆ في أي بطاقة، أو اسحبها واختر «مفضلة».</div>'):(()=>{const v=vwGet('item'),R=v==='list'?itemRow:v==='grid'?itemTile:itemCard;return srtList(l,v,R)})()}${!S.favV&&l.length>S.lim?`<button class="btn g w more" data-act="more" style="margin-top:10px">عرض المزيد (${l.length-S.lim} متبقية)</button>`:''}`}
+ ${!l.length?shEmpty():S.favV&&!S.fieldF&&!S.q?(l.length?favList(l):'<div class="empty" style="text-align:center;padding:30px 10px;color:var(--muted)">لا مفضلة بعد. انقر ☆ في أي بطاقة، أو اسحبها واختر «مفضلة».</div>'):(()=>{const v=vwGet('item'),R=v==='list'?itemRow:v==='grid'?itemTile:itemCard;return srtList(l,v,R)})()}${!S.favV&&l.length>S.lim?`<button class="btn g w more" data-act="more" style="margin-top:10px">عرض المزيد (${l.length-S.lim} متبقية)</button>`:''}`}
+function shEmpty(){if(cloud&&user&&!PULLED&&!S.items.length)return `<div class="skl" aria-label="يجري التحميل">${'<div class="sk"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>'.repeat(4)}</div>`;
+ if(S.q)return `<div class="emp"><div class="emi">🔍</div><b>لا نتائج لـ«${esc(S.q)}»</b><p>جرّب كلمة أخرى${S.fieldF||S.nbF||S.favV?'، أو ابحث في كل فوائدك':''}.</p>${S.fieldF||S.nbF||S.favV?`<button class="btn" data-act="emp_all">ابحث في كل الفوائد</button>`:''}</div>`;
+ if(S.stF||S.formF)return `<div class="emp"><div class="emi">⚲</div><b>لا بطاقات بهذه التصفية</b><p>غيّر التصفية أو ألغِها لترى كل بطاقات المكان.</p><button class="btn" data-act="emp_clr">إلغاء التصفية</button></div>`;
+ if(S.favV)return `<div class="emp"><div class="emi">⭐</div><b>لا مفضلة بعد</b><p>انقر ☆ في قائمة أي بطاقة، أو اسحبها واختر «مفضلة»، فتجتمع هنا.</p></div>`;
+ return `<div class="emp"><div class="emi">${S.nbF?shelfE(S.nbF):S.fieldF?libE(S.fieldF):'📚'}</div><b>${S.nbF?'هذا الرف ينتظر أول فائدة':S.fieldF?'هذه المكتبة ينتظرها أول فائدة':'مكتبتك تنتظر أول فائدة'}</b><p>كل فائدة تقيّدها اليوم رصيد تعود إليه غداً.</p><button class="btn ai" data-act="new">＋ أضف أول فائدة${S.nbF?' هنا':''}</button></div>`}
 function shTip(l){if(!l.some(i=>subjOf(i).length))return srtTopicBox(l);const n=l.filter(i=>!subjOf(i).length).length;
  return `<div class="tipl"><button type="button" class="tbp" data-act="vm_open">🏷️ الموضوعات</button>${n?`<span>${n} بلا موضوع</span>${S.aiOn?`<button type="button" class="tbp ai" data-act="subj_ai" ${SRTBUSY?'disabled':''}>${SRTBUSY?'يقترح…':'✨ اقترح'}</button>`:''}`:''}</div>`}
 function sheetLibSwitch(){const used=DOMAINS.filter(d=>S.items.some(i=>i.field===d.n)),c={};S.items.forEach(i=>{c[i.field]=(c[i.field]||0)+1});
@@ -838,7 +843,7 @@ function sheetPeek(id){const i=S.items.find(x=>x.id===id);if(!i)return;
  <div class="row" style="gap:8px;margin-top:12px"><button class="btn w" style="flex:2" data-act="pk_open" data-id="${id}">فتح البطاقة</button><button class="btn g" style="flex:1" data-act="it_more" data-id="${id}">⋯ خيارات</button></div>`)}
 function sheetItMore(id){const i=S.items.find(x=>x.id===id);if(!i)return;const r=(a,e,t,c)=>`<button type="button" class="swr${c?' dng':''}" data-act="${a}" data-id="${id}"><span class="swi">${e}</span><span class="swn">${t}</span></button>`;
  openSheet(`<div class="hd"><h2 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ttlOf(i)||'البطاقة')}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="swl">${r('edit','✏️','تعديل')}${isVault(i)?'':r('mv_item','📂','نقل إلى رف آخر')}${r('i_copy','⧉','نسخ')}${r('it_favm',i.fav?'★':'☆',i.fav?'إزالة من المفضلة':'إضافة إلى المفضلة')}${r('it_delm','🗑','حذف','d')}</div>`)}
-function shActs(){Object.assign(A,{sh_find:()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{const q=$('#q');if(q)q.focus()},350)},fav_open:()=>{S.tab='lib';S.favV=true;S.fieldF='';S.nbF='';S.topicF='';S.q='';S.inbox=null;S.sciShow=null;S.stF='';S.formF='';S.subjF='';render();scrollTo(0,0)},fav_f:d=>{S.fieldF=d.f;render();scrollTo(0,0)},pk_open:d=>{closeSheet();setTimeout(()=>sheetItem(d.id),60)},it_favs:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;i.fav=!i.fav;i.updated=Date.now();save();render();toast(i.fav?'أُضيفت إلى المفضلة ★':'أُزيلت من المفضلة')},it_delm:d=>{closeSheet();setTimeout(()=>A.it_del(d),60)},it_more:d=>sheetItMore(d.id),it_favm:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;i.fav=!i.fav;i.updated=Date.now();save();closeSheet();render()},sh_switch:()=>sheetShSwitch(),sw_nb:d=>{closeSheet();S.favV=false;S.nbF=d.f;S.topicF='';S.q='';S.lim=40;render();scrollTo(0,0)},sw_lib:d=>{closeSheet();S.favV=false;S.fieldF=d.f;S.nbF='';S.topicF='';S.q='';S.lim=40;render();scrollTo(0,0)},
+function shActs(){Object.assign(A,{emp_all:()=>{const q=S.q;S.fieldF='';S.nbF='';S.topicF='';S.favV=false;S.q=q;render()},emp_clr:()=>{S.stF='';S.formF='';render()},sh_find:()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{const q=$('#q');if(q)q.focus()},350)},fav_open:()=>{S.tab='lib';S.favV=true;S.fieldF='';S.nbF='';S.topicF='';S.q='';S.inbox=null;S.sciShow=null;S.stF='';S.formF='';S.subjF='';render();scrollTo(0,0)},fav_f:d=>{S.fieldF=d.f;render();scrollTo(0,0)},pk_open:d=>{closeSheet();setTimeout(()=>sheetItem(d.id),60)},it_favs:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;i.fav=!i.fav;i.updated=Date.now();save();render();toast(i.fav?'أُضيفت إلى المفضلة ★':'أُزيلت من المفضلة')},it_delm:d=>{closeSheet();setTimeout(()=>A.it_del(d),60)},it_more:d=>sheetItMore(d.id),it_favm:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;i.fav=!i.fav;i.updated=Date.now();save();closeSheet();render()},sh_switch:()=>sheetShSwitch(),sw_nb:d=>{closeSheet();S.favV=false;S.nbF=d.f;S.topicF='';S.q='';S.lim=40;render();scrollTo(0,0)},sw_lib:d=>{closeSheet();S.favV=false;S.fieldF=d.f;S.nbF='';S.topicF='';S.q='';S.lim=40;render();scrollTo(0,0)},
  srt_menu:()=>sheetSrtMenu(),srt_pick:d=>{PREFS.srt=Object.assign({},PREFS.srt||{},{[srtKey()]:d.k});prefsSave();closeSheet();render()},
  flt_open:()=>sheetFlt(),flt_set:d=>{if(d.k==='form')S.formF=d.v;else S.stF=d.v;render();sheetFlt()}})}
 /* فهرس الحروف الجانبي على طريقة جهات الاتصال: انقر أو اسحب بإصبعك */
@@ -1155,12 +1160,13 @@ function authView(){return `<div style="padding:30px 0 10px;text-align:center"><
  <label class="l">كلمة المرور</label><input id="a_pass" class="f" type="password" dir="ltr" autocomplete="current-password">
  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="login">دخول</button><button class="btn g" style="flex:1" data-act="signup">حساب جديد</button></div><div id="a_msg" style="display:none;margin-top:14px;padding:12px 14px;border:1px solid;border-radius:14px;font-size:14px;line-height:1.7"></div><div style="text-align:center;margin-top:12px"><a href="#" data-act="resend" style="color:var(--muted);font-size:13px">أعد إرسال رسالة التأكيد</a></div></div>
  <div style="text-align:center;font-size:13px;color:var(--muted)">فوائدك تُحفظ في حسابك الخاص ولا يراها أحد غيرك.</div>`}
+let PGKEY=null,PULLED=false;
 function render(){if(S.tab!=='home')HED=false;if(S.tab!=='lib')S.favV=false;if(LED&&!ledOn())LED=null;
  if(cloud&&!user){$('#top').innerHTML='';$('#tabs').innerHTML='';$('#app').innerHTML=authView();return}
  chrome();if(document.body.dataset.tab!==S.tab){const ap=$('#app');if(ap){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}}document.body.dataset.tab=S.tab;
  const v=({home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview,cal:vCal,learn:vLearn,inbox:vInbox}[S.tab]||vHome)();
  const keep=document.activeElement&&document.activeElement.id==='q';
- $('#app').innerHTML=v;hydrate($('#app'));
+ $('#app').innerHTML=v;hydrate($('#app'));{const k=[S.tab,S.fieldF,S.nbF,S.topicF,S.favV?1:0,S.inbox||'',S.lnSec||'',S.stSec||''].join('|');if(k!==PGKEY){const ap=$('#app');if(PGKEY!==null){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}PGKEY=k}}
  if(keep){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
 /* ---------- sheet ---------- */
@@ -2496,8 +2502,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='2.07';
+const APP_VER='2.08';
 const CHLOG=[
+['2.08','22 ديسمبر 2026','لمسات أخيرة على التجربة',['انتقال ناعم عند الدخول إلى رف أو مكتبة أو صفحة، واستجابة لمسية خفيفة للأزرار والبطاقات والمربعات (وتتوقف الحركات إذا فعّلت «تقليل الحركة» في جهازك)','شاشات فارغة واضحة بدل الفراغ: رف بلا فوائد يدعوك لأول إضافة، وبحث بلا نتائج يقترح البحث في كل الفوائد، وتصفية بلا نتائج تعرض إلغاءها','هياكل رمادية متحركة مكان البطاقات أثناء التحميل الأول، ومكان الصور حتى تظهر','مراجعة التباين: النص الثانوي في مظهر «كُنّاشة» صار أوضح على خلفيته']],
 ['2.07','22 ديسمبر 2026','رفوف أغنى ورأس ثابت',['مربعات المكتبات والرفوف والمجلدات صار فيها تاريخ آخر إضافة، وشريط رفيع يبيّن نسبة البطاقات الموثّقة أو الجاهزة للنشر فيها','رأس الرف والمكتبة والمفضلة يبقى ظاهراً أعلى الشاشة عند التمرير ويصغر، وتظهر فيه أيقونتا البحث والتصفية لتصل إليهما دون الرجوع إلى أعلى']],
 ['2.06','22 ديسمبر 2026','المفضلة',['«⭐ المفضلة» في القائمة الرئيسية فوق المكتبات، وفي أعلى صفحة المكتبات: تجتمع فيها كل فائدة نجّمتها، موزعة بحسب المكتبة، مع شريط لاختيار مكتبة بعينها']],
 ['2.05','22 ديسمبر 2026','بطاقات بلمسة احترافية',['اسحب البطاقة يميناً أو يساراً فتظهر خلفها أوامر سريعة: نقل، ومفضلة، وحذف؛ وتُغلق بنقرة','اضغط على البطاقة ضغطة مطولة فتظهر معاينة كاملة لنصها دون فتح صفحتها، ومنها تفتحها أو تصل إلى خياراتها','شكل أهدأ للبطاقة: شريط رفيع على جانبها بلون مكتبتها، ونص لا يتجاوز ثلاثة أسطر، وشارات أصغر بلون موحد']],
