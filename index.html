@@ -175,6 +175,15 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .capture .ic{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--primary);display:grid;place-items:center}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .vmlink{margin:0 0 8px;font-size:13px}.vmr{gap:6px;align-items:center}.vmc{margin-bottom:6px}.vmq{border-color:var(--accent,#7dd3fc)}
+.shhd{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--surface);margin:6px 0 10px}
+.shbk{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}.shbk .i{width:20px;height:20px}
+.shhd .shbig{width:52px;height:52px}.shhd .shemo{width:52px;font-size:30px}
+.shsw{flex:1;min-width:0;text-align:right;background:none;border:0;color:inherit;display:flex;flex-direction:column;gap:2px;padding:4px 2px;cursor:pointer;font-family:inherit}.shsw b{font-size:18px;line-height:1.3}.shsw small{color:var(--muted);font-size:13px}.shcar{color:var(--primary)}
+.srow{display:flex;gap:8px;align-items:stretch;margin:0 0 10px}.srow .searchbar{flex:1;margin:0;min-width:0}
+.tb{flex:none;width:58px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:17px;line-height:1;cursor:pointer;font-family:inherit}.tb small{font-size:11px;color:var(--muted)}
+.shtb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}.tbp{min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font-size:14px;font-family:inherit;cursor:pointer;white-space:nowrap}.tbp.on{border-color:var(--primary);color:var(--primary)}.tbp.ai{border-color:transparent;background:linear-gradient(90deg,#5b3fd1,#0ab3d6);color:#fff}.shtb .vwseg{height:40px}.shtb .cnt{margin-inline-start:auto;color:var(--muted);font-size:13px}
+.tipl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 10px}.tipl .tbp{min-height:36px;font-size:13px}
+.swl{display:flex;flex-direction:column;gap:6px}.swr{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;text-align:right;font-size:15px;font-family:inherit;cursor:pointer}.swr.on{border-color:var(--primary)}.swi{width:28px;text-align:center;font-size:20px;flex:none}.swi .shimg{width:26px;height:26px}.swn{flex:1}.swr small{color:var(--muted)}
 .subjc{display:flex;flex-wrap:wrap;gap:6px}.subjc .chip{font-size:13px;padding:4px 11px}.subjc .subjtg{border-style:dashed;color:var(--muted)}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 13px;font-size:14px;cursor:pointer;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
 .chip.on{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
@@ -1499,6 +1508,7 @@ function vLib(){
  {const fk=S.fieldF+'|'+S.nbF;if(S._fk!==fk){S._fk=fk;S.formF=''}if(S.fieldF||S.nbF)S.subjF=''}
  const l=S.items.filter(matches).slice().reverse();if(S.inbox)l.sort((a,b)=>pendHas(b)-pendHas(a));if(S.nbF===FU_NB)l.sort((a,b)=>(fuOpen(a)?a.fu.due:9e15)-(fuOpen(b)?b.fu.due:9e15));
  const used=DOMAINS.filter(d=>S.items.some(i=>i.field===d.n));
+ if(shLvl())return shView(l);
  return `${libBack()}<div class="searchbar">${ic('search')}<input id="q" placeholder="ابحث في الفوائد والمصادر والرفوف…" value="${esc(S.q)}" type="search"></div>
  <div class="row" style="gap:8px;margin:0 0 10px"><button class="btn ai" style="flex:1" data-act="ask_open">💬 اسأل مكتبتك</button><button class="btn g" data-act="glos_open">📖 معجمي</button></div>
  <div class="scroll"><span class="chip ${!S.fieldF?'on':''}" data-act="field" data-f="">الكل</span>${used.map(d=>`<span class="chip ${S.fieldF===d.n?'on':''}" data-act="field" data-f="${esc(d.n)}">${libE(d.n)} ${esc(d.n)}</span>`).join('')}</div>
@@ -1514,6 +1524,37 @@ function vLib(){
  <div class="row" style="justify-content:space-between;align-items:center;margin:2px 0 8px;gap:8px"><span style="font-size:13px;color:var(--muted)">${l.length} نتيجة</span><span style="flex:1"></span>${l.length?vwSeg('item',vwGet('item'),VW_ITEM):''}<a style="color:var(--primary);cursor:pointer;font-size:14px" data-act="selmode">${S.selMode?'إلغاء التحديد':'تحديد'}</a></div>
  ${S.selMode?`<div class="selbar"><span>${S.sel.size} محددة</span><span style="margin-right:auto"></span><a data-act="selall" style="cursor:pointer">تحديد الكل</a>${S.sel.size?`<a data-act="cp_many" style="cursor:pointer">نسخ</a>`:''}<a data-act="tab" data-t="studio" style="cursor:pointer;font-weight:700">إلى الاستوديو ‹</a></div>`:''}
  ${(()=>{const v=vwGet('item'),R=v==='list'?itemRow:v==='grid'?itemTile:itemCard;return srtList(l,v,R)})()}${l.length>S.lim?`<button class="btn g w more" data-act="more" style="margin-top:10px">عرض المزيد (${l.length-S.lim} متبقية)</button>`:''}`}
+/* ---------- شاشة الرف المنظمة (v2.03) ---------- */
+const shLvl=()=>S.tab==='lib'&&S.fieldF&&S.nbF&&!S.inbox&&!S.sciShow&&!(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF));
+function shHead(){const p=shImg(S.fieldF,S.nbF);const em=p?`<img class="shbig" data-sp="${esc(p)}" alt="">`:`<span class="shemo">${shelfE(S.nbF)}</span>`;const hasI=p||S.items.some(i=>i.field===S.fieldF&&i.notebook===S.nbF&&(i.media||[]).some(m=>m.k==='img'&&m.p));
+ return `<div class="shhd"><button type="button" class="shbk" data-act="lib_back" aria-label="رجوع إلى ${esc(S.topicF?S.nbF:S.fieldF)}">${ic('chev')}</button>${hasI?`<button type="button" class="shemb" data-act="shimg_pick" aria-label="صورة الرف">${em}<span class="shcam">🖼</span></button>`:em}<button type="button" class="shsw" data-act="sh_switch" aria-label="تنقل بين الرفوف والمكتبات"><b>${esc(S.nbF)}</b><small>${libE(S.fieldF)} ${esc(S.fieldF)} <span class="shcar">▾</span></small></button>${S.nbF===SORT_SH?`<button class="btn ai" data-act="srt_open">✨ فرز</button>`:''}</div>`}
+function shView(l){const m=srtGet(),nf=(S.formF?1:0)+(S.stF?1:0),tm=m==='topic';
+ return `${shHead()}
+ <div class="srow"><div class="searchbar">${ic('search')}<input id="q" placeholder="ابحث في هذا الرف…" value="${esc(S.q)}" type="search"></div><button type="button" class="tb" data-act="ask_open" aria-label="اسأل مكتبتك"><span>💬</span><small>اسأل</small></button><button type="button" class="tb" data-act="glos_open" aria-label="معجمي"><span>📖</span><small>معجمي</small></button></div>
+ ${subjBan()}${tpfRow()}${S.topicF&&!S.nbF?'':''}
+ <div class="shtb"><button type="button" class="tbp" data-act="srt_menu" aria-label="الترتيب">${SRT[m]?SRT[m][0]+' '+SRT[m][1]:'⇅ ترتيب'} ▾</button><button type="button" class="tbp ${nf?'on':''}" data-act="flt_open" aria-label="تصفية">⚲ تصفية${nf?' ('+nf+')':''}</button>${l.length?vwSeg('item',vwGet('item'),VW_ITEM):''}<button type="button" class="tbp ${S.selMode?'on':''}" data-act="selmode">${S.selMode?'✕ إلغاء':'☑ تحديد'}</button><span class="cnt">${l.length} بطاقة</span></div>
+ ${S.formF||S.stF?`<div class="tipl">${S.formF?`<button class="tbp on" data-act="form_f" data-f="">${(FORMS[S.formF]||['🧩'])[0]} ${esc(S.formF)} ✕</button>`:''}${S.stF?`<button class="tbp on" data-act="stf" data-s="">${(STAGES.find(x=>x[0]===S.stF)||['','',''])[2]} ${esc((STAGES.find(x=>x[0]===S.stF)||['',S.stF])[1])} ✕</button>`:''}</div>`:''}
+ ${tm&&!S.q&&l.length?shTip(l):''}
+ ${boxesHTML()}
+ ${S.selMode?`<div class="selbar"><span>${S.sel.size} محددة</span><span style="margin-right:auto"></span><a data-act="selall" style="cursor:pointer">تحديد الكل</a>${S.sel.size?`<a data-act="cp_many" style="cursor:pointer">نسخ</a>`:''}<a data-act="tab" data-t="studio" style="cursor:pointer;font-weight:700">إلى الاستوديو ‹</a></div>`:''}
+ ${(()=>{const v=vwGet('item'),R=v==='list'?itemRow:v==='grid'?itemTile:itemCard;return srtList(l,v,R)})()}${l.length>S.lim?`<button class="btn g w more" data-act="more" style="margin-top:10px">عرض المزيد (${l.length-S.lim} متبقية)</button>`:''}`}
+function shTip(l){if(!l.some(i=>subjOf(i).length))return srtTopicBox(l);const n=l.filter(i=>!subjOf(i).length).length;
+ return `<div class="tipl"><button type="button" class="tbp" data-act="vm_open">🏷️ الموضوعات</button>${n?`<span>${n} بلا موضوع</span>${S.aiOn?`<button type="button" class="tbp ai" data-act="subj_ai" ${SRTBUSY?'disabled':''}>${SRTBUSY?'يقترح…':'✨ اقترح'}</button>`:''}`:''}</div>`}
+function sheetShSwitch(){const nbs=(()=>{const c={};S.items.forEach(i=>{if(i.field===S.fieldF&&i.notebook)c[i.notebook]=(c[i.notebook]||0)+1});const no=(PREFS.nbOrder||{})[S.fieldF]||((SHELVES.find(d=>d.n===S.fieldF)||{}).nb)||[];return Object.keys(c).sort((a,b)=>(no.indexOf(a)+1||99)-(no.indexOf(b)+1||99)).map(n=>[n,c[n]])})();
+ const used=DOMAINS.filter(d=>S.items.some(i=>i.field===d.n));
+ openSheet(`<div class="hd"><h2>${libE(S.fieldF)} ${esc(S.fieldF)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="sec"><span>الرفوف</span></div><div class="swl">${nbs.map(([n,c])=>`<button type="button" class="swr ${n===S.nbF?'on':''}" data-act="sw_nb" data-f="${esc(n)}"><span class="swi">${shelfIc(S.fieldF,n)}</span><span class="swn">${esc(n)}</span><small>${c}</small></button>`).join('')}</div>
+ <button type="button" class="btn g w" style="margin:10px 0" data-act="sw_nb" data-f="">كل رفوف «${esc(S.fieldF)}»</button>
+ <div class="sec"><span>مكتبة أخرى</span></div><div class="chips">${used.map(d=>`<button type="button" class="chip ${S.fieldF===d.n?'on':''}" data-act="sw_lib" data-f="${esc(d.n)}">${libE(d.n)} ${esc(d.n)}</button>`).join('')}</div>`)}
+function sheetSrtMenu(){const m=srtGet();openSheet(`<div class="hd"><h2>⇅ ترتيب البطاقات</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="swl">${Object.entries(SRT).map(([k,v])=>`<button type="button" class="swr ${m===k?'on':''}" data-act="srt_pick" data-k="${k}"><span class="swi">${v[0]}</span><span class="swn">${v[1]}</span>${m===k?'<small>✓</small>':''}</button>`).join('')}</div>`)}
+function sheetFlt(){const L=S.items.filter(i=>i.field===S.fieldF&&i.notebook===S.nbF),fc={},sc={};L.forEach(i=>{if(i.form)fc[i.form]=(fc[i.form]||0)+1;const g=stageOf(i);sc[g]=(sc[g]||0)+1});
+ openSheet(`<div class="hd"><h2>⚲ تصفية «${esc(S.nbF)}»</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="sec"><span>الشكل</span></div><div class="chips"><button type="button" class="chip ${!S.formF?'on':''}" data-act="flt_set" data-k="form" data-v="">الكل</button>${Object.keys(FORMS).filter(k=>fc[k]).map(k=>`<button type="button" class="chip ${S.formF===k?'on':''}" data-act="flt_set" data-k="form" data-v="${esc(k)}">${FORMS[k][0]} ${esc(k)} <small>${fc[k]}</small></button>`).join('')||'<span class="muted" style="font-size:13px">لا أشكال محددة في هذا الرف</span>'}</div>
+ <div class="sec"><span>مرحلة الفائدة</span></div><div class="chips"><button type="button" class="chip ${!S.stF?'on':''}" data-act="flt_set" data-k="st" data-v="">الكل</button>${STAGES.map(([k,n,e])=>`<button type="button" class="chip ${S.stF===k?'on':''}" data-act="flt_set" data-k="st" data-v="${k}">${e} ${n} <small>${sc[k]||0}</small></button>`).join('')}</div>
+ <button type="button" class="btn w" style="margin-top:14px" data-act="close">عرض ${S.items.filter(matches).length} بطاقة</button>`)}
+function shActs(){Object.assign(A,{sh_switch:()=>sheetShSwitch(),sw_nb:d=>{closeSheet();S.nbF=d.f;S.topicF='';S.q='';S.lim=40;render();scrollTo(0,0)},sw_lib:d=>{closeSheet();S.fieldF=d.f;S.nbF='';S.topicF='';S.q='';S.lim=40;render();scrollTo(0,0)},
+ srt_menu:()=>sheetSrtMenu(),srt_pick:d=>{PREFS.srt=Object.assign({},PREFS.srt||{},{[srtKey()]:d.k});prefsSave();closeSheet();render()},
+ flt_open:()=>sheetFlt(),flt_set:d=>{if(d.k==='form')S.formF=d.v;else S.stF=d.v;render();sheetFlt()}})}
 function sheetShelfImg(){const f=S.fieldF,nb=S.nbF;if(!f||!nb)return;const cur=shImg(f,nb);
  const ps=[...new Set(S.items.filter(i=>i.field===f&&i.notebook===nb).flatMap(i=>(i.media||[]).filter(m=>m.k==='img'&&m.p).map(m=>m.p)))].slice(0,90);
  openSheet(`<div class="hd"><h2>🖼 صورة رف «${esc(nb)}»</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -3163,7 +3204,7 @@ const SET_SECS=[
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
 const APP_VER='2.03';
 const CHLOG=[
-['2.03','22 ديسمبر 2026','رأس الرف أنظف',['زر «صورة الرف» صار أيقونة صغيرة 🖼 في زاوية رمز الرف، وتنقر الرمز لاختيار الصورة','لا تظهر الأيقونة إلا في الرفوف التي في بطاقاتها صور','إصلاح: الشريط السفلي كان ينتقل من مكانه على الآيفون عند التمرير مع نافذة مفتوحة أو عند ظهور لوحة المفاتيح؛ صارت الصفحة خلف النافذة ثابتة، ويختفي الشريط أثناء الكتابة']],
+['2.03','22 ديسمبر 2026','شاشة رف أهدأ',['زر «صورة الرف» صار أيقونة صغيرة 🖼 في زاوية رمز الرف، وتنقر الرمز لاختيار الصورة','لا تظهر الأيقونة إلا في الرفوف التي في بطاقاتها صور','شاشة الرف مرتبة في أربعة أسطر: رأس الرف (رجوع، والرمز، واسم الرف تنقره لتنتقل بين الرفوف والمكتبات)، ثم البحث مع زرَّي «اسأل» و«معجمي»، ثم شريط واحد للترتيب والتصفية والعرض والتحديد، ثم سطر الموضوعات عند الحاجة','الأشكال والمراحل داخل «⚲ تصفية» وتُعدّ فيها بطاقات الرف وحده، والزر ＋ السفلي يضيف في الرف مباشرة','إصلاح: الشريط السفلي كان ينتقل من مكانه على الآيفون عند التمرير مع نافذة مفتوحة أو عند ظهور لوحة المفاتيح؛ صارت الصفحة خلف النافذة ثابتة، ويختفي الشريط أثناء الكتابة']],
 ['2.02','22 ديسمبر 2026','قائمة موضوعات ثابتة لكل رف',['لكل رف قائمة موضوعات معتمدة تظهر في شاشة البطاقة خيارات تنقرها، ومعها خانة لموضوع جديد يُضاف إلى القائمة','تُخفى القائمة أو تُظهر بزر «كل الموضوعات / إخفاء القائمة»، فإذا أخفيتها بقيت الموضوعات المختارة وحدها ظاهرة','«اقترح مواضيعها» يختار من قائمة الرف وحدها','شاشة «🏷️ الموضوعات» في الإعدادات، ورابط «🏷️ إدارة موضوعات الرف» في العرض الموضوعي لكل رف: لكل مكتبة ورف قائمة تعدّل فيها وتضيف وتحذف، وإذا كان الموضوع في بطاقات سألتك: أغيّرها كلها إلى الاسم الجديد، أم أنقلها إلى موضوع آخر، أم أحذف الموضوع منها دون بديل','إعادة تسمية موضوع من العرض الموضوعي تحدّث القائمة أيضاً']],
 ['2.01','22 ديسمبر 2026','تعديل المكتبات بالضغطة المطولة',['اضغط ضغطة مطولة على أي مكتبة أو رف أو مجلد فتهتز القائمة في مكانها: اسحب ≡ للترتيب، و«تعديل» للاسم والرمز واللون، و⊖ للحذف مع نقل البطاقات، ثم «تم»']],
 ['2.00','22 ديسمبر 2026','الموضوعات بدل المجلدات',['لكل بطاقة «موضوعات» (واحد أو أكثر) و«شكل» (مخطط، ورقة عمل، قصة، تمرين، صورة، جدول، اقتباس) بدل المجلد، وتُعدّل من شاشة البطاقة','العرض الموضوعي يجمع البطاقات بموضوعاتها، والبطاقة ذات الموضوعين تظهر في الاثنين، و«اقترح مواضيعها» يكمل الناقص بالذكاء','الضغط على #موضوع في أي بطاقة يعرض كل بطاقاته من كل المكتبات','شريط الأشكال في الرف لعرض المخططات أو القصص وحدها']],
@@ -5310,7 +5351,7 @@ function vocabAdd(f,nb,ts){if(!f||!nb||!ts.length||isVault({field:f,notebook:nb}
 function subjActs(){Object.assign(A,{subj_vis:()=>{PREFS.subjOpen=PREFS.subjOpen===false;prefsSave();subjChipsRe()},subj_tg:d=>{const h=$('#c_subj');if(!h)return;const ts=subjOf({subj:h.value});const i=ts.indexOf(d.t);if(i>=0)ts.splice(i,1);else ts.push(d.t);h.value=subjNorm(ts.join('؛'));dirty.add('c_subj');subjChipsRe()},
  subj_add:()=>{const n=$('#c_subjn'),h=$('#c_subj');if(!n||!h)return;const v=subjNorm(n.value);if(!v){n.focus();return}h.value=subjNorm(h.value+'؛'+v);n.value='';dirty.add('c_subj');subjChipsRe()},subj_go:d=>{S.subjF=d.t;S.fieldF='';S.nbF='';S.topicF='';S.formF='';S.q='';if(typeof closeSheet==='function')try{closeSheet()}catch(e){}S.tab='lib';render();scrollTo(0,0)},
  subj_clr:()=>{S.subjF='';render()},form_f:d=>{S.formF=d.f;render()}})}
-subjActs();vmActs();
+subjActs();vmActs();shActs();
 /* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
 let LED=null,LEDLP=null;
 function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}
