@@ -585,6 +585,41 @@ async function goldprice(key) {
   const g = +j.g24; if (!(g > 50 && g < 5000)) return { status: 502, body: { error: 'تعذّر الحصول على السعر، أدخله يدوياً' } };
   return { status: 200, body: { g24: g, date: String(j.date || '').slice(0, 10), src: String(j.src || '').slice(0, 80) } };
 }
+// قائمة الرغبات (v2.11): أسئلة الأهمية، وفحص التوقيت والعروض
+const WISHQ_SYS = `يضيف رجل مسلم في الإمارات رغبة شرائية إلى قائمته. اكتب له سؤالين أو ثلاثة قصيرة جداً، يجيب عنها بالنقر، تكشف أهمية الغرض واستعجاله حقاً، بحسب نوع الغرض (جهاز، سيارة، أثاث، سفر، كتاب، ملابس...).
+- كل سؤال له خياران أو ثلاثة، لكل خيار وزن للأهمية i ووزن للاستعجال u، من -2 إلى 2.
+- اسأل عن: هل يحلّ محل شيء تعطّل، وكم مرة سيُستعمل، وهل يوجد بديل كافٍ، وهل يضرّ التأخير، وهل هو لعمل أو دراسة أو أسرة. لا تكرر المعنى.
+- استخرج الاسم المختصر والسعر التقريبي بالدرهم إن ذُكر (0 إن لم يُذكر).
+أعد JSON وحده: {"name":"","price":0,"q":[{"q":"السؤال","o":[{"t":"الخيار","i":0,"u":0}]}]}`;
+async function wishq(key, p) {
+  const t = String(p.text || '').trim().slice(0, 300); if (t.length < 2) return { status: 400, body: { error: 'اكتب الرغبة' } };
+  const { text } = await claudeOnce(key, LIGHT, WISHQ_SYS, 'الرغبة: ' + t, 900);
+  let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) {}
+  const cl = v => Math.max(-2, Math.min(2, Math.round(+v || 0)));
+  const q = (Array.isArray(j.q) ? j.q : []).slice(0, 3).map(x => ({ q: String(x.q || '').slice(0, 120), o: (Array.isArray(x.o) ? x.o : []).slice(0, 3).map(o => ({ t: String(o.t || '').slice(0, 50), i: cl(o.i), u: cl(o.u) })).filter(o => o.t) })).filter(x => x.q && x.o.length >= 2);
+  if (!q.length) return { status: 502, body: { error: 'تعذّرت الأسئلة' } };
+  return { status: 200, body: { name: String(j.name || t).slice(0, 80), price: Math.abs(+j.price || 0), q } };
+}
+const WISHCHK_SYS = `أنت مستشار شراء شخصي لرجل مسلم في الإمارات، تحكم على توقيت شراء رغبة واحدة من قائمته.
+1) ابحث في الويب عن سعرها الحالي في متاجر الإمارات المعروفة (مثل أمازون الإمارات، نون، شرف دي جي، جمبو، إيكيا، الوكلاء الرسميين)، وعن أي عرض قائم الآن.
+2) فرّق بين العرض الحقيقي (السعر أقل فعلاً من المعتاد أو من السعر قبل أسابيع، أو موسم خصومات معروف) والخصم المضخّم (سعر «قبل» مرفوع). real=true فقط إن رأيت دليلاً.
+3) احكم على التوقيت من بياناته المالية المرفقة وحدها: المتاح للصرف حتى آخر الشهر، والأقساط والمدفوعات القادمة (وما يبدأ قريباً)، ورصيد البطاقات والديون، ودرجة أهمية الرغبة واستعجالها.
+- now: الوضع يسمح دون مساس بالالتزامات ودون دَين جديد. wait: يُنتظر وقت أو عرض أفضل أو ادخار، واذكر متى في until. no: غير مناسب الآن لضغط الالتزامات أو الديون.
+- الهام والمستعجل: إن ضاق الشهر فاقترح طريقة تمويل بلا ربا (ادخار شهري، تأجيل غيره، بيع القديم). غير الهام: لا تقل now إلا إن اجتمع وضع مريح وعرض حقيقي.
+- لا تقترح الشراء بالبطاقة الائتمانية أو «اشترِ الآن وادفع لاحقاً» أو أي اقتراض.
+- save_m: مبلغ ادخار شهري مقترح إن كان الحكم wait (0 غير ذلك).
+أعد JSON وحده: {"verdict":"now|wait|no","why":"سبب في جملتين لا يزيد على 240 حرفاً ويذكر رقماً من بياناته","until":"","save_m":0,"price":0,"usual":0,"store":"","url":"","real":false,"offer":false,"note":"ملاحظة شراء قصيرة اختيارية"}`;
+async function wishchk(key, p) {
+  const w = p.w || {}; const t = String(w.t || '').slice(0, 120); if (!t) return { status: 400, body: { error: 'رغبة بلا اسم' } };
+  const content = `اليوم: ${String(p.today || '').slice(0, 10)}\nالرغبة: ${t}\nالسعر التقريبي الذي ذكره: ${+w.p || 'غير محدد'}\nالتصنيف: ${String(w.q || '').slice(0, 40)}\nملاحظته: ${String(w.note || '').slice(0, 300)}\nالمتاح للصرف حتى آخر الشهر: ${Math.round(+(p.safe && p.safe.v) || 0)} (الدخل ${Math.round(+(p.safe && p.safe.inc) || 0)}، المستحق قبل آخر الشهر ${Math.round(+(p.safe && p.safe.due) || 0)})\nمجموع الديون: ${Math.round(+p.debt || 0)}\n\nبياناتي:\n${JSON.stringify(p.ctx || {}).slice(0, 26000)}`;
+  const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 4 }];
+  const { text, seen } = await claudeOnce(key, MAIN, WISHCHK_SYS, content, 1500, tools);
+  let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) {}
+  const v = ['now', 'wait', 'no'].includes(j.verdict) ? j.verdict : null; if (!v || !j.why) return { status: 502, body: { error: 'تعذّر الفحص الآن' } };
+  const norm = u => String(u || '').replace(/[#?].*$/, '').replace(/\/$/, '');
+  const url = j.url && /^https:\/\//.test(j.url) && seen.has(norm(j.url)) ? String(j.url).slice(0, 500) : '';
+  return { status: 200, body: { verdict: v, why: String(j.why).slice(0, 300), until: String(j.until || '').slice(0, 80), save_m: Math.abs(+j.save_m || 0), price: Math.abs(+j.price || 0), usual: Math.abs(+j.usual || 0), store: String(j.store || '').slice(0, 60), url, real: !!j.real && !!url, offer: !!j.offer && !!j.real && !!url, note: String(j.note || '').slice(0, 200), searched: seen.size } };
+}
 async function tplinfer(key, p) {
   if (!Array.isArray(p.samples) || p.samples.length < 2) return { status: 400, body: { error: 'يحتاج المجلد بطاقتين على الأقل' } };
   const { text } = await claudeOnce(key, MAIN, TPL_SYS, `المجلد: ${String(p.path || '').slice(0, 300)}\n\n${hcSamples(p.samples)}`, 1200);
@@ -646,6 +681,8 @@ module.exports = async (req, res) => {
     if (mode === 'fintip') { const o = await fintip(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finrep') { const o = await finrep(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finaecb') { const o = await finaecb(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'wishq') { const o = await wishq(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'wishchk') { const o = await wishchk(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'goldprice') { const o = await goldprice(key); return res.status(o.status).json(o.body); }
     if (mode === 'herecard') { const o = await herecard(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'shelftopics') { const o = await shelftopics(key, payload); return res.status(o.status).json(o.body); }
