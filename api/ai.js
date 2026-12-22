@@ -530,6 +530,18 @@ async function finadv(key, p) {
   const { text } = await claudeOnce(key, MAIN, FINADV_SYS, `بياناتي المالية (ملخصة):\n${ctx}\n\n${hist ? 'ما سبق من الحوار:\n' + hist + '\n\n' : ''}سؤالي: ${q}`, 2500);
   return { status: 200, body: { text: String(text || '').trim() } };
 }
+const FINTIP_SYS = `أنت مستشار مالي شخصي لرجل مسلم يعيش في الإمارات، تكتب له «نصيحة اليوم» من واقع بياناته المرفقة وحدها.
+- نصيحة واحدة عملية يستطيع تنفيذها اليوم أو هذا الأسبوع، مبنية على رقم محدد من بياناته (اذكر الرقم).
+- نوّع بين الأيام: الادخار، وضبط بند تجاوز ميزانيته، والاستعداد لدفعة قادمة، والديون، والاشتراكات، والصدقة والزكاة، والتخطيط للأسرة.
+- لا تقترح الاقتراض بفائدة ولا منتجات ربوية، ولا تنصح بشراء أسهم أو أصول بعينها.
+- أعد JSON وحده: {"h":"عنوان قصير من 2 إلى 5 كلمات","t":"النصيحة في جملتين أو ثلاث، لا تزيد على 260 حرفاً"}`;
+async function fintip(key, p) {
+  const ctx = JSON.stringify(p.ctx || {}).slice(0, 30000);
+  const { text } = await claudeOnce(key, LIGHT, FINTIP_SYS, `اليوم: ${String(p.today || '').slice(0, 10)}\nنصيحة الأمس (لا تكررها): ${String(p.prev || '').slice(0, 300)}\n\nبياناتي:\n${ctx}`, 600);
+  let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) {}
+  if (!j.t) return { status: 502, body: { error: 'تعذّرت النصيحة' } };
+  return { status: 200, body: { h: String(j.h || 'نصيحة اليوم').slice(0, 40), t: String(j.t).slice(0, 400) } };
+}
 async function goldprice(key) {
   const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
   const { text } = await claudeOnce(key, LIGHT, 'ابحث عن سعر غرام الذهب عيار 24 اليوم في الإمارات بالدرهم من مصدر موثوق (مثل مجموعة دبي للذهب والمجوهرات). أعد JSON وحده: {"g24":0,"date":"YYYY-MM-DD","src":"اسم المصدر"}', 'ما سعر غرام الذهب عيار 24 اليوم بالدرهم الإماراتي؟', 800, tools);
@@ -595,6 +607,7 @@ module.exports = async (req, res) => {
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finx') { const o = await finx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finadv') { const o = await finadv(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'fintip') { const o = await fintip(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'goldprice') { const o = await goldprice(key); return res.status(o.status).json(o.body); }
     if (mode === 'herecard') { const o = await herecard(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'shelftopics') { const o = await shelftopics(key, payload); return res.status(o.status).json(o.body); }
