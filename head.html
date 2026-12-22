@@ -666,6 +666,35 @@ html.jst .md>div,html.jst .md li,html.jst .md blockquote>div,html.jst .ed>div,ht
 .lcrel{display:block;margin-top:3px;font-size:12px!important}.lcrel.r-dup{color:#F59E0B!important}.lcrel.r-neg{color:#F87171!important}.lcrel.r-pos{color:#34D399!important}
 .lcref{padding:8px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:3px}.lcref small{color:var(--muted);font-size:13px;line-height:1.7}
 .lcref i{font-style:normal;font-weight:700}.lcref i.g-ok{color:#34D399}.lcref i.g-bad{color:#F87171}
+
+/* ترتيب الرئيسية v1.97 */
+#hblocks{min-width:0;max-width:100%}#hblocks .hb{-webkit-touch-callout:none;min-width:0;max-width:100%}#hblocks .hbc{min-width:0;max-width:100%}.hb.hbsm .hbc{overflow:hidden}
+#hblocks .hb+.hb{margin-top:0}
+.hedbar{position:sticky;top:calc(env(safe-area-inset-top) + 58px);z-index:30;display:flex;align-items:center;gap:8px;padding:10px 12px;margin:10px 0;border-radius:16px;background:var(--card);border:1px solid var(--primary);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.hedbar>div{flex:1;min-width:0}.hedbar b{display:block;font-size:15px}.hedbar small{display:block;color:var(--muted);font-size:12px;line-height:1.5}.hedbar .btn{padding:8px 12px;font-size:14px}
+.hed .hb{position:relative;margin:12px 0;padding:6px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--primary) 55%,transparent);background:color-mix(in srgb,var(--primary) 6%,transparent);animation:hbjig .32s ease-in-out infinite alternate;user-select:none;-webkit-user-select:none}
+.hed .hb:nth-child(2n){animation-delay:-.16s;animation-direction:alternate-reverse}
+@keyframes hbjig{from{transform:rotate(-.45deg)}to{transform:rotate(.45deg)}}
+.hed .hb.drg{animation:none;z-index:5;box-shadow:0 14px 34px rgba(0,0,0,.35);transform:scale(1.02);border-style:solid}
+.hed .hb .hbc{pointer-events:none}
+.hed .hb .hbc>*{margin-top:0!important;margin-bottom:0!important}
+.hed .hb.off .hbc{opacity:.32;filter:grayscale(1)}
+.hed .hb.off{border-color:var(--line);background:transparent}
+.hbtools{display:flex;align-items:center;gap:6px;padding:2px 4px 8px}
+.hbtools b{flex:1;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbh{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--primary);color:#fff;font-size:20px;cursor:grab;touch-action:none;flex:none}
+.hbtools button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 9px;font:inherit;font-size:12.5px;white-space:nowrap}
+.hbph{color:var(--muted);font-size:13px;text-align:center;padding:14px}
+/* المصغّرة */
+.hb.hbsm .hero .hev,.hb.hbsm .hero .hwm,.hb.hbsm .hero .hj,.hb.hbsm .hero .cbtn{display:none!important}
+.hb.hbsm .hero{padding-bottom:12px;width:100%;box-sizing:border-box;margin-inline:0}
+.hb.hbsm .qn #qnlist,.hb.hbsm .qn .qhint{display:none}
+.hb.hbsm .fucard .furow:nth-of-type(n+2){display:none}
+.hb.hbsm .pwtd .pwt{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.hb.hbsm .cons{max-height:170px;overflow:hidden}
+.hb.hbsm .dom{display:flex;overflow-x:auto;max-width:100%;width:100%;gap:8px;scrollbar-width:none}.hb.hbsm .dom>div{flex:none;min-width:140px}
+.hb.hbsm .grid3 .stat{padding:8px}.hb.hbsm .grid3 .stat b{font-size:18px}
+.hb.hbsm .hrvc{padding-top:8px;padding-bottom:8px}
 </style>
 </head>
 <body>

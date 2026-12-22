@@ -668,25 +668,53 @@ function vFollow(){const L=S.items.filter(fuOpen).sort((a,b)=>a.fu.due-b.fu.due)
  const row=i=>`<div class="furow ${i.fu.due<new Date().setHours(0,0,0,0)?'late':''}"><div class="fut" data-act="open" data-id="${i.id}"><b>${esc(i.title||autoTitle(i.text))}</b><small>🔔 ${fuLabel(i)}${i.fu.next?' · '+esc(i.fu.next):''}</small></div><button class="ib" data-act="fu_done" data-id="${i.id}" title="تمت">${ic('check')}</button><button class="ib" data-act="fu_snz" data-id="${i.id}" title="أجّل أسبوعاً">+٧</button></div>`;
  return `<div class="card fucard"><div class="row" style="justify-content:space-between;align-items:center"><span class="hlb2">🔔 أفكار للمتابعة</span><a data-act="nbgo" data-f="صندوق الأفكار" data-n="${FU_NB}">عرض الكل (${L.length})</a></div>
  ${d.length?d.slice(0,5).map(row).join(''):`<div class="muted" style="font-size:14px;margin-top:6px">لا متابعات مستحقة اليوم. أقربها: ${esc(L[0].title||autoTitle(L[0].text))} — ${fuLabel(L[0])}</div>`}</div>`}
+/* ---------- ترتيب الرئيسية: ضغطة مطولة ← ترتيب وإخفاء وتحجيم (v1.97) ---------- */
+const HB=[['hero','📅 التاريخ والتقويم والوارد'],['post','📣 منشور اليوم'],['rev','🧠 مراجعة اليوم'],['qn','📝 الملاحظة السريعة'],['fu','🔔 أفكار للمتابعة'],['cap','✍️ اكتب فائدة جديدة'],['stats','📊 الأرقام'],['cons','✨ دماغ معرفتك'],['libs','📚 المكتبات'],['recent','🕘 آخر ما أُضيف']];
+let HED=false,HBDRAG=null,HBLP=null,HBSWALLOW=0;
+const hbLbl=k=>(HB.find(b=>b[0]===k)||[,k])[1];
+function hbOrder(){const o=(PREFS.homeOrder||[]).filter(k=>HB.some(b=>b[0]===k));HB.forEach((b,ix)=>{if(!o.includes(b[0]))o.splice(Math.min(ix,o.length),0,b[0])});return o}
+const hbHid=k=>(PREFS.homeHide||[]).includes(k),hbSm=k=>(PREFS.homeSm||[]).includes(k);
+function hbTog(key,k){const a=(PREFS[key]||[]).slice(),i=a.indexOf(k);if(i<0)a.push(k);else a.splice(i,1);PREFS[key]=a;prefsSave()}
+function hbBody(k,d,sm){const wk=()=>S.items.filter(i=>i.created>Date.now()-7*864e5).length;
+ switch(k){
+ case 'hero':return heroHTML(d);
+ case 'post':return pwTodayCard();
+ case 'rev':return revCard(d);
+ case 'qn':return qnBox();
+ case 'fu':return vFollow();
+ case 'cap':return `<div class="card capture" data-act="new">${`<span class="ic">${ic('plus')}</span>`}<span>اكتب فائدة جديدة…</span></div>`;
+ case 'stats':return `<div class="grid3"><div class="stat"><b>${S.items.length}</b><span>فائدة</span></div><div class="stat"><b>${new Set(S.items.filter(i=>i.notebook).map(i=>i.field+'|'+i.notebook)).size}</b><span>رف</span></div><div class="stat"><b>${wk()}</b><span>هذا الأسبوع</span></div></div>`;
+ case 'cons':return vCons();
+ case 'libs':{const dm=DOMAINS.map(x=>({...x,n2:S.items.filter(i=>i.field===x.n).length})).filter(x=>x.n2>0);return dm.length?`<div class="sec"><span>المكتبات</span></div><div class="dom">${dm.map(x=>`<div data-act="domain" data-f="${esc(x.n)}"><i style="background:${x.c}"></i><div><b>${esc(x.n)}</b><span>${x.n2} فائدة</span></div></div>`).join('')}</div>`:''}
+ case 'recent':return `${vwBar('آخر ما أُضيف','item','home',VW_ITEM,'card','<a data-act="tab" data-t="lib">عرض الكل</a>')}${S.items.length?itemsView(S.items.slice(-(sm?1:(vwGet('item','home','card')==='card'?3:6))).reverse(),'home','card'):'<div class="empty">ابدأ بإضافة أول فائدة لك ✦</div>'}`;
+ }return ''}
+function hbBlocks(d){return `${HED?`<div class="hedbar"><div><b>ترتيب الرئيسية</b><small>اسحب ≡ للتحريك · ⤡ للتصغير · ⊖ للإخفاء</small></div><button class="btn g" data-act="hb_reset">الافتراضي</button><button class="btn s" data-act="hb_done">تم</button></div>`:''}
+ <div id="hblocks" class="${HED?'hed':''}">${hbOrder().map(k=>{const hid=hbHid(k),sm=hbSm(k);if(hid&&!HED)return '';const h=hbBody(k,d,sm);if(!h&&!HED)return '';
+  return `<div class="hb ${sm?'hbsm':''} ${hid?'off':''}" data-hb="${k}">${HED?`<div class="hbtools"><span class="hbh" aria-label="اسحب للتحريك">≡</span><b>${hbLbl(k)}</b><button data-act="hb_sz" data-k="${k}">${sm?'⤢ كاملة':'⤡ مصغّرة'}</button><button data-act="hb_hide" data-k="${k}">${hid?'＋ أظهِر':'⊖ أخفِ'}</button></div>`:''}<div class="hbc">${h||`<div class="card hbph">لا يظهر الآن (يظهر حين يكون له محتوى)</div>`}</div></div>`}).join('')}</div>`}
+function hbEnter(){if(HED)return;HED=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}render();const b=$('.hedbar');if(b)b.scrollIntoView({block:'start',behavior:'smooth'})}
+document.addEventListener('pointerdown',e=>{if(HED||S.tab!=='home')return;const b=e.target.closest('#hblocks .hb');if(!b||e.target.closest('input,textarea,select,[contenteditable]'))return;
+ const x0=e.clientX,y0=e.clientY;clearTimeout(HBLP&&HBLP.t);HBLP={x0,y0,t:setTimeout(()=>{HBLP=null;HBSWALLOW=Date.now();hbEnter()},550)}});
+document.addEventListener('pointermove',e=>{if(HBLP&&Math.hypot(e.clientX-HBLP.x0,e.clientY-HBLP.y0)>9){clearTimeout(HBLP.t);HBLP=null}});
+['pointerup','pointercancel','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(HBLP){clearTimeout(HBLP.t);HBLP=null}},true));
+document.addEventListener('click',e=>{if(Date.now()-HBSWALLOW<700){e.preventDefault();e.stopPropagation();HBSWALLOW=0}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hblocks .hb'))e.preventDefault()});
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.hbh');if(!h||!HED)return;const r=h.closest('.hb');e.preventDefault();HBDRAG={r,list:r.parentNode,id:e.pointerId,moved:false};r.classList.add('drg');try{h.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointermove',e=>{if(!HBDRAG||e.pointerId!==HBDRAG.id)return;e.preventDefault();const y=e.clientY,{r,list}=HBDRAG;
+ const sibs=[...list.children].filter(x=>x!==r&&x.classList.contains('hb'));let before=null;for(const x of sibs){const b=x.getBoundingClientRect();if(y<b.top+b.height/2){before=x;break}}
+ if(before!==r.nextElementSibling&&!(before===null&&r===list.lastElementChild)){list.insertBefore(r,before);HBDRAG.moved=true}
+ if(y<70)window.scrollBy(0,-14);else if(y>innerHeight-90)window.scrollBy(0,14)},{passive:false});
+const hbDrop=()=>{if(!HBDRAG)return;const {r,list,moved}=HBDRAG;HBDRAG=null;r.classList.remove('drg');if(moved){r.classList.add('lofl');setTimeout(()=>r.classList.remove('lofl'),700);PREFS.homeOrder=[...list.querySelectorAll('.hb')].map(x=>x.dataset.hb);prefsSave()}};
+document.addEventListener('pointerup',hbDrop);document.addEventListener('pointercancel',hbDrop);
+function hbActs(){Object.assign(A,{hb_done:()=>{HED=false;render();toast('حُفظ ترتيب الرئيسية ✓')},hb_sz:d=>{hbTog('homeSm',d.k);render()},hb_hide:d=>{hbTog('homeHide',d.k);render()},
+ hb_reset:()=>{if(!confirm('إعادة الرئيسية إلى ترتيبها الافتراضي وإظهار كل الأقسام بحجمها الكامل؟'))return;PREFS.homeOrder=[];PREFS.homeHide=[];PREFS.homeSm=[];prefsSave();render()}});}
 function vHome(){
  setTimeout(()=>{loadCal();loadUsage();qnWire();S.items.filter(isQuick).forEach(i=>{const q=QSUG[i.id];if(!q)qnClassify(i.id);else if(q.src!=='manual'&&q.src!=='rule'){const r=clsRule(i.text);if(r){QSUG[i.id]=r;qsSave();qnRefresh()}}})},0);
- const d=due(),wk=S.items.filter(i=>i.created>Date.now()-7*864e5).length;
+ const d=due();
  const h=new Date().getHours(),g=h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير';
- const dm=DOMAINS.map(x=>({...x,n2:S.items.filter(i=>i.field===x.n).length})).filter(x=>x.n2>0);
  return `<div style="padding:8px 0 4px"><div style="color:var(--muted);font-size:14px">${g}</div><div style="font-size:24px;font-weight:700;letter-spacing:-.3px">الدكتور يحيى الحربي</div></div>
  <div class="searchbar" style="margin-top:8px">${ic('search')}<input id="hq" placeholder="ابحث في كل الفوائد…" type="search" enterkeyhint="search"></div>
  ${usageWarn()}
- ${heroHTML(d)}
- ${pwTodayCard()}
- ${revCard(d)}
- ${qnBox()}
- ${vFollow()}
- <div class="card capture" data-act="new">${`<span class="ic">${ic('plus')}</span>`}<span>اكتب فائدة جديدة…</span></div>
- <div class="grid3"><div class="stat"><b>${S.items.length}</b><span>فائدة</span></div><div class="stat"><b>${new Set(S.items.filter(i=>i.notebook).map(i=>i.field+'|'+i.notebook)).size}</b><span>رف</span></div><div class="stat"><b>${wk}</b><span>هذا الأسبوع</span></div></div>
- ${vCons()}
- ${dm.length?`<div class="sec"><span>المكتبات</span></div><div class="dom">${dm.map(x=>`<div data-act="domain" data-f="${esc(x.n)}"><i style="background:${x.c}"></i><div><b>${esc(x.n)}</b><span>${x.n2} فائدة</span></div></div>`).join('')}</div>`:''}
- ${vwBar('آخر ما أُضيف','item','home',VW_ITEM,'card','<a data-act="tab" data-t="lib">عرض الكل</a>')}
- ${S.items.length?itemsView(S.items.slice(-(vwGet('item','home','card')==='card'?3:6)).reverse(),'home','card'):'<div class="empty">ابدأ بإضافة أول فائدة لك ✦</div>'}`}
+ ${hbBlocks(d)}`}
 function tpfRow(){if(!S.fieldF||!S.nbF||!S.topicF||(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF)))return '';
  const c={};S.items.forEach(i=>{if(i.field===S.fieldF&&i.notebook===S.nbF&&i.topic){const k=i.topic.split(/\s*>\s*/)[0];c[k]=(c[k]||0)+1}});
  const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);if(!ks.length)return '';
@@ -1044,7 +1072,7 @@ function authView(){return `<div style="padding:30px 0 10px;text-align:center"><
  <label class="l">كلمة المرور</label><input id="a_pass" class="f" type="password" dir="ltr" autocomplete="current-password">
  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="login">دخول</button><button class="btn g" style="flex:1" data-act="signup">حساب جديد</button></div><div id="a_msg" style="display:none;margin-top:14px;padding:12px 14px;border:1px solid;border-radius:14px;font-size:14px;line-height:1.7"></div><div style="text-align:center;margin-top:12px"><a href="#" data-act="resend" style="color:var(--muted);font-size:13px">أعد إرسال رسالة التأكيد</a></div></div>
  <div style="text-align:center;font-size:13px;color:var(--muted)">فوائدك تُحفظ في حسابك الخاص ولا يراها أحد غيرك.</div>`}
-function render(){
+function render(){if(S.tab!=='home')HED=false;
  if(cloud&&!user){$('#top').innerHTML='';$('#tabs').innerHTML='';$('#app').innerHTML=authView();return}
  chrome();if(document.body.dataset.tab!==S.tab){const ap=$('#app');if(ap){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}}document.body.dataset.tab=S.tab;
  const v=({home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview,cal:vCal,learn:vLearn,inbox:vInbox}[S.tab]||vHome)();
@@ -2378,8 +2406,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.96';
+const APP_VER='1.97';
 const CHLOG=[
+['1.97','22 ديسمبر 2026','ترتيب الرئيسية',['اضغط ضغطة مطولة على أي قسم في الرئيسية فتهتز الأقسام: اسحب ≡ لتقديمه أو تأخيره، و«⤡ مصغّرة» لعرضه مختصراً، و«⊖ أخفِ» لإخفائه، ثم «تم»','يُحفظ الترتيب في حسابك فيظهر نفسه على كل أجهزتك، و«الافتراضي» يعيد الرئيسية كما كانت']],
 ['1.96','21 ديسمبر 2026','المحاضرات',['حالة خدمة التفريغ في «الربط بالخدمات» مع زر «فحص» يجرّب المفتاح','قسم «🎧 المحاضرات» في التعلّم: سجّل المحاضرة من التطبيق (تُحفظ أجزاءً كل 10 دقائق)، أو ارفع ملفاً صوتياً أو فيديو حتى 300 ميغابايت (ومنه جوجل درايف عبر «الملفات»)، أو الصق تفريغاً جاهزاً','التفريغ بخدمة ElevenLabs Scribe الأدق في العربية، مع تمييز المتحدثين','يُستخرج منها: ملخص منظّم، وفوائد، وبطاقات مراجعة، وأسئلة اختيار تدخل المراجعة المتباعدة، ومسودة منشور، والتفريغ الكامل منقّحاً','يقترح التطبيق المكتبة والرف من موضوعها، وتراجع كل شيء وتختار ما يُحفظ قبل الحفظ، وتوضع المحاضرة في مجلد باسمها','يُحذف التسجيل الصوتي بعد التفريغ إلا إن اخترت الاحتفاظ به، وتُستأنف المعالجة تلقائياً إن أُغلق التطبيق','ثلاثة أنواع تختار منها: «ملخص الأفكار والفوائد» للمضمون، و«ملخص شامل» لبناء المحاضرة وأسلوب المحاضر وأدلته وحقائقه، و«تفريغ كامل فقط» ثم تطلب منه ما تريد','بعد الحفظ: أضف نوع ملخص آخر، أو اكتب طلباً حراً على التفريغ فيُنفَّذ ويُحفظ في مجلد المحاضرة','📌 «لحظة مهمة» أثناء التسجيل: تعلّم الموضع فيصير فائدة مستقلة ويُبرز في الملخص','🔎 تخريج الآيات والأحاديث التي استشهد بها المحاضر من المصحف والدرر السنية مع درجة الحديث، ويُضاف التخريج إلى الملخص','🔗 مقارنة فوائد المحاضرة بمكتبتك: الجديد كلياً، وما يوافق أو يكمّل أو يخالف ما عندك، والمكرر لا يُختار تلقائياً، وتُربط البطاقات ببعضها','🏷 تسمية المتحدثين: «المتحدث 1» يصير اسم المحاضر و«المتحدث 2» سائلاً، في التفريغ كله']],
 ['1.95','21 ديسمبر 2026','حجم الرموز',['الرموز في نافذة «🎨 الرموز» تظهر بحجمها الكامل داخل مربعاتها بدل الحجم الصغير، والمربعات أكبر قليلاً، ومعاينة الرمز المختار أكبر','إصلاح تداخل الرموز على الآيفون: كل رمز داخل مربعه بحجم ثابت']],
 ['1.94','21 ديسمبر 2026','جودة نصوص المنشورات',['ضوابط لغوية أدق في كتابة منشورات الأسبوع: لكل جملة معنى واضح، بلا ترجمة حرفية ولا عبارات متكلفة منقولة ولا تكرار ولا وسوم خارج الموضوع، وأرقام بصيغة واحدة','مراجعة ثانية تلقائية: مدقّق لغوي يقرأ كل منشور جملةً جملة ويصحح الركيك ويحوّل ضمير الغائب إلى صوتك قبل أن تراه، وتظهر قائمة «ما أصلحه المدقّق» في صفحة المنشور','زر «🧐 راجع لغة المسودات» لمراجعة المسودات الحالية دون تغيير الفوائد المختارة','صفحة «المكتبات» نفسها صار لها أنماط عرض: شجرة (كما كانت)، أو قائمة، أو مربعات للمكتبات','حذف آخر بطاقة في مجلد يُبقي المجلد فارغاً ولا يزيله، وحذف بطاقة صورتها واجهة الرف لا يحذف الصورة','الرفوف والمجلدات الفارغة تظهر في مربعات المكتبة والرف بعدد 0 كما تظهر في الشجرة','ترتيب جديد للمكتبات يبدأ بالشريعة ثم الآداب والرقائق ثم البحث العلمي ثم الفلسفة ثم علم النفس، وصندوق الأفكار آخراً','«✎ تعديل» للمكتبات والرفوف والمجلدات: رتّبها بالسحب من ≡، واحذفها بـ ⊖ مع نقل ما فيها من بطاقات إلى مكان تختاره، وعدّل اسمها ورمزها ولون المكتبة؛ والأقسام الأساسية في التطبيق محمية من الحذف']],
@@ -4415,6 +4444,7 @@ Object.assign(A,{gnb_on:()=>gnbConnect(),gnb_off:async()=>{if(!confirm('فصل N
  gimg_test:async()=>{toast('يفحص مفتاح Gemini…');try{const r=await gApi('/api/img','test');toast('Nano Banana جاهز ✓ ('+r.model+')')}catch(e){toast('Gemini: '+giErr(e.message))}},
  lc_nb:d=>{const L=lcGet(d.id);if(L)lcToNb(L)},i_gen:d=>sheetImgGen(d.id),p_gen:d=>sheetImgGen(d.id,'post'),gi_go:()=>giGo(),gi_att:()=>giAttach(),gi_as:()=>giAsset(),gi_use:()=>giUse()});
 
+hbActs();
 function vLearn(){const sec=LN_SECS.find(x=>x[0]===S.lnSec&&x[0]!=='rev');
  if(!sec)return `${vwBar('التعلّم والتذكّر — استرجع، طبّق، راجع، قِس','nav','ln',VW_NAV,'list')}
  <div class="${navCls('ln')}">${LN_SECS.map(x=>`<button class="setrow" ${x[0]==='rev'?'data-act="tab" data-t="review"':`data-act="ln_sec" data-p="${x[0]}"`}><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`;
