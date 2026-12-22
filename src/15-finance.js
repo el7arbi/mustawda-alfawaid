@@ -70,7 +70,7 @@ function vFin(){
  const cats=FIN_OUT.map(x=>x[0]).filter(c=>byCat[c]||budOf(c));
  const ob=finScope(FIN.ob).filter(finDated).sort((a,b)=>a.due-b.due),soon=ob.filter(o=>o.due<=Date.now()+30*864e5).slice(0,5);
  const pv=FIN.pv,recent=M.slice().sort((a,b)=>b.ts-a.ts).slice(0,4);
- return head+`${isCur?finHero():''}${finGrid()}
+ return head+`${isCur?finDueCard():''}${isCur?finHero():''}${finGrid()}
 ${finAskBox()}
  ${pv?`<div class="card fnpv"><div class="fnpva"><b class="${pv.kind==='in'?'in':''}">${finAmt(pv.amount,pv.kind)}</b><small>${esc(pv.note||'')}</small></div>
   <div class="two"><div><label class="l">النوع</label><select id="pv_k" class="f"><option value="out" ${pv.kind==='out'?'selected':''}>مصروف</option><option value="in" ${pv.kind==='in'?'selected':''}>دخل</option></select></div><div><label class="l">لمن</label><select id="pv_e" class="f">${F.ents.map(e=>`<option value="${e.id}" ${pv.ent===e.id?'selected':''}>${e.e} ${esc(finEntS(e))}</option>`).join('')}</select></div></div>
@@ -97,19 +97,34 @@ function finGrid(){const c={},cut=Date.now()-90*864e5;FIN.tx.forEach(x=>{if(x.ki
  return `<div class="fngrid">${L.map(([n,e])=>`<button type="button" class="fgt" data-act="fn_add" data-c="${esc(n)}" data-k="out"><span>${e}</span><small>${esc(n.split(' و')[0])}</small></button>`).join('')}<button type="button" class="fgt in" data-act="fn_add" data-c="راتب" data-k="in"><span>💼</span><small>دخل</small></button><button type="button" class="fgt cam" data-act="rc_pick"><span>📷</span><small>إيصال</small></button></div>
  ${(()=>{const Q=finFreq();return Q.length?`<div class="scroll fnrep">${Q.map(x=>`<button type="button" class="chip" data-act="fn_again" data-id="${x.id}">${finCatE(x.cat)} ${esc(x.note)} <b><bdi dir="ltr">${x.amount}</bdi></b></button>`).join('')}</div>`:''})()}
 `}
-function sheetFinAdd(cat,kind,pre){pre=pre||{};const F=finSet(),ent=pre.ent||FIN.ent||FIN.lastEnt||F.ents[0].id;const AC=finAccs();
- const acc=pre.acc||(FIN.lastAcc&&FIN.lastAcc[ent])||((AC.find(a=>a.ent===ent&&!finOwe(a))||{}).id)||'';FIN.add={cat,kind,ent,day:0,acc,mem:pre.mem||''};
+function sheetFinAdd(cat,kind,pre){pre=pre||{};const F=finSet(),ent=pre.ent||FIN.ent||FIN.lastEnt||F.ents[0].id;const PA=finPayAccs();
+ const la=FIN.lastAcc&&FIN.lastAcc[ent];const acc=pre.acc||(la&&PA.some(a=>a.id===la)?la:'')||(F.sal&&PA.some(a=>a.id===F.sal.acc)&&ent==='me'?F.sal.acc:'')||((PA.find(a=>a.ent===ent&&!finOwe(a))||PA.find(a=>!finOwe(a))||{}).id)||'';FIN.add={cat,kind,ent,day:0,acc,mem:pre.mem||''};
  const L=kind==='in'?FIN_IN:FIN_OUT;const pd=pre.date&&pre.date!==new Date().toISOString().slice(0,10)?pre.date:'';
  openSheet(`<div class="hd"><h2>${finCatE(cat,kind)} ${esc(cat)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="fnamt ${kind==='in'?'in':''}"><input id="fa_a" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" aria-label="المبلغ" value="${pre.amount||''}"><span>${F.cur==='AED'?'د.إ':F.cur}</span></div>
- ${kind==='in'?`<div class="chips">${L.map(([c,e])=>`<button type="button" class="chip ${c===cat?'on':''}" data-act="fa_cat" data-c="${esc(c)}">${e} ${esc(c)}</button>`).join('')}</div>`:''}
- <div class="chips" id="fa_e">${F.ents.map(e=>`<button type="button" class="chip ${e.id===ent?'on':''}" data-act="fa_ent" data-e="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div>
- <div class="chips" id="fa_m">${finMemChips(ent,pre.mem||'','fa_mem')}</div>
- ${AC.length?`<div class="chips faac">${AC.map(a=>`<button type="button" class="chip ${a.id===acc?'on':''}" data-act="fa_acc" data-a="${a.id}">${finLogo(a,20)} ${esc(finAccName(a))}${a.l4?` <bdi dir="ltr">••${esc(a.l4)}</bdi>`:''}</button>`).join('')}<button type="button" class="chip ${!acc?'on':''}" data-act="fa_acc" data-a="">💵 نقداً</button></div>`:''}
- <div class="chips" id="fa_d"><button type="button" class="chip ${pd?'':'on'}" data-act="fa_day" data-d="0">اليوم</button><button type="button" class="chip" data-act="fa_day" data-d="1">أمس</button><button type="button" class="chip" data-act="fa_day" data-d="2">قبل يومين</button><input type="date" id="fa_dt" class="f" style="width:auto;min-height:36px;padding:0 8px" aria-label="تاريخ آخر" value="${pd}"></div>
- <input id="fa_n" class="f" style="margin-top:10px" placeholder="ملاحظة (اختياري)" autocomplete="off" value="${esc(pre.note||'')}">
+ ${kind==='in'?`<div class="chips fqin">${L.map(([c,e])=>`<button type="button" class="chip ${c===cat?'on':''}" data-act="fa_cat" data-c="${esc(c)}">${e} ${esc(c)}</button>`).join('')}</div>`:''}
+ <div class="fqpk">
+  <button type="button" class="fqrow" data-act="fa_pick" data-k="ent" aria-expanded="false"><span class="fqk">${kind==='in'?'لـ':'لـ'}</span><span class="fqv" id="fa_ev">${finFaEnt(ent)}</span><span class="fqc">⌄</span></button>
+  <div class="fqpan" id="fa_pp_ent" hidden></div>
+  <button type="button" class="fqrow" data-act="fa_pick" data-k="mem" id="fa_mr" aria-expanded="false" ${finMems().some(m=>m.ent===ent)?'':'hidden'}><span class="fqk">الفرد</span><span class="fqv" id="fa_mv">${finFaMem(pre.mem||'')}</span><span class="fqc">⌄</span></button>
+  <div class="fqpan" id="fa_pp_mem" hidden></div>
+  <button type="button" class="fqrow" data-act="fa_pick" data-k="acc" aria-expanded="false"><span class="fqk">${kind==='in'?'إلى':'من'}</span><span class="fqv" id="fa_av">${finFaAcc(acc)}</span><span class="fqc">⌄</span></button>
+  <div class="fqpan" id="fa_pp_acc" hidden></div>
+  <div class="fqrow fqdr"><span class="fqk">متى</span><span class="fqseg" id="fa_d"><button type="button" class="chip ${pd?'':'on'}" data-act="fa_day" data-d="0">اليوم</button><button type="button" class="chip" data-act="fa_day" data-d="1">أمس</button><button type="button" class="chip" data-act="fa_day" data-d="2">قبل يومين</button></span><label class="fqdt" title="تاريخ آخر">📅<input type="date" id="fa_dt" aria-label="تاريخ آخر" value="${pd}"></label></div>
+  <label class="fqrow fqnr"><span class="fqk">ملاحظة</span><input id="fa_n" placeholder="اختياري" autocomplete="off" value="${esc(pre.note||'')}"></label>
+ </div>
  <button class="btn w fasave" data-act="fa_save">✓ سجّل</button>`);
- const i=$('#fa_a');if(i){i.focus();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();A.fa_save()}})}}
+ const i=$('#fa_a');if(i){i.focus();i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();A.fa_save()}})}
+ const dt=$('#fa_dt');if(dt)dt.addEventListener('change',()=>{FIN.add&&(FIN.add.day=0);document.querySelectorAll('#fa_d .chip').forEach(b=>b.classList.toggle('on',false));dt.parentNode.classList.toggle('on',!!dt.value)});if(pd&&dt)dt.parentNode.classList.add('on')}
+function finFaEnt(id){const e=finEnt(id)||finSet().ents[0];return `<i>${e.e}</i> ${esc(id==='me'?e.n:finEntS(e))}`}
+function finFaMem(id){if(!id)return '<i>🏠</i> البيت كله';const m=finMem(id);return m?`<i>${finRel(m)[1]}</i> ${esc(m.n)}`:'<i>🏠</i> البيت كله'}
+function finFaAcc(id){const a=id&&finAcc(id);return a?`${finLogo(a,22)} ${finAccShort(a)}`:'<i>💵</i> نقداً'}
+function finFaPanel(k){const ad=FIN.add;if(!ad)return '';const F=finSet();
+ if(k==='ent')return F.ents.map(e=>`<button type="button" class="fqopt ${e.id===ad.ent?'on':''}" data-act="fa_set" data-k="ent" data-v="${e.id}"><i>${e.e}</i><span class="fqn">${esc(e.id==='me'?e.n:finEntS(e))}</span></button>`).join('');
+ if(k==='mem'){const L=finMems().filter(m=>m.ent===ad.ent);return `<button type="button" class="fqopt ${!ad.mem?'on':''}" data-act="fa_set" data-k="mem" data-v=""><i>🏠</i><span class="fqn">البيت كله</span></button>`+L.map(m=>`<button type="button" class="fqopt ${ad.mem===m.id?'on':''}" data-act="fa_set" data-k="mem" data-v="${m.id}"><i>${finRel(m)[1]}</i><span class="fqn">${esc(m.n)}</span></button>`).join('')}
+ const PA=finPayAccs();const mine=a=>a.ent===ad.ent?0:1;let h='';
+ FIN_PAYG.forEach(([t,n])=>{const G=PA.filter(a=>a.t===t).sort((x,y)=>mine(x)-mine(y));if(!G.length)return;h+=`<div class="fqgh">${n}</div>`+G.map(a=>`<button type="button" class="fqopt ${a.id===ad.acc?'on':''}" data-act="fa_set" data-k="acc" data-v="${a.id}">${finLogo(a,26)}<span class="fqn">${finAccShort(a)}</span>${a.ent!=='me'?`<small>${esc(finEntS(finEnt(a.ent)||{n:''}))}</small>`:''}</button>`).join('')});
+ return h+`<div class="fqgh">أخرى</div><button type="button" class="fqopt ${!ad.acc?'on':''}" data-act="fa_set" data-k="acc" data-v=""><i>💵</i><span class="fqn">نقداً</span></button>`}
 function sheetFinTx(id){const x=FIN.tx.find(t=>t.id===id);if(!x)return;const F=finSet();const d=new Date(x.ts),loc=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
  openSheet(`<div class="hd"><h2>${finCatE(x.cat,x.kind)} تعديل الحركة</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  <div class="two"><div><label class="l">المبلغ</label><input id="tx_a" class="f" inputmode="decimal" value="${x.amount}"></div><div><label class="l">التاريخ</label><input id="tx_d" class="f" type="date" value="${loc}"></div></div>
@@ -135,7 +150,13 @@ function sheetFinSet(){const F=finSet();
 function finActs(){Object.assign(A,{fn_txt:()=>{FIN.txt=!FIN.txt;render();if(FIN.txt)setTimeout(()=>{const q=$('#fn_q');q&&q.focus()},30)},
  fn_add:d=>sheetFinAdd(d.c,d.k),
  fa_ent:d=>{if(!FIN.add)return;FIN.add.ent=d.e;FIN.add.mem='';{const m=$('#fa_m');if(m)m.innerHTML=finMemChips(d.e,'','fa_mem')}document.querySelectorAll('#fa_e .chip').forEach(b=>b.classList.toggle('on',b.dataset.e===d.e))},
- fa_day:d=>{if(!FIN.add)return;FIN.add.day=+d.d;FIN.add.dt='';const x=$('#fa_dt');if(x)x.value='';document.querySelectorAll('#fa_d .chip').forEach(b=>b.classList.toggle('on',b.dataset.d===d.d))},
+ fa_pick:(d,el)=>{if(!FIN.add)return;const k=d.k,p=$('#fa_pp_'+k);if(!p)return;const open=p.hidden;document.querySelectorAll('.fqpan').forEach(x=>{x.hidden=true;x.innerHTML=''});document.querySelectorAll('.fqrow[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'));if(open){p.innerHTML=finFaPanel(k);p.hidden=false;el.setAttribute('aria-expanded','true');setTimeout(()=>{const o=p.querySelector('.fqopt.on');(o||p).scrollIntoView({block:'nearest',behavior:'smooth'})},30)}},
+ fa_set:d=>{const ad=FIN.add;if(!ad)return;const k=d.k,v=d.v;
+  if(k==='ent'){ad.ent=v;ad.mem='';$('#fa_ev').innerHTML=finFaEnt(v);const mr=$('#fa_mr');if(mr)mr.hidden=!finMems().some(m=>m.ent===v);$('#fa_mv').innerHTML=finFaMem('');const la=FIN.lastAcc&&FIN.lastAcc[v];if(la!==undefined&&(la===''||finPayAccs().some(a=>a.id===la))){ad.acc=la;$('#fa_av').innerHTML=finFaAcc(la)}}
+  else if(k==='mem'){ad.mem=v;$('#fa_mv').innerHTML=finFaMem(v);const m=finMem(v);if(m&&(m.r==='maid'||m.r==='drv')&&ad.kind==='out'&&ad.cat!=='عمالة منزلية'&&confirm('هل هو راتب أو مصروف للعاملة؟ اختر «موافق» ليُسجَّل في بند «عمالة منزلية»')){ad.cat='عمالة منزلية';const h=$('#sheet .hd h2');if(h)h.textContent=finCatE('عمالة منزلية')+' عمالة منزلية'}}
+  else if(k==='acc'){ad.acc=v;$('#fa_av').innerHTML=finFaAcc(v);const a=finAcc(v);if(a&&a.ent&&a.ent!==ad.ent&&finEnt(a.ent)){ad.ent=a.ent;ad.mem='';$('#fa_ev').innerHTML=finFaEnt(a.ent);const mr=$('#fa_mr');if(mr)mr.hidden=!finMems().some(m=>m.ent===a.ent);$('#fa_mv').innerHTML=finFaMem('')}}
+  const p=$('#fa_pp_'+k);if(p){p.hidden=true;p.innerHTML=''}document.querySelectorAll('.fqrow[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'));try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}},
+ fa_day:d=>{if(!FIN.add)return;FIN.add.day=+d.d;FIN.add.dt='';const x=$('#fa_dt');if(x){x.value='';x.parentNode.classList.remove('on')}document.querySelectorAll('#fa_d .chip').forEach(b=>b.classList.toggle('on',b.dataset.d===d.d))},
  fa_cat:d=>{if(!FIN.add)return;FIN.add.cat=d.c;document.querySelectorAll('.chips [data-act=fa_cat]').forEach(b=>b.classList.toggle('on',b.dataset.c===d.c));const h=$('#sheet .hd h2');if(h)h.textContent=finCatE(d.c,FIN.add.kind)+' '+d.c},
  fa_save:async()=>{const ad=FIN.add;if(!ad)return;const inp=$('#fa_a');const a=parseFloat(finDigits(inp?inp.value:'').replace(/,/g,''));if(!(a>0)){toast('اكتب المبلغ');inp&&inp.focus();return}
   const dt=($('#fa_dt')||{}).value;let ts=Date.now()-ad.day*864e5;if(dt)ts=new Date(dt+'T12:00').getTime();
@@ -152,9 +173,9 @@ function finActs(){Object.assign(A,{fn_txt:()=>{FIN.txt=!FIN.txt;render();if(FIN
  tx_del:async d=>{if(!confirm('حذف هذه الحركة؟'))return;if(await finDel('fin_tx',d.id)){FIN.tx=FIN.tx.filter(t=>t.id!==d.id);closeSheet();render();toast('حُذفت')}},
  fn_ob_new:()=>sheetFinOb(null),fn_ob_ed:d=>sheetFinOb(d.id),fn_ob_all:()=>sheetFinObAll(),
  ob_del:async d=>{if(!confirm('حذف هذا الالتزام؟ (الحركات المسجّلة له تبقى)'))return;if(await finDel('fin_ob',d.id)){FIN.ob=FIN.ob.filter(o=>o.id!==d.id);closeSheet();render()}},
- fn_ob_paid:async d=>{const o=FIN.ob.find(x=>x.id===d.id);if(!o)return;if(!confirm(`تسجيل دفع «${o.title}» بمبلغ ${finFmt(o.amount,o.cur)}؟`))return;
+ fn_ob_paid:async d=>{const o=FIN.ob.find(x=>x.id===d.id);if(!o)return;if(!d.q&&!confirm(`تسجيل دفع «${o.title}» بمبلغ ${finFmt(o.amount,o.cur)}؟`))return;
   const tx={id:finUid(),ts:Date.now(),amount:o.amount,cur:o.cur,kind:'out',cat:o.cat,ent:o.ent,note:o.title,src:'ob',meta:o.meta&&o.meta.acc?{ob:o.id,acc:o.meta.acc}:{ob:o.id},created:Date.now()};if(o.kind==='loan'&&o.meta&&o.meta.bal)o.meta.bal=Math.max(0,o.meta.bal-o.amount);if(o.meta&&o.meta.card){const c=finAcc(o.meta.card);if(c){const v=finAccBal(c);c.bal=Math.max(0,(v==null?0:v)-o.amount);c.bts=Date.now();prefsSave()}}if(!(await finPut('fin_tx',tx)))return;FIN.tx.unshift(tx);
-  const nx=finAdv(o);const r={...o,due:nx||o.due,active:!!nx};if(await finPut('fin_ob',r))Object.assign(o,r);render();toast(nx?'سُجّل الدفع، والموعد القادم '+finDay(nx):'سُجّل الدفع ✓')},
+  const nx=finAdv(o);const r={...o,due:nx||o.due,active:!!nx};if(await finPut('fin_ob',r))Object.assign(o,r);render();if(!d.q)toast(nx?'سُجّل الدفع، والموعد القادم '+finDay(nx):'سُجّل الدفع ✓');return nx||1},
  fn_bud:()=>sheetFinBud(),fn_cat:()=>sheetFinBud(),
  bud_save:()=>{const F=finSet(),e=($('#bd_e')||{}).value;if(!e)return;document.querySelectorAll('.bdi').forEach(i=>{const v=parseFloat(finDigits(i.value).replace(/,/g,''));if(v>0)F.bud[e+'|'+i.dataset.c]=v;else delete F.bud[e+'|'+i.dataset.c]});prefsSave();closeSheet();render();toast('حُفظت الميزانية ✓')},
  fn_set:()=>sheetFinSet(),
@@ -341,6 +362,9 @@ const finEntS=e=>{const m=String(e.n||'').match(/\(([^)]+)\)/);return m?m[1]:e.n
 const finAccs=()=>finSet().acc;
 const finAcc=id=>finAccs().find(a=>a.id===id);
 const finAccName=a=>a.nick||(a.b==='other'&&a.bn?a.bn:finBank(a.b)[1]);
+const finPayAccs=()=>finAccs().filter(a=>a.t!=='fin'&&a.t!=='dep'&&!a.noPay&&!/مغلقة/.test(a.nick||''));
+const FIN_PAYG=[['cur','الحسابات الجارية'],['cc','البطاقات'],['sav','التوفير'],['wal','المحافظ']];
+const finAccShort=a=>esc(finAccName(a).replace(/\s*\((?:مغلقة للاستعمال|[^)]*)\)\s*$/,''))+(a.l4?` <bdi dir="ltr" class="fql4">•${esc(a.l4)}</bdi>`:'');
 function finLogo(a,sz){const b=finBank(a.b||a),s=sz||40,ini=b[4]||(a.bn||b[1]).replace(/^(بنك|مصرف|البنك)\s+/,'').trim().slice(0,2);
  return `<span class="blg" style="width:${s}px;height:${s}px;background:${b[3]};font-size:${Math.round(s*(ini.length>3?.26:ini.length>2?.3:.36))}px"><i>${b[0]==='cash'?'💵':esc(ini)}</i>${a.img?`<img src="${a.img}" alt="">`:b[2]?`<img src="https://www.google.com/s2/favicons?domain=${b[2]}&sz=128" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`}
 function finAccBal(a){if(a.bal==null||a.bal==='')return null;let v=+a.bal;const s=finOwe(a)?-1:1;FIN.tx.forEach(x=>{if(x.meta&&x.meta.acc===a.id&&x.ts>(a.bts||0))v+=s*(x.kind==='in'?x.amount:-x.amount)});return v}
@@ -387,7 +411,7 @@ async function finCalAdd(L,to){if(!L.length)return 0;
  for(const o of L){o.meta={...(o.meta||{}),cal:'file'};await finPut('fin_ob',o)}return L.length}
 function finNotify(){try{const R=finSet().rem;if(!R.push||!window.Notification||Notification.permission!=='granted'||!navigator.serviceWorker)return;const k=new Date().toDateString();if(localStorage.getItem('finNt')===k)return;
  const now=Date.now(),L=FIN.ob.filter(o=>finDated(o)&&o.due<now+((o.remind||0)+1)*864e5);if(!L.length)return;const late=L.filter(o=>o.due<now-864e5).length;
- localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('💰 ماليّتي',{body:`${L.length} من مدفوعاتك مستحقة قريباً${late?'، منها '+late+' متأخرة':''}`,icon:'icon-192.png',tag:'fin'}))}catch(e){}}
+ localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('💰 ماليّتي',{body:(()=>{const td=L.filter(o=>o.due<=new Date().setHours(23,59,59,999));return td.length?`هل سدّدت ${td.length===1?'«'+td[0].title+'»':td.length+' دفعات'} اليوم؟ افتح ماليّتي وأكّد بنقرة`:`${L.length} من مدفوعاتك مستحقة قريباً${late?'، منها '+late+' متأخرة':''}`})(),icon:'icon-192.png',tag:'fin'}))}catch(e){}}
 function finAfterLoad(){finNotify();if(!FIN.pulled){FIN.pulled=1;finInboxPull()}finTipLoad();finMonthly();wishAuto();invBoxPull().then(()=>{if((FIN.invBox||[]).length&&S.tab==='fin')render()})}
 /* الحسابات */
 function finAccHTML(){const A0=finAccs().filter(a=>!FIN.ent||a.ent===FIN.ent);
@@ -409,6 +433,7 @@ function sheetFinAcc(id,bank){const F=finSet();const a=id?finAcc(id):{id:'',b:ba
  <div class="two" style="margin-top:12px"><div><label class="l">آخر 4 أرقام</label><input id="ac_l4" class="f" inputmode="numeric" maxlength="4" pattern="[0-9]*" value="${esc(a.l4||'')}" placeholder="اختياري" style="text-align:center;letter-spacing:3px" dir="ltr"></div><div><label class="l">آخر 4 من البطاقة</label><input id="ac_c4" class="f" inputmode="numeric" maxlength="9" value="${esc(a.c4||'')}" placeholder="اختياري" style="text-align:center;letter-spacing:3px" dir="ltr"></div></div><div class="two" style="margin-top:8px"><div><label class="l">${finOwe(a)?'المستحق الآن':'الرصيد الآن'}</label><input id="ac_b" class="f" inputmode="decimal" value="${v==null?'':Math.round(v*100)/100}" placeholder="اختياري" dir="ltr" style="text-align:center"></div></div>
  ${a.t==='cc'||!id?`<div id="ac_limw" ${a.t==='cc'?'':'hidden'}><label class="l">حد البطاقة الائتماني</label><input id="ac_lim" class="f" inputmode="decimal" value="${a.lim||''}" placeholder="اختياري" dir="ltr" style="text-align:center"></div>`:''}
  <input id="ac_n" class="f" style="margin-top:10px" placeholder="اسم مختصر (اختياري): مثل حساب الراتب" value="${esc(a.nick||'')}">
+ ${a.t!=='fin'?`<div class="sec"><span>💳 وسيلة دفع</span></div><div class="chips">${[[0,'يظهر عند تسجيل المصروف'],[1,'مغلق للاستعمال']].map(([v,t])=>`<button type="button" class="chip ${(a.noPay?1:0)===v?'on':''}" data-act="chs" data-t="ac_np" data-v="${v}">${t}</button>`).join('')}</div><input type="hidden" id="ac_np" value="${a.noPay?1:0}">`:''}
  <div class="sec"><span>📄 ذكّرني بإرسال كشفه</span></div><div class="chips">${[[1,'كل شهر (نشط)'],[3,'كل 3 أشهر'],[0,'لا']].map(([v,t])=>`<button type="button" class="chip ${(a.st!=null?a.st:(['cur','cc'].includes(a.t)?1:3))===v?'on':''}" data-act="chs" data-t="ac_st" data-v="${v}">${t}</button>`).join('')}</div><input type="hidden" id="ac_st" value="${a.st!=null?a.st:(['cur','cc'].includes(a.t)?1:3)}">
  <div class="row" style="gap:8px;margin-top:14px"><button class="btn" style="flex:2" data-act="acc_save" data-id="${a.id}" data-b="${a.b}">✓ احفظ</button>${id?`<button class="btn g" style="flex:1;color:#e5484d" data-act="acc_del" data-id="${a.id}">🗑 حذف</button>`:''}</div>
  <p class="spnote" style="margin-top:10px">الرصيد تقديري: يبدأ مما تكتبه هنا، ثم يتحرك مع الحركات المسجّلة على هذا الحساب. حدّثه متى شئت.</p>`);
@@ -456,7 +481,7 @@ function finActs3(){Object.assign(A,{
  acc_img:()=>{const i=$('#ac_f');if(!i)return;i.value='';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const u=await imgToJpeg(f);const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas'),s=160;c.width=c.height=s;const x=c.getContext('2d');const r=Math.min(im.width,im.height);x.drawImage(im,(im.width-r)/2,(im.height-r)/2,r,r,0,0,s,s);FIN.accImg=c.toDataURL('image/jpeg',.85);$('#ac_lg').innerHTML=`<span class="blg" style="width:56px;height:56px"><img src="${FIN.accImg}" alt=""></span>`}catch(e){toast('تعذّرت قراءة الصورة')}};i.click()},
  acc_imgx:()=>{FIN.accImg='';const b=$('[data-act=acc_save]');$('#ac_lg').innerHTML=finLogo({b:b.dataset.b},56)},
  acc_save:d=>{const F=finSet();const old=d.id?finAcc(d.id):null;const l4=finDigits($('#ac_l4').value).replace(/\D/g,'').slice(-4);const bv=$('#ac_b').value.trim();const bal=bv?parseFloat(finDigits(bv).replace(/,/g,'')):null;
-  const a={...(old||{}),id:d.id||finUid(),b:d.b,t:$('#ac_t').value,ent:$('#ac_e').value,l4,nick:$('#ac_n').value.trim(),img:FIN.accImg||undefined,lim:parseFloat(finDigits(($('#ac_lim')||{}).value||'').replace(/,/g,''))||undefined,st:+(($('#ac_st')||{}).value||0),c4:finDigits(($('#ac_c4')||{}).value||'').replace(/[^\d,]/g,'').split(',').map(x=>x.slice(-4)).filter(x=>x.length===4).join(','),cts:(old&&old.cts)||Date.now()};const bn=$('#ac_bn');if(bn)a.bn=bn.value.trim();
+  const a={...(old||{}),id:d.id||finUid(),b:d.b,t:$('#ac_t').value,ent:$('#ac_e').value,l4,nick:$('#ac_n').value.trim(),img:FIN.accImg||undefined,lim:parseFloat(finDigits(($('#ac_lim')||{}).value||'').replace(/,/g,''))||undefined,st:+(($('#ac_st')||{}).value||0),c4:finDigits(($('#ac_c4')||{}).value||'').replace(/[^\d,]/g,'').split(',').map(x=>x.slice(-4)).filter(x=>x.length===4).join(','),cts:(old&&old.cts)||Date.now(),noPay:(($('#ac_np')||{}).value==='1')||undefined};const bn=$('#ac_bn');if(bn)a.bn=bn.value.trim();
   if(bal!=null&&!isNaN(bal)){const cur=old?finAccBal(old):null;if(cur==null||Math.abs(cur-bal)>.005){a.bal=bal;a.bts=Date.now()}}else{a.bal=null;a.bts=0}
   if(old)Object.assign(old,a);else F.acc.push(a);prefsSave();closeSheet();FIN.sec='acc';render();toast('حُفظ الحساب ✓')},
  acc_del:d=>{const F=finSet();if(!confirm('حذف هذا الحساب من القائمة؟ الحركات المسجّلة تبقى.'))return;F.acc=F.acc.filter(a=>a.id!==d.id);prefsSave();closeSheet();render()},
@@ -753,3 +778,22 @@ function finActs7(){Object.assign(A,{
  ak_mem:(d,el)=>{if(!FIN.ask)return;FIN.ask.mem=d.m;el.parentNode.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===el))}})}
 
 subjActs();vmActs();shActs();finActs();finActs2();finActs3();finActs4();finActs5();finActs6();finActs7();finActs8();
+
+/* هل سدّدت؟ — سؤال يوم الاستحقاق (v2.13) */
+function finSnz(){try{return JSON.parse(localStorage.getItem('finSnz')||'{}')}catch(e){return {}}}
+function finDueNow(){const end=new Date();end.setHours(23,59,59,999);const z=finSnz(),td=new Date().toDateString();return finScope(FIN.ob).filter(o=>finDated(o)&&o.due<=end.getTime()&&z[o.id]!==td).sort((a,b)=>a.due-b.due)}
+function finDueRow(o){const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(o.due).setHours(0,0,0,0))/864e5);const a=o.meta&&o.meta.acc&&finAcc(o.meta.acc);
+ return `<div class="fdq" id="fdq_${o.id}"><span class="fdqi">${(FIN_OBK[o.kind]||FIN_OBK.other)[1]}</span><span class="fdqt"><b>${esc(o.title)}</b><small>${d>0?'مستحق منذ '+d+(d===1?' يوم':' أيام'):'مستحق اليوم'}${a?' · من '+esc(finAccName(a).replace(/\s*\([^)]*\)\s*$/,''))+(a.l4?' •'+esc(a.l4):''):''}</small></span><b class="fdqa">${finFmt(o.amount,o.cur)}</b><span class="fdqb"><button class="fdy" data-act="fn_due_yes" data-id="${o.id}">✓ نعم</button><button class="fdn" data-act="fn_due_no" data-id="${o.id}">ليس بعد</button></span></div>`}
+function finDueCard(){const L=finDueNow();if(!L.length)return '';const k=new Date().toDateString();if(localStorage.getItem('finDueAsk')!==k&&!document.documentElement.classList.contains('shon')){localStorage.setItem('finDueAsk',k);setTimeout(()=>{if(S.tab==='fin'&&finDueNow().length)sheetFinDue()},450)}
+ const tot=L.reduce((a,o)=>a+(o.cur&&o.cur!==finSet().cur?0:o.amount),0);
+ return `<button class="card fdqc" data-act="fn_due"><span class="fdqci">💳</span><span><b>هل سدّدت ${L.length===1?'«'+esc(L[0].title)+'»':L.length+' دفعات مستحقة'}؟</b><small>${finFmt(tot)} · اضغط لتأكيدها بنقرة</small></span><span class="fqc">‹</span></button>`}
+function sheetFinDue(){const L=finDueNow();if(!L.length){closeSheet();return}
+ openSheet(`<div class="hd"><h2>💳 هل سُدّدت هذه الدفعات؟</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="spnote" style="margin-bottom:10px">«نعم» يسجّلها مصروفاً وينقل موعدها إلى الدورة القادمة. «ليس بعد» يسألك عنها غداً.</div>
+ <div class="fdql">${L.map(finDueRow).join('')}</div>${L.length>1?`<button class="btn w" style="margin-top:12px" data-act="fn_due_all">✓ كلها سُدّدت (${L.length})</button>`:''}`)}
+function finDueOut(id){const r=$('#fdq_'+id);if(r){r.classList.add('done');setTimeout(()=>{r.remove();if(!document.querySelector('.fdq'))closeSheet()},260)}}
+function finActs13(){Object.assign(A,{
+ fn_due:()=>sheetFinDue(),
+ fn_due_yes:async d=>{const b=document.querySelector(`#fdq_${d.id} .fdy`);if(b){b.disabled=true;b.textContent='…'}const r=await A.fn_ob_paid({id:d.id,q:1});if(r){finDueOut(d.id);toast('✓ سُجّل السداد')}else if(b){b.disabled=false;b.textContent='✓ نعم'}},
+ fn_due_no:d=>{const z=finSnz();z[d.id]=new Date().toDateString();localStorage.setItem('finSnz',JSON.stringify(z));finDueOut(d.id);render();toast('سأسألك عنها غداً')},
+ fn_due_all:async()=>{const L=finDueNow();let n=0;for(const o of L){if(await A.fn_ob_paid({id:o.id,q:1})){n++;finDueOut(o.id)}}toast('✓ سُجّل سداد '+n+' دفعة');closeSheet()}})}
+finActs13();
