@@ -698,26 +698,29 @@ function finMonthly(){const F=finSet(),pk=finMoShift(finMoKey(Date.now()),-1);if
  const md=finMonthText(pk),t='الملخص المالي · '+finMoName(pk);const R=finReps();if(!R.some(r=>r.ref==='mo:'+pk)){R.unshift({id:finUid(),ts:Date.now(),t,md,ref:'mo:'+pk});R.splice(12)}
  finArchive(t,md,'mo:'+pk,'تلخيص');F.moArc=pk;prefsSave()}
 /* الأفراد */
-const FIN_REL={son:['ابن','👦'],dau:['ابنة','👧'],wife:['زوجة','👩'],maid:['عاملة','🧹'],drv:['سائق','🚘'],oth:['آخر','👤']};
+const FIN_REL={wife:['زوجة','👩'],mom:['والدة','👵'],son:['ابن','👦'],dau:['ابنة','👧'],maid:['عاملة','🧹'],drv:['سائق','🚘'],oth:['آخر','👤']};
+const finAge=m=>m.by?Math.max(0,new Date().getFullYear()-(+m.by)):null;
+const finMemSub=m=>[finRel(m)[0],m.by?'مواليد '+m.by+' ('+finAge(m)+(finAge(m)>10||finAge(m)<3?' سنة':' سنوات')+')':'',m.pay===false?'لست مسؤولاً عنه مادياً':''].filter(Boolean).join(' · ');
 const finMems=()=>{const F=finSet();F.mem=F.mem||[];return F.mem};
 const finMem=id=>finMems().find(m=>m.id===id);
 const finRel=m=>FIN_REL[m.r]||FIN_REL.oth;
 const finMemChips=(ent,sel,act)=>{const L=finMems().filter(m=>m.ent===ent);return L.length?`<button type="button" class="chip ${!sel?'on':''}" data-act="${act}" data-m="">🏠 البيت كله</button>${L.map(m=>`<button type="button" class="chip ${sel===m.id?'on':''}" data-act="${act}" data-m="${m.id}">${finRel(m)[1]} ${esc(m.n)}</button>`).join('')}`:''};
-function sheetFinMem(e){const F=finSet();e=e||FIN.memE||FIN.ent||'h1';if(!F.ents.some(x=>x.id===e))e=F.ents[0].id;FIN.memE=e;const L=finMems().filter(m=>m.ent===e),yr=new Date().getFullYear(),mo=finMoKey(Date.now());
+function sheetFinMem(e){const F=finSet();e=e||FIN.memE||FIN.ent||'h1';if(!F.ents.some(x=>x.id===e))e=F.ents[0].id;FIN.memE=e;const RO=Object.keys(FIN_REL),L=finMems().filter(m=>m.ent===e).sort((a,b)=>(RO.indexOf(a.r)-RO.indexOf(b.r))||((+a.by||0)-(+b.by||0))),yr=new Date().getFullYear(),mo=finMoKey(Date.now());
  openSheet(`<div class="hd"><h2>👨‍👩‍👧 الأفراد</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="chips">${F.ents.map(x=>`<button type="button" class="chip ${x.id===e?'on':''}" data-act="mm_e" data-e="${x.id}">${x.e} ${esc(finEntS(x))}</button>`).join('')}</div>
  ${L.length?`<div class="card fnob" style="margin-top:10px">${L.map(m=>{const T=FIN.tx.filter(x=>x.kind==='out'&&x.meta&&x.meta.mem===m.id);const tm=T.filter(x=>finMoKey(x.ts)===mo).reduce((a,x)=>a+x.amount,0),ty=T.filter(x=>new Date(x.ts).getFullYear()===yr).reduce((a,x)=>a+x.amount,0);
-  const wk=m.r==='maid'||m.r==='drv';const months=wk?Array.from({length:new Date().getMonth()+1},(_,i)=>{const k=yr+'-'+String(i+1).padStart(2,'0');return [k,T.some(x=>finMoKey(x.ts)===k&&x.cat==='عمالة منزلية')]}):[];
-  return `<div class="fo"><span class="foi">${finRel(m)[1]}</span><span class="fot" data-act="mm_ed" data-id="${m.id}"><b>${esc(m.n)}</b><small>${finRel(m)[0]} · هذا الشهر ${finFmt(tm)} · منذ بداية السنة ${finFmt(ty)}</small>${wk?`<span class="fmon">${months.map(([k,ok])=>`<i class="${ok?'ok':''}" title="${finMoName(k)}">${+k.slice(5)}</i>`).join('')}</span>`:''}</span><span class="foa">${wk&&m.sal?`<b>${finFmt(m.sal)}</b><small class="muted">الراتب</small>`:''}</span></div>`}).join('')}</div>`:`<div class="spnote" style="margin:10px 0">لا أفراد مسجّلين لهذه الجهة بعد.</div>`}
+  const wk=(m.r==='maid'||m.r==='drv')&&m.pay!==false;const months=wk?Array.from({length:new Date().getMonth()+1},(_,i)=>{const k=yr+'-'+String(i+1).padStart(2,'0');return [k,T.some(x=>finMoKey(x.ts)===k&&x.cat==='عمالة منزلية')]}):[];
+  return `<div class="fo"><span class="foi">${finRel(m)[1]}</span><span class="fot" data-act="mm_ed" data-id="${m.id}"><b>${esc(m.n)}</b><small>${esc(finMemSub(m))}</small>${m.pay===false?'':`<small>هذا الشهر ${finFmt(tm)} · منذ بداية السنة ${finFmt(ty)}</small>`}${wk?`<span class="fmon">${months.map(([k,ok])=>`<i class="${ok?'ok':''}" title="${finMoName(k)}">${+k.slice(5)}</i>`).join('')}</span>`:''}</span><span class="foa">${wk&&m.sal?`<b>${finFmt(m.sal)}</b><small class="muted">الراتب</small>`:''}</span></div>`}).join('')}</div>`:`<div class="spnote" style="margin:10px 0">لا أفراد مسجّلين لهذه الجهة بعد.</div>`}
  <div class="card" id="mm_f"><b>＋ فرد جديد في ${esc(finEntS(finEnt(e)))}</b><input id="mm_n" class="f" style="margin-top:8px" placeholder="الاسم">
- <div class="chips" style="margin-top:8px">${Object.entries(FIN_REL).map(([k,[n,em]])=>`<button type="button" class="chip ${k==='son'?'on':''}" data-act="mm_r" data-r="${k}">${em} ${n}</button>`).join('')}</div><input type="hidden" id="mm_r" value="son">
+ <div class="chips" style="margin-top:8px">${Object.entries(FIN_REL).map(([k,[n,em]])=>`<button type="button" class="chip ${k==='son'?'on':''}" data-act="mm_r" data-r="${k}">${em} ${n}</button>`).join('')}</div><input type="hidden" id="mm_r" value="son"><input id="mm_by" class="f" style="margin-top:8px" inputmode="numeric" placeholder="سنة الميلاد (اختياري)">
  <div id="mm_w" hidden><div class="two"><div><label class="l">الراتب الشهري</label><input id="mm_s" class="f" inputmode="decimal" placeholder="اختياري"></div><div><label class="l">يوم الدفع من الشهر</label><input id="mm_d" class="f" inputmode="numeric" placeholder="مثل 1"></div></div><small class="muted">إن كتبت الراتب أضفته التزاماً شهرياً باسمه، فيذكّرك بموعده ويسجّل الأشهر المدفوعة.</small></div>
  <button class="btn w" style="margin-top:10px" data-act="mm_add">أضف</button></div>
- <p class="spnote">يحفظ التطبيق الاسم والصفة فقط. اختيار الفرد عند التسجيل اختياري، وما لا يُحدَّد له فرد يُحسب على البيت كله.</p>`)}
+ <p class="spnote">يحفظ التطبيق الاسم والصفة وسنة الميلاد فقط، ليكون سجلاً مرجعياً لكل بيت. اختيار الفرد عند التسجيل اختياري، وما لا يُحدَّد له فرد يُحسب على البيت كله.</p>`)}
 function sheetFinMemEd(id){const m=finMem(id);if(!m)return;const F=finSet();
  openSheet(`<div class="hd"><h2>${finRel(m)[1]} ${esc(m.n)}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  <label class="l">الاسم</label><input id="me_n" class="f" value="${esc(m.n)}">
  <div class="sec"><span>الصفة</span></div><div class="chips">${Object.entries(FIN_REL).map(([k,[n,em]])=>`<button type="button" class="chip ${m.r===k?'on':''}" data-act="chs" data-t="me_r" data-v="${k}">${em} ${n}</button>`).join('')}</div><input type="hidden" id="me_r" value="${m.r}">
+ <div class="two"><div><label class="l">سنة الميلاد</label><input id="me_by" class="f" inputmode="numeric" value="${esc(m.by||'')}" placeholder="اختياري"></div><div><label class="l">المسؤولية المالية</label><label class="pchk" style="margin-top:10px"><input type="checkbox" id="me_pay" ${m.pay===false?'':'checked'}> أنا مسؤول عنه</label></div></div>
  <div class="sec"><span>البيت</span></div><div class="chips">${F.ents.map(x=>`<button type="button" class="chip ${m.ent===x.id?'on':''}" data-act="chs" data-t="me_e" data-v="${x.id}">${x.e} ${esc(finEntS(x))}</button>`).join('')}</div><input type="hidden" id="me_e" value="${m.ent}">
  <div class="row" style="gap:8px;margin-top:14px"><button class="btn" style="flex:2" data-act="me_save" data-id="${id}">✓ احفظ</button><button class="btn g" style="flex:1;color:#e5484d" data-act="me_del" data-id="${id}">🗑 حذف</button></div></div>`)}
 /* قائمة الرغبات (v2.11): مصفوفة الأهمية والاستعجال، وفحص التوقيت والعروض */
@@ -785,11 +788,11 @@ function finActs7(){Object.assign(A,{
  fn_mem:()=>{closeSheet();sheetFinMem()},mm_e:d=>sheetFinMem(d.e),mm_ed:d=>sheetFinMemEd(d.id),
  mm_r:(d,el)=>{$('#mm_r').value=d.r;el.parentNode.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===el));$('#mm_w').hidden=!(d.r==='maid'||d.r==='drv')},
  mm_add:async()=>{const n=$('#mm_n').value.trim();if(!n){toast('اكتب الاسم');$('#mm_n').focus();return}const r=$('#mm_r').value,e=FIN.memE;const sal=parseFloat(finDigits(($('#mm_s')||{}).value||'').replace(/,/g,''))||0;
-  const m={id:finUid(),n,r,ent:e};if(sal)m.sal=sal;finMems().push(m);prefsSave();
+  const m={id:finUid(),n,r,ent:e};if(sal)m.sal=sal;{const by=parseInt(finDigits(($('#mm_by')||{}).value||''));if(by>1900&&by<=new Date().getFullYear())m.by=by}finMems().push(m);prefsSave();
   if(sal&&(r==='maid'||r==='drv')){const day=Math.min(28,Math.max(1,parseInt(finDigits(($('#mm_d')||{}).value||'1'))||1));const d=new Date();d.setDate(day);d.setHours(9,0,0,0);if(d.getTime()<Date.now())d.setMonth(d.getMonth()+1);
    const ob={id:finUid(),title:'راتب '+n,amount:sal,cur:finSet().cur,kind:'ess',freq:'monthly',due:d.getTime(),remind:1,ent:e,cat:'عمالة منزلية',active:true,meta:{mem:m.id},created:Date.now()};if(await finPut('fin_ob',ob))FIN.ob.push(ob)}
   sheetFinMem(e);render();toast('أُضيف '+n+' ✓')},
- me_save:d=>{const m=finMem(d.id);if(!m)return;m.n=$('#me_n').value.trim()||m.n;m.r=$('#me_r').value;m.ent=$('#me_e').value;prefsSave();sheetFinMem(m.ent);render()},
+ me_save:d=>{const m=finMem(d.id);if(!m)return;m.n=$('#me_n').value.trim()||m.n;m.r=$('#me_r').value;m.ent=$('#me_e').value;{const by=parseInt(finDigits(($('#me_by')||{}).value||''));if(by>1900&&by<=new Date().getFullYear())m.by=by;else delete m.by}if($('#me_pay'))m.pay=$('#me_pay').checked?undefined:false;if(m.pay===undefined)delete m.pay;prefsSave();sheetFinMem(m.ent);render()},
  me_del:d=>{if(!confirm('حذف هذا الفرد من القائمة؟ الحركات المسجّلة تبقى.'))return;const F=finSet();F.mem=finMems().filter(m=>m.id!==d.id);prefsSave();sheetFinMem(FIN.memE);render()},
  fa_mem:(d,el)=>{if(!FIN.add)return;FIN.add.mem=d.m;el.parentNode.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===el));const m=finMem(d.m);if(m&&m.r==='maid'||m&&m.r==='drv'){if(FIN.add.kind==='out'&&FIN.add.cat!=='عمالة منزلية'&&confirm('هل هو راتب أو مصروف للعاملة؟ اختر «موافق» ليُسجَّل في بند «عمالة منزلية»')){FIN.add.cat='عمالة منزلية';const h=$('#sheet .hd h2');if(h)h.textContent=finCatE('عمالة منزلية')+' عمالة منزلية'}}},
  ak_mem:(d,el)=>{if(!FIN.ask)return;FIN.ask.mem=d.m;el.parentNode.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===el))}})}
