@@ -466,7 +466,8 @@ const HC_SYS = `أنت تكتب بطاقة واحدة في مكتبة معرفي
 - لا تخترع أي واقعة: تاريخ، رقم، اسم كتاب، منصب، جامعة. ما لم تتأكد منه بالبحث أو بعلم ثابت مشهور فاحذفه أو صُغه احتمالاً صريحاً، واذكره في unsure.
 - لا تكتب اقتباساً منسوباً لأحد إلا إن وجدت نصه في نتيجة بحث، ولا تنظم شعراً ولا تنسب بيتاً لقائل. لا تكتب آية ولا حديثاً إلا إن طُلب، وبنصه الثابت مع عزوه.
 - لا تذكر روابط داخل النص؛ المصادر تُعاد في حقل sources فقط، ولا تذكر إلا رابطاً ظهر في نتائج البحث فعلاً.
-أعد JSON فقط بهذا الشكل: {"title":"عنوان قصير بنمط عناوين المجلد","text":"نص البطاقة بصيغة Markdown بنمط بطاقات المجلد","tags":["وسم"],"sources":[{"title":"","url":""}],"unsure":["معلومة لم تتحقق منها"]}`;
+إن كان موضوع البطاقة شخصاً محدداً فاجعل person=true واكتب في en اسمه بالحروف اللاتينية كما يُكتب في المراجع الإنجليزية (للبحث عن صورته)، وإلا person=false و en="".
+أعد JSON فقط بهذا الشكل: {"title":"عنوان قصير بنمط عناوين المجلد","text":"نص البطاقة بصيغة Markdown بنمط بطاقات المجلد","tags":["وسم"],"sources":[{"title":"","url":""}],"unsure":["معلومة لم تتحقق منها"],"person":false,"en":""}`;
 const TPL_SYS = `أنت تحلّل بطاقات مجلد واحد في مكتبة معرفية عربية، وتستخرج «قالب المجلد» الذي تسير عليه، ليُستعمل في كتابة بطاقات جديدة مشابهة.
 اكتب القالب نصاً عربياً قصيراً (لا يتجاوز 900 حرف) من جزأين:
 1) الأقسام: هيكل البطاقة بالترتيب، كل قسم في سطر بصيغته كما تظهر في البطاقات (عنوان، خط عريض، نقاط…) مع وصف موجز لما يوضع فيه بين قوسين.
@@ -502,7 +503,7 @@ async function herecard(key, p) {
   if (!o || !o.text) return { status: 502, body: { error: 'رد غير مفهوم، أعد المحاولة' } };
   const norm = u => String(u || '').replace(/[#?].*$/, '').replace(/\/$/, '');
   const sources = (Array.isArray(o.sources) ? o.sources : []).filter(s => s && s.url && seen.has(norm(s.url))).slice(0, 5).map(s => ({ title: String(s.title || seen.get(norm(s.url)) || '').slice(0, 200), url: String(s.url) }));
-  return { status: 200, body: { title: String(o.title || '').slice(0, 160), text: String(o.text).slice(0, 12000), tags: (Array.isArray(o.tags) ? o.tags : []).slice(0, 6).map(t => String(t).slice(0, 40)), sources, unsure: (Array.isArray(o.unsure) ? o.unsure : []).slice(0, 8).map(t => String(t).slice(0, 200)), searched: seen.size } };
+  return { status: 200, body: { title: String(o.title || '').slice(0, 160), text: String(o.text).slice(0, 12000), tags: (Array.isArray(o.tags) ? o.tags : []).slice(0, 6).map(t => String(t).slice(0, 40)), sources, unsure: (Array.isArray(o.unsure) ? o.unsure : []).slice(0, 8).map(t => String(t).slice(0, 200)), person: !!o.person, en: String(o.en || '').slice(0, 120), searched: seen.size } };
 }
 
 module.exports = async (req, res) => {

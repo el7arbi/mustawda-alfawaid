@@ -707,6 +707,9 @@ html.jst .md>div,html.jst .md li,html.jst .md blockquote>div,html.jst .ed>div,ht
 .hcres{margin-top:10px;padding:10px;border-radius:12px;background:color-mix(in srgb,#10b981 10%,var(--card));font-size:13.5px;line-height:1.8}
 .hcun{margin-top:6px;color:#f59e0b}.hcun ul{margin:4px 18px 0 0;padding:0}
 .hcsrc{margin-top:6px}.hcsrc a{display:block;color:var(--primary);word-break:break-all}
+.hcimg{margin-top:10px;padding:10px;border-radius:12px;background:var(--bg);font-size:13.5px}
+.hcig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.hcit{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:0;overflow:hidden;display:flex;flex-direction:column}
+.hcit img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#222}.hcit small{font-size:10.5px;color:var(--muted);padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hcit.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
 </style>
 </head>
 <body>
@@ -5196,8 +5199,24 @@ function hcPanel(){const el=$('#c_genp');if(!el)return;const c=hcCtx(),S2=hcSamp
  <label class="hcv"><input type="checkbox" id="hc_ver" ${HC.ver===false?'':'checked'}> 🔎 تحقّق من الوقائع ببحث الويب واذكر المصادر</label>
  <input id="hc_note" class="f" placeholder="توجيه إضافي (اختياري): ركّز على أثره في الإرشاد الأسري" value="${esc(HC.note||'')}">
  <button type="button" class="btn ai w" style="width:100%;margin-top:8px" data-act="hc_go" ${HC.busy?'disabled':''}>${HC.busy?'<span class="lcspin" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"></span> يكتب ويتحقق…':ic('spark')+' اكتب البطاقة'}</button>
- <div id="hc_out">${HC.res?hcResHTML(HC.res):''}</div>`}
-function hcResHTML(r){return `<div class="hcres">✓ كُتبت في المحرر بدرجة «${GEN_DEG}». راجعها قبل الحفظ.${r.unsure&&r.unsure.length?`<div class="hcun"><b>⚠️ لم يتحقق منها:</b><ul>${r.unsure.map(u=>`<li>${esc(u)}</li>`).join('')}</ul></div>`:''}${r.sources&&r.sources.length?`<div class="hcsrc"><b>🔗 المصادر:</b>${r.sources.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('')}</div>`:r.ver?'<div class="spnote">لم يجد البحث مصدراً يُعتمد، فراجع الوقائع بنفسك.</div>':''}</div>`}
+ <div id="hc_out">${HC.res?hcResHTML(HC.res):''}</div>`;hydrate(el)}
+function hcResHTML(r){return `${(r.person||HC.kind==='bio')?hcImgHTML(r):''}<div class="hcres">✓ كُتبت في المحرر بدرجة «${GEN_DEG}». راجعها قبل الحفظ.${r.unsure&&r.unsure.length?`<div class="hcun"><b>⚠️ لم يتحقق منها:</b><ul>${r.unsure.map(u=>`<li>${esc(u)}</li>`).join('')}</ul></div>`:''}${r.sources&&r.sources.length?`<div class="hcsrc"><b>🔗 المصادر:</b>${r.sources.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('')}</div>`:r.ver?'<div class="spnote">لم يجد البحث مصدراً يُعتمد، فراجع الوقائع بنفسك.</div>':''}</div>`}
+function hcImgHTML(r){const I=HC.img||{};return `<div class="hcimg"><div class="row" style="justify-content:space-between;align-items:center"><b>🖼️ صورة العَلَم</b><span class="spnote">${I.picked?'✓ أُرفقت':'اختر صورة أو تجاوز'}</span></div>
+ ${I.busy?'<div class="spnote" style="margin:8px 0">يبحث في ويكيميديا كومنز…</div>':I.list?(I.list.length?`<div class="hcig">${I.list.map((x,k)=>`<button type="button" class="hcit ${I.picked===k+1?'on':''}" data-act="hc_img" data-k="${k}"><img src="${esc(x.thumb)}" alt="" loading="lazy"><small>${esc(x.lic||'')}</small></button>`).join('')}</div><div class="spnote">من ويكيميديا كومنز بتراخيص حرة. تأكد أن الصورة لصاحب الترجمة نفسه.</div>`:'<div class="spnote" style="margin:8px 0">لم أجد صورة حرة الترخيص باسمه في كومنز.</div>'):''}
+ ${I.mine?`<div class="hcig">${I.mine.length?I.mine.map(a=>`<button type="button" class="hcit" data-act="hc_mine" data-id="${esc(a.id)}"><img data-sp="${esc(a.ref)}" alt=""><small>${esc(a.title||'')}</small></button>`).join(''):'<div class="spnote">لا صور محفوظة في الاستوديو بعد.</div>'}</div>`:''}
+ <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn g" style="flex:1" data-act="hc_mineo">💾 من صوري</button><button type="button" class="btn g" style="flex:1" data-act="m_img">📤 ارفع صورة</button></div></div>`}
+async function hcImgSearch(r){const q=(r.en||HC.subj||'').trim();if(!q)return;HC.img={busy:true};hcPanel();
+ try{const L=await srcFetch('wc',{q});HC.img={list:(L||[]).filter(x=>x.thumb&&x.lic).slice(0,6)}}catch(e){HC.img={list:[]}}hcPanel()}
+async function hcAttachBlob(blob,name,credit){if(!user){toast('سجّل الدخول أولاً');return false}const ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg').replace('svg+xml','svg');const path=`${user.id}/${uid()}.${ext}`;
+ const {error}=await sb.storage.from('media').upload(path,blob,{contentType:blob.type,upsert:false,cacheControl:'31536000'});if(error){toast('تعذّر الرفع: '+(error.message||''));return false}
+ capNew.push(path);capMedia.unshift({k:'img',p:path,n:String(name||'').slice(0,80),s:blob.size});renderCapMedia();
+ if(credit){const ta=$('#c_text');ta.value=String(ta.value||'').replace(/\n\n\*الصورة: [^\n]*\*$/,'')+'\n\n*الصورة: '+credit+'*'}return true}
+async function hcPickImg(k){const x=((HC.img||{}).list||[])[k];if(!x)return;toast('يرفق الصورة…');
+ try{const [b]=await srcFetch('img',{q:x.url||x.thumb});if(!b)throw new Error('تعذّر جلب الصورة');const bin=Uint8Array.from(atob(b.data),c=>c.charCodeAt(0));
+  const ok=await hcAttachBlob(new Blob([bin],{type:b.type}),'صورة: '+(HC.subj||''),['ويكيميديا كومنز',x.author,x.lic].filter(Boolean).join(' · ')+(x.src?' — '+x.src:''));if(ok){HC.img.picked=k+1;hcPanel();toast('أُرفقت الصورة مع نسبتها ✓')}}catch(e){toast('تعذّر: '+e.message)}}
+async function hcPickMine(id){const a=(ASSETS||[]).find(x=>x.id===id);if(!a)return;try{const ext=(a.ref.split('.').pop()||'jpg');const path=`${user.id}/${uid()}.${ext}`;const {error}=await sb.storage.from('media').copy(a.ref,path);if(error)throw error;
+ capNew.push(path);capMedia.unshift({k:'img',p:path,n:String(a.title||'صورة').slice(0,80),s:0});renderCapMedia();if(a.lic||a.author){const ta=$('#c_text');ta.value=String(ta.value||'').replace(/\n\n\*الصورة: [^\n]*\*$/,'')+'\n\n*الصورة: '+[a.author,a.lic].filter(Boolean).join(' · ')+'*'}
+ HC.img=Object.assign(HC.img||{},{mine:null,picked:-1});hcPanel();toast('أُرفقت الصورة ✓')}catch(e){toast('تعذّر: '+(e.message||e))}}
 function hcSave(){const s1=$('#hc_subj'),n=$('#hc_note'),v=$('#hc_ver'),t=$('#hc_tpl');if(s1)HC.subj=s1.value;if(n)HC.note=n.value;if(v)HC.ver=v.checked;if(t)HC.tplDraft=t.value}
 async function hcGo(){hcSave();const c=hcCtx();if(!c.f){toast('اختر المكتبة أولاً');return}if(c.f===VAULT_LIB||c.f===VAULT_OLD||VAULT_SH.includes(c.nb)){toast('الرفوف الخاصة لا تُرسل إلى الذكاء الاصطناعي');return}const subj=(HC.subj||'').trim();if(subj.length<2){toast('اكتب موضوع البطاقة');return}if(HC.busy)return;
  const S2=hcSamplesFor(c),tp=hcTpl(c);HC.busy=true;HC.res=null;hcPanel();
@@ -5207,13 +5226,14 @@ async function hcGo(){hcSave();const c=hcCtx();if(!c.f){toast('اختر المك
   const dg=$('#c_degree');if(dg){[...dg.options].forEach(o=>{if(o.value===GEN_DEG)o.hidden=false});dg.value=GEN_DEG;dirty.add('c_degree')}
   const tg=$('#c_tags');if(tg&&r.tags&&r.tags.length){const cur=tg.value.split(/[،,]\s*/).map(x=>x.trim()).filter(Boolean);tg.value=[...new Set(cur.concat(r.tags))].join('، ');dirty.add('c_tags')}
   capNat='fw';capNatManual=true;const nb=$('#c_natbar');if(nb)nb.innerHTML=natBtns();
-  HC.res=Object.assign({ver:HC.ver!==false},r);toast('كُتبت البطاقة ✓ راجعها ثم احفظ')}
+  HC.res=Object.assign({ver:HC.ver!==false},r);HC.img=null;toast('كُتبت البطاقة ✓ راجعها ثم احفظ');if(r.person||HC.kind==='bio')setTimeout(()=>hcImgSearch(r),0)}
  catch(e){toast('تعذّر: '+e.message)}finally{HC.busy=false;hcPanel()}}
 async function hcTplX(){hcSave();const c=hcCtx(),S2=hcSamplesFor(c);if(S2.n<2){toast('يحتاج المكان بطاقتين على الأقل');return}toast('يستخرج القالب من '+Math.min(5,S2.n)+' بطاقات…');
  try{const r=await aiJ('tplinfer',{path:hcPath(c),samples:S2.samples});HC.tplDraft=r.tpl||'';HC.tplOpen=true;hcPanel();toast('راجع القالب ثم اعتمده')}catch(e){toast('تعذّر: '+e.message)}}
 function hcTplSave(){hcSave();const c=hcCtx(),k=hcKeys(c)[0],t=(HC.tplDraft||'').trim();if(!k||!t){toast('القالب فارغ');return}PREFS.tpls=Object.assign({},PREFS.tpls||{},{[k]:{t,at:Date.now()}});prefsSave();HC.tplDraft='';HC.tplOpen=false;hcPanel();toast('اعتُمد القالب لهذا المكان ✓')}
 function hcInit(){const el=$('#c_genp');if(!el)return;['c_field','c_notebook','c_topic'].forEach(id=>{const x=$('#'+id);if(x)x.addEventListener('change',()=>{if(!el.hidden){hcSave();HC.tplDraft='';hcPanel()}})})}
 Object.assign(A,{hc_open:()=>{const el=$('#c_genp');if(!el)return;HC={kind:'auto',busy:false,tplOpen:false};el.hidden=false;hcInit();hcPanel();const s1=$('#hc_subj');if(s1)s1.focus()},
+ hc_img:d=>hcPickImg(+d.k),hc_mine:d=>hcPickMine(d.id),hc_mineo:async()=>{await assetsLoad();HC.img=Object.assign(HC.img||{},{mine:(ASSETS||[]).filter(a=>a.kind==='img').slice(0,24)});hcPanel()},
  hc_close:()=>{const el=$('#c_genp');if(el)el.hidden=true},hc_kind:d=>{hcSave();HC.kind=d.k;hcPanel()},hc_go:()=>hcGo(),hc_tplx:()=>hcTplX(),hc_tplv:()=>{hcSave();HC.tplOpen=!HC.tplOpen;if(!HC.tplOpen)HC.tplDraft='';hcPanel()},hc_tpls:()=>hcTplSave(),
  hc_tpld:()=>{const k=hcKeys(hcCtx())[0];if(!k||!confirm('حذف قالب هذا المكان؟'))return;const T=Object.assign({},PREFS.tpls||{});delete T[k];PREFS.tpls=T;prefsSave();HC.tplOpen=false;HC.tplDraft='';hcPanel()}});
 function vLearn(){const sec=LN_SECS.find(x=>x[0]===S.lnSec&&x[0]!=='rev');
