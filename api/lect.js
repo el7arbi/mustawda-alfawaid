@@ -53,10 +53,13 @@ module.exports = async (req, res) => {
     if (body.op === 'ping') return res.status(200).json({ ready: !!process.env.ELEVENLABS_API_KEY });
     if (body.op === 'test') {
       if (!process.env.ELEVENLABS_API_KEY) return res.status(400).json({ error: 'NO_KEY' });
-      const r = await fetch('https://api.elevenlabs.io/v1/models', { headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY } });
+      // فحص مجاني: طلب تفريغ بلا ملف. رفضه لنقص الملف (400/422) يعني أن المفتاح صالح ويملك صلاحية التفريغ؛ و401/403 يعني مفتاحاً غير صالح أو بلا صلاحية Speech to Text
+      const fd = new FormData(); fd.append('model_id', 'scribe_v2');
+      const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY }, body: fd });
       const t = await r.text();
-      if (!r.ok) return res.status(502).json({ error: 'ElevenLabs ' + r.status + ': ' + t.slice(0, 200) });
-      return res.status(200).json({ ok: true });
+      if (r.status === 401 || r.status === 403) return res.status(502).json({ error: 'ElevenLabs ' + r.status + ': ' + t.slice(0, 220) });
+      if (r.status >= 500) return res.status(502).json({ error: 'ElevenLabs ' + r.status + ': الخدمة لا تستجيب الآن' });
+      return res.status(200).json({ ok: true, stt: r.status });
     }
     if (body.op !== 'stt') return res.status(400).json({ error: 'op' });
     if (!process.env.ELEVENLABS_API_KEY) return res.status(400).json({ error: 'NO_KEY' });
