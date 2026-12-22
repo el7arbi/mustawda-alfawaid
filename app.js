@@ -2411,13 +2411,14 @@ const SET_SECS=[
  ['acct','🔐','الحساب والأمان',()=>cloud?(user?user.email:'غير مسجّل'):'وضع محلي على هذا الجهاز'],
  ['look','🎨','المظهر',()=>(({classic:'كلاسيكي',ink:'كُنّاشة',ed:'تحرير',cosmos:'كوكبة'})[document.documentElement.dataset.skin||'cosmos']||'')+' · '+TOD_I[todPref()]+' '+TOD_N[todPref()]],
  ['svc','🔗','الربط بالخدمات',()=>'التقويم والنشر وتفريغ المحاضرات'],
+ ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'}],
  ['learn','📚','المحتوى والتعلّم',()=>'المصادر والمراجعة والإضافة بالجملة'],
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
 const APP_VER='2.02';
 const CHLOG=[
-['2.02','22 ديسمبر 2026','قائمة موضوعات ثابتة لكل رف',['لكل رف قائمة موضوعات معتمدة تظهر في شاشة البطاقة خيارات تنقرها، ومعها خانة لموضوع جديد يُضاف إلى القائمة','تُخفى القائمة أو تُظهر بزر «كل الموضوعات / إخفاء القائمة»، فإذا أخفيتها بقيت الموضوعات المختارة وحدها ظاهرة','«اقترح مواضيعها» يختار من قائمة الرف وحدها','إعادة تسمية موضوع من العرض الموضوعي تحدّث القائمة أيضاً']],
+['2.02','22 ديسمبر 2026','قائمة موضوعات ثابتة لكل رف',['لكل رف قائمة موضوعات معتمدة تظهر في شاشة البطاقة خيارات تنقرها، ومعها خانة لموضوع جديد يُضاف إلى القائمة','تُخفى القائمة أو تُظهر بزر «كل الموضوعات / إخفاء القائمة»، فإذا أخفيتها بقيت الموضوعات المختارة وحدها ظاهرة','«اقترح مواضيعها» يختار من قائمة الرف وحدها','شاشة «🏷️ الموضوعات» في الإعدادات، ورابط «🏷️ إدارة موضوعات الرف» في العرض الموضوعي لكل رف: لكل مكتبة ورف قائمة تعدّل فيها وتضيف وتحذف، وإذا كان الموضوع في بطاقات سألتك: أغيّرها كلها إلى الاسم الجديد، أم أنقلها إلى موضوع آخر، أم أحذف الموضوع منها دون بديل','إعادة تسمية موضوع من العرض الموضوعي تحدّث القائمة أيضاً']],
 ['2.01','22 ديسمبر 2026','تعديل المكتبات بالضغطة المطولة',['اضغط ضغطة مطولة على أي مكتبة أو رف أو مجلد فتهتز القائمة في مكانها: اسحب ≡ للترتيب، و«تعديل» للاسم والرمز واللون، و⊖ للحذف مع نقل البطاقات، ثم «تم»']],
 ['2.00','22 ديسمبر 2026','الموضوعات بدل المجلدات',['لكل بطاقة «موضوعات» (واحد أو أكثر) و«شكل» (مخطط، ورقة عمل، قصة، تمرين، صورة، جدول، اقتباس) بدل المجلد، وتُعدّل من شاشة البطاقة','العرض الموضوعي يجمع البطاقات بموضوعاتها، والبطاقة ذات الموضوعين تظهر في الاثنين، و«اقترح مواضيعها» يكمل الناقص بالذكاء','الضغط على #موضوع في أي بطاقة يعرض كل بطاقاته من كل المكتبات','شريط الأشكال في الرف لعرض المخططات أو القصص وحدها']],
 ['1.99','22 ديسمبر 2026','طرق العرض والفرز',['زر «⇅» أعلى كل رف ومجلد: زمني، أو قاموس بالحروف مع شريط قفز، أو موضوعي يصنّفه الذكاء مرة واحدة، أو بحسب المصدر، أو بحسب الدرجة. العرض لا ينقل البطاقات، ويُحفظ اختيارك لكل رف','رفوف المصطلحات تبدأ بعرض القاموس، وآثار الصحابة والملخصات بعرض المصدر','«📖 معجمي» في المكتبات: كل المصطلحات من كل المكتبات في قاموس واحد مع البحث والتصفية بالمكتبة']],
@@ -2528,6 +2529,7 @@ function todCard(){const p=todPref(),t=sunTimes(new Date()),hm=d=>d.toLocaleTime
  return `<div class="card"><b>وقت التصميم</b><div class="chips" style="margin:10px 0 6px">${['auto','day','dusk','night'].map(k=>`<span class="chip ${p===k?'on':''}" data-act="tod" data-p="${k}">${TOD_I[k]} ${TOD_N[k]}</span>`).join('')}</div>
  <div class="spnote">${p==='auto'?`يتبدّل وحده: نهاري بعد الشروق (${hm(t.rise)})، ثم «قبل الغروب» من العصر حتى بعد المغرب بقليل، ثم ليلي. الآن: ${TOD_I[curTod()]} ${TOD_N[curTod()]} · الغروب اليوم ${hm(t.set)}`:'ثابت على ما اخترته حتى تغيّره.'}${(document.documentElement.dataset.skin||'cosmos')!=='cosmos'?'<br>يعمل هذا الخيار مع تصميم «كوكبة».':''}</div></div>`}
 function setSecBody(k){
+ if(k==='subj')return vmBody();
  if(k==='acct')return `
  <div class="card"><b>الحساب والمزامنة</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${cloud?(user?esc(user.email)+' — '+(cstat==='ok'?'متزامن مع الخادم':cstat==='err'?'تعذّرت المزامنة':'...'):'غير مسجّل'):'وضع محلي: الفوائد على هذا الجهاز فقط'}</div>${cloud&&user?`<div class="row" style="margin-top:10px"><button class="btn g" data-act="logout">تسجيل الخروج</button></div>`:''}</div>
  <div class="card"><b>القفل ببصمة الوجه</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">${LOCK.on()?'مفعّل: يُفتح التطبيق ببصمة الوجه عند فتحه أو العودة إليه بعد ثلاث دقائق.':'يبقى دخولك محفوظاً، ويُفتح التطبيق ببصمة وجهك بدل كلمة المرور.'}</div><div class="row" style="margin-top:10px"><button class="btn ${LOCK.on()?'g':''}" data-act="lk_toggle">${LOCK.on()?'إيقاف القفل':'تفعيل بصمة الوجه'}</button></div></div>
@@ -4479,7 +4481,7 @@ function srtGroups(l,m){if(m==='abc'){const a=l.slice().sort((x,y)=>arNorm(ttlOf
  return null}
 function srtBar(l){if(!S.fieldF||!S.nbF||S.q||!l.length||(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF)))return '';const m=srtGet();
  return `<div class="srtb" role="group" aria-label="ترتيب البطاقات"><span class="srtl">⇅</span>${Object.entries(SRT).map(([k,v])=>`<button type="button" class="${m===k?'on':''}" data-act="srt_set" data-k="${k}" aria-pressed="${m===k}">${v[0]} ${v[1]}</button>`).join('')}</div>${m==='topic'?srtTopicBox(l):''}`}
-function srtTopicBox(l){if(l.some(i=>subjOf(i).length)){const n=l.filter(i=>!subjOf(i).length).length;return n&&S.aiOn?`<div class="srtt"><span>${n} بطاقة بلا موضوع</span><button type="button" class="btn ai" data-act="subj_ai" ${SRTBUSY?'disabled':''}>${SRTBUSY?'يقترح…':'اقترح مواضيعها'}</button></div>`:''}
+function srtTopicBox(l){const mg=S.fieldF&&S.nbF&&!isVault({field:S.fieldF,notebook:S.nbF})?`<div class="vmlink"><a class="lnk" data-act="vm_open">🏷️ إدارة موضوعات الرف</a></div>`:'';if(l.some(i=>subjOf(i).length)){const n=l.filter(i=>!subjOf(i).length).length;return mg+(n&&S.aiOn?`<div class="srtt"><span>${n} بطاقة بلا موضوع</span><button type="button" class="btn ai" data-act="subj_ai" ${SRTBUSY?'disabled':''}>${SRTBUSY?'يقترح…':'اقترح مواضيعها'}</button></div>`:'')}
  const T=srtTopicMap(),n=T?l.filter(i=>!T.map[i.id]).length:l.length;
  if(!S.aiOn)return '<div class="spnote" style="margin:-2px 0 8px">التصنيف الموضوعي يحتاج تفعيل الذكاء الاصطناعي.</div>';
  return `<div class="srtt">${T?`<span>🧭 ${T.topics.length} مواضيع${n?' · '+n+' بطاقة غير مصنّفة':''}</span>`:`<span>لم يُصنّف هذا الرف بعد (${l.length} بطاقة)</span>`}<button type="button" class="btn ${T?'g':'ai'}" data-act="srt_cls" ${SRTBUSY?'disabled':''}>${SRTBUSY?'يصنّف…':T?(n?'صنّف الجديد':'↻ أعد التصنيف'):'صنّف موضوعياً'}</button></div>`}
@@ -4533,13 +4535,36 @@ function formRow(l){if(!S.fieldF||!S.nbF)return '';const c={};S.items.forEach(i=
  return `<div class="scroll nbs"><span class="chip ${!S.formF?'on':''}" data-act="form_f" data-f="">كل الأشكال</span>${ks.map(k=>`<span class="chip ${S.formF===k?'on':''}" data-act="form_f" data-f="${esc(k)}">${(FORMS[k]||['🧩'])[0]} ${esc(k)} <small style="opacity:.7">${c[k]}</small></span>`).join('')}</div>`}
 function subjBan(){if(!S.subjF)return '';const L=S.items.filter(i=>subjOf(i).includes(S.subjF)&&!isVault(i)),libs=[...new Set(L.map(i=>i.field))];
  return `<div class="card sbjban"><div class="row" style="justify-content:space-between;align-items:center"><b>#${esc(S.subjF)}</b><button class="ib" data-act="subj_clr" aria-label="إلغاء">${ic('x')}</button></div><div class="spnote">${L.length} بطاقة في ${libs.length} ${libs.length>2?'مكتبات':'مكتبة'}: ${libs.map(esc).join('، ')}</div></div>`}
+let VM={f:'',nb:''},VMQ=null;const vmRk=f=>{const i=SHELVES.findIndex(d=>d.n===f);return i<0?99:i};
+function vmLibs(){const o={};Object.keys(PREFS.vocab||{}).forEach(k=>{const[f,nb]=k.split('|');(o[f]=o[f]||new Set()).add(nb)});S.items.forEach(i=>{if(i.subj&&i.field&&i.notebook&&!isVault(i))(o[i.field]=o[i.field]||new Set()).add(i.notebook)});return o}
+function vmCards(t){return S.items.filter(i=>i.field===VM.f&&i.notebook===VM.nb&&subjOf(i).includes(t))}
+function vmBody(){const L=vmLibs(),fs=Object.keys(L).sort((a,b)=>vmRk(a)-vmRk(b));if(!fs.includes(VM.f))VM.f=fs[0]||'';const no=(PREFS.nbOrder||{})[VM.f]||((SHELVES.find(d=>d.n===VM.f)||{}).nb)||[];const nbs=VM.f?[...L[VM.f]].sort((a,b)=>(no.indexOf(a)+1||99)-(no.indexOf(b)+1||99)):[];if(!nbs.includes(VM.nb))VM.nb=nbs[0]||'';
+ const V=VM.nb?shelfVocab(VM.f,VM.nb):[],cnt=t=>vmCards(t).length;
+ let q='';if(VMQ){const n=cnt(VMQ.t);q=`<div class="card vmq"><b>${VMQ.op==='ren'?`تغيير «${esc(VMQ.t)}» إلى «${esc(VMQ.v)}»`:`حذف «${esc(VMQ.t)}»`}</b><div class="spnote" style="margin:4px 0 10px">هذا الموضوع في ${n} بطاقة. ماذا أفعل بها؟</div>
+ ${VMQ.op==='ren'?`<button class="btn w" data-act="vm_do" data-m="all">غيّر البطاقات كلها إلى «${esc(VMQ.v)}»</button>`:`<div class="row" style="gap:6px"><select id="vm_to" class="f" style="flex:1">${V.filter(t=>t!==VMQ.t).map(t=>`<option>${esc(t)}</option>`).join('')}</select><button class="btn" data-act="vm_do" data-m="move">انقلها إليه</button></div>`}
+ <button class="btn g w" style="margin-top:8px" data-act="vm_do" data-m="strip">احذف الموضوع منها دون بديل</button><button class="btn g w" style="margin-top:8px" data-act="vm_cancel">إلغاء</button></div>`}
+ return `<p class="spnote" style="margin:0 0 8px">لكل رف قائمة موضوعات تظهر خيارات في شاشة البطاقة. عدّلها هنا، وإذا مسّ التعديل بطاقات سألتك ماذا أفعل بها.</p>
+ <div class="sec"><span>المكتبة</span></div><div class="chips vmc">${fs.map(f=>`<button class="chip ${f===VM.f?'on':''}" data-act="vm_f" data-v="${esc(f)}">${esc(f)}</button>`).join('')}</div>
+ <div class="sec"><span>الرف</span></div><div class="chips vmc">${nbs.map(nb=>`<button class="chip ${nb===VM.nb?'on':''}" data-act="vm_nb" data-v="${esc(nb)}">${esc(nb)}</button>`).join('')}</div>
+ ${q}<div class="sec"><span>الموضوعات ${V.length?'('+V.length+')':''}</span></div>
+ ${V.map(t=>{const n=cnt(t);return `<div class="kv vmr"><span style="flex:1;min-width:0">${esc(t)} <small class="muted">${n?n+' بطاقة':'لا بطاقات'}</small></span><button class="ib" data-act="vm_ren" data-t="${esc(t)}" aria-label="تعديل ${esc(t)}">✎</button><button class="ib" data-act="vm_del" data-t="${esc(t)}" aria-label="حذف ${esc(t)}">${ic('trash')}</button></div>`}).join('')||'<div class="spnote">لا موضوعات لهذا الرف بعد.</div>'}
+ ${VM.nb?`<div class="row" style="gap:6px;margin-top:10px"><input id="vm_new" class="f" placeholder="موضوع جديد لهذا الرف" style="flex:1"><button class="btn" data-act="vm_add">＋ أضف</button></div>`:''}`}
+function vmSet(V){PREFS.vocab=PREFS.vocab||{};PREFS.vocab[VM.f+'|'+VM.nb]=[...new Set(V)];prefsSave()}
+function vmActs(){Object.assign(A,{vm_open:()=>{VM={f:S.fieldF,nb:S.nbF};VMQ=null;sheetSettings('subj')},vm_f:d=>{VM.f=d.v;VM.nb='';VMQ=null;sheetSettings('subj')},vm_nb:d=>{VM.nb=d.v;VMQ=null;sheetSettings('subj')},vm_cancel:()=>{VMQ=null;sheetSettings('subj')},
+ vm_add:()=>{const el=$('#vm_new');const v=subjNorm(el?el.value:'');if(!v){if(el)el.focus();return}vmSet(shelfVocab(VM.f,VM.nb).concat(v.split('؛')));toast('أُضيف ✓');sheetSettings('subj')},
+ vm_ren:d=>{const v=subjNorm(prompt('الاسم الجديد للموضوع',d.t)||'');if(!v||v===d.t)return;if(vmCards(d.t).length){VMQ={op:'ren',t:d.t,v};sheetSettings('subj');return}vmSet(shelfVocab(VM.f,VM.nb).map(t=>t===d.t?v:t));toast('عُدّل ✓');sheetSettings('subj')},
+ vm_del:d=>{if(vmCards(d.t).length){VMQ={op:'del',t:d.t};sheetSettings('subj');return}vmSet(shelfVocab(VM.f,VM.nb).filter(t=>t!==d.t));toast('حُذف ✓');sheetSettings('subj')},
+ vm_do:d=>{if(!VMQ)return;const{op,t}=VMQ;let to=op==='ren'?VMQ.v:'';if(d.m==='move'){to=($('#vm_to')||{}).value||'';if(!to)return}if(d.m==='strip')to='';
+  const L=vmCards(t);L.forEach(i=>{i.subj=subjNorm(subjOf(i).map(x=>x===t?to:x).filter(Boolean).join('؛'));i.updated=Date.now()});
+  let V=shelfVocab(VM.f,VM.nb);V=op==='ren'?V.map(x=>x===t?VMQ.v:x):V.filter(x=>x!==t);vmSet(V);VMQ=null;save();render();
+  toast((d.m==='strip'?'حُذف الموضوع من ':'نُقلت ')+L.length+' بطاقة ✓');sheetSettings('subj')}})}
 function subjChipsHTML(f,nb,sel){const V=shelfVocab(f,nb);sel.forEach(t=>{if(!V.includes(t))V.push(t)});const op=PREFS.subjOpen!==false;const L=op?V:V.filter(t=>sel.includes(t));const tg=V.length?`<button type="button" class="chip subjtg" data-act="subj_vis" aria-expanded="${op}">${op?'إخفاء القائمة ▴':'كل الموضوعات ('+V.length+') ▾'}</button>`:'';const nw=$('#c_subjnw');if(nw)nw.style.display=op?'':'none';if(!V.length)return '<div class="muted" style="font-size:12px">لا موضوعات لهذا الرف بعد، اكتب أول موضوع</div>';return L.map(t=>`<button type="button" class="chip${sel.includes(t)?' on':''}" data-act="subj_tg" data-t="${esc(t)}">${esc(t)}</button>`).join('')+(!op&&!L.length?'<span class="muted" style="font-size:12px;align-self:center">لم تختر موضوعاً</span>':'')+tg}
 function subjChipsRe(){const c=$('#c_subjc'),h=$('#c_subj');if(!c||!h)return;const nb=($('#c_notebook')||{}).value||'';c.innerHTML=subjChipsHTML(($('#c_field')||{}).value||'',nb==='__new'?'':nb,subjOf({subj:h.value}))}
 function vocabAdd(f,nb,ts){if(!f||!nb||!ts.length||isVault({field:f,notebook:nb}))return;PREFS.vocab=PREFS.vocab||{};const k=f+'|'+nb,V=PREFS.vocab[k]||[];const nw=ts.filter(t=>!V.includes(t));if(!nw.length)return;PREFS.vocab[k]=V.concat(nw);prefsSave()}
 function subjActs(){Object.assign(A,{subj_vis:()=>{PREFS.subjOpen=PREFS.subjOpen===false;prefsSave();subjChipsRe()},subj_tg:d=>{const h=$('#c_subj');if(!h)return;const ts=subjOf({subj:h.value});const i=ts.indexOf(d.t);if(i>=0)ts.splice(i,1);else ts.push(d.t);h.value=subjNorm(ts.join('؛'));dirty.add('c_subj');subjChipsRe()},
  subj_add:()=>{const n=$('#c_subjn'),h=$('#c_subj');if(!n||!h)return;const v=subjNorm(n.value);if(!v){n.focus();return}h.value=subjNorm(h.value+'؛'+v);n.value='';dirty.add('c_subj');subjChipsRe()},subj_go:d=>{S.subjF=d.t;S.fieldF='';S.nbF='';S.topicF='';S.formF='';S.q='';if(typeof closeSheet==='function')try{closeSheet()}catch(e){}S.tab='lib';render();scrollTo(0,0)},
  subj_clr:()=>{S.subjF='';render()},form_f:d=>{S.formF=d.f;render()}})}
-subjActs();
+subjActs();vmActs();
 /* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
 let LED=null,LEDLP=null;
 function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}
