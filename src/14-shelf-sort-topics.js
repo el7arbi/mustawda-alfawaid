@@ -1,0 +1,103 @@
+/* ---------- طرق العرض والفرز داخل الرف والمجلد + معجمي (v1.99) ---------- */
+const SRT={time:['⏱','زمني'],abc:['🔤','قاموس'],topic:['🧭','موضوعي'],src:['📚','المصدر'],deg:['🏷','الدرجة']};
+const TERMS_SH=['المصطلحات والمفاهيم','مصطلحات ومفاهيم'];
+const srtKey=()=>[S.fieldF,S.nbF,S.topicF||''].join('|');
+function srtDef(){if(TERMS_SH.includes(S.nbF))return 'abc';if(S.nbF==='آثار الصحابة والسلف'||S.nbF==='الملخصات')return 'src';return 'time'}
+function srtGet(){if(!S.fieldF||!S.nbF||S.q)return 'time';const m=(PREFS.srt||{})[srtKey()]||((PREFS.srt||{})[S.fieldF+'|'+S.nbF+'|'])||srtDef();return SRT[m]?m:'time'}
+const arNorm=s=>String(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[«»"'()\[\]•\-–—:،.]/g,' ').trim().replace(/^(?:و?ال)(?=\S{2,})/,'').replace(/^[أإآٱ]/,'ا');
+const ttlOf=i=>i.title||autoTitle(i.text);
+const arLetter=s=>{const c=arNorm(s).charAt(0);return /[\u0621-\u064A]/.test(c)?c.replace(/[ىئ]/,'ي').replace('ؤ','و').replace('ة','ه'):'#'};
+const DEG_ORD=['تأليفي','فكرة | خاطرة','تلخيص','نص منقول','مولّدة بالذكاء'];
+function srtTopicMap(){return ((PREFS.stpc||{})[S.fieldF+'|'+S.nbF])||null}
+function srtGroups(l,m){if(m==='abc'){const a=l.slice().sort((x,y)=>arNorm(ttlOf(x)).localeCompare(arNorm(ttlOf(y)),'ar'));const g=[];a.forEach(i=>{const h=arLetter(ttlOf(i));let G=g[g.length-1];if(!G||G.h!==h){G={h,items:[]};g.push(G)}G.items.push(i)});return g}
+ const by=f=>{const M=new Map();l.forEach(i=>{const k=f(i)||'';if(!M.has(k))M.set(k,[]);M.get(k).push(i)});return [...M.entries()].map(([h,items])=>({h,items}))};
+ if(m==='src'){const g=by(i=>i.source||i.author||'');g.forEach(G=>{if(!G.h)G.h='بلا مصدر'});return g.sort((a,b)=>(a.h==='بلا مصدر')-(b.h==='بلا مصدر')||b.items.length-a.items.length)}
+ if(m==='deg'){const g=by(i=>i.degree||'غير محددة');return g.sort((a,b)=>(DEG_ORD.indexOf(a.h)+99*(DEG_ORD.indexOf(a.h)<0))-(DEG_ORD.indexOf(b.h)+99*(DEG_ORD.indexOf(b.h)<0)))}
+ if(m==='topic'&&l.some(i=>subjOf(i).length)){const M=new Map();l.forEach(i=>{const ts=subjOf(i);(ts.length?ts:['بلا موضوع']).forEach(t=>{if(!M.has(t))M.set(t,[]);M.get(t).push(i)})});return [...M.entries()].map(([h,items])=>({h,items})).sort((a,b)=>(a.h==='بلا موضوع')-(b.h==='بلا موضوع')||b.items.length-a.items.length)}
+ if(m==='topic'){const T=srtTopicMap();if(!T)return null;const g=by(i=>T.map[i.id]||'غير مصنّف');const ord=T.topics||[];return g.sort((a,b)=>((ord.indexOf(a.h)+1)||99)-((ord.indexOf(b.h)+1)||99))}
+ return null}
+function srtBar(l){if(!S.fieldF||!S.nbF||S.q||!l.length||(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF)))return '';const m=srtGet();
+ return `<div class="srtb" role="group" aria-label="ترتيب البطاقات"><span class="srtl">⇅</span>${Object.entries(SRT).map(([k,v])=>`<button type="button" class="${m===k?'on':''}" data-act="srt_set" data-k="${k}" aria-pressed="${m===k}">${v[0]} ${v[1]}</button>`).join('')}</div>${m==='topic'?srtTopicBox(l):''}`}
+function srtTopicBox(l){const mg=S.fieldF&&S.nbF&&!isVault({field:S.fieldF,notebook:S.nbF})?`<div class="vmlink"><a class="lnk" data-act="vm_open">🏷️ إدارة موضوعات الرف</a></div>`:'';if(l.some(i=>subjOf(i).length)){const n=l.filter(i=>!subjOf(i).length).length;return mg+(n&&S.aiOn?`<div class="srtt"><span>${n} بطاقة بلا موضوع</span><button type="button" class="btn ai" data-act="subj_ai" ${SRTBUSY?'disabled':''}>${SRTBUSY?'يقترح…':'اقترح مواضيعها'}</button></div>`:'')}
+ const T=srtTopicMap(),n=T?l.filter(i=>!T.map[i.id]).length:l.length;
+ if(!S.aiOn)return '<div class="spnote" style="margin:-2px 0 8px">التصنيف الموضوعي يحتاج تفعيل الذكاء الاصطناعي.</div>';
+ return `<div class="srtt">${T?`<span>🧭 ${T.topics.length} مواضيع${n?' · '+n+' بطاقة غير مصنّفة':''}</span>`:`<span>لم يُصنّف هذا الرف بعد (${l.length} بطاقة)</span>`}<button type="button" class="btn ${T?'g':'ai'}" data-act="srt_cls" ${SRTBUSY?'disabled':''}>${SRTBUSY?'يصنّف…':T?(n?'صنّف الجديد':'↻ أعد التصنيف'):'صنّف موضوعياً'}</button></div>`}
+let SRTBUSY=false;
+function srtList(l,v,R){if(!l.length)return '<div id="list"><div class="empty">لا نتائج.</div></div>';const m=srtGet();const lim=listLim(l);
+ if(m==='time')return `<div id="list" class="lv-${v}">${l.slice(0,lim).map(i=>R(i,S.q)).join('')}</div>`;
+ const g=srtGroups(l,m);if(!g)return `<div id="list" class="lv-${v}">${l.slice(0,lim).map(i=>R(i,S.q)).join('')}</div>`;
+ let left=lim;const parts=[];for(const G of g){if(left<=0)break;const it=G.items.slice(0,left);left-=it.length;
+  parts.push(`<div class="srtg" id="srt-${esc(G.h)}"><div class="srth"><b>${esc(G.h)}</b><small>${G.items.length}</small>${m==='topic'&&G.h!=='غير مصنّف'?`<button type="button" class="ib" data-act="srt_tren" data-h="${esc(G.h)}" aria-label="تعديل الموضوع">✎</button>`:''}${m==='topic'?`<button type="button" class="ib" data-act="srt_tmv" data-h="${esc(G.h)}" aria-label="نقل بطاقات بين المواضيع">⇄</button>`:''}</div><div class="lv-${v}">${it.map(i=>R(i,S.q)).join('')}</div></div>`)}
+ const idx=m==='abc'&&g.length>4?`<nav class="srtx" data-p="srt-" aria-label="فهرس الحروف، اسحب للتنقل">${g.map(G=>`<a data-act="srt_jump" data-h="${esc(G.h)}">${esc(G.h)}</a>`).join('')}</nav>`:'';
+ return `${idx}<div id="list" class="${idx?'srtw':''}">${parts.join('')}</div>`}
+async function srtClassify(){const l=S.items.filter(matches).filter(i=>!isVault(i));if(l.length<2){toast('يحتاج الرف بطاقتين على الأقل');return}const k=S.fieldF+'|'+S.nbF,old=srtTopicMap();
+ const todo=old?l.filter(i=>!old.map[i.id]):l;const redo=!old||!todo.length;if(redo&&old&&!confirm('إعادة تصنيف كل بطاقات الرف؟ ستُستبدل المواضيع الحالية.'))return;
+ const items=(redo?l:todo).slice(0,220).map(i=>({id:i.id,t:ttlOf(i),x:bodyNoTitle(i).slice(0,160)}));SRTBUSY=true;render();toast('يصنّف '+items.length+' بطاقة…');
+ try{const r=await aiJ('shelftopics',{path:S.fieldF+' › '+S.nbF,items,topics:redo?[]:(old.topics||[])});const T=redo?{topics:r.topics,map:{}}:{topics:[...new Set((old.topics||[]).concat(r.topics))],map:Object.assign({},old.map)};Object.assign(T.map,r.map);T.at=Date.now();
+  PREFS.stpc=Object.assign({},PREFS.stpc||{},{[k]:T});prefsSave();toast('صُنّف الرف في '+T.topics.length+' مواضيع ✓'+(l.length>220?' (أول 220 بطاقة)':''))}catch(e){toast('تعذّر: '+e.message)}finally{SRTBUSY=false;render()}}
+function subjSheet(h){const L=S.items.filter(matches).filter(i=>h==='بلا موضوع'?!subjOf(i).length:subjOf(i).includes(h));const V=shelfVocab(S.fieldF,S.nbF);
+ openSheet(`<div class="hd"><h2>⇄ «${esc(h)}»</h2><button class="ib" data-act="close">${ic('x')}</button></div><p class="spnote" style="margin:0 0 8px">غيّر موضوع أي بطاقة. تبقى البطاقة في رفها، ويتغير موضوعها فقط.</p>
+ ${L.map(i=>`<div class="kv" style="gap:8px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ttlOf(i))}</span><select class="f sbjsel" data-id="${i.id}" style="width:auto;max-width:50%">${(h==='بلا موضوع'?['بلا موضوع']:[]).concat(V).map(t=>`<option ${t===h?'selected':''}>${esc(t)}</option>`).join('')}<option value="__new">＋ موضوع جديد…</option></select></div>`).join('')}`);
+ $('#sheet').onchange=e=>{const sel=e.target.closest('.sbjsel');if(!sel)return;const i=S.items.find(x=>x.id===sel.dataset.id);if(!i)return;let v=sel.value;if(v==='__new'){v=(prompt('اسم الموضوع الجديد')||'').trim();if(!v){sel.value=h;return}}
+  const ts=subjOf(i).filter(t=>t!==h);if(v!=='بلا موضوع')ts.unshift(v);i.subj=subjNorm(ts.join('؛'));i.updated=Date.now();save();render();toast('صار موضوعها «'+v+'»')}}
+async function subjAI(){const l=S.items.filter(matches).filter(i=>!isVault(i)&&!subjOf(i).length).slice(0,200);if(!l.length)return;const voc=shelfVocab(S.fieldF,S.nbF);SRTBUSY=true;render();toast('يقترح مواضيع '+l.length+' بطاقة…');
+ try{const fx=!!((PREFS.vocab||{})[S.fieldF+'|'+S.nbF]||[]).length;const r=await aiJ('shelftopics',{path:S.fieldF+' › '+S.nbF,items:l.map(i=>({id:i.id,t:ttlOf(i),x:bodyNoTitle(i).slice(0,160)})),topics:voc,fixed:fx});let n=0;l.forEach(i=>{const t=r.map[i.id];if(t&&(!fx||voc.includes(t))){i.subj=subjNorm(t);i.updated=Date.now();n++}});save();toast('أُضيفت مواضيع '+n+' بطاقة ✓ راجعها من «⇄»')}catch(e){toast('تعذّر: '+e.message)}finally{SRTBUSY=false;render()}}
+function srtTopicSheet(h){if(S.items.filter(matches).some(i=>subjOf(i).length))return subjSheet(h);const T=srtTopicMap();if(!T)return;const L=S.items.filter(matches).filter(i=>(T.map[i.id]||'غير مصنّف')===h);
+ openSheet(`<div class="hd"><h2>⇄ بطاقات «${esc(h)}»</h2><button class="ib" data-act="close">${ic('x')}</button></div><p class="spnote" style="margin:0 0 8px">غيّر موضوع أي بطاقة من القائمة. التغيير يمس العرض فقط، والبطاقة تبقى في رفها.</p>
+ ${L.map(i=>`<div class="kv" style="gap:8px"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ttlOf(i))}</span><select class="f srtsel" data-id="${i.id}" style="width:auto;max-width:48%">${T.topics.concat(['غير مصنّف']).map(t=>`<option ${t===h?'selected':''}>${esc(t)}</option>`).join('')}<option value="__new">＋ موضوع جديد…</option></select></div>`).join('')}`);
+ $('#sheet').onchange=e=>{const sel=e.target.closest('.srtsel');if(!sel)return;let v=sel.value;if(v==='__new'){v=(prompt('اسم الموضوع الجديد')||'').trim();if(!v){sel.value=h;return}T.topics.push(v)}if(v==='غير مصنّف')delete T.map[sel.dataset.id];else T.map[sel.dataset.id]=v;prefsSave();render();toast('نُقلت إلى «'+v+'»')}}
+/* معجمي */
+let GLOS={q:'',lib:''};
+function glosItems(){return S.items.filter(i=>TERMS_SH.includes(i.notebook)&&!isVault(i))}
+function sheetGlos(){const all=glosItems(),libs=[...new Set(all.map(i=>i.field))];const q=arNorm(GLOS.q);
+ const L=all.filter(i=>(!GLOS.lib||i.field===GLOS.lib)&&(!q||arNorm(ttlOf(i)+' '+i.text).includes(q)));
+ const g=[];L.slice().sort((x,y)=>arNorm(ttlOf(x)).localeCompare(arNorm(ttlOf(y)),'ar')).forEach(i=>{const h=arLetter(ttlOf(i));let G=g[g.length-1];if(!G||G.h!==h){G={h,items:[]};g.push(G)}G.items.push(i)});
+ openSheet(`<div class="hd"><h2>📖 معجمي</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="searchbar">${ic('search')}<input id="glos_q" placeholder="ابحث في ${all.length} مصطلحاً…" value="${esc(GLOS.q)}" type="search"></div>
+ <div class="scroll" style="margin-bottom:6px"><span class="chip ${!GLOS.lib?'on':''}" data-act="glos_lib" data-f="">الكل</span>${libs.map(f=>`<span class="chip ${GLOS.lib===f?'on':''}" data-act="glos_lib" data-f="${esc(f)}">${libE(f)} ${esc(f)}</span>`).join('')}</div>
+ ${g.length>4?`<nav class="srtx" data-p="gl-" aria-label="فهرس الحروف، اسحب للتنقل">${g.map(G=>`<a data-act="glos_jump" data-h="${esc(G.h)}">${esc(G.h)}</a>`).join('')}</nav>`:''}
+ <div id="glos_l">${g.length?g.map(G=>`<div class="srtg" id="gl-${esc(G.h)}"><div class="srth"><b>${esc(G.h)}</b><small>${G.items.length}</small></div>${G.items.map(i=>`<div class="glr" data-act="open" data-id="${i.id}"><b>${esc(ttlOf(i))}</b><span class="glf">${libE(i.field)} ${esc(i.field)}</span><small>${esc(bodyNoTitle(i).replace(/[*#>_`]/g,'').slice(0,110))}</small></div>`).join('')}</div>`).join(''):'<div class="empty">لا مصطلحات مطابقة.</div>'}</div>`);
+ const qi=$('#glos_q');if(qi){qi.oninput=()=>{GLOS.q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{const p=qi.selectionStart;sheetGlos();const n=$('#glos_q');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},250)}}}
+function srtActs(){Object.assign(A,{srt_set:d=>{PREFS.srt=Object.assign({},PREFS.srt||{},{[srtKey()]:d.k});prefsSave();render()},srt_cls:()=>srtClassify(),subj_ai:()=>subjAI(),srt_tmv:d=>srtTopicSheet(d.h),
+ srt_tren:d=>{const L=S.items.filter(matches).filter(i=>subjOf(i).includes(d.h));if(L.length){const v=(prompt('الاسم الجديد للموضوع في هذا الرف',d.h)||'').trim();if(!v||v===d.h)return;L.forEach(i=>{i.subj=subjNorm(subjOf(i).map(t=>t===d.h?v:t).join('؛'));i.updated=Date.now()});const vk=S.fieldF+'|'+S.nbF;if(PREFS.vocab&&PREFS.vocab[vk]){PREFS.vocab[vk]=[...new Set(PREFS.vocab[vk].map(t=>t===d.h?v:t))];prefsSave()}save();render();toast('أُعيدت التسمية في '+L.length+' بطاقة');return}const T=srtTopicMap();if(!T)return;const v=(prompt('الاسم الجديد للموضوع',d.h)||'').trim();if(!v||v===d.h)return;T.topics=T.topics.map(t=>t===d.h?v:t);Object.keys(T.map).forEach(id=>{if(T.map[id]===d.h)T.map[id]=v});prefsSave();render()},
+ srt_jump:d=>{const el=document.getElementById('srt-'+d.h);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},
+ glos_open:()=>{GLOS={q:'',lib:''};sheetGlos()},glos_lib:d=>{GLOS.lib=d.f;sheetGlos()},glos_jump:d=>{const el=document.getElementById('gl-'+d.h);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}})}
+srtActs();
+/* ---------- الموضوعات والأشكال بدل المجلدات (v2.00) ---------- */
+const FORMS={'مخطط':['🗺'],'ورقة عمل':['📝'],'صورة':['🖼'],'قصة':['📖'],'تمرين':['🏋'],'جدول':['📊'],'اقتباس':['❝']};
+const subjNorm=s=>[...new Set(String(s||'').split(/\s*[؛;]\s*/).map(x=>x.trim()).filter(Boolean))].join('؛');
+const subjOf=i=>String((i&&i.subj)||'').split('؛').map(x=>x.trim()).filter(Boolean);
+function shelfVocab(f,nb){const c={};S.items.forEach(i=>{if(i.field===f&&i.notebook===nb)subjOf(i).forEach(t=>c[t]=(c[t]||0)+1)});const V=((PREFS.vocab||{})[f+'|'+nb])||[];V.forEach(t=>{if(!(t in c))c[t]=0});return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b,'ar'))}
+function formRow(l){if(!S.fieldF||!S.nbF)return '';const c={};S.items.forEach(i=>{if(i.field===S.fieldF&&i.notebook===S.nbF&&i.form)c[i.form]=(c[i.form]||0)+1});const ks=Object.keys(c);if(!ks.length)return '';
+ return `<div class="scroll nbs"><span class="chip ${!S.formF?'on':''}" data-act="form_f" data-f="">كل الأشكال</span>${ks.map(k=>`<span class="chip ${S.formF===k?'on':''}" data-act="form_f" data-f="${esc(k)}">${(FORMS[k]||['🧩'])[0]} ${esc(k)} <small style="opacity:.7">${c[k]}</small></span>`).join('')}</div>`}
+function subjBan(){if(!S.subjF)return '';const L=S.items.filter(i=>subjOf(i).includes(S.subjF)&&!isVault(i)),libs=[...new Set(L.map(i=>i.field))];
+ return `<div class="card sbjban"><div class="row" style="justify-content:space-between;align-items:center"><b>#${esc(S.subjF)}</b><button class="ib" data-act="subj_clr" aria-label="إلغاء">${ic('x')}</button></div><div class="spnote">${L.length} بطاقة في ${libs.length} ${libs.length>2?'مكتبات':'مكتبة'}: ${libs.map(esc).join('، ')}</div></div>`}
+let VM={f:'',nb:''},VMQ=null;const vmRk=f=>{const i=SHELVES.findIndex(d=>d.n===f);return i<0?99:i};
+function vmLibs(){const o={};Object.keys(PREFS.vocab||{}).forEach(k=>{const[f,nb]=k.split('|');(o[f]=o[f]||new Set()).add(nb)});S.items.forEach(i=>{if(i.subj&&i.field&&i.notebook&&!isVault(i))(o[i.field]=o[i.field]||new Set()).add(i.notebook)});return o}
+function vmCards(t){return S.items.filter(i=>i.field===VM.f&&i.notebook===VM.nb&&subjOf(i).includes(t))}
+function vmBody(){const L=vmLibs(),fs=Object.keys(L).sort((a,b)=>vmRk(a)-vmRk(b));if(!fs.includes(VM.f))VM.f=fs[0]||'';const no=(PREFS.nbOrder||{})[VM.f]||((SHELVES.find(d=>d.n===VM.f)||{}).nb)||[];const nbs=VM.f?[...L[VM.f]].sort((a,b)=>(no.indexOf(a)+1||99)-(no.indexOf(b)+1||99)):[];if(!nbs.includes(VM.nb))VM.nb=nbs[0]||'';
+ const V=VM.nb?shelfVocab(VM.f,VM.nb):[],cnt=t=>vmCards(t).length;
+ let q='';if(VMQ){const n=cnt(VMQ.t);q=`<div class="card vmq"><b>${VMQ.op==='ren'?`تغيير «${esc(VMQ.t)}» إلى «${esc(VMQ.v)}»`:`حذف «${esc(VMQ.t)}»`}</b><div class="spnote" style="margin:4px 0 10px">هذا الموضوع في ${n} بطاقة. ماذا أفعل بها؟</div>
+ ${VMQ.op==='ren'?`<button class="btn w" data-act="vm_do" data-m="all">غيّر البطاقات كلها إلى «${esc(VMQ.v)}»</button>`:`<div class="row" style="gap:6px"><select id="vm_to" class="f" style="flex:1">${V.filter(t=>t!==VMQ.t).map(t=>`<option>${esc(t)}</option>`).join('')}</select><button class="btn" data-act="vm_do" data-m="move">انقلها إليه</button></div>`}
+ <button class="btn g w" style="margin-top:8px" data-act="vm_do" data-m="strip">احذف الموضوع منها دون بديل</button><button class="btn g w" style="margin-top:8px" data-act="vm_cancel">إلغاء</button></div>`}
+ return `<p class="spnote" style="margin:0 0 8px">لكل رف قائمة موضوعات تظهر خيارات في شاشة البطاقة. عدّلها هنا، وإذا مسّ التعديل بطاقات سألتك ماذا أفعل بها.</p>
+ <div class="sec"><span>المكتبة</span></div><div class="chips vmc">${fs.map(f=>`<button class="chip ${f===VM.f?'on':''}" data-act="vm_f" data-v="${esc(f)}">${esc(f)}</button>`).join('')}</div>
+ <div class="sec"><span>الرف</span></div><div class="chips vmc">${nbs.map(nb=>`<button class="chip ${nb===VM.nb?'on':''}" data-act="vm_nb" data-v="${esc(nb)}">${esc(nb)}</button>`).join('')}</div>
+ ${q}<div class="sec"><span>الموضوعات ${V.length?'('+V.length+')':''}</span></div>
+ ${V.map(t=>{const n=cnt(t);return `<div class="kv vmr"><span style="flex:1;min-width:0">${esc(t)} <small class="muted">${n?n+' بطاقة':'لا بطاقات'}</small></span><button class="ib" data-act="vm_ren" data-t="${esc(t)}" aria-label="تعديل ${esc(t)}">✎</button><button class="ib" data-act="vm_del" data-t="${esc(t)}" aria-label="حذف ${esc(t)}">${ic('trash')}</button></div>`}).join('')||'<div class="spnote">لا موضوعات لهذا الرف بعد.</div>'}
+ ${VM.nb?`<div class="row" style="gap:6px;margin-top:10px"><input id="vm_new" class="f" placeholder="موضوع جديد لهذا الرف" style="flex:1"><button class="btn" data-act="vm_add">＋ أضف</button></div>`:''}`}
+function vmSet(V){PREFS.vocab=PREFS.vocab||{};PREFS.vocab[VM.f+'|'+VM.nb]=[...new Set(V)];prefsSave()}
+function vmActs(){Object.assign(A,{vm_open:()=>{VM={f:S.fieldF,nb:S.nbF};VMQ=null;sheetSettings('subj')},vm_f:d=>{VM.f=d.v;VM.nb='';VMQ=null;sheetSettings('subj')},vm_nb:d=>{VM.nb=d.v;VMQ=null;sheetSettings('subj')},vm_cancel:()=>{VMQ=null;sheetSettings('subj')},
+ vm_add:()=>{const el=$('#vm_new');const v=subjNorm(el?el.value:'');if(!v){if(el)el.focus();return}vmSet(shelfVocab(VM.f,VM.nb).concat(v.split('؛')));toast('أُضيف ✓');sheetSettings('subj')},
+ vm_ren:d=>{const v=subjNorm(prompt('الاسم الجديد للموضوع',d.t)||'');if(!v||v===d.t)return;if(vmCards(d.t).length){VMQ={op:'ren',t:d.t,v};sheetSettings('subj');return}vmSet(shelfVocab(VM.f,VM.nb).map(t=>t===d.t?v:t));toast('عُدّل ✓');sheetSettings('subj')},
+ vm_del:d=>{if(vmCards(d.t).length){VMQ={op:'del',t:d.t};sheetSettings('subj');return}vmSet(shelfVocab(VM.f,VM.nb).filter(t=>t!==d.t));toast('حُذف ✓');sheetSettings('subj')},
+ vm_do:d=>{if(!VMQ)return;const{op,t}=VMQ;let to=op==='ren'?VMQ.v:'';if(d.m==='move'){to=($('#vm_to')||{}).value||'';if(!to)return}if(d.m==='strip')to='';
+  const L=vmCards(t);L.forEach(i=>{i.subj=subjNorm(subjOf(i).map(x=>x===t?to:x).filter(Boolean).join('؛'));i.updated=Date.now()});
+  let V=shelfVocab(VM.f,VM.nb);V=op==='ren'?V.map(x=>x===t?VMQ.v:x):V.filter(x=>x!==t);vmSet(V);VMQ=null;save();render();
+  toast((d.m==='strip'?'حُذف الموضوع من ':'نُقلت ')+L.length+' بطاقة ✓');sheetSettings('subj')}})}
+function subjChipsHTML(f,nb,sel){const V=shelfVocab(f,nb);sel.forEach(t=>{if(!V.includes(t))V.push(t)});const op=PREFS.subjOpen!==false;const L=op?V:V.filter(t=>sel.includes(t));const tg=V.length?`<button type="button" class="chip subjtg" data-act="subj_vis" aria-expanded="${op}">${op?'إخفاء القائمة ▴':'كل الموضوعات ('+V.length+') ▾'}</button>`:'';const nw=$('#c_subjnw');if(nw)nw.style.display=op?'':'none';if(!V.length)return '<div class="muted" style="font-size:12px">لا موضوعات لهذا الرف بعد، اكتب أول موضوع</div>';return L.map(t=>`<button type="button" class="chip${sel.includes(t)?' on':''}" data-act="subj_tg" data-t="${esc(t)}">${esc(t)}</button>`).join('')+(!op&&!L.length?'<span class="muted" style="font-size:12px;align-self:center">لم تختر موضوعاً</span>':'')+tg}
+function subjChipsRe(){const c=$('#c_subjc'),h=$('#c_subj');if(!c||!h)return;const nb=($('#c_notebook')||{}).value||'';c.innerHTML=subjChipsHTML(($('#c_field')||{}).value||'',nb==='__new'?'':nb,subjOf({subj:h.value}))}
+function vocabAdd(f,nb,ts){if(!f||!nb||!ts.length||isVault({field:f,notebook:nb}))return;PREFS.vocab=PREFS.vocab||{};const k=f+'|'+nb,V=PREFS.vocab[k]||[];const nw=ts.filter(t=>!V.includes(t));if(!nw.length)return;PREFS.vocab[k]=V.concat(nw);prefsSave()}
+function subjActs(){Object.assign(A,{subj_vis:()=>{PREFS.subjOpen=PREFS.subjOpen===false;prefsSave();subjChipsRe()},subj_tg:d=>{const h=$('#c_subj');if(!h)return;const ts=subjOf({subj:h.value});const i=ts.indexOf(d.t);if(i>=0)ts.splice(i,1);else ts.push(d.t);h.value=subjNorm(ts.join('؛'));dirty.add('c_subj');subjChipsRe()},
+ subj_add:()=>{const n=$('#c_subjn'),h=$('#c_subj');if(!n||!h)return;const v=subjNorm(n.value);if(!v){n.focus();return}h.value=subjNorm(h.value+'؛'+v);n.value='';dirty.add('c_subj');subjChipsRe()},subj_go:d=>{S.subjF=d.t;S.fieldF='';S.nbF='';S.topicF='';S.formF='';S.q='';if(typeof closeSheet==='function')try{closeSheet()}catch(e){}S.tab='lib';render();scrollTo(0,0)},
+ subj_clr:()=>{S.subjF='';render()},form_f:d=>{S.formF=d.f;render()}})}
