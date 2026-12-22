@@ -950,6 +950,20 @@ svg.i{width:24px;height:24px}
 html[data-skin=ed] .nbell .nb{border-radius:0}
 @media (max-width:440px){html[data-skin=ed] #top .wrap,html[data-skin=ink] #top .wrap{gap:5px}html[data-skin=ed] #top .ib,html[data-skin=ink] #top .ib{width:36px;height:36px;min-width:36px}html[data-skin=ed] #top .ib svg.i,html[data-skin=ink] #top .ib svg.i{width:22px;height:22px}
 html[data-skin=ink] h1.brand.bh.lng,html[data-skin=ed] h1.brand.bh.lng{gap:6px}html[data-skin=ink] h1.brand.bh img,html[data-skin=ed] h1.brand.bh img,html[data-skin=ink] h1.brand.bh .qlogo,html[data-skin=ed] h1.brand.bh .qlogo{width:42px!important;height:34px!important}}
+.labq{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid color-mix(in srgb,currentColor 10%,transparent);line-height:1.8}
+.labq.none{padding:10px}.labq .lqn{display:block;margin-top:8px;opacity:.7;font-size:12.5px;line-height:1.7}
+.labq.ok{border-color:color-mix(in srgb,#16a34a 45%,transparent);background:color-mix(in srgb,#16a34a 8%,var(--soft))}
+.labq.mid{border-color:color-mix(in srgb,#d97706 45%,transparent);background:color-mix(in srgb,#d97706 8%,var(--soft))}
+.labq.low{border-color:color-mix(in srgb,#64748b 45%,transparent)}
+.labq .lqh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.labq .lqv{font-weight:800;font-size:15.5px}
+.labq .lqs{font-size:12px;letter-spacing:1px;opacity:.85}.labq .lqs b{letter-spacing:0;margin-inline-start:4px}
+.labq .lqr{margin-inline-start:auto;border:0;background:none;font-size:16px;cursor:pointer;padding:2px 6px;color:inherit}
+.labq .lqw{margin:6px 0 4px;font-size:14px}.labq .lql>div{display:flex;gap:8px;font-size:13.5px;margin-top:3px}.labq .lql i{font-style:normal;flex:none;width:1.4em;text-align:center}
+.labq .lqf{margin-top:10px}.labq .lqf .btn{width:100%}
+.labq.busy small{opacity:.7}.labq .lqsp{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:currentColor;animation:lqspin .8s linear infinite;flex:none}
+@keyframes lqspin{to{transform:rotate(360deg)}}
+html[data-skin=ed] .labq{border-radius:0;border:2px solid currentColor;box-shadow:3px 3px 0 currentColor}
+html[data-skin=ink] .labq{border-radius:6px}
 </style>
 </head>
 <body>

@@ -151,7 +151,7 @@ dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object
  <input type="file" id="m_imgf" accept="image/*" multiple hidden><input type="file" id="m_vidf" accept="video/*" hidden>
  <div id="c_media" class="mgrid"></div>
  <div id="c_rel"></div>
- <div class="row" style="margin-top:18px"><button class="btn" style="flex:1" data-act="c_save">حفظ</button>${S.aiOn&&!(e.lab&&e.lab.no)?`<button class="btn ai" id="c_savelab" style="flex:1.3" data-act="c_save_lab" hidden>🧪 احفظ واختبرها</button>`:''}${id?`<button class="btn d" data-act="c_del" data-id="${id}">${ic('trash')}</button>`:''}</div>`);
+ <div class="row" style="margin-top:18px"><button class="btn" style="flex:1" data-act="c_save">حفظ</button>${S.aiOn&&!(e.lab&&e.lab.no)?`<button class="btn ai" id="c_savelab" style="flex:1.3" data-act="c_save_lab" hidden>⚡ احفظ وقيّمها</button>`:''}${id?`<button class="btn d" data-act="c_del" data-id="${id}">${ic('trash')}</button>`:''}</div>`);
  $('#sheet').onchange=ev=>{const t=ev.target;if(!t.id||!t.id.startsWith('c_'))return;dirty.add(t.id);
   if(t.id==='c_field'){if(t.value===VAULT_LIB&&!VAULT.open){}$('#c_notebook').innerHTML=nbOpts(t.value,'');dirty.delete('c_notebook')}
   if(t.id==='c_type'){const cur=Object.assign(capRef||{},readRef());$('#c_ref').innerHTML=refFieldsHTML(t.value,cur);refSync()}
@@ -215,7 +215,7 @@ function saveCapture(lab){
  save();closeSheet();const nm=nat==='fw'?'الفائدة':NAT[nat][1];toast(editId?'حُدّثت '+nm:'حُفظت '+nm+' ✓');if(S.tab==='home'||S.tab==='lib'||S.tab==='inbox')render();else{S.tab='lib';render()}
  const sv=S.items.find(x=>x.id===savedId);
  if(wantCal&&sv)tskCal(sv).then(()=>toast('أُضيفت إلى تقويمك ✓')).catch(e=>toast('تعذّر التقويم: '+e.message));
- if(lab&&sv){toast('🧪 تُقيَّم الفكرة بمعاييرك…');labRun(savedId)}
+ if(lab&&sv){sheetItem(savedId);labQuick(savedId)}
 }
 function itPubRow(i){if(isVault(i))return '';const L=pwOfItem(i.id),cur=pwCur(),arcs=S.items.filter(x=>x.source_app==='pubw'&&(x.links||[]).includes(i.id)),src=i.source_app==='pubw'&&S.items.find(x=>(i.links||[]).includes(x.id));
  const chips=[...L.filter(x=>x.w===cur&&x.s.st!=='done').map(x=>`<button class="pubchip" data-act="${x.s.tx?'pw_slot':'pw_open'}" data-d="${x.s.d}">📣 في منشورات الأسبوع · ${PW_DAYS[x.s.d]} · ${(PW_ST[x.s.st]||PW_ST.draft)[1]}</button>`),
@@ -243,7 +243,7 @@ function sheetItem(id){
  ${isQuick(i)?`<button class="btn w" style="margin-top:12px" data-act="qn_arch" data-id="${id}">${ic('spark')} أرشفة ونقل${QSUG[id]?' ← '+esc(QSUG[id].field):''}</button>`:''}
  ${fuOpen(i)?`<div class="fubox" style="margin-top:12px" data-act="i_fu" data-id="${id}">🔔 متابعة: <b>${fuLabel(i)}</b>${i.fu.next?' · '+esc(i.fu.next):''}</div>`:''}
  ${natOf(i)==='task'?'':`<div class="two" style="margin-top:12px"><button class="btn ${i.field==='صندوق الأفكار'?'s':'g'}" data-act="i_fu" data-id="${id}">🔔 ${fuOpen(i)?'إدارة المتابعة':'تابع هذه الفكرة'}</button><button class="btn g" data-act="i_remind" data-id="${id}">⏰ ذكّرني</button></div>`}
- ${!isVault(i)&&S.aiOn&&(natOf(i)==='idea'||(i.lab&&i.lab.no))?`<button class="btn ${i.lab&&i.lab.no?'g':'ai'} w" style="margin-top:12px" data-act="${i.lab&&i.lab.ev?'lab_open':'lab_go'}" data-id="${id}">🧪 ${i.lab&&i.lab.no?'الفكرة #'+i.lab.no+' في المختبر · '+(LAB_ST[i.lab.st]||LAB_ST.new)[1]:'إلى المختبر'}</button>`:''}
+ ${!isVault(i)&&S.aiOn&&(natOf(i)==='idea'||(i.lab&&i.lab.no))?labqCard(i):''}
  ${cloud&&user&&!isVault(i)?`<button class="btn g w" style="margin-top:12px" data-act="as_item" data-id="${id}">➕ إضافة رمز</button>`:''}
  ${S.aiOn&&!isVault(i)&&natOf(i)!=='task'?`<button class="btn g w" style="margin-top:12px" data-act="i_pw" data-id="${id}">✍️ إلى منشورات الأسبوع</button>`:''}
  ${cloud&&user&&natOf(i)!=='task'?`<button class="btn s w" style="margin-top:12px" data-act="i_pub" data-id="${id}">${ic('share')} نشر على المنصات</button>`:''}${GX_ON&&cloud&&user&&!isVault(i)&&natOf(i)!=='task'?`<button class="btn g w" style="margin-top:12px" data-act="i_gen" data-id="${id}">🎨 صورة بالذكاء (Nano Banana)</button>`:''}

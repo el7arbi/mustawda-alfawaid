@@ -950,6 +950,20 @@ svg.i{width:24px;height:24px}
 html[data-skin=ed] .nbell .nb{border-radius:0}
 @media (max-width:440px){html[data-skin=ed] #top .wrap,html[data-skin=ink] #top .wrap{gap:5px}html[data-skin=ed] #top .ib,html[data-skin=ink] #top .ib{width:36px;height:36px;min-width:36px}html[data-skin=ed] #top .ib svg.i,html[data-skin=ink] #top .ib svg.i{width:22px;height:22px}
 html[data-skin=ink] h1.brand.bh.lng,html[data-skin=ed] h1.brand.bh.lng{gap:6px}html[data-skin=ink] h1.brand.bh img,html[data-skin=ed] h1.brand.bh img,html[data-skin=ink] h1.brand.bh .qlogo,html[data-skin=ed] h1.brand.bh .qlogo{width:42px!important;height:34px!important}}
+.labq{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid color-mix(in srgb,currentColor 10%,transparent);line-height:1.8}
+.labq.none{padding:10px}.labq .lqn{display:block;margin-top:8px;opacity:.7;font-size:12.5px;line-height:1.7}
+.labq.ok{border-color:color-mix(in srgb,#16a34a 45%,transparent);background:color-mix(in srgb,#16a34a 8%,var(--soft))}
+.labq.mid{border-color:color-mix(in srgb,#d97706 45%,transparent);background:color-mix(in srgb,#d97706 8%,var(--soft))}
+.labq.low{border-color:color-mix(in srgb,#64748b 45%,transparent)}
+.labq .lqh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.labq .lqv{font-weight:800;font-size:15.5px}
+.labq .lqs{font-size:12px;letter-spacing:1px;opacity:.85}.labq .lqs b{letter-spacing:0;margin-inline-start:4px}
+.labq .lqr{margin-inline-start:auto;border:0;background:none;font-size:16px;cursor:pointer;padding:2px 6px;color:inherit}
+.labq .lqw{margin:6px 0 4px;font-size:14px}.labq .lql>div{display:flex;gap:8px;font-size:13.5px;margin-top:3px}.labq .lql i{font-style:normal;flex:none;width:1.4em;text-align:center}
+.labq .lqf{margin-top:10px}.labq .lqf .btn{width:100%}
+.labq.busy small{opacity:.7}.labq .lqsp{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:currentColor;animation:lqspin .8s linear infinite;flex:none}
+@keyframes lqspin{to{transform:rotate(360deg)}}
+html[data-skin=ed] .labq{border-radius:0;border:2px solid currentColor;box-shadow:3px 3px 0 currentColor}
+html[data-skin=ink] .labq{border-radius:6px}
 </style>
 </head>
 <body>
@@ -2322,7 +2336,7 @@ dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object
  <input type="file" id="m_imgf" accept="image/*" multiple hidden><input type="file" id="m_vidf" accept="video/*" hidden>
  <div id="c_media" class="mgrid"></div>
  <div id="c_rel"></div>
- <div class="row" style="margin-top:18px"><button class="btn" style="flex:1" data-act="c_save">حفظ</button>${S.aiOn&&!(e.lab&&e.lab.no)?`<button class="btn ai" id="c_savelab" style="flex:1.3" data-act="c_save_lab" hidden>🧪 احفظ واختبرها</button>`:''}${id?`<button class="btn d" data-act="c_del" data-id="${id}">${ic('trash')}</button>`:''}</div>`);
+ <div class="row" style="margin-top:18px"><button class="btn" style="flex:1" data-act="c_save">حفظ</button>${S.aiOn&&!(e.lab&&e.lab.no)?`<button class="btn ai" id="c_savelab" style="flex:1.3" data-act="c_save_lab" hidden>⚡ احفظ وقيّمها</button>`:''}${id?`<button class="btn d" data-act="c_del" data-id="${id}">${ic('trash')}</button>`:''}</div>`);
  $('#sheet').onchange=ev=>{const t=ev.target;if(!t.id||!t.id.startsWith('c_'))return;dirty.add(t.id);
   if(t.id==='c_field'){if(t.value===VAULT_LIB&&!VAULT.open){}$('#c_notebook').innerHTML=nbOpts(t.value,'');dirty.delete('c_notebook')}
   if(t.id==='c_type'){const cur=Object.assign(capRef||{},readRef());$('#c_ref').innerHTML=refFieldsHTML(t.value,cur);refSync()}
@@ -2386,7 +2400,7 @@ function saveCapture(lab){
  save();closeSheet();const nm=nat==='fw'?'الفائدة':NAT[nat][1];toast(editId?'حُدّثت '+nm:'حُفظت '+nm+' ✓');if(S.tab==='home'||S.tab==='lib'||S.tab==='inbox')render();else{S.tab='lib';render()}
  const sv=S.items.find(x=>x.id===savedId);
  if(wantCal&&sv)tskCal(sv).then(()=>toast('أُضيفت إلى تقويمك ✓')).catch(e=>toast('تعذّر التقويم: '+e.message));
- if(lab&&sv){toast('🧪 تُقيَّم الفكرة بمعاييرك…');labRun(savedId)}
+ if(lab&&sv){sheetItem(savedId);labQuick(savedId)}
 }
 function itPubRow(i){if(isVault(i))return '';const L=pwOfItem(i.id),cur=pwCur(),arcs=S.items.filter(x=>x.source_app==='pubw'&&(x.links||[]).includes(i.id)),src=i.source_app==='pubw'&&S.items.find(x=>(i.links||[]).includes(x.id));
  const chips=[...L.filter(x=>x.w===cur&&x.s.st!=='done').map(x=>`<button class="pubchip" data-act="${x.s.tx?'pw_slot':'pw_open'}" data-d="${x.s.d}">📣 في منشورات الأسبوع · ${PW_DAYS[x.s.d]} · ${(PW_ST[x.s.st]||PW_ST.draft)[1]}</button>`),
@@ -2414,7 +2428,7 @@ function sheetItem(id){
  ${isQuick(i)?`<button class="btn w" style="margin-top:12px" data-act="qn_arch" data-id="${id}">${ic('spark')} أرشفة ونقل${QSUG[id]?' ← '+esc(QSUG[id].field):''}</button>`:''}
  ${fuOpen(i)?`<div class="fubox" style="margin-top:12px" data-act="i_fu" data-id="${id}">🔔 متابعة: <b>${fuLabel(i)}</b>${i.fu.next?' · '+esc(i.fu.next):''}</div>`:''}
  ${natOf(i)==='task'?'':`<div class="two" style="margin-top:12px"><button class="btn ${i.field==='صندوق الأفكار'?'s':'g'}" data-act="i_fu" data-id="${id}">🔔 ${fuOpen(i)?'إدارة المتابعة':'تابع هذه الفكرة'}</button><button class="btn g" data-act="i_remind" data-id="${id}">⏰ ذكّرني</button></div>`}
- ${!isVault(i)&&S.aiOn&&(natOf(i)==='idea'||(i.lab&&i.lab.no))?`<button class="btn ${i.lab&&i.lab.no?'g':'ai'} w" style="margin-top:12px" data-act="${i.lab&&i.lab.ev?'lab_open':'lab_go'}" data-id="${id}">🧪 ${i.lab&&i.lab.no?'الفكرة #'+i.lab.no+' في المختبر · '+(LAB_ST[i.lab.st]||LAB_ST.new)[1]:'إلى المختبر'}</button>`:''}
+ ${!isVault(i)&&S.aiOn&&(natOf(i)==='idea'||(i.lab&&i.lab.no))?labqCard(i):''}
  ${cloud&&user&&!isVault(i)?`<button class="btn g w" style="margin-top:12px" data-act="as_item" data-id="${id}">➕ إضافة رمز</button>`:''}
  ${S.aiOn&&!isVault(i)&&natOf(i)!=='task'?`<button class="btn g w" style="margin-top:12px" data-act="i_pw" data-id="${id}">✍️ إلى منشورات الأسبوع</button>`:''}
  ${cloud&&user&&natOf(i)!=='task'?`<button class="btn s w" style="margin-top:12px" data-act="i_pub" data-id="${id}">${ic('share')} نشر على المنصات</button>`:''}${GX_ON&&cloud&&user&&!isVault(i)&&natOf(i)!=='task'?`<button class="btn g w" style="margin-top:12px" data-act="i_gen" data-id="${id}">🎨 صورة بالذكاء (Nano Banana)</button>`:''}
@@ -3503,8 +3517,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='2.20';
+const APP_VER='2.21';
 const CHLOG=[
+['2.21','22 ديسمبر 2026','تقييم سريع وتقييم موسّع للأفكار',['تقييمان للفكرة: «⚡ تقييم سريع» يظهر حكمه الأولي في بطاقة الفكرة نفسها خلال ثوانٍ (واعدة · تحتاج تطويراً · ضعيفة)، مع الدرجة والسبب وأقوى ما فيها وما ينقصها والمخرج المقترح وسؤال لتطويرها','«🧪 تقييم موسّع في المختبر» للتحليل الكامل بمعاييرك الأربعة والروابط والقرار، وينقلك إلى صفحة المختبر عند اكتماله','زر «⚡ احفظ وقيّمها» في نافذة الكتابة يحفظ الفكرة ويفتحها ويقيّمها تقييماً سريعاً أمامك، وكذلك ترقية الخاطرة إلى فكرة','إن غادرت البطاقة قبل اكتمال التقييم السريع تصلك رسالة بالحكم، وتُحفظ في جرس التنبيهات']],
  ['2.20','22 ديسمبر 2026','جرس التنبيهات',['جرس في أعلى الصفحة الرئيسية يجمع كل رسالة يعرضها التطبيق وكل خطأ يقع أثناء العمل، فلا يضيع عليك ما يظهر ويختفي سريعاً','لكل تنبيه وقته، والصفحة والنافذة التي وقع فيها، وتفاصيل الخطأ ومساره (مثل: أي طلب للذكاء فشل وبأي رمز)','رقم على الجرس بعدد التنبيهات الجديدة، ويصير أحمر إن كان بينها خطأ','تصفية الأخطاء وحدها، ونسخ تنبيه أو كل الأخطاء بنقرة لترسلها إليّ']],
  ['2.19','22 ديسمبر 2026','إصلاح تقييم الأفكار',['كان رد مختبر الأفكار ينقطع قبل اكتماله إذا طال التحليل فيظهر خطأ «JSON Parse»، فضاعفنا المساحة المتاحة للرد','وإن جاء أي رد من الذكاء ناقصاً، يقرأ التطبيق ما وصل منه بدل أن يفشل']],
  ['2.18','22 ديسمبر 2026','الذكاء لا ينقطع إذا خرجت من التطبيق',['إذا خرجت من التطبيق أثناء عمل الذكاء (تقييم فكرة في المختبر، أو توليد، أو تلخيص) كان الطلب ينقطع وتظهر «Load failed»، والآن يكمل تلقائياً حين تعود','رسائل أوضح عند انقطاع الاتصال بدل الرسالة الإنجليزية','إذا اكتمل تقييم الفكرة وأنت في صفحة أخرى تصلك رسالة «اكتمل تقييم الفكرة» بدل أن تُفتح النافذة فجأة']],
@@ -3702,7 +3717,7 @@ const A={
  md_chk:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const body=bodyNoTitle(i).replace(YTRE,'').trim(),bl=body.split('\n'),ln=+d.ln,isC=x=>/^\s*[-*•]\s+\[( |x|X)\]\s+/.test(x);const k=bl.slice(0,ln).filter(isC).length;const all=String(i.text).split('\n'),off=all.filter(isC).length-bl.filter(isC).length;let c=-1;for(let j=0;j<all.length;j++){if(isC(all[j])&&++c===off+k){all[j]=all[j].replace(/\[( |x|X)\]/,m=>/x/i.test(m)?'[ ]':'[x]');break}}i.text=all.join('\n');save();sheetItem(i.id)},
  i_nat:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const was=natOf(i);i.nat=d.k;i.idea=d.k==='idea';if(d.k!=='fw'&&!MINE_DEG.includes(i.degree))i.degree='فكرة | خاطرة';if(d.k==='fw'&&MINE_DEG.includes(i.degree))i.degree='تأليفي';
   if(d.k==='task'&&!(i.task&&i.task.st))i.task={st:'todo',due:0,time:false};save();toast(NAT[d.k][0]+' صارت '+NAT[d.k][1]);
-  if(was==='kh'&&d.k==='idea'&&S.aiOn&&!(i.lab&&i.lab.no)&&!isVault(i)){labRun(i.id);return}sheetItem(i.id);render()},
+  sheetItem(i.id);render();if(was==='kh'&&d.k==='idea'&&S.aiOn&&!(i.lab&&i.lab.no)&&!i.labq&&!isVault(i))labQuick(i.id)},
  tsk_st:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;i.task=Object.assign(i.task||{},{st:d.k});if(d.k==='done')i.task.doneAt=Date.now();else delete i.task.doneAt;save();toast(d.k==='done'?'أُنجزت ✓':'حُدّثت المهمة');if(d.from!=='list')sheetItem(i.id);render()},
  tsk_cal:async(d,el)=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;el.disabled=true;try{await tskCal(i);toast('أُضيفت إلى تقويمك ✓');sheetItem(i.id)}catch(e){toast(e.message);el.disabled=false}},
  tsk_new:()=>sheetCapture(null,{nat:'task',field:'صندوق الأفكار',notebook:TASK_NB}),
@@ -4491,6 +4506,27 @@ Object.assign(A,{
  ext_okhi:()=>{let n=0;S.items.forEach(i=>(i.sources||[]).forEach(s=>{if(s.via==='ext'&&s.conf==='high'&&s.status==='suggested'){s.status='verified';s.vat=Date.now();n++}}));save();toast('اعتُمد '+n+' مصدراً ✓');sheetExt()}
 });
 document.addEventListener('change',async e=>{if(e.target.id==='ext_file'&&e.target.files[0]){const t=await e.target.files[0].text();extShow(extImport(t))}});
+
+/* ---------- التقييم السريع (v2.21): حكم أولي في بطاقة الفكرة، والموسّع في المختبر ---------- */
+const LABQ_BUSY=new Set(),LABQ_V={'واعدة':['🌟','ok'],'تحتاج تطويراً':['🌱','mid'],'ضعيفة':['⏳','low']};
+async function labQuick(id){const i=S.items.find(x=>x.id===id);if(!i||isVault(i))return;if(!S.aiOn){toast('فعّل الذكاء من الإعدادات');return}
+ if(LABQ_BUSY.has(id))return;LABQ_BUSY.add(id);labqRefresh(id);
+ try{const j=parseJSON(await ai('labq',{title:i.title,text:bodyNoTitle(i)}));if(!j||!j.v)throw new Error('رد غير مفهوم');
+  i.labq={v:String(j.v).slice(0,30),sc:Math.max(1,Math.min(5,+j.sc||0))||0,why:String(j.why||'').slice(0,300),plus:String(j.plus||'').slice(0,200),miss:String(j.miss||'').slice(0,200),out:String(j.out||'').slice(0,60),q:String(j.q||'').slice(0,300),at:Date.now()};
+  if(!i.title&&j.ttl)i.title=String(j.ttl).slice(0,140);save();LABQ_BUSY.delete(id);
+  if(!labqRefresh(id))toast('⚡ اكتمل التقييم السريع: '+(i.title||autoTitle(i.text)).slice(0,40)+' — '+i.labq.v)}
+ catch(e){LABQ_BUSY.delete(id);labqRefresh(id);toast('تعذّر التقييم السريع: '+(e.message||e))}}
+function labqRefresh(id){const sh=$('#sheet'),el=sh&&sh.classList.contains('on')&&sh.querySelector('.labq[data-id="'+id+'"]');if(!el)return false;el.outerHTML=labqCard(S.items.find(x=>x.id===id));return true}
+function labqCard(i){if(!i)return '';const id=i.id,q=i.labq,inLab=i.lab&&i.lab.no,busy=LABQ_BUSY.has(id);
+ const deep=inLab?`<button class="btn g" data-act="${i.lab.ev?'lab_open':'lab_go'}" data-id="${id}">🧪 الفكرة #${i.lab.no} · ${(LAB_ST[i.lab.st]||LAB_ST.new)[1]}</button>`:`<button class="btn ai" data-act="lab_go" data-id="${id}">🧪 تقييم موسّع في المختبر</button>`;
+ if(busy)return `<div class="labq busy" data-id="${id}"><div class="lqh"><span class="lqsp"></span><b>⚡ تقييم سريع جارٍ…</b></div><small>ثوانٍ قليلة، ويمكنك البقاء هنا.</small></div>`;
+ if(!q)return `<div class="labq none" data-id="${id}"><div class="two"><button class="btn ai" data-act="labq_go" data-id="${id}">⚡ تقييم سريع</button>${inLab?deep:`<button class="btn g" data-act="lab_go" data-id="${id}">🧪 تقييم موسّع</button>`}</div><small class="lqn">السريع حكم أولي هنا خلال ثوانٍ، والموسّع تحليل كامل بمعاييرك وروابطه في المختبر.</small></div>`;
+ const V=LABQ_V[q.v]||['💡','mid'];
+ return `<div class="labq ${V[1]}" data-id="${id}"><div class="lqh"><span class="lqv">${V[0]} ${esc(q.v)}</span>${q.sc?`<span class="lqs">${'●'.repeat(q.sc)}${'○'.repeat(5-q.sc)} <b>${q.sc}/5</b></span>`:''}<button class="lqr" data-act="labq_go" data-id="${id}" title="أعد التقييم السريع">🔁</button></div>
+ ${q.why?`<p class="lqw">${esc(q.why)}</p>`:''}
+ <div class="lql">${q.plus?`<div><i>✦</i><span><b>أقوى ما فيها:</b> ${esc(q.plus)}</span></div>`:''}${q.miss?`<div><i>◌</i><span><b>ينقصها:</b> ${esc(q.miss)}</span></div>`:''}${q.out?`<div><i>📤</i><span><b>مخرج مقترح:</b> ${esc(q.out)}</span></div>`:''}${q.q?`<div><i>❓</i><span>${esc(q.q)}</span></div>`:''}</div>
+ <div class="lqf">${deep}</div></div>`}
+Object.assign(A,{labq_go:d=>labQuick(d.id)});
 // ===================== المرحلة الثانية (1.66) =====================
 // ---------- 1) الالتقاط من كتاب بالكاميرا ----------
 let CAM={how:'full'};

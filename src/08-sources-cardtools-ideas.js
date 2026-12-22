@@ -490,3 +490,24 @@ Object.assign(A,{
  ext_okhi:()=>{let n=0;S.items.forEach(i=>(i.sources||[]).forEach(s=>{if(s.via==='ext'&&s.conf==='high'&&s.status==='suggested'){s.status='verified';s.vat=Date.now();n++}}));save();toast('اعتُمد '+n+' مصدراً ✓');sheetExt()}
 });
 document.addEventListener('change',async e=>{if(e.target.id==='ext_file'&&e.target.files[0]){const t=await e.target.files[0].text();extShow(extImport(t))}});
+
+/* ---------- التقييم السريع (v2.21): حكم أولي في بطاقة الفكرة، والموسّع في المختبر ---------- */
+const LABQ_BUSY=new Set(),LABQ_V={'واعدة':['🌟','ok'],'تحتاج تطويراً':['🌱','mid'],'ضعيفة':['⏳','low']};
+async function labQuick(id){const i=S.items.find(x=>x.id===id);if(!i||isVault(i))return;if(!S.aiOn){toast('فعّل الذكاء من الإعدادات');return}
+ if(LABQ_BUSY.has(id))return;LABQ_BUSY.add(id);labqRefresh(id);
+ try{const j=parseJSON(await ai('labq',{title:i.title,text:bodyNoTitle(i)}));if(!j||!j.v)throw new Error('رد غير مفهوم');
+  i.labq={v:String(j.v).slice(0,30),sc:Math.max(1,Math.min(5,+j.sc||0))||0,why:String(j.why||'').slice(0,300),plus:String(j.plus||'').slice(0,200),miss:String(j.miss||'').slice(0,200),out:String(j.out||'').slice(0,60),q:String(j.q||'').slice(0,300),at:Date.now()};
+  if(!i.title&&j.ttl)i.title=String(j.ttl).slice(0,140);save();LABQ_BUSY.delete(id);
+  if(!labqRefresh(id))toast('⚡ اكتمل التقييم السريع: '+(i.title||autoTitle(i.text)).slice(0,40)+' — '+i.labq.v)}
+ catch(e){LABQ_BUSY.delete(id);labqRefresh(id);toast('تعذّر التقييم السريع: '+(e.message||e))}}
+function labqRefresh(id){const sh=$('#sheet'),el=sh&&sh.classList.contains('on')&&sh.querySelector('.labq[data-id="'+id+'"]');if(!el)return false;el.outerHTML=labqCard(S.items.find(x=>x.id===id));return true}
+function labqCard(i){if(!i)return '';const id=i.id,q=i.labq,inLab=i.lab&&i.lab.no,busy=LABQ_BUSY.has(id);
+ const deep=inLab?`<button class="btn g" data-act="${i.lab.ev?'lab_open':'lab_go'}" data-id="${id}">🧪 الفكرة #${i.lab.no} · ${(LAB_ST[i.lab.st]||LAB_ST.new)[1]}</button>`:`<button class="btn ai" data-act="lab_go" data-id="${id}">🧪 تقييم موسّع في المختبر</button>`;
+ if(busy)return `<div class="labq busy" data-id="${id}"><div class="lqh"><span class="lqsp"></span><b>⚡ تقييم سريع جارٍ…</b></div><small>ثوانٍ قليلة، ويمكنك البقاء هنا.</small></div>`;
+ if(!q)return `<div class="labq none" data-id="${id}"><div class="two"><button class="btn ai" data-act="labq_go" data-id="${id}">⚡ تقييم سريع</button>${inLab?deep:`<button class="btn g" data-act="lab_go" data-id="${id}">🧪 تقييم موسّع</button>`}</div><small class="lqn">السريع حكم أولي هنا خلال ثوانٍ، والموسّع تحليل كامل بمعاييرك وروابطه في المختبر.</small></div>`;
+ const V=LABQ_V[q.v]||['💡','mid'];
+ return `<div class="labq ${V[1]}" data-id="${id}"><div class="lqh"><span class="lqv">${V[0]} ${esc(q.v)}</span>${q.sc?`<span class="lqs">${'●'.repeat(q.sc)}${'○'.repeat(5-q.sc)} <b>${q.sc}/5</b></span>`:''}<button class="lqr" data-act="labq_go" data-id="${id}" title="أعد التقييم السريع">🔁</button></div>
+ ${q.why?`<p class="lqw">${esc(q.why)}</p>`:''}
+ <div class="lql">${q.plus?`<div><i>✦</i><span><b>أقوى ما فيها:</b> ${esc(q.plus)}</span></div>`:''}${q.miss?`<div><i>◌</i><span><b>ينقصها:</b> ${esc(q.miss)}</span></div>`:''}${q.out?`<div><i>📤</i><span><b>مخرج مقترح:</b> ${esc(q.out)}</span></div>`:''}${q.q?`<div><i>❓</i><span>${esc(q.q)}</span></div>`:''}</div>
+ <div class="lqf">${deep}</div></div>`}
+Object.assign(A,{labq_go:d=>labQuick(d.id)});

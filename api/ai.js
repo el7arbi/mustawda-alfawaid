@@ -5,7 +5,7 @@ const owner = require('./_auth');
 const LIGHT = process.env.AI_MODEL_LIGHT || 'claude-haiku-5-5';   // مهام قصيرة واضحة
 const MAIN = process.env.AI_MODEL || 'claude-sonnet-5-5';          // دقة لغوية وكتابة
 const DEEP = process.env.AI_MODEL_DEEP || 'claude-opus-5-5';        // تحليل عميق ونقد أكاديمي
-const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, weekpost: MAIN, weekedit: DEEP, lectsum: MAIN, lectclean: MAIN, lectask: MAIN, lectcmp: MAIN, statsai: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
+const TIER = { cards: MAIN, quiz: MAIN, grade: MAIN, explain: LIGHT, case: MAIN, casegrade: MAIN, outline: MAIN, csum: MAIN, ocr: MAIN, ask: MAIN, attrib: LIGHT, classify2: MAIN, titles: LIGHT, rvp: LIGHT, cmd: MAIN, kw: LIGHT, lab: MAIN, labq: LIGHT, weekpost: MAIN, weekedit: DEEP, lectsum: MAIN, lectclean: MAIN, lectask: MAIN, lectcmp: MAIN, statsai: MAIN, title: LIGHT, classify: LIGHT, connect: LIGHT, bulk: LIGHT, refparse: LIGHT,
   tashkeel: MAIN, generate: MAIN, pubnote: MAIN, bio: MAIN, idea: MAIN, sources: MAIN,
   supervise: DEEP, book: DEEP, critique: DEEP, auth: MAIN };
 const pickModel = (mode, p = {}) => {
@@ -163,6 +163,16 @@ ${PW_LANG}
 - إن كان الحقل سليماً فأعده كما هو؛ لا تغيّر لأجل التغيير.
 ${PW_LANG}
 أجب بـ JSON صالح فقط بالمفاتيح نفسها (ig, slides, reel, fb, x, wa)، وأضف مفتاح "fix" فيه قائمة قصيرة بما أصلحته (سطر لكل إصلاح، 6 أسطر بالأكثر). تجنّب علامة التنصيص المزدوجة داخل النصوص.`;
+  if (mode === 'labq') return `أنت «التقييم السريع» في مختبر أفكار يحيى الحربي، باحث ومستشار أسري يجمع الشريعة والقانون وعلم النفس والاجتماع. اقرأ الفكرة وأعطِ حكماً أولياً مختصراً جداً، بلا ربط بالسجل ولا تحليل موسّع:
+- v: حكم من ثلاثة فقط: «واعدة» أو «تحتاج تطويراً» أو «ضعيفة».
+- sc: درجة عامة من 1 إلى 5.
+- why: سبب الحكم في سطر واحد.
+- plus: أقوى ما فيها في عبارة قصيرة. miss: أهم ما ينقصها في عبارة قصيرة.
+- out: المخرج الأنسب لحجمها في كلمتين أو ثلاث (تغريدة، ريلز، منشور، مقالة، فصل، مشروع…).
+- q: سؤال واحد يدفعه لتطويرها.
+- ttl: عنوان قصير لها إن لم يكن لها عنوان.
+ميّز بين الحقيقة والفرضية، ولا تخترع مراجع. أجب بـ JSON فقط:
+{"v":"","sc":0,"why":"","plus":"","miss":"","out":"","q":"","ttl":""}`;
   if (mode === 'lab') return `أنت «مختبر الأفكار» ليحيى الحربي، باحث ومستشار أسري يجمع الشريعة والقانون وعلم النفس والاجتماع. تعالج الفكرة بمنهجه الثابت، وتجمع التفكير الناقد والإبداعي معاً:
 1) الصياغة والتصنيف: عنوان قصير، وصياغة محكمة في جملة أو جملتين، والمجال (شرعي، قانوني، نفسي، أسري، زوجي، تربوي، اجتماعي، شخصي، تطويري، فكري...)، ونوع الفكرة من: فلسفية، فكرية، نظرية، نموذج تفسيري، إصلاحية، مهارية تطبيقية، بحثية أكاديمية، إعلامية أو محتوى، استثمارية، مؤسسية، استشرافية، حضارية أو هوية.
 2) الفرز السريع: هل تستحق الحفظ؟ ولماذا في سطر.
@@ -400,6 +410,7 @@ function userMsg(mode, p) {
   if (mode === 'lectcmp') return `فوائد المحاضرة:\n${(p.fw || []).slice(0, 15).map(f => `F${f.i}: ${String(f.t || '').slice(0, 120)} — ${String(f.x || '').slice(0, 400)}`).join('\n')}\n\nمن مكتبته:\n${(p.cand || []).slice(0, 40).map(c => `N${c.n}: ${String(c.t || '').slice(0, 120)} — ${String(c.s || '').slice(0, 260)}`).join('\n')}`;
   if (mode === 'lectask') return `الطلب: ${String(p.ask || '').slice(0, 1500)}\n\nالمحاضرة: ${String(p.title || '').slice(0, 200)}\nالمحاضر: ${String(p.by || 'غير مذكور').slice(0, 120)}\n\nالتفريغ:\n${String(p.text || '').slice(0, 150000)}`;
   if (mode === 'weekedit') return `الفائدة الأصلية:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}\nالتوثيق: ${String(p.cite || 'لا يوجد').slice(0, 300)}\n\nصيغة إنستغرام: ${String(p.fmt || '')}\n\nالمسودة للمراجعة:\n${String(p.draft || '').slice(0, 9000)}`;
+  if (mode === 'labq') return `الفكرة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}`;
   if (mode === 'lab') return `الفكرة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 4000)}\n\nالسجل (أفكار المختبر):\n${(p.log || []).slice(0, 60).map(x => `L${x.no}: ${String(x.ttl || '').slice(0, 90)}${x.unit ? ' [وحدة: ' + x.unit + ']' : ''}`).join('\n') || 'فارغ'}\n\nالوحدات القائمة: ${(p.units || []).map(u => u.name).join('، ') || 'لا شيء'}\n\nالمكتبة (أقرب الفوائد):\n${(p.nb || []).slice(0, 12).map((x, k) => `N${k + 1}: ${String(x.t || '').slice(0, 90)} — ${String(x.s || '').slice(0, 160)}`).join('\n') || 'لا شيء'}`;
   if (mode === 'cmd') { const it = p.item || {}; return `الأمر: ${String(p.cmd || '').slice(0, 1500)}\n\nالبطاقة:\nالعنوان: ${String(it.title || '').slice(0, 200)}\nمكانها الحالي: ${String(it.field || '')} › ${String(it.notebook || '')}${it.topic ? ' › ' + String(it.topic) : ''}\nالنوع: ${String(it.type || '')} | الدرجة: ${String(it.degree || '')} | فيها صورة: ${it.img ? 'نعم' : 'لا'}${it.pend ? ' | ينتظر اعتماده: ' + String(it.pend) : ''}\nالنص: ${String(it.text || '').slice(0, 1500)}\n\nالمكتبات والرفوف:\n${(p.libs || []).map(l => `${l.n}: ${(l.nb || []).join('، ')}`).join('\n').slice(0, 6000)}\n\nالأنواع: ${(p.types || []).join('، ')}\nالدرجات: ${(p.degrees || []).join('، ')}`; }
   if (mode === 'rvp') return (p.items || []).slice(0, 12).map(x => `[${x.c}] النوع: ${String(x.ty || '')} | الرف: ${String(x.nb || '')}\nالعنوان: ${String(x.h || '').slice(0, 120)}\nالنص: ${String(x.t || '').slice(0, 1500)}${x.av ? `\nتجنّب: ${String(x.av).slice(0, 200)}` : ''}`).join('\n\n');
@@ -720,7 +731,7 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'lectsum' ? 14000 : mode === 'lectask' ? 8000 : mode === 'lectcmp' ? 2500 : mode === 'lectclean' ? 6000 : mode === 'attrib' || mode === 'titles' || mode === 'weekpost' || mode === 'weekedit' ? 6000 : mode === 'rvp' || mode === 'lab' ? 9000 : mode === 'classify2' ? 900 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
+      body: JSON.stringify({ model: pickModel(mode, payload), max_tokens: mode === 'auth' ? ({ draft: 12000, plan: 5000, review: 5000 }[payload.step] || 4000) : mode === 'pubnote' ? 6000 : mode === 'archive' ? Math.min(8000, 1200 + Math.ceil(content.length * 2)) : mode === 'bio' ? Math.min(8000, 1500 + Math.ceil(content.length * 1.6)) : mode === 'tashkeel' ? Math.min(16000, 1500 + Math.ceil(content.length * 2.2)) : mode === 'lectsum' ? 14000 : mode === 'lectask' ? 8000 : mode === 'lectcmp' ? 2500 : mode === 'lectclean' ? 6000 : mode === 'attrib' || mode === 'titles' || mode === 'weekpost' || mode === 'weekedit' ? 6000 : mode === 'rvp' || mode === 'lab' ? 9000 : mode === 'classify2' ? 900 : mode === 'labq' ? 1200 : mode === 'ask' ? 2500 : mode === 'quiz' ? 9000 : ['cards', 'outline', 'case'].includes(mode) ? 4500 : mode === 'csum' ? 6000 : mode === 'casegrade' || mode === 'grade' ? 3000 : 2000, system: mode === 'classify2' ? [{ type: 'text', text: system(mode, payload), cache_control: { type: 'ephemeral' } }] : system(mode, payload), messages: [{ role: 'user', content }] })
     });
     const j = await r.json();
     if (!r.ok) return res.status(502).json({ error: (j.error && j.error.message) || 'upstream' });

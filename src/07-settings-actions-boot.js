@@ -9,8 +9,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='2.20';
+const APP_VER='2.21';
 const CHLOG=[
+['2.21','22 ديسمبر 2026','تقييم سريع وتقييم موسّع للأفكار',['تقييمان للفكرة: «⚡ تقييم سريع» يظهر حكمه الأولي في بطاقة الفكرة نفسها خلال ثوانٍ (واعدة · تحتاج تطويراً · ضعيفة)، مع الدرجة والسبب وأقوى ما فيها وما ينقصها والمخرج المقترح وسؤال لتطويرها','«🧪 تقييم موسّع في المختبر» للتحليل الكامل بمعاييرك الأربعة والروابط والقرار، وينقلك إلى صفحة المختبر عند اكتماله','زر «⚡ احفظ وقيّمها» في نافذة الكتابة يحفظ الفكرة ويفتحها ويقيّمها تقييماً سريعاً أمامك، وكذلك ترقية الخاطرة إلى فكرة','إن غادرت البطاقة قبل اكتمال التقييم السريع تصلك رسالة بالحكم، وتُحفظ في جرس التنبيهات']],
  ['2.20','22 ديسمبر 2026','جرس التنبيهات',['جرس في أعلى الصفحة الرئيسية يجمع كل رسالة يعرضها التطبيق وكل خطأ يقع أثناء العمل، فلا يضيع عليك ما يظهر ويختفي سريعاً','لكل تنبيه وقته، والصفحة والنافذة التي وقع فيها، وتفاصيل الخطأ ومساره (مثل: أي طلب للذكاء فشل وبأي رمز)','رقم على الجرس بعدد التنبيهات الجديدة، ويصير أحمر إن كان بينها خطأ','تصفية الأخطاء وحدها، ونسخ تنبيه أو كل الأخطاء بنقرة لترسلها إليّ']],
  ['2.19','22 ديسمبر 2026','إصلاح تقييم الأفكار',['كان رد مختبر الأفكار ينقطع قبل اكتماله إذا طال التحليل فيظهر خطأ «JSON Parse»، فضاعفنا المساحة المتاحة للرد','وإن جاء أي رد من الذكاء ناقصاً، يقرأ التطبيق ما وصل منه بدل أن يفشل']],
  ['2.18','22 ديسمبر 2026','الذكاء لا ينقطع إذا خرجت من التطبيق',['إذا خرجت من التطبيق أثناء عمل الذكاء (تقييم فكرة في المختبر، أو توليد، أو تلخيص) كان الطلب ينقطع وتظهر «Load failed»، والآن يكمل تلقائياً حين تعود','رسائل أوضح عند انقطاع الاتصال بدل الرسالة الإنجليزية','إذا اكتمل تقييم الفكرة وأنت في صفحة أخرى تصلك رسالة «اكتمل تقييم الفكرة» بدل أن تُفتح النافذة فجأة']],
@@ -208,7 +209,7 @@ const A={
  md_chk:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const body=bodyNoTitle(i).replace(YTRE,'').trim(),bl=body.split('\n'),ln=+d.ln,isC=x=>/^\s*[-*•]\s+\[( |x|X)\]\s+/.test(x);const k=bl.slice(0,ln).filter(isC).length;const all=String(i.text).split('\n'),off=all.filter(isC).length-bl.filter(isC).length;let c=-1;for(let j=0;j<all.length;j++){if(isC(all[j])&&++c===off+k){all[j]=all[j].replace(/\[( |x|X)\]/,m=>/x/i.test(m)?'[ ]':'[x]');break}}i.text=all.join('\n');save();sheetItem(i.id)},
  i_nat:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const was=natOf(i);i.nat=d.k;i.idea=d.k==='idea';if(d.k!=='fw'&&!MINE_DEG.includes(i.degree))i.degree='فكرة | خاطرة';if(d.k==='fw'&&MINE_DEG.includes(i.degree))i.degree='تأليفي';
   if(d.k==='task'&&!(i.task&&i.task.st))i.task={st:'todo',due:0,time:false};save();toast(NAT[d.k][0]+' صارت '+NAT[d.k][1]);
-  if(was==='kh'&&d.k==='idea'&&S.aiOn&&!(i.lab&&i.lab.no)&&!isVault(i)){labRun(i.id);return}sheetItem(i.id);render()},
+  sheetItem(i.id);render();if(was==='kh'&&d.k==='idea'&&S.aiOn&&!(i.lab&&i.lab.no)&&!i.labq&&!isVault(i))labQuick(i.id)},
  tsk_st:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;i.task=Object.assign(i.task||{},{st:d.k});if(d.k==='done')i.task.doneAt=Date.now();else delete i.task.doneAt;save();toast(d.k==='done'?'أُنجزت ✓':'حُدّثت المهمة');if(d.from!=='list')sheetItem(i.id);render()},
  tsk_cal:async(d,el)=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;el.disabled=true;try{await tskCal(i);toast('أُضيفت إلى تقويمك ✓');sheetItem(i.id)}catch(e){toast(e.message);el.disabled=false}},
  tsk_new:()=>sheetCapture(null,{nat:'task',field:'صندوق الأفكار',notebook:TASK_NB}),
