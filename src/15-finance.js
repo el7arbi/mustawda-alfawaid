@@ -188,7 +188,8 @@ function finActs(){Object.assign(A,{fn_txt:()=>{FIN.txt=!FIN.txt;render();if(FIN
  fn_sal_yes:async d=>{const q=finSalAsk();if(!q)return;const el=$('#sal_v');const v=el?parseFloat(finDigits(el.value||'').replace(/,/g,''))||0:q.net;if(!(v>0)){toast('اكتب المبلغ');return}
   const tx={id:finUid(),ts:Date.now(),amount:v,cur:finSet().cur,kind:'in',cat:'راتب',ent:'me',note:'راتب '+q.mo,src:'sal',meta:q.acc?{acc:q.acc}:{},created:Date.now()};if(!(await finPut('fin_tx',tx)))return;FIN.tx.unshift(tx);
   const F=finSet();F.sal.ok=q.mk;if(el&&v!==q.net&&confirm('هل أجعل '+finFmt(v)+' مبلغ الراتب المعتاد للأشهر القادمة؟'))F.sal.net=v;await prefsSave();if(el)closeSheet();render();toast('✓ سُجّل الراتب، مبارك عليك')},
- fn_sal_no:()=>{try{localStorage.setItem('finSalSnz',new Date().toDateString())}catch(e){}closeSheet();render();toast('حسناً، سأسألك غداً صباحاً')},
+ fn_sal_no:d=>{const w=(d&&d.w)||'tmr',t=new Date();let u,m;if(w==='2h'){u=Date.now()+2*36e5;m='سأسألك بعد ساعتين'}else if(w==='eve'){t.setHours(20,0,0,0);u=t.getTime();m='سأسألك الساعة الثامنة مساءً'}else{t.setDate(t.getDate()+1);t.setHours(6,0,0,0);u=t.getTime();m='سأسألك غداً صباحاً'}
+  try{localStorage.setItem('finSalSnz',String(u));localStorage.removeItem('finSalAsk');localStorage.removeItem('finNt')}catch(e){}closeSheet();render();toast('حسناً، '+m)},
  fn_bud:()=>sheetFinBud(),fn_cat:()=>sheetFinBud(),
  bud_save:()=>{const F=finSet(),e=($('#bd_e')||{}).value;if(!e)return;document.querySelectorAll('.bdi').forEach(i=>{const v=parseFloat(finDigits(i.value).replace(/,/g,''));if(v>0)F.bud[e+'|'+i.dataset.c]=v;else delete F.bud[e+'|'+i.dataset.c]});prefsSave();closeSheet();render();toast('حُفظت الميزانية ✓')},
  fn_set:()=>sheetFinSet(),
@@ -800,14 +801,14 @@ function finSnz(){try{return JSON.parse(localStorage.getItem('finSnz')||'{}')}ca
 function finDueNow(){const end=new Date();end.setHours(23,59,59,999);const z=finSnz(),td=new Date().toDateString();return finScope(FIN.ob).filter(o=>finDated(o)&&o.due<=end.getTime()&&z[o.id]!==td).sort((a,b)=>a.due-b.due)}
 /* «هل استلمت الراتب؟» صباح يوم الراتب، ويتكرر يومياً حتى يُؤكَّد */
 function finSalAsk(){const F=finSet(),sl=F.sal;if(!sl||!(sl.net>0))return null;const n=new Date(),last=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),day=Math.min(sl.day||28,last);
- if(n.getDate()<day||n.getHours()<6)return null;const mk=finMoKey(Date.now());if(sl.ok===mk)return null;let z='';try{z=localStorage.getItem('finSalSnz')||''}catch(e){}if(z===n.toDateString())return null;
+ if(n.getDate()<day||n.getHours()<6)return null;const mk=finMoKey(Date.now());if(sl.ok===mk)return null;let z='';try{z=localStorage.getItem('finSalSnz')||''}catch(e){}if(z===n.toDateString()||(+z&&+z>Date.now()))return null;
  const st=new Date(n.getFullYear(),n.getMonth(),Math.max(1,day-5)).getTime();if(FIN.tx.some(x=>x.kind==='in'&&x.ts>=st&&(x.src==='sal'||/راتب/.test(x.cat||''))&&(x.ent||'me')==='me'))return null;
  return {net:sl.net,acc:sl.acc,mk,mo:finMoName(mk).split(' ')[0]}}
 function sheetFinSal(){const q=finSalAsk();if(!q){toast('لا سؤال عن الراتب الآن');return}const a=q.acc&&finAcc(q.acc);
  openSheet(`<div class="hd"><h2>💼 هل استلمت الراتب؟</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card"><div class="spnote" style="margin-bottom:10px">راتب ${esc(q.mo)}${a?' في '+finAccShort(a):''}. عدّل المبلغ إن اختلف هذا الشهر.</div>
  ${(()=>{const nx=finSalDate(1).getTime(),L=finScope(FIN.ob).filter(o=>finDated(o)&&(o.ent||'me')==='me'&&o.due<nx&&(!o.cur||o.cur===finSet().cur)),sp=L.filter(o=>o.meta&&o.meta.spec),t=L.reduce((a,o)=>a+o.amount,0),ts=sp.reduce((a,o)=>a+o.amount,0);return t?`<div class="fspt" style="margin:0 0 10px"><span>يُستقطع حتى الراتب القادم: ${L.length} التزاماً${sp.length?' (منها '+sp.length+' خاصة بـ '+finFmt(ts)+')':''}</span><b>${finFmt(t)}</b></div><div class="spnote" style="margin:-4px 0 10px">يبقى لك بعد الاستقطاع ≈ <b>${finFmt(q.net-t)}</b></div>`:''})()}
  <input id="sal_v" class="f" inputmode="decimal" dir="ltr" value="${q.net}" style="text-align:center;font-size:24px;font-weight:700">
- <button class="btn s w" style="width:100%;margin-top:12px" data-act="fn_sal_yes">✓ نعم، استلمته</button><button class="btn g w" style="width:100%;margin-top:8px" data-act="fn_sal_no">لم يصل بعد · اسألني غداً</button></div>`)}
+ <button class="btn s w" style="width:100%;margin-top:12px" data-act="fn_sal_yes">✓ نعم، استلمته</button><div class="fsno"><small>لم يصل بعد؟ اسألني:</small><div>${[['2h','بعد ساعتين'],...(new Date().getHours()<19?[['eve','مساءً']]:[]),['tmr','غداً صباحاً']].map(([k,l])=>`<button class="chip" data-act="fn_sal_no" data-w="${k}">${l}</button>`).join('')}</div></div></div>`)}
 /* «هل توجد التزامات خاصة بهذا الشهر؟» قبل نزول الراتب بيومين، لتُستقطع عند نزوله */
 function finSalDate(off){const F=finSet(),sl=F.sal;if(!sl)return null;const n=new Date();const d=new Date(n.getFullYear(),n.getMonth()+(off||0),1,9,0,0,0);d.setDate(Math.min(sl.day||28,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d}
 function finSpecAsk(){const F=finSet(),sl=F.sal;if(!sl||!(sl.net>0))return null;const n=new Date(),sd=finSalDate(0),mk=finMoKey(Date.now());if(sl.ok===mk||(F.spec&&F.spec.mk===mk))return null;
