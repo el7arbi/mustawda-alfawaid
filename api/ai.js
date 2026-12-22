@@ -516,11 +516,11 @@ async function shelftopics(key, p) {
   const items = (Array.isArray(p.items) ? p.items : []).slice(0, 220).filter(x => x && x.id);
   if (items.length < 2) return { status: 400, body: { error: 'يحتاج الرف بطاقتين على الأقل' } };
   const list = items.map(x => `[${String(x.id).slice(0, 40)}] ${String(x.t || '').slice(0, 120)}${x.x ? ' — ' + String(x.x).slice(0, 160) : ''}`).join('\n');
-  const content = `الرف: ${String(p.path || '').slice(0, 300)}\n${Array.isArray(p.topics) && p.topics.length ? 'مواضيع قائمة: ' + p.topics.slice(0, 12).join('، ') + '\n' : ''}\nالبطاقات:\n${list}`;
+  const content = `الرف: ${String(p.path || '').slice(0, 300)}\n${Array.isArray(p.topics) && p.topics.length ? (p.fixed ? 'القائمة المعتمدة (اختر منها وحدها ولا تضف موضوعاً جديداً): ' : 'مواضيع قائمة: ') + p.topics.slice(0, 40).join('، ') + '\n' : ''}\nالبطاقات:\n${list}`;
   const { text } = await claudeOnce(key, MAIN, STP_SYS, content, 6000);
   let o = null; try { const m = String(text || '').match(/\{[\s\S]*\}/); if (m) o = JSON.parse(m[0]); } catch (e) { }
   if (!o || !o.map) return { status: 502, body: { error: 'رد غير مفهوم، أعد المحاولة' } };
-  const topics = (Array.isArray(o.topics) ? o.topics : []).slice(0, 12).map(t => String(t).slice(0, 40));
+  const topics = (Array.isArray(o.topics) ? o.topics : []).slice(0, 40).map(t => String(t).slice(0, 40));
   const ids = new Set(items.map(x => String(x.id))), map = {};
   for (const [k, v] of Object.entries(o.map)) if (ids.has(k) && v) map[k] = String(v).slice(0, 40);
   return { status: 200, body: { topics, map } };
