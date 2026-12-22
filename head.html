@@ -845,6 +845,14 @@ html[data-skin=ed] .fmon i{border-radius:0}
 .wck.now{border-inline-start:3px solid #16a34a}.wck.wait{border-inline-start:3px solid #CA8A04}.wck.no{border-inline-start:3px solid #DC2626}
 html[data-skin=ed] :is(.wq,.wi,.wv,.wof,.wck){border-radius:0}
 html[data-skin=ink] :is(.wq,.wi){background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.invq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.invq .btn{width:100%}
+.invpv{margin:8px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;max-height:52vh;display:flex;justify-content:center}.invpv img{max-width:100%;max-height:52vh;object-fit:contain;display:block}
+.invbad{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid color-mix(in srgb,#DC2626 45%,var(--line));background:color-mix(in srgb,#DC2626 8%,var(--surface))}.invbad small{color:var(--muted);line-height:1.6}
+.invpdf{display:flex;align-items:center;gap:8px;padding:14px;font-size:15px}.invpdf small{color:var(--muted);margin-inline-start:auto;font-size:12px}
+.invinf{padding:10px 14px}.invinf p{margin:4px 0;font-size:14px}
+.mpdf{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;text-decoration:none;margin-bottom:8px}
+html[data-skin=ed] :is(.invpv,.invbad,.mpdf){border-radius:0}
+html[data-skin=ink] :is(.invpdf,.invinf,.mpdf){background:color-mix(in srgb,var(--surface) 70%,transparent)}
 </style>
 </head>
 <body>

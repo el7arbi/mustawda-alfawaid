@@ -620,6 +620,32 @@ async function wishchk(key, p) {
   const url = j.url && /^https:\/\//.test(j.url) && seen.has(norm(j.url)) ? String(j.url).slice(0, 500) : '';
   return { status: 200, body: { verdict: v, why: String(j.why).slice(0, 300), until: String(j.until || '').slice(0, 80), save_m: Math.abs(+j.save_m || 0), price: Math.abs(+j.price || 0), usual: Math.abs(+j.usual || 0), store: String(j.store || '').slice(0, 60), url, real: !!j.real && !!url, offer: !!j.offer && !!j.real && !!url, note: String(j.note || '').slice(0, 200), searched: seen.size } };
 }
+// أرشيف الفواتير (v2.11): قراءة الفاتورة وفحص وضوحها وحدودها
+const INVX_SYS = `تقرأ صورة فاتورة شراء أو إيصال أو ملف PDF لرجل في الإمارات، وتستخرج بياناتها، وتحكم على وضوح النسخة لأنها ستُقدَّم إلى جهات رسمية.
+أعد JSON وحده:
+{"merchant":"اسم الجهة أو المتجر كما في الفاتورة","date":"YYYY-MM-DD","amount":0,"cur":"AED","vat":0,"inv_no":"رقم الفاتورة إن وُجد","kind":"أحد المفاتيح المرفقة","items":"ملخص المشتريات في سطر واحد","pay":"طريقة الدفع إن ذُكرت (نقد، بطاقة تنتهي بـ…)","readable":true,"issues":"","corners":[[0,0],[1,0],[1,1],[0,1]]}
+- amount: المبلغ الإجمالي المدفوع شاملاً الضريبة. لا تخترع ما لا تراه: اترك النص فارغاً والرقم 0.
+- لا تنقل رقم بطاقة كاملاً، بل آخر 4 أرقام فقط.
+- readable=false إن كانت الصورة مهتزة أو معتمة أو مقصوصة الأطراف، أو تعذّرت قراءة المبلغ أو التاريخ أو اسم الجهة بثقة. واذكر السبب في issues بجملة قصيرة.
+- corners: للصور فقط، زوايا ورقة الفاتورة الأربع بالترتيب (أعلى اليسار، أعلى اليمين، أسفل اليمين، أسفل اليسار) كنِسَب من عرض الصورة وارتفاعها بين 0 و1. إن كانت الفاتورة تملأ الصورة أو كانت لقطة شاشة أو PDF فأعد null.`;
+async function invx(key, p) {
+  const kinds = (Array.isArray(p.kinds) ? p.kinds : []).slice(0, 20).map(k => String(k).slice(0, 60)).join('، ');
+  let content;
+  if (p.pdf) {
+    const d = String(p.pdf).replace(/^data:application\/pdf;base64,/, '');
+    if (d.length > 9000000) return { status: 400, body: { error: 'الملف كبير' } };
+    content = [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: d } }, { type: 'text', text: 'المفاتيح المتاحة لـ kind: ' + kinds + '\nاليوم: ' + String(p.today || '').slice(0, 10) }];
+  } else {
+    const img = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
+    if (!img || img.length > 6000000) return { status: 400, body: { error: 'الصورة كبيرة أو فارغة' } };
+    content = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } }, { type: 'text', text: 'المفاتيح المتاحة لـ kind: ' + kinds + '\nاليوم: ' + String(p.today || '').slice(0, 10) }];
+  }
+  const { text } = await claudeOnce(key, MAIN, INVX_SYS, content, 1200);
+  let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { return { status: 502, body: { error: 'تعذّرت قراءة الفاتورة' } }; }
+  let corners = null;
+  if (Array.isArray(j.corners) && j.corners.length === 4 && j.corners.every(c => Array.isArray(c) && c.length === 2 && c.every(v => typeof v === 'number' && v >= -0.05 && v <= 1.05))) corners = j.corners.map(c => c.map(v => Math.min(1, Math.max(0, v))));
+  return { status: 200, body: { merchant: String(j.merchant || '').slice(0, 80), date: /^\d{4}-\d{2}-\d{2}$/.test(j.date || '') ? j.date : '', amount: Math.abs(+j.amount || 0), cur: String(j.cur || 'AED').slice(0, 5), vat: Math.abs(+j.vat || 0), inv_no: String(j.inv_no || '').slice(0, 40), kind: String(j.kind || '').slice(0, 20), items: String(j.items || '').slice(0, 200), pay: String(j.pay || '').replace(/\d{5,}/g, m => '••' + m.slice(-4)).slice(0, 60), readable: j.readable !== false, issues: String(j.issues || '').slice(0, 160), corners } };
+}
 async function tplinfer(key, p) {
   if (!Array.isArray(p.samples) || p.samples.length < 2) return { status: 400, body: { error: 'يحتاج المجلد بطاقتين على الأقل' } };
   const { text } = await claudeOnce(key, MAIN, TPL_SYS, `المجلد: ${String(p.path || '').slice(0, 300)}\n\n${hcSamples(p.samples)}`, 1200);
@@ -683,6 +709,7 @@ module.exports = async (req, res) => {
     if (mode === 'finaecb') { const o = await finaecb(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'wishq') { const o = await wishq(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'wishchk') { const o = await wishchk(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'invx') { const o = await invx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'goldprice') { const o = await goldprice(key); return res.status(o.status).json(o.body); }
     if (mode === 'herecard') { const o = await herecard(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'shelftopics') { const o = await shelftopics(key, payload); return res.status(o.status).json(o.body); }
