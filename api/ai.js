@@ -457,6 +457,54 @@ async function findSources(key, payload, content) {
   return out;
 }
 
+// بطاقة على نمط المجلد (v1.98): تقلّد بطاقات المجلد وقالبه، وتتحقق من الوقائع ببحث الويب
+const HC_KIND = { auto: 'اتبع نمط بطاقات المجلد وقالبه كما هو', fw: 'فائدة علمية مركّزة', bio: 'ترجمة عَلَم (سيرة موجزة لشخصية)', term: 'تعريف مصطلح أو مفهوم', book: 'ملخص كتاب', idea: 'فكرة قابلة للتطوير' };
+const HC_SYS = `أنت تكتب بطاقة واحدة في مكتبة معرفية شخصية لباحث ومستشار أسري عربي، داخل مجلد محدد. مهمتك أن تكون البطاقة الجديدة أختاً لبطاقات المجلد: تطابقها في البنية والعناوين وترتيب الأقسام والطول التقريبي ومستوى اللغة وطريقة الكتابة (النقاط، الرموز، الخط العريض) ولا تزيد عليها زخرفة.
+قواعد صارمة:
+- العربية الفصحى الواضحة، بلا حشو ولا مقدمات ولا عبارات من قبيل «في هذه البطاقة».
+- إن جاء «قالب المجلد» فالتزم أقسامه وترتيبه حرفياً، وإن خلت معلومة من قسم فاحذف القسم بدل اختلاقها.
+- لا تخترع أي واقعة: تاريخ، رقم، اسم كتاب، منصب، جامعة. ما لم تتأكد منه بالبحث أو بعلم ثابت مشهور فاحذفه أو صُغه احتمالاً صريحاً، واذكره في unsure.
+- لا تكتب اقتباساً منسوباً لأحد إلا إن وجدت نصه في نتيجة بحث، ولا تنظم شعراً ولا تنسب بيتاً لقائل. لا تكتب آية ولا حديثاً إلا إن طُلب، وبنصه الثابت مع عزوه.
+- لا تذكر روابط داخل النص؛ المصادر تُعاد في حقل sources فقط، ولا تذكر إلا رابطاً ظهر في نتائج البحث فعلاً.
+أعد JSON فقط بهذا الشكل: {"title":"عنوان قصير بنمط عناوين المجلد","text":"نص البطاقة بصيغة Markdown بنمط بطاقات المجلد","tags":["وسم"],"sources":[{"title":"","url":""}],"unsure":["معلومة لم تتحقق منها"]}`;
+const TPL_SYS = `أنت تحلّل بطاقات مجلد واحد في مكتبة معرفية عربية، وتستخرج «قالب المجلد» الذي تسير عليه، ليُستعمل في كتابة بطاقات جديدة مشابهة.
+اكتب القالب نصاً عربياً قصيراً (لا يتجاوز 900 حرف) من جزأين:
+1) الأقسام: هيكل البطاقة بالترتيب، كل قسم في سطر بصيغته كما تظهر في البطاقات (عنوان، خط عريض، نقاط…) مع وصف موجز لما يوضع فيه بين قوسين.
+2) الأسلوب: سطران أو ثلاثة عن الطول التقريبي ومستوى اللغة وطريقة الكتابة والرموز إن وُجدت.
+لا تضف أقساماً غير موجودة في البطاقات، ولا تكتب مقدمة ولا خاتمة. أعد القالب نصاً مجرداً فقط.`;
+async function claudeOnce(key, model, system, content, max_tokens, tools) {
+  let messages = [{ role: 'user', content }]; const seen = new Map(); let text = '';
+  for (let turn = 0; turn < 5; turn++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify(Object.assign({ model, max_tokens, system, messages }, tools ? { tools } : {})) });
+    const j = await r.json();
+    if (!r.ok) { const m = (j.error && j.error.message) || 'upstream'; throw Object.assign(new Error(/web.?search/i.test(m) ? 'البحث في الويب غير مفعّل لمفتاح Claude' : m), { status: 502 }); }
+    for (const b of j.content || []) if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(x => x.url && seen.set(x.url.replace(/[#?].*$/, '').replace(/\/$/, ''), x.title || ''));
+    if (j.stop_reason === 'pause_turn') { messages = messages.concat([{ role: 'assistant', content: j.content }]); continue; }
+    text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''); break;
+  }
+  return { text, seen };
+}
+const hcSamples = a => (Array.isArray(a) ? a : []).slice(0, 6).map((x, n) => `—— بطاقة (${n + 1}) ——\nالعنوان: ${String(x.title || '').slice(0, 200)}\n${String(x.text || '').slice(0, 2600)}`).join('\n\n');
+async function tplinfer(key, p) {
+  if (!Array.isArray(p.samples) || p.samples.length < 2) return { status: 400, body: { error: 'يحتاج المجلد بطاقتين على الأقل' } };
+  const { text } = await claudeOnce(key, MAIN, TPL_SYS, `المجلد: ${String(p.path || '').slice(0, 300)}\n\n${hcSamples(p.samples)}`, 1200);
+  return { status: 200, body: { tpl: String(text || '').trim().slice(0, 1400) } };
+}
+async function herecard(key, p) {
+  const subj = String(p.subject || '').trim().slice(0, 300);
+  if (subj.length < 2) return { status: 400, body: { error: 'اكتب موضوع البطاقة' } };
+  const kind = HC_KIND[p.kind] ? p.kind : 'auto';
+  const content = `المجلد: ${String(p.path || '').slice(0, 300)}\nنوع البطاقة: ${HC_KIND[kind]}\nموضوع البطاقة المطلوبة: ${subj}\n${p.note ? 'توجيه إضافي: ' + String(p.note).slice(0, 600) + '\n' : ''}\n${p.tpl ? 'قالب المجلد (التزمه):\n' + String(p.tpl).slice(0, 1500) + '\n\n' : ''}${p.samples && p.samples.length ? 'بطاقات من المجلد نفسه (قلّد نمطها، ولا تنقل محتواها):\n' + hcSamples(p.samples) : 'لا بطاقات في المجلد بعد؛ اكتب بطاقة متوسطة الطول بأقسام واضحة.'}\n\n${p.verify ? 'ابحث في الويب أولاً للتحقق من الوقائع (التواريخ والأعمال والمناصب)، ثم اكتب.' : 'لا تبحث؛ اكتب ما تعلمه يقيناً فقط وضع غيره في unsure.'}`;
+  const tools = p.verify ? [{ type: 'web_search_20250305', name: 'web_search', max_uses: 5 }] : null;
+  const { text, seen } = await claudeOnce(key, MAIN, HC_SYS, content, 4000, tools);
+  let o = null; try { const m = String(text || '').match(/\{[\s\S]*\}/); if (m) o = JSON.parse(m[0]); } catch (e) { }
+  if (!o || !o.text) return { status: 502, body: { error: 'رد غير مفهوم، أعد المحاولة' } };
+  const norm = u => String(u || '').replace(/[#?].*$/, '').replace(/\/$/, '');
+  const sources = (Array.isArray(o.sources) ? o.sources : []).filter(s => s && s.url && seen.has(norm(s.url))).slice(0, 5).map(s => ({ title: String(s.title || seen.get(norm(s.url)) || '').slice(0, 200), url: String(s.url) }));
+  return { status: 200, body: { title: String(o.title || '').slice(0, 160), text: String(o.text).slice(0, 12000), tags: (Array.isArray(o.tags) ? o.tags : []).slice(0, 6).map(t => String(t).slice(0, 40)), sources, unsure: (Array.isArray(o.unsure) ? o.unsure : []).slice(0, 8).map(t => String(t).slice(0, 200)), searched: seen.size } };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const key = process.env.ANTHROPIC_API_KEY;
@@ -474,6 +522,8 @@ module.exports = async (req, res) => {
     if (mode === 'studyplan') { const o = await studyplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'herecard') { const o = await herecard(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'tplinfer') { const o = await tplinfer(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);
     if (!content || content.length > (mode === 'lectsum' || mode === 'lectask' ? 160000 : ['ask', 'quiz', 'outline', 'csum', 'case', 'auth'].includes(mode) ? 70000 : 24000)) return res.status(400).json({ error: 'bad input' });
     if (mode === 'sources') return res.status(200).json(await findSources(key, payload, content));

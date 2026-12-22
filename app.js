@@ -118,7 +118,7 @@ const OLDF={'الوارد':['صندوق الأفكار',''],'شريعة':['ال�
  'الشريعة والقرآن':['الشريعة الإسلامية',''],'الأسرة والعلاقات':['الأسرة',''],'الفكر واللغة والأدب':['الفلسفة والفكر',''],'المجتمع والثقافة':['علم الاجتماع',''],'التطوير والقيادة':['التنمية البشرية',''],'الدراسة والتعلم':['مكتبتي الخاصة',''],'مجتمعاتي ومبادراتي':['مكتبتي الخاصة','مجتمعاتي ومبادراتي'],'العطور وموشكا':['مكتبتي الخاصة','موشكا والعطور'],'كتاباتي وإنتاجي':['مكتبتي الخاصة','']};
 const shelf=n=>SHELVES.find(d=>d.n===n)||SHELVES.find(d=>d.n==='صندوق الأفكار')||SHELVES[SHELVES.length-1];
 const TYPES=['كتاب','بحث/مقال','آية','حديث','نص تشريعي','حكم قضائي','محاضرة','تغريدة','محادثة','تجربة','أخرى'];
-const DEGREES=['نص منقول','تلخيص','تأليفي','فكرة | خاطرة'];
+const DEGREES=['نص منقول','تلخيص','تأليفي','فكرة | خاطرة','مولّدة بالذكاء'];const GEN_DEG='مولّدة بالذكاء';
 /* ---------- طبيعة ما يُكتب (v1.88): فائدة · فكرة · خاطرة · مهمة ---------- */
 const NAT={fw:['📚','فائدة','معلومة أو نص من مصدر'],idea:['💡','فكرة','قابلة للتطوير والإنتاج'],kh:['💭','خاطرة','تأمل أو شعور شخصي'],task:['✅','مهمة','عمل عليك إنجازه']};
 const TSK_ST={todo:['○','لم تبدأ'],doing:['◐','جارية'],done:['✓','أُنجزت']};const TASK_NB='المهام';
@@ -1203,6 +1203,7 @@ dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object
  <div id="c_iconpick" class="iconpick" hidden></div>
  <div class="edwrap">${edTbHTML()}<div id="c_ed" class="f ed serif" contenteditable="true" dir="rtl" role="textbox" aria-multiline="true"></div></div><textarea id="c_text" class="f" hidden placeholder="اكتب الفائدة هنا…&#10;(سطر أخير يبدأ بـ — يُلتقط كمصدر، مثل: — الموافقات، ص 12)">${esc(e.text)}</textarea>
  <div class="natbar" id="c_natbar">${natBtns()}</div>
+ ${S.aiOn&&!id?`<button type="button" class="btn ai w" style="width:100%;margin-top:8px" data-act="hc_open">✨ اكتب لي بطاقة على نمط هذا المجلد</button><div id="c_genp" class="hcp" hidden></div>`:''}
  <div id="c_task" class="tskbox" hidden>${tskFields(capTask)}</div>
  <div class="tash" id="c_tashw"><span>التشكيل</span><button type="button" data-act="c_tash" data-l="none">بلا تشكيل</button><button type="button" data-act="c_tash" data-l="partial">جزئي</button><button type="button" data-act="c_tash" data-l="full">كامل</button><button type="button" data-act="c_undo" id="c_undo" hidden title="تراجع">↶</button></div>
  <div class="srcbar" id="c_srcw"><span>المصادر</span><button type="button" data-act="src" data-t="quran">📖 آية</button><button type="button" data-act="src" data-t="hadith">📜 حديث</button><button type="button" data-act="src" data-t="turath">📚 التراث</button><button type="button" data-act="src" data-t="law">⚖️ قانون</button></div>
@@ -1492,7 +1493,7 @@ document.addEventListener('visibilitychange',()=>{if(!LOCK.on())return;
 /* ---------- export ---------- */
 const picked=()=>{const a=[...S.sel].map(id=>S.items.find(i=>i.id===id)).filter(Boolean);return a};
 function need(){const a=picked();if(!a.length){toast('حدّد فوائد أولاً من المكتبة أو من الموضوع');return null}return a}
-function citation(i){const s=srcLine(i);return s?`— ${s}`:(i.degree==='فكرة | خاطرة'||i.degree==='خاطرة وفكرة'||i.degree==='خاطرتي'?'— خاطرتي':i.degree==='تأليفي'?'— يحيى الحربي':'')}
+function citation(i){const s=srcLine(i);return s?`— ${s}`:(i.degree==='فكرة | خاطرة'||i.degree==='خاطرة وفكرة'||i.degree==='خاطرتي'?'— خاطرتي':i.degree==='تأليفي'?'— يحيى الحربي':i.degree===GEN_DEG?'— مولّدة بالذكاء الاصطناعي (بحاجة إلى مراجعة)':'')}
 function grouped(a){const m={};a.forEach(i=>{const k=i.field+(i.notebook?' › '+i.notebook:'')+(i.topic?' ‹ '+i.topic:'');(m[k]=m[k]||[]).push(i)});return m}
 function toMD(a,title){let o=`# ${title||'معين المعرفة ومداد العقل'}\n\n`;Object.entries(grouped(a)).forEach(([k,v])=>{o+=`## ${k}\n\n`;v.forEach(i=>{o+=`${i.text}\n\n${citation(i)}${i.tags?`  \nالوسوم: ${i.tags}`:''}${i.degree?`  \nالدرجة: ${i.degree}`:''}\n\n---\n\n`})});return o}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -2406,8 +2407,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='1.97';
+const APP_VER='1.98';
 const CHLOG=[
+['1.98','22 ديسمبر 2026','بطاقة على نمط المجلد',['في «فائدة جديدة» زر «✨ اكتب لي بطاقة على نمط هذا المجلد»: تكتب الموضوع فقط (مثل اسم عالم)، فيقرأ الذكاء بطاقات المجلد ويكتب بطاقة على هيئتها','قالب لكل مجلد: يستخرجه الذكاء من بطاقاته فتعدّله وتعتمده، ويرثه ما تحته إن لم يكن له قالب','نوع البطاقة عند الحاجة: فائدة، ترجمة عَلَم، تعريف مصطلح، ملخص كتاب، فكرة','تحقق من الوقائع ببحث الويب مع المصادر، وما لم يُتحقق منه يُكتب في «للتحقق»، والبطاقة توسم بدرجة «مولّدة بالذكاء» حتى تراجعها']],
 ['1.97','22 ديسمبر 2026','ترتيب الرئيسية',['اضغط ضغطة مطولة على أي قسم في الرئيسية فتهتز الأقسام: اسحب ≡ لتقديمه أو تأخيره، و«⤡ مصغّرة» لعرضه مختصراً، و«⊖ أخفِ» لإخفائه، ثم «تم»','يُحفظ الترتيب في حسابك فيظهر نفسه على كل أجهزتك، و«الافتراضي» يعيد الرئيسية كما كانت']],
 ['1.96','21 ديسمبر 2026','المحاضرات',['حالة خدمة التفريغ في «الربط بالخدمات» مع زر «فحص» يجرّب المفتاح','قسم «🎧 المحاضرات» في التعلّم: سجّل المحاضرة من التطبيق (تُحفظ أجزاءً كل 10 دقائق)، أو ارفع ملفاً صوتياً أو فيديو حتى 300 ميغابايت (ومنه جوجل درايف عبر «الملفات»)، أو الصق تفريغاً جاهزاً','التفريغ بخدمة ElevenLabs Scribe الأدق في العربية، مع تمييز المتحدثين','يُستخرج منها: ملخص منظّم، وفوائد، وبطاقات مراجعة، وأسئلة اختيار تدخل المراجعة المتباعدة، ومسودة منشور، والتفريغ الكامل منقّحاً','يقترح التطبيق المكتبة والرف من موضوعها، وتراجع كل شيء وتختار ما يُحفظ قبل الحفظ، وتوضع المحاضرة في مجلد باسمها','يُحذف التسجيل الصوتي بعد التفريغ إلا إن اخترت الاحتفاظ به، وتُستأنف المعالجة تلقائياً إن أُغلق التطبيق','ثلاثة أنواع تختار منها: «ملخص الأفكار والفوائد» للمضمون، و«ملخص شامل» لبناء المحاضرة وأسلوب المحاضر وأدلته وحقائقه، و«تفريغ كامل فقط» ثم تطلب منه ما تريد','بعد الحفظ: أضف نوع ملخص آخر، أو اكتب طلباً حراً على التفريغ فيُنفَّذ ويُحفظ في مجلد المحاضرة','📌 «لحظة مهمة» أثناء التسجيل: تعلّم الموضع فيصير فائدة مستقلة ويُبرز في الملخص','🔎 تخريج الآيات والأحاديث التي استشهد بها المحاضر من المصحف والدرر السنية مع درجة الحديث، ويُضاف التخريج إلى الملخص','🔗 مقارنة فوائد المحاضرة بمكتبتك: الجديد كلياً، وما يوافق أو يكمّل أو يخالف ما عندك، والمكرر لا يُختار تلقائياً، وتُربط البطاقات ببعضها','🏷 تسمية المتحدثين: «المتحدث 1» يصير اسم المحاضر و«المتحدث 2» سائلاً، في التفريغ كله']],
 ['1.95','21 ديسمبر 2026','حجم الرموز',['الرموز في نافذة «🎨 الرموز» تظهر بحجمها الكامل داخل مربعاتها بدل الحجم الصغير، والمربعات أكبر قليلاً، ومعاينة الرمز المختار أكبر','إصلاح تداخل الرموز على الآيفون: كل رمز داخل مربعه بحجم ثابت']],
@@ -4445,6 +4447,52 @@ Object.assign(A,{gnb_on:()=>gnbConnect(),gnb_off:async()=>{if(!confirm('فصل N
  lc_nb:d=>{const L=lcGet(d.id);if(L)lcToNb(L)},i_gen:d=>sheetImgGen(d.id),p_gen:d=>sheetImgGen(d.id,'post'),gi_go:()=>giGo(),gi_att:()=>giAttach(),gi_as:()=>giAsset(),gi_use:()=>giUse()});
 
 hbActs();
+/* ---------- بطاقة على نمط المجلد (v1.98): تقليد البطاقات + قالب المجلد + نوع البطاقة + تحقق ---------- */
+const HC_KINDS=[['auto','📁 نمط المجلد'],['fw','📚 فائدة'],['bio','👤 ترجمة عَلَم'],['term','🔤 تعريف مصطلح'],['book','📖 ملخص كتاب'],['idea','💡 فكرة']];
+let HC={kind:'auto',busy:false,tplOpen:false};
+async function aiJ(mode,payload){const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;
+ const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({mode,payload})});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'خطأ '+r.status);return j}
+function hcCtx(){const f=($('#c_field')||{}).value||'',nb=($('#c_notebook')||{}).value||'',tp=(($('#c_topic')||{}).value||'').trim();return {f,nb:nb==='__new'?'':nb,tp}}
+const hcKeys=c=>[c.f+'|'+c.nb+'|'+c.tp,c.f+'|'+c.nb,c.f].filter((k,ix)=>ix===2?!!c.f:ix===1?!!c.nb:!!c.tp);
+function hcTpl(c){const T=PREFS.tpls||{};for(const k of hcKeys(c))if(T[k]&&T[k].t)return {k,t:T[k].t,own:k===hcKeys(c)[0]};return null}
+const hcPath=c=>[c.f,c.nb,c.tp].filter(Boolean).join(' › ');
+function hcSamplesFor(c){const ok=i=>!isVault(i)&&i.degree!==GEN_DEG&&natOf(i)!=='task'&&String(i.text||'').trim().length>40;
+ const tpm=i=>!c.tp||i.topic===c.tp||String(i.topic||'').startsWith(c.tp+' >');
+ const lv=[['المجلد',i=>i.field===c.f&&i.notebook===c.nb&&c.tp&&tpm(i)],['الرف',i=>i.field===c.f&&i.notebook===c.nb],['المكتبة',i=>i.field===c.f]];
+ for(const [scope,fn] of lv){const a=S.items.filter(i=>ok(i)&&fn(i));if(a.length>=2||scope==='المكتبة'){a.sort((x,y)=>(!!y.fav-!!x.fav)||(y.created-x.created));return {scope,n:a.length,samples:a.slice(0,5).map(i=>({title:i.title||autoTitle(i.text),text:i.text}))}}}
+ return {scope:'',n:0,samples:[]}}
+function hcPanel(){const el=$('#c_genp');if(!el)return;const c=hcCtx(),S2=hcSamplesFor(c),tp=hcTpl(c);
+ if(c.f===VAULT_LIB||c.f===VAULT_OLD||VAULT_SH.includes(c.nb)){el.innerHTML='<div class="spnote">الرفوف الخاصة لا تُرسل إلى الذكاء الاصطناعي.</div>';return}
+ el.innerHTML=`<div class="hcp-h"><b>✨ بطاقة على نمط: ${esc(hcPath(c)||'اختر المكتبة والرف أولاً')}</b><button type="button" class="ib" data-act="hc_close" aria-label="إغلاق">${ic('x')}</button></div>
+ <label class="l" style="margin-top:6px">موضوع البطاقة</label><input id="hc_subj" class="f" placeholder="مثل: ألبرت باندورا، أو: التعلّم بالملاحظة" value="${esc(HC.subj||'')}">
+ <div class="hck">${HC_KINDS.map(([k,v])=>`<button type="button" data-act="hc_kind" data-k="${k}" class="${HC.kind===k?'on':''}">${v}</button>`).join('')}</div>
+ <div class="hcinfo">📑 تتعلّم من ${S2.n?`${Math.min(5,S2.n)} بطاقات من ${S2.scope} (${S2.n} فيه)`:'لا بطاقات بعد في هذا المكان، فتكتب بنمط عام'}</div>
+ <div class="hctpl"><div class="row" style="justify-content:space-between;align-items:center;gap:6px"><span>🧩 قالب ${tp?(tp.own?'هذا المكان':'موروث من «'+esc(tp.k.split('|').slice(-1)[0]||tp.k)+'»'):'المكان: لا يوجد'}</span>
+  <span>${S2.n>=2?`<button type="button" class="btn g" data-act="hc_tplx">${tp?'↻ أعد استخراجه':'استخرجه من البطاقات'}</button>`:''}${tp?` <button type="button" class="btn g" data-act="hc_tplv">${HC.tplOpen?'إخفاء':'عرض وتعديل'}</button>`:''}</span></div>
+  ${(HC.tplOpen&&tp)||HC.tplDraft?`<textarea id="hc_tpl" class="f" style="min-height:150px;font-size:14px;line-height:1.8;margin-top:6px">${esc(HC.tplDraft||(tp&&tp.t)||'')}</textarea><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn s" style="flex:1" data-act="hc_tpls">اعتمد قالباً لـ«${esc(c.tp||c.nb||c.f)}»</button>${tp&&tp.own?'<button type="button" class="btn g" data-act="hc_tpld">احذفه</button>':''}</div>`:''}</div>
+ <label class="hcv"><input type="checkbox" id="hc_ver" ${HC.ver===false?'':'checked'}> 🔎 تحقّق من الوقائع ببحث الويب واذكر المصادر</label>
+ <input id="hc_note" class="f" placeholder="توجيه إضافي (اختياري): ركّز على أثره في الإرشاد الأسري" value="${esc(HC.note||'')}">
+ <button type="button" class="btn ai w" style="width:100%;margin-top:8px" data-act="hc_go" ${HC.busy?'disabled':''}>${HC.busy?'<span class="lcspin" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"></span> يكتب ويتحقق…':ic('spark')+' اكتب البطاقة'}</button>
+ <div id="hc_out">${HC.res?hcResHTML(HC.res):''}</div>`}
+function hcResHTML(r){return `<div class="hcres">✓ كُتبت في المحرر بدرجة «${GEN_DEG}». راجعها قبل الحفظ.${r.unsure&&r.unsure.length?`<div class="hcun"><b>⚠️ لم يتحقق منها:</b><ul>${r.unsure.map(u=>`<li>${esc(u)}</li>`).join('')}</ul></div>`:''}${r.sources&&r.sources.length?`<div class="hcsrc"><b>🔗 المصادر:</b>${r.sources.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('')}</div>`:r.ver?'<div class="spnote">لم يجد البحث مصدراً يُعتمد، فراجع الوقائع بنفسك.</div>':''}</div>`}
+function hcSave(){const s1=$('#hc_subj'),n=$('#hc_note'),v=$('#hc_ver'),t=$('#hc_tpl');if(s1)HC.subj=s1.value;if(n)HC.note=n.value;if(v)HC.ver=v.checked;if(t)HC.tplDraft=t.value}
+async function hcGo(){hcSave();const c=hcCtx();if(!c.f){toast('اختر المكتبة أولاً');return}if(c.f===VAULT_LIB||c.f===VAULT_OLD||VAULT_SH.includes(c.nb)){toast('الرفوف الخاصة لا تُرسل إلى الذكاء الاصطناعي');return}const subj=(HC.subj||'').trim();if(subj.length<2){toast('اكتب موضوع البطاقة');return}if(HC.busy)return;
+ const S2=hcSamplesFor(c),tp=hcTpl(c);HC.busy=true;HC.res=null;hcPanel();
+ try{const r=await aiJ('herecard',{subject:subj,kind:HC.kind,path:hcPath(c),samples:S2.samples,tpl:HC.tplDraft||(tp&&tp.t)||'',note:HC.note||'',verify:HC.ver!==false});
+  let md=String(r.text||'').trim();if(r.unsure&&r.unsure.length)md+='\n\n**للتحقق قبل الاعتماد:** '+r.unsure.join('؛ ');if(r.sources&&r.sources.length)md+='\n\n**المصادر:**\n'+r.sources.map(x=>'- '+(x.title||'مصدر')+': '+x.url).join('\n');
+  $('#c_text').value=md;const ti=$('#c_title');if(ti&&!ti.value.trim())ti.value=r.title||subj;
+  const dg=$('#c_degree');if(dg){[...dg.options].forEach(o=>{if(o.value===GEN_DEG)o.hidden=false});dg.value=GEN_DEG;dirty.add('c_degree')}
+  const tg=$('#c_tags');if(tg&&r.tags&&r.tags.length){const cur=tg.value.split(/[،,]\s*/).map(x=>x.trim()).filter(Boolean);tg.value=[...new Set(cur.concat(r.tags))].join('، ');dirty.add('c_tags')}
+  capNat='fw';capNatManual=true;const nb=$('#c_natbar');if(nb)nb.innerHTML=natBtns();
+  HC.res=Object.assign({ver:HC.ver!==false},r);toast('كُتبت البطاقة ✓ راجعها ثم احفظ')}
+ catch(e){toast('تعذّر: '+e.message)}finally{HC.busy=false;hcPanel()}}
+async function hcTplX(){hcSave();const c=hcCtx(),S2=hcSamplesFor(c);if(S2.n<2){toast('يحتاج المكان بطاقتين على الأقل');return}toast('يستخرج القالب من '+Math.min(5,S2.n)+' بطاقات…');
+ try{const r=await aiJ('tplinfer',{path:hcPath(c),samples:S2.samples});HC.tplDraft=r.tpl||'';HC.tplOpen=true;hcPanel();toast('راجع القالب ثم اعتمده')}catch(e){toast('تعذّر: '+e.message)}}
+function hcTplSave(){hcSave();const c=hcCtx(),k=hcKeys(c)[0],t=(HC.tplDraft||'').trim();if(!k||!t){toast('القالب فارغ');return}PREFS.tpls=Object.assign({},PREFS.tpls||{},{[k]:{t,at:Date.now()}});prefsSave();HC.tplDraft='';HC.tplOpen=false;hcPanel();toast('اعتُمد القالب لهذا المكان ✓')}
+function hcInit(){const el=$('#c_genp');if(!el)return;['c_field','c_notebook','c_topic'].forEach(id=>{const x=$('#'+id);if(x)x.addEventListener('change',()=>{if(!el.hidden){hcSave();HC.tplDraft='';hcPanel()}})})}
+Object.assign(A,{hc_open:()=>{const el=$('#c_genp');if(!el)return;HC={kind:'auto',busy:false,tplOpen:false};el.hidden=false;hcInit();hcPanel();const s1=$('#hc_subj');if(s1)s1.focus()},
+ hc_close:()=>{const el=$('#c_genp');if(el)el.hidden=true},hc_kind:d=>{hcSave();HC.kind=d.k;hcPanel()},hc_go:()=>hcGo(),hc_tplx:()=>hcTplX(),hc_tplv:()=>{hcSave();HC.tplOpen=!HC.tplOpen;if(!HC.tplOpen)HC.tplDraft='';hcPanel()},hc_tpls:()=>hcTplSave(),
+ hc_tpld:()=>{const k=hcKeys(hcCtx())[0];if(!k||!confirm('حذف قالب هذا المكان؟'))return;const T=Object.assign({},PREFS.tpls||{});delete T[k];PREFS.tpls=T;prefsSave();HC.tplOpen=false;HC.tplDraft='';hcPanel()}});
 function vLearn(){const sec=LN_SECS.find(x=>x[0]===S.lnSec&&x[0]!=='rev');
  if(!sec)return `${vwBar('التعلّم والتذكّر — استرجع، طبّق، راجع، قِس','nav','ln',VW_NAV,'list')}
  <div class="${navCls('ln')}">${LN_SECS.map(x=>`<button class="setrow" ${x[0]==='rev'?'data-act="tab" data-t="review"':`data-act="ln_sec" data-p="${x[0]}"`}><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`;
