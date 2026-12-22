@@ -345,7 +345,7 @@ async function labRun(id){const i=S.items.find(x=>x.id===id);if(!i||isVault(i))r
   if(!j||!j.ttl)throw new Error('رد غير مفهوم');
   const links=(j.links||[]).map(l=>{const r=String(l.ref||'').trim();let it=null;if(/^L\d+/i.test(r)){const no=+r.slice(1);it=log.find(x=>+x.lab.no===no)}else if(/^N\d+/i.test(r)){it=nb[+r.slice(1)-1]}return it?{id:it.id,why:String(l.why||'').slice(0,240),real:!!l.real,dup:!!l.dup}:null}).filter(Boolean);
   Object.assign(i.lab,{ttl:String(j.ttl).slice(0,140),fm:String(j.fm||'').slice(0,900),dom:j.dom||'',typ:j.typ||'',keep:j.keep!==false,keepWhy:j.keepWhy||'',links,unitS:j.unit&&j.unit.name?{name:String(j.unit.name).slice(0,80),why:j.unit.why||''}:null,sc:j.sc||null,scU:j.scU||null,str:(j.str||[]).filter(Boolean).slice(0,5),weak:j.weak||'',miss:j.miss||'',crea:(j.crea||[]).filter(Boolean).slice(0,4),out:j.out||'',outWhy:j.outWhy||'',proj:!!j.proj,ref:j.proj?j.ref:null,q:j.q||'',st:'eval',ev:Date.now()});
-  if(!i.title)i.title=i.lab.ttl;save();sheetLab(id)}
+  if(!i.title)i.title=i.lab.ttl;save();const sh=document.querySelector('#sheet [data-act=lab_go]')||!($('#sheet')&&$('#sheet').classList.contains('on'));if(sh)sheetLab(id);else toast('✓ اكتمل تقييم الفكرة #'+i.lab.no+' — تجدها في مختبر الأفكار')}
  catch(e){toast('تعذّر التقييم: '+(e.message||e));if(b){b.disabled=false;b.textContent='🧪 إلى المختبر'}}}
 const labBar=(v)=>`<span class="labbar"><i style="width:${(+v||0)*20}%"></i></span><b>${+v||0}</b>`;
 function sheetLab(id){const i=S.items.find(x=>x.id===id);if(!i||!i.lab)return;const l=i.lab,st=LAB_ST[l.st]||LAB_ST.new;

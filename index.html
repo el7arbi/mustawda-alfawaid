@@ -1299,10 +1299,15 @@ async function resendConf(){const email=$('#a_email').value.trim();if(!email){au
 async function logout(){await sb.auth.signOut();user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
 /* ---------- AI (via /api/ai) ---------- */
 async function probeAI(){try{const r=await fetch('/api/ai');const j=await r.json();S.aiOn=!!(j&&j.configured&&cloud&&user)}catch(e){S.aiOn=false}}
-async function ai(mode,payload){
- const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;
- const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({mode,payload})});
- const j=await r.json();if(!r.ok)throw new Error(j.error||'خطأ');return j.text;
+/* إذا خرج التطبيق إلى الخلفية أثناء طلب الذكاء قطع iOS الاتصال («Load failed»)؛ نعيد المحاولة تلقائياً عند العودة */
+let AI_HID=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)AI_HID=Date.now()});
+const aiVisible=()=>document.hidden?new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);r()}};document.addEventListener('visibilitychange',f)}):Promise.resolve();
+async function ai(mode,payload,_try){
+ const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;const t0=Date.now();let r;
+ try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({mode,payload})})}
+ catch(e){const bg=document.hidden||AI_HID>=t0;if((_try||0)<2&&(bg||!navigator.onLine||(_try||0)<1)){if(bg)toast('انقطع الاتصال لأن التطبيق خرج إلى الخلفية، سأكمل حين تعود');await aiVisible();await new Promise(z=>setTimeout(z,600));return ai(mode,payload,(_try||0)+1)}
+  throw new Error(navigator.onLine?'انقطع الاتصال بالخادم، حاول مرة أخرى وأبقِ التطبيق مفتوحاً حتى ينتهي':'لا يوجد اتصال بالإنترنت')}
+ const j=await r.json().catch(()=>({error:'رد غير مفهوم من الخادم ('+r.status+')'}));if(!r.ok)throw new Error(j.error||'خطأ');return j.text;
 }
 const parseJSON=t=>{const m=String(t).match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null};
 /* ---------- local smart suggestions ---------- */
@@ -3486,8 +3491,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='2.17';
+const APP_VER='2.18';
 const CHLOG=[
+ ['2.18','22 ديسمبر 2026','الذكاء لا ينقطع إذا خرجت من التطبيق',['إذا خرجت من التطبيق أثناء عمل الذكاء (تقييم فكرة في المختبر، أو توليد، أو تلخيص) كان الطلب ينقطع وتظهر «Load failed»، والآن يكمل تلقائياً حين تعود','رسائل أوضح عند انقطاع الاتصال بدل الرسالة الإنجليزية','إذا اكتمل تقييم الفكرة وأنت في صفحة أخرى تصلك رسالة «اكتمل تقييم الفكرة» بدل أن تُفتح النافذة فجأة']],
  ['2.17','22 ديسمبر 2026','المصروفات العارضة',['قائمة «📌 مصروفات عارضة» تحت بنود الإدارة المالية: مصروفات لا تتكرر بانتظام ولا يصدر بها إيصال، مثل الدروس الخصوصية والهدايا والمناسبات','تسجّل منها بنقرة: يُفتح التسجيل وفيه البند والبيت والفرد جاهزة، وتكتب المبلغ فقط','صفحة «المصروفات العارضة» في الأدوات: تضيف إليها وتحذف منها، وترى لكل واحد كم مرة صُرف هذه السنة ومجموعه وآخر مرة']],
  ['2.16','22 ديسمبر 2026','أيقونات أوضح في كل الصفحات',['كبرت الأيقونات قليلاً في كل الصفحات والتصميمات: الشريط العلوي، والشريط السفلي، وزر الإضافة، وأيقونات القوائم، والأيقونات الصغيرة داخل الأزرار والوسوم','«فوائدي» صارت لها أيقونة دفتر ملاحظات تميّزها عن أيقونة المكتبة','سجل «الأفراد» في أدوات الإدارة المالية صار مرجعاً لكل بيت: صفة «والدة» جديدة، وسنة الميلاد والعمر لكل فرد، وخيار «أنا مسؤول عنه مادياً» لمن تعيش معك ولا تتحمّل نفقته','أُضيف أفراد البيتين كاملين']],
  ['2.15','22 ديسمبر 2026','الدراسة الجامعية قسماً مستقلاً، وقائمة رئيسية أوضح',['«الدراسة الجامعية» صارت قسماً مستقلاً له صفحاته: اللوحة والجدول الأسبوعي، والواجبات والاختبارات، والمساقات والخطة، والحضور والدرجات','لوحة الدراسة تعرض الفصل الحالي أو القادم وكم بقي على بدايته، ومحاضرات اليوم، والقادم خلال ثلاثة أسابيع، وجدول الأسبوع','الحضور والدرجات: ترى حضورك وغيابك في كل مساق، وتسجّل درجات الأعمال والمنتصف والنهائي فيُحسب المجموع','عناوين القائمة الرئيسية أكبر وأوضح، ولكل قسم أيقونته','أسماء جديدة: «الإدارة المالية»، و«التعلّم الذاتي»، و«صناعة المعرفة»، وتبقى الأسماء المختصرة في الشريط السفلي («مالية» بدل «ماليّتي»)','«ركن التأليف» وأدوات PDF والصوتيات والفيديو وملفاتي صارت صفحات مستقلة تحت «صناعة المعرفة» في القائمة']],
@@ -4294,7 +4300,7 @@ async function labRun(id){const i=S.items.find(x=>x.id===id);if(!i||isVault(i))r
   if(!j||!j.ttl)throw new Error('رد غير مفهوم');
   const links=(j.links||[]).map(l=>{const r=String(l.ref||'').trim();let it=null;if(/^L\d+/i.test(r)){const no=+r.slice(1);it=log.find(x=>+x.lab.no===no)}else if(/^N\d+/i.test(r)){it=nb[+r.slice(1)-1]}return it?{id:it.id,why:String(l.why||'').slice(0,240),real:!!l.real,dup:!!l.dup}:null}).filter(Boolean);
   Object.assign(i.lab,{ttl:String(j.ttl).slice(0,140),fm:String(j.fm||'').slice(0,900),dom:j.dom||'',typ:j.typ||'',keep:j.keep!==false,keepWhy:j.keepWhy||'',links,unitS:j.unit&&j.unit.name?{name:String(j.unit.name).slice(0,80),why:j.unit.why||''}:null,sc:j.sc||null,scU:j.scU||null,str:(j.str||[]).filter(Boolean).slice(0,5),weak:j.weak||'',miss:j.miss||'',crea:(j.crea||[]).filter(Boolean).slice(0,4),out:j.out||'',outWhy:j.outWhy||'',proj:!!j.proj,ref:j.proj?j.ref:null,q:j.q||'',st:'eval',ev:Date.now()});
-  if(!i.title)i.title=i.lab.ttl;save();sheetLab(id)}
+  if(!i.title)i.title=i.lab.ttl;save();const sh=document.querySelector('#sheet [data-act=lab_go]')||!($('#sheet')&&$('#sheet').classList.contains('on'));if(sh)sheetLab(id);else toast('✓ اكتمل تقييم الفكرة #'+i.lab.no+' — تجدها في مختبر الأفكار')}
  catch(e){toast('تعذّر التقييم: '+(e.message||e));if(b){b.disabled=false;b.textContent='🧪 إلى المختبر'}}}
 const labBar=(v)=>`<span class="labbar"><i style="width:${(+v||0)*20}%"></i></span><b>${+v||0}</b>`;
 function sheetLab(id){const i=S.items.find(x=>x.id===id);if(!i||!i.lab)return;const l=i.lab,st=LAB_ST[l.st]||LAB_ST.new;

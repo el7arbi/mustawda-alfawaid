@@ -341,10 +341,15 @@ async function resendConf(){const email=$('#a_email').value.trim();if(!email){au
 async function logout(){await sb.auth.signOut();user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
 /* ---------- AI (via /api/ai) ---------- */
 async function probeAI(){try{const r=await fetch('/api/ai');const j=await r.json();S.aiOn=!!(j&&j.configured&&cloud&&user)}catch(e){S.aiOn=false}}
-async function ai(mode,payload){
- const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;
- const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({mode,payload})});
- const j=await r.json();if(!r.ok)throw new Error(j.error||'خطأ');return j.text;
+/* إذا خرج التطبيق إلى الخلفية أثناء طلب الذكاء قطع iOS الاتصال («Load failed»)؛ نعيد المحاولة تلقائياً عند العودة */
+let AI_HID=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)AI_HID=Date.now()});
+const aiVisible=()=>document.hidden?new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);r()}};document.addEventListener('visibilitychange',f)}):Promise.resolve();
+async function ai(mode,payload,_try){
+ const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;const t0=Date.now();let r;
+ try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({mode,payload})})}
+ catch(e){const bg=document.hidden||AI_HID>=t0;if((_try||0)<2&&(bg||!navigator.onLine||(_try||0)<1)){if(bg)toast('انقطع الاتصال لأن التطبيق خرج إلى الخلفية، سأكمل حين تعود');await aiVisible();await new Promise(z=>setTimeout(z,600));return ai(mode,payload,(_try||0)+1)}
+  throw new Error(navigator.onLine?'انقطع الاتصال بالخادم، حاول مرة أخرى وأبقِ التطبيق مفتوحاً حتى ينتهي':'لا يوجد اتصال بالإنترنت')}
+ const j=await r.json().catch(()=>({error:'رد غير مفهوم من الخادم ('+r.status+')'}));if(!r.ok)throw new Error(j.error||'خطأ');return j.text;
 }
 const parseJSON=t=>{const m=String(t).match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null};
 /* ---------- local smart suggestions ---------- */
