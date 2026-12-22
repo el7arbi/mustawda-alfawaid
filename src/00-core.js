@@ -342,20 +342,20 @@ async function logout(){await sb.auth.signOut();user=null;try{localStorage.remov
 /* ---------- AI (via /api/ai) ---------- */
 async function probeAI(){try{const r=await fetch('/api/ai');const j=await r.json();S.aiOn=!!(j&&j.configured&&cloud&&user)}catch(e){S.aiOn=false}}
 /* إذا خرج التطبيق إلى الخلفية أثناء طلب الذكاء قطع iOS الاتصال («Load failed»)؛ نعيد المحاولة تلقائياً عند العودة */
-let AI_HID=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)AI_HID=Date.now()});
+let AI_HID=0,NT_CTX=null;document.addEventListener('visibilitychange',()=>{if(document.hidden)AI_HID=Date.now()});
 const aiVisible=()=>document.hidden?new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);r()}};document.addEventListener('visibilitychange',f)}):Promise.resolve();
 async function ai(mode,payload,_try){
  const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;const t0=Date.now();let r;
  try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({mode,payload})})}
- catch(e){const bg=document.hidden||AI_HID>=t0;if((_try||0)<2&&(bg||!navigator.onLine||(_try||0)<1)){if(bg)toast('انقطع الاتصال لأن التطبيق خرج إلى الخلفية، سأكمل حين تعود');await aiVisible();await new Promise(z=>setTimeout(z,600));return ai(mode,payload,(_try||0)+1)}
+ catch(e){NT_CTX={t:Date.now(),d:'طلب الذكاء «'+mode+'» · لم يصل الرد من الخادم ('+(e.message||e)+')'+((_try||0)?' · بعد إعادة المحاولة':'')};const bg=document.hidden||AI_HID>=t0;if((_try||0)<2&&(bg||!navigator.onLine||(_try||0)<1)){if(bg)toast('انقطع الاتصال لأن التطبيق خرج إلى الخلفية، سأكمل حين تعود');await aiVisible();await new Promise(z=>setTimeout(z,600));return ai(mode,payload,(_try||0)+1)}
   throw new Error(navigator.onLine?'انقطع الاتصال بالخادم، حاول مرة أخرى وأبقِ التطبيق مفتوحاً حتى ينتهي':'لا يوجد اتصال بالإنترنت')}
- const j=await r.json().catch(()=>({error:'رد غير مفهوم من الخادم ('+r.status+')'}));if(!r.ok)throw new Error(j.error||'خطأ');return j.text;
+ const j=await r.json().catch(()=>({error:'رد غير مفهوم من الخادم ('+r.status+')'}));if(!r.ok){NT_CTX={t:Date.now(),d:'طلب الذكاء «'+mode+'» · ردّ الخادم برمز '+r.status+' · '+(j.error||'')};throw new Error(j.error||'خطأ')}return j.text;
 }
 /* قراءة JSON من رد الذكاء بتسامح: يزيل أسوار الشيفرة، وإن انقطع الرد في منتصفه أغلق الأقواس والنصوص المفتوحة */
 function jsonFix(t){let out='',st=[],q=false,esc=false;for(const ch of t){out+=ch;if(q){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')q=false;continue}if(ch==='"')q=true;else if(ch==='{'||ch==='[')st.push(ch==='{'?'}':']');else if(ch==='}'||ch===']')st.pop()}
  if(q)out+='"';out=out.replace(/[,:\s]+$/,'').replace(/,\s*"[^"]*"$/,'');while(st.length)out+=st.pop();return out.replace(/,(\s*[}\]])/g,'$1')}
 const parseJSON=t=>{t=String(t||'').replace(/```(?:json)?/gi,'');const a=t.indexOf('{');if(a<0)return null;const b=t.lastIndexOf('}');
- if(b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}try{return JSON.parse(jsonFix(t.slice(a)))}catch(e){throw new Error('جاء رد الذكاء ناقصاً، أعد المحاولة')}};
+ if(b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}try{return JSON.parse(jsonFix(t.slice(a)))}catch(e){NT_CTX={t:Date.now(),d:'قراءة رد الذكاء · الرد ناقص أو غير صالح ('+t.length+' حرفاً) · '+(e.message||e)};throw new Error('جاء رد الذكاء ناقصاً، أعد المحاولة')}};
 /* ---------- local smart suggestions ---------- */
 const KW={
  'الشريعة الإسلامية':'فقه حديث ايه اية تفسير الله رسول نبي فتوي شرع قرءان قران صلاه زكاه اصول مقاصد سنه فقيه صحابي سلف دعاء ذكر',
