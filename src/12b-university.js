@@ -1,4 +1,4 @@
-/* الدراسة الجامعية: قسم مستقل بصفحاته (اللوحة والجدول، الواجبات والاختبارات، المساقات والخطة، الحضور والدرجات، الرسوم الدراسية) */
+/* الدراسة الجامعية: قسم مستقل بصفحاته (اللوحة والجدول، الواجبات والاختبارات، المساقات والخطة، الحضور والدرجات) */
 {const i=LN_SECS.findIndex(x=>x[0]==='crs');if(i>=0)LN_SECS.splice(i,1)}
 function uniTerms(){return ((PREFS.study&&PREFS.study.terms)||[]).slice().sort((a,b)=>(a.start||'').localeCompare(b.start||''))}
 function uniTermNow(){const d=ymd(Date.now()),T=uniTerms();const cur=T.find(t=>t.start&&t.end&&t.start<=d&&d<=t.end);if(cur)return {t:cur,st:'on'};const nx=T.find(t=>t.start&&t.start>d);if(nx)return {t:nx,st:'next'};return T.length?{t:T[T.length-1],st:'past'}:null}
@@ -26,18 +26,11 @@ function uniAtt(){studyInit();const C=uniCourses();if(!C.length)return `<div cla
  return `${stAtt()}${C.map(c=>{const ab=absInfo(c),warn=ab.max&&ab.a>=ab.max-1;return `<div class="card"><div class="uniah" data-act="crs_open" data-id="${c.id}"><b>📘 ${esc(c.name)}</b>${c.code?`<small dir="ltr">${esc(c.code)}</small>`:''}</div>
  <div class="unik"><span>حضرت <b>${ab.p}</b></span><span>غبت <b class="${warn?'neg':''}">${ab.a}</b>${ab.max?' من '+ab.max:''}</span><span>بعذر <b>${ab.e}</b></span>${c.cr?`<span><b>${c.cr}</b> ساعات</span>`:''}</div>${warn?`<div class="cfw" style="margin-top:6px">⚠️ ${ab.a>=ab.max?'تجاوزت':'اقتربت من'} حد الغياب المسموح</div>`:''}${!ab.max?`<div class="spnote" style="margin-top:4px">حدّد حد الغياب المسموح من «إعدادات المساق».</div>`:''}
  ${uniMk(c)}</div>`}).join('')}`}
-function uniFees(){if(!VAULT.open)return `<div class="emp"><div class="emi">🔒</div><b>الرسوم في الإدارة المالية</b><p>الرسوم الدراسية محفوظة في الإدارة المالية المقفلة برمزك السري. افتحها لتظهر هنا.</p><button class="btn ai" data-act="vault_open">🔓 افتح بالرمز</button></div>`;
- if(!FIN.loaded){Promise.resolve(finLoad()).then(()=>{if(S.tab==='uni'&&(S.uniSec==='fees'))render()});return `<div class="skl"><div class="sk"><i class="a"></i><i class="b"></i></div></div>`}
- const L=(FIN.ob||[]).filter(o=>/تعليم|edu/.test(o.cat||'')||(o.meta&&o.meta.inv)).sort((a,b)=>(b.active-a.active)||(a.due-b.due));const act=L.filter(o=>o.active);const tot=act.reduce((a,o)=>a+(o.cur&&o.cur!=='AED'?0:+o.amount||0),0);
- return `<div class="card"><div class="unik"><span>التزامات دراسية قائمة <b>${act.length}</b></span><span>مجموعها <b>${finFmt(tot)}</b></span></div></div>
- ${L.map(o=>`<div class="card unife ${o.active?'':'off'}" data-act="fn_ob_ed" data-id="${o.id}"><div class="unith"><span class="unie">${o.kind==='chq'?'🧾':'🎓'}</span><span><b>${esc(o.title)}</b><small>${o.active?(o.meta&&o.meta.nodue?(o.meta.cond?'محتمل · بلا موعد بعد':'بلا موعد محدد بعد'):'الموعد '+finDay(o.due)):'منتهٍ أو مسدّد'}</small></span><b class="unifa">${finFmt(o.amount,o.cur)}</b></div>${o.meta&&o.meta.note?`<div class="spnote" style="margin-top:6px">${esc(o.meta.note)}</div>`:''}</div>`).join('')||'<div class="spnote">لا رسوم دراسية مسجّلة.</div>'}
- <button class="btn g w" style="width:100%" data-act="uni_fin">فتح الإدارة المالية</button>`}
 function vUni(){studyInit();const s=S.uniSec||'dash';if(S.crs){const c=(PREFS.courses||[]).find(x=>x.id===S.crs);if(c)return uniStrip()+crsView(c);S.crs=null}
- const body={dash:uniDash,tasks:uniTasks,crs:()=>lnCrs(1),att:uniAtt,fees:uniFees}[s]||uniDash;return uniStrip()+body()}
+ const body={dash:uniDash,tasks:uniTasks,crs:()=>lnCrs(1),att:uniAtt}[s]||uniDash;return uniStrip()+body()}
 Object.assign(A,{
  uni_go:d=>{S.uniSec=d.v||'dash';S.crs=null;if(S.tab!=='uni')A.tab({t:'uni'});else render();window.scrollTo(0,0)},
  uni_tkc:d=>{S.uniTkC=d.v;render()},
- uni_fin:()=>{finGo('!fn_ob_all')},
  uni_mk:async d=>{const c=(PREFS.courses||[]).find(x=>x.id===d.id);if(!c)return;const g=k=>{const v=finDigits(($('#mk_'+k+'_'+c.id)||{}).value||'').trim();return v===''?'':+v};c.marks={cw:g('cw'),mid:g('mid'),fin:g('fin')};await prefsSave();render();toast('✓ حُفظت الدرجات')},
  crs_open:d=>{S.crs=d.id;if(S.tab!=='uni'){if(typeof navPush==='function')navPush();S.uniSec='crs';S.tab='uni'}render();window.scrollTo(0,0)},
  crs_back:()=>{S.crs=null;render()},
