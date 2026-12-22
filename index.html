@@ -5580,7 +5580,7 @@ function vFin(){
  const byCat={};M.filter(x=>x.kind==='out').forEach(x=>{byCat[x.cat]=(byCat[x.cat]||0)+x.amount});
  const budOf=c=>FIN.ent?(+F.bud[FIN.ent+'|'+c]||0):F.ents.reduce((a,e)=>a+(+F.bud[e.id+'|'+c]||0),0);
  const cats=FIN_OUT.map(x=>x[0]).filter(c=>byCat[c]||budOf(c));
- const ob=finScope(FIN.ob).filter(o=>o.active).sort((a,b)=>a.due-b.due),soon=ob.filter(o=>o.due<=Date.now()+30*864e5).slice(0,5);
+ const ob=finScope(FIN.ob).filter(finDated).sort((a,b)=>a.due-b.due),soon=ob.filter(o=>o.due<=Date.now()+30*864e5).slice(0,5);
  const pv=FIN.pv,recent=M.slice().sort((a,b)=>b.ts-a.ts).slice(0,4);
  return head+`${isCur?finHero():''}${finGrid()}
 ${finAskBox()}
@@ -5600,7 +5600,7 @@ ${finAskBox()}
  ${S.aiOn&&M.length>=5?`<button class="card fnai" data-act="adv_month"><span>🤖</span><span><b>قراءة ذكية لشهرك</b><small>أين ذهب المال، وما الذي يمكن توفيره، وما يستحق الانتباه</small></span></button>`:''}
  ${recent.length?`<div class="sec"><span>🧾 آخر الحركات</span><a data-act="fn_sec" data-s="tx">الكل (${M.length})</a></div>${recent.map(finTxRow).join('')}`:''}`}
 function finSafe(inc,out){const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+1,0,23,59).getTime(),left=Math.max(1,Math.ceil((end-now)/864e5));
- const due=finScope(FIN.ob).filter(o=>o.active&&o.due<=end).reduce((a,o)=>a+o.amount,0);if(!inc)return '';const v=inc-out-due;
+ const due=finScope(FIN.ob).filter(o=>finDated(o)&&o.due<=end).reduce((a,o)=>a+o.amount,0);if(!inc)return '';const v=inc-out-due;
  return `<div class="card fsafe ${v<0?'neg':''}"><div><small>المتاح للصرف حتى آخر الشهر</small><b>${finFmt(v)}</b></div><div><small>في اليوم تقريباً</small><b>${v>0?finFmt(v/left):'—'}</b></div><p>الدخل ${finFmt(inc)} − المصروف ${finFmt(out)} − المستحق قبل آخر الشهر ${finFmt(due)}</p></div>`}
 function finFreq(){const g={},cut=Date.now()-90*864e5;finScope(FIN.tx).forEach(x=>{if(x.kind!=='out'||x.ts<cut||!x.note)return;const k=x.cat+'|'+x.note.trim()+'|'+x.amount;(g[k]=g[k]||{x,n:0}).n++});return Object.values(g).filter(v=>v.n>=2).sort((a,b)=>b.n-a.n).slice(0,5).map(v=>v.x)}
 function finTxRow(x){const a=x.meta&&x.meta.acc&&finAcc(x.meta.acc);return `<button class="ft" data-act="fn_tx" data-id="${x.id}">${a?finLogo(a,34):`<span class="fti">${finCatE(x.cat,x.kind)}</span>`}<span class="ftt"><b>${esc(x.note||x.cat)}</b><small>${esc(x.cat)} · ${finEnt(x.ent).e} ${esc(finEntS(finEnt(x.ent)))}${x.meta&&x.meta.mem&&finMem(x.meta.mem)?' · '+finRel(finMem(x.meta.mem))[1]+' '+esc(finMem(x.meta.mem).n):''}</small></span><b class="fta ${x.kind==='in'?'in':''}">${finAmt(x.amount,x.kind,x.cur)}</b></button>`}
@@ -5630,7 +5630,7 @@ function sheetFinTx(id){const x=FIN.tx.find(t=>t.id===id);if(!x)return;const F=f
  <label class="l">البند</label><select id="tx_c" class="f">${(x.kind==='in'?FIN_IN:FIN_OUT).map(([c,e])=>`<option ${x.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
  <div class="row" style="gap:8px;margin-top:14px"><button class="btn" style="flex:2" data-act="tx_save" data-id="${id}">✓ احفظ</button><button class="btn g" style="flex:1;color:#e5484d" data-act="tx_del" data-id="${id}">🗑 حذف</button></div></div>`)}
 function sheetFinObAll(){const L=finScope(FIN.ob).slice().sort((a,b)=>(b.active-a.active)||a.due-b.due);const tot=L.filter(o=>o.active&&o.freq==='monthly').reduce((a,o)=>a+o.amount,0)+L.filter(o=>o.active&&o.freq==='yearly').reduce((a,o)=>a+o.amount/12,0);
- openSheet(`<div class="hd"><h2>📅 كل الالتزامات</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="spnote" style="margin-bottom:10px">ما يلتزمك شهرياً تقريباً: <b>${finFmt(tot)}</b> (والسنوي مقسوم على 12).</div><div class="swl">${L.map(o=>`<button class="swr" data-act="fn_ob_ed" data-id="${o.id}" style="${o.active?'':'opacity:.5'}"><span class="swi">${(FIN_OBK[o.kind]||FIN_OBK.other)[1]}</span><span class="swn">${esc(o.title)}<br><small>${FIN_FRQ[o.freq]} · ${o.active?finDay(o.due):'منتهٍ'}</small></span><small>${finFmt(o.amount,o.cur)}</small></button>`).join('')}</div>`)}
+ openSheet(`<div class="hd"><h2>📅 كل الالتزامات</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="spnote" style="margin-bottom:10px">ما يلتزمك شهرياً تقريباً: <b>${finFmt(tot)}</b> (والسنوي مقسوم على 12).</div><div class="swl">${L.map(o=>`<button class="swr" data-act="fn_ob_ed" data-id="${o.id}" style="${o.active?'':'opacity:.5'}"><span class="swi">${(FIN_OBK[o.kind]||FIN_OBK.other)[1]}</span><span class="swn">${esc(o.title)}<br><small>${o.meta&&o.meta.nodue?'دين بلا موعد':FIN_FRQ[o.freq]} · ${o.active?(o.meta&&o.meta.nodue?'المتبقي '+finFmt(+o.meta.bal||o.amount,o.cur):finDay(o.due)):(o.meta&&o.meta.paused?'موقوف':o.meta&&o.meta.cond?'مشروط':'منتهٍ')}</small></span><small>${finFmt(o.amount,o.cur)}</small></button>`).join('')}</div>`)}
 function sheetFinBud(){const F=finSet();const e=FIN.ent||F.ents[0].id;
  openSheet(`<div class="hd"><h2>🎯 الميزانية الشهرية</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="spnote" style="margin-bottom:8px">حدّد لكل بند حداً شهرياً، واترك الخانة فارغة لما لا تريد له حداً. ينبّهك التطبيق عند 80% وعند التجاوز.</div>
  <label class="l">الجهة</label><select id="bd_e" class="f" data-act-change="1">${F.ents.map(x=>`<option value="${x.id}" ${x.id===e?'selected':''}>${x.e} ${esc(x.n)}</option>`).join('')}</select>
@@ -5705,6 +5705,7 @@ function finInsHTML(){const I=finInsights();if(!I.subs.length&&!I.leaks.length&&
  ${I.leaks.length?`<div class="fih">💧 مصروفات صغيرة متكررة هذا الشهر</div>${I.leaks.slice(0,4).map(l=>`<div class="fi"><span><b>${esc(l.name)}</b><small>${l.n} مرة = ${finFmt(l.sum)}</small></span></div>`).join('')}`:''}
  ${I.fees.length?`<div class="fih">⚠️ رسوم وغرامات هذا الشهر: <b>${finFmt(I.fees.reduce((a,x)=>a+x.amount,0))}</b></div>${I.fees.slice(0,4).map(x=>`<div class="fi"><span><b>${esc(x.note||x.cat)}</b><small>${finDay(x.ts)}</small></span><b>${finFmt(x.amount)}</b></div>`).join('')}`:''}</div>`}
 /* الديون وخطة السداد */
+function finDated(o){return o.active&&!(o.meta&&o.meta.nodue)}
 function finDebts(){return finScope(FIN.ob).filter(o=>o.active&&o.kind==='loan').map(o=>({id:o.id,n:o.title,bal:+(o.meta&&o.meta.bal)||0,rate:+(o.meta&&o.meta.rate)||0,min:o.amount}))}
 function finPlan(D,extra,how){let L=D.filter(d=>d.bal>0).map(d=>({...d})),m=0,int=0,order=[];if(!L.length)return {m:0,int:0,order:[]};const budget=L.reduce((a,d)=>a+d.min,0)+(+extra||0);
  while(L.some(d=>d.bal>0.5)&&m<600){m++;L.forEach(d=>{if(d.bal>0){const i=d.bal*d.rate/1200;d.bal+=i;int+=i}});let pool=budget;
@@ -5857,14 +5858,14 @@ function finAccBal(a){if(a.bal==null||a.bal==='')return null;let v=+a.bal;const 
 function finAccMatch(card4){if(!card4)return null;return finAccs().find(a=>a.l4&&a.l4===card4)||finAccs().find(a=>a.c4&&String(a.c4).split(/[\s,،]+/).includes(card4))||null}
 /* التنبيهات */
 function finAlerts(){const F=finSet(),now=Date.now(),L=[],mo=finMoKey(now);
- finScope(FIN.ob).filter(o=>o.active).forEach(o=>{const d=Math.ceil((o.due-now)/864e5);const k=(FIN_OBK[o.kind]||FIN_OBK.other);
+ finScope(FIN.ob).filter(finDated).forEach(o=>{const d=Math.ceil((o.due-now)/864e5);const k=(FIN_OBK[o.kind]||FIN_OBK.other);
   if(o.kind==='chq'&&d>=0&&d<=Math.max(o.remind||0,3)){L.push({k:'r',ic:'🧾',t:`شيك يُصرف ${d===0?'اليوم':d===1?'غداً':'بعد '+d+' أيام'}: ${o.title}`,s:`${finFmt(o.amount,o.cur)} · تأكد أن الرصيد يكفي${o.meta&&o.meta.acc&&finAcc(o.meta.acc)?' في '+finAccName(finAcc(o.meta.acc)):''}`,ob:o.id});return}
   if(d<0)L.push({k:'r',ic:'⏰',t:`متأخر: ${o.title}`,s:`${finFmt(o.amount,o.cur)} · كان موعده ${finDay(o.due)}`,ob:o.id});
   else if(d<=Math.max(o.remind||0,0))L.push({k:o.kind==='ess'?'b':'y',ic:k[1],t:`${d===0?'اليوم':d===1?'غداً':'بعد '+d+' أيام'}: ${o.title}`,s:`${finFmt(o.amount,o.cur)} · ${finEntS(finEnt(o.ent))}`,ob:o.id})});
  const T=finScope(FIN.tx).filter(x=>x.kind==='out'&&finMoKey(x.ts)===mo),by={};T.forEach(x=>{by[x.cat]=(by[x.cat]||0)+x.amount});
  const budOf=c=>FIN.ent?(+F.bud[FIN.ent+'|'+c]||0):F.ents.reduce((a,e)=>a+(+F.bud[e.id+'|'+c]||0),0);
  FIN_OUT.forEach(([c,e])=>{const b=budOf(c),s=by[c]||0;if(!b)return;if(s>=b)L.push({k:'r',ic:e,t:`تجاوزت ميزانية «${c}»`,s:`${finFmt(s)} من ${finFmt(b)}`,go:'bud'});else if(s>=b*.8)L.push({k:'y',ic:e,t:`اقتربت من حد «${c}»`,s:`صرفت ${Math.round(s*100/b)}% من الميزانية`,go:'bud'})});
- finAccs().filter(a=>!FIN.ent||a.ent===FIN.ent).forEach(a=>{const v=finAccBal(a);if(v==null||finOwe(a))return;const need=FIN.ob.filter(o=>o.active&&o.meta&&o.meta.acc===a.id&&o.due<now+7*864e5).reduce((s,o)=>s+o.amount,0);
+ finAccs().filter(a=>!FIN.ent||a.ent===FIN.ent).forEach(a=>{const v=finAccBal(a);if(v==null||finOwe(a))return;const need=FIN.ob.filter(o=>finDated(o)&&o.meta&&o.meta.acc===a.id&&o.due<now+7*864e5).reduce((s,o)=>s+o.amount,0);
   if(need&&v<need)L.push({k:'r',ic:'💧',t:`رصيد ${finAccName(a)} لا يكفي`,s:`المتاح ${finFmt(v)} والمستحق هذا الأسبوع ${finFmt(need)}`,acc:a.id})});
  {const u=FIN.rev.filter(r=>r.unk&&!r.dis).length;if(u)L.push({k:'y',ic:'❓',t:`${u} خصم لم أتعرّف عليه، هل تعرفه؟`,s:'افتح المراجعة وأخبرني: أعرفه أو لا أعرفه',go:'rev'});if(FIN.rev.length)L.push({k:'b',ic:'📥',t:`${FIN.rev.length} حركة وصلت تنتظر مراجعتك`,s:'من رسائل البنك أو البريد أو الكشف',go:'rev'})}
  finScope(FIN.tx).filter(x=>x.meta&&(x.meta.dis==='open'||x.meta.dis==='bank'&&now-(x.meta.disT||0)>7*864e5)).forEach(x=>L.push({k:'r',ic:'❓',t:x.meta.dis==='bank'?`تابع البنك: خصم ${finFmt(x.amount)}`:`خصم لا تعرفه: ${finFmt(x.amount)}`,s:`${x.note||'بلا وصف'} · ${new Date(x.ts).toISOString().slice(0,10)} · ${x.meta.dis==='bank'?'مضى أسبوع على مراجعتك البنك':'راجع البنك للتأكد منه'}`,dis:x.id}));
@@ -5894,7 +5895,7 @@ async function finCalAdd(L,to){if(!L.length)return 0;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='التزاماتي.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
  for(const o of L){o.meta={...(o.meta||{}),cal:'file'};await finPut('fin_ob',o)}return L.length}
 function finNotify(){try{const R=finSet().rem;if(!R.push||!window.Notification||Notification.permission!=='granted'||!navigator.serviceWorker)return;const k=new Date().toDateString();if(localStorage.getItem('finNt')===k)return;
- const now=Date.now(),L=FIN.ob.filter(o=>o.active&&o.due<now+((o.remind||0)+1)*864e5);if(!L.length)return;const late=L.filter(o=>o.due<now-864e5).length;
+ const now=Date.now(),L=FIN.ob.filter(o=>finDated(o)&&o.due<now+((o.remind||0)+1)*864e5);if(!L.length)return;const late=L.filter(o=>o.due<now-864e5).length;
  localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('💰 ماليّتي',{body:`${L.length} من مدفوعاتك مستحقة قريباً${late?'، منها '+late+' متأخرة':''}`,icon:'icon-192.png',tag:'fin'}))}catch(e){}}
 function finAfterLoad(){finNotify();if(!FIN.pulled){FIN.pulled=1;finInboxPull()}finTipLoad();finMonthly()}
 /* الحسابات */
@@ -5948,7 +5949,7 @@ function finActs3(){Object.assign(A,{
  rm_save:async()=>{const R=finSet().rem;R.cal=$('#rm_t').value;R.auto=$('#rm_auto').checked;R.days=+$('#rm_d').value;const p=$('#rm_push').checked;
   if(p&&window.Notification&&Notification.permission!=='granted'){try{const g=await Notification.requestPermission();if(g!=='granted'){toast('لم يُسمح بالإشعارات من الجهاز');R.push=false}else R.push=true}catch(e){R.push=false}}else R.push=p;
   try{localStorage.setItem('calTarget',R.cal)}catch(e){}prefsSave();closeSheet();toast('حُفظت التذكيرات ✓')},
- rm_all:async()=>{const to=$('#rm_t').value,b=$('[data-act=rm_all]');const L=FIN.ob.filter(o=>o.active&&!(o.meta&&o.meta.cal));if(!L.length){toast('كل الالتزامات في التقويم');return}
+ rm_all:async()=>{const to=$('#rm_t').value,b=$('[data-act=rm_all]');const L=FIN.ob.filter(o=>finDated(o)&&!(o.meta&&o.meta.cal));if(!L.length){toast('كل الالتزامات في التقويم');return}
   if(b){b.disabled=true;b.textContent='يُضاف…'}const n=await finCalAdd(L,to);finSet().rem.cal=to;prefsSave();toast(n?(to==='file'?'نُزّل ملف التقويم، افتحه لإضافة '+n+' التزاماً':'أُضيف '+n+' التزاماً إلى التقويم ✓'):'لم يُضف شيء');sheetFinRem()},
  fn_ob_cal:async d=>{const o=FIN.ob.find(x=>x.id===d.id);if(!o)return;const R=finSet().rem;const to=R.cal||localStorage.getItem('calTarget')||calTargets()[0][0];const n=await finCalAdd([o],to);if(n){toast(to==='file'?'نُزّل ملف التقويم':'أُضيف إلى التقويم مع التنبيه ✓');render()}},
  ob_tpl:(d,el)=>{const [n,k,c,f]=FIN_OBT[+d.i];const t=$('#ob_t');if(t&&!t.value.trim())t.value=n;else if(t)t.value=n+' '+t.value.replace(new RegExp('^'+n+'\\s*'),'');$('#ob_k').value=k;$('#ob_c').value=c;const fb=document.querySelector(`[data-act=chs][data-t=ob_f][data-v=${f}]`);fb&&A.chs({t:'ob_f',v:f},fb);
@@ -5973,10 +5974,10 @@ function finActs3(){Object.assign(A,{
 /* ---------- ماليّتي: لوحة اليوم، والحاسبات الثلاث (v2.09) ---------- */
 const finToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function finMoStats(k,L){L=L||finScope(FIN.tx);const M=L.filter(x=>finMoKey(x.ts)===k);const out=M.filter(x=>x.kind==='out').reduce((a,x)=>a+x.amount,0),inc=M.filter(x=>x.kind==='in').reduce((a,x)=>a+x.amount,0);return {M,out,inc}}
-function finSafeV(){const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+1,0,23,59).getTime(),left=Math.max(1,Math.ceil((end-now)/864e5));const {out,inc}=finMoStats(finMoKey(Date.now()));const due=finScope(FIN.ob).filter(o=>o.active&&o.due<=end).reduce((a,o)=>a+o.amount,0);return {v:inc-out-due,day:(inc-out-due)/left,inc,out,due,left}}
+function finSafeV(){const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+1,0,23,59).getTime(),left=Math.max(1,Math.ceil((end-now)/864e5));const {out,inc}=finMoStats(finMoKey(Date.now()));const due=finScope(FIN.ob).filter(o=>finDated(o)&&o.due<=end).reduce((a,o)=>a+o.amount,0);return {v:inc-out-due,day:(inc-out-due)/left,inc,out,due,left}}
 function finDebtTot(){return finScope(FIN.ob).filter(o=>o.active&&o.kind==='loan').reduce((a,o)=>a+(+(o.meta&&o.meta.bal)||0),0)+finAccs().filter(a=>finOwe(a)&&(!FIN.ent||a.ent===FIN.ent)&&!FIN.ob.some(o=>o.kind==='loan'&&o.meta&&(o.meta.acc===a.id||o.meta.card===a.id)&&o.meta.bal)).reduce((s,a)=>s+Math.max(0,finAccBal(a)||0),0)}
 function finTipLocal(){const F=finSet(),T=[],mo=finMoKey(Date.now()),{out,inc,M}=finMoStats(mo),S0=finSafeV(),by={};M.filter(x=>x.kind==='out').forEach(x=>{by[x.cat]=(by[x.cat]||0)+x.amount});
- const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];const I=finInsights();const av=finAvgOut();const nx=finScope(FIN.ob).filter(o=>o.active&&o.due>Date.now()).sort((a,b)=>a.due-b.due)[0];
+ const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];const I=finInsights();const av=finAvgOut();const nx=finScope(FIN.ob).filter(o=>finDated(o)&&o.due>Date.now()).sort((a,b)=>a.due-b.due)[0];
  if(S0.inc&&S0.v<0)T.push(['انتبه للشهر',`مصروفك والتزاماتك المتبقية تزيد على دخلك هذا الشهر بـ${finFmt(-S0.v)}. أجّل ما يمكن تأجيله من المشتريات غير الضرورية حتى الراتب القادم.`]);
  if(nx)T.push(['استعد للدفعة القادمة',`«${nx.title}» بمبلغ ${finFmt(nx.amount)} ${finDay(nx.due)}. خصّص مبلغها الآن في حساب مستقل حتى لا يذوب في المصروف اليومي.`]);
  if(top&&out)T.push(['أكبر بنودك',`«${top[0]}» أخذ ${Math.round(top[1]*100/out)}% من مصروف الشهر (${finFmt(top[1])}). لو خفّضته 10% لوفّرت نحو ${finFmt(top[1]*.1)} شهرياً.`]);
