@@ -745,13 +745,13 @@ function itemRow(i,term){const sel=S.sel.has(i.id),b=mdPlain(bodyNoTitle(i).repl
  return `<div class="irow ${sel?'sel':''}" data-act="open" data-id="${i.id}">${S.selMode?`<span class="pick" data-act="pick" data-id="${i.id}">${sel?ic('check'):''}</span>`:''}<span class="irico">${icoH(i.icon)||libE(i.field)}</span><span class="irt"><b>${hl(i.title||autoTitle(i.text),term)}</b><small>${hl(b.slice(0,110),term)}${b.length>110?'…':''}</small></span><span class="irm">${natOf(i)==='fw'?'':NAT[natOf(i)][0]}${i.fav?'<i class="fv">★</i>':''}</span></div>`}
 function itemTile(i,term){const sel=S.sel.has(i.id),img=(i.media||[]).find(m=>m.k==='img'&&m.p);
  return `<div class="itile ${sel?'sel':''}" data-act="open" data-id="${i.id}" style="--lc:${dcol(i.field)}">${S.selMode?`<span class="pick" data-act="pick" data-id="${i.id}">${sel?ic('check'):''}</span>`:''}${img?`<img class="itimg" data-sp="${esc(img.p)}" alt="">`:`<span class="itico">${icoH(i.icon)||libE(i.field)}</span>`}<b>${hl(i.title||autoTitle(i.text),term)}</b><small>${esc(i.topic?i.topic.split('>').pop().trim():i.notebook||i.field)}</small></div>`}
-function boxesHTML(){if(S.inbox||S.sciShow||S.q)return '';const v=vwGet('box');let L=[],ttl='';
+function boxesHTML(){if(S.inbox||S.sciShow||S.q)return '';if(LED&&ledOn()&&LED.k!=='lib')return ledHTML();const v=vwGet('box');let L=[],ttl='';
  if(S.fieldF&&!S.nbF){ttl='الرفوف';const c={};((SHELVES.find(d=>d.n===S.fieldF)||{nb:[]}).nb||[]).forEach(n=>{c[n]=0});S.items.filter(i=>i.field===S.fieldF).forEach(i=>{const n=i.notebook||'';c[n]=(c[n]||0)+1});
   L=ordE(Object.entries(c).filter(([n])=>!(S.fieldF===VAULT_LIB&&!VAULT.open&&VAULT_SH.includes(n))),(PREFS.nbOrder||{})[S.fieldF]).map(([n,k])=>({act:'nb',arg:`data-f="${esc(n)}"`,e:n?shelfIc(S.fieldF,n):'🗂️',t:n||'بلا رف',c:k,sub:(()=>{const s2=new Set(S.items.filter(i=>i.field===S.fieldF&&i.notebook===n&&i.topic).map(i=>i.topic.split(/\s*>\s*/)[0]));return s2.size?s2.size+' مجلد':''})()}))}
  else if(S.fieldF&&S.nbF&&!S.topicF){ttl='المجلدات';const c={};((PREFS.subs||{})[S.fieldF+'|'+S.nbF]||[]).forEach(n=>{const k=String(n).split('>')[0].trim();if(k)c[k]=0});S.items.forEach(i=>{if(i.field===S.fieldF&&i.notebook===S.nbF&&i.topic){const k=i.topic.split(/\s*>\s*/)[0];c[k]=(c[k]||0)+1}});
   L=ordE(Object.entries(c),(PREFS.tpOrder||{})[S.fieldF+'|'+S.nbF]).map(([n,k])=>({act:'tpf',arg:`data-p="${esc(n)}"`,e:'📁',t:n,c:k,sub:''}))}
  if(!L.length)return '';
- return `<div class="boxhd"><b>${ttl} <small>${L.length}</small></b><span class="vwbr">${S.fieldF===VAULT_LIB?'':`<a class="lnk" data-act="ed_open" data-k="${S.nbF?'tp':'nb'}">✎ تعديل</a>`}${vwSeg('box',v,VW_BOX)}</span></div><div class="boxes ${v}">${L.map(x=>`<button class="box" data-act="${x.act}" ${x.arg}><span class="bxe">${x.e}</span><span class="bxt"><b>${esc(x.t)}</b>${x.sub?`<small>${x.sub}</small>`:''}</span><span class="cnt">${x.c}</span></button>`).join('')}</div>`}
+ return `<div class="boxhd"><b>${ttl} <small>${L.length}</small></b><span class="vwbr">${S.fieldF===VAULT_LIB?'':`<a class="lnk" data-act="led_open">✎ تعديل</a>`}${vwSeg('box',v,VW_BOX)}</span></div><div class="boxes ${v}">${L.map(x=>`<button class="box" data-act="${x.act}" ${x.arg}><span class="bxe">${x.e}</span><span class="bxt"><b>${esc(x.t)}</b>${x.sub?`<small>${x.sub}</small>`:''}</span><span class="cnt">${x.c}</span></button>`).join('')}</div>`}
 function vLib(){
  {const fk=S.fieldF+'|'+S.nbF;if(S._fk!==fk){S._fk=fk;S.formF=''}if(S.fieldF||S.nbF)S.subjF=''}
  const l=S.items.filter(matches).slice().reverse();if(S.inbox)l.sort((a,b)=>pendHas(b)-pendHas(a));if(S.nbF===FU_NB)l.sort((a,b)=>(fuOpen(a)?a.fu.due:9e15)-(fuOpen(b)?b.fu.due:9e15));
@@ -1015,11 +1015,12 @@ function vMap(){
    ${sub&&o2?`<div class="subwrap"><div class="n allnb" data-act="nbgo" data-f="${esc(f)}" data-n="${nb==='بلا رف'?'':esc(nb)}"><span>📚 كل فوائد هذا الرف</span><span class="cnt">${N.c}</span></div>${ul(N.k,k)}</div>`:''}</li>`}).join('');
   return `<li class="card lib ${op?'open':''} ${v.c?'':'z'}"><div class="n lh" data-act="ltog" data-f="${esc(f)}"><i class="bar" style="background:${dcol(f)}"></i><span class="emo big">${libE(f)}</span><span class="lt"><b>${esc(f)}</b><small>${ns===1?'رف واحد':ns===2?'رفّان':ns<=10?ns+' رفوف':ns+' رفاً'} · ${v.c?fawaidN(v.c):'لا فوائد بعد'}</small></span><span class="cnt">${v.c}</span><span class="tg ${op?'op':''}">${ic('chev')}</span></div>
   ${op?`<ul class="shl">${v.c?`<li><div class="n allnb" data-act="domain" data-f="${esc(f)}"><span>📚 كل فوائد المكتبة</span><span class="cnt">${v.c}</span></div></li>`:''}${shelves}<li><div class="n allnb" data-act="newshelf" data-f="${esc(f)}"><span>＋ رف جديد</span></div></li></ul>`:''}</li>`}).join('');
+ if(LED&&LED.k==='lib')return ledHTML();
  const mv=vwGet('box','map','tree'),hdr=`<div class="sec vwbar"><span>مكتباتك · ${order.length} مكتبة · ${totS} رفاً · ${fawaidN(S.items.length)}</span>${vwSeg('box',mv,{tree:['🌳','شجرة'],list:['☰','قائمة'],grid:['▦','مربعات']},'map')}</div>`;
  if(mv!=='tree'){const B=order.map(f=>{const v=root[f],ns=Object.keys(v.nb).length;return `<button class="box" data-act="domain" data-f="${esc(f)}" style="--lc:${dcol(f)}"><span class="bxe">${libE(f)}</span><span class="bxt"><b>${esc(f)}</b><small>${ns===1?'رف واحد':ns===2?'رفّان':ns<=10?ns+' رفوف':ns+' رفاً'} · ${v.c?fawaidN(v.c):'لا فوائد بعد'}</small></span></button>`}).join('');
-  return hdr+`<div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a><a data-act="ed_open" data-k="lib" style="font-weight:700">✎ تعديل المكتبات</a></div><div class="boxes ${mv} libboxes">${B}</div>`}
+  return hdr+`<div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a><a data-act="led_open" style="font-weight:700">✎ تعديل المكتبات</a></div><div class="spnote" style="margin:-4px 0 8px">أو اضغط ضغطة مطولة على أي مكتبة</div><div class="boxes ${mv} libboxes">${B}</div>`}
  return `${hdr}
- <div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a>${VAULT.open?'<a data-act="vault_lock" style="font-weight:700">🔒 أقفل الرفوف الخاصة</a>':''}<a data-act="ed_open" data-k="lib" style="font-weight:700">✎ تعديل المكتبات</a><a data-act="mall" data-v="1">فتح الكل</a><a data-act="mall" data-v="2">المكتبات فقط</a><a data-act="mall" data-v="0">طيّ الكل</a></div><ul class="tr">${html}</ul>`}
+ <div class="mapctl"><a data-act="newlib" style="font-weight:700">＋ مكتبة جديدة</a>${VAULT.open?'<a data-act="vault_lock" style="font-weight:700">🔒 أقفل الرفوف الخاصة</a>':''}<a data-act="led_open" style="font-weight:700">✎ تعديل المكتبات</a><a data-act="mall" data-v="1">فتح الكل</a><a data-act="mall" data-v="2">المكتبات فقط</a><a data-act="mall" data-v="0">طيّ الكل</a></div><ul class="tr">${html}</ul>`}
 const ST_SECS=[
  ['sel','🎯','التحديد',()=>S.sel.size?`المحدد الآن: ${S.sel.size}`:'من المكتبة أو الأفكار أو المفضلة أو موضوع'],
  ['gen','✨','التوليد بالذكاء',()=>'كابشن، كاروسيل، نص ريل، مقال، مخطط محاضرة'],
@@ -1076,7 +1077,7 @@ function authView(){return `<div style="padding:30px 0 10px;text-align:center"><
  <label class="l">كلمة المرور</label><input id="a_pass" class="f" type="password" dir="ltr" autocomplete="current-password">
  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="login">دخول</button><button class="btn g" style="flex:1" data-act="signup">حساب جديد</button></div><div id="a_msg" style="display:none;margin-top:14px;padding:12px 14px;border:1px solid;border-radius:14px;font-size:14px;line-height:1.7"></div><div style="text-align:center;margin-top:12px"><a href="#" data-act="resend" style="color:var(--muted);font-size:13px">أعد إرسال رسالة التأكيد</a></div></div>
  <div style="text-align:center;font-size:13px;color:var(--muted)">فوائدك تُحفظ في حسابك الخاص ولا يراها أحد غيرك.</div>`}
-function render(){if(S.tab!=='home')HED=false;
+function render(){if(S.tab!=='home')HED=false;if(LED&&!ledOn())LED=null;
  if(cloud&&!user){$('#top').innerHTML='';$('#tabs').innerHTML='';$('#app').innerHTML=authView();return}
  chrome();if(document.body.dataset.tab!==S.tab){const ap=$('#app');if(ap){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}}document.body.dataset.tab=S.tab;
  const v=({home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview,cal:vCal,learn:vLearn,inbox:vInbox}[S.tab]||vHome)();
@@ -2413,8 +2414,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='2.00';
+const APP_VER='2.01';
 const CHLOG=[
+['2.01','22 ديسمبر 2026','تعديل المكتبات بالضغطة المطولة',['اضغط ضغطة مطولة على أي مكتبة أو رف أو مجلد فتهتز القائمة في مكانها: اسحب ≡ للترتيب، و«تعديل» للاسم والرمز واللون، و⊖ للحذف مع نقل البطاقات، ثم «تم»']],
 ['2.00','22 ديسمبر 2026','الموضوعات بدل المجلدات',['لكل بطاقة «موضوعات» (واحد أو أكثر) و«شكل» (مخطط، ورقة عمل، قصة، تمرين، صورة، جدول، اقتباس) بدل المجلد، وتُعدّل من شاشة البطاقة','العرض الموضوعي يجمع البطاقات بموضوعاتها، والبطاقة ذات الموضوعين تظهر في الاثنين، و«اقترح مواضيعها» يكمل الناقص بالذكاء','الضغط على #موضوع في أي بطاقة يعرض كل بطاقاته من كل المكتبات','شريط الأشكال في الرف لعرض المخططات أو القصص وحدها']],
 ['1.99','22 ديسمبر 2026','طرق العرض والفرز',['زر «⇅» أعلى كل رف ومجلد: زمني، أو قاموس بالحروف مع شريط قفز، أو موضوعي يصنّفه الذكاء مرة واحدة، أو بحسب المصدر، أو بحسب الدرجة. العرض لا ينقل البطاقات، ويُحفظ اختيارك لكل رف','رفوف المصطلحات تبدأ بعرض القاموس، وآثار الصحابة والملخصات بعرض المصدر','«📖 معجمي» في المكتبات: كل المصطلحات من كل المكتبات في قاموس واحد مع البحث والتصفية بالمكتبة']],
 ['1.98','22 ديسمبر 2026','بطاقة على نمط المجلد',['في «فائدة جديدة» زر «✨ اكتب لي بطاقة على نمط هذا المجلد»: تكتب الموضوع فقط (مثل اسم عالم)، فيقرأ الذكاء بطاقات المجلد ويكتب بطاقة على هيئتها','قالب لكل مجلد: يستخرجه الذكاء من بطاقاته فتعدّله وتعتمده، ويرثه ما تحته إن لم يكن له قالب','نوع البطاقة عند الحاجة: فائدة، ترجمة عَلَم، تعريف مصطلح، ملخص كتاب، فكرة','تحقق من الوقائع ببحث الويب مع المصادر، وما لم يُتحقق منه يُكتب في «للتحقق»، والبطاقة توسم بدرجة «مولّدة بالذكاء» حتى تراجعها']],
@@ -2684,14 +2686,14 @@ const A={
  law_open:()=>{const l=LAWS[+$('#lawsel').value];window.open(lawUrl(l.id),'_blank','noopener')},
  mtog:d=>{const st=mapSt();st.o=st.o.includes(d.k)?st.o.filter(x=>x!==d.k):[...st.o,d.k];mapSave(st);render()},
  ltog:d=>{const st=mapSt();st.L=st.L.includes(d.f)?st.L.filter(x=>x!==d.f):[...st.L,d.f];mapSave(st);render()},
- ed_open:d=>{const k=d.k||'lib';if(k==='lib')sheetEd('lib');else if(k==='nb')sheetEd('nb',S.fieldF);else sheetEd('tp',S.fieldF,S.nbF)},ed_done:()=>{closeSheet();render()},ed_back:()=>sheetEd(),
+ ed_open:d=>{const k=d.k||'lib';if(k==='lib')sheetEd('lib');else if(k==='nb')sheetEd('nb',S.fieldF);else sheetEd('tp',S.fieldF,S.nbF)},ed_done:()=>{closeSheet();render()},ed_back:()=>edReturn(),
  ed_item:d=>sheetEdItem(d.n),ed_del:d=>sheetEdDel(d.n),
  ed_save:d=>{const n=d.n,{k,f}=ED;const nm=($('#ed_n')||{}).value;const to=String(nm||n).trim();const e=$('#ed_e')?$('#ed_e').value.trim():'';const c=(document.querySelector('input[name=ed_c]:checked')||{}).value;
   if(!edRename(n,to))return;const nn=to||n;
   if(k==='lib'){PREFS.libStyle=PREFS.libStyle||{};const st=PREFS.libStyle[nn]=Object.assign({},PREFS.libStyle[nn]);if(e){st.e=e;LIB_E[nn]=e}if(c){st.c=c;const dd=SHELVES.find(x=>x.n===nn);if(dd)dd.c=c}(PREFS.libs||[]).forEach(L=>{if(L.n===nn){if(e)L.e=e;if(c)L.c=c}})}
   else if(k==='nb'&&e&&e!==shelfE(nn)){PREFS.nbE=PREFS.nbE||{};PREFS.nbE[nn]=e;SHELF_E[nn]=e}
-  save();prefsSave();toast('حُفظ ✓');sheetEd();render()},
- ed_delgo:d=>{const m=edDelete(d.n);toast(m?'نُقلت '+fawaidN(m)+' وحُذف ✓':'حُذف ✓');sheetEd();render()},
+  save();prefsSave();toast('حُفظ ✓');edReturn()},
+ ed_delgo:d=>{const m=edDelete(d.n);toast(m?'نُقلت '+fawaidN(m)+' وحُذف ✓':'حُذف ✓');edReturn()},
  lo_def:()=>{PREFS.libOrder=null;libOrderApply();prefsSave();sheetEd('lib');render();toast('عاد الترتيب المقترح ✓')},mall:d=>{const st={o:[],L:[]};if(d.v!=='0')st.L=[...new Set(SHELVES.map(x=>x.n).concat(S.items.map(i=>i.field)))];if(d.v==='1')st.o=[...new Set(S.items.filter(i=>i.topic&&i.topic.trim()).map(i=>(i.field||'صندوق الأفكار')+'|'+(i.notebook||'بلا رف')))];mapSave(st);render()},
  c_icons:()=>{const el=$('#c_iconpick');if(!el.hidden){el.hidden=true;return}el.innerHTML=`<div class="row" style="gap:8px;margin-bottom:6px"><div class="ipauto" style="flex:1" data-act="c_icon" data-e="">✨ تلقائي حسب الموضوع</div>${cloud&&user?`<div class="ipauto" style="flex:1" data-act="c_icons_lib">🎨 الرموز</div>`:''}</div>`+ICON_SETS.map(([n,str])=>`<div class="iph">${n}</div><div class="ipg">${[...new Intl.Segmenter('ar',{granularity:'grapheme'}).segment(str)].map(x=>`<button type="button" data-act="c_icon" data-e="${x.segment}">${x.segment}</button>`).join('')}</div>`).join('');el.hidden=false},
  c_icon:d=>{capIconManual=!!d.e;capIcon=d.e||suggestIcon({title:$('#c_title').value,text:$('#c_text').value,field:$('#c_field').value,notebook:$('#c_notebook').value});$('#c_iconbtn').innerHTML=icoH(capIcon);$('#c_iconpick').hidden=true},
@@ -4532,6 +4534,23 @@ function subjBan(){if(!S.subjF)return '';const L=S.items.filter(i=>subjOf(i).inc
 function subjActs(){Object.assign(A,{subj_go:d=>{S.subjF=d.t;S.fieldF='';S.nbF='';S.topicF='';S.formF='';S.q='';if(typeof closeSheet==='function')try{closeSheet()}catch(e){}S.tab='lib';render();scrollTo(0,0)},
  subj_clr:()=>{S.subjF='';render()},form_f:d=>{S.formF=d.f;render()}})}
 subjActs();
+/* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
+let LED=null,LEDLP=null;
+function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}
+const ledCtx=()=>S.tab==='map'?{k:'lib',f:'',nb:''}:S.tab==='lib'&&S.fieldF&&!S.nbF&&S.fieldF!==VAULT_LIB?{k:'nb',f:S.fieldF,nb:''}:S.tab==='lib'&&S.fieldF&&S.nbF&&!S.topicF&&S.fieldF!==VAULT_LIB?{k:'tp',f:S.fieldF,nb:S.nbF}:null;
+const ledOn=()=>{const c=ledCtx();return !!(LED&&c&&c.k===LED.k&&c.f===LED.f&&c.nb===LED.nb)};
+function ledHTML(){Object.assign(ED,LED);const L=edList(),t={lib:'المكتبات',nb:'الرفوف',tp:'المجلدات'}[LED.k];
+ return `<div class="hedbar"><div><b>تعديل ${t}</b><small>اسحب ≡ للترتيب · «تعديل» للاسم والرمز${LED.k==='lib'?' واللون':''} · ⊖ للحذف</small></div>${LED.k==='lib'?'<button class="btn g" data-act="lo_def">الافتراضي</button>':''}<button class="btn s" data-act="led_done">تم</button></div>
+ <div class="edl ljig">${L.map(n=>{const c=edCount(LED.k,LED.f,LED.nb,n),pr=edProt(LED.k,LED.f,n);return `<div class="edr" data-n="${esc(n)}"><button class="edx" data-act="ed_del" data-n="${esc(n)}" ${pr?'disabled title="قسم أساسي لا يُحذف"':''} aria-label="حذف">−</button><span class="ede">${edIc(LED.k,LED.f,n)}</span><span class="edt"><b>${esc(n)}</b><small>${c?fawaidN(c):'فارغ'}</small></span><button class="edb" data-act="ed_item" data-n="${esc(n)}">تعديل</button><span class="dh" aria-label="اسحب لتغيير الترتيب">≡</span></div>`}).join('')||'<div class="empty">لا شيء هنا بعد.</div>'}</div>`}
+function ledEnter(){const c=ledCtx();if(!c)return;LED=c;Object.assign(ED,c);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}HBSWALLOW=Date.now();render();const b=$('.hedbar');if(b)b.scrollIntoView({block:'start',behavior:'smooth'})}
+const LED_SEL='#app .libboxes .box,#app .card.lib>.n.lh,#app .shl .nbk,#app .boxes .box';
+document.addEventListener('pointerdown',e=>{if(LED||HED||!ledCtx())return;const b=e.target.closest(LED_SEL);if(!b||b.closest('#sheet'))return;
+ const x0=e.clientX,y0=e.clientY;clearTimeout(LEDLP&&LEDLP.t);LEDLP={x0,y0,t:setTimeout(()=>{LEDLP=null;ledEnter()},550)}});
+document.addEventListener('pointermove',e=>{if(LEDLP&&Math.hypot(e.clientX-LEDLP.x0,e.clientY-LEDLP.y0)>9){clearTimeout(LEDLP.t);LEDLP=null}});
+['pointerup','pointercancel','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(LEDLP){clearTimeout(LEDLP.t);LEDLP=null}},true));
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest(LED_SEL))e.preventDefault()});
+function ledActs(){Object.assign(A,{led_open:()=>ledEnter(),led_done:()=>{LED=null;render();toast('حُفظ الترتيب ✓')}})}
+ledActs();
 /* ---------- بطاقة على نمط المجلد (v1.98): تقليد البطاقات + قالب المجلد + نوع البطاقة + تحقق ---------- */
 const HC_KINDS=[['auto','📁 نمط المجلد'],['fw','📚 فائدة'],['bio','👤 ترجمة عَلَم'],['term','🔤 تعريف مصطلح'],['book','📖 ملخص كتاب'],['idea','💡 فكرة']];
 let HC={kind:'auto',busy:false,tplOpen:false};
