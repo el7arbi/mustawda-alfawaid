@@ -56,7 +56,7 @@ function vFin(){
  const head=`<div class="fnhd">${sec==='dash'||sec==='tx'?`<button class="shqb" data-act="fn_mo" data-n="1" aria-label="الشهر التالي" ${isCur?'disabled':''}>›</button><b>${finMoName(mo)}</b><button class="shqb" data-act="fn_mo" data-n="-1" aria-label="الشهر السابق">‹</button>`:`<b style="text-align:right">${{acc:'حساباتي',tools:'الأدوات'}[sec]}</b>`}<span style="flex:1"></span><button class="shqb fbell" data-act="fn_bell" aria-label="التنبيهات">🔔${nb?`<i>${nb}</i>`:''}</button><button class="shqb" data-act="fn_set" aria-label="الإعداد">⚙</button><button class="shqb" data-act="vault_lock" aria-label="اقفل">🔒</button></div>
  <div class="fnseg" role="tablist">${[['dash','🏠','الرئيسية'],['tx','🧾','الحركات'],['acc','🏦','الحسابات'],['tools','🧰','الأدوات']].map(([k,e,t])=>`<button role="tab" aria-selected="${sec===k}" class="${sec===k?'on':''}" data-act="fn_sec" data-s="${k}"><span>${e}</span>${t}${k==='dash'&&FIN.rev.length?`<i>${FIN.rev.length}</i>`:''}</button>`).join('')}</div>${finMapStrip(sec)}
  <div class="scroll fnent"><button class="chip ${!FIN.ent?'on':''}" data-act="fn_ent" data-e="">الكل</button>${F.ents.map(e=>`<button class="chip ${FIN.ent===e.id?'on':''}" data-act="fn_ent" data-e="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div>
- <input type="file" id="fn_rc" accept="image/*" hidden><input type="file" id="fn_st" accept=".pdf,.csv,.xlsx,.xls,image/*" hidden>`;
+ <input type="file" id="fn_rc" accept="image/*" hidden><input type="file" id="fn_obx" accept="image/*" hidden><input type="file" id="fn_st" accept=".pdf,.csv,.xlsx,.xls,image/*" hidden>`;
  if(sec==='acc')return head+finAccHTML();
  if(sec==='tools')return head+finTools()+finInsHTML();
  const inMo=(x,k)=>finMoKey(x.ts)===k;const T=finScope(FIN.tx),M=T.filter(x=>inMo(x,mo)),P=T.filter(x=>inMo(x,pm));
@@ -878,3 +878,43 @@ function finOccActs(){Object.assign(A,{
   const o={id:finUid(),t,cat:$('#oc_c').value,ent:FIN.occE||FIN.ent||'h1',mem:$('#oc_m').value||''};if(a)o.amt=a;finOccL().push(o);prefsSave();sheetFinOcc();render();toast('✓ أُضيف إلى المصروفات العارضة')},
  fn_occ_del:d=>{const F=finSet();if(!confirm('حذف هذا المصروف من القائمة؟ تبقى حركاته المسجّلة كما هي.'))return;F.occ=finOccL().filter(x=>x.id!==d.id);prefsSave();sheetFinOcc();render()}})}
 finOccActs();
+
+/* ---------- إضافة سريعة من زر ＋ وقراءة الشيكات والفواتير بالتصوير (v2.22) ---------- */
+function sheetFinQuick(){openSheet(`<div class="hd"><h2>＋ إضافة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="fqk">
+ <button class="fqb" data-act="fq_cam"><span class="fqe">📷</span><span><b>صوّر شيكاً أو فاتورة</b><small>يقرأ المبلغ والتاريخ والجهة ويجهّز الالتزام لتؤكده، وعدة شيكات في صورة واحدة تصبح التزامات متتالية</small></span></button>
+ <button class="fqb" data-act="fq_ob"><span class="fqe">📅</span><span><b>التزام</b><small>قسط، شيك، فاتورة، اشتراك أو إيجار بموعد قادم</small></span></button>
+ <button class="fqb" data-act="fq_out"><span class="fqe">💸</span><span><b>مصروف</b><small>شيء دفعته الآن</small></span></button>
+ </div><p class="spnote" style="margin-top:10px">🔒 لا تُحفظ صورة الشيك، ويُؤخذ منها آخر 4 أرقام من الحساب فقط.</p>`)}
+function sheetFinOut(){openSheet(`<div class="hd"><h2>💸 مصروف · اختر البند</h2><button class="ib" data-act="close">${ic('x')}</button></div>${finGrid()}`)}
+function finObxAcc(it){if(!it.l4)return '';const a=finAccs().find(x=>String(x.l4||'')===it.l4);return a?a.id:''}
+function finObxRows(){const R=FIN.obx||[];return R.map((it,k)=>{const accs=finAccs();return `<div class="obxr ${it.off?'off':''}" data-k="${k}">
+ <div class="obxh"><label class="obxc"><input type="checkbox" data-act="obx_tg" data-k="${k}" ${it.off?'':'checked'}><b>${(FIN_OBK[it.kind]||FIN_OBK.other)[1]}</b></label><input class="f obxt" data-f="title" data-k="${k}" value="${esc(it.title)}" placeholder="الاسم"></div>
+ <div class="obxg"><div class="fnamt sm"><input inputmode="decimal" data-f="amount" data-k="${k}" value="${it.amount}" aria-label="المبلغ"><span>${esc(it.cur==='AED'?'د.إ':it.cur)}</span></div><input class="f" type="date" data-f="date" data-k="${k}" value="${it.date}"></div>
+ ${accs.length?`<select class="f" data-f="acc" data-k="${k}"><option value="">يُدفع من: —</option>${accs.map(a=>`<option value="${a.id}" ${it.acc===a.id?'selected':''}>${esc(finAccName(a))}${a.l4?' ••'+esc(a.l4):''}</option>`).join('')}</select>`:''}
+ ${it.paid?`<p class="spnote" style="color:#16a34a">✓ يبدو أنه مدفوع (إيصال). أُلغي تحديده، فعّله إن أردت تسجيله التزاماً.</p>`:''}${it.note?`<p class="spnote">${esc(it.note)}</p>`:''}</div>`}).join('')}
+function sheetFinObx(){const R=FIN.obx||[];const n=R.filter(x=>!x.off).length,t=R.filter(x=>!x.off).reduce((a,x)=>a+(+x.amount||0),0);
+ openSheet(`<div class="hd"><h2>📷 ${R.length>1?R.length+' التزامات من الصورة':'التزام من الصورة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <p class="spnote" style="margin-bottom:8px">راجع ما قرأته، وعدّل أي حقل قبل الحفظ.</p><div id="obx_l">${finObxRows()}</div>
+ <div class="sec"><span>لمن</span></div><div class="chips">${finSet().ents.map(e=>`<button type="button" class="chip ${FIN.obxEnt===e.id?'on':''}" data-act="obx_ent" data-e="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div>
+ <button class="btn w" style="margin-top:14px" data-act="obx_save" id="obx_sv">✓ احفظ ${n>1?n+' التزامات':'الالتزام'}${t?' · '+finFmt(t):''}</button>
+ <button class="btn g w" style="margin-top:8px" data-act="fq_cam">📷 صورة أخرى</button>`);
+ document.querySelectorAll('#obx_l [data-f]').forEach(el=>el.addEventListener('input',()=>{const it=FIN.obx[+el.dataset.k];if(!it)return;const f=el.dataset.f;it[f]=f==='amount'?parseFloat(finDigits(el.value).replace(/,/g,''))||0:el.value;finObxBtn()}))}
+function finObxBtn(){const b=$('#obx_sv');if(!b)return;const L=(FIN.obx||[]).filter(x=>!x.off),t=L.reduce((a,x)=>a+(+x.amount||0),0);b.textContent='✓ احفظ '+(L.length>1?L.length+' التزامات':'الالتزام')+(t?' · '+finFmt(t):'');b.disabled=!L.length}
+function finObxPick(){if(!S.aiOn){toast('قراءة الصورة تحتاج تفعيل الذكاء');return}const i=$('#fn_obx');if(!i){toast('افتح صفحة المالية أولاً');return}i.value='';
+ i.onchange=async()=>{const f=i.files[0];if(!f)return;openSheet(`<div class="hd"><h2>📷 يقرأ الصورة…</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="labq busy"><div class="lqh"><span class="lqsp"></span><b>يستخرج المبالغ والتواريخ والجهة</b></div><small>ثوانٍ قليلة.</small></div>`);
+  try{const img=await imgToJpeg(f);const r=await aiJ('obx',{img,today:finToday(),cats:FIN_OUT.map(c=>c[0])});const L=(r.items||[]);if(!L.length){closeSheet();toast('لم أجد مبلغاً واضحاً في الصورة، أعد التصوير بإضاءة أوضح');return}
+   const F=finSet();FIN.obxEnt=FIN.obxEnt||FIN.ent||'me';if(!F.ents.some(e=>e.id===FIN.obxEnt))FIN.obxEnt=F.ents[0].id;
+   FIN.obx=L.map(x=>{const t=x.title||(x.kind==='chq'?'شيك '+(x.payee||''):x.payee||'التزام');return {title:t.trim().slice(0,80)+(L.length>1&&x.kind==='chq'&&!/من \d/.test(t)?'':''),amount:x.amount,cur:x.cur||F.cur,date:x.date||'',kind:x.kind,acc:finObxAcc(x),note:[x.note,x.no?'رقم الشيك ••'+x.no:'',x.bank&&!finObxAcc(x)?x.bank+(x.l4?' ••'+x.l4:''):''].filter(Boolean).join(' · '),no:x.no,payee:x.payee,cat:FIN_OUT.some(c=>c[0]===x.cat)?x.cat:({rent:'سكن وإيجار',sub:'اشتراكات',bill:'فواتير وخدمات'}[x.kind]||'أخرى'),paid:x.paid,off:!!x.paid}});
+   {const s=FIN.obx.slice().sort((a,b)=>(a.off-b.off)||(a.date||'9').localeCompare(b.date||'9'));const C=s.filter(x=>x.kind==='chq'&&!x.off);if(C.length>1)C.forEach((x,k)=>{if(!/\d+ من \d+/.test(x.title))x.title=x.title+' ('+(k+1)+' من '+C.length+')'});FIN.obx=s}
+   sheetFinObx()}catch(e){closeSheet();toast('تعذّرت قراءة الصورة: '+(e.message||e))}};i.click()}
+Object.assign(A,{fq_cam:()=>{closeSheet();finObxPick()},fq_ob:()=>sheetFinOb(null),fq_out:()=>sheetFinOut(),
+ obx_tg:(d,el)=>{const it=FIN.obx&&FIN.obx[+d.k];if(!it)return;it.off=!el.checked;const r=el.closest('.obxr');r&&r.classList.toggle('off',it.off);finObxBtn()},
+ obx_ent:(d,el)=>{FIN.obxEnt=d.e;el.parentNode.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===el))},
+ obx_save:async()=>{const L=(FIN.obx||[]).filter(x=>!x.off);if(!L.length)return;const bad=L.find(x=>!(x.amount>0)||!x.title.trim());if(bad){toast('أكمل الاسم والمبلغ لكل التزام');return}
+  const b=$('#obx_sv');if(b){b.disabled=true;b.textContent='يحفظ…'}const F=finSet();let n=0;const grp=L.length>1?finUid():'';const saved=[];
+  for(const x of L){const due=x.date?new Date(x.date+'T09:00').getTime():Date.now()+3*864e5;const meta={src:'photo'};if(x.acc)meta.acc=x.acc;if(!x.date)meta.nodue=true;if(x.no)meta.chq4=x.no;if(grp)meta.grp=grp;if(x.payee)meta.payee=x.payee.slice(0,80);
+   const r={id:finUid(),title:x.title.trim(),amount:+x.amount,cur:x.cur||F.cur,kind:x.kind,freq:'once',due,remind:F.rem.days,ent:FIN.obxEnt||F.ents[0].id,cat:x.cat||'أخرى',active:true,meta,created:Date.now()};
+   if(!FIN_OUT.some(c=>c[0]===r.cat))r.cat=FIN_OUT[0][0];if(await finPut('fin_ob',r)){FIN.ob.push(r);saved.push(r);n++}}
+  FIN.obx=null;closeSheet();render();toast(n?'حُفظ '+(n>1?n+' التزامات':'الالتزام')+' ✓':'تعذّر الحفظ');
+  const R=F.rem;if(saved.length&&R.auto&&(R.cal==='google'||R.cal==='icloud')){const k=await finCalAdd(saved.filter(o=>!o.meta.nodue),R.cal);if(k)toast('وأُضيفت إلى التقويم مع التنبيه ✓')}}});

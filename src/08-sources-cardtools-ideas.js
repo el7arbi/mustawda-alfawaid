@@ -492,11 +492,13 @@ Object.assign(A,{
 document.addEventListener('change',async e=>{if(e.target.id==='ext_file'&&e.target.files[0]){const t=await e.target.files[0].text();extShow(extImport(t))}});
 
 /* ---------- التقييم السريع (v2.21): حكم أولي في بطاقة الفكرة، والموسّع في المختبر ---------- */
-const LABQ_BUSY=new Set(),LABQ_V={'واعدة':['🌟','ok'],'تحتاج تطويراً':['🌱','mid'],'ضعيفة':['⏳','low']};
+const LABQ_BUSY=new Set(),LABQ_V={'واعدة':['🌟','ok'],'تحتاج تطويراً':['🌱','mid'],'ضعيفة':['⏳','low'],'مكررة':['📑','dup']};
 async function labQuick(id){const i=S.items.find(x=>x.id===id);if(!i||isVault(i))return;if(!S.aiOn){toast('فعّل الذكاء من الإعدادات');return}
  if(LABQ_BUSY.has(id))return;LABQ_BUSY.add(id);labqRefresh(id);
- try{const j=parseJSON(await ai('labq',{title:i.title,text:bodyNoTitle(i)}));if(!j||!j.v)throw new Error('رد غير مفهوم');
-  i.labq={v:String(j.v).slice(0,30),sc:Math.max(1,Math.min(5,+j.sc||0))||0,why:String(j.why||'').slice(0,300),plus:String(j.plus||'').slice(0,200),miss:String(j.miss||'').slice(0,200),out:String(j.out||'').slice(0,60),q:String(j.q||'').slice(0,300),at:Date.now()};
+ try{const log=labItems().filter(x=>x.id!==id);let nb=[];try{nb=kwRank(itxt(i).slice(0,500),nbPool().filter(x=>x.id!==id&&!(x.lab&&x.lab.no))).slice(0,8)}catch(e){}
+  const j=parseJSON(await ai('labq',{title:i.title,text:bodyNoTitle(i),log:log.map(x=>({no:x.lab.no,ttl:x.lab.ttl||x.title||autoTitle(x.text)})),nb:nb.map(x=>({t:x.title||autoTitle(x.text),s:bodyNoTitle(x).replace(/\s+/g,' ').slice(0,160)}))}));if(!j||!j.v)throw new Error('رد غير مفهوم');
+  const r=String(j.dup||'').trim();let dupIt=null;if(/^L\d+/i.test(r)){const no=+r.slice(1).match(/\d+/)[0];dupIt=log.find(x=>+x.lab.no===no)}else if(/^N\d+/i.test(r)){dupIt=nb[+r.slice(1).match(/\d+/)[0]-1]}
+  i.labq={v:String(j.v).slice(0,30),sc:Math.max(1,Math.min(5,+j.sc||0))||0,why:String(j.why||'').slice(0,300),plus:String(j.plus||'').slice(0,200),miss:String(j.miss||'').slice(0,200),out:String(j.out||'').slice(0,60),q:String(j.q||'').slice(0,300),dup:dupIt?{id:dupIt.id,no:dupIt.lab&&dupIt.lab.no||0,t:(dupIt.lab&&dupIt.lab.ttl)||dupIt.title||autoTitle(dupIt.text)}:null,at:Date.now()};
   if(!i.title&&j.ttl)i.title=String(j.ttl).slice(0,140);save();LABQ_BUSY.delete(id);
   if(!labqRefresh(id))toast('⚡ اكتمل التقييم السريع: '+(i.title||autoTitle(i.text)).slice(0,40)+' — '+i.labq.v)}
  catch(e){LABQ_BUSY.delete(id);labqRefresh(id);toast('تعذّر التقييم السريع: '+(e.message||e))}}
@@ -507,7 +509,7 @@ function labqCard(i){if(!i)return '';const id=i.id,q=i.labq,inLab=i.lab&&i.lab.n
  if(!q)return `<div class="labq none" data-id="${id}"><div class="two"><button class="btn ai" data-act="labq_go" data-id="${id}">⚡ تقييم سريع</button>${inLab?deep:`<button class="btn g" data-act="lab_go" data-id="${id}">🧪 تقييم موسّع</button>`}</div><small class="lqn">السريع حكم أولي هنا خلال ثوانٍ، والموسّع تحليل كامل بمعاييرك وروابطه في المختبر.</small></div>`;
  const V=LABQ_V[q.v]||['💡','mid'];
  return `<div class="labq ${V[1]}" data-id="${id}"><div class="lqh"><span class="lqv">${V[0]} ${esc(q.v)}</span>${q.sc?`<span class="lqs">${'●'.repeat(q.sc)}${'○'.repeat(5-q.sc)} <b>${q.sc}/5</b></span>`:''}<button class="lqr" data-act="labq_go" data-id="${id}" title="أعد التقييم السريع">🔁</button></div>
- ${q.why?`<p class="lqw">${esc(q.why)}</p>`:''}
+ ${q.why?`<p class="lqw">${esc(q.why)}</p>`:''}${q.dup&&S.items.some(x=>x.id===q.dup.id)?`<button class="lqd" data-act="open" data-id="${q.dup.id}">📑 تشبه ${q.dup.no?'الفكرة #'+q.dup.no+': ':''}<b>${esc(String(q.dup.t||'').slice(0,70))}</b> ‹</button>`:''}
  <div class="lql">${q.plus?`<div><i>✦</i><span><b>أقوى ما فيها:</b> ${esc(q.plus)}</span></div>`:''}${q.miss?`<div><i>◌</i><span><b>ينقصها:</b> ${esc(q.miss)}</span></div>`:''}${q.out?`<div><i>📤</i><span><b>مخرج مقترح:</b> ${esc(q.out)}</span></div>`:''}${q.q?`<div><i>❓</i><span>${esc(q.q)}</span></div>`:''}</div>
  <div class="lqf">${deep}</div></div>`}
 Object.assign(A,{labq_go:d=>labQuick(d.id)});

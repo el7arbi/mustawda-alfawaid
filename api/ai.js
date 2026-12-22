@@ -164,7 +164,7 @@ ${PW_LANG}
 ${PW_LANG}
 أجب بـ JSON صالح فقط بالمفاتيح نفسها (ig, slides, reel, fb, x, wa)، وأضف مفتاح "fix" فيه قائمة قصيرة بما أصلحته (سطر لكل إصلاح، 6 أسطر بالأكثر). تجنّب علامة التنصيص المزدوجة داخل النصوص.`;
   if (mode === 'labq') return `أنت «التقييم السريع» في مختبر أفكار يحيى الحربي، باحث ومستشار أسري يجمع الشريعة والقانون وعلم النفس والاجتماع. اقرأ الفكرة وأعطِ حكماً أولياً مختصراً جداً، بلا ربط بالسجل ولا تحليل موسّع:
-- v: حكم من ثلاثة فقط: «واعدة» أو «تحتاج تطويراً» أو «ضعيفة».
+- v: حكم من أربعة فقط: «واعدة» أو «تحتاج تطويراً» أو «ضعيفة» أو «مكررة». «مكررة» فقط إن كانت الفكرة نفسها (لا مجرد موضوع قريب) موجودة في «السجل» (L) أو «المكتبة» (N)، وعندها ضع رمزها في dup، واذكر في why ما الذي يضيفه الجديد إن أضاف شيئاً.
 - sc: درجة عامة من 1 إلى 5.
 - why: سبب الحكم في سطر واحد.
 - plus: أقوى ما فيها في عبارة قصيرة. miss: أهم ما ينقصها في عبارة قصيرة.
@@ -172,7 +172,7 @@ ${PW_LANG}
 - q: سؤال واحد يدفعه لتطويرها.
 - ttl: عنوان قصير لها إن لم يكن لها عنوان.
 ميّز بين الحقيقة والفرضية، ولا تخترع مراجع. أجب بـ JSON فقط:
-{"v":"","sc":0,"why":"","plus":"","miss":"","out":"","q":"","ttl":""}`;
+{"v":"","sc":0,"why":"","plus":"","miss":"","out":"","q":"","ttl":"","dup":"L3 أو N2 أو فارغ"}`;
   if (mode === 'lab') return `أنت «مختبر الأفكار» ليحيى الحربي، باحث ومستشار أسري يجمع الشريعة والقانون وعلم النفس والاجتماع. تعالج الفكرة بمنهجه الثابت، وتجمع التفكير الناقد والإبداعي معاً:
 1) الصياغة والتصنيف: عنوان قصير، وصياغة محكمة في جملة أو جملتين، والمجال (شرعي، قانوني، نفسي، أسري، زوجي، تربوي، اجتماعي، شخصي، تطويري، فكري...)، ونوع الفكرة من: فلسفية، فكرية، نظرية، نموذج تفسيري، إصلاحية، مهارية تطبيقية، بحثية أكاديمية، إعلامية أو محتوى، استثمارية، مؤسسية، استشرافية، حضارية أو هوية.
 2) الفرز السريع: هل تستحق الحفظ؟ ولماذا في سطر.
@@ -410,7 +410,7 @@ function userMsg(mode, p) {
   if (mode === 'lectcmp') return `فوائد المحاضرة:\n${(p.fw || []).slice(0, 15).map(f => `F${f.i}: ${String(f.t || '').slice(0, 120)} — ${String(f.x || '').slice(0, 400)}`).join('\n')}\n\nمن مكتبته:\n${(p.cand || []).slice(0, 40).map(c => `N${c.n}: ${String(c.t || '').slice(0, 120)} — ${String(c.s || '').slice(0, 260)}`).join('\n')}`;
   if (mode === 'lectask') return `الطلب: ${String(p.ask || '').slice(0, 1500)}\n\nالمحاضرة: ${String(p.title || '').slice(0, 200)}\nالمحاضر: ${String(p.by || 'غير مذكور').slice(0, 120)}\n\nالتفريغ:\n${String(p.text || '').slice(0, 150000)}`;
   if (mode === 'weekedit') return `الفائدة الأصلية:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}\nالتوثيق: ${String(p.cite || 'لا يوجد').slice(0, 300)}\n\nصيغة إنستغرام: ${String(p.fmt || '')}\n\nالمسودة للمراجعة:\n${String(p.draft || '').slice(0, 9000)}`;
-  if (mode === 'labq') return `الفكرة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}`;
+  if (mode === 'labq') return `الفكرة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 3000)}\n\nالسجل (أفكار المختبر):\n${(p.log || []).slice(0, 80).map(x => `L${x.no}: ${String(x.ttl || '').slice(0, 90)}`).join('\n') || 'فارغ'}\n\nالمكتبة (أقرب الفوائد):\n${(p.nb || []).slice(0, 8).map((x, k) => `N${k + 1}: ${String(x.t || '').slice(0, 90)} — ${String(x.s || '').slice(0, 160)}`).join('\n') || 'لا شيء'}`;
   if (mode === 'lab') return `الفكرة:\nالعنوان: ${String(p.title || '').slice(0, 200)}\nالنص: ${String(p.text || '').slice(0, 4000)}\n\nالسجل (أفكار المختبر):\n${(p.log || []).slice(0, 60).map(x => `L${x.no}: ${String(x.ttl || '').slice(0, 90)}${x.unit ? ' [وحدة: ' + x.unit + ']' : ''}`).join('\n') || 'فارغ'}\n\nالوحدات القائمة: ${(p.units || []).map(u => u.name).join('، ') || 'لا شيء'}\n\nالمكتبة (أقرب الفوائد):\n${(p.nb || []).slice(0, 12).map((x, k) => `N${k + 1}: ${String(x.t || '').slice(0, 90)} — ${String(x.s || '').slice(0, 160)}`).join('\n') || 'لا شيء'}`;
   if (mode === 'cmd') { const it = p.item || {}; return `الأمر: ${String(p.cmd || '').slice(0, 1500)}\n\nالبطاقة:\nالعنوان: ${String(it.title || '').slice(0, 200)}\nمكانها الحالي: ${String(it.field || '')} › ${String(it.notebook || '')}${it.topic ? ' › ' + String(it.topic) : ''}\nالنوع: ${String(it.type || '')} | الدرجة: ${String(it.degree || '')} | فيها صورة: ${it.img ? 'نعم' : 'لا'}${it.pend ? ' | ينتظر اعتماده: ' + String(it.pend) : ''}\nالنص: ${String(it.text || '').slice(0, 1500)}\n\nالمكتبات والرفوف:\n${(p.libs || []).map(l => `${l.n}: ${(l.nb || []).join('، ')}`).join('\n').slice(0, 6000)}\n\nالأنواع: ${(p.types || []).join('، ')}\nالدرجات: ${(p.degrees || []).join('، ')}`; }
   if (mode === 'rvp') return (p.items || []).slice(0, 12).map(x => `[${x.c}] النوع: ${String(x.ty || '')} | الرف: ${String(x.nb || '')}\nالعنوان: ${String(x.h || '').slice(0, 120)}\nالنص: ${String(x.t || '').slice(0, 1500)}${x.av ? `\nتجنّب: ${String(x.av).slice(0, 200)}` : ''}`).join('\n\n');
@@ -639,6 +639,26 @@ const INVX_SYS = `تقرأ صورة فاتورة شراء أو إيصال أو �
 - لا تنقل رقم بطاقة كاملاً، بل آخر 4 أرقام فقط.
 - readable=false إن كانت الصورة مهتزة أو معتمة أو مقصوصة الأطراف، أو تعذّرت قراءة المبلغ أو التاريخ أو اسم الجهة بثقة. واذكر السبب في issues بجملة قصيرة.
 - corners: للصور فقط، زوايا ورقة الفاتورة الأربع بالترتيب (أعلى اليسار، أعلى اليمين، أسفل اليمين، أسفل اليسار) كنِسَب من عرض الصورة وارتفاعها بين 0 و1. إن كانت الفاتورة تملأ الصورة أو كانت لقطة شاشة أو PDF فأعد null.`;
+const OBX_SYS = `تقرأ صورة شيك أو عدة شيكات، أو فاتورة أو مطالبة أو جدول أقساط، لرجل يعيش في الإمارات، وتستخرج منها الالتزامات المالية القادمة التي سيدفعها. لا تخترع شيئاً ليس في الصورة.
+- الشيكات: كل شيك التزام مستقل. التاريخ هو المكتوب على الشيك (يوم/شهر/سنة بالترتيب الإماراتي)، والمبلغ بالأرقام (وراجعه بالمكتوب بالحروف)، والمستفيد من سطر «ادفعوا لأمر». kind = chq.
+- الفاتورة أو المطالبة: المبلغ المستحق وتاريخ الاستحقاق (إن لم يظهر فاترك date فارغاً). kind = bill أو loan للأقساط أو sub للاشتراكات أو rent للإيجار.
+- إيصال يثبت دفعاً تم: ضع paid=true.
+- الحساب البنكي: أعد آخر 4 أرقام فقط من رقم الحساب في l4، ولا تُعد رقم الحساب كاملاً ولا الآيبان ولا رقم الهوية أبداً. bank اسم البنك المختصر.
+- title عنوان عربي قصير مثل «شيك جامعة العين» أو «فاتورة كهرباء».
+- cat البند من قائمة البنود المعطاة حرفياً بحسب الجهة (الجامعة والمدارس → تعليم، الإيجار → سكن وإيجار…).
+- إن كانت الشيكات لجهة واحدة متتالية فاكتب في note «1 من 3» وهكذا.
+أجب بـ JSON فقط:
+{"doc":"cheques|bill|receipt|other","items":[{"title":"","payee":"","amount":0,"cur":"AED","date":"YYYY-MM-DD أو فارغ","kind":"chq","bank":"","l4":"","no":"آخر 4 من رقم الشيك أو فارغ","cat":"","note":"","paid":false}]}`;
+async function obx(key, p) {
+  const img = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
+  if (!img || img.length > 6000000) return { status: 400, body: { error: 'الصورة كبيرة أو فارغة' } };
+  const content = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } }, { type: 'text', text: 'اليوم: ' + String(p.today || '').slice(0, 10) + '\nالبنود: ' + (Array.isArray(p.cats) ? p.cats : []).slice(0, 30).map(c => String(c).slice(0, 40)).join('، ') + '\nاستخرج الالتزامات من الصورة.' }];
+  const { text } = await claudeOnce(key, MAIN, OBX_SYS, content, 2500);
+  let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { return { status: 502, body: { error: 'تعذّرت قراءة الصورة، أعد التصوير بإضاءة أوضح' } }; }
+  const K = ['chq', 'bill', 'loan', 'sub', 'rent', 'ess', 'other'];
+  const items = (Array.isArray(j.items) ? j.items : []).map(x => ({ title: String(x.title || '').slice(0, 80), payee: String(x.payee || '').slice(0, 80), amount: Math.abs(+String(x.amount || 0).replace(/,/g, '') || 0), cur: String(x.cur || 'AED').slice(0, 5), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : '', kind: K.includes(x.kind) ? x.kind : 'other', bank: String(x.bank || '').slice(0, 40), l4: String(x.l4 || '').replace(/\D/g, '').slice(-4), no: String(x.no || '').replace(/\D/g, '').slice(-4), cat: String(x.cat || '').slice(0, 40), note: String(x.note || '').slice(0, 120), paid: !!x.paid })).filter(x => x.amount > 0).slice(0, 24);
+  return { status: 200, body: { doc: String(j.doc || '').slice(0, 20), items } };
+}
 async function invx(key, p) {
   const kinds = (Array.isArray(p.kinds) ? p.kinds : []).slice(0, 20).map(k => String(k).slice(0, 60)).join('، ');
   let content;
@@ -713,6 +733,7 @@ module.exports = async (req, res) => {
     if (mode === 'studyplan') { const o = await studyplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'obx') { const o = await obx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finx') { const o = await finx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finadv') { const o = await finadv(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'fintip') { const o = await fintip(key, payload); return res.status(o.status).json(o.body); }
