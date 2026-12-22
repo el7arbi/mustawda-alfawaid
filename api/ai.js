@@ -489,12 +489,13 @@ async function claudeOnce(key, model, system, content, max_tokens, tools) {
 const hcSamples = a => (Array.isArray(a) ? a : []).slice(0, 6).map((x, n) => `—— بطاقة (${n + 1}) ——\nالعنوان: ${String(x.title || '').slice(0, 200)}\n${String(x.text || '').slice(0, 2600)}`).join('\n\n');
 // ---------- ماليّتي: استخراج الحركات، والمستشار، وسعر الذهب ----------
 const FINX_SYS = `أنت مستخرج حركات مالية دقيق. تقرأ رسائل البنك النصية أو رسائل البريد أو صور الإيصالات أو كشوف الحسابات، وتستخرج منها الحركات المالية فقط.
-أعد JSON وحده بهذا الشكل: {"items":[{"date":"YYYY-MM-DD","amount":0,"kind":"out|in","merchant":"","cat":"","card4":"","note":""}]}
+أعد JSON وحده بهذا الشكل: {"items":[{"date":"YYYY-MM-DD","amount":0,"kind":"out|in","merchant":"","cat":"","card4":"","note":"","unclear":false}]}
 القواعد:
 - amount رقم موجب بلا عملة. kind: out للشراء والسحب والخصم والتحويل الصادر والرسوم، وin للإيداع والراتب والتحويل الوارد والاسترداد.
 - تجاهل رسائل رموز التحقق (OTP) والإعلانات والعروض والتنبيهات التي لا تتضمن حركة فعلية، وتجاهل الرصيد المتاح فلا تجعله حركة.
 - cat: اختر من القائمة المعطاة فقط، وإن لم يتضح فـ«أخرى». merchant: اسم المتجر أو الجهة إن ظهر.
 - card4: آخر أربعة أرقام للبطاقة أو الحساب إن ظهرت فقط، ولا تنقل أي رقم كامل لحساب أو بطاقة.
+- unclear: true إذا لم يتضح من الحركة لمن دُفع المبلغ أو لماذا (رمز مرجعي فقط، تحويل بلا اسم، اسم تاجر غير مفهوم، خصم مباشر مجهول).
 - إن غاب التاريخ فاستعمل تاريخ اليوم المعطى. لا تخترع حركة غير موجودة.`;
 async function finx(key, p) {
   const cats = (Array.isArray(p.cats) ? p.cats : []).slice(0, 30).join('، ');
@@ -513,7 +514,7 @@ async function finx(key, p) {
   const model = p.kind === 'sms' ? LIGHT : MAIN;
   const { text } = await claudeOnce(key, model, FINX_SYS, content, p.kind === 'stmt' ? 8000 : 2000);
   let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { j = { items: [] }; }
-  const items = (Array.isArray(j.items) ? j.items : []).map(x => ({ date: String(x.date || today).slice(0, 10), amount: Math.abs(+x.amount || 0), kind: x.kind === 'in' ? 'in' : 'out', merchant: String(x.merchant || '').slice(0, 80), cat: String(x.cat || 'أخرى').slice(0, 40), card4: String(x.card4 || '').replace(/\D/g, '').slice(-4), note: String(x.note || '').slice(0, 120) })).filter(x => x.amount > 0).slice(0, 400);
+  const items = (Array.isArray(j.items) ? j.items : []).map(x => ({ date: String(x.date || today).slice(0, 10), amount: Math.abs(+x.amount || 0), kind: x.kind === 'in' ? 'in' : 'out', merchant: String(x.merchant || '').slice(0, 80), cat: String(x.cat || 'أخرى').slice(0, 40), card4: String(x.card4 || '').replace(/\D/g, '').slice(-4), note: String(x.note || '').slice(0, 120), unclear: !!x.unclear })).filter(x => x.amount > 0).slice(0, 400);
   return { status: 200, body: { items } };
 }
 const FINADV_SYS = `أنت مستشار مالي شخصي عربي لرجل يعيش في الإمارات، تجيبه من بياناته المرفقة وحدها، بلغة عربية فصحى واضحة ومباشرة ومحترمة.
@@ -541,6 +542,41 @@ async function fintip(key, p) {
   let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) {}
   if (!j.t) return { status: 502, body: { error: 'تعذّرت النصيحة' } };
   return { status: 200, body: { h: String(j.h || 'نصيحة اليوم').slice(0, 40), t: String(j.t).slice(0, 400) } };
+}
+const FINREP_SYS = `أنت محلل مالي شخصي عربي لرجل مسلم في الإمارات. يرسل لك ملخص كشف حساب بنكي مع سياق وضعه المالي، فتكتب له تقرير تحليل قصيراً منظّماً بالعربية الفصحى، بصيغة Markdown، بهذه الأقسام:
+## الخلاصة (3 أسطر: مجموع الداخل والخارج وأهم ملاحظة)
+## أين ذهب المال (أكبر البنود والجهات بالأرقام والنسب)
+## المتكرر والاشتراكات (ما يتكرر وكلفته السنوية)
+## الرسوم والغرامات والفوائد
+## حركات تستحق الانتباه (غير معتادة أو مجهولة، مع اقتراح مراجعة البنك إن لزم)
+## التوصيات (3 إلى 5 خطوات عملية مرتبة بالأولوية مع أثرها التقريبي بالدرهم)
+- اعتمد على الأرقام المعطاة وحدها، ولا تخترع. لا تقترح منتجات ربوية ولا أسهماً بعينها.
+- اختم بسطر: «هذه قراءة لبياناتك وليست استشارة مالية مرخّصة».`;
+async function finrep(key, p) {
+  const data = JSON.stringify(p.stmt || {}).slice(0, 50000), ctx = JSON.stringify(p.ctx || {}).slice(0, 20000);
+  const { text } = await claudeOnce(key, MAIN, FINREP_SYS, `الكشف:\n${data}\n\nسياق وضعي المالي:\n${ctx}`, 3500);
+  return { status: 200, body: { md: String(text || '').trim() } };
+}
+const AECB_SYS = `تقرأ تقرير الاتحاد للمعلومات الائتمانية (AECB) لشخص في الإمارات، وتستخرج منه بيانات مالية فقط في JSON.
+ممنوع منعاً باتاً أن تنقل: الاسم، أو رقم الهوية، أو رقم الجواز، أو تاريخ الميلاد، أو العنوان، أو الهاتف، أو البريد، أو أي رقم حساب أو بطاقة كامل (آخر 4 أرقام فقط إن وُجدت).
+أعد JSON وحده:
+{"date":"YYYY-MM-DD تاريخ التقرير","score":0,"facilities":[{"lender":"اسم الجهة المقرضة","type":"بطاقة ائتمان|تمويل شخصي|تمويل سيارة|تمويل عقاري|أخرى","limit":0,"balance":0,"installment":0,"overdue":0,"status":"نشط|مغلق","last4":""}],"bounced":{"count":0,"amount":0},"enquiries":0,"summary":"ثلاث جمل بالعربية تلخّص الوضع الائتماني","tips":["نصيحة عملية لتحسين السجل الائتماني"]}
+- score 0 إن لم يكن في التقرير درجة. الأرقام موجبة بلا عملة. لا تخترع ما لا يوجد.`;
+async function finaecb(key, p) {
+  let content;
+  if (p.img) {
+    const img = String(p.img).replace(/^data:image\/\w+;base64,/, '');
+    if (img.length > 6000000) return { status: 400, body: { error: 'الصورة كبيرة' } };
+    content = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } }, { type: 'text', text: 'استخرج البيانات من صورة التقرير.' }];
+  } else {
+    const t = String(p.text || '').slice(0, 60000); if (t.trim().length < 50) return { status: 400, body: { error: 'لم أجد نصاً في الملف' } };
+    content = 'نص التقرير:\n' + t;
+  }
+  const { text } = await claudeOnce(key, MAIN, AECB_SYS, content, 3000);
+  let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { return { status: 502, body: { error: 'تعذّرت قراءة التقرير' } }; }
+  const n = v => Math.abs(+v || 0);
+  const fac = (Array.isArray(j.facilities) ? j.facilities : []).slice(0, 40).map(f => ({ lender: String(f.lender || '').slice(0, 60), type: String(f.type || 'أخرى').slice(0, 30), limit: n(f.limit), balance: n(f.balance), installment: n(f.installment), overdue: n(f.overdue), status: String(f.status || '').slice(0, 12), last4: String(f.last4 || '').replace(/\D/g, '').slice(-4) }));
+  return { status: 200, body: { date: String(j.date || '').slice(0, 10), score: Math.min(900, n(j.score)), facilities: fac, bounced: { count: n(j.bounced && j.bounced.count), amount: n(j.bounced && j.bounced.amount) }, enquiries: n(j.enquiries), summary: String(j.summary || '').slice(0, 800), tips: (Array.isArray(j.tips) ? j.tips : []).slice(0, 6).map(x => String(x).slice(0, 240)) } };
 }
 async function goldprice(key) {
   const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
@@ -608,6 +644,8 @@ module.exports = async (req, res) => {
     if (mode === 'finx') { const o = await finx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finadv') { const o = await finadv(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'fintip') { const o = await fintip(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'finrep') { const o = await finrep(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'finaecb') { const o = await finaecb(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'goldprice') { const o = await goldprice(key); return res.status(o.status).json(o.body); }
     if (mode === 'herecard') { const o = await herecard(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'shelftopics') { const o = await shelftopics(key, payload); return res.status(o.status).json(o.body); }
