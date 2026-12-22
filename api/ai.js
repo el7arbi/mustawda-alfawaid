@@ -487,6 +487,56 @@ async function claudeOnce(key, model, system, content, max_tokens, tools) {
   return { text, seen };
 }
 const hcSamples = a => (Array.isArray(a) ? a : []).slice(0, 6).map((x, n) => `—— بطاقة (${n + 1}) ——\nالعنوان: ${String(x.title || '').slice(0, 200)}\n${String(x.text || '').slice(0, 2600)}`).join('\n\n');
+// ---------- ماليّتي: استخراج الحركات، والمستشار، وسعر الذهب ----------
+const FINX_SYS = `أنت مستخرج حركات مالية دقيق. تقرأ رسائل البنك النصية أو رسائل البريد أو صور الإيصالات أو كشوف الحسابات، وتستخرج منها الحركات المالية فقط.
+أعد JSON وحده بهذا الشكل: {"items":[{"date":"YYYY-MM-DD","amount":0,"kind":"out|in","merchant":"","cat":"","card4":"","note":""}]}
+القواعد:
+- amount رقم موجب بلا عملة. kind: out للشراء والسحب والخصم والتحويل الصادر والرسوم، وin للإيداع والراتب والتحويل الوارد والاسترداد.
+- تجاهل رسائل رموز التحقق (OTP) والإعلانات والعروض والتنبيهات التي لا تتضمن حركة فعلية، وتجاهل الرصيد المتاح فلا تجعله حركة.
+- cat: اختر من القائمة المعطاة فقط، وإن لم يتضح فـ«أخرى». merchant: اسم المتجر أو الجهة إن ظهر.
+- card4: آخر أربعة أرقام للبطاقة أو الحساب إن ظهرت فقط، ولا تنقل أي رقم كامل لحساب أو بطاقة.
+- إن غاب التاريخ فاستعمل تاريخ اليوم المعطى. لا تخترع حركة غير موجودة.`;
+async function finx(key, p) {
+  const cats = (Array.isArray(p.cats) ? p.cats : []).slice(0, 30).join('، ');
+  const today = String(p.today || new Date().toISOString().slice(0, 10)).slice(0, 10);
+  const head = `اليوم: ${today}\nالبنود المتاحة للمصروف: ${cats}\nبنود الدخل: راتب، دخل إضافي، أخرى\nالنوع: ${p.kind === 'receipt' ? 'صورة إيصال (غالباً حركة واحدة)' : p.kind === 'stmt' ? 'كشف حساب (حركات كثيرة)' : 'رسائل بنكية'}`;
+  let content;
+  if (p.img) {
+    const img = String(p.img).replace(/^data:image\/\w+;base64,/, '');
+    if (img.length > 6000000) return { status: 400, body: { error: 'الصورة كبيرة' } };
+    content = [{ type: 'image', source: { type: 'base64', media_type: p.mt === 'image/png' ? 'image/png' : 'image/jpeg', data: img } }, { type: 'text', text: head + '\nاستخرج الحركات من الصورة.' }];
+  } else {
+    const t = String(p.text || '').slice(0, 60000);
+    if (t.trim().length < 4) return { status: 400, body: { error: 'لا نص' } };
+    content = head + '\n\nالنص:\n' + t;
+  }
+  const model = p.kind === 'sms' ? LIGHT : MAIN;
+  const { text } = await claudeOnce(key, model, FINX_SYS, content, p.kind === 'stmt' ? 8000 : 2000);
+  let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { j = { items: [] }; }
+  const items = (Array.isArray(j.items) ? j.items : []).map(x => ({ date: String(x.date || today).slice(0, 10), amount: Math.abs(+x.amount || 0), kind: x.kind === 'in' ? 'in' : 'out', merchant: String(x.merchant || '').slice(0, 80), cat: String(x.cat || 'أخرى').slice(0, 40), card4: String(x.card4 || '').replace(/\D/g, '').slice(-4), note: String(x.note || '').slice(0, 120) })).filter(x => x.amount > 0).slice(0, 400);
+  return { status: 200, body: { items } };
+}
+const FINADV_SYS = `أنت مستشار مالي شخصي عربي لرجل يعيش في الإمارات، تجيبه من بياناته المرفقة وحدها، بلغة عربية فصحى واضحة ومباشرة ومحترمة.
+- اعتمد على الأرقام المعطاة، واذكر الأرقام التي تبني عليها، ولا تخترع أرقاماً غير موجودة.
+- قدّم خطوات عملية مرتبة بالأولوية، وقدّر أثر كل خطوة بالدرهم حين يمكن.
+- في الديون اشرح الطريقتين (الأصغر أولاً، والأعلى فائدة أولاً) إن ناسب السؤال.
+- راعِ الأحكام الشرعية في الاقتراحات (تجنب اقتراح الاقتراض بفائدة أو المنتجات الربوية، واقترح البدائل).
+- لا تنصح بشراء أسهم أو أصول بعينها، ولا تقدّم فتوى؛ وفي آخر جوابك سطر قصير: «هذه قراءة لبياناتك وليست استشارة مالية مرخّصة».
+- الطول: مختصر ومركّز، بعناوين قصيرة ونقاط حين تفيد.`;
+async function finadv(key, p) {
+  const q = String(p.q || '').trim().slice(0, 1500); if (!q) return { status: 400, body: { error: 'اكتب سؤالك' } };
+  const ctx = JSON.stringify(p.ctx || {}).slice(0, 40000);
+  const hist = (Array.isArray(p.hist) ? p.hist : []).slice(-6).map(h => (h.r === 'a' ? 'المستشار: ' : 'يحيى: ') + String(h.t || '').slice(0, 1500)).join('\n');
+  const { text } = await claudeOnce(key, MAIN, FINADV_SYS, `بياناتي المالية (ملخصة):\n${ctx}\n\n${hist ? 'ما سبق من الحوار:\n' + hist + '\n\n' : ''}سؤالي: ${q}`, 2500);
+  return { status: 200, body: { text: String(text || '').trim() } };
+}
+async function goldprice(key) {
+  const tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 3 }];
+  const { text } = await claudeOnce(key, LIGHT, 'ابحث عن سعر غرام الذهب عيار 24 اليوم في الإمارات بالدرهم من مصدر موثوق (مثل مجموعة دبي للذهب والمجوهرات). أعد JSON وحده: {"g24":0,"date":"YYYY-MM-DD","src":"اسم المصدر"}', 'ما سعر غرام الذهب عيار 24 اليوم بالدرهم الإماراتي؟', 800, tools);
+  let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) {}
+  const g = +j.g24; if (!(g > 50 && g < 5000)) return { status: 502, body: { error: 'تعذّر الحصول على السعر، أدخله يدوياً' } };
+  return { status: 200, body: { g24: g, date: String(j.date || '').slice(0, 10), src: String(j.src || '').slice(0, 80) } };
+}
 async function tplinfer(key, p) {
   if (!Array.isArray(p.samples) || p.samples.length < 2) return { status: 400, body: { error: 'يحتاج المجلد بطاقتين على الأقل' } };
   const { text } = await claudeOnce(key, MAIN, TPL_SYS, `المجلد: ${String(p.path || '').slice(0, 300)}\n\n${hcSamples(p.samples)}`, 1200);
@@ -543,6 +593,9 @@ module.exports = async (req, res) => {
     if (mode === 'studyplan') { const o = await studyplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'finx') { const o = await finx(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'finadv') { const o = await finadv(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'goldprice') { const o = await goldprice(key); return res.status(o.status).json(o.body); }
     if (mode === 'herecard') { const o = await herecard(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'shelftopics') { const o = await shelftopics(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'tplinfer') { const o = await tplinfer(key, payload); return res.status(o.status).json(o.body); }
