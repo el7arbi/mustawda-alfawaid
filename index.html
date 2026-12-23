@@ -3680,9 +3680,10 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.33';
+const APP_VER='2.34';
 const CHLOG=[
-['2.33','23 ديسمبر 2026','نسخ الملفات إلى درايف، وتفريغ الملاحظات الصوتية',['زر «📝 فرّغ النص» تحت كل ملاحظة صوتية: يحوّل الكلام إلى نص بخدمة التفريغ نفسها في المحاضرات، ثم يُقترح العنوان والمكان من مضمونه. وفي شاشة «أين أضعها؟» زر «فرّغ التسجيل إلى نص أولاً»، وفي الفوائد المحفوظة يُضاف التفريغ تحت نصها','القائمة الجانبية: الأقسام كلها مطويّة عند فتحها، وفتح قسم يطوي غيره','زر «☁️ ابدأ نسخ الملفات» في الإعدادات ← البيانات والنسخ الاحتياطي: ينسخ الصور والتسجيلات والملفات المرفقة بالفوائد وأغلفة الكتب والفواتير إلى درايف في «معين المعرفة ← نسخة الملفات»، مرتبة في مجلدات','بعد النسخ الأول يُضاف الجديد فقط، بسجل محفوظ في درايف نفسه فيعمل من أي جهاز، ويكمل وحده أثناء استعمالك التطبيق متى كان درايف مربوطاً','ملفات الرفوف الخاصة لا تُنسخ إلا والرفوف مفتوحة، وتذهب إلى مجلد «الرفوف الخاصة»','عدّاد للتقدم وزر إيقاف مؤقت، وإن أُغلق التطبيق أكمل من حيث توقف']],
+['2.34','23 ديسمبر 2026','نسخ مؤرخة، واسترجاع واستيراد عام، وتذكير أسبوعي بالنسخ',['🔔 تذكير أسبوعي بنسخ الملفات: يصلك إشعار في اليوم الذي تختاره (السبت افتراضياً) الساعة 10 صباحاً إن مضى أسبوع على آخر نسخ، فيفتح بطاقة النسخ مباشرة. تختار اليوم أو توقفه من الإعدادات ← البيانات','⏪ نسخ مؤرخة واسترجاع: مع كل نسخة احتياطية تُحفظ في درايف («معين المعرفة ← نسخ مؤرخة») نسخة مضغوطة فيها الفوائد والإعدادات وبيانات الأقسام: خانة لكل يوم من آخر شهر، ونسخة لكل شهر تبقى دائماً. ولا يُحذف أي ملف','زر «⏪ استرجاع من نسخة» يعرض النسخ بتواريخها، ويريك قبل أي تغيير ما سيُضاف ويتغير ويُحذف. ثم تختار «أضف الناقص فقط» أو «العودة الكاملة»، وقبل العودة الكاملة تُحفظ نسخة «قبل الاسترجاع» من حالتك','📥 استيراد عام من ملف: يتعرّف على النوع وحده، من نسخ «معين المعرفة» وأوسم نوت aNote وإيفرنوت ‎(.enex) وGoogle Keep وملفات Markdown وTXT وHTML، أو ملف zip منها، بالصور والتسجيلات. ثم خطة بكل دفتر: الجديد إلى «صندوق الأفكار ← للفرز» واسم الدفتر موضوعاً، والمكرر يُتجاوز','المالية خارج الاسترجاع لأن لها جداولها في الخادم','لماذا لا يكون النسخ تلقائياً كله؟ إذن جوجل في تطبيقات الويب مؤقت (نحو ساعة)، ولا يتجدد دون ضغطة منك. وفي أثناء الإذن ينسخ التطبيق الجديد وحده']],
+ ['2.33','23 ديسمبر 2026','نسخ الملفات إلى درايف، وتفريغ الملاحظات الصوتية',['زر «📝 فرّغ النص» تحت كل ملاحظة صوتية: يحوّل الكلام إلى نص بخدمة التفريغ نفسها في المحاضرات، ثم يُقترح العنوان والمكان من مضمونه. وفي شاشة «أين أضعها؟» زر «فرّغ التسجيل إلى نص أولاً»، وفي الفوائد المحفوظة يُضاف التفريغ تحت نصها','القائمة الجانبية: الأقسام كلها مطويّة عند فتحها، وفتح قسم يطوي غيره','زر «☁️ ابدأ نسخ الملفات» في الإعدادات ← البيانات والنسخ الاحتياطي: ينسخ الصور والتسجيلات والملفات المرفقة بالفوائد وأغلفة الكتب والفواتير إلى درايف في «معين المعرفة ← نسخة الملفات»، مرتبة في مجلدات','بعد النسخ الأول يُضاف الجديد فقط، بسجل محفوظ في درايف نفسه فيعمل من أي جهاز، ويكمل وحده أثناء استعمالك التطبيق متى كان درايف مربوطاً','ملفات الرفوف الخاصة لا تُنسخ إلا والرفوف مفتوحة، وتذهب إلى مجلد «الرفوف الخاصة»','عدّاد للتقدم وزر إيقاف مؤقت، وإن أُغلق التطبيق أكمل من حيث توقف']],
 ['2.32','23 ديسمبر 2026','قسم «النمو الشخصي»، وسجل التحديثات مجمّعاً',['قسم رئيسي جديد «🌱 النمو الشخصي» في القائمة الجانبية (ويمكن وضعه في الشريط السفلي): لوحة اليوم بنسبة الإنجاز والتاريخ الهجري والمزاج، وأورادك وعاداتك وأهدافك في شاشة واحدة','🎯 الأهداف بطريقة WOOP: الأمنية، ولماذا تهمني، وأفضل نتيجة، والعائق الداخلي، وخطط «إذا… ←…»، والخطوات بشريط تقدم، وتوزيعها على مجالات الحياة','🔁 العادات: المرسى (بعد أيّ عمل ثابت) والنسخة الصغيرة، وأسبوع بالنقر (✓ فعلتُها، ⏭ تخطٍّ بعذر لا يكسر السلسلة)، والسلسلة المتتالية، وعدّاد 66 تكراراً','📿 الجانب الروحي: الصلوات الخمس والرواتب والوتر وقيام الليل والأذكار والاستغفار والكهف يوم الجمعة وصيام الاثنين والخميس والأيام البيض والصدقة، بعدّادات وأهداف تختارها، وورد خاص تضيفه، وخطة ختمة تحسب نصيب كل يوم','🧭 المراجعة الأسبوعية ومحاسبة النفس: أرقام أسبوعك، وخمسة أسئلة (ما تقدّم، وما تعثّر، والمحاسبة، والنعم، والأهم القادم)، وسجل المراجعات، ونسخة اختيارية في اليوميات','📓 اليوميات والامتنان في رف «اليوميات والامتنان» المقفل بالرمز: صباحي، ومسائي، ونعم، وتدوينة حرة','تسجيل أسرع: صفحات الختمة بنقرة (＋1 إلى جزء كامل)، وقوالب عادات جاهزة، ونموذج الهدف قصير وخطة WOOP قابلة للفتح','🔔 تنبيهات جديدة على الهاتف: أذكار الصباح والمساء بوقتك إن لم تسجّلها، وكل عادة بوقتها','إعدادات القسم في صفحة الإعدادات: يوم المراجعة، ووقت التذكير المسائي، وتذكيرات على الهاتف ضمن «المهم فقط»','تفاصيل الرسالة: زرّا «تعديل البيانات» و«شعار الجامعة» صارا رابطاً صغيراً يفتح إعدادات «دراستي» حيث يوجدان','الدكتوراه: «سجل الرسوم المدفوعة» داخل بند «سداد الرسوم السنوية»، لكل عام مبالغه وطريقة الدفع ورابط الإيصال، وإجمالي ما دُفع','شعار كلية الحقوق في زر الرسالة وتفاصيلها بدل شعار الجامعة (ويبقى شعار الجامعة في زر «دكتوراه»)، ويُرفع أو يُغيَّر من «شعار الجامعة» في إعدادات دراستي','زرّا البكالوريوس والدكتوراه أصغر: الشعار بجانب اسم المرحلة، ويُكتفى بالشعار عن اسم الجامعة حين يكون مرفوعاً','شعارات الجامعات أكبر: في زرّي البكالوريوس والدكتوراه، وزر الرسالة، وتفاصيل الرسالة، على خلفية بيضاء تُظهر ألوانها في كل التصاميم. والشعار يُقصّ تلقائياً من الهوامش الفارغة عند رفعه (وقُصّت الشعارات المرفوعة سابقاً)','إصلاح: أنواع التواصل في «سجل التواصل» (زيارة، اتصال، واتساب…) كانت مبعثرة ورموزها كبيرة فوق الكلام، وصارت أزراراً مرتبة في صفوف','إصلاح: تنبيه «تعذّرت جدولة إشعارات الهاتف: Load failed» كان يظهر حين ينقطع الاتصال لحظة أو يُغلق التطبيق أثناء الجدولة. صارت الجدولة تعيد المحاولة بهدوء بعد دقيقة، ولا يظهر تنبيه إلا إذا تكرر خطأ حقيقي ثلاث مرات','إصلاح: السحب للأسفل للتحديث كان يطلب بصمة الوجه من جديد بعد إعادة التحميل، وصار التطبيق يعود مفتوحاً كما كان، ويبقى القفل عند فتح التطبيق أو الرجوع إليه بعد ثلاث دقائق كما هو','أول ما تراه في صفحة الإعدادات: رقم الإصدار الحالي وعنوانه وتاريخه، وتضغطه فيفتح «عن التطبيق» على ما الجديد','سجل التحديثات: آخر إصدار ظاهر كاملاً في الأعلى، وتحته مجموعتان مطويتان: «السلسلة الثانية» (2.00 فما بعدها) و«السلسلة الأولى» (1.0 إلى 1.99)، وفي كل مجموعة عدد إصداراتها وتاريخها']],
 ['2.31','23 ديسمبر 2026','صفحة إعدادات منظَّمة، والسحب للتحديث، والإشعارات قسم مستقل',['اسحب الشاشة من أعلاها إلى الأسفل ثم أفلتها، فيُجلب آخر إصدار من التطبيق وآخر بياناتك، وتظهر رسالة بالإصدار بعد التحديث. لا يعمل السحب داخل النوافذ ولا أثناء الكتابة أو تسجيل محاضرة، حتى لا يضيع شيء','صفحة الإعدادات مقسومة قسمين: «إعدادات النظام والتطبيق» (الحساب والأمان، والإشعارات، والمظهر، والربط بالخدمات، والبيانات والنسخ الاحتياطي، والاستهلاك، وعن التطبيق) و«إعدادات الأقسام» (المكتبة والفوائد، والمراجعة، ودراستي، والإدارة المالية)','إعدادات كل قسم هي الشاشات نفسها التي تفتحها من زر ⚙ في صفحته، فما تغيّره هنا يظهر هناك والعكس، وفي أعلاها زر يعيدك إلى الإعدادات','جُمعت الإعدادات المتفرقة: الرفوف الخاصة في «الحساب والأمان»، والشريط السفلي والرموز في «المظهر»، ويوم المراجعة الأسبوعية في «المراجعة»، والبرامج الدراسية وبيانات الرسالة وشعار الجامعة في «دراستي»، وإعداد المالية والتذكيرات والربط الآلي وفواتير البريد في «الإدارة المالية» (تُفتح بالرمز)','إعدادات إشعارات الهاتف صارت قسماً مستقلاً «🔔 الإشعارات» في قائمة الإعدادات، تظهر فيه كاملة: المفتاح، وتفعيل الجهاز والإشعار التجريبي، والفئات، والتذكير قبل المحاضرة، وساعات الهدوء، والقادم من الإشعارات','زر «📲 إشعارات الهاتف» في نافذة التنبيهات 🔔 يفتح القسم نفسه']],
 ['2.30','23 ديسمبر 2026','إشعارات الهاتف',['إشعارات تصل إلى شاشة الهاتف والتطبيق مغلق، في ثلاث فئات تختار منها: ⭐ المهم فقط (مطالب المشرف المتأخرة والقريبة، وطول الانقطاع عنه، ومواعيد اللائحة الحرجة، وأخبار الجامعة)، و🎓 الدراسة والمحاضرات (قبل المحاضرة بالمدة التي تختارها، وقبل التسليمات والاختبارات، ومواعيد التقويم الأكاديمي)، و💰 المالية (المستحقات والشيكات، والحركات البنكية والفواتير الجديدة من البريد، والتنبيهات الحمراء)','ساعات هدوء ليلية يؤجَّل فيها الإشعار إلى الصباح، وإشعار واحد يجمع التنبيهات إذا اجتمع أكثر من ثلاثة','إشعارات المالية عامة بلا أسماء ولا مبالغ افتراضياً، لأن الإدارة المالية مقفلة بالرمز والإشعار يظهر على شاشة القفل، ويمكنك إظهار التفاصيل من الإعدادات','الضغط على الإشعار يفتح الموضع المعني: صفحة الدكتوراه أو الدراسة أو الإدارة المالية أو التنبيهات','الإعداد من «الإعدادات ← الخدمات ← 📲 إشعارات الهاتف»، أو من زر في نافذة التنبيهات 🔔']],
@@ -3861,7 +3862,7 @@ ${srcCard()}
 `;
  if(k==='data')return `${fbCard()}
  <div class="card"><b>📥 استيراد نسخة aNote</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">استورد دفاترك من ملف النسخة الاحتياطية لتطبيق aNote، بنصوصها وصورها وتسجيلاتها، مع تجاوز ما سبق نقله.</div><button class="btn s" data-act="anb_open">اختر ملف النسخة</button></div>
- <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 6px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div><div style="color:var(--muted);font-size:14px;line-height:1.8">تُحفظ نسخة يومية تلقائياً في درايف: مشاريعي في كلود ← مختبر التطبيقات ← معين المعرفة ← 05 نسخ البيانات. للاسترجاع نزّل ملف JSON من اليوم المطلوب ثم اختره هنا.</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استرجاع من نسخة</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
+ <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 6px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div><div style="color:var(--muted);font-size:14px;line-height:1.8">مع كل نسخة احتياطية تُحفظ في درايف نسخة مؤرخة من الفوائد والإعدادات وبيانات الأقسام: يومية لآخر شهر، وشهرية تبقى دائماً. والاسترجاع يعرض النسخ بتواريخها، ويريك ما سيتغير قبل أي شيء.</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="rs_open">⏪ استرجاع واستيراد</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
 `;
  if(k==='about')return aboutBody();
  if(k==='use')return `${usageCard()||'<div class="card"><div style="color:var(--muted);font-size:14px">يظهر الاستهلاك بعد تسجيل الدخول.</div></div>'}`;
@@ -8908,14 +8909,14 @@ const fbPending=()=>(FB.list||[]).filter(f=>!(FB.man||{})[f.p]&&(f.k!=='vault'||
 async function fbRun(quiet,max){if(FB.run||!cloud||!user)return;FB.run=true;FB.stop=false;FB.err='';FB.done=0;FB.fail=0;FB.bytes=0;FB.msg='يتهيأ…';fbPaint();
  try{await dAuth();await fbManLoad();FB.msg='يحصي الملفات…';fbPaint();await fbScan();
   let P=fbPending();if(max)P=P.slice(0,max);FB.total=P.length;FB.skip=(FB.list||[]).filter(f=>f.k==='vault'&&!VAULT.open&&!(FB.man||{})[f.p]).length;
-  if(!P.length){FB.msg='';FB.last=Date.now();localStorage.setItem('fb_last',String(FB.last));if(!quiet)toast('✓ الملفات كلها منسوخة في درايف');return}
+  if(!P.length){FB.msg='';FB.last=Date.now();localStorage.setItem('fb_last',String(FB.last));fbLastSet();if(!quiet)toast('✓ الملفات كلها منسوخة في درايف');return}
   let i=0,since=0;const work=async()=>{while(i<P.length&&!FB.stop){const f=P[i++];try{
     const {data:blob,error}=await sb.storage.from('media').download(f.p);if(error)throw error;
     const parent=await fbSub(f.k);const j=await dUpload(blob,f.n,parent);FB.man[f.p]={id:j.id,sz:f.sz,at:Date.now()};FB.done++;FB.bytes+=f.sz;since++}
    catch(e){FB.fail++;if(/انتهت جلسة|401/.test(String(e.message||e))){FB.stop=true;FB.err='انتهت جلسة درايف. اضغط «تابع النسخ» لإكماله.'}}
    if(since>=40){since=0;try{await fbManSave()}catch(e){}}fbPaint()}};
   await Promise.all([work(),work(),work()]);await fbManSave();
-  if(!FB.stop||FB.err===''){FB.last=Date.now();localStorage.setItem('fb_last',String(FB.last))}
+  if(!FB.stop||FB.err===''){FB.last=Date.now();localStorage.setItem('fb_last',String(FB.last));fbLastSet()}
   if(!quiet)toast(FB.stop&&!FB.err?'أوقفتَ النسخ، ويكمل من حيث توقف':FB.fail?`نُسخ ${FB.done}، وتعذّر ${FB.fail}`:`✓ نُسخ ${FB.done} ملفاً إلى درايف`)}
  catch(e){FB.err=String(e.message||e);if(!quiet)toast('تعذّر النسخ: '+FB.err)}
  finally{FB.run=false;FB.msg='';fbPaint()}}
@@ -8924,6 +8925,7 @@ function fbCard(){const st=FB.last?'آخر نسخ: '+new Date(FB.last).toLocaleS
  const prog=FB.run?`<div class="labp"><span>${FB.msg||`ينسخ ${FB.done} من ${FB.total} · ${fmtMB(FB.bytes)}${FB.fail?' · تعذّر '+FB.fail:''}`}</span><i style="width:${FB.total?FB.done*100/FB.total:3}%"></i></div><button class="btn g w" style="margin-top:8px" data-act="fb_stop">⏸ أوقف مؤقتاً</button>`:'';
  return `<div class="card" id="fbcard"><b>📎 نسخ الملفات إلى درايف</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 8px">الصور والتسجيلات والملفات المرفقة بالفوائد وأغلفة الكتب والفواتير، في درايف: «معين المعرفة ← نسخة الملفات». أول مرة تُنسخ كلها، وبعدها يُضاف الجديد فقط. ويكمل وحده أثناء استعمالك التطبيق متى كان درايف مربوطاً.</div>
  <div class="kv"><span>${esc(st)}</span><span>${n?n+' ملفاً منسوخاً':''}</span></div>${pend!=null&&!FB.run?`<div class="kv"><span>ينتظر النسخ</span><span>${pend} ملفاً</span></div>`:''}${FB.skip&&!VAULT.open?`<div class="spnote">${FB.skip} ملفاً في الرفوف الخاصة لا يُنسخ إلا وهي مفتوحة.</div>`:''}
+ ${fbRemRow()}
  ${FB.err?`<div class="spnote" style="color:#EF4444">${esc(FB.err)}</div>`:''}${prog}
  ${FB.run?'':`<button class="btn w" style="margin-top:8px" data-act="fb_go">${FB.err&&/جلسة/.test(FB.err)?'تابع النسخ':n?'☁️ انسخ الجديد الآن':'☁️ ابدأ نسخ الملفات'}</button>`}
  <p class="spnote">أبقِ التطبيق مفتوحاً أثناء النسخ الأول (قرابة 1,750 ملفاً). وإن أُغلق أكمل من حيث توقف.</p></div>`}
@@ -8934,5 +8936,184 @@ Object.assign(A,{fb_go:()=>fbRun(false),fb_stop:()=>{FB.stop=true;FB.msg='يوق
 
 /* إجراء تفريغ الملاحظة الصوتية (الدالة في 05) */
 A.qn_tx=async d=>{if(d.cls)closeSheet();const ok=await qnTx(d.id);if(ok&&d.cls)setTimeout(()=>{try{sheetCls(d.id)}catch(e){}},1800)};
+
+/* تذكير أسبوعي بالنسخ (v2.34): إذن جوجل في تطبيق الويب مؤقت ولا يتجدد دون ضغطة،
+   فيصل إشعار في اليوم المختار إن مضى أسبوع على آخر نسخ، ويفتح بطاقة النسخ مباشرة. */
+const FB_DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function fbRem(){PREFS.fbRem=PREFS.fbRem||{};const R=PREFS.fbRem;if(!('on' in R))R.on=true;if(!('day' in R))R.day=6;if(!('h' in R))R.h=10;return R}
+function fbLastAll(){return Math.max(+localStorage.getItem('fb_last')||0,+PREFS.fbLast||0,FB.last||0)}
+function fbLastSet(){try{PREFS.fbLast=FB.last;prefsSave()}catch(e){}}
+function fbRemRow(){const R=fbRem();return `<div class="kv" style="margin-top:6px"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fb_rem" ${R.on?'checked':''} > 🔔 ذكّرني كل أسبوع</label><select id="fb_rd" class="f" style="width:auto;padding:6px 10px">${FB_DAYS.map((d,i)=>`<option value="${i}" ${+R.day===i?'selected':''}>${d}</option>`).join('')}</select></div>${R.on?`<div class="spnote" style="margin-top:2px">يصلك إشعار يوم ${FB_DAYS[+R.day]} الساعة ${R.h} صباحاً إن مضى أسبوع على آخر نسخ، فتضغطه ثم «انسخ الجديد الآن».</div>`:''}`}
+function fbPush(out,now){try{const R=fbRem();if(!R.on)return;const last=fbLastAll(),from=Math.max(now,last?last+6*DAY:now);
+ for(let i=0;i<14;i++){const t=from+i*DAY;if(new Date(t).getDay()!==+R.day)continue;const at=pushAt(t,+R.h||10);if(at<now-600e3||(last&&at<last+6*DAY))continue;
+  out.push({k:'c:fb:'+ymd(at),cat:'imp',at,exp:at+2*DAY,t:'📎 حان نسخ ملفاتك إلى درايف',b:last?'مضى أسبوع على آخر نسخ. اضغط هنا ثم «انسخ الجديد الآن».':'لم تُنسخ ملفاتك إلى درايف بعد. اضغط هنا لتبدأ.',u:'/?go=fb'});break}}catch(e){}}
+{const _gp=growPush;growPush=function(out,now){_gp(out,now);fbPush(out,now)}}
+{const _pg=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}
+ if(g==='fb'){try{sheetSettings('data');setTimeout(()=>{const c=$('#fbcard');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},250)}catch(e){}return}return _pg(u)}}
+document.addEventListener('change',e=>{const id=e.target&&e.target.id;if(id==='fb_rem'||id==='fb_rd')A.fb_rem()});
+Object.assign(A,{fb_rem:()=>{const R=fbRem(),c=$('#fb_rem'),d=$('#fb_rd');if(c)R.on=c.checked;if(d)R.day=+d.value;prefsSave();fbPaint();toast(R.on?'✓ سيصلك التذكير يوم '+FB_DAYS[R.day]:'أُوقف تذكير النسخ')}});
+/* نسخ مؤرخة واسترجاع (v2.34)
+   كل نسخة ملف مضغوط في درايف: «معين المعرفة ← نسخ مؤرخة»، فيه الفوائد والإعدادات وبيانات الأقسام (لا المالية، فلها جداولها).
+   خانات يومية بأرقام أيام الشهر (يُكتب فوق خانة اليوم نفسه في الشهر التالي، فيبقى آخر شهر دون حذف أي ملف)، ونسخة لكل شهر تبقى دائماً.
+   الاسترجاع خاص بهذا التطبيق: لا يقبل إلا ملفاً يحمل توقيعه، ويعرض قبل أي تغيير ما سيُضاف ويتغير ويُحذف.
+   «العودة الكاملة» تحفظ أولاً نسخة «قبل الاسترجاع» من حالتك، فإن تعذّر حفظها لم يُمسّ شيء. */
+const SNAP_APP='mustawda-alfawaid',SNAP_DIR='نسخ مؤرخة';
+const RS={files:null,busy:false,snap:null,name:'',msg:'',dir:''};
+const snapGz=()=>typeof CompressionStream!=='undefined'&&typeof DecompressionStream!=='undefined';
+const snapRow=i=>{const r=row(i);delete r.user_id;return r};
+function snapBuild(){const items=(VAULT.open?S.items:S.items.filter(i=>!isVault(i))).map(snapRow);
+ return {app:SNAP_APP,kind:'snapshot',v:1,ver:APP_VER,at:new Date().toISOString(),vault:!!VAULT.open,n:items.length,items,prefs:JSON.parse(JSON.stringify(PREFS))}}
+async function snapBlob(o){const t=JSON.stringify(o);if(!snapGz())return {b:new Blob([t],{type:'application/json'}),ext:'.json'};
+ return {b:await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).blob(),ext:'.json.gz'}}
+async function snapDir(){if(RS.dir)return RS.dir;RS.dir=await dMkdir(SNAP_DIR,await dFolder());return RS.dir}
+async function snapPut(name,blob){const dir=await snapDir(),q=name.replace(/'/g,"\\'");const ex=await dFind(`name='${q}' and '${dir}' in parents and trashed=false`);
+ if(ex.length){const r=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+ex[0].id+'?uploadType=media',{method:'PATCH',headers:{...dh(),'content-type':'application/octet-stream'},body:blob});if(!r.ok)throw new Error('تعذّر تحديث النسخة ('+r.status+')');return ex[0].id}
+ const j=await dUpload(new Blob([blob],{type:'application/octet-stream'}),name,dir);return j.id}
+async function snapSave(kind){const o=snapBuild(),{b,ext}=await snapBlob(o),d=new Date();
+ if(kind==='pre'){const hm=String(d.getHours()).padStart(2,'0')+'-'+String(d.getMinutes()).padStart(2,'0');return snapPut('قبل الاسترجاع '+ymd(d)+' '+hm+ext,b)}
+ await snapPut('يومي '+String(d.getDate()).padStart(2,'0')+ext,b);
+ const mo=ymd(d).slice(0,7),mn='شهري '+mo+ext,dir=await snapDir();if(!(await dFind(`name='${mn}' and '${dir}' in parents and trashed=false`)).length)await snapPut(mn,b);
+ localStorage.setItem('snap_last',String(Date.now()))}
+/* النسخة المؤرخة مع النسخ الاحتياطي المعتاد، مرة كل نصف ساعة على الأكثر */
+{const _db=driveBackup;driveBackup=async function(manual){await _db(manual);try{if(manual||Date.now()-(+localStorage.getItem('snap_last')||0)>30*60e3)await snapSave()}catch(e){console.error(e);if(manual)toast('حُفظت النسخة، وتعذّرت النسخة المؤرخة: '+(e.message||e))}}}
+
+/* قراءة ملف نسخة والتحقق أنه من هذا التطبيق */
+async function snapRead(blob){const u=new Uint8Array(await blob.slice(0,2).arrayBuffer());let t;
+ if(u[0]===0x1f&&u[1]===0x8b){if(!snapGz())throw new Error('هذا المتصفح لا يفك الملفات المضغوطة');t=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text()}else t=await blob.text();
+ let d;try{d=JSON.parse(t)}catch(e){throw new Error('الملف ليس نسخة صالحة')}
+ if(d&&d.app===SNAP_APP&&d.kind==='snapshot'&&Array.isArray(d.items))return {items:d.items.map(unrow),prefs:d.prefs||null,at:d.at,ver:d.ver,vault:!!d.vault,old:false};
+ const arr=Array.isArray(d)?d:(d&&Array.isArray(d.rows)?d.rows:null);
+ if(arr&&arr.length&&arr.every(i=>i&&i.id&&i.text!=null&&('field' in i||'notebook' in i)))return {items:arr.map(unrow),prefs:null,at:d.exported_at||'',ver:'',vault:arr.some(isVault),old:true};
+ throw new Error('هذا الملف ليس نسخة من «معين المعرفة»، فلا يُسترجع منه')}
+function snapDiff(sn){const vOK=VAULT.open,cur=S.items.filter(i=>vOK||!isVault(i)),cm=new Map(cur.map(i=>[i.id,i])),sm=new Map();
+ sn.items.forEach(i=>{if(i&&i.id&&(vOK||!isVault(i)))sm.set(i.id,i)});
+ const add=[],chg=[],del=[];sm.forEach((i,id)=>{const c=cm.get(id);if(!c)add.push(i);else if(sig(c)!==sig(i))chg.push(i)});
+ cur.forEach(i=>{if(!sm.has(i.id)&&(!isVault(i)||sn.vault))del.push(i)});
+ const pr=!!sn.prefs&&JSON.stringify(sn.prefs)!==JSON.stringify(PREFS);return {add,chg,del,pr,n:sm.size}}
+
+const rsDate=s=>{try{return new Date(s).toLocaleString('ar-AE',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return s||''}};
+const rsKind=n=>/^شهري/.test(n)?'🗓 شهرية':/^قبل الاسترجاع/.test(n)?'🛟 قبل استرجاع':/^يومي/.test(n)?'📅 يومية':'📦 قديمة (الفوائد فقط)';
+async function rsList(){const dir=await snapDir(),top=await dFolder();
+ const q=encodeURIComponent(`('${dir}' in parents or ('${top}' in parents and name='فوائد.json')) and trashed=false and mimeType!='application/vnd.google-apps.folder'`);
+ const r=await fetch('https://www.googleapis.com/drive/v3/files?pageSize=100&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime,size)&q='+q,{headers:dh()});if(!r.ok)throw new Error('تعذّر جلب قائمة النسخ ('+r.status+')');
+ RS.files=((await r.json()).files||[])}
+function sheetRestore(){const F=RS.files,sn=RS.snap;
+ if(sn){const D=snapDiff(sn),none=!D.add.length&&!D.chg.length&&!D.del.length&&!D.pr;
+  openSheet(`<div class="hd"><button class="ib" data-act="rs_back" aria-label="رجوع">${ic('chev')}</button><h2>⏪ ${esc(rsKind(RS.name))}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+  <div class="card"><b>${esc(sn.at?rsDate(sn.at):RS.name)}</b><div class="spnote" style="margin-top:2px">${sn.ver?'الإصدار '+esc(sn.ver)+' · ':''}${D.n} فائدة${sn.old?' · نسخة قديمة فيها الفوائد وحدها':''}${!VAULT.open?' · الرفوف الخاصة مقفلة فلا تُمسّ':''}</div>
+   <div class="kv"><span>➕ فوائد ليست عندك الآن</span><b>${D.add.length}</b></div>
+   <div class="kv"><span>✎ فوائد تغيّرت بعد النسخة</span><b>${D.chg.length}</b></div>
+   <div class="kv"><span>🗑 فوائد أُضيفت بعد النسخة</span><b>${D.del.length}</b></div>
+   <div class="kv"><span>⚙️ الإعدادات وبيانات الأقسام</span><b>${sn.prefs?(D.pr?'تختلف':'مطابقة'):'ليست في النسخة'}</b></div></div>
+  ${none?'<div class="emp">هذه النسخة مطابقة لحالتك الآن، فلا شيء يُسترجع.</div>':`
+  ${D.add.length?`<div class="card"><b>➕ أضف الناقص فقط</b><div class="spnote" style="margin-top:2px">يعيد ${D.add.length} فائدة غير موجودة، ولا يغيّر شيئاً موجوداً ولا يحذفه.</div><button class="btn w" style="margin-top:8px" data-act="rs_add" ${RS.busy?'disabled':''}>أضف ${D.add.length} فائدة</button></div>`:''}
+  <div class="card"><b>⏪ العودة الكاملة إلى هذه النسخة</b><div class="spnote" style="margin-top:2px">${[D.add.length?'يعيد '+D.add.length+' فائدة':'',D.chg.length?'ويرجع '+D.chg.length+' إلى صيغتها يومها':'',D.del.length?'ويحذف '+D.del.length+' أُضيفت بعدها':'',D.pr?'ويعيد الإعدادات وبيانات الأقسام':''].filter(Boolean).join('، ')}. وقبل ذلك تُحفظ نسخة «قبل الاسترجاع» من حالتك الآن، فتستطيع التراجع منها.</div><button class="btn g w" style="margin-top:8px" data-act="rs_full" ${RS.busy?'disabled':''}>عُد إلى هذه النسخة</button></div>`}
+  ${RS.msg?`<div class="spnote">${esc(RS.msg)}</div>`:''}`);return}
+ openSheet(`<div class="hd"><h2>⏪ استرجاع واستيراد</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <p class="spnote" style="margin-top:0">نسخ «معين المعرفة» المؤرخة في درايف بتواريخها. اختر نسخة لترى ما سيتغير قبل أي استرجاع.</p>
+ ${F===null?`<div class="emp">${RS.msg?esc(RS.msg):'يجلب النسخ من درايف…'}</div>`:F.length?`<div class="card" style="padding:4px 12px">${F.map(f=>`<div class="kv" data-act="rs_pick" data-id="${f.id}" data-n="${esc(f.name)}" style="cursor:pointer"><span><b style="font-weight:600">${esc(rsDate(f.modifiedTime))}</b><br><small class="muted">${esc(rsKind(f.name))} · ${fmtMB(+f.size||0)}</small></span><span>‹</span></div>`).join('')}</div>`:'<div class="emp">لا نسخ مؤرخة بعد. تُحفظ أول نسخة مع النسخ الاحتياطي التالي.</div>'}
+ <div class="card"><b>📱 من ملف على الجهاز أو من تطبيق آخر</b><div class="spnote" style="margin-top:2px">يتعرّف على نوع الملف وحده: نسخة «معين المعرفة»، وأوسم نوت aNote ‎(.anb/.zip)، وإيفرنوت ‎(.enex)، وGoogle Keep (من Google Takeout)، وملفات Markdown وTXT وHTML (من Bear وObsidian وNotion وغيرها)، أو ملف zip منها. وترى قبل الاستيراد ما الجديد وما المكرر.</div><button class="btn g" style="margin-top:8px" data-act="rs_file">اختر الملف</button><input type="file" id="rs_f" style="display:none"></div>`)}
+async function rsOpen(){RS.snap=null;RS.files=null;RS.msg='';sheetRestore();try{await dAuth();await rsList()}catch(e){RS.files=null;RS.msg='تعذّر الوصول إلى درايف: '+(e.message||e)}sheetRestore()}
+async function rsAddIds(L){const ids=L.map(i=>i.id);try{for(let k=0;k<ids.length;k+=200)await sb.from('fawaid_tomb').delete().in('id',ids.slice(k,k+200))}catch(e){}}
+Object.assign(A,{
+ imp:()=>rsOpen(),rs_open:()=>rsOpen(),
+ rs_back:()=>{RS.snap=null;RS.msg='';sheetRestore()},
+ rs_pick:async d=>{RS.msg='يقرأ النسخة…';try{const r=await fetch(DF+'/'+d.id+'?alt=media',{headers:dh()});if(!r.ok)throw new Error('تعذّر تنزيل النسخة ('+r.status+')');RS.snap=await snapRead(await r.blob());RS.name=d.n;RS.msg='';sheetRestore()}catch(e){toast(e.message||String(e))}},
+ rs_add:async()=>{const sn=RS.snap;if(!sn||RS.busy)return;const D=snapDiff(sn);if(!D.add.length)return;if(!confirm('إضافة '+D.add.length+' فائدة من هذه النسخة، دون تغيير أي شيء موجود؟'))return;
+  RS.busy=true;try{D.add.forEach(i=>S.items.push(i));await rsAddIds(D.add);save();render();toast('✓ استُرجعت '+D.add.length+' فائدة');RS.snap=null;closeSheet()}finally{RS.busy=false}},
+ rs_full:async()=>{const sn=RS.snap;if(!sn||RS.busy)return;const D=snapDiff(sn);
+  if(!confirm('العودة الكاملة إلى نسخة '+(sn.at?rsDate(sn.at):RS.name)+':\n'+[D.add.length?'• إعادة '+D.add.length+' فائدة':'',D.chg.length?'• إرجاع '+D.chg.length+' فائدة إلى صيغتها يومها':'',D.del.length?'• حذف '+D.del.length+' فائدة أُضيفت بعدها':'',D.pr?'• إعادة الإعدادات وبيانات الأقسام':''].filter(Boolean).join('\n')+'\n\nستُحفظ قبلها نسخة «قبل الاسترجاع» من حالتك الآن. متابعة؟'))return;
+  RS.busy=true;RS.msg='يحفظ نسخة من حالتك الآن…';sheetRestore();
+  try{await dAuth();await snapSave('pre')}catch(e){RS.busy=false;RS.msg='';sheetRestore();toast('لم يُسترجع شيء: تعذّر حفظ نسخة «قبل الاسترجاع» ('+(e.message||e)+')');return}
+  try{const sm=new Map(sn.items.filter(i=>i&&i.id&&(VAULT.open||!isVault(i))).map(i=>[i.id,i])),delIds=new Set(D.del.map(i=>i.id));
+   S.items=S.items.filter(i=>!delIds.has(i.id)&&!sm.has(i.id)).concat([...sm.values()]);
+   if(sn.prefs&&D.pr){const keep={fbLast:PREFS.fbLast};PREFS=Object.assign({libs:[],shelves:{},subs:{}},JSON.parse(JSON.stringify(sn.prefs)),keep);await prefsSave()}
+   await rsAddIds(D.add);save();render();RS.snap=null;closeSheet();toast('✓ عُدتَ إلى نسخة '+(sn.at?new Date(sn.at).toLocaleDateString('ar-AE',{day:'numeric',month:'long'}):RS.name))}
+  catch(e){toast('تعذّر الاسترجاع: '+(e.message||e))}finally{RS.busy=false;RS.msg=''}}});
+/* استيراد عام من ملفات النسخ الاحتياطية الشائعة (v2.34)
+   ملف واحد أو ملف zip، ويُتعرّف على نوعه بمحتواه:
+   • نسخة «معين المعرفة» (.json / .json.gz) ← الاسترجاع مع المقارنة.
+   • أوسم نوت aNote (.anb / .zip فيه ‎.anote) ← مستورد aNote القائم بخريطة دفاتره.
+   • إيفرنوت (.enex، أو zip فيه ملفات enex) بالنصوص والصور والتسجيلات.
+   • Google Keep (ملفات JSON من Google Takeout، أو zip منه) بالمرفقات.
+   • ملفات Markdown وTXT وHTML (من Bear وObsidian وNotion وApple Notes وغيرها، أو zip منها): ملاحظة لكل ملف.
+   يُقرأ كل شيء على الجهاز، ثم ترى خطة بكل دفتر وما فيه من جديد ومكرر قبل الاستيراد. والجديد يذهب إلى «صندوق الأفكار ← للفرز»،
+   واسم الدفتر الأصلي يصير موضوعه، فتنظمه بعدها بـ«🧩 نظّم» أو فرز «للفرز». */
+const IMP={notes:[],plan:null,run:false,name:'',kind:''};
+const IMP_KIND={enex:'إيفرنوت',keep:'Google Keep',md:'ملفات نصية',html:'صفحات HTML',json:'JSON'};
+const impHash=s=>{let h=5381,h2=52711;s=String(s);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h=((h<<5)+h+c)|0;h2=((h2<<5)+h2^c)|0}return (h>>>0).toString(36)+(h2>>>0).toString(36)};
+const impBase=n=>String(n||'').split('/').pop().replace(/\.[^.]+$/,'');
+const impDir=n=>{const p=String(n||'').split('/');p.pop();return p.filter(x=>x&&!/^(takeout|keep)$/i.test(x)).pop()||''};
+function impHtmlText(html){const d=new DOMParser().parseFromString('<div>'+html+'</div>','text/html');
+ d.querySelectorAll('en-todo').forEach(e=>e.replaceWith(e.getAttribute('checked')==='true'?'☑ ':'☐ '));d.querySelectorAll('en-media,img,script,style').forEach(e=>e.remove());
+ d.querySelectorAll('br').forEach(e=>e.replaceWith('\n'));d.querySelectorAll('li').forEach(e=>e.prepend('• '));
+ d.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,tr,blockquote,pre').forEach(e=>e.append('\n'));
+ return (d.body.textContent||'').replace(/\u00a0/g,' ').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
+const impEnexDate=s=>{const m=String(s||'').match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/);return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]):Date.now()};
+function impB64(s){const b=atob(String(s).replace(/\s+/g,'')),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function impEnex(xml,fname){const d=new DOMParser().parseFromString(xml,'application/xml');if(d.querySelector('parsererror')&&!d.querySelector('note'))throw new Error('ملف enex غير صالح');
+ const book=impBase(fname)||'إيفرنوت';return [...d.querySelectorAll('note')].map(n=>{const q=s=>(n.querySelector(s)||{}).textContent||'';
+  const media=[...n.querySelectorAll('resource')].map(r=>{const data=(r.querySelector('data')||{}).textContent||'',mime=((r.querySelector('mime')||{}).textContent||'').trim(),name=((r.querySelector('resource-attributes file-name')||{}).textContent||'').trim();
+   return data&&/^(image|audio)\//.test(mime)?{mime,name,get:async()=>impB64(data)}:null}).filter(Boolean);
+  return {src:'evernote',folder:book,title:q('title').trim(),text:impHtmlText(q('content')),created:impEnexDate(q('created')),tags:[...n.querySelectorAll('tag')].map(t=>t.textContent.trim()).filter(Boolean).join('، '),media}})}
+function impKeep(o,fname,getFile){if(!o||o.isTrashed)return null;const list=(o.listContent||[]).map(x=>(x.isChecked?'☑ ':'☐ ')+(x.text||'')).join('\n');
+ const media=(o.attachments||[]).filter(a=>/^(image|audio)\//.test(a.mimetype||'')&&getFile).map(a=>({mime:a.mimetype,name:a.filePath,get:()=>getFile(a.filePath)}));
+ const lab=(o.labels||[]).map(l=>l.name).filter(Boolean);
+ return {src:'keep',folder:lab[0]||'Google Keep',title:String(o.title||'').trim(),text:[o.textContent||'',list].filter(Boolean).join('\n').trim(),created:o.createdTimestampUsec?Math.round(o.createdTimestampUsec/1000):(o.userEditedTimestampUsec?Math.round(o.userEditedTimestampUsec/1000):Date.now()),tags:lab.join('، '),media}}
+function impText(t,fname,folder,html){let title='',text=html?impHtmlText((t.match(/<body[^>]*>([\s\S]*)<\/body>/i)||[,t])[1]):String(t).replace(/\r/g,'').trim();
+ if(html){const m=t.match(/<title>([^<]*)<\/title>/i)||t.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);if(m)title=impHtmlText(m[1])}
+ else{const m=text.match(/^#{1,3}\s+(.+)\n?/);if(m){title=m[1].trim();text=text.slice(m[0].length).trim()}}
+ if(!title)title=impBase(fname);if(title&&anbSk(text.split('\n')[0])===anbSk(title))text=text.split('\n').slice(1).join('\n').trim();
+ return {src:html?'html':'md',folder:folder||'ملفات مستوردة',title,text,created:Date.now(),tags:'',media:[]}}
+function impJsonNotes(o,fname){if(o&&(o.textContent!=null||o.listContent)&&('isTrashed' in o||'createdTimestampUsec' in o))return [impKeep(o,fname)].filter(Boolean);
+ const arr=Array.isArray(o)?o:(o&&Array.isArray(o.notes)?o.notes:null);if(!arr)return null;
+ const L=arr.map(x=>x&&typeof x==='object'?{src:'json',folder:String(x.notebook||x.folder||x.category||impBase(fname)||'JSON'),title:String(x.title||x.name||'').trim(),text:String(x.text||x.content||x.body||x.note||'').trim(),created:Date.parse(x.created||x.created_at||x.date||'')||Date.now(),tags:Array.isArray(x.tags)?x.tags.join('، '):String(x.tags||''),media:[]}:null).filter(n=>n&&(n.text||n.title));
+ return L.length?L:null}
+/* الدخول العام: يحدد النوع ويوجّه */
+async function impAny(file){const nm=file.name||'',lo=nm.toLowerCase(),head=new Uint8Array(await file.slice(0,4).arrayBuffer());IMP.name=nm;
+ const isZip=head[0]===0x50&&head[1]===0x4b,isGz=head[0]===0x1f&&head[1]===0x8b;
+ if(isGz||/\.json$/.test(lo)){try{RS.snap=await snapRead(file);RS.name=nm;RS.msg='';sheetRestore();return}catch(e){if(isGz)throw e}
+  let o;try{o=JSON.parse(await file.text())}catch(e){throw new Error('ملف JSON غير صالح')}const L=impJsonNotes(o,nm);if(!L)throw new Error('لم أتعرّف على محتوى هذا الملف');return impPlan(L,'json')}
+ if(isZip){const ents=await zipList(file),names=ents.map(e=>e.name);
+  if(names.some(n=>/\.anote$/i.test(n))){ANB.plan=null;anbSheet();toast('نسخة aNote: تُقرأ الآن…');return anbScan(file)}
+  const byName=new Map(ents.map(e=>[e.name,e])),get=async n=>{const e=byName.get(n)||ents.find(x=>x.name.endsWith('/'+n)||x.name===n);if(!e)throw new Error('مرفق مفقود');return new Uint8Array(await zipRead(file,e))};
+  const td=new TextDecoder(),L=[];let k=0;const say=t=>{const s=$('#imp_st');if(s)s.textContent=t};
+  for(const e of ents){if(/\/$/.test(e.name)||/(^|\/)(__MACOSX|\.)/.test(e.name))continue;const n=e.name.toLowerCase();if(!/\.(enex|json|md|markdown|txt|html?)$/.test(n))continue;
+   if(++k%25===0){say('يقرأ… '+k);await new Promise(r=>setTimeout(r,0))}
+   try{const t=td.decode(await zipRead(file,e));
+    if(n.endsWith('.enex'))L.push(...impEnex(t,e.name));
+    else if(n.endsWith('.json')){let o;try{o=JSON.parse(t)}catch(x){continue}const dir=e.name.split('/').slice(0,-1).join('/');const kp=(o&&(o.textContent!=null||o.listContent))?impKeep(o,e.name,p=>get(dir?dir+'/'+p:p)):null;if(kp)L.push(kp);else{const J=impJsonNotes(o,e.name);if(J)L.push(...J)}}
+    else if(/\.html?$/.test(n)){if(names.some(x=>x.toLowerCase()===n.replace(/\.html?$/,'.json')))continue;L.push(impText(t,e.name,impDir(e.name),true))}
+    else L.push(impText(t,e.name,impDir(e.name),false))}catch(x){console.warn(x)}}
+  if(!L.length)throw new Error('لم أجد في الملف المضغوط ملاحظات بصيغة أعرفها');return impPlan(L,'zip')}
+ const t=await file.text();
+ if(/\.enex$/.test(lo)||/<en-export/i.test(t.slice(0,2000)))return impPlan(impEnex(t,nm),'enex');
+ if(/\.html?$/.test(lo))return impPlan([impText(t,nm,'',true)],'html');
+ if(/\.(md|markdown|txt)$/.test(lo))return impPlan([impText(t,nm,'',false)],'md');
+ throw new Error('صيغة غير معروفة. المدعوم: نسخ معين المعرفة، وaNote، وإيفرنوت ‎.enex، وGoogle Keep، وMarkdown وTXT وHTML، أو zip منها')}
+function impPlan(L,kind){const I=anbIndex(),ids=new Set(S.items.map(i=>i.id).concat(VAULT.items.map(i=>i.id))),seen=new Set();
+ L.forEach(n=>{n.text=(n.text||'').trim();n.id='im-'+n.src+'-'+impHash(n.title+'|'+n.created+'|'+n.text.slice(0,400));const s=anbSk(n.text)||('T'+anbSk(n.title));
+  if(ids.has(n.id)){n.dup=n.id;return}if(s.length>3&&seen.has(s)){n.inner=true;return}seen.add(s);n.dup=anbDup(I,n.text,n.title)});
+ const F={};L.filter(n=>n.text||n.title||n.media.length).forEach(n=>{const f=F[n.folder]=F[n.folder]||{n:0,nw:0,dup:0,img:0};f.n++;if(n.inner)return;if(n.dup)f.dup++;else{f.nw++;f.img+=n.media.length}});
+ IMP.notes=L;IMP.plan=F;IMP.kind=kind;sheetImp()}
+function sheetImp(){const F=IMP.plan;if(!F){openSheet(`<div class="hd"><h2>📥 استيراد من ملف</h2><button class="ib" data-act="close">${ic('x')}</button></div><div id="imp_st" class="emp">يقرأ الملف…</div>`);return}
+ const rows=Object.entries(F).sort((a,b)=>b[1].nw-a[1].nw),tot=rows.reduce((a,[,v])=>a+v.nw,0);
+ openSheet(`<div class="hd"><h2>📥 خطة الاستيراد</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <p class="muted" style="margin:0 0 8px">${esc(IMP.name)} · ${IMP.notes.length} ملاحظة في ${rows.length===1?'دفتر واحد':rows.length===2?'دفترين':rows.length<11?rows.length+' دفاتر':rows.length+' دفتراً'}. الجديد يذهب إلى «صندوق الأفكار ← للفرز» واسم دفتره موضوعاً، والمكرر مع فوائدك يُتجاوز.</p>
+ <div class="anbt">${rows.map(([f,v])=>`<label class="anbr"><input type="checkbox" class="impc" data-f="${esc(f)}" ${v.nw?'checked':''}><span class="anbn"><b>${esc(f)}</b><small>← صندوق الأفكار › للفرز › ${esc(f)}</small></span><span class="anbk"><b>${v.nw}</b> جديد${v.dup?` · ${v.dup} موجود`:''}${v.img?` · 🖼 ${v.img}`:''}</span></label>`).join('')}</div>
+ ${tot?`<button class="btn s w" style="margin-top:14px" data-act="imp_go">استورد المحدد</button>`:'<div class="emp">كل ما في الملف موجود عندك أصلاً.</div>'}<div id="imp_st" class="muted" style="margin-top:10px"></div>`)}
+async function impGo(){if(IMP.run)return;if(!sb||!user){toast('يلزم تسجيل الدخول');return}IMP.run=true;const sel=new Set([...document.querySelectorAll('.impc:checked')].map(x=>x.dataset.f));
+ const st=$('#imp_st'),say=t=>{if(st)st.textContent=t};const todo=IMP.notes.filter(n=>sel.has(n.folder)&&!n.inner&&!n.dup&&(n.text||n.title||n.media.length));let done=0,imgs=0,fail=0;
+ try{for(const n of todo){done++;if(done%5===0){say(`يستورد… ${done} / ${todo.length}${imgs?' · مرفقات '+imgs:''}${fail?' · تعذّر '+fail:''}`);await new Promise(r=>setTimeout(r,0))}
+  const media=[];let c=0;for(const m of n.media){c++;try{const raw=await m.get();const isA=/^audio\//.test(m.mime);let ext=(String(m.name).split('.').pop()||'').toLowerCase();if(!/^[a-z0-9]{2,4}$/.test(ext))ext=isA?'m4a':(m.mime.split('/')[1]||'jpg').replace('jpeg','jpg');
+    let blob=new Blob([raw],{type:m.mime}),type=m.mime;if(!isA&&!/gif|svg/.test(m.mime)){const cb=await compressImg(blob);if(cb!==blob){blob=cb;type='image/jpeg';ext='jpg'}}
+    if(blob.size>50*1024*1024)continue;const path=`${user.id}/${n.id}-${c}.${ext}`;const {error}=await sb.storage.from('media').upload(path,blob,{contentType:type,upsert:true,cacheControl:'31536000'});
+    if(error){fail++;continue}imgs++;media.push(isA?{k:'aud',p:path,s:blob.size,n:''}:{k:'img',n:'',p:path,s:blob.size})}catch(x){fail++}}
+  S.items.push(fix({id:n.id,text:n.text||n.title||'مرفق',title:n.title,field:'صندوق الأفكار',notebook:SORT_SH,topic:n.folder,tags:n.tags||'',type:'أخرى',source_app:n.src,source_ref:IMP.name,created:n.created,next:Date.now(),media}))}
+  save();await sync();closeSheet();render();toast(`اكتمل الاستيراد: ${todo.length} ملاحظة${imgs?` · ${imgs} مرفقاً`:''}${fail?` · تعذّر ${fail}`:''}`);IMP.plan=null}
+ catch(e){toast('تعذّر: '+(e.message||e))}finally{IMP.run=false}}
+Object.assign(A,{
+ rs_file:()=>{const f=$('#rs_f');if(!f)return;f.onchange=async()=>{const x=f.files[0];f.value='';if(!x)return;IMP.plan=null;sheetImp();try{await impAny(x)}catch(e){const s=$('#imp_st');if(s)s.textContent=e.message||String(e);toast(e.message||String(e))}};f.click()},
+ imp_go:()=>impGo()});
 
 </script></body></html>
