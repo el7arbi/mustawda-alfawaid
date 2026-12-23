@@ -24,17 +24,17 @@ function phInboxItems(p,d){const out=[],du=phdDur(d);
  if(dr.length)out.push({g:'wr',e:'📝',t:dr.length+' '+(dr.length===1?'مبحث مسودة':'مباحث مسودات')+' تنتظر الإكمال',s:dr.slice(0,2).map(x=>phShort(x.t)).join('، '),ty:'b',act:'ph_go',v:'pparts'});
  else if(no.length)out.push({g:'wr',e:'➡️',t:'المبحث التالي المقترح: '+phShort(no[0].t),s:no.length+' لم تبدأ بعد',ty:'b',act:'ph_go',v:'pparts'});
  const rf=(d.refs||[]);if(!rf.length)out.push({g:'wr',e:'📚',t:'لم تُسجَّل مراجع الرسالة بعد',s:'أضفها في «الكتابة» ليتتبعها التطبيق',ty:'b',act:'ph_go',v:'pwrite'});
- /* 4) المستجدات (فحص شهري للوائح والقرارات) */
- PHN.list.filter(x=>x.key!=='phd_check').forEach(n=>out.push({g:'news',e:'📰',t:n.title,s:(n.src||'')+(n.pub_date?' · '+n.pub_date:''),ty:n.read?'rd':'n',act:'phn_open',id:n.id}));
+ /* 4) أخبار الجامعة (فحص شهري للوائح والقرارات) */
+ PHN.list.filter(x=>x.key!=='phd_check').forEach(n=>out.push({g:'news',e:'🏛',t:n.title,s:(n.src||'')+(n.pub_date?' · '+n.pub_date:''),ty:n.read?'rd':'n',act:'phn_open',id:n.id}));
  const ord={r:0,y:1,n:2,b:3,g:4,rd:5};return out.sort((a,b)=>ord[a.ty]-ord[b.ty])}
-const PHG=[['all','الكل'],['sup','👨‍🏫 المشرف'],['reg','🗂 اللائحة'],['wr','✍️ الكتابة'],['news','📰 المستجدات']];
+const PHG=[['all','الكل'],['sup','👨‍🏫 المشرف'],['reg','🗂 اللائحة'],['wr','✍️ الكتابة'],['news','🏛 أخبار الجامعة']];
 function phInbox(p,d){const all=phInboxItems(p,d),f=S.phInF||'all',L=f==='all'?all:all.filter(x=>x.g===f),hot=all.filter(x=>x.ty==='r'||x.ty==='y'||x.ty==='n').length,more=S.phInAll?L.length:4;
  const cnt=g=>all.filter(x=>x.g===g).length;
  return `<div class="card phin"><div class="phinh"><b>📥 الوارد والتنبيهات</b>${hot?`<i>${hot}</i>`:''}</div>
  <div class="phing">${PHG.map(([k,n])=>k==='all'||cnt(k)?`<button class="${f===k?'on':''}" data-act="phin_f" data-v="${k}">${n}${k!=='all'?` <small>${cnt(k)}</small>`:''}</button>`:'').join('')}</div>
  ${L.length?L.slice(0,more).map(x=>`<button class="phinr ${x.ty}" data-act="${x.act}" ${x.v?`data-v="${x.v}"`:''} ${x.id?`data-id="${x.id}"`:''} ${x.k?`data-k="${x.k}"`:''} ${x.r?`data-r="${x.r}"`:''}><span class="phine">${x.e}</span><span><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}</span><em>‹</em></button>`).join(''):`<div class="phine0">✓ لا شيء يحتاج انتباهك الآن</div>`}
  ${L.length>4?`<button class="phinm" data-act="phin_all">${S.phInAll?'عرض أقل':'عرض الكل ('+L.length+')'}</button>`:''}
- <p class="spnote phinf">📰 المستجدات: فحص شهري للوائح الدراسات العليا بكلية الحقوق وقرارات الجامعة والمجلس الأعلى للجامعات${PHN.check?' · آخر فحص '+ymdAr(new Date(PHN.check.created)):''}</p></div>`}
+ <p class="spnote phinf">🏛 أخبار الجامعة: فحص شهري للوائح الدراسات العليا بكلية الحقوق وقرارات الجامعة والمجلس الأعلى للجامعات${PHN.check?' · آخر فحص '+ymdAr(new Date(PHN.check.created)):''}</p></div>`}
 function phMini(pc,label,val,sub,cls,act,x){const r=15.5,C=2*Math.PI*r,o=C*(1-Math.max(0,Math.min(100,pc))/100);
  return `<button class="phk ${cls}" data-act="${act||'ph_info'}" ${x||''}><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="${r}" class="bg"/><circle cx="18" cy="18" r="${r}" class="fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}"/></svg><b>${val}</b><span>${label}</span>${sub?`<small>${sub}</small>`:''}</button>`}
 function phdDash(p,d){phNewsLoad();const pc=phdPct(d),du=phdDur(d),wk=phdWeekMin('write'),g=d.goal||300,T=(p.tasks||[]).filter(tkOpen).sort((a,b)=>tkDue(a)-tkDue(b));
@@ -72,7 +72,7 @@ async function uniLogoSet(id,inp){const f=inp.files&&inp.files[0];inp.value='';i
   let u=c.toDataURL('image/png');if(u.length>90000)u=c.toDataURL('image/webp',.9);if(u.length>120000)u=c.toDataURL('image/jpeg',.85);p.logo=u;prefsSave();sheetUniLogo();render();toast('✓ حُفظ الشعار')}catch(e){toast('تعذّرت قراءة الصورة')}}
 /* المستجدات */
 function sheetPhNews(id){const n=PHN.list.find(x=>String(x.id)===String(id));if(!n)return;
- openSheet(`<div class="hd"><h2>📰 مستجد</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
+ openSheet(`<div class="hd"><h2>🏛 من أخبار الجامعة</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  <b style="font-size:17px;line-height:1.7;display:block">${esc(n.title)}</b><p class="spnote" style="margin:4px 0 10px">${esc(n.src||'')}${n.pub_date?' · '+esc(n.pub_date):''} · وصل ${ymdAr(new Date(n.created))}</p>
  <div style="white-space:pre-wrap;line-height:1.9">${esc(n.body||'')}</div>
  ${n.url?`<a class="btn g w" style="width:100%;margin-top:12px;display:block;text-align:center" href="${esc(n.url)}" target="_blank" rel="noopener">🔗 افتح المصدر</a>`:''}
