@@ -44,7 +44,7 @@ function phdDash(p,d){phNewsLoad();const pc=phdPct(d),du=phdDur(d),wk=phdWeekMin
   k3=du&&du.max?phMini(Math.round(100*(1-du.maxLeft/Math.max(1,(du.max-new Date(d.reg+'T00:00'))/DAY))),'من المدة القصوى',du.maxLeft,'يوماً باقية','k3'):'',
   k4=phMini(Math.round(Math.min(100,wk*100/g)),'كتابة الأسبوع',wk,'من '+g+' د','k4','ph_go','data-v="pwrite"');
  const Q=[['ph_log','🗒','تسجيل تواصل',''],['tm_open','⏱','جلسة كتابة','data-k="write" data-r="'+p.id+'"'],['ph_go','📑','الأبواب والفصول','data-v="pparts"'],['ph_go','🗂','الإجراءات','data-v="pproc"'],['ph_pub','📰','الأبحاث المنشورة',''],[d.docs||d.drive?'ph_docs':'ph_set','📂','أوراقي في درايف','']];
- return `<button class="phtb" data-act="ph_info"><span class="phtl">${uniLogo(p)}</span>${p.logo2?`<span class="phtl">${facLogo(p)}</span>`:''}<span class="phtx"><small>رسالة الدكتوراه · ${esc(p.uni||'')}</small><b>${esc(phTitleShort(d))}</b>${d.sup?`<em>👨‍🏫 ${esc(d.sup)}</em>`:''}</span><i>‹</i></button>
+ return `<button class="phtb" data-act="ph_info"><span class="phtl">${facLogo(p)||uniLogo(p)}</span><span class="phtx"><small>رسالة الدكتوراه · ${esc(p.uni||'')}</small><b>${esc(phTitleShort(d))}</b>${d.sup?`<em>👨‍🏫 ${esc(d.sup)}</em>`:''}</span><i>‹</i></button>
  ${phInbox(p,d)}
  <div class="phks">${k1}${k2}${k3}${k4}</div>
  <div class="phq">${Q.map(([a,e,n,x])=>`<button data-act="${a}" ${x}><span>${e}</span>${n}</button>`).join('')}</div>
@@ -54,7 +54,7 @@ function phdDash(p,d){phNewsLoad();const pc=phdPct(d),du=phdDur(d),wk=phdWeekMin
 function sheetPhdInfo(p){const d=phdOf(p),pc=phdPct(d),du=phdDur(d),L=phdLeaves(d),cnt=k=>L.filter(x=>(x.st||'no')===k).length;
  const def=d.defense?Math.ceil((new Date(d.defense+'T00:00').getTime()-Date.now())/DAY):null,reg=(d.proc.find(x=>x.k==='reg')||{});
  openSheet(`<div class="hd"><h2>📜 تفاصيل الرسالة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card phinfo"><div class="phih"><span class="phtl big">${uniLogo(p)}</span>${p.logo2?`<span class="phtl big">${facLogo(p)}</span>`:''}<div><small>${esc(p.uni||'')} · ${esc(p.deg||'')} في ${esc(p.major||'')}</small><b class="phift">${esc(d.title||'لم يُكتب العنوان بعد')}</b></div></div>
+ <div class="card phinfo"><div class="phih"><span class="phtl big">${facLogo(p)||uniLogo(p)}</span><div><small>${esc(p.uni||'')} · ${esc(p.deg||'')} في ${esc(p.major||'')}</small><b class="phift">${esc(d.title||'لم يُكتب العنوان بعد')}</b></div></div>
  ${d.sup?`<div class="phirow"><span>👨‍🏫 المشرف</span><b>${esc(d.sup)}${d.supT?`<small>${esc(d.supT)}</small>`:''}</b></div>`:''}
  ${p.mode?`<div class="phirow"><span>🎓 نظام الدراسة</span><b>${esc(p.mode)}</b></div>`:d.mode?`<div class="phirow"><span>🎓 نظام الدراسة</span><b>${esc(d.mode)}</b></div>`:''}
  ${d.reg?`<div class="phirow"><span>📅 موافقة مجلس الكلية على التسجيل</span><b>${ymdAr(new Date(d.reg+'T00:00'))}</b></div>`:''}
@@ -66,7 +66,7 @@ function sheetPhdInfo(p){const d=phdOf(p),pc=phdPct(d),du=phdDur(d),L=phdLeaves(
 /* شعارات الجامعات: يرفعها يحيى بنفسه */
 function sheetUniLogo(){const P=uniProgs();openSheet(`<div class="hd"><h2>🖼 شعار الجامعة</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  <p class="spnote" style="margin-top:0">ارفع صورة الشعار من جهازك (PNG بخلفية شفافة أفضل). يظهر الشعار على زر البرنامج وفي رأس صفحته.</p>
- ${P.map(p=>`<div class="ulr"><span class="phtl">${uniLogo(p)}</span><span><b>${esc(p.uni||'')}</b><small>${esc(p.deg||'')}</small></span><label class="btn g">${p.logo?'تغيير':'رفع'}<input type="file" accept="image/*" hidden onchange="uniLogoSet('${p.id}',this)"></label>${p.logo?`<button class="btn g" data-act="uni_logox" data-id="${p.id}">حذف</button>`:''}</div>${p.thesis?`<div class="ulr"><span class="phtl">${facLogo(p)||'🏛'}</span><span><b>شعار الكلية</b><small>يظهر بجانب شعار الجامعة في صفحة الرسالة</small></span><label class="btn g">${p.logo2?'تغيير':'رفع'}<input type="file" accept="image/*" hidden onchange="uniLogoSet('${p.id}',this,'logo2')"></label>${p.logo2?`<button class="btn g" data-act="uni_logox" data-id="${p.id}" data-f="logo2">حذف</button>`:''}</div>`:''}`).join('')}</div>`)}
+ ${P.map(p=>`<div class="ulr"><span class="phtl">${uniLogo(p)}</span><span><b>${esc(p.uni||'')}</b><small>${esc(p.deg||'')}</small></span><label class="btn g">${p.logo?'تغيير':'رفع'}<input type="file" accept="image/*" hidden onchange="uniLogoSet('${p.id}',this)"></label>${p.logo?`<button class="btn g" data-act="uni_logox" data-id="${p.id}">حذف</button>`:''}</div>${p.thesis?`<div class="ulr"><span class="phtl">${facLogo(p)||'🏛'}</span><span><b>شعار الكلية</b><small>يظهر في زر الرسالة وتفاصيلها بدل شعار الجامعة</small></span><label class="btn g">${p.logo2?'تغيير':'رفع'}<input type="file" accept="image/*" hidden onchange="uniLogoSet('${p.id}',this,'logo2')"></label>${p.logo2?`<button class="btn g" data-act="uni_logox" data-id="${p.id}" data-f="logo2">حذف</button>`:''}</div>`:''}`).join('')}</div>`)}
 async function uniLogoSet(id,inp,fld){fld=fld||'logo';const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const p=uniProgs().find(x=>x.id===id);if(!p)return;
  try{const b=await createImageBitmap(f),t=document.createElement('canvas');t.width=b.width;t.height=b.height;const tx=t.getContext('2d');tx.drawImage(b,0,0);
   /* قصّ الهوامش الفارغة (الشفافة أو البيضاء) حتى يملأ الشعار مكانه */
