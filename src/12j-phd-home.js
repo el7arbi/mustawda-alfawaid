@@ -67,8 +67,12 @@ function sheetUniLogo(){const P=uniProgs();openSheet(`<div class="hd"><h2>🖼 �
  <p class="spnote" style="margin-top:0">ارفع صورة الشعار من جهازك (PNG بخلفية شفافة أفضل). يظهر الشعار على زر البرنامج وفي رأس صفحته.</p>
  ${P.map(p=>`<div class="ulr"><span class="phtl">${uniLogo(p)}</span><span><b>${esc(p.uni||'')}</b><small>${esc(p.deg||'')}</small></span><label class="btn g">${p.logo?'تغيير':'رفع'}<input type="file" accept="image/*" hidden onchange="uniLogoSet('${p.id}',this)"></label>${p.logo?`<button class="btn g" data-act="uni_logox" data-id="${p.id}">حذف</button>`:''}</div>`).join('')}</div>`)}
 async function uniLogoSet(id,inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const p=uniProgs().find(x=>x.id===id);if(!p)return;
- try{const b=await createImageBitmap(f),k=Math.min(1,192/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
-  let u=c.toDataURL('image/png');if(u.length>90000)u=c.toDataURL('image/webp',.9);if(u.length>120000)u=c.toDataURL('image/jpeg',.85);p.logo=u;prefsSave();sheetUniLogo();render();toast('✓ حُفظ الشعار')}catch(e){toast('تعذّرت قراءة الصورة')}}
+ try{const b=await createImageBitmap(f),t=document.createElement('canvas');t.width=b.width;t.height=b.height;const tx=t.getContext('2d');tx.drawImage(b,0,0);
+  /* قصّ الهوامش الفارغة (الشفافة أو البيضاء) حتى يملأ الشعار مكانه */
+  let x0=t.width,y0=t.height,x1=-1,y1=-1;try{const D=tx.getImageData(0,0,t.width,t.height).data;for(let y=0;y<t.height;y++)for(let x=0;x<t.width;x++){const i=(y*t.width+x)*4,a=D[i+3];if(a>20&&!(D[i]>235&&D[i+1]>235&&D[i+2]>235)){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}}catch(e){}
+  if(x1<0){x0=0;y0=0;x1=t.width-1;y1=t.height-1}const pd=Math.round(Math.max(x1-x0,y1-y0)*.03);x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(t.width-1,x1+pd);y1=Math.min(t.height-1,y1+pd);
+  const w=x1-x0+1,h=y1-y0+1,k=Math.min(1,360/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(t,x0,y0,w,h,0,0,c.width,c.height);
+  let u=c.toDataURL('image/png');if(u.length>90000)u=c.toDataURL('image/webp',.9);if(u.length>120000)u=c.toDataURL('image/jpeg',.85);p.logo=u;p.logoT=1;prefsSave();sheetUniLogo();render();toast('✓ حُفظ الشعار')}catch(e){toast('تعذّرت قراءة الصورة')}}
 /* المستجدات */
 function sheetPhNews(id){const n=PHN.list.find(x=>String(x.id)===String(id));if(!n)return;
  openSheet(`<div class="hd"><h2>🏛 من أخبار الجامعة</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
@@ -89,3 +93,11 @@ Object.assign(A,{
 });
 
 A.ph_setopen=()=>sheetSettings('study');
+
+/* قصّ هوامش الشعارات المحفوظة قبل الإصدار 2.32 مرة واحدة */
+async function uniLogoTrimOld(){try{const P=uniProgs().filter(p=>p.logo&&!p.logoT);if(!P.length)return;let ch=0;
+ for(const p of P){const im=new Image();im.src=p.logo;await im.decode();const t=document.createElement('canvas');t.width=im.naturalWidth;t.height=im.naturalHeight;const tx=t.getContext('2d');tx.drawImage(im,0,0);const D=tx.getImageData(0,0,t.width,t.height).data;
+  let x0=t.width,y0=t.height,x1=-1,y1=-1;for(let y=0;y<t.height;y++)for(let x=0;x<t.width;x++){const i=(y*t.width+x)*4;if(D[i+3]>20&&!(D[i]>235&&D[i+1]>235&&D[i+2]>235)){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  p.logoT=1;if(x1<0)continue;const pd=Math.round(Math.max(x1-x0,y1-y0)*.03);x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(t.width-1,x1+pd);y1=Math.min(t.height-1,y1+pd);
+  if(x1-x0+1<t.width-4||y1-y0+1<t.height-4){const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(t,x0,y0,c.width,c.height,0,0,c.width,c.height);p.logo=c.toDataURL('image/png')}ch=1}
+ if(ch){prefsSave();render()}}catch(e){}}
