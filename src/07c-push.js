@@ -50,7 +50,9 @@ async function pushSync(){if(!cloud||!user||!PUSH.cfg||PUSH.busy)return;PUSH.bus
  for(let i=0;i<del.length;i+=100)await sb.from('push_queue').delete().eq('src','app').is('sent_at',null).in('k',del.slice(i,i+100));
  const rows=L.map(x=>({user_id:user.id,k:x.k,cat:x.cat,at:new Date(x.at).toISOString(),exp:x.exp?new Date(x.exp).toISOString():null,title:String(x.t).slice(0,140),body:String(x.b||'').slice(0,300),url:x.u||'/',src:'app'}));
  for(let i=0;i<rows.length;i+=100){const {error:e2}=await sb.from('push_queue').upsert(rows.slice(i,i+100),{onConflict:'user_id,k'});if(e2)throw e2}
- PUSH.last=Date.now();PUSH.n=L.filter(x=>x.at>Date.now()).length}catch(e){try{ntAdd('تعذّرت جدولة إشعارات الهاتف: '+(e.message||e),'warn')}catch(x){}}finally{PUSH.busy=0}}
+ PUSH.last=Date.now();PUSH.fail=0;PUSH.n=L.filter(x=>x.at>Date.now()).length}catch(e){const m=String(e&&e.message||e),net=/load failed|failed to fetch|networkerror|network request|aborted|timeout/i.test(m)||document.hidden||!navigator.onLine;
+  PUSH.fail=(PUSH.fail||0)+1;clearTimeout(PUSH.syncT);PUSH.syncT=setTimeout(pushSync,Math.min(10,PUSH.fail)*60e3);
+  if(!net&&PUSH.fail>=3)try{ntAdd('تعذّرت جدولة إشعارات الهاتف: '+m,'warn')}catch(x){}}finally{PUSH.busy=0}}
 function pushSyncSoon(ms){if(!PUSH.cfg)return;clearTimeout(PUSH.syncT);PUSH.syncT=setTimeout(pushSync,ms||5000)}
 {const _ps=prefsSave;prefsSave=function(){const r=_ps.apply(this,arguments);try{pushSyncSoon()}catch(e){}return r}}
 {const _fl=finLoad;finLoad=async function(){const r=await _fl.apply(this,arguments);try{pushSyncSoon(1500)}catch(e){}return r}}
