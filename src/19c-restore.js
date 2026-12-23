@@ -19,7 +19,7 @@ async function snapSave(kind){const o=snapBuild(),{b,ext}=await snapBlob(o),d=ne
  if(kind==='pre'){const hm=String(d.getHours()).padStart(2,'0')+'-'+String(d.getMinutes()).padStart(2,'0');return snapPut('قبل الاسترجاع '+ymd(d)+' '+hm+ext,b)}
  await snapPut('يومي '+String(d.getDate()).padStart(2,'0')+ext,b);
  const mo=ymd(d).slice(0,7),mn='شهري '+mo+ext,dir=await snapDir();if(!(await dFind(`name='${mn}' and '${dir}' in parents and trashed=false`)).length)await snapPut(mn,b);
- localStorage.setItem('snap_last',String(Date.now()))}
+ localStorage.setItem('snap_last',String(Date.now()));try{const e=$('#snaplt');if(e)e.textContent=snapLastTxt()}catch(e){}}
 /* النسخة المؤرخة مع النسخ الاحتياطي المعتاد، مرة كل نصف ساعة على الأكثر */
 {const _db=driveBackup;driveBackup=async function(manual){await _db(manual);try{if(manual||Date.now()-(+localStorage.getItem('snap_last')||0)>30*60e3)await snapSave()}catch(e){console.error(e);if(manual)toast('حُفظت النسخة، وتعذّرت النسخة المؤرخة: '+(e.message||e))}}}
 

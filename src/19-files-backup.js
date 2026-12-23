@@ -34,15 +34,30 @@ async function fbRun(quiet,max){if(FB.run||!cloud||!user)return;FB.run=true;FB.s
   if(!quiet)toast(FB.stop&&!FB.err?'أوقفتَ النسخ، ويكمل من حيث توقف':FB.fail?`نُسخ ${FB.done}، وتعذّر ${FB.fail}`:`✓ نُسخ ${FB.done} ملفاً إلى درايف`)}
  catch(e){FB.err=String(e.message||e);if(!quiet)toast('تعذّر النسخ: '+FB.err)}
  finally{FB.run=false;FB.msg='';fbPaint()}}
-function fbCard(){const st=FB.last?'آخر نسخ: '+new Date(FB.last).toLocaleString('ar-AE',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'لم تُنسخ الملفات بعد';
+function fbCard(){const st=FB.last?'آخر نسخ: '+new Date(FB.last).toLocaleString('ar-AE',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'لم تُنسخ المرفقات بعد';
  const n=Object.keys(FB.man||JSON.parse(localStorage.getItem('fb_man')||'{}')).length,pend=FB.list?fbPending().length:null;
  const prog=FB.run?`<div class="labp"><span>${FB.msg||`ينسخ ${FB.done} من ${FB.total} · ${fmtMB(FB.bytes)}${FB.fail?' · تعذّر '+FB.fail:''}`}</span><i style="width:${FB.total?FB.done*100/FB.total:3}%"></i></div><button class="btn g w" style="margin-top:8px" data-act="fb_stop">⏸ أوقف مؤقتاً</button>`:'';
- return `<div class="card" id="fbcard"><b>📎 نسخ الملفات إلى درايف</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 8px">الصور والتسجيلات والملفات المرفقة بالفوائد وأغلفة الكتب والفواتير، في درايف: «معين المعرفة ← نسخة الملفات». أول مرة تُنسخ كلها، وبعدها يُضاف الجديد فقط. ويكمل وحده أثناء استعمالك التطبيق متى كان درايف مربوطاً.</div>
- <div class="kv"><span>${esc(st)}</span><span>${n?n+' ملفاً منسوخاً':''}</span></div>${pend!=null&&!FB.run?`<div class="kv"><span>ينتظر النسخ</span><span>${pend} ملفاً</span></div>`:''}${FB.skip&&!VAULT.open?`<div class="spnote">${FB.skip} ملفاً في الرفوف الخاصة لا يُنسخ إلا وهي مفتوحة.</div>`:''}
+ return `<div class="psec pa" id="fbcard"><b>🖼 نسخة المرفقات</b><small>الصور والتسجيلات وأغلفة الكتب والفواتير. كبيرة، فتُنسخ كلها مرة، ثم يُضاف الجديد فقط.</small>
+ <div class="kv"><span>${esc(st)}</span><span>${n?n+' مرفقاً منسوخاً':''}</span></div>${pend!=null&&!FB.run?`<div class="kv"><span>ينتظر النسخ</span><span>${pend} مرفقاً</span></div>`:''}${FB.skip&&!VAULT.open?`<div class="spnote">${FB.skip} مرفقاً في الرفوف الخاصة لا يُنسخ إلا وهي مفتوحة.</div>`:''}
  ${fbRemRow()}
  ${FB.err?`<div class="spnote" style="color:#EF4444">${esc(FB.err)}</div>`:''}${prog}
- ${FB.run?'':`<button class="btn w" style="margin-top:8px" data-act="fb_go">${FB.err&&/جلسة/.test(FB.err)?'تابع النسخ':n?'☁️ انسخ الجديد الآن':'☁️ ابدأ نسخ الملفات'}</button>`}
- <p class="spnote">أبقِ التطبيق مفتوحاً أثناء النسخ الأول (قرابة 1,750 ملفاً). وإن أُغلق أكمل من حيث توقف.</p></div>`}
+ ${FB.run?'':`<button class="btn w" style="margin-top:8px" data-act="fb_go">${FB.err&&/جلسة/.test(FB.err)?'تابع النسخ':n?'🖼 انسخ المرفقات الجديدة':'🖼 ابدأ نسخ المرفقات'}</button>`}
+ ${n?'':'<p class="spnote">أبقِ التطبيق مفتوحاً أثناء النسخ الأول (قرابة 1,750 مرفقاً). وإن أُغلق أكمل من حيث توقف.</p>'}</div>`}
+/* بطاقة واحدة لحماية البيانات (v2.35): البيانات والمرفقات في مربع واحد، والفرق بينهما في شرح مطوي */
+function snapLastTxt(){const t=+localStorage.getItem('snap_last')||0;return t?'آخر نسخة مؤرخة: '+new Date(t).toLocaleString('ar-AE',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'لا نسخة مؤرخة بعد'}
+function protectCard(){const g=!!CFG.GOOGLE_CLIENT_ID;
+ return `<div class="card" id="pcard"><b>🛡 حماية بياناتك</b><div class="spnote" style="margin-top:2px">شقّان تحتاجهما معاً: 📄 البيانات (ما كتبته) و🖼 المرفقات (ما أرفقته).</div>
+ <details class="pdif"><summary>ما الفرق بينهما؟</summary><div>
+  <p><b>📄 نسخة البيانات</b> فيها نصوص فوائدك وعناوينها وتوثيقها وتصنيفها، والإعدادات، وبيانات الدراسة والرسالة و«النمو الشخصي». حجمها صغير، وتُحفظ تلقائياً أثناء استعمالك، ومنها تسترجع بتواريخها.</p>
+  <p><b>🖼 نسخة المرفقات</b> فيها الصور والتسجيلات نفسها، وأغلفة الكتب، وصور الفواتير. حجمها كبير، وتُحفظ في درايف ملفاتٍ تفتحها مباشرة.</p>
+  <p>بعبارة أخرى: الأولى فيها الفائدة ومكان صورتها، والثانية فيها الصورة نفسها.</p></div></details>
+ <div class="psec pd"><b>📄 نسخة البيانات</b><small>الفوائد بنصوصها وتصنيفها، والإعدادات، وبيانات الدراسة والنمو الشخصي. صغيرة، وتُحفظ تلقائياً.</small>
+  <div id="drvst" class="kv"><span>${g?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</span></div>
+  <div class="kv"><span id="snaplt">${esc(snapLastTxt())}</span><span>يومية لآخر شهر، وشهرية دائمة</span></div>
+  <button class="btn w" style="margin-top:8px" data-act="drive" ${g?'':'disabled'}>📄 احفظ نسخة البيانات الآن</button></div>
+ ${fbCard()}
+ <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn g" data-act="rs_open">⏪ استرجاع واستيراد</button><button class="btn g" data-act="x_json_all">تصدير الكل</button></div>
+ <input type="file" id="impf" accept=".json" style="display:none"></div>`}
 function fbPaint(){const c=$('#fbcard');if(c)c.outerHTML=fbCard()}
 Object.assign(A,{fb_go:()=>fbRun(false),fb_stop:()=>{FB.stop=true;FB.msg='يوقف بعد الملفات الجارية…';fbPaint()}});
 /* يكمل تلقائياً متى كان درايف مربوطاً في الجلسة: حتى 60 ملفاً في كل مرة */
