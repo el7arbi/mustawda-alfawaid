@@ -659,6 +659,21 @@ async function obx(key, p) {
   const items = (Array.isArray(j.items) ? j.items : []).map(x => ({ title: String(x.title || '').slice(0, 80), payee: String(x.payee || '').slice(0, 80), amount: Math.abs(+String(x.amount || 0).replace(/,/g, '') || 0), cur: String(x.cur || 'AED').slice(0, 5), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : '', kind: K.includes(x.kind) ? x.kind : 'other', bank: String(x.bank || '').slice(0, 40), l4: String(x.l4 || '').replace(/\D/g, '').slice(-4), no: String(x.no || '').replace(/\D/g, '').slice(-4), cat: String(x.cat || '').slice(0, 40), note: String(x.note || '').slice(0, 120), paid: !!x.paid })).filter(x => x.amount > 0).slice(0, 24);
   return { status: 200, body: { doc: String(j.doc || '').slice(0, 20), items } };
 }
+const ACAL_SYS = `تقرأ صورة تقويم أكاديمي لجامعة (عربي أو إنجليزي) وتستخرج المواعيد المهمة للطالب: التسجيل، الحذف والإضافة، آخر موعد للانسحاب، الاختبارات (منتصف، نهائي)، الإجازات، إعلان النتائج، وبداية الدراسة ونهايتها. لا تخترع شيئاً.
+- d تاريخ البداية YYYY-MM-DD، وe تاريخ النهاية إن كان فترة.
+- k واحد من: reg (تسجيل)، add (حذف وإضافة)، wd (انسحاب)، exam (اختبارات)، hol (إجازة)، res (نتائج)، oth (غيره).
+- t وصف عربي قصير.
+- term معرّف الفصل من قائمة الفصول المعطاة إن عرفته من التاريخ أو العنوان، وإلا فارغ.
+أجب بـ JSON فقط: {"items":[{"d":"","e":"","k":"","t":"","term":""}]}`;
+async function acal(key, p) {
+  const img = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
+  if (!img || img.length > 6000000) return { status: 400, body: { error: 'الصورة كبيرة أو فارغة' } };
+  const terms = (Array.isArray(p.terms) ? p.terms : []).slice(0, 12).map(t => `${String(t.id || '').slice(0, 40)}: ${String(t.name || '').slice(0, 60)} (${String(t.start || '')} – ${String(t.end || '')})`).join('\n');
+  const content = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } }, { type: 'text', text: 'اليوم: ' + String(p.today || '').slice(0, 10) + '\nالفصول:\n' + (terms || 'لا شيء') + '\nاستخرج المواعيد.' }];
+  const { text } = await claudeOnce(key, MAIN, ACAL_SYS, content, 2500);
+  let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { return { status: 502, body: { error: 'تعذّرت قراءة التقويم' } }; }
+  return { status: 200, body: { text: JSON.stringify({ items: (Array.isArray(j.items) ? j.items : []).slice(0, 60) }) } };
+}
 async function invx(key, p) {
   const kinds = (Array.isArray(p.kinds) ? p.kinds : []).slice(0, 20).map(k => String(k).slice(0, 60)).join('، ');
   let content;
@@ -733,6 +748,7 @@ module.exports = async (req, res) => {
     if (mode === 'studyplan') { const o = await studyplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'acal') { const o = await acal(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'obx') { const o = await obx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finx') { const o = await finx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finadv') { const o = await finadv(key, payload); return res.status(o.status).json(o.body); }

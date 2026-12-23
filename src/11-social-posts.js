@@ -314,6 +314,7 @@ function crsView(c){const L=crsItems(c),cards=L.reduce((n,i)=>n+(i.qa||[]).lengt
  ${c.out?`<details class="card" open><summary><b>🗺 المخطط الذهني</b></summary>${ovTree(c.out,0)}</details>`:''}
  ${c.sum?`<details class="card"><summary><b>📋 ملخص المقرر</b></summary><div style="white-space:pre-wrap;line-height:2;margin-top:8px">${esc(c.sum)}</div><button class="btn g w" style="width:100%;margin-top:8px" data-act="crs_sumsave" data-id="${c.id}">احفظ الملخص كفائدة</button></details>`:''}
  ${L.length?crsPlan(c):''}
+ ${crsStudy(c)}${crsFiles(c)}
  <details class="card"><summary>⚙️ إعدادات المساق</summary><label class="l">الاسم</label><input id="cs_n" class="f" value="${esc(c.name)}"><div class="two"><div><label class="l">الرمز</label><input id="cs_c" class="f" value="${esc(c.code||'')}"></div><div><label class="l">الساعات المعتمدة</label><input id="cs_cr" class="f" type="number" value="${esc(c.cr||'')}"></div></div>
  <div class="two"><div><label class="l">المحاضر</label><input id="cs_i" class="f" value="${esc(c.inst||'')}"></div><div><label class="l">حد الغياب المسموح</label><input id="cs_a" class="f" type="number" min="0" value="${esc(c.absMax||'')}"></div></div>
  <label class="l">الفصل</label><select id="cs_t" class="f">${(PREFS.study.terms||[]).filter(t=>t.prog===c.prog).map(t=>`<option value="${t.id}" ${t.id===c.term?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
