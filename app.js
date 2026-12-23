@@ -319,7 +319,7 @@ async function pull(){
  let tomb=new Set();try{for(let from=0;;from+=1000){const t=await sb.from('fawaid_tomb').select('id').range(from,from+999);if(t.error||!t.data)break;t.data.forEach(x=>tomb.add(x.id));if(t.data.length<1000)break}}catch(e){}
  const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id)&&!tomb.has(i.id));
  const all=remote.concat(lo);VAULT.items=all.filter(isVault);S.items=VAULT.open?all:all.filter(i=>!isVault(i));persistLocal(all);
- cstat='ok';LAST_PULL=Date.now();if(lo.length)sync();setTimeout(()=>srcSweep(),1200);try{srsMigrate()}catch(e){}setTimeout(()=>{try{pwAuto()}catch(e){}},4000);setTimeout(()=>{try{lcResume()}catch(e){}},5000);
+ cstat='ok';LAST_PULL=Date.now();if(lo.length)sync();setTimeout(()=>srcSweep(),1200);try{srsMigrate()}catch(e){}setTimeout(()=>{try{pwAuto()}catch(e){}},4000);setTimeout(()=>{try{lcResume()}catch(e){}},5000);setTimeout(()=>{try{pushBoot()}catch(e){}},2500);
 }
 let LAST_PULL=0,REFR=false;
 async function refreshNow(force){if(REFR||!cloud||!user||!navigator.onLine)return;if(!force&&Date.now()-LAST_PULL<45000)return;REFR=true;
@@ -2545,8 +2545,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='2.29';
+const APP_VER='2.30';
 const CHLOG=[
+['2.30','23 ديسمبر 2026','إشعارات الهاتف',['إشعارات تصل إلى شاشة الهاتف والتطبيق مغلق، في ثلاث فئات تختار منها: ⭐ المهم فقط (مطالب المشرف المتأخرة والقريبة، وطول الانقطاع عنه، ومواعيد اللائحة الحرجة، وأخبار الجامعة)، و🎓 الدراسة والمحاضرات (قبل المحاضرة بالمدة التي تختارها، وقبل التسليمات والاختبارات، ومواعيد التقويم الأكاديمي)، و💰 المالية (المستحقات والشيكات، والحركات البنكية والفواتير الجديدة من البريد، والتنبيهات الحمراء)','ساعات هدوء ليلية يؤجَّل فيها الإشعار إلى الصباح، وإشعار واحد يجمع التنبيهات إذا اجتمع أكثر من ثلاثة','إشعارات المالية عامة بلا أسماء ولا مبالغ افتراضياً، لأن الإدارة المالية مقفلة بالرمز والإشعار يظهر على شاشة القفل، ويمكنك إظهار التفاصيل من الإعدادات','الضغط على الإشعار يفتح الموضع المعني: صفحة الدكتوراه أو الدراسة أو الإدارة المالية أو التنبيهات','الإعداد من «الإعدادات ← الخدمات ← 📲 إشعارات الهاتف»، أو من زر في نافذة التنبيهات 🔔']],
 ['2.29','23 ديسمبر 2026','واجهة جديدة للدكتوراه، وثبات الشريط السفلي',['واجهة الدكتوراه: زر بالعنوان المختصر «التنفيذ في الأحوال الشخصية» يفتح صفحة تفاصيل الرسالة كاملة (العنوان والمشرف والمدد والعدادات والروابط)','بطاقة «📥 الوارد والتنبيهات» بتصنيفات: المشرف (المطالب المتأخرة والقريبة وانتظار الملاحظات وطول الانقطاع)، واللائحة والإجراءات (جواز المناقشة، والمدة القصوى، ورسوم العام الجامعي، والخطوة التالية)، والكتابة والمراجع (هدف الأسبوع، والمبحث التالي)، وأخبار الجامعة','🏛 أخبار الجامعة: فحص شهري للوائح الدراسات العليا بكلية الحقوق وقرارات جامعة القاهرة والمجلس الأعلى للجامعات، تصلك ملخصةً مع رابط مصدرها','عدادات مدمجة (الإنجاز، وجواز المناقشة، والمدة القصوى، وكتابة الأسبوع) وأزرار سريعة (تسجيل تواصل، وجلسة كتابة، والأبواب، والإجراءات، والأبحاث، وأوراق درايف)','🖼 شعار الجامعة: ترفع صورة الشعار فيظهر على زر البرنامج (القاهرة والعين) وفي صفحة التفاصيل','إصلاح: حقول التاريخ في نوافذ البيانات كانت أعرض من بقية الحقول على الآيفون','إصلاح: الشريط السفلي كان يظهر أحياناً في وسط الصفحة على الآيفون أثناء التمرير قرب «دماغ معرفتك». صار الشريط في طبقة رسم مستقلة، وتتوقف حركة الدماغ أثناء التمرير وحين يخرج من الشاشة ثم تعود، فيخف الحمل على الجوال']],
 ['2.28','23 ديسمبر 2026','التنظيم في كل مكان، وإصلاح ربط البريد في المالية',['«🧩 نظّم» صار في كل مواضع تقييد الفوائد: شاشة البطاقة نفسها في كل المكتبات، ونافذة التعديل، و«أرشفة ونقل»، والنص المستخرج من التصوير، و«＋ فائدة» للملخصات، مع زر تراجع في كل موضع','المالية: الحركات الواردة للمراجعة صارت تُحفظ، فلا تضيع إذا أغلقت التطبيق قبل اعتمادها (كانت تضيع من قبل)','المالية: لا يُرسل البريد إلا الرسائل التي فيها مبلغ وحركة، وتُستبعد رسائل العروض والإعلانات','المالية: برنامج البريد الجديد يضبط تشغيله كل ساعة بنفسه عند تشغيل setup مرة واحدة، ويسجّل كل فحص','«🔗 الربط الآلي» يعرض حالة الربط: آخر حركة وصلت، وآخر فاتورة، وآخر فحص، وينبّهك في لوحة المالية إن توقّف الفحص']],
 ['2.27','23 ديسمبر 2026','فائدة إلى ملخص الكتاب',['زر «＋ فائدة لهذا الكتاب» في بطاقات الملخصات: تكتب الفائدة ورقم الصفحة وعنواناً فرعياً إن شئت، فتُلحق بآخر الملخص بالنقاط نفسها التي اعتدتها','📷 صوّر الصفحة كاملة أو المظلَّل منها فقط، فيُقرأ النص لتراجعه قبل الحفظ','«حفظ وإضافة فائدة أخرى» لمتابعة القراءة دون إغلاق النافذة، مع تذكيرك بآخر صفحة','من زر ＋ الرئيسي: «📝 فائدة إلى ملخص كتاب» تختار الكتاب بغلافه وتبحث عنه، أو تنشئ ملخص كتاب جديد','التنبيهات: تبويب «📌 للمتابعة»، ويختفي رقم الجرس بمجرد فتح التنبيهات، وتبقى المقروءة بلون أخف وتُحذف تلقائياً بعد 30 يوماً، ويُذكّرك الجرس ببنود المتابعة القائمة مرة كل أسبوع','رقم الجرس صار للأخطاء والتحذيرات وبنود المتابعة فقط، ورسائل النجاح تُسجَّل دون أن ترفعه','تحت «صنّف بالذكاء» في نافذة التعديل: «🧩 نظّم البطاقة» يرتّب الأسطر وينسّق العناوين والقوائم دون تغيير كلمة واحدة (ويرفض التطبيقُ أي نتيجة غيّرت الألفاظ)، مع زر تراجع','و«✨ حسّن»: نسخة مصحّحة مرتّبة متسلسلة بمحاور وخلاصة، تُحفظ بجانب الأصل ولا تمسّه، وتنتقل بينهما من البطاقة («الأصل» و«المحسّنة»)','⬇ تصدير الملخص PDF أو Word أو صفحة ويب أو Markdown، بالنسخة المحسّنة أو الأصل، وتختار التصميم في كل مرة: الفيروزي والذهبي، أو الفحمي والنحاسي، أو الموفّر للطباعة، مع صورة الغلاف','📷 تصوير الصفحة واستخلاص نصها صار داخل البطاقة نفسها عند تعديلها، وفي «＋ فائدة» للملخصات: تفريغ كامل، أو المظلَّل فقط، أو فقرة محددة ترسم حولها بإصبعك، ويُضاف النص إلى البطاقة مع رقم الصفحة','إصلاح: صار المؤشر يبقى ظاهراً فوق لوحة المفاتيح عند الكتابة والنزول لسطر جديد','أدوات التنسيق: زر العناوين يفتح ثلاثة مستويات (عنوان رئيس، عنوان فرعي، عنوان صغير) ونصاً عادياً، وصار العنوان الرئيس أوضح بلون مميز','إصلاح: مؤقّت التطبيق العام عاد يعمل كما كان بعد أن تداخل مع مؤقّت المذاكرة، ونافذة النشر من البطاقة عادت تعمل بعد أن تداخلت مع نافذة الأبحاث المحكّمة']],
@@ -2695,7 +2696,7 @@ function setSecBody(k){
  <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
  <div class="card"><b>شكل الدماغ</b><div class="chips" style="margin:10px 0 4px">${[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['plexus2','دماغ من الشبكة'],['glass','الزجاجي'],['glass2','الزجاجي الملوّن'],['glass3','الزجاجي الشبكي'],['neon','النيون الأزرق'],['net','الشبكة العصبية'],['threads','خيوط الأعصاب'],['glow','المضيء']].map(p=>`<span class="chip ${(localStorage.getItem('brain')||'poly')===p[0]?'on':''}" data-act="brainst" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
 `;
- if(k==='svc')return `${calCard()}${socCard()}${gCard()}${shareCard()}`;
+ if(k==='svc')return `${pushCard()}${calCard()}${socCard()}${gCard()}${shareCard()}`;
  if(k==='learn')return `${srcCard()}
  <div class="card"><b>المراجعة المتباعدة</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">عدد البطاقات الجديدة والمراجعات في اليوم، وخطوات التعلّم والفواصل.</div><div class="row" style="margin-top:10px"><button class="btn g" data-act="rv_cfg">إعدادات المراجعة</button></div></div>
  <div class="card"><b>إضافة بالجملة</b><div style="color:var(--muted);font-size:13px">الصق عدة فوائد، كل فائدة في سطر.</div><textarea id="bulk" class="f" style="min-height:90px;font-size:16px;font-family:inherit"></textarea><button class="btn s" style="margin-top:8px" data-act="bulk">إضافة</button></div>
@@ -3050,7 +3051,7 @@ function sheetNt(f){const now=Date.now();let all=ntGet();const old=all.length;al
  ${f==='fu'?(D.length?ntDueHtml(D,seen):`<div class="emp" style="padding:30px 10px"><div class="emi">📌</div><b>لا شيء للمتابعة</b><p>هنا تظهر مطالب المشرف القريبة أو المتأخرة، وما تنتظر ملاحظاته عليه، وطول الانقطاع عن التواصل.</p></div>`)
  :L.length?`<div class="card ntl">${L.map(x=>`<div class="ntr ${x.ty} ${isNew(x)?'new':'rd'}"><span class="nti">${(NT_TY[x.ty]||NT_TY.info)[0]}</span><span class="ntt"><b>${isNew(x)?'<i class="ntnew">جديد</i> ':''}${esc(x.m)}${x.n>1?` <small>×${x.n}</small>`:''}</b><small>${ntAgo(x.t)}${x.w?' · '+esc(x.w):''}</small>${x.d?`<details><summary>التفاصيل والمسار</summary><pre dir="auto">${esc(x.d)}</pre></details>`:''}</span><button class="ib" data-act="nt_cp" data-id="${x.id}" aria-label="نسخ">${ic('copy')}</button></div>`).join('')}</div>`:`<div class="emp" style="padding:30px 10px"><div class="emi">🔔</div><b>لا تنبيهات</b><p>ستجد هنا كل رسالة يعرضها التطبيق وكل خطأ يقع أثناء العمل، مع وقته ومكانه.</p></div>`}
  ${f!=='fu'&&all.length?`<div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="flex:2" data-act="nt_cpall">📋 انسخ ${f==='err'||ne?'الأخطاء':'التنبيهات'} لإرسالها</button><button class="btn g" style="flex:1" data-act="nt_clr">🗑 مسح الكل</button></div>`:''}
- <p class="spnote">${f==='fu'?'تبقى بنود المتابعة هنا حتى تُنجزها، ويختفي رقمها من الجرس بمجرد اطلاعك عليها، ثم يعود الجرس يذكّرك بها مرة كل أسبوع ما دامت قائمة.':'يُنبّهك رقم الجرس بالأخطاء والتحذيرات وبنود المتابعة فقط، أما رسائل نجاح العمليات فتُسجَّل هنا بهدوء. وتُعلَّم التنبيهات مقروءةً بمجرد فتح هذه النافذة فيختفي رقمها من الجرس، وتبقى ظاهرة بلون أخف. تُحذف المقروءة تلقائياً بعد 30 يوماً، وتبقى الأخطاء حتى تمسحها. تُحفظ على هذا الجهاز فقط، آخر '+NT_MAX+' تنبيهاً.'}</p>`);
+ <p class="spnote">${f==='fu'?'تبقى بنود المتابعة هنا حتى تُنجزها، ويختفي رقمها من الجرس بمجرد اطلاعك عليها، ثم يعود الجرس يذكّرك بها مرة كل أسبوع ما دامت قائمة.':'يُنبّهك رقم الجرس بالأخطاء والتحذيرات وبنود المتابعة فقط، أما رسائل نجاح العمليات فتُسجَّل هنا بهدوء. وتُعلَّم التنبيهات مقروءةً بمجرد فتح هذه النافذة فيختفي رقمها من الجرس، وتبقى ظاهرة بلون أخف. تُحذف المقروءة تلقائياً بعد 30 يوماً، وتبقى الأخطاء حتى تمسحها. تُحفظ على هذا الجهاز فقط، آخر '+NT_MAX+' تنبيهاً.'}</p><button class="btn g w" style="margin-top:8px" data-act="push_open">📲 إشعارات الهاتف</button>`);
  ntSeenSet(new Set(D.map(x=>x.k)));ntSet(all.map(x=>(x.r=1,x)));ntBadge()}
 const ntTxt=x=>`[${new Date(x.t).toLocaleString('ar-AE')}] ${(NT_TY[x.ty]||NT_TY.info)[1]}: ${x.m}${x.n>1?' (×'+x.n+')':''}\nالمكان: ${x.w||'—'}${x.d?'\nالتفاصيل: '+x.d:''}\nالإصدار: ${typeof APP_VER!=='undefined'?APP_VER:''}`;
 Object.assign(A,{
@@ -3061,6 +3062,127 @@ Object.assign(A,{
  nt_clr:()=>{if(!confirm('مسح كل التنبيهات من هذا الجهاز؟'))return;ntSet([]);sheetNt('')}});
 /* رسالة لا تُسجَّل في التنبيهات (لعمليات مركز التنبيهات نفسه) */
 function _ntToast(m){const e=$('#toast');if(!e)return;e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+/* إشعارات الهاتف (v2.30): تصل إلى شاشة الهاتف والتطبيق مغلق، عبر Web Push وخادم Supabase.
+   التطبيق يحسب مواعيد التنبيه ويضعها في طابور push_queue، ودالة push-send ترسل ما حان منها كل 10 دقائق.
+   المفتاح الخاص يُولَّد على جهاز يحيى ويضيفه بنفسه في أسرار الدوال، ولا يُخزَّن في قاعدة البيانات. */
+const PUSH={cfg:undefined,st:null,priv:'',sub:null,syncT:0,last:0,busy:0,up:null};
+const PUSH_FN=()=>CFG.SUPABASE_URL+'/functions/v1/push-send';
+const PUSH_SECRETS='https://supabase.com/dashboard/project/umbfpxotvvkanfwjlpzy/functions/secrets';
+const PUSH_CATS=[['imp','⭐ المهم فقط','مطالب المشرف المتأخرة والقريبة، وطول الانقطاع عنه، ومواعيد اللائحة الحرجة، وأخبار الجامعة'],['study','🎓 الدراسة والمحاضرات','قبل كل محاضرة، وقبل التسليمات والاختبارات، ومواعيد التقويم الأكاديمي'],['fin','💰 المالية','المستحقات والشيكات، والحركات البنكية والفواتير الجديدة، والتنبيهات الحمراء']];
+const pushIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pushStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushB64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const pushU8=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o};
+const pushHash=s=>{let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const pushHM=ms=>new Date(ms).toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'});
+const pushAt=(ms,h,m)=>{const d=new Date(ms);d.setHours(h,m||0,0,0);return d.getTime()};
+const pushWk=ms=>Math.floor((ms+4*3600e3)/(7*864e5));
+const pushDev=()=>pushIOS()?'iPhone/iPad':/Android/i.test(navigator.userAgent)?'Android':'متصفح';
+
+async function pushApi(op){const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;if(!t)throw new Error('سجّل الدخول أولاً');
+ const r=await fetch(PUSH_FN(),{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({op})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+async function pushLoadCfg(){if(!cloud||!user)return null;try{const {data}=await sb.from('push_cfg').select('*').maybeSingle();PUSH.cfg=data||null}catch(e){PUSH.cfg=PUSH.cfg||null}return PUSH.cfg}
+async function pushDevSub(){try{if(!pushOK())return null;const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription()}catch(e){return null}}
+
+/* ——— بناء التنبيهات المجدولة من بيانات التطبيق ——— */
+function pushStudy(out,C,now){const lead=(+C.lec||30)*60e3;
+ try{(typeof uhLectures==='function'?uhLectures(null,40):[]).filter(x=>x.a<now+8*DAY&&x.a-lead>now-5*60e3).forEach(x=>{const room=x.s&&(x.s.room||'');out.push({k:'c:lec:'+x.c.id+':'+x.a,cat:'study',at:x.a-lead,exp:x.a,t:'🎓 '+x.c.name,b:'المحاضرة بعد '+(+C.lec||30)+' دقيقة، الساعة '+pushHM(x.a)+(room?' · '+room:''),u:'/?go=uni'})})}catch(e){}
+ try{allTasks().filter(x=>tkOpen(x.t)).forEach(x=>{const due=tkDue(x.t);if(!(due>now)||due>now+40*DAY)return;const who=(x.c&&x.c.name)||(x.p&&(x.p.uni||x.p.name))||'';const id=x.t.id||pushHash(x.t.t+x.t.date);
+  const eve=pushAt(due-DAY,18);if(eve>now-3600e3)out.push({k:'c:tk1:'+id+':'+x.t.date,cat:'study',at:eve,exp:due,t:'📝 غداً: '+x.t.t,b:(who?who+' · ':'')+(x.t.time?'الساعة '+pushHM(due):ymdAr(new Date(due))),u:'/?go='+(x.p&&x.p.thesis?'phd':'uni')});
+  if(x.t.time){const pre=due-2*3600e3;if(pre>now-600e3)out.push({k:'c:tk2:'+id+':'+x.t.date+x.t.time,cat:'study',at:pre,exp:due,t:'⏰ بعد ساعتين: '+x.t.t,b:who,u:'/?go='+(x.p&&x.p.thesis?'phd':'uni')})}
+  else{const am=pushAt(due,7);if(am>now-3600e3)out.push({k:'c:tk0:'+id+':'+x.t.date,cat:'study',at:am,exp:pushAt(due,23,59),t:'📌 اليوم: '+x.t.t,b:who,u:'/?go='+(x.p&&x.p.thesis?'phd':'uni')})}})}catch(e){}
+ try{if(typeof uhEvents==='function'){const today=ymd(now);uhEvents(null).L.filter(x=>x.d>today).forEach(x=>{const d0=new Date(x.d+'T00:00').getTime();if(d0>now+15*DAY)return;const eve=pushAt(d0-DAY,19);if(eve<now-3600e3)return;
+  out.push({k:'c:ac:'+(x.term&&x.term.id||'')+':'+x.d+':'+pushHash(x.t||''),cat:'study',at:eve,exp:d0+DAY,t:'🗓 غداً: '+(x.t||'موعد أكاديمي'),b:(x.term&&x.term.name)||'التقويم الأكاديمي',u:'/?go=uni'})})}}catch(e){}}
+function pushImp(out,now){
+ try{ntDue().forEach(x=>out.push({k:'c:nt:'+x.k,cat:'imp',at:now,t:x.e+' '+x.t,b:x.s||'',u:'/?go=phd'}))}catch(e){}
+ try{(PREFS.study&&PREFS.study.progs||[]).filter(p=>p.thesis&&p.phd).forEach(p=>{const d=phdOf(p);phInboxItems(p,d).filter(x=>x.ty==='r'&&x.g!=='sup'&&x.g!=='news').forEach(x=>{const mo=new Date(now).toISOString().slice(0,7);out.push({k:'c:phr:'+x.g+':'+pushHash(x.e+x.act)+':'+mo,cat:'imp',at:now,t:x.e+' '+x.t,b:x.s||'',u:'/?go=phd'})})})}catch(e){}}
+function pushFin(out,C,now){const det=!!C.det,gen='افتح الإدارة المالية للتفاصيل';
+ try{(FIN.ob||[]).filter(o=>finDated(o)&&o.due>now-DAY&&o.due<now+60*DAY).forEach(o=>{const r=+o.remind||0,day=pushAt(o.due,9),chq=o.kind==='chq',am=det?finFmt(o.amount,o.cur):'';
+  const ttl=(w)=>det?(chq?'🧾 شيك يُصرف '+w+': ':'💳 مستحق '+w+': ')+o.title:(chq?'🧾 لديك شيك يُصرف '+w:'💰 لديك التزام مستحق '+w);
+  const r2=chq?Math.max(r,1):r;if(r2>0){const pre=pushAt(o.due-r2*DAY,9);if(pre>now-3600e3)out.push({k:'c:ob:'+o.id+':'+o.due+':'+r2,cat:'fin',at:pre,exp:day,t:ttl(r2===1?'غداً':'بعد '+r2+' أيام'),b:det?am+(chq?' · تأكد أن الرصيد يكفي':''):(chq?'تأكد أن الرصيد يكفي · ':'')+gen,u:'/?go=fin'})}
+  if(day>now-3600e3)out.push({k:'c:ob0:'+o.id+':'+o.due,cat:'fin',at:day,exp:pushAt(o.due,23,59),t:ttl('اليوم'),b:det?am:gen,u:'/?go=fin'})})}catch(e){}
+ try{finAlerts().filter(x=>x.k==='r'&&!x.ob).forEach(x=>out.push({k:'c:fa:'+pushHash(x.ic+(x.go||x.acc||x.dis||x.t))+':'+pushWk(now),cat:'fin',at:now,t:det?x.ic+' '+x.t:'💰 تنبيه مالي يحتاج انتباهك',b:det?x.s:gen,u:'/?go=fin'}))}catch(e){}}
+function pushItems(C){const now=Date.now(),cats=C.cats||{},out=[],done=new Set();
+ if(cats.study!==false){done.add('study');pushStudy(out,C,now)}
+ if(cats.imp!==false){done.add('imp');pushImp(out,now)}
+ if(cats.fin!==false&&typeof FIN!=='undefined'&&FIN.loaded&&VAULT.open){done.add('fin');pushFin(out,C,now)}
+ const seen=new Set(),L=out.filter(x=>x.t&&(!x.exp||x.exp>now)&&!seen.has(x.k)&&seen.add(x.k)).sort((a,b)=>a.at-b.at).slice(0,250);return {L,done}}
+async function pushSync(){if(!cloud||!user||!PUSH.cfg||PUSH.busy)return;PUSH.busy=1;try{const C=PUSH.cfg,{L,done}=pushItems(C),cats=C.cats||{};
+ const {data:cur,error}=await sb.from('push_queue').select('k,cat').eq('src','app').is('sent_at',null);if(error)throw error;
+ const keep=new Set(L.map(x=>x.k)),del=(cur||[]).filter(r=>cats[r.cat]===false||(done.has(r.cat)&&!keep.has(r.k))).map(r=>r.k);
+ for(let i=0;i<del.length;i+=100)await sb.from('push_queue').delete().eq('src','app').is('sent_at',null).in('k',del.slice(i,i+100));
+ const rows=L.map(x=>({user_id:user.id,k:x.k,cat:x.cat,at:new Date(x.at).toISOString(),exp:x.exp?new Date(x.exp).toISOString():null,title:String(x.t).slice(0,140),body:String(x.b||'').slice(0,300),url:x.u||'/',src:'app'}));
+ for(let i=0;i<rows.length;i+=100){const {error:e2}=await sb.from('push_queue').upsert(rows.slice(i,i+100),{onConflict:'user_id,k'});if(e2)throw e2}
+ PUSH.last=Date.now();PUSH.n=L.filter(x=>x.at>Date.now()).length}catch(e){try{ntAdd('تعذّرت جدولة إشعارات الهاتف: '+(e.message||e),'warn')}catch(x){}}finally{PUSH.busy=0}}
+function pushSyncSoon(ms){if(!PUSH.cfg)return;clearTimeout(PUSH.syncT);PUSH.syncT=setTimeout(pushSync,ms||5000)}
+{const _ps=prefsSave;prefsSave=function(){const r=_ps.apply(this,arguments);try{pushSyncSoon()}catch(e){}return r}}
+{const _fl=finLoad;finLoad=async function(){const r=await _fl.apply(this,arguments);try{pushSyncSoon(1500)}catch(e){}return r}}
+
+/* ——— فتح الموضع المناسب عند الضغط على الإشعار ——— */
+function pushGo(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(!g)return;
+ try{if(g==='nt'){sheetNt();return}if(g==='fin'){A.tab({t:'fin'});return}if(g==='phd'){const p=uniProgs().find(x=>x.thesis&&x.phd);if(p)S.uniP=p.id}if(g==='phd'||g==='uni')A.tab({t:'uni'})}catch(e){}}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)setTimeout(()=>pushGo(e.data.go),50)});
+async function pushBoot(){const g=new URLSearchParams(location.search).get('go');if(g){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>pushGo('?go='+g),300)}
+ await pushLoadCfg();if(PUSH.cfg)pushSyncSoon(800)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PUSH.cfg&&Date.now()-PUSH.last>30*60e3)pushSyncSoon(2000)});
+
+/* ——— الإعداد ——— */
+async function pushGen(){if(!cloud||!user){toast('سجّل الدخول أولاً');return}if(PUSH.cfg&&PUSH.st&&PUSH.st.match&&!confirm('الإشعارات تعمل الآن. توليد مفتاحين جديدين يوقفها حتى تضيف المفتاح الخاص الجديد وتعيد التفعيل على أجهزتك. أتابع؟'))return;
+ const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);const j=await crypto.subtle.exportKey('jwk',kp.privateKey);const pub=pushB64(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)));
+ const {error}=await sb.from('push_cfg').upsert({user_id:user.id,pub,updated:new Date().toISOString()},{onConflict:'user_id'});if(error){toast('تعذّر حفظ المفتاح العام: '+error.message);return}
+ try{const s=await pushDevSub();if(s)await s.unsubscribe()}catch(e){}await sb.from('push_subs').delete().eq('user_id',user.id);
+ PUSH.priv=j.d;await pushLoadCfg();PUSH.st=null;sheetPush()}
+async function pushCheck(){try{PUSH.st=await pushApi('ping')}catch(e){PUSH.st={err:e.message}}return PUSH.st}
+async function pushOn(){if(!pushOK()){toast('هذا المتصفح لا يدعم الإشعارات');return}
+ let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();
+ if(p!=='granted'){toast('لم يُسمح بالإشعارات. اسمح بها من إعدادات الهاتف ← الإشعارات ← معين المعرفة');sheetPush();return}
+ try{if(!PUSH.cfg)await pushLoadCfg();if(!PUSH.cfg){toast('ولّد مفتاحي الإشعار أولاً');return}
+  const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+  if(s&&s.options&&s.options.applicationServerKey&&pushB64(new Uint8Array(s.options.applicationServerKey))!==PUSH.cfg.pub){await s.unsubscribe();s=null}
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushU8(PUSH.cfg.pub)});
+  const j=s.toJSON();const {error}=await sb.from('push_subs').upsert({user_id:user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,dev:pushDev(),fails:0},{onConflict:'endpoint'});if(error)throw error;
+  toast('✓ فُعّلت الإشعارات على هذا الجهاز');pushSyncSoon(300)}catch(e){toast('تعذّر التفعيل: '+(e.message||e))}sheetPush()}
+async function pushOff(){try{const s=await pushDevSub();if(s){await sb.from('push_subs').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}toast('أُوقفت الإشعارات على هذا الجهاز')}catch(e){toast('تعذّر: '+(e.message||e))}sheetPush()}
+async function pushTest(){try{const r=await pushApi('test');toast(r.ok?'✓ أُرسل إشعار تجريبي إلى '+r.ok+(r.ok===1?' جهاز':' أجهزة'):'لم يصل إلى أي جهاز، فعّل الإشعارات على هذا الجهاز أولاً')}catch(e){toast('تعذّر: '+e.message)}}
+async function pushSaveCfg(){const C=PUSH.cfg;if(!C)return;const cats={};PUSH_CATS.forEach(([k])=>{const el=$('#pu_'+k);cats[k]=!el||el.checked});
+ const q={on:!!($('#pu_q')&&$('#pu_q').checked),s:+($('#pu_qs')||{}).value||22,e:+($('#pu_qe')||{}).value||7};const lec=+($('#pu_lec')||{}).value||30,det=!!($('#pu_det')&&$('#pu_det').checked);
+ const {error}=await sb.from('push_cfg').update({cats,quiet:q,lec,det,updated:new Date().toISOString()}).eq('user_id',user.id);if(error){toast('تعذّر الحفظ: '+error.message);return}
+ Object.assign(C,{cats,quiet:q,lec,det});toast('✓ حُفظت إعدادات الإشعارات');await pushSync();sheetPush()}
+async function pushUpcoming(){try{const {data}=await sb.from('push_queue').select('title,at,cat').is('sent_at',null).gte('at',new Date().toISOString()).order('at').limit(6);PUSH.up=data||[]}catch(e){PUSH.up=[]}}
+async function sheetPushOpen(){openSheet(`<div class="hd"><h2>📲 إشعارات الهاتف</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="emp"><b>…</b></div>`);
+ await pushLoadCfg();PUSH.sub=await pushDevSub();if(PUSH.cfg){await pushCheck();if(PUSH.st&&PUSH.st.match){await pushSync();await pushUpcoming()}}sheetPush()}
+function sheetPush(){const C=PUSH.cfg,st=PUSH.st||{},sub=PUSH.sub,perm=window.Notification?Notification.permission:'',ok=pushOK(),ios=pushIOS(),sa=pushStandalone();
+ const hrs=v=>Array.from({length:24},(_,h)=>`<option value="${h}" ${+v===h?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
+ const q=(C&&C.quiet)||{on:true,s:22,e:7},cats=(C&&C.cats)||{},ready=!!st.match;
+ const s1=!C?`<p class="spnote" style="margin:6px 0">يولّد التطبيق على جهازك مفتاحين: عامّ يُحفظ في حسابك، وخاص تضيفه أنت بنفسك في أسرار الخادم، فلا يمرّ بالمحادثة ولا يُخزَّن في قاعدة البيانات.</p><button class="btn w" data-act="push_gen">🔑 ولّد مفتاحي الإشعار</button>`
+  :ready?`<div class="kv"><span>الحالة</span><span style="color:#10b981">جاهز ✓</span></div>`
+  :PUSH.priv?`<p class="spnote" style="margin:6px 0">هذا مفتاحك الخاص، ويظهر الآن فقط:</p><textarea class="f" readonly dir="ltr" style="font-family:monospace;font-size:13px;min-height:54px">${esc(PUSH.priv)}</textarea>
+   <button class="btn g w" data-act="sh_cp" data-v="${esc(PUSH.priv)}">📋 انسخ المفتاح الخاص</button>
+   <ol class="spnote" style="margin:8px 0;padding-inline-start:18px;line-height:2"><li>افتح <a href="${PUSH_SECRETS}" target="_blank" rel="noopener">صفحة أسرار الدوال في Supabase</a>.</li><li>اضغط «Add new secret».</li><li>اكتب الاسم <code dir="ltr">VAPID_PRIVATE_KEY</code> والصق المفتاح في القيمة، ثم احفظ.</li><li>ارجع هنا واضغط «تحقّق».</li></ol>
+   <button class="btn w" data-act="push_chk">✓ تحقّق</button>`
+  :`<div class="kv"><span>الحالة</span><span style="color:#f59e0b">${st.err?esc(st.err):st.ready?'المفتاح الخاص المضاف لا يطابق المفتاح العام':'بانتظار إضافة المفتاح الخاص في أسرار الخادم'}</span></div>
+   <p class="spnote" style="margin:6px 0">إن لم تعد تملك المفتاح الخاص الذي ولّدته، فولّد مفتاحين جديدين واتّبع الخطوات.</p><div class="row" style="gap:8px"><button class="btn" style="flex:1" data-act="push_chk">✓ تحقّق</button><button class="btn g" style="flex:1" data-act="push_gen">🔑 ولّد من جديد</button></div>`;
+ const s2=!ok?(ios&&!sa?`<p class="spnote" style="margin:6px 0">على الآيفون تصل الإشعارات إلى التطبيق المضاف إلى الشاشة الرئيسية فقط. افتح الموقع في سفاري، ثم اضغط زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من أيقونته وعد إلى هنا.</p>`:`<p class="spnote" style="margin:6px 0">هذا المتصفح لا يدعم الإشعارات.</p>`)
+  :!ready?`<p class="spnote" style="margin:6px 0">يتاح بعد اكتمال الخطوة الأولى.</p>`
+  :sub?`<div class="kv"><span>هذا الجهاز</span><span style="color:#10b981">مفعّل ✓</span></div><div class="kv"><span>الأجهزة المفعّلة</span><span>${st.devices||1}</span></div><div class="row" style="gap:8px;margin-top:8px"><button class="btn" style="flex:2" data-act="push_test">🔔 أرسل إشعاراً تجريبياً</button><button class="btn g" style="flex:1" data-act="push_off">أوقف هنا</button></div>`
+  :`${perm==='denied'?`<p class="spnote" style="margin:6px 0;color:#ef4444">الإشعارات ممنوعة لهذا التطبيق. اسمح بها من إعدادات الهاتف ← الإشعارات ← معين المعرفة، ثم عد إلى هنا.</p>`:''}<button class="btn w" data-act="push_on">📲 فعّل الإشعارات على هذا الجهاز</button>${st.devices?`<small class="muted">مفعّلة على ${st.devices} ${st.devices===1?'جهاز آخر':'أجهزة أخرى'}</small>`:''}`;
+ const s3=!C?'':`<div class="card"><b>٣. ماذا يصلك</b>
+  ${PUSH_CATS.map(([k,n,d])=>`<label class="pchk" style="margin-top:10px;align-items:flex-start"><input type="checkbox" id="pu_${k}" ${cats[k]!==false?'checked':''}> <span><b>${n}</b><br><small class="muted">${d}</small></span></label>`).join('')}
+  <label class="l" style="margin-top:12px">التذكير قبل المحاضرة</label><select id="pu_lec" class="f">${[15,30,45,60].map(v=>`<option value="${v}" ${(+C.lec||30)===v?'selected':''}>قبل ${v} دقيقة</option>`).join('')}</select>
+  <label class="pchk" style="margin-top:12px"><input type="checkbox" id="pu_q" ${q.on?'checked':''}> ساعات الهدوء: لا إشعار ليلاً، ويصلك المؤجَّل صباحاً</label>
+  <div class="row" style="gap:8px;margin-top:6px"><div style="flex:1"><label class="l">من</label><select id="pu_qs" class="f">${hrs(q.s)}</select></div><div style="flex:1"><label class="l">إلى</label><select id="pu_qe" class="f">${hrs(q.e)}</select></div></div>
+  <label class="pchk" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="pu_det" ${C.det?'checked':''}> <span>أظهر اسم الالتزام والمبلغ في إشعارات المالية<br><small class="muted">مغلقة افتراضياً لأن الإدارة المالية مقفلة بالرمز، والإشعار يظهر على شاشة القفل.</small></span></label>
+  <button class="btn w" style="margin-top:12px" data-act="push_save">✓ احفظ</button></div>`;
+ const up=ready&&PUSH.up&&PUSH.up.length?`<div class="card"><b>⏭ القادم من الإشعارات</b>${PUSH.up.map(x=>`<div class="kv"><span>${esc(x.title)}</span><span><bdi>${new Date(x.at).toLocaleString('ar-AE',{weekday:'short',hour:'numeric',minute:'2-digit'})}</bdi></span></div>`).join('')}<small class="muted">تُجدَّد الجدولة كلما فتحت التطبيق أو غيّرت بياناتك. إشعارات المالية تُجدوَل حين تفتح الإدارة المالية بالرمز.</small></div>`:'';
+ openSheet(`<div class="hd"><h2>📲 إشعارات الهاتف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><b>١. مفتاح الإشعارات (مرة واحدة)</b>${s1}</div>
+ <div class="card"><b>٢. هذا الجهاز</b>${s2}</div>${s3}${up}
+ <p class="spnote">تصل الإشعارات والتطبيق مغلق، ويفحص الخادم الطابور كل 10 دقائق. إذا اجتمع أكثر من ثلاثة تنبيهات في وقت واحد وصلك إشعار واحد يجمعها.</p>`)}
+function pushCard(){if(!cloud||!user)return '';if(!PUSH.chk){PUSH.chk=1;(async()=>{await pushLoadCfg();if(PUSH.cfg)await pushCheck();setTimeout(()=>setRefresh('svc'),60)})()}const ready=PUSH.st&&PUSH.st.match;
+ return `<div class="card"><b>📲 إشعارات الهاتف</b><div class="kv" style="margin-top:6px"><span>الحالة</span><span>${PUSH.cfg===undefined?'…':!PUSH.cfg?'غير مُعدّة':ready?'<span style="color:#10b981">تعمل ✓</span>':'تحتاج إكمال الإعداد'}</span></div><button class="btn g w" style="margin-top:8px" data-act="push_open">⚙ إعداد الإشعارات</button></div>`}
+Object.assign(A,{push_open:()=>sheetPushOpen(),push_gen:()=>pushGen(),push_chk:async()=>{await pushCheck();if(PUSH.st&&PUSH.st.match){PUSH.priv='';toast('✓ المفتاح مطابق، فعّل الإشعارات على جهازك الآن')}else toast(PUSH.st&&PUSH.st.err?'تعذّر: '+PUSH.st.err:'لم يُعثر على مفتاح مطابق بعد');PUSH.sub=await pushDevSub();sheetPush()},
+ push_on:()=>pushOn(),push_off:()=>pushOff(),push_test:()=>pushTest(),push_save:()=>pushSaveCfg()});
 /* ---------- المصادر: لكل فائدة مصدرها ---------- */
 const SURAH='الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس'.split(' ').map(x=>x.replace('_',' '));
 const SURAH_N=(()=>{const m={};SURAH.forEach((n,k)=>{m[norm(n)]=k+1;m[norm(n.replace(/^ال/,''))]=m[norm(n.replace(/^ال/,''))]||k+1});return m})();
