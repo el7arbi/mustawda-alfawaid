@@ -46,3 +46,6 @@ function fbPaint(){const c=$('#fbcard');if(c)c.outerHTML=fbCard()}
 Object.assign(A,{fb_go:()=>fbRun(false),fb_stop:()=>{FB.stop=true;FB.msg='يوقف بعد الملفات الجارية…';fbPaint()}});
 /* يكمل تلقائياً متى كان درايف مربوطاً في الجلسة: حتى 60 ملفاً في كل مرة */
 {const _da=driveAuto;driveAuto=function(){_da();try{if(dReady()&&+localStorage.getItem('fb_last')&&!FB.run)setTimeout(()=>fbRun(true,60),8000)}catch(e){}}}
+
+/* إجراء تفريغ الملاحظة الصوتية (الدالة في 05) */
+A.qn_tx=async d=>{if(d.cls)closeSheet();const ok=await qnTx(d.id);if(ok&&d.cls)setTimeout(()=>{try{sheetCls(d.id)}catch(e){}},1800)};

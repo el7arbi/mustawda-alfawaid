@@ -205,6 +205,7 @@ const qnDest=id=>{const s=QSUG[id];return `<a class="qdst" data-act="qn_cls" dat
 function sheetCls(id,arch){const i=S.items.find(x=>x.id===id);if(!i)return;const s=QSUG[id]||qnSuggestLocal(i)||{field:'صندوق الأفكار',notebook:'للفرز',topic:''};const unsure=s.src==='ai'&&s.conf!=='high';
  openSheet(`<div class="hd"><h2>${unsure?'⚠️ أين أضعها؟':'تصنيف الملاحظة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card" style="font-size:15px;line-height:1.9;white-space:pre-wrap;max-height:150px;overflow:auto">${esc(String(i.text).slice(0,600))}</div>
+ ${AUD_RE.test(i.text)&&(i.media||[]).some(m=>m.k==='aud')?`<button class="btn w" style="margin:0 0 10px" data-act="qn_tx" data-id="${i.id}" data-cls="1">📝 فرّغ التسجيل إلى نص أولاً</button><p class="spnote" style="margin:-4px 0 10px">بعد التفريغ يُقترح العنوان والمكان من مضمون الكلام.</p>`:''}
  ${unsure?`<p class="muted" style="margin:0 0 6px">الذكاء غير متأكد. اختر أحد الاقتراحات أو حدّد مكاناً آخر، وسيتعلم من اختيارك.</p>${altChips(s,'cls_pick',id)}`:s.why?`<div class="spnote" style="margin:0 0 10px">${s.src==='ai'?'🤖 سبب الاختيار (ثقة عالية)':s.src==='rule'?'📏 قاعدة ثابتة':s.src==='manual'?'✋ تصنيفك':'🔤 تقدير بالكلمات'}: ${esc(s.why)}</div>`:''}
  <div class="card"><label class="l" style="margin-top:0">المكتبة</label><select id="k_field" class="f">${SHELVES.filter(d=>!(d.n===VAULT_LIB&&!VAULT.open)).map(d=>`<option ${d.n===s.field?'selected':''}>${esc(d.n)}</option>`).join('')}</select>
  <label class="l">الرف</label><select id="k_nb" class="f">${nbOpts(s.field,s.notebook||'')}</select>
@@ -243,7 +244,7 @@ function sheetClsRules(){const st=[
  <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn s" data-act="cons_lib" data-f="">📜 الدستور</button><button class="btn g" data-act="mv_open">🧭 سجل النقل</button><button class="btn g" data-act="aud_open">🔍 مراجعة الاتساق</button></div>
  <div class="muted" style="font-size:13px;margin-top:10px">أمثلة التصحيح المحفوظة: ${(PREFS.clsEx||[]).length}${(PREFS.clsEx||[]).length?` · <a class="lnk" data-act="cls_forget">مسحها</a>`:''}</div>`)}
 function qnList(){const q=S.items.filter(isQuick).slice().reverse();if(!q.length)return '';
- return `<div class="sec"><span>ملاحظات بانتظار الأرشفة (${q.length})</span></div>${q.slice(0,6).map(i=>`<div class="card qni">${AUD_RE.test(i.text)?'':`<div class="qnx" data-act="open" data-id="${i.id}">${esc(String(i.text).slice(0,180))}${String(i.text).length>180?'…':''}</div>`}${(i.media||[]).filter(m=>m.k==='aud').map(m=>`<div class="maud">🎙️ <audio controls preload="metadata" data-sp="${esc(m.p)}"></audio>${m.d?`<span>${fmtDur(m.d)}</span>`:''}</div>`).join('')}
+ return `<div class="sec"><span>ملاحظات بانتظار الأرشفة (${q.length})</span></div>${q.slice(0,6).map(i=>`<div class="card qni">${AUD_RE.test(i.text)?'':`<div class="qnx" data-act="open" data-id="${i.id}">${esc(String(i.text).slice(0,180))}${String(i.text).length>180?'…':''}</div>`}${(i.media||[]).filter(m=>m.k==='aud').map(m=>`<div class="maud">🎙️ <audio controls preload="metadata" data-sp="${esc(m.p)}"></audio>${m.d?`<span>${fmtDur(m.d)}</span>`:''}</div>${txBtn(m.p)}`).join('')}
  <div class="qnf"><span class="qnd">← ${qnDest(i.id)}</span><span class="qna"><button class="qib" data-act="qn_cp" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="qn_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button><button class="btn s" data-act="qn_arch" data-id="${i.id}">${ic('spark')} أرشفة ونقل</button></span></div></div>`).join('')}${q.length>6?`<div class="spnote" style="text-align:center">و${q.length-6} أخرى في صندوق الأفكار › ${QN_NB}</div>`:''}`}
 function qnBox(){return `<div class="card qn"><textarea id="qn_t" class="qnt" rows="2" placeholder="دوّن فكرة أو ملاحظة سريعة…">${esc(S.qdraft||'')}</textarea>
  <div class="qnb"><button class="qmic ${REC?'on':''}" data-act="qn_mic" aria-label="تسجيل ملاحظة صوتية">${ic('mic')}</button><span class="qhint">${REC?'● '+fmtDur((Date.now()-REC.t0)/1000)+' — اضغط للإيقاف والحفظ':'سجّل ملاحظة صوتية أو اكتب'}</span><button class="btn s" data-act="qn_save">حفظ</button></div></div>
@@ -311,3 +312,24 @@ function qnApply(id){const i=S.items.find(x=>x.id===id);if(!i)return;const j=arc
  delete QSUG[id];qsSave();save();closeSheet();render();
  toast(`نُقلت إلى ${i.field}${i.notebook?' › '+i.notebook:''} ✓ — للتراجع اضغط هنا`);const te=$('#toast');te.style.pointerEvents='auto';te.onclick=()=>{qnUndo();te.onclick=null};clearTimeout(toast.t);toast.t=setTimeout(()=>{te.classList.remove('on');te.style.pointerEvents='';te.onclick=null},5000)}
 function qnUndo(){const te=$('#toast');te.style.pointerEvents='';if(!archUndo)return;const i=S.items.find(x=>x.id===archUndo.id);if(i){Object.assign(i,archUndo.prev);save();render();toast('أُعيدت الملاحظة كما كانت')}archUndo=null}
+
+/* تفريغ الملاحظات الصوتية عند الطلب (v2.33) — عبر خدمة التفريغ نفسها في المحاضرات (ElevenLabs) */
+const QTX={};
+function txItemOf(p){return S.items.find(i=>(i.media||[]).some(m=>m.k==='aud'&&m.p===p))}
+function txBtn(p){const i=txItemOf(p);if(!i)return '';const st=QTX[i.id];if(st==='run')return `<div class="txb run">⏳ يفرّغ التسجيل…</div>`;
+ const m=(i.media||[]).find(x=>x.k==='aud'&&x.p===p);if((m&&m.tx)||/🎙 التفريغ:/.test(i.text))return '';return `<button class="txb" data-act="qn_tx" data-id="${i.id}">📝 فرّغ النص</button>`}
+async function qnTx(id){const i=S.items.find(x=>x.id===id);if(!i||QTX[id]==='run')return false;const a=(i.media||[]).find(m=>m.k==='aud');if(!a){toast('لا تسجيل صوتياً في هذه الفائدة');return false}
+ if(!cloud||!user){toast('التفريغ يحتاج تسجيل الدخول');return false}
+ QTX[id]='run';txPaint();
+ try{const {data:su,error:se}=await sb.storage.from('media').createSignedUrls([a.p],3600);if(se)throw new Error(se.message);
+  const {data}=await sb.auth.getSession();const ext=(a.p.split('.').pop()||'m4a').toLowerCase(),mime=ext==='m4a'||ext==='mp4'?'audio/mp4':ext==='ogg'?'audio/ogg':ext==='mp3'?'audio/mpeg':'audio/webm';
+  const r=await fetch('/api/lect',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify({op:'stt',urls:[su[0].signedUrl],name:'note.'+ext,mime})});
+  const j=await r.json().catch(()=>({error:'رد غير مفهوم ('+r.status+')'}));if(!r.ok)throw new Error(j.error==='NO_KEY'?'مفتاح خدمة التفريغ غير مضبوط':j.error||'تعذّر التفريغ');
+  const txt=(j.segs&&j.segs.length?j.segs.map(p=>p.x).join('\n\n'):(j.text||'')).trim();
+  if(!txt){QTX[id]='';txPaint();toast('لم يُسمع كلام واضح في التسجيل');return false}
+  if(AUD_RE.test(i.text))i.text=txt;else i.text=String(i.text).trim()+'\n\n🎙 التفريغ:\n'+txt;
+  if(/^ملاحظة صوتية \(/.test(i.title||'')){let t=autoTitle(txt);if(!t||t.length<12){const w=txt.replace(/\s+/g,' ').replace(/^[^:：]{0,12}[:：]\s*/,'').split(' ');t=w.slice(0,8).join(' ')+(w.length>8?'…':'')}i.title=t}a.tx=1;i.updated=Date.now();
+  QTX[id]='';if(typeof QSUG!=='undefined'&&QSUG[id]&&QSUG[id].src!=='manual'){delete QSUG[id];try{qsSave()}catch(e){}}
+  save();render();txPaint();toast('✓ فُرّغ التسجيل');if(i.notebook===QN_NB){try{qnClassify(id)}catch(e){}}return true}
+ catch(e){QTX[id]='';txPaint();toast('تعذّر التفريغ: '+(e.message||e));return false}}
+function txPaint(){try{if(S.tab==='home'&&typeof qnRefresh==='function')qnRefresh()}catch(e){}document.querySelectorAll('#sheet .txb').forEach(b=>{const p=b.previousElementSibling&&b.previousElementSibling.querySelector('audio');if(p){b.outerHTML=txBtn(p.dataset.sp)||''}})}
