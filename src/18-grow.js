@@ -19,7 +19,7 @@ const GR_EV={
  rev:'كلما زادت متابعة التقدّم زاد بلوغ الأهداف، ويزيد الأثر إذا سُجّلت المتابعة (Harkin et al., 2016، 138 دراسة). وقال عمر رضي الله عنه: «حاسبوا أنفسكم قبل أن تُحاسَبوا» (ابن الجوزي، القصاص والمذكرين).',
  jr:'كتابة النِّعم أسبوعياً رفعت التفاؤل والرضا عن الحياة (Emmons & McCullough, 2003)، والكتابة التعبيرية أثرها صغير لكنه ثابت (Guo, 2023: g = −0.12).'};
 const grD=(t)=>ymd(t||Date.now());
-function grSt(){PREFS.grow=PREFS.grow||{};const G=PREFS.grow;G.goals=G.goals||[];G.habits=G.habits||[];G.log=G.log||{};G.revs=G.revs||[];G.cfg=Object.assign({revDay:5,evH:21,rem:true,revRem:true,grat:'w'},G.cfg||{});
+function grSt(){PREFS.grow=PREFS.grow||{};const G=PREFS.grow;G.goals=G.goals||[];G.habits=G.habits||[];G.log=G.log||{};G.revs=G.revs||[];G.cfg=G.cfg||{};{const D={revDay:5,evH:21,rem:true,revRem:true,grat:'w'};for(const k in D)if(!(k in G.cfg))G.cfg[k]=D[k]}
  if(!G.sp){G.sp=GR_SP.map(([id,ic,t,kind,unit,tgt,sc])=>({id,ic,t,kind,unit,tgt,sc,on:GR_SP_DEF.includes(id)}))}
  G.kh=G.kh||{on:false,cur:1,end:'',start:''};return G}
 function grLog(d){const G=grSt(),k=d||grD();G.log[k]=G.log[k]||{h:{},s:{}};G.log[k].h=G.log[k].h||{};G.log[k].s=G.log[k].s||{};return G.log[k]}
@@ -216,6 +216,7 @@ Object.assign(A,{
  gr_cfg:()=>{const C=grSt().cfg;C.revDay=+$('#grc_rd').value;C.evH=+$('#grc_eh').value;C.rem=$('#grc_rem').checked;C.revRem=$('#grc_rr').checked;C.amT=$('#grc_am').value||'06:30';C.pmT=$('#grc_pm').value||'17:00';C.adhRem=$('#grc_adh').checked;grSave();toast('✓ حُفظت إعدادات النمو الشخصي');if(typeof pushSyncSoon==='function')pushSyncSoon(500);sheetSettings('grow')}});
 
 /* إعدادات القسم في صفحة الإعدادات */
+const lk0=(v,t)=>`<button class="btn g" data-act="gr_go" data-v="${v}">${t}</button>`;
 function setGrowBody(){const C=grSt().cfg,wd=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  const lk=(v,t,d)=>`<div class="card"><b>${t}</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">${d}</div><button class="btn g" data-act="gr_go" data-v="${v}">فتح</button></div>`;
  return `<div class="card"><b>⏰ التذكيرات</b>
@@ -227,7 +228,7 @@ function setGrowBody(){const C=grSt().cfg,wd=['الأحد','الاثنين','ا�
   <label class="pchk"><input type="checkbox" id="grc_rr" ${C.revRem?'checked':''}> تذكير بالمراجعة الأسبوعية</label>
   <small class="muted">تصل على الهاتف ضمن فئة «⭐ المهم فقط» في إشعارات الهاتف.</small>
   <button class="btn w" style="margin-top:10px" data-act="gr_cfg">✓ احفظ</button></div>
- ${lk('sp','📿 الأوراد وخطة الختمة','اختيار الأوراد وأهدافها وجداولها، وخطة الختمة.')}${lk('hl','💚 الصحة','الوزن والنوم والرياضة والأدوية، والربط بـ«صحة أبل»، وأهدافها وتذكيراتها.')}${lk('hab','🔁 العادات','إضافة العادات وتعديلها وأرشفتها.')}${lk('goals','🎯 الأهداف','الأهداف القائمة والمبلوغة.')}`}
+ ${lk('sp','📿 الأوراد وخطة الختمة','اختيار الأوراد وأهدافها وجداولها، وخطة الختمة.')}<div class="card"><b>💚 قسم الصحة</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">${grSt().cfg.hlOn?'مفعَّل: الوزن والنوم والرياضة والأدوية والربط بـ«صحة أبل».':'معطَّل: تتابع صحتك وأدويتك في تطبيقات الآيفون. يبقى القسم جاهزاً في التطبيق، ولا تُرسل تنبيهات الأدوية ولا الوزن.'}</div><div class="row" style="gap:8px">${grSt().cfg.hlOn?lk0('hl','فتح'):''}<button class="btn g" data-act="gr_hlon">${grSt().cfg.hlOn?'تعطيل القسم':'تفعيل القسم'}</button></div></div>${lk('hab','🔁 العادات','إضافة العادات وتعديلها وأرشفتها.')}${lk('goals','🎯 الأهداف','الأهداف القائمة والمبلوغة.')}`}
 
 /* إشعارات الهاتف: يُستدعى من جدولة 07c ضمن فئة «المهم» */
 function growPush(out,now){try{const G=grSt(),C=G.cfg;if(C.rem){for(let i=0;i<3;i++){const t=now+i*DAY,at=pushAt(t,+C.evH||21);if(at<now-600e3)continue;const P=i===0?grDayPct(t):{k:0,n:grSpOn(t).length+grHabOn(t).length};if(!P||!P.n||(i===0&&P.k>=P.n))continue;

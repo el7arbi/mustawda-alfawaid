@@ -4,7 +4,7 @@ const HL_EV={sleep:'يُوصى للبالغين بالنوم 7 ساعات فأك
  ex:'يُوصى للبالغين بـ150–300 دقيقة أسبوعياً من النشاط المعتدل، مع تمارين تقوية العضلات يومين أو أكثر (منظمة الصحة العالمية، 2020).',
  steps:'انخفض خطر الوفاة مع زيادة الخطوات حتى نحو 8,000–10,000 خطوة يومياً لمن دون الستين، و6,000–8,000 لمن فوقها (Paluch et al., 2022، 15 دراسة).'};
 const HL_EXT=[['🚶','مشي'],['🏃','جري'],['🏊','سباحة'],['🚴','دراجة'],['🏋️','تمارين قوة'],['🧘','إطالة'],['⚽','رياضة جماعية'],['💪','أخرى']];
-function hlSt(){const G=grSt();G.hl=G.hl||{};const H=G.hl;H.cfg=Object.assign({h:'',wT:'',sleepT:7,stepsT:8000,exT:150,wDay:5,wH:8,sleepAl:true,wRem:true,medRem:true},H.cfg||{});H.w=H.w||[];H.days=H.days||{};H.meds=H.meds||[];H.mlog=H.mlog||{};return H}
+function hlSt(){const G=grSt();G.hl=G.hl||{};const H=G.hl;H.cfg=H.cfg||{};{const D={h:'',wT:'',sleepT:7,stepsT:8000,exT:150,wDay:5,wH:8,sleepAl:true,wRem:true,medRem:false};for(const k in D)if(!(k in H.cfg))H.cfg[k]=D[k]}H.w=H.w||[];H.days=H.days||{};H.meds=H.meds||[];H.mlog=H.mlog||{};return H}
 function hlDay(d){const H=hlSt(),k=d||grD();H.days[k]=H.days[k]||{};return H.days[k]}
 const hlN=(v,f=1)=>v==null||v===''?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:f});
 function hlLastW(){const W=hlSt().w;return W.length?W.slice().sort((a,b)=>a.d<b.d?1:-1)[0]:null}
@@ -13,7 +13,8 @@ function hlWeek(k){const H=hlSt();let s=0,n=0;for(let i=0;i<7;i++){const D=H.day
 function hlSub(){const w=hlLastW(),s=hlDay(grD(Date.now()-DAY)).sleep??hlDay().sleep;return [w?hlN(w.kg)+' كغ':'',s!=null?'نوم '+hlN(s)+' س':'',VAULT.open&&hlSt().meds.length?hlSt().meds.filter(m=>m.on!==false).length+' دواء':''].filter(Boolean).join(' · ')||'الوزن والنوم والرياضة والأدوية'}
 /* الأدوية المستحقة اليوم */
 function hlDoses(t){const H=hlSt(),d=grD(t),L=H.mlog[d]||{},out=[];H.meds.filter(m=>m.on!==false&&grDue(m,t)).forEach(m=>(m.times&&m.times.length?m.times:['']).forEach(tm=>out.push({m,tm,k:m.id+'@'+tm,done:!!L[m.id+'@'+tm]})));return out.sort((a,b)=>a.tm<b.tm?-1:1)}
-function hlMini(){const H=hlSt(),y=hlDay(grD(Date.now()-DAY)),td=hlDay(),w=hlLastW(),ds=VAULT.open?hlDoses(Date.now()):[],sl=td.sleep??y.sleep;
+const hlOn=()=>!!grSt().cfg.hlOn;
+function hlMini(){if(!hlOn())return '';const H=hlSt(),y=hlDay(grD(Date.now()-DAY)),td=hlDay(),w=hlLastW(),ds=VAULT.open?hlDoses(Date.now()):[],sl=td.sleep??y.sleep;
  return `<div class="card"><div class="grct"><b>💚 الصحة</b><button class="grlnk" data-act="gr_sec" data-p="hl">الكل</button></div>
  <div class="hlq"><button data-act="hl_log" data-k="sleep"><span>😴</span><b>${hlN(sl)}</b><small>ساعات النوم</small></button><button data-act="hl_log" data-k="steps"><span>👣</span><b>${hlN(td.steps??y.steps,0)}</b><small>خطوة</small></button><button data-act="hl_log" data-k="ex"><span>🏃</span><b>${hlN(hlWeek('ex').s,0)}</b><small>دقيقة هذا الأسبوع</small></button><button data-act="hl_log" data-k="w"><span>⚖️</span><b>${w?hlN(w.kg):'—'}</b><small>الوزن</small></button></div>
  ${ds.length?`<div class="hlmeds">${ds.map(x=>`<button class="grrow ${x.done?'ok':''}" data-act="hl_md" data-k="${esc(x.k)}"><span class="gri">💊</span><span class="grt"><b>${esc(x.m.t)}</b><small>${esc([x.tm,x.m.dose].filter(Boolean).join(' · '))}</small></span><span class="grchk">${x.done?'✓':''}</span></button>`).join('')}</div>`:''}</div>`}
@@ -80,7 +81,7 @@ var HLK={st:null,tok:''};
 function hlLinkCard(){const s=HLK.st;return `<div class="card hllink"><div class="grct"><b>⌚ الربط بـ«صحة أبل»</b><button class="grlnk" data-act="hl_link">${s&&s.on?'الإعداد':'اربط الآن'}</button></div>
  <div class="spnote" style="margin-top:0">${s&&s.on?(s.last_in?'آخر وصول: '+esc(new Date(s.last_in).toLocaleString('ar-AE',{weekday:'long',hour:'numeric',minute:'2-digit'}))+' · '+s.n_in+' مرة':'الرمز جاهز، ولم تصل بيانات بعد. أكمل خطوات الاختصار.'):'اختصار آيفون يرسل كل صباح النوم والخطوات والتمارين والوزن من «صحة أبل»، ومن الساعة والميزان إن كانا يكتبان فيها.'}</div></div>`}
 async function hlStatus(){if(!cloud||!user)return;try{const {data}=await sb.rpc('hl_status');HLK.st=data||{on:false}}catch(e){HLK.st=HLK.st||null}}
-async function hlPull(){if(!cloud||!user)return;try{const since=grD(Date.now()-60*DAY);const {data,error}=await sb.from('hl_in').select('*').gte('d',since);if(error)throw error;const H=hlSt();let ch=0;
+async function hlPull(){if(!cloud||!user||!hlOn())return;try{const since=grD(Date.now()-60*DAY);const {data,error}=await sb.from('hl_in').select('*').gte('d',since);if(error)throw error;const H=hlSt();let ch=0;
  (data||[]).forEach(r=>{const D=hlDay(r.d);D.ap=D.ap||{};[['steps','steps'],['sleep_h','sleep'],['ex_min','ex'],['kcal','kcal']].forEach(([a,b])=>{if(r[a]==null)return;const mine=D[b]!=null&&!D.ap[b];if(!mine&&+D[b]!==+r[a]){D[b]=+r[a];D.ap[b]=1;ch=1}});
   if(r.weight!=null&&!H.w.some(x=>x.d===r.d)){H.w.push({d:r.d,kg:+r.weight,src:'apple'});ch=1}});
  if(ch)grSave();await hlStatus();if(S.tab==='grow')render()}catch(e){}}
@@ -117,10 +118,14 @@ Object.assign(A,{
 /* تذكيرات الصحة والأدوية والأذكار والعادات (فئة «المهم فقط») */
 function growPush2(out,now){try{const G=grSt(),C=G.cfg,H=hlSt(),HC=H.cfg,at=(t,hm)=>{const [h,m]=String(hm).split(':').map(Number);return pushAt(t,h||0,m||0)};
  for(let i=0;i<3;i++){const t=now+i*DAY,d=grD(t),L=G.log[d]||{h:{},s:{}};
-  if(HC.medRem)hlDoses(t).forEach(x=>{if(!x.tm||x.done)return;const a=at(t,x.tm);if(a<now-600e3)return;out.push({k:'c:gr:med:'+x.k+':'+d,cat:'imp',at:a,exp:a+3*3600e3,t:'💊 حان موعد دوائك',b:'سجّل الجرعة في «النمو الشخصي ← الصحة»',u:'/?go=grow'})});
+  if(hlOn()&&HC.medRem)hlDoses(t).forEach(x=>{if(!x.tm||x.done)return;const a=at(t,x.tm);if(a<now-600e3)return;out.push({k:'c:gr:med:'+x.k+':'+d,cat:'imp',at:a,exp:a+3*3600e3,t:'💊 حان موعد دوائك',b:'سجّل الجرعة في «النمو الشخصي ← الصحة»',u:'/?go=grow'})});
   if(C.adhRem!==false)[['am',C.amT||'06:30','📿 أذكار الصباح','حصّن يومك بأذكار الصباح'],['pm',C.pmT||'17:00','📿 أذكار المساء','وقت أذكار المساء']].forEach(([id,tm,ti,b])=>{const x=G.sp.find(y=>y.id===id);if(!x||!x.on||(L.s||{})[id])return;const a=at(t,tm);if(a<now-600e3)return;out.push({k:'c:gr:adh:'+id+':'+d,cat:'imp',at:a,exp:a+4*3600e3,t:ti,b,u:'/?go=grow'})});
   G.habits.filter(h=>!h.arch&&h.at&&grDue(h,t)&&!(L.h||{})[h.id]).forEach(h=>{const a=at(t,h.at);if(a<now-600e3)return;out.push({k:'c:gr:hb:'+h.id+':'+d,cat:'imp',at:a,exp:pushAt(t,23,59),t:(h.ic||'🔁')+' '+h.t,b:h.tiny?'ابدأ بالنسخة الصغيرة: '+h.tiny:'حان وقت عادتك',u:'/?go=grow'})});
-  if(HC.wRem&&new Date(t).getDay()===+HC.wDay&&!H.w.some(w=>w.d===d)){const a=pushAt(t,+HC.wH||8);if(a>=now-600e3)out.push({k:'c:gr:wt:'+d,cat:'imp',at:a,exp:pushAt(t,13),t:'⚖️ وزن الأسبوع',b:'سجّل وزنك صباحاً قبل الأكل',u:'/?go=grow'})}}
+  if(hlOn()&&HC.wRem&&new Date(t).getDay()===+HC.wDay&&!H.w.some(w=>w.d===d)){const a=pushAt(t,+HC.wH||8);if(a>=now-600e3)out.push({k:'c:gr:wt:'+d,cat:'imp',at:a,exp:pushAt(t,13),t:'⚖️ وزن الأسبوع',b:'سجّل وزنك صباحاً قبل الأكل',u:'/?go=grow'})}}
 }catch(e){}}
 {const _gp=growPush;growPush=function(out,now){_gp(out,now);growPush2(out,now)}}
 {const _gs=A.gr_sec;A.gr_sec=d=>{_gs(d);if(d.p==='hl'){hlPull()}}}
+
+/* قسم الصحة معطَّل افتراضياً (يحيى يتابع الصحة والأدوية في تطبيقات الآيفون)، ويُفعَّل من إعدادات النمو الشخصي */
+{const i=GR_SECS.findIndex(x=>x[0]==='hl');if(i>=0){const H=GR_SECS.splice(i,1)[0];const _v=vGrow;vGrow=function(){const k=GR_SECS.findIndex(x=>x[0]==='rev');if(hlOn()&&!GR_SECS.some(x=>x[0]==='hl'))GR_SECS.splice(k<0?GR_SECS.length:k,0,H);if(!hlOn()){const j=GR_SECS.findIndex(x=>x[0]==='hl');if(j>=0)GR_SECS.splice(j,1);if(S.grSec==='hl')S.grSec=''}return _v()}}}
+A.gr_hlon=d=>{grSt().cfg.hlOn=!grSt().cfg.hlOn;grSave();sheetSettings('grow');toast(grSt().cfg.hlOn?'فُعِّل قسم الصحة':'عُطِّل قسم الصحة')};
