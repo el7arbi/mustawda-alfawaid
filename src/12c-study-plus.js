@@ -6,7 +6,7 @@ const ACAL_K={reg:['🗂','التسجيل'],add:['➕','الحذف والإضا�
 function uniProgs(){return ((PREFS.study||{}).progs)||[]}
 function uniSelP(){const P=uniProgs();let p=P.find(x=>x.id===S.uniP);if(!p)p=P.find(x=>!x.thesis)||P[0];return p}
 function uniSwitch(){const P=uniProgs();if(P.length<2)return '';const cur=uniSelP();
- return `<div class="uniswitch">${P.map(p=>`<button class="${p===cur?'on':''}" data-act="uni_p" data-id="${p.id}"><span>${p.thesis?'⚖️':'🎓'}</span><b>${esc(p.deg||'')}</b><small>${esc(p.uni||'')}</small></button>`).join('')}</div>`}
+ return `<div class="uniswitch">${P.map(p=>`<button class="${p===cur?'on':''}" data-act="uni_p" data-id="${p.id}"><span class="usl">${uniLogo(p)}</span><b>${esc(p.deg||'')}</b><small>${esc(p.uni||'')}</small></button>`).join('')}</div>${P.some(p=>!p.logo)?`<button class="ulnk" data-act="uni_logo">🖼 أضف شعار الجامعة</button>`:''}`}
 function yrsAr(n){n=+n;return n===1?'سنة':n===2?'سنتين':n>=3&&n<=10?n+' سنوات':n+' سنة'}
 function phdOf(p){if(!p.phd)p.phd={};const d=p.phd;d.parts=d.parts||[];d.meets=d.meets||[];d.refs=d.refs||[];d.proc=d.proc||PHD_PROC.map(([k,t])=>({k,t,st:'todo',d:''}));if(!d.proc.some(x=>x.k==='pubs')){const i=d.proc.findIndex(x=>x.k==='prog');d.proc.splice(i<0?d.proc.length:i+1,0,{k:'pubs',t:'نشر بحثين محكّمين أو قبولهما للنشر',st:'todo',d:''})}d.pubs=d.pubs||[];d.pubReq=d.pubReq||2;{const ok=d.pubs.filter(x=>x.st==='acc'||x.st==='pub'),pr=d.proc.find(x=>x.k==='pubs');if(pr&&ok.length>=d.pubReq&&pr.st!=='done'){pr.st='done';pr.d=pr.d||ok.map(x=>x.d||'').filter(Boolean).sort().pop()||'';pr.n=pr.n||'استُوفي الشرط: '+(ok.length===2?'بحثان':ok.length+' أبحاث')+' مقبولة أو منشورة'}}d.minY=d.minY||2;d.maxY=d.maxY===undefined?5:d.maxY;d.goal=d.goal||300;return d}
 function phdLeaves(d){const L=[];d.parts.forEach(pt=>{if(!(pt.ch||[]).length){L.push(pt);return}pt.ch.forEach(ch=>{if(!(ch.sec||[]).length){L.push(ch);return}ch.sec.forEach(s=>L.push(s))})});return L}
@@ -61,6 +61,7 @@ function phdPath(d,path){const ix=String(path).split('.').map(Number);let n=d.pa
 function phdParent(d,path){const ix=String(path).split('.').map(Number);if(ix.length===1)return {arr:d.parts,i:ix[0]};const a=phdPath(d,ix.slice(0,-1).join('.'));return {arr:ix.length===2?a.ch:a.sec,i:ix[ix.length-1]}}
 function sheetPhdSet(p){const d=phdOf(p);openSheet(`<div class="hd"><h2>⚙️ بيانات الرسالة</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  <label class="l" style="margin-top:0">عنوان الرسالة</label><textarea id="ps_t" class="f" rows="3">${esc(d.title||'')}</textarea>
+ <label class="l">العنوان المختصر (يظهر على زر الرسالة)</label><input id="ps_sh" class="f" value="${esc(d.short||'')}" placeholder="${esc(phTitleShort(Object.assign({},d,{short:''})))}">
  <label class="l">المشرف</label><input id="ps_s" class="f" value="${esc(d.sup||'')}"><label class="l">صفة المشرف</label><input id="ps_st" class="f" value="${esc(d.supT||'')}"><label class="l">وسيلة التواصل</label><input id="ps_sc" class="f" dir="ltr" value="${esc(d.supC||'')}">
  <label class="l">تاريخ موافقة مجلس الكلية على التسجيل</label><small class="mut" style="display:block;margin:-2px 0 6px;font-size:12px">تُحسب مدة التسجيل من هذا التاريخ، ولا تُناقش الرسالة قبل مضي سنتين منه، وتُنهى خلال خمس سنوات ما لم يُبقِ مجلس الكلية التسجيل مدة أخرى (المادتان 46 و47 من لائحة الدراسات العليا بكلية الحقوق - جامعة القاهرة).</small><input id="ps_r" class="f" type="date" value="${esc(d.reg||'')}">
  <div class="two"><div><label class="l">الحد الأدنى قبل المناقشة (سنوات)</label><input id="ps_min" class="f" inputmode="decimal" value="${d.minY||2}"></div><div><label class="l">المدة القصوى (سنوات)</label><input id="ps_max" class="f" inputmode="decimal" value="${d.maxY||''}"></div></div>
@@ -153,7 +154,7 @@ Object.assign(A,{
  uni_p:d=>{S.uniP=d.id;S.crs=null;render();window.scrollTo(0,0)},
  ph_go:d=>{S.phSec=d.v;render();window.scrollTo(0,0)},
  ph_set:()=>{const p=uniSelP();if(p)sheetPhdSet(p)},
- ph_setok:d=>{const p=uniProgs().find(x=>x.id===d.id);if(!p)return;const x=phdOf(p),v=s=>$(s).value.trim();x.title=v('#ps_t');x.sup=v('#ps_s');x.supT=v('#ps_st');x.supC=v('#ps_sc');x.reg=v('#ps_r');x.minY=parseFloat(finDigits(v('#ps_min')))||2;x.maxY=parseFloat(finDigits(v('#ps_max')))||0;x.defense=v('#ps_d');x.goal=parseInt(finDigits(v('#ps_g')))||300;x.drive=v('#ps_dr');prefsSave();closeSheet();render();toast('حُفظت بيانات الرسالة ✓')},
+ ph_setok:d=>{const p=uniProgs().find(x=>x.id===d.id);if(!p)return;const x=phdOf(p),v=s=>$(s).value.trim();x.title=v('#ps_t');x.short=v('#ps_sh');x.sup=v('#ps_s');x.supT=v('#ps_st');x.supC=v('#ps_sc');x.reg=v('#ps_r');x.minY=parseFloat(finDigits(v('#ps_min')))||2;x.maxY=parseFloat(finDigits(v('#ps_max')))||0;x.defense=v('#ps_d');x.goal=parseInt(finDigits(v('#ps_g')))||300;x.drive=v('#ps_dr');prefsSave();closeSheet();render();toast('حُفظت بيانات الرسالة ✓')},
  ph_st:(d,el)=>{const p=uniSelP(),x=phdOf(p),n=phdPath(x,d.path);if(!n)return;n.st=el.value;prefsSave();render()},
  ph_nmenu:d=>sheetPhdNode(uniSelP(),d.path,+d.lv),
  ph_nren:d=>{const p=uniSelP(),n=phdPath(phdOf(p),d.path),t=$('#pn_t').value.trim();if(n&&t){n.t=t;prefsSave();closeSheet();render()}},

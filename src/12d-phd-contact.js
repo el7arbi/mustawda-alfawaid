@@ -124,7 +124,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 /* الأبحاث المحكّمة: شرط النشر قبل تقرير الصلاحية */
 const PUB_ST={sub:['📨','مقدَّم'],rev:['🔍','قيد التحكيم'],acc:['✅','مقبول للنشر'],pub:['📰','منشور']};
 function phdPubs(p,d){const L=d.pubs||[],ok=L.filter(x=>x.st==='acc'||x.st==='pub').length,req=d.pubReq||2;
- return `<div class="card"><div class="phrow"><b>📰 الأبحاث المحكّمة</b><span class="${ok>=req?'pos':''}">${ok>=req?'✓ شرط النشر مستوفى':ok+' من '+req}</span></div>
+ return `<div class="card phpubs"><div class="phrow"><b>📰 الأبحاث المحكّمة</b><span class="${ok>=req?'pos':''}">${ok>=req?'✓ شرط النشر مستوفى':ok+' من '+req}</span></div>
  ${L.map((x,i)=>{const s=PUB_ST[x.st]||PUB_ST.sub,nd=phNode(d,x.part);return `<div class="phpub"><span class="ppst">${s[0]}</span><span><b>${esc(x.t)}</b><small>${esc(s[1])}${x.j?' · '+esc(x.j):''}${x.iss?' · '+esc(x.iss):''}</small>${nd?`<small class="phtag">📑 ${esc(phNodeLbl(nd))}</small>`:''}</span><span class="ppb">${x.url?`<a class="phf" href="${esc(x.url)}" target="_blank" rel="noopener">📎</a>`:''}<button class="phx" data-act="pub_ed" data-i="${i}">✎</button></span></div>`}).join('')||'<p class="spnote">سجّل أبحاثك المحكّمة، ففي لائحة الدراسات العليا بكلية الحقوق شرط نشر بحثين أو قبولهما للنشر قبل تقرير الصلاحية.</p>'}
  <button class="btn g w" style="width:100%;margin-top:8px" data-act="pub_ed">＋ بحث</button></div>`}
 function sheetPhdPub(i){const p=uniSelP(),d=phdOf(p),x=(d.pubs||[])[i]||{st:'sub'},N=phdNodes(d);
