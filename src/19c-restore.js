@@ -58,7 +58,11 @@ function sheetRestore(){const F=RS.files,sn=RS.snap;
  openSheet(`<div class="hd"><h2>⏪ استرجاع واستيراد</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <p class="spnote" style="margin-top:0">نسخ «معين المعرفة» المؤرخة في درايف بتواريخها. اختر نسخة لترى ما سيتغير قبل أي استرجاع.</p>
  ${F===null?`<div class="emp">${RS.msg?esc(RS.msg):'يجلب النسخ من درايف…'}</div>`:F.length?`<div class="card" style="padding:4px 12px">${F.map(f=>`<div class="kv" data-act="rs_pick" data-id="${f.id}" data-n="${esc(f.name)}" style="cursor:pointer"><span><b style="font-weight:600">${esc(rsDate(f.modifiedTime))}</b><br><small class="muted">${esc(rsKind(f.name))} · ${fmtMB(+f.size||0)}</small></span><span>‹</span></div>`).join('')}</div>`:'<div class="emp">لا نسخ مؤرخة بعد. تُحفظ أول نسخة مع النسخ الاحتياطي التالي.</div>'}
- <div class="card"><b>📱 من ملف على الجهاز أو من تطبيق آخر</b><div class="spnote" style="margin-top:2px">يتعرّف على نوع الملف وحده: نسخة «معين المعرفة»، وأوسم نوت aNote ‎(.anb/.zip)، وإيفرنوت ‎(.enex)، وGoogle Keep (من Google Takeout)، وملفات Markdown وTXT وHTML (من Bear وObsidian وNotion وغيرها)، أو ملف zip منها. وترى قبل الاستيراد ما الجديد وما المكرر.</div><button class="btn g" style="margin-top:8px" data-act="rs_file">اختر الملف</button><input type="file" id="rs_f" style="display:none"></div>`)}
+ <div class="card"><b>📥 استيراد من تطبيق آخر</b><div class="spnote" style="margin-top:2px">يُقرأ الملف على جهازك، وترى قبل الاستيراد كل دفتر وما فيه من جديد ومكرر.</div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn g" data-act="rs_anb">📒 من أوسم نوت</button><button class="btn g" data-act="rs_enex">🐘 من إيفرنوت</button></div>
+ <div class="spnote" style="margin-top:8px">أوسم نوت: ملف النسخة الاحتياطية ‎(.anb أو .zip). إيفرنوت: ملف التصدير ‎(.enex) أو zip فيه ملفات enex.</div>
+ <button class="grlnk" style="margin-top:6px" data-act="rs_file">ملف آخر: نسخة «معين المعرفة» أو Google Keep أو Markdown وTXT وHTML</button>
+ <input type="file" id="rs_f" style="display:none"></div>`)}
 async function rsOpen(){RS.snap=null;RS.files=null;RS.msg='';sheetRestore();try{await dAuth();await rsList()}catch(e){RS.files=null;RS.msg='تعذّر الوصول إلى درايف: '+(e.message||e)}sheetRestore()}
 async function rsAddIds(L){const ids=L.map(i=>i.id);try{for(let k=0;k<ids.length;k+=200)await sb.from('fawaid_tomb').delete().in('id',ids.slice(k,k+200))}catch(e){}}
 Object.assign(A,{

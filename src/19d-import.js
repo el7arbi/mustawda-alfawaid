@@ -80,6 +80,11 @@ async function impGo(){if(IMP.run)return;if(!sb||!user){toast('يلزم تسجي
   S.items.push(fix({id:n.id,text:n.text||n.title||'مرفق',title:n.title,field:'صندوق الأفكار',notebook:SORT_SH,topic:n.folder,tags:n.tags||'',type:'أخرى',source_app:n.src,source_ref:IMP.name,created:n.created,next:Date.now(),media}))}
   save();await sync();closeSheet();render();toast(`اكتمل الاستيراد: ${todo.length} ملاحظة${imgs?` · ${imgs} مرفقاً`:''}${fail?` · تعذّر ${fail}`:''}`);IMP.plan=null}
  catch(e){toast('تعذّر: '+(e.message||e))}finally{IMP.run=false}}
+async function impKindOk(x,want){if(!want)return;const lo=(x.name||'').toLowerCase(),h=new Uint8Array(await x.slice(0,4).arrayBuffer()),zip=h[0]===0x50&&h[1]===0x4b;
+ if(want==='anb'){if(!zip||!(await zipList(x)).some(e=>/\.anote$/i.test(e.name)))throw new Error('هذا ليس ملف نسخة من أوسم نوت. اختر ملف النسخة الاحتياطية ‎(.anb أو .zip)')}
+ else if(want==='enex'){const ok=zip?(await zipList(x)).some(e=>/\.enex$/i.test(e.name)):(/\.enex$/.test(lo)||/<en-export/i.test(await x.slice(0,3000).text()));if(!ok)throw new Error('هذا ليس ملف تصدير من إيفرنوت. اختر ملف ‎.enex')}}
+function impPick(want){const f=$('#rs_f');if(!f)return;f.accept=want==='anb'?'.anb,.zip,application/zip':want==='enex'?'.enex,.zip,application/zip,text/xml':'';
+ f.onchange=async()=>{const x=f.files[0];f.value='';if(!x)return;try{await impKindOk(x,want);if(want!=='anb'){IMP.plan=null;sheetImp()}await impAny(x)}catch(e){const s=$('#imp_st');if(s)s.textContent=e.message||String(e);toast(e.message||String(e))}};f.click()}
 Object.assign(A,{
- rs_file:()=>{const f=$('#rs_f');if(!f)return;f.onchange=async()=>{const x=f.files[0];f.value='';if(!x)return;IMP.plan=null;sheetImp();try{await impAny(x)}catch(e){const s=$('#imp_st');if(s)s.textContent=e.message||String(e);toast(e.message||String(e))}};f.click()},
+ rs_file:()=>impPick(''),rs_anb:()=>impPick('anb'),rs_enex:()=>impPick('enex'),
  imp_go:()=>impGo()});
