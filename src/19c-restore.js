@@ -59,7 +59,7 @@ function sheetRestore(){const F=RS.files,sn=RS.snap;
  <p class="spnote" style="margin-top:0">نسخ «معين المعرفة» المؤرخة في درايف بتواريخها. اختر نسخة لترى ما سيتغير قبل أي استرجاع.</p>
  ${F===null?`<div class="emp">${RS.msg?esc(RS.msg):'يجلب النسخ من درايف…'}</div>`:F.length?`<div class="card" style="padding:4px 12px">${F.map(f=>`<div class="kv" data-act="rs_pick" data-id="${f.id}" data-n="${esc(f.name)}" style="cursor:pointer"><span><b style="font-weight:600">${esc(rsDate(f.modifiedTime))}</b><br><small class="muted">${esc(rsKind(f.name))} · ${fmtMB(+f.size||0)}</small></span><span>‹</span></div>`).join('')}</div>`:'<div class="emp">لا نسخ مؤرخة بعد. تُحفظ أول نسخة مع النسخ الاحتياطي التالي.</div>'}
  <div class="card"><b>📥 استيراد من تطبيق آخر</b><div class="spnote" style="margin-top:2px">يُقرأ الملف على جهازك، وترى قبل الاستيراد كل دفتر وما فيه من جديد ومكرر.</div>
- <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn g" data-act="rs_anb">📒 من أوسم نوت</button><button class="btn g" data-act="rs_enex">🐘 من إيفرنوت</button></div>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn g" data-act="rs_anb"><img class="appic" src="/img/ic-anote.png" alt="">من أوسم نوت</button><button class="btn g" data-act="rs_enex"><img class="appic" src="/img/ic-evernote.png" alt="">من إيفرنوت</button></div>
  <div class="spnote" style="margin-top:8px">أوسم نوت: ملف النسخة الاحتياطية ‎(.anb أو .zip). إيفرنوت: ملف التصدير ‎(.enex) أو zip فيه ملفات enex.</div>
  <button class="grlnk" style="margin-top:6px" data-act="rs_file">ملف آخر: نسخة «معين المعرفة» أو Google Keep أو Markdown وTXT وHTML</button>
  <input type="file" id="rs_f" style="display:none"></div>`)}
