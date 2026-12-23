@@ -86,9 +86,9 @@ async function pushSaveCfg(){const C=PUSH.cfg;if(!C)return;const cats={};PUSH_CA
  const {error}=await sb.from('push_cfg').update({cats,quiet:q,lec,det,updated:new Date().toISOString()}).eq('user_id',user.id);if(error){toast('تعذّر الحفظ: '+error.message);return}
  Object.assign(C,{cats,quiet:q,lec,det});toast('✓ حُفظت إعدادات الإشعارات');await pushSync();sheetPush()}
 async function pushUpcoming(){try{const {data}=await sb.from('push_queue').select('title,at,cat').is('sent_at',null).gte('at',new Date().toISOString()).order('at').limit(6);PUSH.up=data||[]}catch(e){PUSH.up=[]}}
-async function sheetPushOpen(){openSheet(`<div class="hd"><h2>📲 إشعارات الهاتف</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="emp"><b>…</b></div>`);
- await pushLoadCfg();PUSH.sub=await pushDevSub();if(PUSH.cfg){await pushCheck();if(PUSH.st&&PUSH.st.match){await pushSync();await pushUpcoming()}}sheetPush()}
-function sheetPush(){const C=PUSH.cfg,st=PUSH.st||{},sub=PUSH.sub,perm=window.Notification?Notification.permission:'',ok=pushOK(),ios=pushIOS(),sa=pushStandalone();
+async function sheetPushOpen(){PUSH.ld=1;PUSH.ldT=Date.now();if(!$('#sheet .hd[data-set=ntf]'))sheetSettings('ntf');
+ await pushLoadCfg();PUSH.sub=await pushDevSub();if(PUSH.cfg){await pushCheck();if(PUSH.st&&PUSH.st.match){await pushSync();await pushUpcoming()}}if($('#sheet.on .hd[data-set=ntf]'))sheetSettings('ntf')}
+function pushBody(){const C=PUSH.cfg,st=PUSH.st||{},sub=PUSH.sub,perm=window.Notification?Notification.permission:'',ok=pushOK(),ios=pushIOS(),sa=pushStandalone();
  const hrs=v=>Array.from({length:24},(_,h)=>`<option value="${h}" ${+v===h?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
  const q=(C&&C.quiet)||{on:true,s:22,e:7},cats=(C&&C.cats)||{},ready=!!st.match;
  const s1=!C?`<p class="spnote" style="margin:6px 0">يولّد التطبيق على جهازك مفتاحين: عامّ يُحفظ في حسابك، وخاص تضيفه أنت بنفسك في أسرار الخادم، فلا يمرّ بالمحادثة ولا يُخزَّن في قاعدة البيانات.</p><button class="btn w" data-act="push_gen">🔑 ولّد مفتاحي الإشعار</button>`
@@ -111,11 +111,14 @@ function sheetPush(){const C=PUSH.cfg,st=PUSH.st||{},sub=PUSH.sub,perm=window.No
   <label class="pchk" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="pu_det" ${C.det?'checked':''}> <span>أظهر اسم الالتزام والمبلغ في إشعارات المالية<br><small class="muted">مغلقة افتراضياً لأن الإدارة المالية مقفلة بالرمز، والإشعار يظهر على شاشة القفل.</small></span></label>
   <button class="btn w" style="margin-top:12px" data-act="push_save">✓ احفظ</button></div>`;
  const up=ready&&PUSH.up&&PUSH.up.length?`<div class="card"><b>⏭ القادم من الإشعارات</b>${PUSH.up.map(x=>`<div class="kv"><span>${esc(x.title)}</span><span><bdi>${new Date(x.at).toLocaleString('ar-AE',{weekday:'short',hour:'numeric',minute:'2-digit'})}</bdi></span></div>`).join('')}<small class="muted">تُجدَّد الجدولة كلما فتحت التطبيق أو غيّرت بياناتك. إشعارات المالية تُجدوَل حين تفتح الإدارة المالية بالرمز.</small></div>`:'';
- openSheet(`<div class="hd"><h2>📲 إشعارات الهاتف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card"><b>١. مفتاح الإشعارات (مرة واحدة)</b>${s1}</div>
+ return `<div class="card"><b>١. مفتاح الإشعارات (مرة واحدة)</b>${s1}</div>
  <div class="card"><b>٢. هذا الجهاز</b>${s2}</div>${s3}${up}
- <p class="spnote">تصل الإشعارات والتطبيق مغلق، ويفحص الخادم الطابور كل 10 دقائق. إذا اجتمع أكثر من ثلاثة تنبيهات في وقت واحد وصلك إشعار واحد يجمعها.</p>`)}
+ <p class="spnote">تصل الإشعارات والتطبيق مغلق، ويفحص الخادم الطابور كل 10 دقائق. إذا اجتمع أكثر من ثلاثة تنبيهات في وقت واحد وصلك إشعار واحد يجمعها.</p>`}
+/* الإشعارات قسم مستقل في الإعدادات (v2.31) */
+function sheetPush(){if(!PUSH.ld){PUSH.ld=1;sheetPushOpen();return}sheetSettings('ntf')}
+function pushSecBody(){if(cloud&&user&&(!PUSH.ld||Date.now()-(PUSH.ldT||0)>60e3))setTimeout(()=>sheetPushOpen(),30);return !cloud||!user?'<div class="card"><div class="spnote">تعمل الإشعارات بعد تسجيل الدخول.</div></div>':PUSH.cfg===undefined?'<div class="emp"><b>…</b></div>':pushBody()}
+const pushSecSub=()=>PUSH.cfg===undefined?'إشعارات الهاتف والتطبيق مغلق':!PUSH.cfg?'غير مُعدّة بعد':PUSH.st&&PUSH.st.match?(PUSH.sub?'تعمل على هذا الجهاز':'جاهزة، فعّلها على هذا الجهاز'):'تحتاج إكمال الإعداد';
 function pushCard(){if(!cloud||!user)return '';if(!PUSH.chk){PUSH.chk=1;(async()=>{await pushLoadCfg();if(PUSH.cfg)await pushCheck();setTimeout(()=>setRefresh('svc'),60)})()}const ready=PUSH.st&&PUSH.st.match;
  return `<div class="card"><b>📲 إشعارات الهاتف</b><div class="kv" style="margin-top:6px"><span>الحالة</span><span>${PUSH.cfg===undefined?'…':!PUSH.cfg?'غير مُعدّة':ready?'<span style="color:#10b981">تعمل ✓</span>':'تحتاج إكمال الإعداد'}</span></div><button class="btn g w" style="margin-top:8px" data-act="push_open">⚙ إعداد الإشعارات</button></div>`}
-Object.assign(A,{push_open:()=>sheetPushOpen(),push_gen:()=>pushGen(),push_chk:async()=>{await pushCheck();if(PUSH.st&&PUSH.st.match){PUSH.priv='';toast('✓ المفتاح مطابق، فعّل الإشعارات على جهازك الآن')}else toast(PUSH.st&&PUSH.st.err?'تعذّر: '+PUSH.st.err:'لم يُعثر على مفتاح مطابق بعد');PUSH.sub=await pushDevSub();sheetPush()},
+Object.assign(A,{push_open:()=>{PUSH.ld=0;sheetPushOpen()},push_gen:()=>pushGen(),push_chk:async()=>{await pushCheck();if(PUSH.st&&PUSH.st.match){PUSH.priv='';toast('✓ المفتاح مطابق، فعّل الإشعارات على جهازك الآن')}else toast(PUSH.st&&PUSH.st.err?'تعذّر: '+PUSH.st.err:'لم يُعثر على مفتاح مطابق بعد');PUSH.sub=await pushDevSub();sheetPush()},
  push_on:()=>pushOn(),push_off:()=>pushOff(),push_test:()=>pushTest(),push_save:()=>pushSaveCfg()});

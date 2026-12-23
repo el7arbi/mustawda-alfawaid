@@ -1,16 +1,21 @@
 /* ---------- settings ---------- */
 var SETSEC='';
 const SET_SECS=[
- ['acct','🔐','الحساب والأمان',()=>cloud?(user?user.email:'غير مسجّل'):'وضع محلي على هذا الجهاز'],
- ['look','🎨','المظهر',()=>(({classic:'كلاسيكي',ink:'كُنّاشة',ed:'تحرير',cosmos:'كوكبة'})[document.documentElement.dataset.skin||'cosmos']||'')+' · '+TOD_I[todPref()]+' '+TOD_N[todPref()]],
- ['svc','🔗','الربط بالخدمات',()=>'التقويم والنشر وتفريغ المحاضرات'],
- ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'}],
- ['learn','📚','المحتوى والتعلّم',()=>'المصادر والمراجعة والإضافة بالجملة'],
- ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
- ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
- ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='2.30';
+ ['acct','🔐','الحساب والأمان',()=>cloud?(user?user.email:'غير مسجّل'):'وضع محلي على هذا الجهاز','sys'],
+ ['ntf','🔔','الإشعارات',()=>pushSecSub(),'sys'],
+ ['look','🎨','المظهر',()=>(({classic:'كلاسيكي',ink:'كُنّاشة',ed:'تحرير',cosmos:'كوكبة'})[document.documentElement.dataset.skin||'cosmos']||'')+' · '+TOD_I[todPref()]+' '+TOD_N[todPref()],'sys'],
+ ['svc','🔗','الربط بالخدمات',()=>'التقويم والنشر وتفريغ المحاضرات','sys'],
+ ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والاستيراد والتصدير والاسترجاع','sys'],
+ ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء','sys'],
+ ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات','sys'],
+ ['libs','📚','المكتبة والفوائد',()=>'الموضوعات والتصنيف والمصادر والإضافة بالجملة','sec'],
+ ['rev','🔁','المراجعة',()=>'المراجعة المتباعدة ويوم المراجعة الأسبوعية','sec'],
+ ['study','🎓','دراستي',()=>'البرامج الدراسية وبيانات الرسالة وشعار الجامعة','sec'],
+ ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
+ ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
+const APP_VER='2.31';
 const CHLOG=[
+['2.31','23 ديسمبر 2026','صفحة إعدادات منظَّمة، والسحب للتحديث، والإشعارات قسم مستقل',['اسحب الشاشة من أعلاها إلى الأسفل ثم أفلتها، فيُجلب آخر إصدار من التطبيق وآخر بياناتك، وتظهر رسالة بالإصدار بعد التحديث. لا يعمل السحب داخل النوافذ ولا أثناء الكتابة أو تسجيل محاضرة، حتى لا يضيع شيء','صفحة الإعدادات مقسومة قسمين: «إعدادات النظام والتطبيق» (الحساب والأمان، والإشعارات، والمظهر، والربط بالخدمات، والبيانات والنسخ الاحتياطي، والاستهلاك، وعن التطبيق) و«إعدادات الأقسام» (المكتبة والفوائد، والمراجعة، ودراستي، والإدارة المالية)','إعدادات كل قسم هي الشاشات نفسها التي تفتحها من زر ⚙ في صفحته، فما تغيّره هنا يظهر هناك والعكس، وفي أعلاها زر يعيدك إلى الإعدادات','جُمعت الإعدادات المتفرقة: الرفوف الخاصة في «الحساب والأمان»، والشريط السفلي والرموز في «المظهر»، ويوم المراجعة الأسبوعية في «المراجعة»، والبرامج الدراسية وبيانات الرسالة وشعار الجامعة في «دراستي»، وإعداد المالية والتذكيرات والربط الآلي وفواتير البريد في «الإدارة المالية» (تُفتح بالرمز)','إعدادات إشعارات الهاتف صارت قسماً مستقلاً «🔔 الإشعارات» في قائمة الإعدادات، تظهر فيه كاملة: المفتاح، وتفعيل الجهاز والإشعار التجريبي، والفئات، والتذكير قبل المحاضرة، وساعات الهدوء، والقادم من الإشعارات','زر «📲 إشعارات الهاتف» في نافذة التنبيهات 🔔 يفتح القسم نفسه']],
 ['2.30','23 ديسمبر 2026','إشعارات الهاتف',['إشعارات تصل إلى شاشة الهاتف والتطبيق مغلق، في ثلاث فئات تختار منها: ⭐ المهم فقط (مطالب المشرف المتأخرة والقريبة، وطول الانقطاع عنه، ومواعيد اللائحة الحرجة، وأخبار الجامعة)، و🎓 الدراسة والمحاضرات (قبل المحاضرة بالمدة التي تختارها، وقبل التسليمات والاختبارات، ومواعيد التقويم الأكاديمي)، و💰 المالية (المستحقات والشيكات، والحركات البنكية والفواتير الجديدة من البريد، والتنبيهات الحمراء)','ساعات هدوء ليلية يؤجَّل فيها الإشعار إلى الصباح، وإشعار واحد يجمع التنبيهات إذا اجتمع أكثر من ثلاثة','إشعارات المالية عامة بلا أسماء ولا مبالغ افتراضياً، لأن الإدارة المالية مقفلة بالرمز والإشعار يظهر على شاشة القفل، ويمكنك إظهار التفاصيل من الإعدادات','الضغط على الإشعار يفتح الموضع المعني: صفحة الدكتوراه أو الدراسة أو الإدارة المالية أو التنبيهات','الإعداد من «الإعدادات ← الخدمات ← 📲 إشعارات الهاتف»، أو من زر في نافذة التنبيهات 🔔']],
 ['2.29','23 ديسمبر 2026','واجهة جديدة للدكتوراه، وثبات الشريط السفلي',['واجهة الدكتوراه: زر بالعنوان المختصر «التنفيذ في الأحوال الشخصية» يفتح صفحة تفاصيل الرسالة كاملة (العنوان والمشرف والمدد والعدادات والروابط)','بطاقة «📥 الوارد والتنبيهات» بتصنيفات: المشرف (المطالب المتأخرة والقريبة وانتظار الملاحظات وطول الانقطاع)، واللائحة والإجراءات (جواز المناقشة، والمدة القصوى، ورسوم العام الجامعي، والخطوة التالية)، والكتابة والمراجع (هدف الأسبوع، والمبحث التالي)، وأخبار الجامعة','🏛 أخبار الجامعة: فحص شهري للوائح الدراسات العليا بكلية الحقوق وقرارات جامعة القاهرة والمجلس الأعلى للجامعات، تصلك ملخصةً مع رابط مصدرها','عدادات مدمجة (الإنجاز، وجواز المناقشة، والمدة القصوى، وكتابة الأسبوع) وأزرار سريعة (تسجيل تواصل، وجلسة كتابة، والأبواب، والإجراءات، والأبحاث، وأوراق درايف)','🖼 شعار الجامعة: ترفع صورة الشعار فيظهر على زر البرنامج (القاهرة والعين) وفي صفحة التفاصيل','إصلاح: حقول التاريخ في نوافذ البيانات كانت أعرض من بقية الحقول على الآيفون','إصلاح: الشريط السفلي كان يظهر أحياناً في وسط الصفحة على الآيفون أثناء التمرير قرب «دماغ معرفتك». صار الشريط في طبقة رسم مستقلة، وتتوقف حركة الدماغ أثناء التمرير وحين يخرج من الشاشة ثم تعود، فيخف الحمل على الجوال']],
 ['2.28','23 ديسمبر 2026','التنظيم في كل مكان، وإصلاح ربط البريد في المالية',['«🧩 نظّم» صار في كل مواضع تقييد الفوائد: شاشة البطاقة نفسها في كل المكتبات، ونافذة التعديل، و«أرشفة ونقل»، والنص المستخرج من التصوير، و«＋ فائدة» للملخصات، مع زر تراجع في كل موضع','المالية: الحركات الواردة للمراجعة صارت تُحفظ، فلا تضيع إذا أغلقت التطبيق قبل اعتمادها (كانت تضيع من قبل)','المالية: لا يُرسل البريد إلا الرسائل التي فيها مبلغ وحركة، وتُستبعد رسائل العروض والإعلانات','المالية: برنامج البريد الجديد يضبط تشغيله كل ساعة بنفسه عند تشغيل setup مرة واحدة، ويسجّل كل فحص','«🔗 الربط الآلي» يعرض حالة الربط: آخر حركة وصلت، وآخر فاتورة، وآخر فحص، وينبّهك في لوحة المالية إن توقّف الفحص']],
@@ -150,24 +155,41 @@ function aboutBody(){const n=(S.items||[]).length;
 function todCard(){const p=todPref(),t=sunTimes(new Date()),hm=d=>d.toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'});
  return `<div class="card"><b>وقت التصميم</b><div class="chips" style="margin:10px 0 6px">${['auto','day','dusk','night'].map(k=>`<span class="chip ${p===k?'on':''}" data-act="tod" data-p="${k}">${TOD_I[k]} ${TOD_N[k]}</span>`).join('')}</div>
  <div class="spnote">${p==='auto'?`يتبدّل وحده: نهاري بعد الشروق (${hm(t.rise)})، ثم «قبل الغروب» من العصر حتى بعد المغرب بقليل، ثم ليلي. الآن: ${TOD_I[curTod()]} ${TOD_N[curTod()]} · الغروب اليوم ${hm(t.set)}`:'ثابت على ما اخترته حتى تغيّره.'}${(document.documentElement.dataset.skin||'cosmos')!=='cosmos'?'<br>يعمل هذا الخيار مع تصميم «كوكبة».':''}</div></div>`}
+let SET_RET='',SET_UP=null;
+{const _o=openSheet;openSheet=function(h){const r=_o.apply(this,arguments);try{if(SET_RET&&!/data-set=/.test(String(h))){const hd=$('#sheet .hd');if(hd&&!hd.querySelector('.setret'))hd.insertAdjacentHTML('afterbegin','<button class="ib setbk setret" data-act="set_ret" aria-label="رجوع إلى الإعدادات">'+ic('chev')+'</button>')}}catch(e){}return r}}
+{const _c=closeSheet;closeSheet=function(){SET_RET='';if(SET_UP!==null){S.uniP=SET_UP;SET_UP=null}return _c.apply(this,arguments)}}
+function setStudyBody(){const P=typeof uniProgs==='function'?uniProgs():[];if(!P.length)return `<div class="card"><div class="spnote">أضف برنامجك الدراسي من صفحة «دراستي» أولاً.</div></div>`;
+ return P.map(p=>`<div class="card"><b>${p.thesis?'📜':'🎓'} ${esc([p.deg,p.major].filter(Boolean).join(' · ')||p.uni||'برنامج')}</b><div style="color:var(--muted);font-size:14px;margin:4px 0 10px">${esc(p.uni||'')}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn g" data-act="set_go" data-a="prg_edit" data-s="study" data-id="${p.id}">تعديل البرنامج</button>${p.thesis&&p.phd?`<button class="btn g" data-act="set_go" data-a="ph_set" data-s="study" data-p="${p.id}">⚙️ بيانات الرسالة والمدة</button>`:''}</div></div>`).join('')+`<div class="card"><b>🖼 شعار الجامعة</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">شعار كل جامعة كما يظهر في زر الجامعة وصفحة الدراسة.</div><button class="btn g" data-act="set_go" data-a="uni_logo" data-s="study">إدارة الشعارات</button></div>`}
+function setFinBody(){if(!VAULT.open)return `<div class="card"><b>🔒 مقفلة</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">إعدادات الإدارة المالية لا تظهر إلا بعد فتحها بالرمز، كما في صفحة المالية.</div><button class="btn" data-act="tab" data-t="fin">افتح الإدارة المالية</button></div>`;
+ const it=[['fn_set','⚙ إعداد الإدارة المالية','البيوت والأفراد والحسابات والعملة.'],['fn_rem','⏰ التذكيرات','التقويم، والإشعار اليومي، وموعد التنبيه الافتراضي للالتزامات.'],['fn_link','🔗 الربط الآلي','رسائل البنك من الآيفون، والبريد المالي، وحالة الربط.'],['inv_mail','📧 فواتير البريد','جمع الفواتير من البريد إلى أرشيف الفواتير.']];
+ return it.map(([a,t,d])=>`<div class="card"><b>${t}</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">${d}</div><button class="btn g" data-act="set_go" data-a="${a}" data-s="finset">فتح</button></div>`).join('')}
 function setSecBody(k){
  if(k==='subj')return vmBody();
  if(k==='acct')return `
+ <div class="card"><b>🔒 الرفوف الخاصة</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">رمز القفل للرفوف الخاصة والإدارة المالية.</div><button class="btn g" data-act="set_go" data-a="vault_open" data-s="acct" >إعداد الرفوف الخاصة</button></div>
  <div class="card"><b>الحساب والمزامنة</b><div style="color:var(--muted);font-size:14px;margin-top:4px">${cloud?(user?esc(user.email)+' — '+(cstat==='ok'?'متزامن مع الخادم':cstat==='err'?'تعذّرت المزامنة':'...'):'غير مسجّل'):'وضع محلي: الفوائد على هذا الجهاز فقط'}</div>${cloud&&user?`<div class="row" style="margin-top:10px"><button class="btn g" data-act="logout">تسجيل الخروج</button></div>`:''}</div>
  <div class="card"><b>القفل ببصمة الوجه</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">${LOCK.on()?'مفعّل: يُفتح التطبيق ببصمة الوجه عند فتحه أو العودة إليه بعد ثلاث دقائق.':'يبقى دخولك محفوظاً، ويُفتح التطبيق ببصمة وجهك بدل كلمة المرور.'}</div><div class="row" style="margin-top:10px"><button class="btn ${LOCK.on()?'g':''}" data-act="lk_toggle">${LOCK.on()?'إيقاف القفل':'تفعيل بصمة الوجه'}</button></div></div>
 `;
  if(k==='look')return `${todCard()}
+ <div class="card"><b>🧭 الشريط السفلي</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">اختر الصفحات التي تظهر في الشريط السفلي وترتيبها.</div><button class="btn g" data-act="set_go" data-a="tabs_open" data-s="look" >تخصيص الشريط</button></div>
+ <div class="card"><b>🎨 الرموز</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">الأيقونات والرسوم المستعملة في المكتبات والرفوف والبطاقات.</div><button class="btn g" data-act="set_go" data-a="as_open" data-s="look" >فتح الرموز</button></div>
  <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
  <div class="card"><b>شكل الدماغ</b><div class="chips" style="margin:10px 0 4px">${[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['plexus2','دماغ من الشبكة'],['glass','الزجاجي'],['glass2','الزجاجي الملوّن'],['glass3','الزجاجي الشبكي'],['neon','النيون الأزرق'],['net','الشبكة العصبية'],['threads','خيوط الأعصاب'],['glow','المضيء']].map(p=>`<span class="chip ${(localStorage.getItem('brain')||'poly')===p[0]?'on':''}" data-act="brainst" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
 `;
- if(k==='svc')return `${pushCard()}${calCard()}${socCard()}${gCard()}${shareCard()}`;
- if(k==='learn')return `${srcCard()}
- <div class="card"><b>المراجعة المتباعدة</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">عدد البطاقات الجديدة والمراجعات في اليوم، وخطوات التعلّم والفواصل.</div><div class="row" style="margin-top:10px"><button class="btn g" data-act="rv_cfg">إعدادات المراجعة</button></div></div>
- <div class="card"><b>إضافة بالجملة</b><div style="color:var(--muted);font-size:13px">الصق عدة فوائد، كل فائدة في سطر.</div><textarea id="bulk" class="f" style="min-height:90px;font-size:16px;font-family:inherit"></textarea><button class="btn s" style="margin-top:8px" data-act="bulk">إضافة</button></div>
-`;
- if(k==='data')return `
+ if(k==='ntf')return pushSecBody();
+ if(k==='study')return setStudyBody();
+ if(k==='finset')return setFinBody();
+ if(k==='svc')return `${calCard()}${socCard()}${gCard()}${shareCard()}`;
+ if(k==='libs')return `<div class="card"><b>🏷️ الموضوعات</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">قوائم الموضوعات لكل رف: تعديل وإضافة وحذف.</div><button class="btn g" data-act="set_sec" data-p="subj">فتح الموضوعات</button></div>
+${srcCard()}
  <div class="card"><b>🧹 تنظيم المكتبة</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">اكشف المكررات وادمجها، ووزّع أفكار «للفرز» والفوائد التي بلا رف.</div><div class="row" style="flex-wrap:wrap"><button class="btn s" data-act="dup_open">كشف المكررات</button><button class="btn g" data-act="srt_open">فرز ما بلا رف (${S.items.filter(SORTABLE).length})</button></div></div>
  <div class="card"><b>⚖️ التصنيف المحكم</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">دستور يعرّف كل رف وحدوده، وسجل لكل نقل مع الإرجاع، ومراجعة اتساق تكشف الفوائد التي في غير مكانها.</div><div class="row" style="flex-wrap:wrap"><button class="btn s" data-act="cons_lib" data-f="">📜 الدستور</button><button class="btn g" data-act="mv_open">🧭 سجل النقل</button><button class="btn g" data-act="aud_open">🔍 مراجعة الاتساق</button><button class="btn g" data-act="cls_rules">كيف يعمل؟</button></div></div>
+ <div class="card"><b>إضافة بالجملة</b><div style="color:var(--muted);font-size:13px">الصق عدة فوائد، كل فائدة في سطر.</div><textarea id="bulk" class="f" style="min-height:90px;font-size:16px;font-family:inherit"></textarea><button class="btn s" style="margin-top:8px" data-act="bulk">إضافة</button></div>
+`;
+ if(k==='rev')return `<div class="card"><b>المراجعة المتباعدة</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">عدد البطاقات الجديدة والمراجعات في اليوم، وخطوات التعلّم والفواصل.</div><div class="row" style="margin-top:10px"><button class="btn g" data-act="rv_cfg">إعدادات المراجعة</button></div></div>
+<div class="card"><b>🗓 يوم المراجعة الأسبوعية</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">اليوم الذي تذكّرك فيه المراجعة الأسبوعية بما قيّدته خلال الأسبوع.</div><button class="btn g" data-act="set_go" data-a="wk_day" data-s="rev" >ضبط اليوم</button></div>
+`;
+ if(k==='data')return `
  <div class="card"><b>📥 استيراد نسخة aNote</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">استورد دفاترك من ملف النسخة الاحتياطية لتطبيق aNote، بنصوصها وصورها وتسجيلاتها، مع تجاوز ما سبق نقله.</div><button class="btn s" data-act="anb_open">اختر ملف النسخة</button></div>
  <div class="card"><b>النسخ الاحتياطي والاسترجاع</b><div id="drvst" style="color:var(--muted);font-size:14px;margin:4px 0 6px">${CFG.GOOGLE_CLIENT_ID?driveStatus():'يتطلب ضبط معرّف Google في config.js'}</div><div style="color:var(--muted);font-size:14px;line-height:1.8">تُحفظ نسخة يومية تلقائياً في درايف: مشاريعي في كلود ← مختبر التطبيقات ← معين المعرفة ← 05 نسخ البيانات. للاسترجاع نزّل ملف JSON من اليوم المطلوب ثم اختره هنا.</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn s" data-act="drive" ${CFG.GOOGLE_CLIENT_ID?'':'disabled'}>${ic('cloud')} احفظ نسخة الآن</button><button class="btn g" data-act="x_json_all">تصدير الكل</button><button class="btn g" data-act="imp">استرجاع من نسخة</button></div><input type="file" id="impf" accept=".json" style="display:none"></div>
 `;
@@ -180,7 +202,7 @@ function sheetSettings(sec){
  const cur=SET_SECS.find(x=>x[0]===SETSEC);
  if(!cur){SETSEC='';
   openSheet(`<div class="hd" data-set="root"><h2>الإعدادات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="setlist">${SET_SECS.map(x=>`<button class="setrow" data-act="set_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`)}
+ ${[['sys','إعدادات النظام والتطبيق'],['sec','إعدادات الأقسام']].map(([gk,gn])=>`<div class="setgrp">${gn}</div><div class="setlist">${SET_SECS.filter(x=>x[4]===gk).map(x=>`<button class="setrow" data-act="set_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`).join('')}${SET_SECS.some(x=>x[4]==='sec')?'<p class="spnote" style="margin-top:10px">إعدادات الأقسام هي الشاشات نفسها التي تفتحها من زر ⚙ في كل صفحة، فما تغيّره هنا يظهر هناك والعكس.</p>':''}`)}
  else openSheet(`<div class="hd" data-set="${cur[0]}"><button class="ib setbk" data-act="set_back" aria-label="رجوع">${ic('chev')}</button><h2>${cur[1]} ${cur[2]}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
 ${setSecBody(cur[0])}`);
  const again=()=>{const h=$('#sheet .hd');if(h&&h.dataset.set&&$('#sheet').classList.contains('on'))sheetSettings()};
@@ -199,7 +221,7 @@ const A={
  close:closeSheet,
  theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
  st_sec:d=>{S.stSec=d.p||'';render();window.scrollTo(0,0)},
- settings:()=>sheetSettings(''),set_sec:d=>sheetSettings(d.p),set_back:()=>sheetSettings(''),
+ settings:()=>sheetSettings(''),set_go:d=>{SET_RET=d.s;if(d.p){SET_UP=S.uniP;S.uniP=d.p}const f=A[d.a];if(f)f(d)},set_ret:()=>{const r=SET_RET;SET_RET='';if(SET_UP!==null){S.uniP=SET_UP;SET_UP=null}sheetSettings(r||'')},tabs_open:()=>sheetTabs(),set_sec:d=>sheetSettings(d.p),set_back:()=>sheetSettings(SETSEC==='subj'?'libs':''),
  brainst:d=>{localStorage.setItem('brain',d.p);sheetSettings();render()},
  skin:d=>{document.documentElement.dataset.skin=d.p;localStorage.setItem('skin',d.p);applyTod();sheetSettings();render()},
  tod:d=>{localStorage.setItem('tod',d.p);applyTod();sheetSettings();render()},

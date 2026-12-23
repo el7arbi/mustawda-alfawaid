@@ -32,7 +32,7 @@ async function srcRun(){if(srcBusy||!srcQ.length)return;srcBusy=true;
  const W=S.batch?3:1;let rd=0;
  await Promise.all(Array.from({length:W},async()=>{while(srcQ.length){const id=srcQ.shift();const i=S.items.find(x=>x.id===id);if(!i||isVault(i))continue;
   try{await srcAI(i,true)}catch(e){console.warn('src',e);if(/غير مفعّل|401|403|credit|balance/i.test(e.message)){toast('بحث المصادر: '+e.message);srcQ=[];break}}
-  if(S.batch&&++rd%5===0)setRefresh('learn');
+  if(S.batch&&++rd%5===0)setRefresh('libs');
   await new Promise(r=>setTimeout(r,800))}}));
  srcBusy=false;S.batch=null;S.srcBatch=null;if(S.tab!=='review')render()}
 async function srcAI(i,quiet){
@@ -100,7 +100,7 @@ let knBusy=false,knStop=false,knDone=0,knN=0,knAdd=0;
 const knCands=()=>S.items.filter(i=>SRC_NEED(i)&&!(i.sources||[]).length&&!['notfound','kn_none'].includes(i.src_state));
 async function knRun(){if(knBusy)return;const L=knCands();if(!L.length){toast('لا فوائد تنتظر النسبة السريعة');return}
  if(!confirm('سينسب الذكاء الخفيف (بلا بحث في الويب) '+L.length+' فائدة من معرفته، دفعات من 15. الكلفة التقريبية '+Math.max(1,Math.ceil(L.length*0.002))+' دولار من رصيد مفتاح Claude. ما لا يعرفه يتركه. متابعة؟'))return;
- knBusy=true;knStop=false;knDone=0;knAdd=0;knN=L.length;const B=[];for(let k=0;k<L.length;k+=15)B.push(L.slice(k,k+15));setRefresh('learn');
+ knBusy=true;knStop=false;knDone=0;knAdd=0;knN=L.length;const B=[];for(let k=0;k<L.length;k+=15)B.push(L.slice(k,k+15));setRefresh('libs');
  const {data}=await sb.auth.getSession();const tk=data.session&&data.session.access_token;let bi=0,fatal='';
  await Promise.all([0,1,2].map(async()=>{while(bi<B.length&&!knStop&&!fatal){const G=B[bi++];
   try{const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({mode:'attrib',payload:{items:G.map((i,k)=>({c:String(k+1),t:(i.title&&!bodyNoTitle(i).startsWith(String(i.title).slice(0,20))?i.title+' — ':'')+bodyNoTitle(i).replace(/\s+/g,' ').slice(0,600)}))}})});
@@ -112,7 +112,7 @@ async function knRun(){if(knBusy)return;const L=knCands();if(!L.length){toast('�
     else i.src_state='kn_none'});
   }catch(e){console.warn('kn',e)}
   knDone+=G.length;save();const kb=$('#kn_btn');if(kb)kb.textContent='نسبة سريعة… '+knDone+'/'+knN+' (نُسب '+knAdd+') · اضغط للإيقاف'}}));
- knBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:knStop?'أُوقفت النسبة السريعة — تكمل من حيث توقفت':'اكتملت: نُسبت '+knAdd+' من '+knN+' فائدة ✓')}
+ knBusy=false;setRefresh('libs');toast(fatal?'توقف: '+fatal:knStop?'أُوقفت النسبة السريعة — تكمل من حيث توقفت':'اكتملت: نُسبت '+knAdd+' من '+knN+' فائدة ✓')}
 /* ---------- بطاقات الكتب من الصور ---------- */
 const bkAlbums=()=>S.items.filter(i=>i.field===BOOKS_LIB&&!String(i.id).startsWith('bk-')&&(i.media||[]).some(m=>m.k==='img'&&m.p));
 const bkTodo=()=>{const done=new Set(PREFS.bkDone||[]);const out=[];bkAlbums().forEach(i=>(i.media||[]).forEach(m=>{if(m.k==='img'&&m.p&&!done.has(m.p))out.push({i,m})}));return out};
@@ -122,7 +122,7 @@ async function bkImg(path){const {data,error}=await sb.storage.from('media').cre
 const bkKey=t=>nrm(String(t||'').replace(/^(كتاب|موسوعة)\s+/,'')).slice(0,60);
 async function bkRun(){if(bkBusy)return;const L=bkTodo();if(!L.length){toast('كل صور الكتب معالجة');return}
  if(!confirm('سيقرأ الذكاء '+L.length+' صورة من «'+BOOKS_LIB+'» ويُنشئ بطاقة مستقلة لكل كتاب يظهر عنوانه: الغلاف والعنوان والمؤلف والناشر وملخص إن كان معروفاً. تبقى بطاقات الناشرين الأصلية كما هي. الكلفة التقريبية '+Math.max(1,Math.round(L.length*0.012))+' دولار. متابعة؟'))return;
- bkBusy=true;bkStop=false;bkDone=0;bkAdd=0;bkN=L.length;setRefresh('learn');let qi=0,fatal='';const uidp=user&&user.id;
+ bkBusy=true;bkStop=false;bkDone=0;bkAdd=0;bkN=L.length;setRefresh('libs');let qi=0,fatal='';const uidp=user&&user.id;
  const have=new Set(S.items.filter(i=>i.field===BOOKS_LIB&&String(i.id).startsWith('bk-')).map(i=>i.notebook+'|'+bkKey(i.title)));
  await Promise.all([0,1,2].map(async()=>{while(qi<L.length&&!bkStop&&!fatal){const {i,m}=L[qi++];
   try{const img=await bkImg(m.p);const o=parseJSON(await ai('bookcov',{img,pub:i.notebook}))||{};
@@ -134,7 +134,7 @@ async function bkRun(){if(bkBusy)return;const L=bkTodo();if(!L.length){toast('ك
    PREFS.bkDone=(PREFS.bkDone||[]).concat([m.p])}
   catch(e){if(/credit|balance|401|403|not configured/i.test(e.message||''))fatal=e.message;console.warn('bk',e)}
   bkDone++;if(bkDone%10===0){save();prefsSave()}const b=$('#bk_btn');if(b)b.textContent='بطاقات الكتب… '+bkDone+'/'+bkN+' (أُنشئ '+bkAdd+') · اضغط للإيقاف'}}));
- save();await prefsSave();bkBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:bkStop?'أُوقف — يكمل من حيث توقف':'اكتمل: أُنشئت '+bkAdd+' بطاقة كتاب ✓')}
+ save();await prefsSave();bkBusy=false;setRefresh('libs');toast(fatal?'توقف: '+fatal:bkStop?'أُوقف — يكمل من حيث توقف':'اكتمل: أُنشئت '+bkAdd+' بطاقة كتاب ✓')}
 const bkBtn=()=>{if(!S.aiOn||!cloud||!user)return '';const n=bkTodo().length;if(!n&&!bkBusy)return '';return `<button id="bk_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${bkBusy?'bk_stop':'bk_run'}">${bkBusy?'بطاقات الكتب… '+bkDone+'/'+bkN+' (أُنشئ '+bkAdd+') · اضغط للإيقاف':'📚 بطاقة لكل كتاب من صور «'+BOOKS_LIB+'» ('+n+' صورة)'}</button>`};
 Object.assign(A,{bk_run:()=>bkRun(),bk_stop:()=>{bkStop=true;toast('يتوقف بعد الصور الجارية')}});
 /* ---------- البطاقة العلمية: تفريغ الصور وتصميمها بهوية علمية مستقلة ---------- */
@@ -384,12 +384,12 @@ Object.assign(A,{lab_go:d=>labRun(d.id),lab_open:d=>sheetLab(d.id),lab_open_list
  lab_drop:d=>{const i=S.items.find(x=>x.id===d.id);if(!confirm('رفض الفكرة #'+i.lab.no+' وحذفها نهائياً؟\nيبقى رقمها محجوزاً في السجل ولا يُعاد استعماله.'))return;PREFS.labDrops=(PREFS.labDrops||[]).concat([{no:i.lab.no,ttl:(i.lab.ttl||i.title||'').slice(0,80),at:Date.now()}]);prefsSave();closeSheet();A.it_del_now(i.id);toast('رُفضت وحُذفت')}});
 
 async function sciRun(k){if(sciBusy)return;let L=sciCand();if(k==='t10')L=L.filter(i=>!/مخططات/.test(i.topic||'')).slice(0,10);if(!L.length){toast('لا صور تحتاج تفريغاً');return}
- closeSheet();sciBusy=true;sciStop=false;sciN=L.length;sciK=0;sciOK=0;setRefresh('learn');let qi=0,fatal='';const ids=[];
+ closeSheet();sciBusy=true;sciStop=false;sciN=L.length;sciK=0;sciOK=0;setRefresh('libs');let qi=0,fatal='';const ids=[];
  await Promise.all([0,1].map(async()=>{while(qi<L.length&&!sciStop&&!fatal){const i=L[qi++];const m=(i.media||[]).find(z=>z.k==='img'&&z.p);
   try{if(await sciDo(i,true)){sciOK++;ids.push(i.id)}else PREFS.sciDone=[...new Set((PREFS.sciDone||[]).concat([i.id]))]}
   catch(e){if(/credit|balance|401|403|not configured/i.test(e.message||''))fatal=e.message;console.warn('sci',e)}
   sciK++;if(sciK%5===0){save();prefsSave()}const b=$('#sci_btn');if(b)b.textContent='تفريغ الصور… '+sciK+'/'+sciN+' · اضغط للإيقاف'}}));
- save();await prefsSave();sciBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:sciStop?'أُوقف — يكمل من حيث توقف':'اكتمل: فُرّغت '+sciOK+' صورة وصُممت ✓');
+ save();await prefsSave();sciBusy=false;setRefresh('libs');toast(fatal?'توقف: '+fatal:sciStop?'أُوقف — يكمل من حيث توقف':'اكتمل: فُرّغت '+sciOK+' صورة وصُممت ✓');
  if(ids.length&&!fatal){S.tab='lib';S.fieldF='';S.nbF='';S.topicF='';S.q='';S.sciShow=ids;render()}}
 const sciBtn=()=>{if(!S.aiOn||!cloud||!user)return '';const n=sciCand().length;if(!n&&!sciBusy)return '';return `<button id="sci_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${sciBusy?'sci_stop':'sci_open'}">${sciBusy?'تفريغ الصور… '+sciK+'/'+sciN+' · اضغط للإيقاف':'🧪 تفريغ الصور وتصميمها علمياً ('+n+' صورة)'}</button>`};
 Object.assign(A,{sci_open:()=>sheetSci(),sci_run:d=>sciRun(d.k),sci_stop:()=>{sciStop=true;toast('يتوقف بعد الصور الجارية')}});
@@ -401,14 +401,14 @@ let ttlBusy=false,ttlStop=false,ttlDone=0,ttlN=0,ttlAdd=0;
 async function ttlOne(id){const i=S.items.find(x=>x.id===id);if(!i||!S.aiOn)return;try{const j=parseJSON(await ai('title',{text:i.text}));if(j&&j.title&&ttlNeed(i)){i.title=String(j.title).replace(/^["«“]|["»”]$/g,'').trim();save();if(S.tab!=='home')render()}}catch(e){}}
 async function ttlRun(){if(ttlBusy)return;const L=S.items.filter(ttlNeed);if(!L.length){toast('كل العناوين ملخِّصة');return}
  if(!confirm('سيكتب الذكاء الخفيف عنواناً يلخّص فكرة '+L.length+' فائدة بدل أول سطر منها، دفعات من 20. يبقى أول سطر في نص الفائدة كما هو. الكلفة التقريبية '+Math.max(1,Math.ceil(L.length*0.0008))+' دولار. متابعة؟'))return;
- ttlBusy=true;ttlStop=false;ttlDone=0;ttlAdd=0;ttlN=L.length;const B=[];for(let k=0;k<L.length;k+=20)B.push(L.slice(k,k+20));setRefresh('learn');let bi=0,fatal='';
+ ttlBusy=true;ttlStop=false;ttlDone=0;ttlAdd=0;ttlN=L.length;const B=[];for(let k=0;k<L.length;k+=20)B.push(L.slice(k,k+20));setRefresh('libs');let bi=0,fatal='';
  await Promise.all([0,1,2].map(async()=>{while(bi<B.length&&!ttlStop&&!fatal){const G=B[bi++];
   try{const o=parseJSON(await ai('titles',{items:G.map((i,k)=>({c:String(k+1),h:i.title||'',t:String(i.text).replace(YTRE,'').replace(/\s+/g,' ').slice(0,1200)}))}))||{};
    const got=new Map((o.r||[]).map(x=>[String(x.c),String(x.t||'').replace(/^["«“]|["»”]$/g,'').trim()]));
    G.forEach((i,k)=>{const t=got.get(String(k+1));if(t&&t.length>=4&&nrm(t)!==nrm(i.title||'')){pendAdd(i,'ttl',{ot:i.title||''});i.title=t;ttlAdd++}})}
   catch(e){if(/credit|balance|401|403|not configured/i.test(e.message||''))fatal=e.message;console.warn('ttl',e)}
   ttlDone+=G.length;save();const b=$('#ttl_btn');if(b)b.textContent='عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف'}}));
- ttlBusy=false;setRefresh('learn');toast(fatal?'توقف: '+fatal:ttlStop?'أُوقف — يكمل من حيث توقف':'اكتمل: تغيّر عنوان '+ttlAdd+' فائدة ✓')}
+ ttlBusy=false;setRefresh('libs');toast(fatal?'توقف: '+fatal:ttlStop?'أُوقف — يكمل من حيث توقف':'اكتمل: تغيّر عنوان '+ttlAdd+' فائدة ✓')}
 const ttlBtn=()=>{if(!S.aiOn)return '';const n=S.items.filter(ttlNeed).length;if(!n&&!ttlBusy)return '';return `<button id="ttl_btn" class="btn ai w" style="width:100%;margin-top:10px" data-act="${ttlBusy?'ttl_stop':'ttl_run'}">${ttlBusy?'عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف':'🏷️ عناوين تلخّص الفكرة بدل أول سطر ('+n+')'}</button>`};
 const NAV=[];const navSnap=()=>({tab:S.tab,lnSec:S.lnSec,crs:S.crs,stSec:S.stSec,fieldF:S.fieldF,nbF:S.nbF,topicF:S.topicF,inbox:S.inbox,ibx:S.ibx,y:window.scrollY});
 function navPush(){const n=navSnap();const l=NAV[NAV.length-1];if(!l||l.tab!==n.tab||l.crs!==n.crs||l.lnSec!==n.lnSec)NAV.push(n);if(NAV.length>20)NAV.shift()}
@@ -427,7 +427,7 @@ Object.assign(A,{ibx_lab:()=>sheetLabList('eval'),cmd_go:d=>cmdRun(d.id),inbox_p
 (()=>{if(location.hash!=='#inbox')return;history.replaceState(null,'',location.pathname+location.search);let n=0;const t=setInterval(()=>{n++;if(S.items.length||n>30){clearInterval(t);goInbox('a')}},300)})();
 Object.assign(A,{ttl_run:()=>ttlRun(),ttl_stop:()=>{ttlStop=true;toast('يتوقف بعد الدفعات الجارية')}});
 Object.assign(A,{kn_run:()=>knRun(),kn_stop:()=>{knStop=true;toast('يتوقف بعد الدفعات الجارية')},
- kn_okhi:()=>{let n=0;S.items.forEach(i=>(i.sources||[]).forEach(s=>{if(s.via==='kn'&&s.conf==='high'&&s.status==='suggested'){s.status='verified';s.vat=Date.now();n++}}));save();setRefresh('learn');toast('اعتُمد '+n+' مصدراً ✓')}});
+ kn_okhi:()=>{let n=0;S.items.forEach(i=>(i.sources||[]).forEach(s=>{if(s.via==='kn'&&s.conf==='high'&&s.status==='suggested'){s.status='verified';s.vat=Date.now();n++}}));save();setRefresh('libs');toast('اعتُمد '+n+' مصدراً ✓')}});
 // ===== البحث الخارجي عن المصادر (Perplexity / Gemini) =====
 const EXT_N=100,EXT_CH=350;
 const EXT_PROMPT=`أنت باحث توثيق دقيق. أمامك مجموعة فوائد، لكل فائدة رمز بين قوسين مثل [B01-001] ثم نصها (وقد يكون مقتطعاً من أوله).
