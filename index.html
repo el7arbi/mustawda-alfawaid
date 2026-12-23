@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="معين المعرفة">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F5F3EF;--surface:#fff;--surface2:#FAF8F5;--ink:#16151A;--muted:#6B6775;--line:#E8E4DD;--primary:#4338CA;--primary-ink:#fff;--soft:#EEEDFB;--accent:#E8590C;--ok:#15803D;--danger:#B91C1C;--shadow:0 1px 2px rgba(22,21,26,.05),0 8px 24px rgba(22,21,26,.06);--r:18px;--h1:#4338CA;--h2:#6D5EF5;--h3:#8F6BFF;--glow:rgba(67,56,202,.3);--hero-ink:#fff}
 [data-theme=dark]{--bg:#0E0D12;--surface:#17161D;--surface2:#1D1B25;--ink:#F2F0F7;--muted:#A19DAD;--line:#2A2833;--primary:#8B83FF;--primary-ink:#0E0D12;--soft:#232042;--accent:#FF8A4C;--ok:#4ADE80;--danger:#F87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
@@ -1092,6 +1092,98 @@ html.scr .brain,html.scr .brain *,.brain.off,.brain.off *{animation-play-state:p
 html[data-skin=ed] .phtb,html[data-skin=ed] .phinr,html[data-skin=ed] .phk,html[data-skin=ed] .phq button,html[data-skin=ed] .phq a,html[data-skin=ed] .phing button{border-radius:0;border:2px solid #0B0B0B;box-shadow:none}html[data-skin=ed] .phtb{background:#fff}html[data-skin=ed] .phinr{border-inline-start-width:6px}
 html[data-skin=ink] .phtb{background:color-mix(in srgb,var(--surface) 94%,#b08a2e 6%)}
 @media(max-width:380px){.phks{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== الكُنّاشة: هوية المخطوط (v2.36) — ورق عاجي، وحبر بني، ومغرة حمراء للعناوين، وذهبي للزخرفة، ولازوردي للأزرار ===== */
+html[data-skin=ink][data-pal][data-theme]{--bg:#EFE5CC;--surface:#FBF5E4;--surface2:#F5ECD5;--ink:#2B1D12;--muted:#6E5A41;--line:#D6C49E;--primary:#2C4A6E;--primary-ink:#FBF5E4;--soft:#EADFC2;--accent:#9E2B1E;--h1:#2B1D12;--h2:#8E2A1C;--h3:#6B4A1F;--gold:#A67C2E;--rub:#8E2A1C;--glow:rgba(90,60,20,.12);--hero-ink:#2B1D12}
+html[data-skin=ink] body{font-size:18px;background-color:#EFE5CC;background-image:radial-gradient(120% 90% at 50% 0%,rgba(255,250,235,.55),transparent 60%),repeating-linear-gradient(to bottom,transparent 0,transparent 35px,rgba(120,95,50,.09) 35px,rgba(120,95,50,.09) 36px)}
+/* العناوين بالأميري */
+html[data-skin=ink] body,html[data-skin=ink] :is(button,input,textarea,select,.btn,.chip){font-family:'Scheherazade New','Noto Naskh Arabic',serif}
+html[data-skin=ink] :is(h1,h2,h3,.sec,.it .ttl,.it .tx,.card>b,.psec>b,.hero .wd,.hev h3,.hev b,.stat b,.sheet .hd h2){font-family:'Scheherazade New','Noto Naskh Arabic',serif}
+html[data-skin=ink] :is(h2,h3,.sec,.sheet .hd h2){color:var(--rub)}
+html[data-skin=ink] .sheet .hd h2{font-size:23px;font-weight:700}
+html[data-skin=ink] .sec{font-size:19px;font-weight:700;border-bottom:0;padding-bottom:6px;background:linear-gradient(90deg,transparent,rgba(166,124,46,.55) 30%,rgba(166,124,46,.55) 70%,transparent) bottom/100% 1px no-repeat}
+/* الأيقونات بلون الحبر */
+html[data-skin=ink] .em{color:#5A3E22!important}
+html[data-skin=ink] svg.i{color:#4A331C}
+html[data-skin=ink] .tabs .on svg.i,html[data-skin=ink] .tabs .on .em{color:var(--rub)!important}
+/* الشريط العلوي: الشعار والعنوان أكبر */
+html[data-skin=ink] .top{background:color-mix(in srgb,#EFE5CC 92%,transparent);border-bottom:0;box-shadow:0 1px 0 #D6C49E,0 3px 0 -1px rgba(166,124,46,.35)}
+html[data-skin=ink] h1.brand.bh img,html[data-skin=ink] h1.brand.bh .qlogo{width:58px!important;height:46px!important}
+html[data-skin=ink] #top h1.brand.lng{font-size:clamp(21px,6vw,26px)!important;font-family:'Scheherazade New',serif;font-weight:700;color:#2B1D12}
+html[data-skin=ink] #top h1.brand{font-family:'Scheherazade New',serif}
+html[data-skin=ink] .ib{background:#FBF5E4;border:1px solid #D2BD8F}
+/* البطاقات: إطار مزدوج كحواشي المخطوط */
+html[data-skin=ink] :is(.card,.it,.stat,.searchbar){background:#FBF5E4;border:1px solid #CDB98F;box-shadow:inset 0 0 0 3px #FBF5E4,inset 0 0 0 4px rgba(166,124,46,.22)}
+html[data-skin=ink] .it{border-right:3px solid var(--rub)}
+html[data-skin=ink] .it .tx{font-size:20px;line-height:1.9}
+html[data-skin=ink] .it .ttl{font-size:20px;color:#2B1D12}
+html[data-skin=ink] .chip{background:#F5ECD5;border-color:#D2BD8F;color:#4A331C}
+html[data-skin=ink] .chip.on{background:#2B1D12;color:#FBF5E4;border-color:#2B1D12}
+html[data-skin=ink] .btn:not(.g):not(.s){background:var(--primary);color:#FBF5E4}
+html[data-skin=ink] .btn.g{background:#FBF5E4;border:1px solid #C9AE76;color:#2B1D12}
+html[data-skin=ink] .btn.s{background:#EADFC2;color:#2B1D12;border:1px solid #C9AE76}
+/* البطاقة الرئيسة: ورقة مزخرفة بإطار ذهبي */
+html[data-skin=ink] .hero{background-color:#F8F0DA;background-image:linear-gradient(rgba(248,240,218,.9),rgba(248,240,218,.9)),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'><g fill='none' stroke='%23A67C2E' stroke-width='.7' opacity='.55'><rect x='13' y='13' width='18' height='18'/><rect x='13' y='13' width='18' height='18' transform='rotate(45 22 22)'/><circle cx='22' cy='22' r='3'/></g></svg>");color:#2B1D12;border:0;border-radius:4px;padding:22px 20px;box-shadow:0 0 0 1px #B8975A,inset 0 0 0 5px #F8F0DA,inset 0 0 0 6px rgba(166,124,46,.75),inset 0 0 0 8px #F8F0DA,inset 0 0 0 9px rgba(166,124,46,.35),0 8px 18px rgba(90,60,20,.12)}
+html[data-skin=ink] .hero::before{display:none}
+html[data-skin=ink] .hero .wd{font-size:40px;font-weight:700;color:var(--rub);line-height:1.15}
+html[data-skin=ink] .hero :is(.gd,.hj){color:#5A4630}
+html[data-skin=ink] .hero .hwm{filter:grayscale(1) sepia(1) saturate(1.2) brightness(.7);opacity:.1}
+html[data-skin=ink] .cglass{background:#FBF5E4;border:1px solid #C9AE76;border-radius:4px;box-shadow:inset 0 0 0 3px #FBF5E4,inset 0 0 0 4px rgba(166,124,46,.3);backdrop-filter:none;-webkit-backdrop-filter:none;color:#2B1D12}
+html[data-skin=ink] #clk{color:#2B1D12;text-shadow:none}
+html[data-skin=ink] .cbar{background:rgba(120,90,40,.15)}
+html[data-skin=ink] #clkb{background:linear-gradient(90deg,#8E6A26,#C99A4A)}
+html[data-skin=ink] .zpill{color:#4A331C}
+html[data-skin=ink] .zflag{background:rgba(120,90,40,.1)}
+html[data-skin=ink] .zsep{background:#8E6A26}
+html[data-skin=ink] .hero button{background:#FBF5E4;border:1px solid #C9AE76;color:#2B1D12;border-radius:4px}
+html[data-skin=ink] .hero .hev{border-top:1px solid rgba(166,124,46,.45)}
+html[data-skin=ink] .hero .hev :is(h3,b,.hevh){color:var(--rub)}
+html[data-skin=ink] .ibx{background:#FBF5E4;border:1px solid #C9AE76;border-radius:4px;box-shadow:inset 0 0 0 3px #FBF5E4,inset 0 0 0 4px rgba(166,124,46,.22);color:#2B1D12}
+html[data-skin=ink] .ibx .ibr{border-top:1px dashed #CDB98F}
+html[data-skin=ink] .ibx .ibr b{background:rgba(120,90,40,.12);color:#2B1D12}
+html[data-skin=ink] .ibx .ibn{background:var(--rub);color:#FBF5E4}
+html[data-skin=ink] .ibx.on .ibd{background:var(--rub)}
+html[data-skin=ink] .ibx.on .ibd::after{border-color:var(--rub)}
+html[data-skin=ink] .ibx .ibr button{background:var(--rub);color:#FBF5E4}
+html[data-skin=ink] .ibx .ibmore{color:#6E5A41}
+/* أزرار مميزة كانت بألوان حديثة */
+html[data-skin=ink] .uniswitch button{background:#FBF5E4;border:1px solid #CDB98F;border-radius:4px}
+html[data-skin=ink] .uniswitch button.on{background:#2B1D12;color:#FBF5E4;border-color:#2B1D12}
+html[data-skin=ink] .uniswitch button.on .em{color:#E8D3A2!important}
+html[data-skin=ink] .fab{background:var(--rub);box-shadow:0 6px 14px rgba(142,42,28,.3),inset 0 0 0 3px rgba(232,211,162,.55)}
+html[data-skin=ink] .tabs{background:#F5ECD5;border-top:0;box-shadow:0 -1px 0 #D6C49E,0 -3px 0 -1px rgba(166,124,46,.35)}
+html[data-skin=ink] .tabs .on{color:var(--rub)}
+html[data-skin=ink] .sheet,html[data-skin=ink] .sheet .hd,html[data-skin=ink] #drw{background:#F5ECD5}
+html[data-skin=ink] .psec.pd{background:rgba(44,74,110,.07);border-color:rgba(44,74,110,.3)}
+html[data-skin=ink] .psec.pa{background:rgba(62,107,72,.08);border-color:rgba(62,107,72,.3)}
+html[data-skin=ink] .pd .btn:not(.g){background:#2C4A6E;border-color:#2C4A6E}
+html[data-skin=ink] .pa .btn:not(.g){background:#3E6B48;border-color:#3E6B48}
+html[data-skin=ink] .card.lib .bar{background:var(--gold)!important;opacity:.75}
+html[data-skin=ink] .favbar{background:#FBF5E4;border:1px solid #C9AE76;border-radius:4px;box-shadow:inset 0 0 0 3px #FBF5E4,inset 0 0 0 4px rgba(166,124,46,.3)}
+html[data-skin=ink] .favbar .fvi{color:var(--gold)}
+html[data-skin=ink] .uhp{background:#FBF5E4!important;border:1px solid #CDB98F;border-radius:4px}
+html[data-skin=ink] .uhp.uhlec.live{background:rgba(142,42,28,.08)!important;border-color:rgba(142,42,28,.4)}
+html[data-skin=ink] .uhp.uhev.on.k-exam{background:rgba(166,124,46,.12)!important}
+html[data-skin=ink] .uhp.uhev.on.k-hol{background:rgba(62,107,72,.1)!important}
+html[data-skin=ink] .uhst button{background:#F5ECD5;border-color:#CDB98F;border-radius:4px}
+html[data-skin=ink] #top .wrap{gap:4px}
+html[data-skin=ink] h1.brand.bh img,html[data-skin=ink] h1.brand.bh .qlogo{width:50px!important;height:40px!important}
+html[data-skin=ink] #top h1.brand.lng{font-size:clamp(19px,5.4vw,23px)!important}
+html[data-skin=ink] #top h1.brand:not(.bh){font-size:clamp(20px,5.8vw,24px)}
+html[data-skin=ink] #top h1.brand.bh{gap:4px;min-width:0;white-space:nowrap}
+html[data-skin=ink] #top .qlogo,html[data-skin=ink] .qimg{filter:grayscale(1) sepia(1) saturate(2.4) hue-rotate(-14deg) brightness(.58) contrast(1.2)!important}
+html[data-skin=ink] #top h1.brand.bh{font-size:21px!important;margin-inline-end:6px}
+html[data-skin=ink] h1.brand.bh img,html[data-skin=ink] h1.brand.bh .qlogo{width:46px!important;height:38px!important}
+html[data-skin=ink] small,html[data-skin=ink] .spnote,html[data-skin=ink] .muted{font-size:max(14.5px,.86em)}
+html[data-skin=ink] .favbar .fvc{background:var(--gold);color:#FBF5E4}
+html[data-skin=ink] .libboxes .box{--lc:var(--gold)!important;border-inline-start-color:var(--gold)!important}
+html[data-skin=ink] .setver{border-color:#B8975A!important;background:#FBF5E4;box-shadow:inset 0 0 0 3px #FBF5E4,inset 0 0 0 4px rgba(166,124,46,.3)}
+html[data-skin=ink] .chv{color:var(--rub)}
+html[data-skin=ink] :is(.chl,.uhst button){border-radius:4px}
+html[data-skin=ink] .fab{background:radial-gradient(circle at 35% 28%,#D2604A 0%,#B23A26 38%,#8E2A1C 70%,#6E1D12 100%)!important;color:#FBF5E4;border:0;box-shadow:0 0 0 3px #F5ECD5,0 0 0 5px #C9A55A,0 0 0 6px rgba(110,29,18,.35),0 10px 20px rgba(110,29,18,.42),0 3px 6px rgba(110,29,18,.3),inset 0 2px 3px rgba(255,235,210,.45),inset 0 -4px 8px rgba(60,10,5,.35)!important}
+html[data-skin=ink] .fab svg{filter:drop-shadow(0 1px 1px rgba(60,10,5,.45))}
+html[data-skin=ink] .fab svg.i,html[data-skin=ink] .fab .em{color:#FBF5E4!important;stroke:#FBF5E4}
+html[data-skin=ink] .fab:active{transform:translateY(1px) scale(.98)}
 </style>
 </head>
 <body>
@@ -3680,9 +3772,10 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.35';
+const APP_VER='2.36';
 const CHLOG=[
-['2.35','23 ديسمبر 2026','بطاقة واحدة لحماية بياناتك',['🛡 «حماية بياناتك» في الإعدادات ← البيانات: بطاقة واحدة فيها شقّان مميّزان، 📄 نسخة البيانات (ما كتبته) بالأزرق، و🖼 نسخة المرفقات (ما أرفقته) بالأخضر، ولكلٍّ حالته وزره','«ما الفرق بينهما؟» شرح قصير مطوي يُفتح عند الحاجة','زر المرفقات صار يحفظ نسخة البيانات أولاً ثم ينسخ المرفقات: المرة الأولى كلها، وبعدها الجديد فقط. ويبقى زر «احفظ نسخة البيانات الآن» للبيانات وحدها','في «⏪ استرجاع واستيراد» زرّان بأيقونتي التطبيقين: «من أوسم نوت» و«من إيفرنوت»، يتحقق كل منهما أن الملف من تطبيقه. ورابط «ملف آخر» لنسخ معين المعرفة وGoogle Keep وMarkdown وTXT وHTML','وأُزيلت بطاقة «استيراد نسخة aNote» المكررة من الإعدادات']],
+['2.36','23 ديسمبر 2026','الكُنّاشة بهوية المخطوط',['📜 تصميم الكُنّاشة بروح المخطوط: ورق عاجي، وحبر بني، وعناوين بالأحمر المغري، وزخرفة وإطارات بالذهبي، وأزرار بلازوردي هادئ','✒️ خط شهرزاد للعناوين والنصوص، بأحجام أكبر قليلاً لوضوح القراءة','🖼 البطاقة الرئيسة ورقة بإطار ذهبي مزدوج ونقش النجمة الثمانية، والساعة وصندوق الوارد بالإطار نفسه','🖋 الأيقونات كلها بلون الحبر، والتبويب المفتوح بالأحمر','الشعار والعنوان في الشريط العلوي أكبر، والشعار بلون البني','الزر الرئيسي متدرج بحلقة ذهبية وظل','التعديل خاص بالكُنّاشة، ولا يمسّ التصاميم الأخرى']],
+ ['2.35','23 ديسمبر 2026','بطاقة واحدة لحماية بياناتك',['🛡 «حماية بياناتك» في الإعدادات ← البيانات: بطاقة واحدة فيها شقّان مميّزان، 📄 نسخة البيانات (ما كتبته) بالأزرق، و🖼 نسخة المرفقات (ما أرفقته) بالأخضر، ولكلٍّ حالته وزره','«ما الفرق بينهما؟» شرح قصير مطوي يُفتح عند الحاجة','زر المرفقات صار يحفظ نسخة البيانات أولاً ثم ينسخ المرفقات: المرة الأولى كلها، وبعدها الجديد فقط. ويبقى زر «احفظ نسخة البيانات الآن» للبيانات وحدها','في «⏪ استرجاع واستيراد» زرّان بأيقونتي التطبيقين: «من أوسم نوت» و«من إيفرنوت»، يتحقق كل منهما أن الملف من تطبيقه. ورابط «ملف آخر» لنسخ معين المعرفة وGoogle Keep وMarkdown وTXT وHTML','وأُزيلت بطاقة «استيراد نسخة aNote» المكررة من الإعدادات']],
  ['2.34','23 ديسمبر 2026','نسخ مؤرخة، واسترجاع واستيراد عام، وتذكير أسبوعي بالنسخ',['🔔 تذكير أسبوعي بنسخ الملفات: يصلك إشعار في اليوم الذي تختاره (السبت افتراضياً) الساعة 10 صباحاً إن مضى أسبوع على آخر نسخ، فيفتح بطاقة النسخ مباشرة. تختار اليوم أو توقفه من الإعدادات ← البيانات','⏪ نسخ مؤرخة واسترجاع: مع كل نسخة احتياطية تُحفظ في درايف («معين المعرفة ← نسخ مؤرخة») نسخة مضغوطة فيها الفوائد والإعدادات وبيانات الأقسام: خانة لكل يوم من آخر شهر، ونسخة لكل شهر تبقى دائماً. ولا يُحذف أي ملف','زر «⏪ استرجاع من نسخة» يعرض النسخ بتواريخها، ويريك قبل أي تغيير ما سيُضاف ويتغير ويُحذف. ثم تختار «أضف الناقص فقط» أو «العودة الكاملة»، وقبل العودة الكاملة تُحفظ نسخة «قبل الاسترجاع» من حالتك','📥 استيراد عام من ملف: يتعرّف على النوع وحده، من نسخ «معين المعرفة» وأوسم نوت aNote وإيفرنوت ‎(.enex) وGoogle Keep وملفات Markdown وTXT وHTML، أو ملف zip منها، بالصور والتسجيلات. ثم خطة بكل دفتر: الجديد إلى «صندوق الأفكار ← للفرز» واسم الدفتر موضوعاً، والمكرر يُتجاوز','المالية خارج الاسترجاع لأن لها جداولها في الخادم','لماذا لا يكون النسخ تلقائياً كله؟ إذن جوجل في تطبيقات الويب مؤقت (نحو ساعة)، ولا يتجدد دون ضغطة منك. وفي أثناء الإذن ينسخ التطبيق الجديد وحده']],
  ['2.33','23 ديسمبر 2026','نسخ الملفات إلى درايف، وتفريغ الملاحظات الصوتية',['زر «📝 فرّغ النص» تحت كل ملاحظة صوتية: يحوّل الكلام إلى نص بخدمة التفريغ نفسها في المحاضرات، ثم يُقترح العنوان والمكان من مضمونه. وفي شاشة «أين أضعها؟» زر «فرّغ التسجيل إلى نص أولاً»، وفي الفوائد المحفوظة يُضاف التفريغ تحت نصها','القائمة الجانبية: الأقسام كلها مطويّة عند فتحها، وفتح قسم يطوي غيره','زر «☁️ ابدأ نسخ الملفات» في الإعدادات ← البيانات والنسخ الاحتياطي: ينسخ الصور والتسجيلات والملفات المرفقة بالفوائد وأغلفة الكتب والفواتير إلى درايف في «معين المعرفة ← نسخة الملفات»، مرتبة في مجلدات','بعد النسخ الأول يُضاف الجديد فقط، بسجل محفوظ في درايف نفسه فيعمل من أي جهاز، ويكمل وحده أثناء استعمالك التطبيق متى كان درايف مربوطاً','ملفات الرفوف الخاصة لا تُنسخ إلا والرفوف مفتوحة، وتذهب إلى مجلد «الرفوف الخاصة»','عدّاد للتقدم وزر إيقاف مؤقت، وإن أُغلق التطبيق أكمل من حيث توقف']],
 ['2.32','23 ديسمبر 2026','قسم «النمو الشخصي»، وسجل التحديثات مجمّعاً',['قسم رئيسي جديد «🌱 النمو الشخصي» في القائمة الجانبية (ويمكن وضعه في الشريط السفلي): لوحة اليوم بنسبة الإنجاز والتاريخ الهجري والمزاج، وأورادك وعاداتك وأهدافك في شاشة واحدة','🎯 الأهداف بطريقة WOOP: الأمنية، ولماذا تهمني، وأفضل نتيجة، والعائق الداخلي، وخطط «إذا… ←…»، والخطوات بشريط تقدم، وتوزيعها على مجالات الحياة','🔁 العادات: المرسى (بعد أيّ عمل ثابت) والنسخة الصغيرة، وأسبوع بالنقر (✓ فعلتُها، ⏭ تخطٍّ بعذر لا يكسر السلسلة)، والسلسلة المتتالية، وعدّاد 66 تكراراً','📿 الجانب الروحي: الصلوات الخمس والرواتب والوتر وقيام الليل والأذكار والاستغفار والكهف يوم الجمعة وصيام الاثنين والخميس والأيام البيض والصدقة، بعدّادات وأهداف تختارها، وورد خاص تضيفه، وخطة ختمة تحسب نصيب كل يوم','🧭 المراجعة الأسبوعية ومحاسبة النفس: أرقام أسبوعك، وخمسة أسئلة (ما تقدّم، وما تعثّر، والمحاسبة، والنعم، والأهم القادم)، وسجل المراجعات، ونسخة اختيارية في اليوميات','📓 اليوميات والامتنان في رف «اليوميات والامتنان» المقفل بالرمز: صباحي، ومسائي، ونعم، وتدوينة حرة','تسجيل أسرع: صفحات الختمة بنقرة (＋1 إلى جزء كامل)، وقوالب عادات جاهزة، ونموذج الهدف قصير وخطة WOOP قابلة للفتح','🔔 تنبيهات جديدة على الهاتف: أذكار الصباح والمساء بوقتك إن لم تسجّلها، وكل عادة بوقتها','إعدادات القسم في صفحة الإعدادات: يوم المراجعة، ووقت التذكير المسائي، وتذكيرات على الهاتف ضمن «المهم فقط»','تفاصيل الرسالة: زرّا «تعديل البيانات» و«شعار الجامعة» صارا رابطاً صغيراً يفتح إعدادات «دراستي» حيث يوجدان','الدكتوراه: «سجل الرسوم المدفوعة» داخل بند «سداد الرسوم السنوية»، لكل عام مبالغه وطريقة الدفع ورابط الإيصال، وإجمالي ما دُفع','شعار كلية الحقوق في زر الرسالة وتفاصيلها بدل شعار الجامعة (ويبقى شعار الجامعة في زر «دكتوراه»)، ويُرفع أو يُغيَّر من «شعار الجامعة» في إعدادات دراستي','زرّا البكالوريوس والدكتوراه أصغر: الشعار بجانب اسم المرحلة، ويُكتفى بالشعار عن اسم الجامعة حين يكون مرفوعاً','شعارات الجامعات أكبر: في زرّي البكالوريوس والدكتوراه، وزر الرسالة، وتفاصيل الرسالة، على خلفية بيضاء تُظهر ألوانها في كل التصاميم. والشعار يُقصّ تلقائياً من الهوامش الفارغة عند رفعه (وقُصّت الشعارات المرفوعة سابقاً)','إصلاح: أنواع التواصل في «سجل التواصل» (زيارة، اتصال، واتساب…) كانت مبعثرة ورموزها كبيرة فوق الكلام، وصارت أزراراً مرتبة في صفوف','إصلاح: تنبيه «تعذّرت جدولة إشعارات الهاتف: Load failed» كان يظهر حين ينقطع الاتصال لحظة أو يُغلق التطبيق أثناء الجدولة. صارت الجدولة تعيد المحاولة بهدوء بعد دقيقة، ولا يظهر تنبيه إلا إذا تكرر خطأ حقيقي ثلاث مرات','إصلاح: السحب للأسفل للتحديث كان يطلب بصمة الوجه من جديد بعد إعادة التحميل، وصار التطبيق يعود مفتوحاً كما كان، ويبقى القفل عند فتح التطبيق أو الرجوع إليه بعد ثلاث دقائق كما هو','أول ما تراه في صفحة الإعدادات: رقم الإصدار الحالي وعنوانه وتاريخه، وتضغطه فيفتح «عن التطبيق» على ما الجديد','سجل التحديثات: آخر إصدار ظاهر كاملاً في الأعلى، وتحته مجموعتان مطويتان: «السلسلة الثانية» (2.00 فما بعدها) و«السلسلة الأولى» (1.0 إلى 1.99)، وفي كل مجموعة عدد إصداراتها وتاريخها']],
