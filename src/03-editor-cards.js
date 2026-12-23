@@ -68,6 +68,11 @@ function edSel(ed){const s=getSelection();if(s.rangeCount&&ed.contains(s.getRang
 function edRestore(ed){ed.focus();if(edRng){const s=getSelection();s.removeAllRanges();s.addRange(edRng)}}
 function edUp(n,tag,ed){while(n&&n!==ed){if(n.nodeType===1&&(Array.isArray(tag)?tag.includes(n.tagName):n.tagName===tag))return n;n=n.parentNode}return null}
 function edWrap(ed,mk){const r=edSel(ed)||edRng;if(!r||r.collapsed){toast('حدّد الكلمات أولاً');return false}const el=mk();el.appendChild(r.extractContents());r.insertNode(el);const s=getSelection();const nr=document.createRange();nr.selectNodeContents(el);s.removeAllRanges();s.addRange(nr);edRng=nr;return true}
+/* يبقي المؤشر ظاهراً فوق لوحة المفاتيح عند الكتابة والنزول لسطر جديد (iOS لا يحرّك النافذة مع المحرر) */
+function edCaretKeep(ed){try{if(document.activeElement!==ed)return;const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0).cloneRange();r.collapse(false);let rc=r.getClientRects()[0];
+ if(!rc||(!rc.top&&!rc.bottom)){let n=r.startContainer;if(n.nodeType===3)n=n.parentNode;if(n===ed){const k=ed.childNodes[r.startOffset]||ed.childNodes[r.startOffset-1];if(k&&k.nodeType===1)n=k}rc=n.getBoundingClientRect()}
+ const vv=window.visualViewport,vt=vv?vv.offsetTop:0,vb=vt+(vv?vv.height:innerHeight),pad=70;let p=ed.parentElement;while(p&&p!==document.body){const st=getComputedStyle(p);if(/(auto|scroll)/.test(st.overflowY)&&p.scrollHeight>p.clientHeight+2)break;p=p.parentElement}const sc=p&&p!==document.body?p:document.scrollingElement;
+ if(rc.bottom>vb-pad)sc.scrollTop+=rc.bottom-(vb-pad);else{const tb=document.getElementById('c_edtb'),tbb=tb&&!tb.hidden?tb.getBoundingClientRect().bottom:vt;const top=Math.max(vt,tbb)+12;if(rc.top<top)sc.scrollTop-=top-rc.top}}catch(e){}}
 function edMount(){const ta=$('#c_text'),ed=$('#c_ed'),tb=$('#c_edtb');if(!ta||!ed)return;
  const D=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
  Object.defineProperty(ta,'value',{configurable:true,get(){return D.get.call(ta)},set(v){D.set.call(ta,v);if(!edBusy){ed.innerHTML=md2html(v,true);edEmpty()}}});
@@ -83,6 +88,7 @@ function edMount(){const ta=$('#c_text'),ed=$('#c_ed'),tb=$('#c_edtb');if(!ta||!
  const tg=$('#c_edtg');if(tg)tg.onclick=()=>{PREFS.edTb=!PREFS.edTb;tb.hidden=!PREFS.edTb;tg.classList.toggle('on',!!PREFS.edTb);tg.setAttribute('aria-pressed',!!PREFS.edTb);const pl=$('#c_edpal');if(pl&&!PREFS.edTb)pl.hidden=true;try{prefsSave()}catch(e){}if(PREFS.edTb)ed.focus()};
  ed.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){const n=getSelection().anchorNode,bq=n&&edUp(n,'BLOCKQUOTE',ed);if(bq){let line=n;while(line&&line.parentNode!==bq)line=line.parentNode;const el=line&&line.nodeType===1&&/^(DIV|P)$/.test(line.tagName)?line:bq;if(!el.textContent.trim()){e.preventDefault();const dv=document.createElement('div');dv.innerHTML='<br>';if(el!==bq&&bq.childNodes.length>1){el.remove();bq.after(dv)}else bq.replaceWith(dv);const r=document.createRange();r.setStart(dv,0);r.collapse(true);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);sync();return}}}if(e.key==='Tab'){e.preventDefault();if(edUp(getSelection().anchorNode,'LI',ed)){document.execCommand(e.shiftKey?'outdent':'indent');sync()}}});
  ed.addEventListener('input',e=>{if(e.inputType==='insertText'&&e.data===' ')edAuto(ed);sync()});
+ ['input','keyup','focus','click'].forEach(ev=>ed.addEventListener(ev,()=>setTimeout(()=>edCaretKeep(ed),ev==='focus'?350:30)));if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(document.activeElement===ed)setTimeout(()=>edCaretKeep(ed),60)});
  ed.addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text/plain');if(t==null)return;e.preventDefault();document.execCommand('insertText',false,t)});
  ed.addEventListener('click',e=>{const li=e.target.closest&&e.target.closest('ul.chk>li');if(li&&e.clientX>li.getBoundingClientRect().right-30){li.dataset.c=li.dataset.c==='1'?'0':'1';sync()}});
  ['mousedown','pointerdown','touchstart'].forEach(ev=>tb.addEventListener(ev,e=>{edTbAt=Date.now();if(ev!=='touchstart'&&e.target.closest('button'))e.preventDefault()},{passive:false}));
@@ -124,13 +130,14 @@ dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object
  <div id="c_iconpick" class="iconpick" hidden></div>
  <div class="edwrap">${edTbHTML()}<div id="c_ed" class="f ed serif" contenteditable="true" dir="rtl" role="textbox" aria-multiline="true"></div></div><textarea id="c_text" class="f" hidden placeholder="اكتب الفائدة هنا…&#10;(سطر أخير يبدأ بـ — يُلتقط كمصدر، مثل: — الموافقات، ص 12)">${esc(e.text)}</textarea>
  <div class="natbar" id="c_natbar">${natBtns()}</div>
+ ${S.aiOn&&(id||pre)?camIn('#c_text'):''}
  ${S.aiOn&&!id?`<button type="button" class="btn ai w" style="width:100%;margin-top:8px" data-act="hc_open">✨ اكتب لي بطاقة على نمط هذا المجلد</button><div id="c_genp" class="hcp" hidden></div>`:''}
  <div id="c_task" class="tskbox" hidden>${tskFields(capTask)}</div>
  <div class="tash" id="c_tashw"><span>التشكيل</span><button type="button" data-act="c_tash" data-l="none">بلا تشكيل</button><button type="button" data-act="c_tash" data-l="partial">جزئي</button><button type="button" data-act="c_tash" data-l="full">كامل</button><button type="button" data-act="c_undo" id="c_undo" hidden title="تراجع">↶</button></div>
  <div class="srcbar" id="c_srcw"><span>المصادر</span><button type="button" data-act="src" data-t="quran">📖 آية</button><button type="button" data-act="src" data-t="hadith">📜 حديث</button><button type="button" data-act="src" data-t="turath">📚 التراث</button><button type="button" data-act="src" data-t="law">⚖️ قانون</button></div>
  <div id="srcpanel" class="srcpanel" hidden></div>
  <div id="c_sug" class="scroll" style="margin-top:8px"></div>
- ${S.aiOn?`<button class="btn ai w" data-act="c_ai" style="margin-top:4px">${ic('spark')} صنّف بالذكاء</button>`:''}
+ ${S.aiOn?`<button class="btn ai w" data-act="c_ai" style="margin-top:4px">${ic('spark')} صنّف بالذكاء</button>`:''}${S.aiOn?spEdRow(id):''}
  <div class="two"><div><label class="l">المكتبة</label><select id="c_field" class="f">${SHELVES.map(d=>`<option ${e.field===d.n?'selected':''}>${esc(d.n)}</option>`).join('')}</select></div>
  <div><label class="l">الرف</label><select id="c_notebook" class="f">${nbOpts(e.field,e.notebook)}</select></div></div>
  <div class="two" id="c_dtw"><div id="c_degw"><label class="l">الدرجة</label><select id="c_degree" class="f">${DEGREES.map(d=>`<option ${e.degree===d?'selected':''} ${d==='فكرة | خاطرة'&&!MINE_DEG.includes(e.degree)?'hidden':''}>${d}</option>`).join('')}</select></div>
@@ -234,9 +241,9 @@ function sheetItem(id){
  const rel=(i.links||[]).map(l=>S.items.find(x=>x.id===l)).filter(Boolean);
  openSheet(`<div class="hd"><h2>${libE(i.field)} ${esc(i.field)}${i.notebook?' › '+shelfE(i.notebook)+' '+esc(i.notebook):''} <span style="color:var(--muted);font-weight:400;font-size:14px">· ${esc(i.type)}</span></h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="itop"><button data-act="i_edit" data-id="${id}">${ic('edit')}تعديل</button><button data-act="i_copy" data-id="${id}">${ic('copy')}نسخ</button><button data-act="i_fav" data-id="${id}" class="${i.fav?'on':''}">${ic('star')}${i.fav?'مفضّلة':'مفضلة'}</button><button data-act="i_card" data-id="${id}">${ic('img')}بطاقة</button>${isVault(i)?'':`<button data-act="mv_item" data-id="${id}">${ic('fold')}نقل</button>`}</div>
- ${bnRow(i)}${itNatRow(i)}
+ ${bnRow(i)}${proRow(i)}${itNatRow(i)}
  ${itPubRow(i)}
- ${isBio(i)?bioView(i):`<div class="card">${i.title?`<div class="vttl"><span class="emo">${icoH(i.icon)}</span><span>${esc(i.title)}</span></div>`:''}<div class="serif" style="font-size:24px;line-height:2.05">${mdView(bodyNoTitle(i).replace(YTRE,'').trim(),i.id)}</div></div>${mView(i.media)}`}
+ ${isBio(i)?bioView(i):`<div class="card">${i.title?`<div class="vttl"><span class="emo">${icoH(i.icon)}</span><span>${esc(i.title)}</span></div>`:''}<div class="serif ${S.proOn===i.id&&i.pro?'spview':''}" style="font-size:24px;line-height:2.05">${S.proOn===i.id&&i.pro?proBody(i):mdView(bodyNoTitle(i).replace(YTRE,'').trim(),i.id)}</div></div>${mView(i.media)}`}
  ${(()=>{const kv=[['التوثيق',srcLine(i)],['الدرجة',natOf(i)==='fw'?i.degree:''],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]);return kv.length?`<div class="card" style="padding:6px 16px">${kv.map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>`:''})()}
  ${natOf(i)==='task'?'':stageRow(i)}
  ${natOf(i)==='task'?'':srcSection(i)}

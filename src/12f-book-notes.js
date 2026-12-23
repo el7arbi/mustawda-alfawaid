@@ -15,8 +15,7 @@ function sheetBnAdd(id){const i=S.items.find(x=>x.id===id);if(!i)return;const la
  openSheet(`<div class="hd"><h2>＋ فائدة</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  <b class="bnt">${esc(String(i.title||'').replace(/^\u200f/,''))}</b>
  <label class="l">الفائدة</label><textarea id="bn_t" class="f" rows="6" placeholder="اكتب الفائدة كما مرّت بك، أو صوّر الصفحة"></textarea>
- <div class="row" style="gap:8px;margin-top:6px"><label class="btn g" style="flex:1;text-align:center">📷 الصفحة كاملة<input type="file" accept="image/*" capture="environment" hidden onchange="bnOcr(this,'full')"></label><label class="btn g" style="flex:1;text-align:center">🖍 المظلَّل فقط<input type="file" accept="image/*" capture="environment" hidden onchange="bnOcr(this,'marked')"></label></div>
- <p class="spnote" id="bn_s">يُقرأ نص الصورة فتراجعه قبل الحفظ.</p>
+ ${camIn('#bn_t')}
  <div class="two"><div><label class="l">الصفحة</label><input id="bn_p" class="f" inputmode="numeric" value="" placeholder="${last.p?'آخر صفحة: '+esc(last.p):''}"></div><div><label class="l">عنوان فرعي (اختياري)</label><input id="bn_h" class="f" placeholder="الفصل أو المحور"></div></div>
  <button class="btn w" style="margin-top:14px" data-act="bn_ok" data-id="${id}">حفظ في الملخص</button>
  <button class="btn g w" style="width:100%;margin-top:8px" data-act="bn_okmore" data-id="${id}">حفظ وإضافة فائدة أخرى</button></div>`);setTimeout(()=>{const t=$('#bn_t');if(t)t.focus()},250)}

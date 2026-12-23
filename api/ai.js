@@ -692,6 +692,42 @@ async function meetx(key, p) {
   const acts = (Array.isArray(j.acts) ? j.acts : []).filter(a => a && a.t).slice(0, 30).map(a => ({ t: String(a.t).slice(0, 300), due: ymd(a.due), part: String(a.part || '').slice(0, 30) }));
   return { status: 200, body: { text: JSON.stringify({ notes: String(j.notes || '').slice(0, 4000), acts, next: ymd(j.next), part: String(j.part || '').slice(0, 30), k: String(j.k || '').slice(0, 8) }) } };
 }
+const SUMPRO_SYS = `أنت محرر علمي عربي متمكّن، تعمل ليحيى الحربي (باحث ومستشار أسري). ستُعطى ملخصاً أو فوائد دوّنها من كتاب أو دورة أو محاضرة أو بودكاست أثناء القراءة والاستماع، فيها تكرار وتشتت وأخطاء طباعية. أخرج نسخة محسّنة احترافية منها وفق هذه القواعد:
+1. لا تضف أي معلومة أو مثال أو شرح ليس في النص، ولا تنسب قولاً لم يرد. أنت تحرر ولا تؤلف.
+2. لا تُسقط فائدة. ادمج المكرر لفظاً أو معنى في فائدة واحدة أتمّ صياغة.
+3. رتّب الفوائد ترتيباً منطقياً متسلسلاً تحت محاور رئيسية (# ) وعناوين فرعية (## ) عند الحاجة، مستفيداً من العناوين الموجودة في النص إن وُجدت.
+4. داخل كل محور اكتب الفوائد قائمة مرقّمة (1. 2. 3.)، كل فائدة جملة أو جملتان واضحتان.
+5. صحّح الإملاء والنحو وعلامات الترقيم وأصلح الركاكة، مع حفظ المعنى والمصطلحات وأسماء الأعلام والأرقام والتواريخ وأرقام الصفحات بصيغتها (ص 45).
+6. النص القرآني والحديث والاقتباس الحرفي يبقى كما هو بلا تعديل، ويوضع الاقتباس الحرفي في سطر يبدأ بـ > .
+7. استعمل **الغامق** باعتدال للمصطلح أو الفكرة المحورية فقط.
+8. ابدأ بفقرة تمهيدية واحدة قصيرة (سطران على الأكثر) عن موضوع المادة، مأخوذة من النص نفسه لا من معرفتك، دون عنوان فوقها.
+9. اختم بمحور «# الخلاصة» فيه من 3 إلى 6 نقاط تجمع أهم ما في النص.
+10. لا تكتب عنوان الكتاب ولا اسم المؤلف في أول النص، ولا تعليقاً منك، ولا أي شيء خارج المادة المحررة.
+أخرج ماركداون فقط.`;
+async function sumpro(key, p) {
+  const text = String(p.text || '').slice(0, 60000);
+  if (text.trim().length < 40) return { status: 400, body: { error: 'النص قصير جداً للتحسين' } };
+  const content = `العنوان: ${String(p.title || '').slice(0, 300)}\nالنوع: ${String(p.kind || '').slice(0, 60)}${p.author ? '\nالمؤلف أو المحاضر: ' + String(p.author).slice(0, 200) : ''}\n\nالنص كما دوّنه:\n${text}`;
+  const { text: out } = await claudeOnce(key, MAIN, SUMPRO_SYS, content, Math.min(16000, 2500 + Math.ceil(text.length * 1.1)));
+  const md = String(out || '').replace(/^```(?:markdown|md)?\s*/i, '').replace(/```\s*$/, '').trim();
+  if (md.length < 30) return { status: 502, body: { error: 'تعذّر التحسين' } };
+  return { status: 200, body: { text: md } };
+}
+const SUMORG_SYS = `أنت منسّق نصوص عربي. ستُعطى نص بطاقة فوائد أو ملخص. مهمتك تنظيمه وإخراجه فقط، دون أي تعديل في ألفاظه.
+مسموح لك فقط:
+- إعادة ترتيب الأسطر والفقرات ليتجاور المتصل منها ويتسلسل.
+- تحويل السطر الذي هو عنوان أصلاً إلى عنوان رئيس (# ) أو فرعي (## ).
+- تحويل الأسطر المتتابعة إلى قائمة نقطية (- ) أو مرقمة (1. ) وإزالة الترقيم أو الرموز القديمة المكررة.
+- دمج السطر المكسور مع تتمته، وحذف الأسطر الفارغة الزائدة.
+- وضع الاقتباس الحرفي في سطر يبدأ بـ > .
+ممنوع منعاً باتاً: تغيير أي كلمة أو تصحيحها أو حذفها أو إضافة كلمة جديدة، أو إعادة الصياغة، أو الاختصار، أو إضافة عناوين من عندك، أو أي تعليق. كل كلمة في النص الأصلي يجب أن تبقى بحرفها مرة واحدة.
+أخرج النص المنظم بالماركداون فقط.`;
+async function sumorg(key, p) {
+  const text = String(p.text || '').slice(0, 40000);
+  if (text.trim().length < 20) return { status: 400, body: { error: 'النص قصير' } };
+  const { text: out } = await claudeOnce(key, MAIN, SUMORG_SYS, text, Math.min(14000, 1500 + Math.ceil(text.length * 1.2)));
+  return { status: 200, body: { text: String(out || '').replace(/^```(?:markdown|md)?\s*/i, '').replace(/```\s*$/, '').trim() } };
+}
 async function invx(key, p) {
   const kinds = (Array.isArray(p.kinds) ? p.kinds : []).slice(0, 20).map(k => String(k).slice(0, 60)).join('، ');
   let content;
@@ -766,6 +802,8 @@ module.exports = async (req, res) => {
     if (mode === 'studyplan') { const o = await studyplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'sumorg') { const o = await sumorg(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'sumpro') { const o = await sumpro(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'meetx') { const o = await meetx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'acal') { const o = await acal(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'obx') { const o = await obx(key, payload); return res.status(o.status).json(o.body); }
