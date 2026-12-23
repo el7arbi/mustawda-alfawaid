@@ -319,7 +319,7 @@ async function pull(){
  let tomb=new Set();try{for(let from=0;;from+=1000){const t=await sb.from('fawaid_tomb').select('id').range(from,from+999);if(t.error||!t.data)break;t.data.forEach(x=>tomb.add(x.id));if(t.data.length<1000)break}}catch(e){}
  const rids=new Set(remote.map(r=>r.id));const lo=S.items.filter(i=>!rids.has(i.id)&&!tomb.has(i.id));
  const all=remote.concat(lo);VAULT.items=all.filter(isVault);S.items=VAULT.open?all:all.filter(i=>!isVault(i));persistLocal(all);
- cstat='ok';LAST_PULL=Date.now();if(lo.length)sync();setTimeout(()=>srcSweep(),1200);try{srsMigrate()}catch(e){}setTimeout(()=>{try{pwAuto()}catch(e){}},4000);setTimeout(()=>{try{lcResume()}catch(e){}},5000);setTimeout(()=>{try{pushBoot()}catch(e){}},2500);setTimeout(()=>{try{uniLogoTrimOld()}catch(e){}},3500);setTimeout(()=>{try{hlPull()}catch(e){}},4500);
+ cstat='ok';LAST_PULL=Date.now();if(lo.length)sync();setTimeout(()=>srcSweep(),1200);try{srsMigrate()}catch(e){}setTimeout(()=>{try{pwAuto()}catch(e){}},4000);setTimeout(()=>{try{lcResume()}catch(e){}},5000);setTimeout(()=>{try{pushBoot()}catch(e){}},2500);setTimeout(()=>{try{uniLogoTrimOld()}catch(e){}},3500);
 }
 let LAST_PULL=0,REFR=false;
 async function refreshNow(force){if(REFR||!cloud||!user||!navigator.onLine)return;if(!force&&Date.now()-LAST_PULL<45000)return;REFR=true;
