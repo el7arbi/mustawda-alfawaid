@@ -213,7 +213,7 @@ svg.i{width:22px;height:22px;fill:currentColor;stroke:none;flex:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ai{background:linear-gradient(90deg,var(--h1),var(--h3));color:var(--hero-ink)}
 /* tab bar */
-.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--line)}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;transform:translate3d(0,0,0);-webkit-transform:translate3d(0,0,0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--line)}
 .tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 68px 1fr 1fr;align-items:center}
 .tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-size:11px;cursor:pointer;padding:4px 0;white-space:nowrap;min-width:0}
 .tab.on{color:var(--primary);font-weight:600}
@@ -1070,6 +1070,7 @@ html[data-skin=ed] .spseg,html[data-skin=ed] .spopt button,html[data-skin=ed] .s
 .fnlk{border-inline-start:4px solid #94a3b8}.fnlk.g{border-inline-start-color:#16a34a}.fnlk.r{border-inline-start-color:#dc2626}.fnlk.w{border-inline-start-color:#d97706}
 .fnlkr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);font-size:14px}.fnlkr b{text-align:left;font-weight:600}
 .spob small{display:block;font-size:11px;opacity:.72;font-weight:400}
+html.scr .brain,html.scr .brain *,.brain.off,.brain.off *{animation-play-state:paused!important}.brain{contain:paint}
 </style>
 </head>
 <body>
@@ -3631,8 +3632,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='2.28';
+const APP_VER='2.29';
 const CHLOG=[
+['2.29','23 ديسمبر 2026','ثبات الشريط السفلي',['إصلاح: الشريط السفلي كان يظهر أحياناً في وسط الصفحة على الآيفون أثناء التمرير قرب «دماغ معرفتك». صار الشريط في طبقة رسم مستقلة، وتتوقف حركة الدماغ أثناء التمرير وحين يخرج من الشاشة ثم تعود، فيخف الحمل على الجوال']],
 ['2.28','23 ديسمبر 2026','التنظيم في كل مكان، وإصلاح ربط البريد في المالية',['«🧩 نظّم» صار في كل مواضع تقييد الفوائد: شاشة البطاقة نفسها في كل المكتبات، ونافذة التعديل، و«أرشفة ونقل»، والنص المستخرج من التصوير، و«＋ فائدة» للملخصات، مع زر تراجع في كل موضع','المالية: الحركات الواردة للمراجعة صارت تُحفظ، فلا تضيع إذا أغلقت التطبيق قبل اعتمادها (كانت تضيع من قبل)','المالية: لا يُرسل البريد إلا الرسائل التي فيها مبلغ وحركة، وتُستبعد رسائل العروض والإعلانات','المالية: برنامج البريد الجديد يضبط تشغيله كل ساعة بنفسه عند تشغيل setup مرة واحدة، ويسجّل كل فحص','«🔗 الربط الآلي» يعرض حالة الربط: آخر حركة وصلت، وآخر فاتورة، وآخر فحص، وينبّهك في لوحة المالية إن توقّف الفحص']],
 ['2.27','23 ديسمبر 2026','فائدة إلى ملخص الكتاب',['زر «＋ فائدة لهذا الكتاب» في بطاقات الملخصات: تكتب الفائدة ورقم الصفحة وعنواناً فرعياً إن شئت، فتُلحق بآخر الملخص بالنقاط نفسها التي اعتدتها','📷 صوّر الصفحة كاملة أو المظلَّل منها فقط، فيُقرأ النص لتراجعه قبل الحفظ','«حفظ وإضافة فائدة أخرى» لمتابعة القراءة دون إغلاق النافذة، مع تذكيرك بآخر صفحة','من زر ＋ الرئيسي: «📝 فائدة إلى ملخص كتاب» تختار الكتاب بغلافه وتبحث عنه، أو تنشئ ملخص كتاب جديد','التنبيهات: تبويب «📌 للمتابعة»، ويختفي رقم الجرس بمجرد فتح التنبيهات، وتبقى المقروءة بلون أخف وتُحذف تلقائياً بعد 30 يوماً، ويُذكّرك الجرس ببنود المتابعة القائمة مرة كل أسبوع','رقم الجرس صار للأخطاء والتحذيرات وبنود المتابعة فقط، ورسائل النجاح تُسجَّل دون أن ترفعه','تحت «صنّف بالذكاء» في نافذة التعديل: «🧩 نظّم البطاقة» يرتّب الأسطر وينسّق العناوين والقوائم دون تغيير كلمة واحدة (ويرفض التطبيقُ أي نتيجة غيّرت الألفاظ)، مع زر تراجع','و«✨ حسّن»: نسخة مصحّحة مرتّبة متسلسلة بمحاور وخلاصة، تُحفظ بجانب الأصل ولا تمسّه، وتنتقل بينهما من البطاقة («الأصل» و«المحسّنة»)','⬇ تصدير الملخص PDF أو Word أو صفحة ويب أو Markdown، بالنسخة المحسّنة أو الأصل، وتختار التصميم في كل مرة: الفيروزي والذهبي، أو الفحمي والنحاسي، أو الموفّر للطباعة، مع صورة الغلاف','📷 تصوير الصفحة واستخلاص نصها صار داخل البطاقة نفسها عند تعديلها، وفي «＋ فائدة» للملخصات: تفريغ كامل، أو المظلَّل فقط، أو فقرة محددة ترسم حولها بإصبعك، ويُضاف النص إلى البطاقة مع رقم الصفحة','إصلاح: صار المؤشر يبقى ظاهراً فوق لوحة المفاتيح عند الكتابة والنزول لسطر جديد','أدوات التنسيق: زر العناوين يفتح ثلاثة مستويات (عنوان رئيس، عنوان فرعي، عنوان صغير) ونصاً عادياً، وصار العنوان الرئيس أوضح بلون مميز','إصلاح: مؤقّت التطبيق العام عاد يعمل كما كان بعد أن تداخل مع مؤقّت المذاكرة، ونافذة النشر من البطاقة عادت تعمل بعد أن تداخلت مع نافذة الأبحاث المحكّمة']],
 ['2.26','23 ديسمبر 2026','التواصل مع المشرف واللوحة التفاعلية',['بطاقة «التواصل مع المشرف» في لوحة الرسالة: آخر تواصل منذ كم يوماً، وما أرسلته وتنتظر ملاحظاته عليه، والتواصل القادم','زر بنقرة واحدة: زرته اليوم، اتصلت اليوم، راسلته اليوم، فيُسجَّل التواصل فوراً ثم تضيف ما دار إن شئت','نافذة تسجيل مفصّلة: نوع التواصل (زيارة، اتصال، واتساب، بريد، إرسال جزء، ملاحظات المشرف، متابعة) والجزء المعني من الرسالة','🎙 سجّل اللقاء أو أملِ ملخصه، فيُفرَّغ ويلخَّص وتُستخرج مطالب المشرف بمواعيدها وتُربط بالباب أو الفصل أو المبحث، ويمكن لصق رسائل واتساب واستخراج المطالب منها','إرسال جزء للمشرف يجعل حالته «عند المشرف» تلقائياً، ووصول ملاحظاته يجعلها «قيد التنقيح»','📋 جدول أعمال الزيارة القادمة: المطالب المفتوحة بحسب الجزء، وما تنتظر ملاحظاته، وأسئلتك للمشرف، مع النسخ والمشاركة','🔔 الجرس يذكّرك بالمطالب المتأخرة أو القريبة، وبطول انتظار ملاحظات المشرف، وبطول الانقطاع عن التواصل','📰 الأبحاث المحكّمة وشرط النشر، وأُضيفت خطوة النشر إلى الإجراءات','عنوان الرسالة في بطاقة مستقلة، والعدّادات في بطاقة مستقلة','البكالوريوس: لوحة تفاعلية من نصفين، الحدث الأكاديمي الجاري أو القادم بعدّاده (مثل: يبدأ الفصل الثاني بعد 12 يوماً)، والمحاضرة القادمة بعدّاد حيّ يتحول إلى «المحاضرة الآن» مع ما بقي منها','التقويم الأكاديمي لجامعة العين 2026/2027 من موقع الجامعة الرسمي بفصوله الثلاثة، مع ذكر المصدر','إصلاح الشريط السفلي الذي كان يتحرك مع الصفحة على الآيفون بعد إدخال تاريخ، وصار إدخال تواريخ الإجراءات من نافذة بدل نافذة الكتابة']],
@@ -5899,7 +5901,7 @@ Object.assign(A,{
  pub_del:d=>{if(!confirm('حذف هذا البحث؟'))return;const x=phdOf(uniSelP());x.pubs.splice(+d.i,1);prefsSave();closeSheet();render()}
 });
 /* إصلاح iOS: بعد إغلاق لوحة المفاتيح أو نافذة إدخال قد يبقى الشريط السفلي مزاحاً مع الصفحة، فنعيد ضبط الإطار */
-const vpFix=()=>{try{window.scrollTo(window.scrollX,window.scrollY);document.documentElement.style.transform='translateZ(0)';requestAnimationFrame(()=>{document.documentElement.style.transform=''})}catch(e){}};
+const vpFix=()=>{try{window.scrollTo(window.scrollX,window.scrollY);const t=document.querySelector('.tabs');if(t){t.style.transform='translate3d(0,0,1px)';requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transform=''}))}}catch(e){}};
 if(window.visualViewport){let VH=visualViewport.height;visualViewport.addEventListener('resize',()=>{const h=visualViewport.height;if(h>VH+60)setTimeout(vpFix,80);VH=h})}
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select,[contenteditable=true]'))vpFix()},250));
 window.addEventListener('pageshow',()=>setTimeout(vpFix,50));
@@ -6198,6 +6200,16 @@ Object.assign(A,{
  ci_how:d=>{CI.how=d.k;const h=$('#ci_how');if(h)h.innerHTML=ciHowHtml();const dd=$('#ci_d');if(dd)dd.textContent=CAM_HOW.find(x=>x[0]===CI.how)[2];if(CI.bmp)ciStage()},
  ci_go:()=>ciGo()
 });
+/* ثبات الشريط السفلي على الآيفون (v2.29): يوقف حركة «دماغ معرفتك» أثناء التمرير وحين يخرج من الشاشة، فلا يتأخر رسم الشريط الثابت فيظهر في وسط الصفحة */
+(()=>{const H=document.documentElement;let tm=0,raf=0;
+ const brainVis=()=>{const b=document.querySelector('.brain');if(!b)return;const r=b.getBoundingClientRect(),vh=innerHeight||800;b.classList.toggle('off',r.bottom<0||r.top>vh)};
+ addEventListener('scroll',()=>{if(!H.classList.contains('scr'))H.classList.add('scr');clearTimeout(tm);tm=setTimeout(()=>{H.classList.remove('scr');brainVis();if(typeof vpFix==='function')vpFix()},220)},{passive:true});
+ addEventListener('touchend',()=>{clearTimeout(tm);tm=setTimeout(()=>{H.classList.remove('scr');brainVis()},400)},{passive:true});
+ const mo=new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(brainVis)});
+ const go=()=>{const a=document.getElementById('app');if(a)mo.observe(a,{childList:true});brainVis()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{brainVis();if(typeof vpFix==='function')vpFix()},60)});
+})();
 /* ---------- المحاضرات: تسجيل أو رفع، ثم تفريغ (ElevenLabs) وتلخيص وبطاقات (v1.96) ---------- */
 const LC_SEG=10*60*1000,LC_PART=45*1024*1024,LC_MAX=300*1024*1024,LC_INF='صندوق الأفكار',LC_INN='المحاضرات';
 const LC_ST={rec:['🎙','يُسجَّل الآن'],up:['⬆','يُرفع التسجيل'],stt:['✍️','يُفرَّغ'],tx:['📄','فُرِّغ'],ai:['✨','يُلخَّص'],rev:['👀','بانتظار مراجعتك'],done:['✓','في المكتبة'],err:['⚠️','تعذّر']};

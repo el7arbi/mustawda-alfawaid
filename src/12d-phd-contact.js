@@ -141,7 +141,7 @@ Object.assign(A,{
  pub_del:d=>{if(!confirm('حذف هذا البحث؟'))return;const x=phdOf(uniSelP());x.pubs.splice(+d.i,1);prefsSave();closeSheet();render()}
 });
 /* إصلاح iOS: بعد إغلاق لوحة المفاتيح أو نافذة إدخال قد يبقى الشريط السفلي مزاحاً مع الصفحة، فنعيد ضبط الإطار */
-const vpFix=()=>{try{window.scrollTo(window.scrollX,window.scrollY);document.documentElement.style.transform='translateZ(0)';requestAnimationFrame(()=>{document.documentElement.style.transform=''})}catch(e){}};
+const vpFix=()=>{try{window.scrollTo(window.scrollX,window.scrollY);const t=document.querySelector('.tabs');if(t){t.style.transform='translate3d(0,0,1px)';requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transform=''}))}}catch(e){}};
 if(window.visualViewport){let VH=visualViewport.height;visualViewport.addEventListener('resize',()=>{const h=visualViewport.height;if(h>VH+60)setTimeout(vpFix,80);VH=h})}
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select,[contenteditable=true]'))vpFix()},250));
 window.addEventListener('pageshow',()=>setTimeout(vpFix,50));
