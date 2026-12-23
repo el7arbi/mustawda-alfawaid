@@ -61,8 +61,7 @@ function sheetPhdInfo(p){const d=phdOf(p),pc=phdPct(d),du=phdDur(d),L=phdLeaves(
  <div class="phfacts">${du?`<span>⏳ مضى على القيد <b>${durTxt(du.el)}</b></span><span>🗓 أقرب موعد للمناقشة <b>${ymdAr(du.min)}</b> (بعد ${yrsAr(d.minY)} من موافقة مجلس الكلية)</span>${du.max?`<span>⌛ نهاية المدة القصوى <b>${ymdAr(du.max)}</b> · باقٍ ${du.maxLeft} يوماً</span>`:''}`:''}${def!==null?`<span>🎓 موعد المناقشة المستهدف <b>${ymdAr(new Date(d.defense+'T00:00'))}</b> · ${def>0?'بعد '+def+' يوماً':'حان'}</span>`:''}</div>
  <div class="phst">${Object.entries(PHD_ST).map(([k,[e,n]])=>`<span>${e} ${n} <b>${cnt(k)}</b></span>`).join('')}</div>
  <div class="phq two">${d.docs?`<a href="${esc(d.docs)}" target="_blank" rel="noopener"><span>📂</span>الأوراق الإدارية</a>`:''}${d.drive?`<a href="${esc(d.drive)}" target="_blank" rel="noopener"><span>🗄</span>مكتبة الرسالة</a>`:''}</div>
- <button class="btn g w" style="width:100%;margin-top:10px" data-act="ph_set">⚙️ تعديل بيانات الرسالة والمدة</button>
- <button class="btn g w" style="width:100%;margin-top:8px" data-act="uni_logo">🖼 شعار الجامعة</button></div>`)}
+ <div class="phsetl"><button class="grlnk" data-act="ph_setopen">⚙️ بيانات الرسالة وشعار الجامعة</button></div></div>`)}
 /* شعارات الجامعات: يرفعها يحيى بنفسه */
 function sheetUniLogo(){const P=uniProgs();openSheet(`<div class="hd"><h2>🖼 شعار الجامعة</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  <p class="spnote" style="margin-top:0">ارفع صورة الشعار من جهازك (PNG بخلفية شفافة أفضل). يظهر الشعار على زر البرنامج وفي رأس صفحته.</p>
@@ -88,3 +87,5 @@ Object.assign(A,{
  uni_logo:()=>sheetUniLogo(),
  uni_logox:d=>{const p=uniProgs().find(x=>x.id===d.id);if(p){delete p.logo;prefsSave();sheetUniLogo();render()}}
 });
+
+A.ph_setopen=()=>sheetSettings('study');

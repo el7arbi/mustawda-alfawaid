@@ -41,7 +41,7 @@ function phdLogList(p,d){const M=d.meets.slice().sort((a,b)=>(b.d||'').localeCom
 function sheetPhdLog(p,id,o={}){const d=phdOf(p),N=phdNodes(d);const m=d.meets.find(x=>x.id===id)||{id:'',d:ymd(Date.now()),k:o.k||'visit',part:o.part||'',notes:'',acts:[]};PL_PART={};(m.acts||[]).forEach(a=>{if(a.part)PL_PART[a.t]=a.part});
  const prev=phdOpen(d).filter(x=>x.m.id!==m.id);
  openSheet(`<div class="hd"><h2>📝 ${id?'سجل التواصل':'تسجيل تواصل مع المشرف'}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
- <div class="phk">${PHD_MK.map(([k,e,n])=>`<label><input type="radio" name="pl_k" value="${k}" ${k===mkOf(m)?'checked':''}><span>${e} ${n}</span></label>`).join('')}</div>
+ <div class="phmk">${PHD_MK.map(([k,e,n])=>`<label><input type="radio" name="pl_k" value="${k}" ${k===mkOf(m)?'checked':''}><span>${e} ${n}</span></label>`).join('')}</div>
  <div class="two"><div><label class="l">التاريخ</label><input id="pl_d" class="f" type="date" value="${esc(m.d||'')}"></div><div><label class="l">الجزء المعني</label><select id="pl_p" class="f"><option value="">عام</option>${N.map(x=>`<option value="${x.id}" ${x.id===m.part?'selected':''}>${'· '.repeat(x.lv)}${esc(phNodeLbl(x))}</option>`).join('')}</select></div></div>
  <label class="phchk"><input type="checkbox" id="pl_up" checked><span>حدّث حالة الجزء تلقائياً: الإرسال يجعله «عند المشرف»، والملاحظات تجعله «قيد التنقيح»</span></label>
  <label class="l">ما دار</label><textarea id="pl_n" class="f" rows="5" placeholder="اكتب، أو الصق رسائل واتساب، أو سجّل صوتك">${esc(m.notes||'')}</textarea>

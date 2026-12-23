@@ -1,16 +1,17 @@
 // ===================== المرحلة الثالثة: التعلّم والتذكّر (1.68) =====================
 // ---------- القائمة الجانبية والشريط القابل للتخصيص ----------
-const PAGES={home:['home','الرئيسية'],lib:['notes','فوائدي'],map:['map','المكتبات'],studio:['spark','الاستوديو'],learn:['grad','التعلّم'],cal:['cal','التقويم'],review:['play','المراجعة'],inbox:['inbox','الوارد'],fin:['wallet','مالية'],uni:['grad','دراستي']};
+const PAGES={home:['home','الرئيسية'],lib:['notes','فوائدي'],map:['map','المكتبات'],studio:['spark','الاستوديو'],learn:['grad','التعلّم'],cal:['cal','التقويم'],review:['play','المراجعة'],inbox:['inbox','الوارد'],fin:['wallet','مالية'],uni:['grad','دراستي'],grow:['sprout','النمو']};
 const TABS_DEF=['home','lib','studio','learn'];
 const tabsSel=()=>{const t=(PREFS.tabs||[]).filter(k=>PAGES[k]);return t.length===4?t:TABS_DEF};
 const FIN_MAP=[['dash','🏠','اللوحة المالية'],['tx','🧾','الحركات'],['acc','🏦','الحسابات'],['!fn_due','💳','هل سدّدت؟'],['!fn_ob_all','📅','الالتزامات'],['!fn_subs','🔁','الاشتراكات'],['!fn_debt','🏛','الديون'],['!fn_inv','🧾','أرشيف الفواتير'],['!fn_wish','🛍','قائمة الرغبات'],['!fn_bud','📊','الميزانية'],['!fn_rep','📑','التقارير'],['!fn_aecb','📈','تقريري الائتماني'],['tools','🧰','كل الأدوات']];
 const UNI_MAP=[['dash','📊','اللوحة والجدول'],['tasks','📌','الواجبات والاختبارات'],['crs','📘','المساقات'],['att','✅','الحضور والدرجات'],['rec','🎓','الخطة والسجل']];
-const MENU_IC={'المكتبة':'📚','الإدارة المالية':'💰','الدراسة الجامعية':'🏫','التعلّم الذاتي':'🧠','المحتوى والنشر':'📣','صناعة المعرفة':'💎','أدوات سريعة':'⚡','الإعدادات':'⚙'};
+const MENU_IC={'المكتبة':'📚','الإدارة المالية':'💰','الدراسة الجامعية':'🏫','التعلّم الذاتي':'🧠','المحتوى والنشر':'📣','صناعة المعرفة':'💎','النمو الشخصي':'🌱','أدوات سريعة':'⚡','الإعدادات':'⚙'};
 const MENU=[
  ['المكتبة',[['nav','home','🏠','الرئيسية'],['nav','lib','📝','فوائدي'],['act','fav_open','⭐','المفضلة'],['nav','map','🗂','المكتبات'],['box','','💡','صندوق الأفكار'],['act','lab_open_list','🧪','مختبر الأفكار'],['fu','','🔔','أفكار للمتابعة']]],
  ['الإدارة المالية',FIN_MAP.map(([v,e,n])=>['fn',v,e,n])],
  ['الدراسة الجامعية',UNI_MAP.map(([v,e,n])=>['uni',v,e,n])],
  ['التعلّم الذاتي',[['nav','learn','🧠','صفحة التعلّم'],['nav','review','🔁','مراجعة اليوم'],['ln','cards','🃏','البطاقات'],['ln','quiz','📝','الاختبار الذاتي'],['ln','case','⚖️','مختبر الحالات'],['ln','memo','📖','المحفوظات'],['ln','mast','📈','خريطة الإتقان'],['ln','lsci','🧠','تعلّم كيف تتعلّم']]],
+  ['النمو الشخصي',[['gr','','🌱','لوحة اليوم'],['gr','goals','🎯','الأهداف'],['gr','hab','🔁','العادات'],['gr','sp','📿','الجانب الروحي'],['gr','rev','🧭','المراجعة الأسبوعية'],['gr','jr','📓','اليوميات والامتنان']]],
  ['المحتوى والنشر',[['st','cont','📣','المحتوى والنشر'],['act','pw_open','✍️','منشورات الأسبوع'],['act','st_open','📊','الإحصاءات']]],
  ['صناعة المعرفة',[['nav','studio','✨','الاستوديو'],['st','auth','✒️','ركن التأليف'],['st','pdf','📑','أدوات PDF'],['st','media','🎧','الصوتيات والفيديو'],['st','files','🗂','ملفاتي'],['st','exp','📄','التصدير']]],
  ['أدوات سريعة',[['act','ask_open','💬','اسأل مكتبتك'],['act','cam_open','📷','التقاط من كتاب'],['act','dup_open','🧹','تنظيم المكتبة']]]];
@@ -18,7 +19,7 @@ function drwInit(){if($('#drw'))return;const o=document.createElement('div');o.i
 function drwOpen(){drwInit();const d=$('#drw');
  d.innerHTML=`<div class="drwhd"><b>معين المعرفة</b><button class="ib" data-act="drw_x" aria-label="إغلاق">${ic('x')}</button></div>
  ${(()=>{let n=0;try{n=ibxRows().reduce((s,r)=>s+(r.v||1),0)}catch(e){}return `<div class="drwq"><button class="drwqi ${S.tab==='inbox'?'on':''}" data-act="drw_go" data-k="nav" data-v="inbox"><span class="drwqe">📥${n?`<i>${n}</i>`:''}</span><b>الوارد</b></button><button class="drwqi ${S.tab==='cal'?'on':''}" data-act="drw_go" data-k="nav" data-v="cal"><span class="drwqe">📅</span><b>التقويم</b></button></div>`})()}
- ${(()=>{const op=drwOpenSet(),isOn=(k,v)=>(k==='act'&&v==='fav_open'&&S.favV&&S.tab==='lib')||(k==='nav'&&S.tab===v&&!(v==='lib'&&S.favV))||(k==='ln'&&S.tab==='learn'&&S.lnSec===v)||(k==='st'&&S.tab==='studio'&&S.stSec===v)||(k==='uni'&&S.tab==='uni'&&!S.crs&&(S.uniSec||'dash')===v)||(k==='fn'&&S.tab==='fin'&&!S.favV&&typeof FIN!=='undefined'&&(FIN.sec||'dash')===v);
+ ${(()=>{const op=drwOpenSet(),isOn=(k,v)=>(k==='act'&&v==='fav_open'&&S.favV&&S.tab==='lib')||(k==='nav'&&S.tab===v&&!(v==='lib'&&S.favV))||(k==='ln'&&S.tab==='learn'&&S.lnSec===v)||(k==='gr'&&S.tab==='grow'&&(S.grSec||'')===v)||(k==='st'&&S.tab==='studio'&&S.stSec===v)||(k==='uni'&&S.tab==='uni'&&!S.crs&&(S.uniSec||'dash')===v)||(k==='fn'&&S.tab==='fin'&&!S.favV&&typeof FIN!=='undefined'&&(FIN.sec||'dash')===v);
   return [...MENU,['الإعدادات',[['tabs','','🧭','تخصيص الشريط السفلي'],['set','','⚙️','الإعدادات']]]].map(([g,L])=>{const act=L.some(([k,v])=>isOn(k,v)),open=op.includes(g)||act;
    return `<div class="drwgw ${open?'open':''}"><button class="drwg drwgt" data-act="drw_grp" data-g="${esc(g)}" aria-expanded="${open}"><em class="drwgi">${MENU_IC[g]||''}</em><span>${g}</span><small>${L.length}</small><i class="drwch">${ic('chev')}</i></button><div class="drwgl">${L.map(([k,v,e,n])=>`<button class="drwi ${isOn(k,v)?'on':''}" data-act="drw_go" data-k="${k}" data-v="${v}"><span>${e}</span>${n}</button>`).join('')}</div></div>`}).join('')})()}`;
  requestAnimationFrame(()=>{$('#drw').classList.add('on');$('#drwov').classList.add('on')})}
@@ -36,6 +37,7 @@ Object.assign(A,{menu:()=>drwOpen(),drw_x:()=>drwClose(),
  drw_go:d=>{drwClose();const k=d.k,v=d.v;
   if(k==='nav'){A.tab({t:v});return}
   if(k==='ln'){S.lnSec=v;A.tab({t:'learn'});return}
+  if(k==='gr'){S.grSec=v||'';A.tab({t:'grow'});return}
   if(k==='fn'){finGo(v);return}
   if(k==='uni'){S.uniSec=v;S.crs=null;A.tab({t:'uni'});return}
   if(k==='st'){S.stSec=v;A.tab({t:'studio'});return}

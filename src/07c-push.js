@@ -41,7 +41,7 @@ function pushFin(out,C,now){const det=!!C.det,gen='افتح الإدارة ال�
  try{finAlerts().filter(x=>x.k==='r'&&!x.ob).forEach(x=>out.push({k:'c:fa:'+pushHash(x.ic+(x.go||x.acc||x.dis||x.t))+':'+pushWk(now),cat:'fin',at:now,t:det?x.ic+' '+x.t:'💰 تنبيه مالي يحتاج انتباهك',b:det?x.s:gen,u:'/?go=fin'}))}catch(e){}}
 function pushItems(C){const now=Date.now(),cats=C.cats||{},out=[],done=new Set();
  if(cats.study!==false){done.add('study');pushStudy(out,C,now)}
- if(cats.imp!==false){done.add('imp');pushImp(out,now)}
+ if(cats.imp!==false){done.add('imp');pushImp(out,now);try{growPush(out,now)}catch(e){}}
  if(cats.fin!==false&&typeof FIN!=='undefined'&&FIN.loaded&&VAULT.open){done.add('fin');pushFin(out,C,now)}
  const seen=new Set(),L=out.filter(x=>x.t&&(!x.exp||x.exp>now)&&!seen.has(x.k)&&seen.add(x.k)).sort((a,b)=>a.at-b.at).slice(0,250);return {L,done}}
 async function pushSync(){if(!cloud||!user||!PUSH.cfg||PUSH.busy)return;PUSH.busy=1;try{const C=PUSH.cfg,{L,done}=pushItems(C),cats=C.cats||{};
@@ -59,7 +59,7 @@ function pushSyncSoon(ms){if(!PUSH.cfg)return;clearTimeout(PUSH.syncT);PUSH.sync
 
 /* ——— فتح الموضع المناسب عند الضغط على الإشعار ——— */
 function pushGo(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(!g)return;
- try{if(g==='nt'){sheetNt();return}if(g==='fin'){A.tab({t:'fin'});return}if(g==='phd'){const p=uniProgs().find(x=>x.thesis&&x.phd);if(p)S.uniP=p.id}if(g==='phd'||g==='uni')A.tab({t:'uni'})}catch(e){}}
+ try{if(g==='nt'){sheetNt();return}if(g==='grow'){S.grSec='';A.tab({t:'grow'});return}if(g==='fin'){A.tab({t:'fin'});return}if(g==='phd'){const p=uniProgs().find(x=>x.thesis&&x.phd);if(p)S.uniP=p.id}if(g==='phd'||g==='uni')A.tab({t:'uni'})}catch(e){}}
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)setTimeout(()=>pushGo(e.data.go),50)});
 async function pushBoot(){const g=new URLSearchParams(location.search).get('go');if(g){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>pushGo('?go='+g),300)}
  await pushLoadCfg();if(PUSH.cfg)pushSyncSoon(800)}
