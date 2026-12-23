@@ -82,13 +82,18 @@ async function run() {
     if (!live.length) continue;
     const K = await keyFor(cfg.pub);
     if (!K) { out.push({ uid, wait: 'key' }); continue; }
-    if (isQuiet(cfg.quiet)) { out.push({ uid, wait: 'quiet', n: live.length }); continue; }
-    const msgs: Msg[] = live.length > 3
-      ? [{ title: 'معين المعرفة: ' + live.length + ' تنبيهات', body: live.slice(0, 4).map((x) => x.title).join(' · '), url: '/?go=nt', tag: 'digest' }]
-      : live.map((x) => ({ title: x.title, body: x.body || '', url: x.url || '/', tag: String(x.k).slice(0, 64) }));
+    // مواعيد الأدوية لا تنتظر ساعات الهدوء، ولا تُدمج في الملخّص
+    const urg = live.filter((x) => String(x.k).includes(':med:'));
+    const send = isQuiet(cfg.quiet) ? urg : live;
+    if (!send.length) { out.push({ uid, wait: 'quiet', n: live.length }); continue; }
+    const one = (x: any): Msg => ({ title: x.title, body: x.body || '', url: x.url || '/', tag: String(x.k).slice(0, 64) });
+    const norm = send.filter((x) => !urg.includes(x));
+    const msgs: Msg[] = [...urg.map(one), ...(norm.length > 3
+      ? [{ title: 'معين المعرفة: ' + norm.length + ' تنبيهات', body: norm.slice(0, 4).map((x) => x.title).join(' · '), url: '/?go=nt', tag: 'digest' }]
+      : norm.map(one))];
     const r = await deliver(uid, K, msgs);
-    await mark(live.map((x) => x.id), r.ok ? 'sent' : r.devices ? 'failed' : 'nodev');
-    out.push({ uid, sent: live.length, ...r });
+    await mark(send.map((x) => x.id), r.ok ? 'sent' : r.devices ? 'failed' : 'nodev');
+    out.push({ uid, sent: send.length, ...r });
   }
   await db.from('push_queue').delete().not('sent_at', 'is', null).lt('sent_at', new Date(now - 30 * 864e5).toISOString());
   return { users: out.length, out };

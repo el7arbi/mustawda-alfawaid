@@ -40,13 +40,14 @@ const grEv=k=>`<p class="grev">📚 ${esc(GR_EV[k])}</p>`;
 const GR_SECS=[['goals','🎯','الأهداف',()=>{const n=grSt().goals.filter(g=>g.st!=='done'&&g.st!=='drop').length;return n?n+' هدفاً قائماً':'هدف، وعائق، وخطة «إذا… فسأفعل»'}],
  ['hab','🔁','العادات',()=>{const n=grSt().habits.filter(h=>!h.arch).length;return n?n+' عادة':'المرسى والعادة الصغيرة'}],
  ['sp','📿','الجانب الروحي',()=>{const K=grKh();return grSt().sp.filter(x=>x.on).length+' ورداً'+(K?' · الختمة '+K.pct+'%':'')}],
+ ['hl','💚','الصحة',()=>hlSub()],
  ['rev','🧭','المراجعة الأسبوعية',()=>{const r=grSt().revs[0];return r?'آخر مراجعة: '+ymdAr(new Date(r.d+'T12:00')):'ومحاسبة النفس'}],
  ['jr','📓','اليوميات والامتنان',()=>VAULT.open?grJrItems().length+' تدوينة':'🔒 مقفلة بالرمز']];
 
 /* ——— الواجهة ——— */
 function vGrow(){grSt();const sec=GR_SECS.find(x=>x[0]===S.grSec);
  if(!sec)return grDash();
- const body={goals:grGoals,hab:grHabits,sp:grSp,rev:grRev,jr:grJr}[sec[0]];
+ const body={goals:grGoals,hab:grHabits,sp:grSp,hl:grHl,rev:grRev,jr:grJr}[sec[0]];
  return `<div class="sthd"><button class="ib" data-act="gr_sec" data-p="">${ic('chev')}</button><h2>${sec[1]} ${sec[2]}</h2></div>${body()}`}
 function grRevDue(){const G=grSt(),r=G.revs[0];const wd=new Date().getDay();return (!r||Date.now()-new Date(r.d+'T12:00').getTime()>5*DAY)&&(wd===+G.cfg.revDay||!r||Date.now()-new Date(r.d+'T12:00').getTime()>8*DAY)}
 function grDash(){const G=grSt(),now=Date.now(),L=grLog(),P=grDayPct(now),sp=grSpOn(now),hb=grHabOn(now),K=grKh();
@@ -61,7 +62,7 @@ function grDash(){const G=grSt(),now=Date.now(),L=grLog(),P=grDayPct(now),sp=grS
  const glC=`<div class="card"><div class="grct"><b>🎯 أهدافي</b><button class="grlnk" data-act="gr_sec" data-p="goals">الكل</button></div>${goals.length?goals.map(grGoalMini).join(''):`<button class="btn g w" data-act="gr_goalnew">＋ أضف هدفاً</button>`}</div>`;
  const h=new Date().getHours(),jrC=`<div class="card"><div class="grct"><b>📓 ${h<12?'صباحك':'خاتمة يومك'}</b><button class="grlnk" data-act="gr_sec" data-p="jr">اليوميات</button></div><div class="row" style="gap:8px;flex-wrap:wrap">
   <button class="btn g" data-act="gr_jrnew" data-k="${h<12?'am':'pm'}">${h<12?'☀️ نيّة اليوم وأهم ثلاثة أعمال':'🌙 ما الذي أحسنتُه اليوم؟'}</button><button class="btn g" data-act="gr_jrnew" data-k="gr">🙏 نِعم أشكر الله عليها</button></div></div>`;
- return `<div class="sec">🌱 النمو الشخصي</div>${hdr}${rev}${spC}${hbC}${glC}${jrC}
+ return `<div class="sec">🌱 النمو الشخصي</div>${hdr}${rev}${spC}${hbC}${hlMini()}${glC}${jrC}
  <div class="setlist" style="margin-top:6px">${GR_SECS.map(x=>`<button class="setrow" data-act="gr_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`}
 function grSpRow(x,L){const v=+L.s[x.id]||0,done=grSpDone(x,L);
  if(x.kind==='cnt')return `<div class="grrow ${done?'ok':''}"><span class="gri">${x.ic}</span><span class="grt"><b>${esc(x.t)}</b><small>${v} / ${x.tgt} ${esc(x.unit||'')}</small></span><span class="grstep"><button data-act="gr_spc" data-id="${x.id}" data-n="-1" aria-label="أنقص">−</button><button data-act="gr_spc" data-id="${x.id}" data-n="1" aria-label="زد">＋</button>${+x.tgt>=10?`<button data-act="gr_spc" data-id="${x.id}" data-n="${x.tgt}" aria-label="أكملت">✓</button>`:''}</span></div>`;
@@ -81,14 +82,16 @@ function grGoals(){const G=grSt(),A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='dr
 function sheetGoal(id){const G=grSt(),g=id?G.goals.find(x=>x.id===id):{plans:[{i:'',t:''}],steps:[]};if(!g)return;const P=(g.plans&&g.plans.length?g.plans:[{i:'',t:''}]).concat([{i:'',t:''}]).slice(0,3);
  openSheet(`<div class="hd"><h2>🎯 ${id?'الهدف':'هدف جديد'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <label class="l">الأمنية (Wish): ما الذي تريد بلوغه؟</label><input id="gg_t" class="f" value="${esc(g.t||'')}" placeholder="مثال: إنهاء الباب الثاني من الرسالة">
+ <div class="grchips">${GR_AREAS.map(a=>`<button class="grchip ${(g.area||'🌱 ذاتي')===a?'on':''}" data-act="gr_area" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div><input type="hidden" id="gg_ar" value="${esc(g.area||'🌱 ذاتي')}">
+ <label class="l">الموعد (اختياري)</label><input id="gg_due" type="date" class="f" value="${esc(g.due||'')}">
+ <label class="l">الخطوات (خطوة في كل سطر)</label><textarea id="gg_st" class="f" style="min-height:80px" placeholder="الخطوة الأولى…">${esc((g.steps||[]).filter(x=>!x.done).map(x=>x.t).join('\n'))}</textarea>
+ <details class="grmore" ${g.why||g.obs||id?'open':''}><summary>🧭 خطة WOOP: لماذا، والعائق، و«إذا… ←…» <small>(تزيد فرص بلوغ الهدف)</small></summary>
  <label class="l">لماذا يهمني؟ (القيمة التي يخدمها)</label><textarea id="gg_why" class="f" placeholder="مثال: لأنه علم ينفع الأسر">${esc(g.why||'')}</textarea>
- <div class="row" style="gap:8px"><div style="flex:1"><label class="l">المجال</label><select id="gg_ar" class="f">${GR_AREAS.map(a=>`<option ${g.area===a?'selected':''}>${a}</option>`).join('')}</select></div><div style="flex:1"><label class="l">الموعد</label><input id="gg_due" type="date" class="f" value="${esc(g.due||'')}"></div></div>
  <label class="l">أفضل نتيجة (Outcome): كيف تبدو حياتك حين تبلغه؟</label><textarea id="gg_out" class="f">${esc(g.out||'')}</textarea>
  <label class="l">العائق الداخلي (Obstacle): ما الذي في داخلك قد يمنعك؟</label><textarea id="gg_obs" class="f" placeholder="مثال: التسويف بعد العمل">${esc(g.obs||'')}</textarea>
  <label class="l">الخطة (Plan): إذا… فسأفعل</label>${P.map((p,i)=>`<div class="grif"><input class="f" id="gg_i${i}" value="${esc(p.i||'')}" placeholder="إذا… (موقف محدد أو العائق)"><input class="f" id="gg_th${i}" value="${esc(p.t||'')}" placeholder="فسوف… (فعل واضح، مثال: أكتب 20 دقيقة)"></div>`).join('')}
- <label class="l">الخطوات (خطوة في كل سطر)</label><textarea id="gg_st" class="f" style="min-height:90px">${esc((g.steps||[]).filter(x=>!x.done).map(x=>x.t).join('\n'))}</textarea>
+${grEv('woop')}</details>
  ${(g.steps||[]).filter(x=>x.done).length?`<small class="muted">خطوات منجزة: ${(g.steps||[]).filter(x=>x.done).length}</small>`:''}
- ${grEv('why')}
  <button class="btn w" data-act="gr_goalsave" data-id="${id||''}">✓ احفظ الهدف</button>
  ${id?`<div class="row" style="gap:8px;margin-top:8px"><button class="btn g" style="flex:1" data-act="gr_goalst" data-id="${id}" data-v="done">🏆 بلغته</button><button class="btn g" style="flex:1" data-act="gr_goalst" data-id="${id}" data-v="drop">تركته</button></div>`:''}`)}
 function sheetGoalView(id){const g=grSt().goals.find(x=>x.id===id);if(!g)return;const S2=g.steps||[],d=S2.filter(x=>x.done).length;
@@ -110,10 +113,12 @@ function grHabits(){const G=grSt(),H=G.habits.filter(h=>!h.arch),now=Date.now();
  ${G.habits.filter(h=>h.arch).length?`<details class="chg"><summary><span class="cht"><b>عادات مؤرشفة (${G.habits.filter(h=>h.arch).length})</b></span></summary>${G.habits.filter(h=>h.arch).map(h=>`<div class="kv"><span>${esc(h.t)}</span><button class="grlnk" data-act="gr_habarch" data-id="${h.id}">إعادة</button></div>`).join('')}</details>`:''}`}
 function sheetHabit(id){const h=id?grSt().habits.find(x=>x.id===id):{sc:'d',days:[0,1,2,3,4,5,6]};if(!h)return;const wd=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  openSheet(`<div class="hd"><h2>🔁 ${id?'تعديل العادة':'عادة جديدة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${id?'':`<label class="l" style="margin-top:0">ابدأ بقالب (اختياري)</label><div class="grchips">${GR_HT.map((x,i)=>`<button class="grchip" data-act="gr_htpl" data-i="${i}">${x[0]} ${esc(x[1])}</button>`).join('')}</div>`}
  <label class="l">العادة</label><input id="gh_t" class="f" value="${esc(h.t||'')}" placeholder="مثال: القراءة">
  <label class="l">المرسى: بعد أيّ عمل ثابت في يومك؟</label><input id="gh_cue" class="f" value="${esc(h.cue||'')}" placeholder="مثال: أصلّي الفجر">
  <label class="l">النسخة الصغيرة (أقل من دقيقتين في البداية)</label><input id="gh_tiny" class="f" value="${esc(h.tiny||'')}" placeholder="مثال: أقرأ صفحة واحدة">
  <div class="row" style="gap:8px"><div style="flex:1"><label class="l">الرمز</label><input id="gh_ic" class="f" value="${esc(h.ic||'🔁')}" maxlength="4"></div><div style="flex:2"><label class="l">التكرار</label><select id="gh_sc" class="f">${['d','w','fri','mt'].map(k=>`<option value="${k}" ${h.sc===k?'selected':''}>${GR_SC[k]}</option>`).join('')}</select></div></div>
+ <label class="l">وقت التذكير على الهاتف (اختياري)</label><input id="gh_at" type="time" class="f" value="${esc(h.at||'')}">
  <div class="grdays">${wd.map((n,i)=>`<label><input type="checkbox" class="gh_wd" value="${i}" ${(h.days||[]).includes(i)?'checked':''}> ${n}</label>`).join('')}</div><small class="muted">الأيام تُعتمد حين تختار «أيام أختارها».</small>
  ${grEv('hab')}
  <button class="btn w" data-act="gr_habsave" data-id="${id||''}">✓ احفظ العادة</button>
@@ -191,7 +196,7 @@ Object.assign(A,{
  gr_step:d=>{const g=grSt().goals.find(x=>x.id===d.id);if(!g)return;const s=g.steps[+d.i];s.done=!s.done;s.at=s.done?new Date().toISOString():'';if(s.done)toast(grCheer());grSave();sheetGoalView(d.id);render()},
  gr_habnew:()=>sheetHabit(''),gr_habedit:d=>sheetHabit(d.id),
  gr_habsave:d=>{const t=$('#gh_t').value.trim();if(!t){toast('اكتب العادة أولاً');return}const G=grSt();let h=d.id?G.habits.find(x=>x.id===d.id):null;if(!h){h={id:uid(),created:new Date().toISOString()};G.habits.push(h)}
-  Object.assign(h,{t,cue:$('#gh_cue').value.trim(),tiny:$('#gh_tiny').value.trim(),ic:$('#gh_ic').value.trim()||'🔁',sc:$('#gh_sc').value,days:[...document.querySelectorAll('.gh_wd:checked')].map(x=>+x.value)});grSave();closeSheet();render();toast('✓ حُفظت العادة')},
+  Object.assign(h,{t,cue:$('#gh_cue').value.trim(),tiny:$('#gh_tiny').value.trim(),ic:$('#gh_ic').value.trim()||'🔁',sc:$('#gh_sc').value,at:($('#gh_at')||{}).value||'',days:[...document.querySelectorAll('.gh_wd:checked')].map(x=>+x.value)});grSave();closeSheet();render();toast('✓ حُفظت العادة')},
  gr_habarch:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;h.arch=!h.arch;grSave();closeSheet();render()},
  gr_spset:()=>sheetSpSet(),
  gr_spsave:()=>{const G=grSt();document.querySelectorAll('.gs_on').forEach(c=>{const x=G.sp.find(y=>y.id===c.dataset.id);if(x)x.on=c.checked});document.querySelectorAll('.gs_tg').forEach(c=>{const x=G.sp.find(y=>y.id===c.dataset.id);if(x)x.tgt=Math.max(1,+c.value||1)});
@@ -199,7 +204,7 @@ Object.assign(A,{
  gr_khset:()=>sheetKh(),gr_khq:d=>{$('#gk_end').value=ymd(Date.now()+(+d.n)*DAY)},
  gr_khsave:()=>{const K=grSt().kh;K.cur=Math.min(GR_QP,Math.max(1,+$('#gk_cur').value||1));K.end=$('#gk_end').value;K.on=!!K.end;K.start=K.start||grD();grSave();closeSheet();render();toast('✓ حُفظت خطة الختمة')},
  gr_khoff:()=>{grSt().kh.on=false;grSave();closeSheet();render()},
- gr_khlog:()=>{const v=prompt('كم صفحة قرأت الآن؟','');const n=Math.round(+v);if(!(n>0))return;const K=grSt().kh,L=grLog();K.cur=Math.min(GR_QP+1,(+K.cur||1)+n);L.kp=(+L.kp||0)+n;const q=grSt().sp.find(x=>x.id==='wird');if(q)L.s.wird=(+L.s.wird||0)+n;grSave();render();toast(K.cur>GR_QP?'🎉 ختمتَ القرآن! تقبّل الله منك':grCheer())},
+ gr_khlog:d=>{if(!d||!d.n){sheetKhLog();return}const n=Math.round(+d.n);if(!(n>0))return;closeSheet();const K=grSt().kh,L=grLog();K.cur=Math.min(GR_QP+1,(+K.cur||1)+n);L.kp=(+L.kp||0)+n;const q=grSt().sp.find(x=>x.id==='wird');if(q)L.s.wird=(+L.s.wird||0)+n;grSave();render();toast(K.cur>GR_QP?'🎉 ختمتَ القرآن! تقبّل الله منك':grCheer())},
  gr_revnew:()=>sheetRev(),
  gr_revsave:async()=>{const r={d:grD(),st:grWeekStats()};['a','b','c','g','n'].forEach(k=>r[k]=$('#gr_'+k).value.trim());if(!['a','b','c','g','n'].some(k=>r[k])){toast('اكتب شيئاً في المراجعة أولاً');return}
   const G=grSt();G.revs=G.revs.filter(x=>x.d!==r.d);G.revs.unshift(r);G.revs=G.revs.slice(0,104);grSave();
@@ -208,7 +213,7 @@ Object.assign(A,{
    try{const it=fix({id:uid(),text:txt,title:'مراجعة الأسبوع '+new Date().toLocaleDateString('ar-AE',{day:'numeric',month:'long'}),field:VAULT_LIB,notebook:GR_JR,created:Date.now()});S.items.unshift(it);save()}catch(e){toast('حُفظت المراجعة، وتعذّر نسخها إلى اليوميات')}}
   render();toast('✓ حُفظت مراجعة الأسبوع، بارك الله في أسبوعك القادم')},
  gr_jrnew:d=>grJrNew(d.k),
- gr_cfg:()=>{const C=grSt().cfg;C.revDay=+$('#grc_rd').value;C.evH=+$('#grc_eh').value;C.rem=$('#grc_rem').checked;C.revRem=$('#grc_rr').checked;grSave();toast('✓ حُفظت إعدادات النمو الشخصي');if(typeof pushSyncSoon==='function')pushSyncSoon(500);sheetSettings('grow')}});
+ gr_cfg:()=>{const C=grSt().cfg;C.revDay=+$('#grc_rd').value;C.evH=+$('#grc_eh').value;C.rem=$('#grc_rem').checked;C.revRem=$('#grc_rr').checked;C.amT=$('#grc_am').value||'06:30';C.pmT=$('#grc_pm').value||'17:00';C.adhRem=$('#grc_adh').checked;grSave();toast('✓ حُفظت إعدادات النمو الشخصي');if(typeof pushSyncSoon==='function')pushSyncSoon(500);sheetSettings('grow')}});
 
 /* إعدادات القسم في صفحة الإعدادات */
 function setGrowBody(){const C=grSt().cfg,wd=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -216,13 +221,24 @@ function setGrowBody(){const C=grSt().cfg,wd=['الأحد','الاثنين','ا�
  return `<div class="card"><b>⏰ التذكيرات</b>
   <label class="l">يوم المراجعة الأسبوعية</label><select id="grc_rd" class="f">${wd.map((n,i)=>`<option value="${i}" ${+C.revDay===i?'selected':''}>${n}</option>`).join('')}</select>
   <label class="l">وقت التذكير المسائي بما بقي من الأوراد والعادات</label><select id="grc_eh" class="f">${[18,19,20,21,22].map(h=>`<option value="${h}" ${+C.evH===h?'selected':''}>${h}:00</option>`).join('')}</select>
+  <label class="l">وقت تذكير أذكار الصباح والمساء</label><div class="row" style="gap:8px"><input id="grc_am" type="time" class="f" value="${esc(C.amT||'06:30')}"><input id="grc_pm" type="time" class="f" value="${esc(C.pmT||'17:00')}"></div>
+  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="grc_adh" ${C.adhRem!==false?'checked':''}> تذكير بأذكار الصباح والمساء إن لم أسجّلها</label>
   <label class="pchk" style="margin-top:8px"><input type="checkbox" id="grc_rem" ${C.rem?'checked':''}> تذكير مسائي إذا بقي شيء من يومك</label>
   <label class="pchk"><input type="checkbox" id="grc_rr" ${C.revRem?'checked':''}> تذكير بالمراجعة الأسبوعية</label>
   <small class="muted">تصل على الهاتف ضمن فئة «⭐ المهم فقط» في إشعارات الهاتف.</small>
   <button class="btn w" style="margin-top:10px" data-act="gr_cfg">✓ احفظ</button></div>
- ${lk('sp','📿 الأوراد وخطة الختمة','اختيار الأوراد وأهدافها وجداولها، وخطة الختمة.')}${lk('hab','🔁 العادات','إضافة العادات وتعديلها وأرشفتها.')}${lk('goals','🎯 الأهداف','الأهداف القائمة والمبلوغة.')}`}
+ ${lk('sp','📿 الأوراد وخطة الختمة','اختيار الأوراد وأهدافها وجداولها، وخطة الختمة.')}${lk('hl','💚 الصحة','الوزن والنوم والرياضة والأدوية، والربط بـ«صحة أبل»، وأهدافها وتذكيراتها.')}${lk('hab','🔁 العادات','إضافة العادات وتعديلها وأرشفتها.')}${lk('goals','🎯 الأهداف','الأهداف القائمة والمبلوغة.')}`}
 
 /* إشعارات الهاتف: يُستدعى من جدولة 07c ضمن فئة «المهم» */
 function growPush(out,now){try{const G=grSt(),C=G.cfg;if(C.rem){for(let i=0;i<3;i++){const t=now+i*DAY,at=pushAt(t,+C.evH||21);if(at<now-600e3)continue;const P=i===0?grDayPct(t):{k:0,n:grSpOn(t).length+grHabOn(t).length};if(!P||!P.n||(i===0&&P.k>=P.n))continue;
    out.push({k:'c:gr:ev:'+grD(t),cat:'imp',at,exp:pushAt(t,23,59),t:i===0?'🌱 بقي من يومك '+(P.n-P.k)+' من '+P.n:'🌱 أورادك وعاداتك لليوم',b:'القليل الدائم خير: افتح «النمو الشخصي» قبل أن ينتهي اليوم',u:'/?go=grow'})}}
   if(C.revRem){const last=G.revs[0];for(let i=0;i<8;i++){const t=now+i*DAY;if(new Date(t).getDay()!==+C.revDay)continue;if(last&&grD(t)===last.d)break;const at=pushAt(t,20);if(at<now-600e3)continue;out.push({k:'c:gr:rev:'+grD(t),cat:'imp',at,exp:pushAt(t,23,59)+DAY,t:'🧭 حان وقت مراجعة الأسبوع',b:'خمس دقائق: ما تقدّم، وما تعثّر، ومحاسبة النفس، ونِعم الأسبوع',u:'/?go=grow'});break}}}catch(e){}}
+
+const GR_HT=[['📖','القراءة','أصلّي الفجر','أقرأ صفحتين'],['🚶','المشي','أتناول العشاء','أمشي 10 دقائق'],['💧','شرب الماء','أستيقظ','أشرب كوب ماء'],['🌙','النوم مبكراً','أصلّي العشاء','أطفئ الشاشات قبل النوم بنصف ساعة'],['✍️','الكتابة','أنتهي من الفطور','أكتب فقرة واحدة'],['📞','صلة الرحم','أصلّي الجمعة','أتصل بقريب واحد'],['🏋️','تمارين القوة','أعود من الدوام','أؤدي تمريناً واحداً'],['📵','تقليل الهاتف','أدخل البيت','أضع الهاتف في مكانه']];
+function sheetKhLog(){const K=grKh();openSheet(`<div class="hd"><h2>📖 سجّل ما قرأت</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${K?`<p class="spnote" style="margin-top:0">نصيب اليوم ${K.share} صفحة، وقرأت ${K.today}.</p>`:''}
+ <div class="grbig">${[[1,'صفحة'],[2,'صفحتان'],[5,'5 صفحات'],[10,'10 صفحات'],[20,'جزء كامل']].map(([n,l])=>`<button data-act="gr_khlog" data-n="${n}"><b dir="ltr">+${n}</b><small>${l}</small></button>`).join('')}${K&&K.share>0?`<button class="pri" data-act="gr_khlog" data-n="${Math.max(1,K.share-K.today)}"><b>✓</b><small>أكملت نصيب اليوم</small></button>`:''}</div>
+ <label class="l">عدد آخر</label><div class="row" style="gap:8px"><input id="gk_n" type="number" min="1" class="f" style="flex:1" inputmode="numeric"><button class="btn" data-act="gr_khn">سجّل</button></div>`)}
+Object.assign(A,{gr_area:d=>{$('#gg_ar').value=d.v;document.querySelectorAll('#sheet .grchip[data-act=gr_area]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v))},
+ gr_htpl:d=>{const x=GR_HT[+d.i];if(!x)return;$('#gh_ic').value=x[0];$('#gh_t').value=x[1];$('#gh_cue').value=x[2];$('#gh_tiny').value=x[3]},
+ gr_khn:()=>{const n=Math.round(+$('#gk_n').value);if(n>0)A.gr_khlog({n})}});
