@@ -674,6 +674,24 @@ async function acal(key, p) {
   let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { return { status: 502, body: { error: 'تعذّرت قراءة التقويم' } }; }
   return { status: 200, body: { text: JSON.stringify({ items: (Array.isArray(j.items) ? j.items : []).slice(0, 60) }) } };
 }
+const MEETX_SYS = `أنت مساعد أكاديمي ليحيى الحربي، طالب دكتوراه في المرافعات المدنية بجامعة القاهرة. ستُعطى نصاً عن تواصله مع مشرفه: تفريغ تسجيل صوتي للقاء، أو ملخصاً أملاه، أو رسائل ملصوقة من واتساب أو البريد. استخرج منه ما يلزم المتابعة، ولا تختلق شيئاً لم يرد في النص.
+- notes: ملخص عربي موجز لما دار في نقاط قصيرة، كل نقطة في سطر يبدأ بـ «- ». لا تكرر فيه المطالب.
+- acts: مطالب المشرف وما التزم به يحيى من أعمال، كل واحد جملة أمر قصيرة واضحة (مثل: «إضافة تمهيد للفصل الثاني»). due تاريخ التسليم YYYY-MM-DD إن ذُكر صراحة أو أمكن حسابه من النص بالنسبة لتاريخ اليوم، وإلا فارغ. part معرّف الجزء من قائمة أجزاء الرسالة المعطاة إن كان المطلب يخصه بوضوح، وإلا فارغ.
+- next: تاريخ اللقاء أو التواصل القادم YYYY-MM-DD إن اتُّفق عليه، وإلا فارغ.
+- part: معرّف الجزء الذي دار عليه التواصل في مجمله إن وُجد، وإلا فارغ.
+- k: نوع التواصل الأقرب: visit (زيارة حضورية)، call (اتصال)، wa (واتساب)، mail (بريد)، send (إرسال جزء للمشرف)، fb (ملاحظات المشرف على جزء)، fu (متابعة)، أو فارغ إن لم يتضح.
+أجب بـ JSON فقط: {"notes":"","acts":[{"t":"","due":"","part":""}],"next":"","part":"","k":""}`;
+async function meetx(key, p) {
+  const text = String(p.text || '').slice(0, 30000);
+  if (text.trim().length < 3) return { status: 400, body: { error: 'لا يوجد نص' } };
+  const parts = (Array.isArray(p.parts) ? p.parts : []).slice(0, 80).map(x => `${String(x.id || '').slice(0, 30)}: ${String(x.t || '').slice(0, 160)}`).join('\n');
+  const content = `اليوم: ${String(p.today || '').slice(0, 10)}\nعنوان الرسالة: ${String(p.title || '').slice(0, 300)}\nالمشرف: ${String(p.sup || '').slice(0, 120)}\n\nأجزاء الرسالة (المعرّف: العنوان):\n${parts || 'لا شيء'}\n\nالنص:\n${text}`;
+  const { text: out } = await claudeOnce(key, MAIN, MEETX_SYS, content, 3000);
+  let j = {}; try { j = JSON.parse(String(out).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { return { status: 502, body: { error: 'تعذّر استخراج النقاط' } }; }
+  const ymd = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
+  const acts = (Array.isArray(j.acts) ? j.acts : []).filter(a => a && a.t).slice(0, 30).map(a => ({ t: String(a.t).slice(0, 300), due: ymd(a.due), part: String(a.part || '').slice(0, 30) }));
+  return { status: 200, body: { text: JSON.stringify({ notes: String(j.notes || '').slice(0, 4000), acts, next: ymd(j.next), part: String(j.part || '').slice(0, 30), k: String(j.k || '').slice(0, 8) }) } };
+}
 async function invx(key, p) {
   const kinds = (Array.isArray(p.kinds) ? p.kinds : []).slice(0, 20).map(k => String(k).slice(0, 60)).join('، ');
   let content;
@@ -748,6 +766,7 @@ module.exports = async (req, res) => {
     if (mode === 'studyplan') { const o = await studyplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'meetx') { const o = await meetx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'acal') { const o = await acal(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'obx') { const o = await obx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finx') { const o = await finx(key, payload); return res.status(o.status).json(o.body); }
