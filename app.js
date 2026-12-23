@@ -1649,7 +1649,11 @@ const CARD_PALS={
  'مهاري':{b1:'#5A3E0A',a:'#F2B84B',al:'#F9DC9C'},
  'فكري':{b1:'#283244',a:'#8FB3E0',al:'#C9DCF4'},'أسري':{b1:'#5C2230',a:'#F08A9B',al:'#F9CDD5'}};
 const CARD_GROUP={'الشريعة الإسلامية':'شرعي','الآداب والرقائق والحكمة':'شرعي','القانون':'قانوني','علم النفس':'إنساني','علم الاجتماع':'إنساني','الأسرة':'أسري','التنمية البشرية':'مهاري','الاقتصاد وإدارة الأعمال':'مهاري'};
-const cardPal=f=>CARD_PALS[CARD_GROUP[f]||'فكري'],cardGrp=f=>CARD_GROUP[f]||'فكري';let PHIL_ICON='متاهة';
+const cardPal=f=>CARD_PALS[CARD_GROUP[f]||'فكري'],cardGrp=f=>CARD_GROUP[f]||'فكري';
+/* تصميم المنشور بحسب المجال (v2.38): التلقائي من مكتبة الفائدة، ويختار يحيى غيره من صفحة النشر فيُحفظ للفائدة */
+const PUB_GRPS=[['شرعي','🕌','شرعي'],['قانوني','⚖️','قانوني'],['إنساني','🧠','نفسي واجتماعي'],['أسري','👨‍👩‍👧','أسري'],['فكري','💭','فكري'],['مهاري','🚀','مهاري']];
+const pubGrpName=k=>(PUB_GRPS.find(g=>g[0]===k)||[,'',''])[2];
+function pubGrpOf(i){const g=i&&(PREFS.pubGrp||{})[i.id];return g&&CARD_PALS[g]?g:cardGrp(i&&i.field)}let PHIL_ICON='متاهة';
 const CARD_NOISE=/^\s*[-–]?\s*(الراوي|الصفحة أو الرقم|خلاصة حكم|التخريج|المصدر|المحدث)\s*[:：]/;
 function cardParts(i){
  const raw=mdPlain(bodyNoTitle(i)).replace(YTRE,'').replace(/https?:\/\/\S+/g,'').trim();
@@ -1718,7 +1722,7 @@ function sigFooter(x,W,H,PAL){const F=SIG_FONTS[SIG_F]||SIG_FONTS.a,cy=H-172,FH=
  socIco(x,'ig',px+isz/2,my,PAL.al);px+=isz+8;socIco(x,'tt',px+isz/2,my,PAL.al);px+=isz+sp;x.fillStyle='rgba(255,255,255,.92)';x.fillText(h1,px,my+9);px+=w1;
  x.fillStyle=PAL.a;x.beginPath();x.arc(px+sep/2,my,3,0,7);x.fill();px+=sep;socIco(x,'yt',px+isz/2,my,PAL.al);px+=isz+sp;x.fillStyle='rgba(255,255,255,.92)';x.fillText(h2,px,my+9);
  x.direction='rtl';x.textAlign='center'}
-async function drawCard(i,o={}){await loadF();const PAL=cardPal(i.field);const P=cardParts(i),ST=!!o.story,[c,x]=cvs(ST?1920:CH),W=CW,H=ST?1920:CH,T=ST?210:0,B=ST?240:0;
+async function drawCard(i,o={}){await loadF();const GK0=o.grp&&CARD_PALS[o.grp]?o.grp:pubGrpOf(i);const PAL=CARD_PALS[GK0];const P=cardParts(i),ST=!!o.story,[c,x]=cvs(ST?1920:CH),W=CW,H=ST?1920:CH,T=ST?210:0,B=ST?240:0;
  x.fillStyle='#141619';x.fillRect(0,0,W,H);
  const orb=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)};
  orb(W*.92,H*.08,620,(PAL.orb||PAL.a)+'8c');orb(W*.05,H*.95,700,PAL.b1+'cc');orb(W*.5,H*.5,500,'rgba(255,255,255,.04)');
@@ -1726,7 +1730,7 @@ async function drawCard(i,o={}){await loadF();const PAL=cardPal(i.field);const P
  x.fillStyle='rgba(255,255,255,.05)';for(let a=60;a<W;a+=40)for(let b=60;b<H;b+=40){x.beginPath();x.arc(a,b,1.2,0,7);x.fill()}
  // بطاقة زجاجية
   // علامة مائية للتخصص
- const GK=cardGrp(i.field);if(GK==='شرعي')islamicBg(x,W,H,PAL.al,.30);x.save();x.globalAlpha=GK==='شرعي'?0:.22;x.translate(W*.80,H*.70);x.rotate(-.18);cardIcon(x,GK==='قانوني'?'ميزان2':GK,0,0,560,PAL.al,6);x.restore();
+ const GK=GK0;if(GK==='شرعي')islamicBg(x,W,H,PAL.al,.30);x.save();x.globalAlpha=GK==='شرعي'?0:.22;x.translate(W*.80,H*.70);x.rotate(-.18);cardIcon(x,GK==='قانوني'?'ميزان2':GK,0,0,560,PAL.al,6);x.restore();
  const bx=70,by=T+176,bw=W-140,bh=H-T-B-176-268,hc=!!(P.cite||P.grade);x.fillStyle='rgba(255,255,255,.07)';x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1.5;x.beginPath();x.roundRect(bx,by,bw,bh,44);x.fill();x.stroke();
  let g=x.createLinearGradient(bx,by,bx,by+140);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.roundRect(bx,by,bw,140,44);x.fill();
  x.direction='rtl';x.textAlign='center';
@@ -1926,6 +1930,10 @@ function igCaption(i){const P=cardParts(i),tg=t=>'#'+String(t).trim().replace(/\
  const tags=['معين_المعرفة',i.notebook||i.field,i.topic?i.topic.split('>').pop():'','يحيى_الحربي'].filter(Boolean).map(tg);
  return [(i.title&&!P.body.startsWith(i.title)?i.title:''),P.body,cite?'📚 '+cite:'',[...new Set(tags)].join(' ')].filter(Boolean).join('\n\n').slice(0,2200)}
 function pubText(i){const b=bodyNoTitle(i).replace(YTRE,'').trim(),cit=citation(i);return (i.title?i.title+'\n\n':'')+b+(cit?'\n\n'+cit:'')}
+function pubGrpRow(i){const cur=pubGrpOf(i),own=(PREFS.pubGrp||{})[i.id];
+ return `<div class="pgrp" id="p_grpw"><div class="pgh"><b>🎨 تصميم المنشور</b><span class="spnote">${own?'اخترته أنت':'تلقائي من مكتبة «'+esc(i.field||'')+'»'}</span></div>
+ <div class="pgc">${PUB_GRPS.map(([k,e,n])=>`<button class="chip ${cur===k?'on':''}" data-act="p_grp" data-g="${k}" data-id="${i.id}">${e} ${n}</button>`).join('')}</div>
+ ${own?`<button class="grlnk" data-act="p_grp" data-g="" data-id="${i.id}">↺ العودة إلى التلقائي (${esc(pubGrpName(cardGrp(i.field)))})</button>`:''}</div>`}
 function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault(i)){toast('محتوى الرفوف الخاصة لا يُنشر');return}const c=SOC||{};
  const st=p=>{const s=c[p];return !s||c.err?'':s.acc?`<span class="pst ok"><bdi dir="ltr">@${esc(s.acc.username||'')}</bdi></span>`:`<span class="pst">غير مربوط · <a href="#" data-act="settings">اربطه</a></span>`};
  const on=p=>c[p]&&c[p].acc;const full=pubText(i),imgs=(i.media||[]).filter(m=>m.k==='img'&&m.p&&/\.jpe?g$/i.test(m.p));
@@ -1941,11 +1949,12 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="tweet" data-id="${id}">${ic('spark')} تغريدة</button><button class="btn g" data-act="p_ai" data-k="thread" data-id="${id}">${ic('spark')} سلسلة</button>`:''}<button class="btn s" data-act="p_x" data-id="${id}" ${on('x')?'':'disabled'}>انشر على إكس</button></div></div>
  <div class="card pub"><div class="ph"><b>${brandIc('ig','sm')} إنستغرام</b>${st('ig')}</div>
   <div class="seg" style="display:flex;gap:8px;margin-bottom:8px"><button class="btn s" style="flex:1" data-act="p_fmt" data-f="post" data-id="${id}" id="p_fpost">بوست (4:5)</button><button class="btn g" style="flex:1" data-act="p_fmt" data-f="story" data-id="${id}" id="p_fstory">ستوري (9:16)</button></div>
+  ${pubGrpRow(i)}
   <div id="p_imgw" class="pimg"><div class="spnote">جارٍ تجهيز البطاقة…</div></div>${GX_ON?`
   <button class="btn g w" style="width:100%;margin:6px 0" data-act="p_gen" data-id="${id}">🎨 بدّلها بصورة مولّدة (Nano Banana)</button>`:''}
   <div id="p_notew"><div class="spnote" style="margin-bottom:4px">ملاحظة داخل البطاقة (تظهر في صورة إنستغرام وإكس)</div>
    <input id="p_cnt" class="f" style="font-family:inherit;font-size:16px;margin-bottom:6px" placeholder="عنوان الملاحظة، مثل: معاني الكلمات"><textarea id="p_cnb" class="f" style="min-height:80px;font-family:inherit;font-size:16px" placeholder="نص قصير يظهر أسفل البطاقة"></textarea>
-   <div class="row" style="margin-top:6px"><button class="btn g" data-act="p_slidere" data-id="${id}">حدّث البطاقة</button></div></div>
+   <div class="row" style="margin-top:6px"><button class="btn s" data-act="p_slidere" data-id="${id}">🔄 حدّث المنشور</button><span class="spnote" style="align-self:center">يطبّق الملاحظة والتصميم المختار</span></div></div>
   ${imgs.length?`<label class="pchk"><input type="checkbox" id="p_withimg"> أضف صور الفائدة (${imgs.length}) بعد البطاقة كشرائح</label>`:''}
   <div id="p_storynote" class="spnote" style="display:none">الستوري يُنشر صورةً فقط بلا كابشن، ويختفي بعد 24 ساعة. الملاحظة داخل البطاقة تظهر فيه.</div>
   <textarea id="p_ig" class="f" style="min-height:140px;font-family:inherit;font-size:16px">${esc(igCaption(i))}</textarea>
@@ -2572,9 +2581,10 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.37';
+const APP_VER='2.38';
 const CHLOG=[
-['2.37','23 ديسمبر 2026','البطاقة الرئيسة ورقة عتيقة',['📜 في الكُنّاشة صارت البطاقة الرئيسة ورقة عتيقة: حوافها بنية ذهبية تصفو حتى المنتصف، بملمس حبيبات الورق وبقعتين باهتتين، وإطار ذهبي مزدوج رفيع','أشرطة الألوان الصغيرة (مثل «صندوق الأفكار») صارت ذهبية، وأُزيل خط أزرق داكن كان حول البطاقة']],
+['2.38','23 ديسمبر 2026','اختيار تصميم المنشور بحسب المجال',['🎨 في صفحة النشر فوق صورة المنشور: «تصميم المنشور» بستة مجالات (شرعي، وقانوني، ونفسي واجتماعي، وأسري، وفكري، ومهاري). التلقائي من مكتبة الفائدة، وما تختاره يتغير فوراً ويُحفظ لتلك الفائدة، ويستعمله النشر الأسبوعي أيضاً','«↺ العودة إلى التلقائي» يرجع تصميم المكتبة','زر «🔄 حدّث المنشور» يطبّق الملاحظة داخل البطاقة والتصميم المختار']],
+ ['2.37','23 ديسمبر 2026','البطاقة الرئيسة ورقة عتيقة',['📜 في الكُنّاشة صارت البطاقة الرئيسة ورقة عتيقة: حوافها بنية ذهبية تصفو حتى المنتصف، بملمس حبيبات الورق وبقعتين باهتتين، وإطار ذهبي مزدوج رفيع','أشرطة الألوان الصغيرة (مثل «صندوق الأفكار») صارت ذهبية، وأُزيل خط أزرق داكن كان حول البطاقة']],
  ['2.36','23 ديسمبر 2026','الكُنّاشة بهوية المخطوط',['📜 تصميم الكُنّاشة بروح المخطوط: ورق عاجي، وحبر بني، وعناوين بالأحمر المغري، وزخرفة وإطارات بالذهبي، وأزرار بلازوردي هادئ','✒️ خط شهرزاد للعناوين والنصوص، بأحجام أكبر قليلاً لوضوح القراءة','🖼 البطاقة الرئيسة ورقة بإطار ذهبي مزدوج ونقش النجمة الثمانية، والساعة وصندوق الوارد بالإطار نفسه','🖋 الأيقونات كلها بلون الحبر، والتبويب المفتوح بالأحمر','الشعار والعنوان في الشريط العلوي أكبر، والشعار بلون البني','الزر الرئيسي متدرج بحلقة ذهبية وظل','التعديل خاص بالكُنّاشة، ولا يمسّ التصاميم الأخرى']],
  ['2.35','23 ديسمبر 2026','بطاقة واحدة لحماية بياناتك',['🛡 «حماية بياناتك» في الإعدادات ← البيانات: بطاقة واحدة فيها شقّان مميّزان، 📄 نسخة البيانات (ما كتبته) بالأزرق، و🖼 نسخة المرفقات (ما أرفقته) بالأخضر، ولكلٍّ حالته وزره','«ما الفرق بينهما؟» شرح قصير مطوي يُفتح عند الحاجة','زر المرفقات صار يحفظ نسخة البيانات أولاً ثم ينسخ المرفقات: المرة الأولى كلها، وبعدها الجديد فقط. ويبقى زر «احفظ نسخة البيانات الآن» للبيانات وحدها','في «⏪ استرجاع واستيراد» زرّان بأيقونتي التطبيقين: «من أوسم نوت» و«من إيفرنوت»، يتحقق كل منهما أن الملف من تطبيقه. ورابط «ملف آخر» لنسخ معين المعرفة وGoogle Keep وMarkdown وTXT وHTML','وأُزيلت بطاقة «استيراد نسخة aNote» المكررة من الإعدادات']],
  ['2.34','23 ديسمبر 2026','نسخ مؤرخة، واسترجاع واستيراد عام، وتذكير أسبوعي بالنسخ',['🔔 تذكير أسبوعي بنسخ الملفات: يصلك إشعار في اليوم الذي تختاره (السبت افتراضياً) الساعة 10 صباحاً إن مضى أسبوع على آخر نسخ، فيفتح بطاقة النسخ مباشرة. تختار اليوم أو توقفه من الإعدادات ← البيانات','⏪ نسخ مؤرخة واسترجاع: مع كل نسخة احتياطية تُحفظ في درايف («معين المعرفة ← نسخ مؤرخة») نسخة مضغوطة فيها الفوائد والإعدادات وبيانات الأقسام: خانة لكل يوم من آخر شهر، ونسخة لكل شهر تبقى دائماً. ولا يُحذف أي ملف','زر «⏪ استرجاع من نسخة» يعرض النسخ بتواريخها، ويريك قبل أي تغيير ما سيُضاف ويتغير ويُحذف. ثم تختار «أضف الناقص فقط» أو «العودة الكاملة»، وقبل العودة الكاملة تُحفظ نسخة «قبل الاسترجاع» من حالتك','📥 استيراد عام من ملف: يتعرّف على النوع وحده، من نسخ «معين المعرفة» وأوسم نوت aNote وإيفرنوت ‎(.enex) وGoogle Keep وملفات Markdown وTXT وHTML، أو ملف zip منها، بالصور والتسجيلات. ثم خطة بكل دفتر: الجديد إلى «صندوق الأفكار ← للفرز» واسم الدفتر موضوعاً، والمكرر يُتجاوز','المالية خارج الاسترجاع لأن لها جداولها في الخادم','لماذا لا يكون النسخ تلقائياً كله؟ إذن جوجل في تطبيقات الويب مؤقت (نحو ساعة)، ولا يتجدد دون ضغطة منك. وفي أثناء الإذن ينسخ التطبيق الجديد وحده']],
@@ -8036,3 +8046,8 @@ function impPick(want){const f=$('#rs_f');if(!f)return;f.accept=want==='anb'?'.a
 Object.assign(A,{
  rs_file:()=>impPick(''),rs_anb:()=>impPick('anb'),rs_enex:()=>impPick('enex'),
  imp_go:()=>impGo()});
+/* اختيار تصميم المنشور من صفحة النشر (v2.38): يتغير التصميم فوراً، ويُحفظ اختيارك للفائدة فيستعمله النشر الأسبوعي أيضاً */
+Object.assign(A,{p_grp:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;PREFS.pubGrp=PREFS.pubGrp||{};
+ if(d.g)PREFS.pubGrp[i.id]=d.g;else delete PREFS.pubGrp[i.id];try{prefsSave()}catch(e){}
+ const w=$('#p_grpw');if(w)w.outerHTML=pubGrpRow(i);GIPUB=null;const im=$('#p_imgw');if(im)im.innerHTML='<div class="spnote">جارٍ تجهيز التصميم…</div>';
+ try{await drawSlide(i)}catch(e){toast('تعذّر تحديث التصميم: '+(e.message||e))}}});
