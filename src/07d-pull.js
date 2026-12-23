@@ -12,7 +12,7 @@
  addEventListener('touchend',async()=>{if(!on||busy){y0=null;return}if(d<TH){reset();return}busy=true;d=TH;paint();el.classList.add('spin');
   try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(z=>setTimeout(z,2500))])}catch(x){}
   try{if(typeof save==='function')save()}catch(x){}
-  try{sessionStorage.setItem('ptr','1')}catch(x){}location.reload()},{passive:true});
+  try{sessionStorage.setItem('ptr','1');if(typeof locked==='undefined'||!locked)sessionStorage.setItem('ptrOk',String(Date.now()))}catch(x){}location.reload()},{passive:true});
  addEventListener('touchcancel',()=>{if(!busy)reset()},{passive:true});
  setTimeout(()=>{try{if(sessionStorage.getItem('ptr')){sessionStorage.removeItem('ptr');_ntToast('✓ حُدِّث التطبيق · الإصدار '+APP_VER)}}catch(x){}},1600);
 })();

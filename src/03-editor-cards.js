@@ -418,7 +418,7 @@ function unlock(){locked=false;const el=$('#lock');if(el)el.classList.remove('on
 async function lockVerify(){if(!LOCK.on()){unlock();return}
  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:ub64(LOCK.id()),transports:['internal','hybrid']}],userVerification:'required',timeout:60000}});unlock()}
  catch(e){const m=$('#lk_msg');if(m)m.textContent=e&&e.name==='NotAllowedError'?'اضغط الزر لفتح التطبيق ببصمة الوجه':'تعذّر التحقق، حاول مرة أخرى'}}
-function lockBoot(){if(LOCK.on()&&cloud&&(user||cachedUser())){lockShow();setTimeout(lockVerify,250)}}
+function lockBoot(){let ptr=0;try{ptr=+sessionStorage.getItem('ptrOk')||0;sessionStorage.removeItem('ptrOk')}catch(e){}if(ptr&&Date.now()-ptr<20000)return;if(LOCK.on()&&cloud&&(user||cachedUser())){lockShow();setTimeout(lockVerify,250)}}
 document.addEventListener('visibilitychange',()=>{if(!LOCK.on())return;
  if(document.hidden){hiddenAt=Date.now();lockShow()}
  else if(locked){if(Date.now()-hiddenAt<180000)unlock();else lockVerify()}});
