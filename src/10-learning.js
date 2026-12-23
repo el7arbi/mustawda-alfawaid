@@ -14,7 +14,7 @@ const MENU=[
   ['النمو الشخصي',[['gr','','🌱','لوحة اليوم'],['gr','goals','🎯','الأهداف'],['gr','hab','🔁','العادات'],['gr','sp','📿','الجانب الروحي'],['gr','rev','🧭','المراجعة الأسبوعية'],['gr','jr','📓','اليوميات والامتنان']]],
  ['المحتوى والنشر',[['st','cont','📣','المحتوى والنشر'],['act','pw_open','✍️','منشورات الأسبوع'],['act','st_open','📊','الإحصاءات']]],
  ['صناعة المعرفة',[['nav','studio','✨','الاستوديو'],['st','auth','✒️','ركن التأليف'],['st','pdf','📑','أدوات PDF'],['st','media','🎧','الصوتيات والفيديو'],['st','files','🗂','ملفاتي'],['st','exp','📄','التصدير']]],
- ['أدوات سريعة',[['act','ask_open','💬','اسأل مكتبتك'],['act','cam_open','📷','التقاط من كتاب'],['act','dup_open','🧹','تنظيم المكتبة']]]];
+ ['أدوات سريعة',[['act','ask_open','💬','اسأل مكتبتك'],['act','cam_open','📷','التقاط من كتاب'],['act','dup_open','🧹','تنظيم المكتبة'],['act','pl_open','📍','تذكيرات الأماكن']]]];
 function drwInit(){if($('#drw'))return;const o=document.createElement('div');o.id='drwov';o.onclick=drwClose;const d=document.createElement('aside');d.id='drw';document.body.append(o,d)}
 function drwOpen(){drwInit();const d=$('#drw');
  d.innerHTML=`<div class="drwhd"><b>معين المعرفة</b><button class="ib" data-act="drw_x" aria-label="إغلاق">${ic('x')}</button></div>
