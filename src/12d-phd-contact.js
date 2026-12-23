@@ -92,12 +92,12 @@ function sheetPhdAgenda(p){const d=phdOf(p);d.ask=d.ask||[];const O=phdOpen(d),W
  <div class="row" style="gap:8px;margin-top:6px"><input id="pa_q" class="f" placeholder="سؤال أو نقطة للنقاش" style="flex:1"><button class="btn g" data-act="ph_askadd">＋</button></div></div>
  <div class="row" style="gap:8px"><button class="btn" style="flex:1" data-act="ph_agcp">📋 انسخ الجدول</button><button class="btn g" style="flex:1" data-act="ph_agsh">↗ مشاركة</button></div>`)}
 /* تذكيرات الجرس: تُحسب حيّةً من بيانات الدكتوراه */
-function ntDue(){try{if(!PREFS||!PREFS.study)return [];const out=[];(PREFS.study.progs||[]).filter(p=>p.thesis&&p.phd).forEach(p=>{const d=phdOf(p);
-  phdOpen(d).forEach(({a,m})=>{if(!a.due)return;const n=-phDays(a.due);if(n<0)out.push({e:'⏰',t:'مطلب متأخر للمشرف: '+a.t,s:'كان موعده '+ymdAr(new Date(a.due+'T00:00')),p:p.id,ty:'err'});else if(n<=3)out.push({e:'📌',t:'مطلب للمشرف يحين '+(n===0?'اليوم':n===1?'غداً':'بعد '+n+' أيام')+': '+a.t,s:ymdAr(new Date(a.due+'T00:00')),p:p.id,ty:'warn'})});
-  phdWait(d).forEach(w=>{const n=phDays(w.d);if(n>=21)out.push({e:'📤',t:'لم تصل ملاحظات المشرف على '+phNodeLbl(w.node),s:'أُرسل منذ '+n+' يوماً · سجّل متابعة',p:p.id,ty:'warn'})});
-  const last=phdLast(d),ld=phDays(last);if(last&&ld>phCD(d))out.push({e:'👨‍🏫',t:'مضى '+ld+' يوماً على آخر تواصل مع المشرف',s:'آخر تواصل '+ymdAr(new Date(last+'T00:00')),p:p.id,ty:'warn'});
-  const nx=phdNext(d);if(nx){const n=-phDays(nx);if(n<=1)out.push({e:'📅',t:'التواصل المتفق عليه مع المشرف '+(n===0?'اليوم':'غداً'),s:ymdAr(new Date(nx+'T00:00')),p:p.id,ty:'info'})}});return out}catch(e){return []}}
-function ntDueHtml(){const L=ntDue();if(!L.length)return '';return `<div class="card ntdue"><b>📌 للمتابعة · ${L.length}</b>${L.map(x=>`<button class="ntdr ${x.ty}" data-act="nt_go" data-p="${x.p}"><span>${x.e}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join('')}</div>`}
+function ntDue(){try{if(!PREFS||!PREFS.study)return [];const out=[],wk=n=>Math.floor(n/7);(PREFS.study.progs||[]).filter(p=>p.thesis&&p.phd).forEach(p=>{const d=phdOf(p);
+  phdOpen(d).forEach(({a,m})=>{if(!a.due)return;const n=-phDays(a.due);if(n<0)out.push({k:'late:'+a.id,e:'⏰',t:'مطلب متأخر للمشرف: '+a.t,s:'كان موعده '+ymdAr(new Date(a.due+'T00:00')),p:p.id,ty:'err'});else if(n<=3)out.push({k:'soon:'+a.id,e:'📌',t:'مطلب للمشرف يحين '+(n===0?'اليوم':n===1?'غداً':'بعد '+n+' أيام')+': '+a.t,s:ymdAr(new Date(a.due+'T00:00')),p:p.id,ty:'warn'})});
+  phdWait(d).forEach(w=>{const n=phDays(w.d);if(n>=21)out.push({k:'wait:'+w.id+':'+w.d+':'+wk(n),e:'📤',t:'لم تصل ملاحظات المشرف على '+phNodeLbl(w.node),s:'أُرسل منذ '+n+' يوماً · سجّل متابعة',p:p.id,ty:'warn'})});
+  const last=phdLast(d),ld=phDays(last);if(last&&ld>phCD(d))out.push({k:'gap:'+last+':'+wk(ld),e:'👨‍🏫',t:'مضى '+ld+' يوماً على آخر تواصل مع المشرف',s:'آخر تواصل '+ymdAr(new Date(last+'T00:00')),p:p.id,ty:'warn'});
+  const nx=phdNext(d);if(nx){const n=-phDays(nx);if(n<=1)out.push({k:'next:'+nx+':'+n,e:'📅',t:'التواصل المتفق عليه مع المشرف '+(n===0?'اليوم':'غداً'),s:ymdAr(new Date(nx+'T00:00')),p:p.id,ty:'info'})}});return out}catch(e){return []}}
+function ntDueHtml(L,seen){L=L||ntDue();seen=seen||new Set();if(!L.length)return '';return `<div class="card ntdue">${L.map(x=>`<button class="ntdr ${x.ty} ${seen.has(x.k)?'rd':'new'}" data-act="nt_go" data-p="${x.p}"><span>${x.e}</span><span><b>${seen.has(x.k)?'':'<i class="ntnew">جديد</i> '}${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join('')}</div>`}
 Object.assign(A,{
  ph_log:d=>sheetPhdLog(uniSelP(),d.id,{k:d.k,part:d.part}),
  ph_meet:d=>sheetPhdLog(uniSelP(),d.id),
@@ -127,7 +127,7 @@ function phdPubs(p,d){const L=d.pubs||[],ok=L.filter(x=>x.st==='acc'||x.st==='pu
  return `<div class="card"><div class="phrow"><b>📰 الأبحاث المحكّمة</b><span class="${ok>=req?'pos':''}">${ok>=req?'✓ شرط النشر مستوفى':ok+' من '+req}</span></div>
  ${L.map((x,i)=>{const s=PUB_ST[x.st]||PUB_ST.sub,nd=phNode(d,x.part);return `<div class="phpub"><span class="ppst">${s[0]}</span><span><b>${esc(x.t)}</b><small>${esc(s[1])}${x.j?' · '+esc(x.j):''}${x.iss?' · '+esc(x.iss):''}</small>${nd?`<small class="phtag">📑 ${esc(phNodeLbl(nd))}</small>`:''}</span><span class="ppb">${x.url?`<a class="phf" href="${esc(x.url)}" target="_blank" rel="noopener">📎</a>`:''}<button class="phx" data-act="pub_ed" data-i="${i}">✎</button></span></div>`}).join('')||'<p class="spnote">سجّل أبحاثك المحكّمة، ففي لائحة الدراسات العليا بكلية الحقوق شرط نشر بحثين أو قبولهما للنشر قبل تقرير الصلاحية.</p>'}
  <button class="btn g w" style="width:100%;margin-top:8px" data-act="pub_ed">＋ بحث</button></div>`}
-function sheetPub(i){const p=uniSelP(),d=phdOf(p),x=(d.pubs||[])[i]||{st:'sub'},N=phdNodes(d);
+function sheetPhdPub(i){const p=uniSelP(),d=phdOf(p),x=(d.pubs||[])[i]||{st:'sub'},N=phdNodes(d);
  openSheet(`<div class="hd"><h2>📰 ${i!=null&&d.pubs[i]?'تعديل البحث':'بحث جديد'}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  <label class="l" style="margin-top:0">العنوان</label><textarea id="pb_t" class="f" rows="2">${esc(x.t||'')}</textarea>
  <label class="l">المجلة والجهة</label><input id="pb_j" class="f" value="${esc(x.j||'')}">
@@ -136,7 +136,7 @@ function sheetPub(i){const p=uniSelP(),d=phdOf(p),x=(d.pubs||[])[i]||{st:'sub'},
  <label class="l">رابط الإفادة أو البحث</label><input id="pb_u" class="f" dir="ltr" value="${esc(x.url||'')}">
  <div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:2" data-act="pub_ok" data-i="${i==null?'':i}">حفظ</button>${d.pubs[i]?`<button class="btn g" style="flex:1" data-act="pub_del" data-i="${i}">حذف</button>`:''}</div></div>`)}
 Object.assign(A,{
- pub_ed:d=>sheetPub(d.i===undefined||d.i===''?null:+d.i),
+ pub_ed:d=>sheetPhdPub(d.i===undefined||d.i===''?null:+d.i),
  pub_ok:d=>{const x=phdOf(uniSelP());const v=k=>$(k).value.trim();if(!v('#pb_t')){toast('اكتب عنوان البحث');return}const o={t:v('#pb_t'),j:v('#pb_j'),iss:v('#pb_i'),st:v('#pb_s'),d:v('#pb_d'),part:v('#pb_p'),url:v('#pb_u')};if(d.i!==''&&x.pubs[+d.i])Object.assign(x.pubs[+d.i],o);else x.pubs.push(Object.assign({id:uid()},o));prefsSave();closeSheet();render();toast('حُفظ البحث ✓')},
  pub_del:d=>{if(!confirm('حذف هذا البحث؟'))return;const x=phdOf(uniSelP());x.pubs.splice(+d.i,1);prefsSave();closeSheet();render()}
 });

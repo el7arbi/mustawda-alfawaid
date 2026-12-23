@@ -100,14 +100,14 @@ function tmPaint(){let el=$('#stm');if(!STM){if(el)el.remove();return}if(!el){el
  const s=tmSecs(),goal=(STM.g||0)*60,left=goal?goal-s:0;el.className=STM.paused?'pz':'';el.innerHTML=`<span>${STM.k==='write'?'✍️':'⏱'}</span><b>${lcT(goal?Math.max(0,left):s)}</b><small>${esc(tmRefName()).slice(0,22)}</small>`;
  if(goal&&left<=0&&!STM.rang){STM.rang=1;tmSave();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('⏰ انتهت الجلسة ('+STM.g+' دقيقة). خذ استراحة 5 دقائق ثم أكمل، أو أنهِ الجلسة لتُحفظ')}}
 setInterval(()=>{if(STM)tmPaint()},1000);setTimeout(tmPaint,1500);
-function sheetTimer(k,r){if(STM){sheetTmRun();return}const C=uniCourses().filter(c=>!c.grade),W=k==='write';
+function sheetStudyTm(k,r){if(STM){sheetTmRun();return}const C=uniCourses().filter(c=>!c.grade),W=k==='write';
  openSheet(`<div class="hd"><h2>${W?'✍️ جلسة كتابة':'⏱ جلسة مذاكرة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  ${W?`<label class="l" style="margin-top:0">ماذا ستكتب؟ (اختياري)</label><input id="tm_u" class="f" placeholder="مثل: المبحث الأول من الفصل الثاني">`:`<label class="l" style="margin-top:0">المساق</label><select id="tm_r" class="f">${C.map(c=>`<option value="${c.id}" ${c.id===r?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="">مذاكرة عامة</option></select>`}
  <label class="l">مدة الجلسة</label><div class="chips">${[[25,'25 دقيقة'],[50,'50 دقيقة'],[90,'90 دقيقة'],[0,'مفتوحة']].map(([v,t],i)=>`<button type="button" class="chip ${i===0?'on':''}" data-act="tm_len" data-v="${v}">${t}</button>`).join('')}</div>
  <button class="btn ai w" style="width:100%;margin-top:14px" data-act="tm_go" data-k="${k||'study'}" data-r="${esc(r||'')}">▶ ابدأ</button>
  <p class="spnote" style="margin-top:8px">يبقى المؤقت ظاهراً أسفل الشاشة وأنت تتنقل، وتُحفظ الجلسة في سجلك عند إنهائها.</p></div>`);S.tmLen=25}
 function sheetTmRun(){if(!STM)return;openSheet(`<div class="hd"><h2>${STM.k==='write'?'✍️':'⏱'} ${esc(tmRefName())}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card lcrec"><div class="lctm">${lcT(tmSecs())}</div><div class="spnote">${STM.g?'الجلسة '+STM.g+' دقيقة':'جلسة مفتوحة'}${STM.u?' · '+esc(STM.u):''}</div>
- <div class="row" style="gap:10px;margin-top:12px"><button class="btn g" style="flex:1" data-act="tm_pause">${STM.paused?'▶ استئناف':'⏸ إيقاف مؤقت'}</button><button class="btn" style="flex:1" data-act="tm_stop">⏹ إنهاء وحفظ</button></div><button class="btn g w" style="width:100%;margin-top:8px" data-act="tm_cancel">إلغاء بلا حفظ</button></div>`)}
+ <div class="row" style="gap:10px;margin-top:12px"><button class="btn g" style="flex:1" data-act="tm_pause">${STM.paused?'▶ استئناف':'⏸ إيقاف مؤقت'}</button><button class="btn" style="flex:1" data-act="stm_stop">⏹ إنهاء وحفظ</button></div><button class="btn g w" style="width:100%;margin-top:8px" data-act="tm_cancel">إلغاء بلا حفظ</button></div>`)}
 /* ---- حاسبة المعدل ---- */
 const GR_MIN={'A':90,'B+':85,'B':80,'C+':75,'C':70,'D+':65,'D':60};
 function gpaLetter(v){return Object.entries(AAU_GP).find(([g,x])=>g!=='FA'&&v>=x-0.001)?.[0]||'F'}
@@ -176,11 +176,11 @@ Object.assign(A,{
  ph_procd:d=>{const x=phdOf(uniSelP()),s=x.proc[+d.i];if(!s)return;openSheet(`<div class="hd"><h2>📅 ${esc(s.t)}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card"><label class="l" style="margin-top:0">التاريخ</label><input id="pr_d" class="f" type="date" value="${esc(s.d||'')}"><label class="l">ملاحظة</label><textarea id="pr_n" class="f" rows="3">${esc(s.n||'')}</textarea><div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:2" data-act="ph_procok" data-i="${d.i}">حفظ</button><button class="btn g" style="flex:1" data-act="ph_procclr" data-i="${d.i}">مسح التاريخ</button></div></div>`)},
  ph_procok:d=>{const x=phdOf(uniSelP()),s=x.proc[+d.i];if(!s)return;s.d=$('#pr_d').value||'';s.n=$('#pr_n').value.trim();prefsSave();closeSheet();render()},
  ph_procclr:d=>{const x=phdOf(uniSelP()),s=x.proc[+d.i];if(!s)return;s.d='';prefsSave();closeSheet();render()},
- tm_open:d=>sheetTimer(d.k,d.r),tm_sheet:()=>sheetTmRun(),
+ tm_open:d=>sheetStudyTm(d.k,d.r),tm_sheet:()=>sheetTmRun(),
  tm_len:(d,el)=>{S.tmLen=+d.v;el.parentNode.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===el))},
  tm_go:d=>{const r=d.k==='write'?d.r:(($('#tm_r')||{}).value||'');STM={k:d.k,r,u:(($('#tm_u')||{}).value||'').trim(),s:Date.now(),g:S.tmLen||0,pz:0};tmSave();closeSheet();tmPaint();toast('▶ بدأت الجلسة')},
  tm_pause:()=>{if(!STM)return;if(STM.paused){STM.pz+=Date.now()-STM.pAt;STM.paused=false}else{STM.paused=true;STM.pAt=Date.now()}tmSave();tmPaint();sheetTmRun()},
- tm_stop:()=>{if(!STM)return;const m=tmSecs()/60;if(m>=1){(PREFS.study.sess=PREFS.study.sess||[]).push({k:STM.k,r:STM.r,u:STM.u||'',s:STM.s,m:Math.round(m*10)/10});if(PREFS.study.sess.length>1500)PREFS.study.sess=PREFS.study.sess.slice(-1500);prefsSave();toast('✓ حُفظت الجلسة: '+Math.round(m)+' دقيقة')}else toast('الجلسة أقل من دقيقة، لم تُحفظ');STM=null;tmSave();tmPaint();closeSheet();render()},
+ stm_stop:()=>{if(!STM)return;const m=tmSecs()/60;if(m>=1){(PREFS.study.sess=PREFS.study.sess||[]).push({k:STM.k,r:STM.r,u:STM.u||'',s:STM.s,m:Math.round(m*10)/10});if(PREFS.study.sess.length>1500)PREFS.study.sess=PREFS.study.sess.slice(-1500);prefsSave();toast('✓ حُفظت الجلسة: '+Math.round(m)+' دقيقة')}else toast('الجلسة أقل من دقيقة، لم تُحفظ');STM=null;tmSave();tmPaint();closeSheet();render()},
  tm_cancel:()=>{if(!confirm('إلغاء الجلسة دون حفظ؟'))return;STM=null;tmSave();tmPaint();closeSheet()},
  g_wif:(d,el)=>{S.wif=S.wif||{};S.wif[d.id]=el.value;render()},
  ac_add:()=>sheetAcal(),ac_all:()=>{openSheet(`<div class="hd"><h2>🗓 التقويم الأكاديمي</h2><button class="ib" data-act="close">${ic('x')}</button></div>${uniAcal(true)}`)},

@@ -1266,7 +1266,7 @@ const EDI=p=>`<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke
 const ED_TB=[['undo',EDI('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),'تراجع'],['redo',EDI('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'),'إعادة'],'|',
  ['ol',EDI('<path d="M10 6h11M10 12h11M10 18h11"/><path d="M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>')+'<i class="edc">▾</i>','الترقيم: أرقام أو حروف'],['ul',EDI('<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/>')+'<i class="edc">▾</i>','التنقيط وأنواعه'],['chk',EDI('<rect x="3" y="4" width="6" height="6" rx="1.5"/><path d="m4.5 16.5 1.5 1.5 3-3.5M13 7h8M13 17h8"/>'),'قائمة مهام'],'|',
  ['b',EDI('<path d="M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z"/>'),'عريض'],['i',EDI('<path d="M19 4h-9M14 20H5M15 4 9 20"/>'),'مائل'],['u',EDI('<path d="M7 4v6a5 5 0 0 0 10 0V4M5 21h14"/>'),'تسطير'],'|',
- ['h',EDI('<path d="M5 4v16M15 4v16M5 12h10"/><path d="M19 10v10"/>'),'عنوان'],['q','<span class="edQ">«»</span>','اقتباس'],['hr',EDI('<path d="M3 12h18"/><path d="M8 7h8M8 17h8" opacity=".35"/>'),'فاصل'],['jst',EDI('<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>'),'ضبط الطرفين (مساواة آخر الفقرة)'],['in',EDI('<path d="M21 6H9M21 12H13M21 18H9"/><path d="m3 9 4 3-4 3"/>'),'إزاحة للداخل'],['out',EDI('<path d="M21 6H9M21 12H13M21 18H9"/><path d="M7 9l-4 3 4 3"/>'),'إزاحة للخارج'],'|',
+ ['h',EDI('<path d="M5 4v16M15 4v16M5 12h10"/><path d="M19 10v10"/>')+'<i class="edc">▾</i>','العناوين: رئيس وفرعي وصغير'],['q','<span class="edQ">«»</span>','اقتباس'],['hr',EDI('<path d="M3 12h18"/><path d="M8 7h8M8 17h8" opacity=".35"/>'),'فاصل'],['jst',EDI('<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>'),'ضبط الطرفين (مساواة آخر الفقرة)'],['in',EDI('<path d="M21 6H9M21 12H13M21 18H9"/><path d="m3 9 4 3-4 3"/>'),'إزاحة للداخل'],['out',EDI('<path d="M21 6H9M21 12H13M21 18H9"/><path d="M7 9l-4 3 4 3"/>'),'إزاحة للخارج'],'|',
  ['hl',EDI('<path d="m9 11-6 6v3h3l6-6"/><path d="m22 5-6.5 6.5-4-4L18 1z"/>')+'<i class="edc">▾</i>','قلم التمييز'],['fc','<span class="edA">A<i id="c_fcbar"></i></span><i class="edc">▾</i>','لون الخط'],['ln',EDI('<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'),'رابط'],'|',['clr',EDI('<path d="M4 7V4h16v3M9 20h6M12 4v16"/><path d="m3 3 18 18" stroke="#ef4444"/>'),'مسح التنسيق']];
 const edTbHTML=()=>`<div class="edhd"><button type="button" class="edtg ${PREFS.edTb?'on':''}" id="c_edtg" aria-pressed="${!!PREFS.edTb}" title="أدوات التنسيق"><b>Aa</b> أدوات التنسيق</button></div><div class="edtb" id="c_edtb" ${PREFS.edTb?'':'hidden'}><div class="edrow">${ED_TB.map(b=>b==='|'?'<i class="edsep"></i>':`<button type="button" data-ed="${b[0]}" title="${b[2]}" aria-label="${b[2]}">${b[1]}</button>`).join('')}</div><div class="edpal" id="c_edpal" hidden></div></div>`;
 function edSel(ed){const s=getSelection();if(s.rangeCount&&ed.contains(s.getRangeAt(0).commonAncestorContainer))return s.getRangeAt(0);return null}
@@ -1292,15 +1292,16 @@ function edMount(){const ta=$('#c_text'),ed=$('#c_ed'),tb=$('#c_edtb');if(!ta||!
  ed.addEventListener('click',e=>{const li=e.target.closest&&e.target.closest('ul.chk>li');if(li&&e.clientX>li.getBoundingClientRect().right-30){li.dataset.c=li.dataset.c==='1'?'0':'1';sync()}});
  ['mousedown','pointerdown','touchstart'].forEach(ev=>tb.addEventListener(ev,e=>{edTbAt=Date.now();if(ev!=='touchstart'&&e.target.closest('button'))e.preventDefault()},{passive:false}));
  tb.addEventListener('click',e=>{const b=e.target.closest('[data-ed],[data-pal]');if(!b)return;edTbAt=Date.now();edRestore(ed);const pal=$('#c_edpal');
-  if(b.dataset.pal){const [k,v]=b.dataset.pal.split(':');pal.hidden=true;if(k==='ol'||k==='ul'){edListSet(ed,k,v);sync();act();return}if(k==='hl')edWrap(ed,()=>{const m=document.createElement('mark');m.dataset.h=v;m.style.background=MD_HL[v];return m});else{edWrap(ed,()=>{const s=document.createElement('span');s.dataset.c=v;s.style.color=MD_C[v];return s});const fb=$('#c_fcbar');if(fb)fb.style.background=MD_C[v]}sync();return}
+  if(b.dataset.pal){const [k,v]=b.dataset.pal.split(':');pal.hidden=true;if(k==='hd'){document.execCommand('formatBlock',false,v==='0'?'<div>':'<h'+v+'>');sync();act();return}if(k==='ol'||k==='ul'){edListSet(ed,k,v);sync();act();return}if(k==='hl')edWrap(ed,()=>{const m=document.createElement('mark');m.dataset.h=v;m.style.background=MD_HL[v];return m});else{edWrap(ed,()=>{const s=document.createElement('span');s.dataset.c=v;s.style.color=MD_C[v];return s});const fb=$('#c_fcbar');if(fb)fb.style.background=MD_C[v]}sync();return}
   const c=b.dataset.ed,X=(cmd,v)=>document.execCommand(cmd,false,v),r=edSel(ed),n=r&&r.startContainer;
   if(c==='ol'||c==='ul'){if(!pal.hidden&&pal.dataset.k===c){pal.hidden=true;return}pal.dataset.k=c;pal.innerHTML=(c==='ol'?[['ai','١. ٢. ٣.','أرقام عربية'],['dec','1. 2. 3.','أرقام'],['ab','أ) ب) ج)','حروف أبجدية']]:[['disc','•','نقطة'],['circle','◦','دائرة'],['square','▪','مربع'],['dash','–','شَرطة'],['check','✓','علامة صح'],['arrow','➤','سهم']]).map(o=>`<button type="button" class="edopt" data-pal="${c}:${o[0]}" title="${o[2]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('');pal.hidden=false;return}
+  if(c==='h'){if(!pal.hidden&&pal.dataset.k==='h'){pal.hidden=true;return}pal.dataset.k='h';const cur=(n&&edUp(n,['H2','H3','H4'],ed)||{}).tagName||'';pal.innerHTML=[['2','عنوان رئيس','H2'],['3','عنوان فرعي','H3'],['4','عنوان صغير','H4'],['0','نص عادي','']].map(o=>`<button type="button" class="edopt edh${o[0]} ${cur===o[2]?'on':''}" data-pal="hd:${o[0]}"><b>${o[1]}</b></button>`).join('');pal.hidden=false;return}
   if(c==='jst'){PREFS.just=!PREFS.just;document.documentElement.classList.toggle('jst',!!PREFS.just);try{prefsSave()}catch(e){}act();toast(PREFS.just?'ضبط الطرفين في كل النصوص ✓':'أُلغي ضبط الطرفين');return}
   if(c==='hl'||c==='fc'){if(!pal.hidden&&pal.dataset.k===c){pal.hidden=true;return}pal.dataset.k=c;pal.innerHTML=c==='hl'?Object.entries(MD_HL).map(([k,v])=>`<button type="button" data-pal="hl:${k}" style="background:${v}" aria-label="تمييز"></button>`).join(''):Object.entries(MD_C).map(([k,v])=>`<button type="button" data-pal="fc:${k}" style="background:${v}" aria-label="لون"></button>`).join('');pal.hidden=false;return}
   pal.hidden=true;
   if(c==='undo'||c==='redo')X(c);else if(c==='b')X('bold');else if(c==='i')X('italic');else if(c==='u')X('underline');
   else if(c==='chk'){let ul=n&&edUp(n,'UL',ed);if(ul&&ul.classList.contains('chk')){X('insertUnorderedList')}else{if(!ul){X('insertUnorderedList');const r2=edSel(ed);ul=r2&&edUp(r2.startContainer,'UL',ed)}if(ul){ul.classList.add('chk');ul.querySelectorAll(':scope>li').forEach(l=>{if(!l.dataset.c)l.dataset.c='0'})}}}
-  else if(c==='h'){const h=n&&edUp(n,['H2','H3','H4'],ed);X('formatBlock',!h?'<h2>':h.tagName==='H2'?'<h3>':'<div>')}
+
   else if(c==='q'){X('formatBlock',n&&edUp(n,'BLOCKQUOTE',ed)?'<div>':'<blockquote>')}
   else if(c==='hr')X('insertHorizontalRule');
   else if(c==='in'||c==='out'){if(!(n&&edUp(n,'LI',ed))){toast('الإزاحة تعمل داخل القوائم');return}X(c==='in'?'indent':'outdent')}
@@ -1323,7 +1324,7 @@ function sheetCapture(id,pre){
 dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object.assign({},pre||{}));capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;capRef=refHas(e.ref)?Object.assign({},e.ref):{};capNatManual=!!(id||(pre&&pre.nat));if(!id&&pre&&pre.field){dirty.add('c_field');if(pre.notebook)dirty.add('c_notebook')}capNat=id||(pre&&pre.nat)?natOf(e):'';capTask=e.task?Object.assign({},e.task):{st:'todo',due:0,time:false};
  const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
  openSheet(`<div class="hd"><h2>${id?'تعديل الفائدة':'فائدة جديدة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- ${id||pre?'':`<button type="button" class="btn s w" style="width:100%;margin-bottom:10px" data-act="cam_open">📷 التقاط من كتاب (صورة صفحة)</button>`}
+ ${id||pre?'':`<button type="button" class="btn s w" style="width:100%;margin-bottom:10px" data-act="cam_open">📷 التقاط من كتاب (صورة صفحة)</button><button type="button" class="btn g w" style="width:100%;margin-bottom:10px" data-act="bn_pick">📝 فائدة إلى ملخص كتاب</button>`}
  <div class="trow"><button type="button" class="emobtn" id="c_iconbtn" data-act="c_icons" aria-label="اختر رمزاً">${icoH(e.icon)||'✨'}</button><input id="c_title" class="f" placeholder="العنوان (يُقترح تلقائياً إن تركته فارغاً)" value="${esc(e.title||'')}"><button type="button" class="ib" data-act="c_title" aria-label="اقترح عنواناً">${ic('spark')}</button></div>
  <div id="c_iconpick" class="iconpick" hidden></div>
  <div class="edwrap">${edTbHTML()}<div id="c_ed" class="f ed serif" contenteditable="true" dir="rtl" role="textbox" aria-multiline="true"></div></div><textarea id="c_text" class="f" hidden placeholder="اكتب الفائدة هنا…&#10;(سطر أخير يبدأ بـ — يُلتقط كمصدر، مثل: — الموافقات، ص 12)">${esc(e.text)}</textarea>
@@ -1438,7 +1439,7 @@ function sheetItem(id){
  const rel=(i.links||[]).map(l=>S.items.find(x=>x.id===l)).filter(Boolean);
  openSheet(`<div class="hd"><h2>${libE(i.field)} ${esc(i.field)}${i.notebook?' › '+shelfE(i.notebook)+' '+esc(i.notebook):''} <span style="color:var(--muted);font-weight:400;font-size:14px">· ${esc(i.type)}</span></h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="itop"><button data-act="i_edit" data-id="${id}">${ic('edit')}تعديل</button><button data-act="i_copy" data-id="${id}">${ic('copy')}نسخ</button><button data-act="i_fav" data-id="${id}" class="${i.fav?'on':''}">${ic('star')}${i.fav?'مفضّلة':'مفضلة'}</button><button data-act="i_card" data-id="${id}">${ic('img')}بطاقة</button>${isVault(i)?'':`<button data-act="mv_item" data-id="${id}">${ic('fold')}نقل</button>`}</div>
- ${itNatRow(i)}
+ ${bnRow(i)}${itNatRow(i)}
  ${itPubRow(i)}
  ${isBio(i)?bioView(i):`<div class="card">${i.title?`<div class="vttl"><span class="emo">${icoH(i.icon)}</span><span>${esc(i.title)}</span></div>`:''}<div class="serif" style="font-size:24px;line-height:2.05">${mdView(bodyNoTitle(i).replace(YTRE,'').trim(),i.id)}</div></div>${mView(i.media)}`}
  ${(()=>{const kv=[['التوثيق',srcLine(i)],['الدرجة',natOf(i)==='fw'?i.degree:''],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]);return kv.length?`<div class="card" style="padding:6px 16px">${kv.map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>`:''})()}
@@ -2537,8 +2538,9 @@ const SET_SECS=[
  ['data','💾','البيانات والنسخ الاحتياطي',()=>'نسخ درايف والتصدير والاسترجاع'],
  ['use','📊','الاستهلاك',()=>'الخطة المجانية ورصيد الذكاء'],
  ['about','ℹ️','عن التطبيق',()=>'الإصدار '+APP_VER+' · الفكرة وسجل التحديثات']];
-const APP_VER='2.26';
+const APP_VER='2.27';
 const CHLOG=[
+['2.27','23 ديسمبر 2026','فائدة إلى ملخص الكتاب',['زر «＋ فائدة لهذا الكتاب» في بطاقات الملخصات: تكتب الفائدة ورقم الصفحة وعنواناً فرعياً إن شئت، فتُلحق بآخر الملخص بالنقاط نفسها التي اعتدتها','📷 صوّر الصفحة كاملة أو المظلَّل منها فقط، فيُقرأ النص لتراجعه قبل الحفظ','«حفظ وإضافة فائدة أخرى» لمتابعة القراءة دون إغلاق النافذة، مع تذكيرك بآخر صفحة','من زر ＋ الرئيسي: «📝 فائدة إلى ملخص كتاب» تختار الكتاب بغلافه وتبحث عنه، أو تنشئ ملخص كتاب جديد','التنبيهات: تبويب «📌 للمتابعة»، ويختفي رقم الجرس بمجرد فتح التنبيهات، وتبقى المقروءة بلون أخف وتُحذف تلقائياً بعد 30 يوماً، ويُذكّرك الجرس ببنود المتابعة القائمة مرة كل أسبوع','رقم الجرس صار للأخطاء والتحذيرات وبنود المتابعة فقط، ورسائل النجاح تُسجَّل دون أن ترفعه','أدوات التنسيق: زر العناوين يفتح ثلاثة مستويات (عنوان رئيس، عنوان فرعي، عنوان صغير) ونصاً عادياً، وصار العنوان الرئيس أوضح بلون مميز','إصلاح: مؤقّت التطبيق العام عاد يعمل كما كان بعد أن تداخل مع مؤقّت المذاكرة، ونافذة النشر من البطاقة عادت تعمل بعد أن تداخلت مع نافذة الأبحاث المحكّمة']],
 ['2.26','23 ديسمبر 2026','التواصل مع المشرف واللوحة التفاعلية',['بطاقة «التواصل مع المشرف» في لوحة الرسالة: آخر تواصل منذ كم يوماً، وما أرسلته وتنتظر ملاحظاته عليه، والتواصل القادم','زر بنقرة واحدة: زرته اليوم، اتصلت اليوم، راسلته اليوم، فيُسجَّل التواصل فوراً ثم تضيف ما دار إن شئت','نافذة تسجيل مفصّلة: نوع التواصل (زيارة، اتصال، واتساب، بريد، إرسال جزء، ملاحظات المشرف، متابعة) والجزء المعني من الرسالة','🎙 سجّل اللقاء أو أملِ ملخصه، فيُفرَّغ ويلخَّص وتُستخرج مطالب المشرف بمواعيدها وتُربط بالباب أو الفصل أو المبحث، ويمكن لصق رسائل واتساب واستخراج المطالب منها','إرسال جزء للمشرف يجعل حالته «عند المشرف» تلقائياً، ووصول ملاحظاته يجعلها «قيد التنقيح»','📋 جدول أعمال الزيارة القادمة: المطالب المفتوحة بحسب الجزء، وما تنتظر ملاحظاته، وأسئلتك للمشرف، مع النسخ والمشاركة','🔔 الجرس يذكّرك بالمطالب المتأخرة أو القريبة، وبطول انتظار ملاحظات المشرف، وبطول الانقطاع عن التواصل','📰 الأبحاث المحكّمة وشرط النشر، وأُضيفت خطوة النشر إلى الإجراءات','عنوان الرسالة في بطاقة مستقلة، والعدّادات في بطاقة مستقلة','البكالوريوس: لوحة تفاعلية من نصفين، الحدث الأكاديمي الجاري أو القادم بعدّاده (مثل: يبدأ الفصل الثاني بعد 12 يوماً)، والمحاضرة القادمة بعدّاد حيّ يتحول إلى «المحاضرة الآن» مع ما بقي منها','التقويم الأكاديمي لجامعة العين 2026/2027 من موقع الجامعة الرسمي بفصوله الثلاثة، مع ذكر المصدر','إصلاح الشريط السفلي الذي كان يتحرك مع الصفحة على الآيفون بعد إدخال تاريخ، وصار إدخال تواريخ الإجراءات من نافذة بدل نافذة الكتابة']],
 ['2.25','23 ديسمبر 2026','الدراسة الجامعية: البكالوريوس والدكتوراه',['زرّان في أعلى «الدراسة الجامعية»: 🎓 البكالوريوس · جامعة العين، و⚖️ الدكتوراه · جامعة القاهرة، ولكل منهما أقسامه','الدكتوراه: لوحة الرسالة بعدّادين (إنجاز الرسالة، ومدة الدراسة حتى جواز المناقشة) والمدة المنقضية وموعد المناقشة المستهدف','الأبواب والفصول والمباحث بحالة كل منها (لم يبدأ · مسودة · قيد التنقيح · عند المشرف · معتمد) وملفاتها من درايف أو مرفوعة إلى التطبيق','المشرف واللقاءات: ملاحظات كل لقاء ومطالب المشرف تتحول مهام تُعلَّم بالإنجاز','الكتابة والمراجع: مؤقت جلسات الكتابة وهدف أسبوعي وأيام متتالية، ومكتبة مراجع الرسالة بملاحظاتك','الإجراءات والمواعيد: من قرار التسجيل حتى استلام الشهادة','البكالوريوس: حاسبة المعدل المستهدف و«ماذا لو»، وما تحتاجه في النهائي لكل تقدير','مؤقت مذاكرة لكل مساق يبقى ظاهراً وأنت تتنقل، ووقت المذاكرة الأسبوعي، وخطة مراجعة حتى الاختبار','🎙 تسجيل المحاضرة من صفحة المساق، فتُفرَّغ وتُلخَّص وتُحفظ في رفه','📎 ملفات المساق (الخطة والشرائح) و🗓 التقويم الأكاديمي يدوياً أو من صورة','الخطة والسجل: بطاقات الفصول تُطوى وتُفتح، وزر «＋ سجّل» لكل مساق متبقٍ تختار فيه الفصل (الحالي أو الصيفي أو ما بعده)']],
 ['2.24','23 ديسمبر 2026','الخطة الدراسية والسجل الأكاديمي',['صفحة جديدة «🎓 الخطة والسجل» في الدراسة الجامعية: المعدل التراكمي الرسمي (3.80 · ممتاز) والساعات المنجزة 90 من 126','متطلبات الخطة بأقسامها ونسبة إنجاز كل قسم','المتبقي من الخطة (36 ساعة) مع ما سجّلته للفصل القادم، والمتطلبات السابقة لكل مساق','السجل الأكاديمي كاملاً فصلاً فصلاً منذ 2024 بتقديراته ومعدلاته الفصلية، والمساقات المعادلة','أسماء المساقات بأسمائها الرسمية في الخطة']],
@@ -3018,22 +3020,32 @@ function ntWhere(){const T={home:'الرئيسية',lib:'فوائدي',map:'ال
  const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('on')){const h=sh.querySelector('.hd h2');if(h)w+=' › نافذة «'+h.textContent.trim().slice(0,60)+'»'}return w}
 function ntAdd(m,ty,det){m=String(m||'').trim();if(!m)return;const L=ntGet(),now=Date.now();ty=ty||ntType(m);
  if(!det&&NT_CTX&&now-NT_CTX.t<8000){det=NT_CTX.d;NT_CTX=null}
- const f=L[0];if(f&&f.m===m&&now-f.t<6000){f.n=(f.n||1)+1;f.t=now;f.r=0;if(det&&!f.d)f.d=det}else L.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,5),t:now,m,ty,w:ntWhere(),d:det||'',r:0});ntSet(L);ntBadge()}
-function ntBadge(){const L=ntGet().filter(x=>!x.r),D=typeof ntDue==='function'?ntDue():[],n=L.length+D.length,er=L.some(x=>x.ty==='err')||D.some(x=>x.ty==='err');document.querySelectorAll('.nbell .nb').forEach(b=>{b.textContent=n>99?'99+':n;b.hidden=!n;b.classList.toggle('er',er)})}
+ const f=L[0];if(f&&f.m===m&&now-f.t<6000){f.n=(f.n||1)+1;f.t=now;f.r=(ty==='ok'||ty==='info')?1:0;if(det&&!f.d)f.d=det}else L.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,5),t:now,m,ty,w:ntWhere(),d:det||'',r:(ty==='ok'||ty==='info')?1:0});ntSet(L);ntBadge()}
+const NT_SEEN='ntSeen';
+function ntSeenGet(){try{return new Set(JSON.parse(localStorage.getItem(NT_SEEN)||'[]'))}catch(e){return new Set()}}
+function ntSeenSet(S2){try{localStorage.setItem(NT_SEEN,JSON.stringify([...S2].slice(-300)))}catch(e){}}
+function ntDueAll(){return typeof ntDue==='function'?ntDue():[]}
+function ntBadge(){const L=ntGet().filter(x=>!x.r),seen=ntSeenGet(),D=ntDueAll().filter(x=>!seen.has(x.k)),n=L.length+D.length,er=L.some(x=>x.ty==='err')||D.some(x=>x.ty==='err');document.querySelectorAll('.nbell .nb').forEach(b=>{b.textContent=n>99?'99+':n;b.hidden=!n;b.classList.toggle('er',er)})}
 {const _t=toast;toast=function(m){_t(m);try{ntAdd(m)}catch(e){}}}
 window.addEventListener('error',e=>{try{if(!e||!e.message||/ResizeObserver|Script error/i.test(e.message))return;ntAdd('خطأ برمجي: '+e.message,'err',[(e.filename||'').split('/').pop()+(e.lineno?':'+e.lineno:''),e.error&&e.error.stack?String(e.error.stack).split('\n').slice(0,4).join('\n'):''].filter(Boolean).join('\n'))}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{const r=e&&e.reason;const m=r&&(r.message||String(r))||'';if(!m||/AbortError|The user aborted|NotAllowedError/i.test(m))return;ntAdd('عملية لم تكتمل: '+m,'err',r&&r.stack?String(r.stack).split('\n').slice(0,4).join('\n'):'')}catch(x){}});
 const ntAgo=t=>{const s=Math.round((Date.now()-t)/1000);if(s<60)return 'الآن';const m=Math.round(s/60);if(m<60)return 'منذ '+m+' د';const h=Math.round(m/60);if(h<24)return 'منذ '+h+' س';return new Date(t).toLocaleDateString('ar-AE',{day:'numeric',month:'short'})+' '+new Date(t).toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'})};
-function sheetNt(f){const all=ntGet();f=f===undefined?(S.ntF||''):f;S.ntF=f;const L=f?all.filter(x=>f==='err'?x.ty==='err':x.ty!=='err'):all;const ne=all.filter(x=>x.ty==='err').length;
+function sheetNt(f){const now=Date.now();let all=ntGet();const old=all.length;all=all.filter(x=>!(x.r&&x.ty!=='err'&&now-x.t>30*DAY));if(all.length!==old)ntSet(all);
+ const D=ntDueAll();if(f===undefined||!S.ntSnap){const sn=ntSeenGet();S.ntSnap={l:new Set(all.filter(x=>!x.r).map(x=>x.id)),d:new Set(D.filter(x=>!sn.has(x.k)).map(x=>x.k))}}
+ const SN=S.ntSnap,seen={has:k=>!SN.d.has(k)},nNew=D.filter(x=>SN.d.has(x.k)).length,uNew=all.filter(x=>SN.l.has(x.id)).length,isNew=x=>SN.l.has(x.id);
+ if(f===undefined)f=(nNew||(!uNew&&D.length))?'fu':'';S.ntF=f;
+ const L=f==='fu'?[]:f?all.filter(x=>f==='err'?x.ty==='err':x.ty!=='err'):all;const ne=all.filter(x=>x.ty==='err').length;
+ const chip=(k,lab,n,nw)=>`<button type="button" class="chip ${f===k?'on':''}" data-act="nt_f" data-f="${k}">${lab} ${n}${nw?'<i class="ntdot"></i>':''}</button>`;
  openSheet(`<div class="hd"><h2>🔔 التنبيهات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- ${typeof ntDueHtml==='function'?ntDueHtml():''}
- <div class="chips"><button type="button" class="chip ${!f?'on':''}" data-act="nt_f" data-f="">الكل ${all.length}</button><button type="button" class="chip ${f==='err'?'on':''}" data-act="nt_f" data-f="err">❌ الأخطاء ${ne}</button><button type="button" class="chip ${f==='ops'?'on':''}" data-act="nt_f" data-f="ops">العمليات والرسائل ${all.length-ne}</button></div>
- ${L.length?`<div class="card ntl">${L.map(x=>`<div class="ntr ${x.ty} ${x.r?'':'new'}"><span class="nti">${(NT_TY[x.ty]||NT_TY.info)[0]}</span><span class="ntt"><b>${esc(x.m)}${x.n>1?` <small>×${x.n}</small>`:''}</b><small>${ntAgo(x.t)}${x.w?' · '+esc(x.w):''}</small>${x.d?`<details><summary>التفاصيل والمسار</summary><pre dir="auto">${esc(x.d)}</pre></details>`:''}</span><button class="ib" data-act="nt_cp" data-id="${x.id}" aria-label="نسخ">${ic('copy')}</button></div>`).join('')}</div>`:`<div class="emp" style="padding:30px 10px"><div class="emi">🔔</div><b>لا تنبيهات</b><p>ستجد هنا كل رسالة يعرضها التطبيق وكل خطأ يقع أثناء العمل، مع وقته ومكانه.</p></div>`}
- ${all.length?`<div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="flex:2" data-act="nt_cpall">📋 انسخ ${f==='err'||ne?'الأخطاء':'التنبيهات'} لإرسالها</button><button class="btn g" style="flex:1" data-act="nt_clr">🗑 مسح الكل</button></div><p class="spnote">تُحفظ التنبيهات على هذا الجهاز فقط، آخر ${NT_MAX} تنبيهاً.</p>`:''}`);
- ntSet(all.map(x=>(x.r=1,x)));ntBadge()}
+ <div class="chips">${chip('fu','📌 للمتابعة',D.length,nNew)}${chip('','الكل',all.length,uNew)}${chip('err','❌ الأخطاء',ne,all.some(x=>isNew(x)&&x.ty==='err'))}${chip('ops','العمليات والرسائل',all.length-ne,all.some(x=>isNew(x)&&x.ty!=='err'))}</div>
+ ${f==='fu'?(D.length?ntDueHtml(D,seen):`<div class="emp" style="padding:30px 10px"><div class="emi">📌</div><b>لا شيء للمتابعة</b><p>هنا تظهر مطالب المشرف القريبة أو المتأخرة، وما تنتظر ملاحظاته عليه، وطول الانقطاع عن التواصل.</p></div>`)
+ :L.length?`<div class="card ntl">${L.map(x=>`<div class="ntr ${x.ty} ${isNew(x)?'new':'rd'}"><span class="nti">${(NT_TY[x.ty]||NT_TY.info)[0]}</span><span class="ntt"><b>${isNew(x)?'<i class="ntnew">جديد</i> ':''}${esc(x.m)}${x.n>1?` <small>×${x.n}</small>`:''}</b><small>${ntAgo(x.t)}${x.w?' · '+esc(x.w):''}</small>${x.d?`<details><summary>التفاصيل والمسار</summary><pre dir="auto">${esc(x.d)}</pre></details>`:''}</span><button class="ib" data-act="nt_cp" data-id="${x.id}" aria-label="نسخ">${ic('copy')}</button></div>`).join('')}</div>`:`<div class="emp" style="padding:30px 10px"><div class="emi">🔔</div><b>لا تنبيهات</b><p>ستجد هنا كل رسالة يعرضها التطبيق وكل خطأ يقع أثناء العمل، مع وقته ومكانه.</p></div>`}
+ ${f!=='fu'&&all.length?`<div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="flex:2" data-act="nt_cpall">📋 انسخ ${f==='err'||ne?'الأخطاء':'التنبيهات'} لإرسالها</button><button class="btn g" style="flex:1" data-act="nt_clr">🗑 مسح الكل</button></div>`:''}
+ <p class="spnote">${f==='fu'?'تبقى بنود المتابعة هنا حتى تُنجزها، ويختفي رقمها من الجرس بمجرد اطلاعك عليها، ثم يعود الجرس يذكّرك بها مرة كل أسبوع ما دامت قائمة.':'يُنبّهك رقم الجرس بالأخطاء والتحذيرات وبنود المتابعة فقط، أما رسائل نجاح العمليات فتُسجَّل هنا بهدوء. وتُعلَّم التنبيهات مقروءةً بمجرد فتح هذه النافذة فيختفي رقمها من الجرس، وتبقى ظاهرة بلون أخف. تُحذف المقروءة تلقائياً بعد 30 يوماً، وتبقى الأخطاء حتى تمسحها. تُحفظ على هذا الجهاز فقط، آخر '+NT_MAX+' تنبيهاً.'}</p>`);
+ ntSeenSet(new Set(D.map(x=>x.k)));ntSet(all.map(x=>(x.r=1,x)));ntBadge()}
 const ntTxt=x=>`[${new Date(x.t).toLocaleString('ar-AE')}] ${(NT_TY[x.ty]||NT_TY.info)[1]}: ${x.m}${x.n>1?' (×'+x.n+')':''}\nالمكان: ${x.w||'—'}${x.d?'\nالتفاصيل: '+x.d:''}\nالإصدار: ${typeof APP_VER!=='undefined'?APP_VER:''}`;
 Object.assign(A,{
- ntc:()=>sheetNt(),
+ ntc:()=>{S.ntSnap=null;sheetNt()},
  nt_f:d=>sheetNt(d.f||''),
  nt_cp:async d=>{const x=ntGet().find(y=>y.id===d.id);if(!x)return;try{await navigator.clipboard.writeText(ntTxt(x));_ntToast('✓ نُسخ التنبيه')}catch(e){_ntToast('تعذّر النسخ')}},
  nt_cpall:async()=>{const all=ntGet(),E=all.filter(x=>x.ty==='err');const L=(S.ntF==='ops'?all.filter(x=>x.ty!=='err'):E.length&&S.ntF!==''?E:(E.length?E:all)).slice(0,30);try{await navigator.clipboard.writeText('تنبيهات معين المعرفة\n\n'+L.map(ntTxt).join('\n\n'));_ntToast('✓ نُسخت، الصقها في المحادثة')}catch(e){_ntToast('تعذّر النسخ')}},
@@ -4547,14 +4559,14 @@ function tmPaint(){let el=$('#stm');if(!STM){if(el)el.remove();return}if(!el){el
  const s=tmSecs(),goal=(STM.g||0)*60,left=goal?goal-s:0;el.className=STM.paused?'pz':'';el.innerHTML=`<span>${STM.k==='write'?'✍️':'⏱'}</span><b>${lcT(goal?Math.max(0,left):s)}</b><small>${esc(tmRefName()).slice(0,22)}</small>`;
  if(goal&&left<=0&&!STM.rang){STM.rang=1;tmSave();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('⏰ انتهت الجلسة ('+STM.g+' دقيقة). خذ استراحة 5 دقائق ثم أكمل، أو أنهِ الجلسة لتُحفظ')}}
 setInterval(()=>{if(STM)tmPaint()},1000);setTimeout(tmPaint,1500);
-function sheetTimer(k,r){if(STM){sheetTmRun();return}const C=uniCourses().filter(c=>!c.grade),W=k==='write';
+function sheetStudyTm(k,r){if(STM){sheetTmRun();return}const C=uniCourses().filter(c=>!c.grade),W=k==='write';
  openSheet(`<div class="hd"><h2>${W?'✍️ جلسة كتابة':'⏱ جلسة مذاكرة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  ${W?`<label class="l" style="margin-top:0">ماذا ستكتب؟ (اختياري)</label><input id="tm_u" class="f" placeholder="مثل: المبحث الأول من الفصل الثاني">`:`<label class="l" style="margin-top:0">المساق</label><select id="tm_r" class="f">${C.map(c=>`<option value="${c.id}" ${c.id===r?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="">مذاكرة عامة</option></select>`}
  <label class="l">مدة الجلسة</label><div class="chips">${[[25,'25 دقيقة'],[50,'50 دقيقة'],[90,'90 دقيقة'],[0,'مفتوحة']].map(([v,t],i)=>`<button type="button" class="chip ${i===0?'on':''}" data-act="tm_len" data-v="${v}">${t}</button>`).join('')}</div>
  <button class="btn ai w" style="width:100%;margin-top:14px" data-act="tm_go" data-k="${k||'study'}" data-r="${esc(r||'')}">▶ ابدأ</button>
  <p class="spnote" style="margin-top:8px">يبقى المؤقت ظاهراً أسفل الشاشة وأنت تتنقل، وتُحفظ الجلسة في سجلك عند إنهائها.</p></div>`);S.tmLen=25}
 function sheetTmRun(){if(!STM)return;openSheet(`<div class="hd"><h2>${STM.k==='write'?'✍️':'⏱'} ${esc(tmRefName())}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card lcrec"><div class="lctm">${lcT(tmSecs())}</div><div class="spnote">${STM.g?'الجلسة '+STM.g+' دقيقة':'جلسة مفتوحة'}${STM.u?' · '+esc(STM.u):''}</div>
- <div class="row" style="gap:10px;margin-top:12px"><button class="btn g" style="flex:1" data-act="tm_pause">${STM.paused?'▶ استئناف':'⏸ إيقاف مؤقت'}</button><button class="btn" style="flex:1" data-act="tm_stop">⏹ إنهاء وحفظ</button></div><button class="btn g w" style="width:100%;margin-top:8px" data-act="tm_cancel">إلغاء بلا حفظ</button></div>`)}
+ <div class="row" style="gap:10px;margin-top:12px"><button class="btn g" style="flex:1" data-act="tm_pause">${STM.paused?'▶ استئناف':'⏸ إيقاف مؤقت'}</button><button class="btn" style="flex:1" data-act="stm_stop">⏹ إنهاء وحفظ</button></div><button class="btn g w" style="width:100%;margin-top:8px" data-act="tm_cancel">إلغاء بلا حفظ</button></div>`)}
 /* ---- حاسبة المعدل ---- */
 const GR_MIN={'A':90,'B+':85,'B':80,'C+':75,'C':70,'D+':65,'D':60};
 function gpaLetter(v){return Object.entries(AAU_GP).find(([g,x])=>g!=='FA'&&v>=x-0.001)?.[0]||'F'}
@@ -4623,11 +4635,11 @@ Object.assign(A,{
  ph_procd:d=>{const x=phdOf(uniSelP()),s=x.proc[+d.i];if(!s)return;openSheet(`<div class="hd"><h2>📅 ${esc(s.t)}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card"><label class="l" style="margin-top:0">التاريخ</label><input id="pr_d" class="f" type="date" value="${esc(s.d||'')}"><label class="l">ملاحظة</label><textarea id="pr_n" class="f" rows="3">${esc(s.n||'')}</textarea><div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:2" data-act="ph_procok" data-i="${d.i}">حفظ</button><button class="btn g" style="flex:1" data-act="ph_procclr" data-i="${d.i}">مسح التاريخ</button></div></div>`)},
  ph_procok:d=>{const x=phdOf(uniSelP()),s=x.proc[+d.i];if(!s)return;s.d=$('#pr_d').value||'';s.n=$('#pr_n').value.trim();prefsSave();closeSheet();render()},
  ph_procclr:d=>{const x=phdOf(uniSelP()),s=x.proc[+d.i];if(!s)return;s.d='';prefsSave();closeSheet();render()},
- tm_open:d=>sheetTimer(d.k,d.r),tm_sheet:()=>sheetTmRun(),
+ tm_open:d=>sheetStudyTm(d.k,d.r),tm_sheet:()=>sheetTmRun(),
  tm_len:(d,el)=>{S.tmLen=+d.v;el.parentNode.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===el))},
  tm_go:d=>{const r=d.k==='write'?d.r:(($('#tm_r')||{}).value||'');STM={k:d.k,r,u:(($('#tm_u')||{}).value||'').trim(),s:Date.now(),g:S.tmLen||0,pz:0};tmSave();closeSheet();tmPaint();toast('▶ بدأت الجلسة')},
  tm_pause:()=>{if(!STM)return;if(STM.paused){STM.pz+=Date.now()-STM.pAt;STM.paused=false}else{STM.paused=true;STM.pAt=Date.now()}tmSave();tmPaint();sheetTmRun()},
- tm_stop:()=>{if(!STM)return;const m=tmSecs()/60;if(m>=1){(PREFS.study.sess=PREFS.study.sess||[]).push({k:STM.k,r:STM.r,u:STM.u||'',s:STM.s,m:Math.round(m*10)/10});if(PREFS.study.sess.length>1500)PREFS.study.sess=PREFS.study.sess.slice(-1500);prefsSave();toast('✓ حُفظت الجلسة: '+Math.round(m)+' دقيقة')}else toast('الجلسة أقل من دقيقة، لم تُحفظ');STM=null;tmSave();tmPaint();closeSheet();render()},
+ stm_stop:()=>{if(!STM)return;const m=tmSecs()/60;if(m>=1){(PREFS.study.sess=PREFS.study.sess||[]).push({k:STM.k,r:STM.r,u:STM.u||'',s:STM.s,m:Math.round(m*10)/10});if(PREFS.study.sess.length>1500)PREFS.study.sess=PREFS.study.sess.slice(-1500);prefsSave();toast('✓ حُفظت الجلسة: '+Math.round(m)+' دقيقة')}else toast('الجلسة أقل من دقيقة، لم تُحفظ');STM=null;tmSave();tmPaint();closeSheet();render()},
  tm_cancel:()=>{if(!confirm('إلغاء الجلسة دون حفظ؟'))return;STM=null;tmSave();tmPaint();closeSheet()},
  g_wif:(d,el)=>{S.wif=S.wif||{};S.wif[d.id]=el.value;render()},
  ac_add:()=>sheetAcal(),ac_all:()=>{openSheet(`<div class="hd"><h2>🗓 التقويم الأكاديمي</h2><button class="ib" data-act="close">${ic('x')}</button></div>${uniAcal(true)}`)},
@@ -4744,12 +4756,12 @@ function sheetPhdAgenda(p){const d=phdOf(p);d.ask=d.ask||[];const O=phdOpen(d),W
  <div class="row" style="gap:8px;margin-top:6px"><input id="pa_q" class="f" placeholder="سؤال أو نقطة للنقاش" style="flex:1"><button class="btn g" data-act="ph_askadd">＋</button></div></div>
  <div class="row" style="gap:8px"><button class="btn" style="flex:1" data-act="ph_agcp">📋 انسخ الجدول</button><button class="btn g" style="flex:1" data-act="ph_agsh">↗ مشاركة</button></div>`)}
 /* تذكيرات الجرس: تُحسب حيّةً من بيانات الدكتوراه */
-function ntDue(){try{if(!PREFS||!PREFS.study)return [];const out=[];(PREFS.study.progs||[]).filter(p=>p.thesis&&p.phd).forEach(p=>{const d=phdOf(p);
-  phdOpen(d).forEach(({a,m})=>{if(!a.due)return;const n=-phDays(a.due);if(n<0)out.push({e:'⏰',t:'مطلب متأخر للمشرف: '+a.t,s:'كان موعده '+ymdAr(new Date(a.due+'T00:00')),p:p.id,ty:'err'});else if(n<=3)out.push({e:'📌',t:'مطلب للمشرف يحين '+(n===0?'اليوم':n===1?'غداً':'بعد '+n+' أيام')+': '+a.t,s:ymdAr(new Date(a.due+'T00:00')),p:p.id,ty:'warn'})});
-  phdWait(d).forEach(w=>{const n=phDays(w.d);if(n>=21)out.push({e:'📤',t:'لم تصل ملاحظات المشرف على '+phNodeLbl(w.node),s:'أُرسل منذ '+n+' يوماً · سجّل متابعة',p:p.id,ty:'warn'})});
-  const last=phdLast(d),ld=phDays(last);if(last&&ld>phCD(d))out.push({e:'👨‍🏫',t:'مضى '+ld+' يوماً على آخر تواصل مع المشرف',s:'آخر تواصل '+ymdAr(new Date(last+'T00:00')),p:p.id,ty:'warn'});
-  const nx=phdNext(d);if(nx){const n=-phDays(nx);if(n<=1)out.push({e:'📅',t:'التواصل المتفق عليه مع المشرف '+(n===0?'اليوم':'غداً'),s:ymdAr(new Date(nx+'T00:00')),p:p.id,ty:'info'})}});return out}catch(e){return []}}
-function ntDueHtml(){const L=ntDue();if(!L.length)return '';return `<div class="card ntdue"><b>📌 للمتابعة · ${L.length}</b>${L.map(x=>`<button class="ntdr ${x.ty}" data-act="nt_go" data-p="${x.p}"><span>${x.e}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join('')}</div>`}
+function ntDue(){try{if(!PREFS||!PREFS.study)return [];const out=[],wk=n=>Math.floor(n/7);(PREFS.study.progs||[]).filter(p=>p.thesis&&p.phd).forEach(p=>{const d=phdOf(p);
+  phdOpen(d).forEach(({a,m})=>{if(!a.due)return;const n=-phDays(a.due);if(n<0)out.push({k:'late:'+a.id,e:'⏰',t:'مطلب متأخر للمشرف: '+a.t,s:'كان موعده '+ymdAr(new Date(a.due+'T00:00')),p:p.id,ty:'err'});else if(n<=3)out.push({k:'soon:'+a.id,e:'📌',t:'مطلب للمشرف يحين '+(n===0?'اليوم':n===1?'غداً':'بعد '+n+' أيام')+': '+a.t,s:ymdAr(new Date(a.due+'T00:00')),p:p.id,ty:'warn'})});
+  phdWait(d).forEach(w=>{const n=phDays(w.d);if(n>=21)out.push({k:'wait:'+w.id+':'+w.d+':'+wk(n),e:'📤',t:'لم تصل ملاحظات المشرف على '+phNodeLbl(w.node),s:'أُرسل منذ '+n+' يوماً · سجّل متابعة',p:p.id,ty:'warn'})});
+  const last=phdLast(d),ld=phDays(last);if(last&&ld>phCD(d))out.push({k:'gap:'+last+':'+wk(ld),e:'👨‍🏫',t:'مضى '+ld+' يوماً على آخر تواصل مع المشرف',s:'آخر تواصل '+ymdAr(new Date(last+'T00:00')),p:p.id,ty:'warn'});
+  const nx=phdNext(d);if(nx){const n=-phDays(nx);if(n<=1)out.push({k:'next:'+nx+':'+n,e:'📅',t:'التواصل المتفق عليه مع المشرف '+(n===0?'اليوم':'غداً'),s:ymdAr(new Date(nx+'T00:00')),p:p.id,ty:'info'})}});return out}catch(e){return []}}
+function ntDueHtml(L,seen){L=L||ntDue();seen=seen||new Set();if(!L.length)return '';return `<div class="card ntdue">${L.map(x=>`<button class="ntdr ${x.ty} ${seen.has(x.k)?'rd':'new'}" data-act="nt_go" data-p="${x.p}"><span>${x.e}</span><span><b>${seen.has(x.k)?'':'<i class="ntnew">جديد</i> '}${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join('')}</div>`}
 Object.assign(A,{
  ph_log:d=>sheetPhdLog(uniSelP(),d.id,{k:d.k,part:d.part}),
  ph_meet:d=>sheetPhdLog(uniSelP(),d.id),
@@ -4779,7 +4791,7 @@ function phdPubs(p,d){const L=d.pubs||[],ok=L.filter(x=>x.st==='acc'||x.st==='pu
  return `<div class="card"><div class="phrow"><b>📰 الأبحاث المحكّمة</b><span class="${ok>=req?'pos':''}">${ok>=req?'✓ شرط النشر مستوفى':ok+' من '+req}</span></div>
  ${L.map((x,i)=>{const s=PUB_ST[x.st]||PUB_ST.sub,nd=phNode(d,x.part);return `<div class="phpub"><span class="ppst">${s[0]}</span><span><b>${esc(x.t)}</b><small>${esc(s[1])}${x.j?' · '+esc(x.j):''}${x.iss?' · '+esc(x.iss):''}</small>${nd?`<small class="phtag">📑 ${esc(phNodeLbl(nd))}</small>`:''}</span><span class="ppb">${x.url?`<a class="phf" href="${esc(x.url)}" target="_blank" rel="noopener">📎</a>`:''}<button class="phx" data-act="pub_ed" data-i="${i}">✎</button></span></div>`}).join('')||'<p class="spnote">سجّل أبحاثك المحكّمة، ففي لائحة الدراسات العليا بكلية الحقوق شرط نشر بحثين أو قبولهما للنشر قبل تقرير الصلاحية.</p>'}
  <button class="btn g w" style="width:100%;margin-top:8px" data-act="pub_ed">＋ بحث</button></div>`}
-function sheetPub(i){const p=uniSelP(),d=phdOf(p),x=(d.pubs||[])[i]||{st:'sub'},N=phdNodes(d);
+function sheetPhdPub(i){const p=uniSelP(),d=phdOf(p),x=(d.pubs||[])[i]||{st:'sub'},N=phdNodes(d);
  openSheet(`<div class="hd"><h2>📰 ${i!=null&&d.pubs[i]?'تعديل البحث':'بحث جديد'}</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
  <label class="l" style="margin-top:0">العنوان</label><textarea id="pb_t" class="f" rows="2">${esc(x.t||'')}</textarea>
  <label class="l">المجلة والجهة</label><input id="pb_j" class="f" value="${esc(x.j||'')}">
@@ -4788,7 +4800,7 @@ function sheetPub(i){const p=uniSelP(),d=phdOf(p),x=(d.pubs||[])[i]||{st:'sub'},
  <label class="l">رابط الإفادة أو البحث</label><input id="pb_u" class="f" dir="ltr" value="${esc(x.url||'')}">
  <div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:2" data-act="pub_ok" data-i="${i==null?'':i}">حفظ</button>${d.pubs[i]?`<button class="btn g" style="flex:1" data-act="pub_del" data-i="${i}">حذف</button>`:''}</div></div>`)}
 Object.assign(A,{
- pub_ed:d=>sheetPub(d.i===undefined||d.i===''?null:+d.i),
+ pub_ed:d=>sheetPhdPub(d.i===undefined||d.i===''?null:+d.i),
  pub_ok:d=>{const x=phdOf(uniSelP());const v=k=>$(k).value.trim();if(!v('#pb_t')){toast('اكتب عنوان البحث');return}const o={t:v('#pb_t'),j:v('#pb_j'),iss:v('#pb_i'),st:v('#pb_s'),d:v('#pb_d'),part:v('#pb_p'),url:v('#pb_u')};if(d.i!==''&&x.pubs[+d.i])Object.assign(x.pubs[+d.i],o);else x.pubs.push(Object.assign({id:uid()},o));prefsSave();closeSheet();render();toast('حُفظ البحث ✓')},
  pub_del:d=>{if(!confirm('حذف هذا البحث؟'))return;const x=phdOf(uniSelP());x.pubs.splice(+d.i,1);prefsSave();closeSheet();render()}
 });
@@ -4842,6 +4854,43 @@ Object.assign(A,{
  uh_e:d=>{S.uhE=Math.max(0,(S.uhE||0)+(+d.d));render()},
  uh_l:d=>{S.uhL=Math.max(0,(S.uhL||0)+(+d.d));render()},
  uh_ics:d=>{const x=uhLectures(uniSelP(),12)[+d.i];if(!x)return;sheetEvent({title:'محاضرة: '+x.c.name,date:x.a})}
+});
+/* ملخصات الكتب (v2.27): بطاقة لكل كتاب بغلافه، وزر «＋ فائدة» يُلحق الفائدة بآخرها مع رقم الصفحة، ويمكن تصوير الصفحة ليُقرأ نصها */
+const BN_NB='الملخصات';
+function bnIs(i){return !!i&&!isVault(i)&&(i.notebook===BN_NB||i.degree==='تلخيص'||/^\s*\u200f?(ملخص|تلخيص|فوائد)\s/.test(i.title||''))}
+function bnRow(i){if(!bnIs(i))return '';const L=i.bn||[],last=L[L.length-1];
+ return `<div class="bnrow"><button class="btn ai" data-act="bn_add" data-id="${i.id}">＋ فائدة لهذا ${/برنامج|دورة|محاضر|بودكاست|حلقة/.test(i.title||'')?'الملخص':'الكتاب'}</button>${L.length?`<small>${L.length} ${L.length===1?'فائدة أُضيفت':L.length===2?'فائدتان أُضيفتا':'فوائد أُضيفت'} من التطبيق · آخرها ${nf({day:'numeric',month:'long'}).format(new Date(last.at))}${last.p?' · ص '+esc(last.p):''}</small>`:''}</div>`}
+function bnBooks(){return S.items.filter(bnIs).sort((a,b)=>(((b.bn||[]).slice(-1)[0]||{}).at||b.created||0)-(((a.bn||[]).slice(-1)[0]||{}).at||a.created||0))}
+function sheetBnPick(){const B=bnBooks();
+ openSheet(`<div class="hd"><h2>📝 فائدة إلى ملخص</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><input id="bn_q" class="f" placeholder="ابحث عن الكتاب أو البرنامج" oninput="bnFilter(this.value)"><div id="bn_l" class="bnl">${bnList(B)}</div>
+ <button class="btn g w" style="width:100%;margin-top:10px" data-act="bn_newbook">＋ ملخص كتاب جديد</button></div>`)}
+function bnList(B){return B.slice(0,60).map(i=>{const m=(i.media||[]).find(x=>x.k==='img'&&x.p);return `<button class="bnb" data-act="bn_add" data-id="${i.id}">${m?`<img data-mp="${esc(m.p)}" alt="">`:'<span class="bnph">📘</span>'}<span><b>${esc(String(i.title||'').replace(/^\u200f/,''))}</b><small>${(i.bn||[]).length?(i.bn.length+' فائدة من التطبيق'):esc(i.notebook||'')}</small></span></button>`}).join('')||'<p class="spnote">لا ملخصات بعد.</p>'}
+function bnFilter(q){const n=nrm(q||''),B=bnBooks().filter(i=>!n||nrm(i.title||'').includes(n));const el=$('#bn_l');if(el){el.innerHTML=bnList(B);bnThumbs()}}
+async function bnThumbs(){const L=[...document.querySelectorAll('.bnb img[data-mp]')];if(!L.length)return;try{const P=[...new Set(L.map(x=>x.dataset.mp))];const {data}=await sb.storage.from('media').createSignedUrls(P,3600);const U={};(data||[]).forEach((d,k)=>{if(d&&d.signedUrl)U[P[k]]=d.signedUrl});L.forEach(x=>{if(U[x.dataset.mp])x.src=U[x.dataset.mp]})}catch(e){}}
+function sheetBnAdd(id){const i=S.items.find(x=>x.id===id);if(!i)return;const last=(i.bn||[]).slice(-1)[0]||{};
+ openSheet(`<div class="hd"><h2>＋ فائدة</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card">
+ <b class="bnt">${esc(String(i.title||'').replace(/^\u200f/,''))}</b>
+ <label class="l">الفائدة</label><textarea id="bn_t" class="f" rows="6" placeholder="اكتب الفائدة كما مرّت بك، أو صوّر الصفحة"></textarea>
+ <div class="row" style="gap:8px;margin-top:6px"><label class="btn g" style="flex:1;text-align:center">📷 الصفحة كاملة<input type="file" accept="image/*" capture="environment" hidden onchange="bnOcr(this,'full')"></label><label class="btn g" style="flex:1;text-align:center">🖍 المظلَّل فقط<input type="file" accept="image/*" capture="environment" hidden onchange="bnOcr(this,'marked')"></label></div>
+ <p class="spnote" id="bn_s">يُقرأ نص الصورة فتراجعه قبل الحفظ.</p>
+ <div class="two"><div><label class="l">الصفحة</label><input id="bn_p" class="f" inputmode="numeric" value="" placeholder="${last.p?'آخر صفحة: '+esc(last.p):''}"></div><div><label class="l">عنوان فرعي (اختياري)</label><input id="bn_h" class="f" placeholder="الفصل أو المحور"></div></div>
+ <button class="btn w" style="margin-top:14px" data-act="bn_ok" data-id="${id}">حفظ في الملخص</button>
+ <button class="btn g w" style="width:100%;margin-top:8px" data-act="bn_okmore" data-id="${id}">حفظ وإضافة فائدة أخرى</button></div>`);setTimeout(()=>{const t=$('#bn_t');if(t)t.focus()},250)}
+async function bnOcr(inp,how){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const s=$('#bn_s');if(s)s.textContent='يُقرأ نص الصفحة…';
+ try{const img=await imgToJpeg(f);const o=parseJSON(await ai('ocr',{img,how,mt:'image/jpeg'}))||{};const tx=String(o.text||'').trim();
+  if(!tx){if(s)s.textContent=how==='marked'?'لم أجد تظليلاً، جرّب «الصفحة كاملة».':'لم يُقرأ نص في الصورة.';return}
+  const t=$('#bn_t');if(t)t.value=(t.value.trim()?t.value.trim()+'\n':'')+tx;if(s)s.textContent='✓ قُرئ النص، راجعه ثم احفظ.'}catch(e){if(s)s.textContent='تعذّر: '+(e.message||e)}}
+function bnSave(id){const i=S.items.find(x=>x.id===id);if(!i)return false;const t=($('#bn_t').value||'').trim();if(!t){toast('اكتب الفائدة أولاً');return false}
+ const p=($('#bn_p').value||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),h=($('#bn_h').value||'').trim();
+ const body=t.split('\n').map(x=>x.trim()).filter(Boolean),first=body.shift();const line='- '+first+(body.length?'\n'+body.join('\n'):'')+(p?' (ص '+p+')':'');
+ i.text=String(i.text||'').replace(/\s+$/,'')+'\n\n'+(h?h+':\n':'')+line;(i.bn=i.bn||[]).push({at:Date.now(),p,h});save();toast('✓ أُضيفت الفائدة إلى «'+String(i.title||'').replace(/^\u200f/,'').slice(0,40)+'»');return true}
+Object.assign(A,{
+ bn_add:d=>sheetBnAdd(d.id),
+ bn_pick:()=>{sheetBnPick();bnThumbs()},
+ bn_ok:d=>{if(bnSave(d.id)){render();sheetItem(d.id)}},
+ bn_okmore:d=>{if(bnSave(d.id)){const i=S.items.find(x=>x.id===d.id),p=(i.bn.slice(-1)[0]||{}).p;sheetBnAdd(d.id);const e=$('#bn_p');if(e&&p)e.placeholder='آخر صفحة: '+p;render()}},
+ bn_newbook:()=>sheetCapture(null,{field:'مكتبتي الخاصة',notebook:BN_NB})
 });
 /* ---------- المحاضرات: تسجيل أو رفع، ثم تفريغ (ElevenLabs) وتلخيص وبطاقات (v1.96) ---------- */
 const LC_SEG=10*60*1000,LC_PART=45*1024*1024,LC_MAX=300*1024*1024,LC_INF='صندوق الأفكار',LC_INN='المحاضرات';
