@@ -37,11 +37,11 @@ async function fbRun(quiet,max){if(FB.run||!cloud||!user)return;FB.run=true;FB.s
 function fbCard(){const st=FB.last?'آخر نسخ: '+new Date(FB.last).toLocaleString('ar-AE',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'لم تُنسخ المرفقات بعد';
  const n=Object.keys(FB.man||JSON.parse(localStorage.getItem('fb_man')||'{}')).length,pend=FB.list?fbPending().length:null;
  const prog=FB.run?`<div class="labp"><span>${FB.msg||`ينسخ ${FB.done} من ${FB.total} · ${fmtMB(FB.bytes)}${FB.fail?' · تعذّر '+FB.fail:''}`}</span><i style="width:${FB.total?FB.done*100/FB.total:3}%"></i></div><button class="btn g w" style="margin-top:8px" data-act="fb_stop">⏸ أوقف مؤقتاً</button>`:'';
- return `<div class="psec pa" id="fbcard"><b>🖼 نسخة المرفقات</b><small>الصور والتسجيلات وأغلفة الكتب والفواتير. كبيرة، فتُنسخ كلها مرة، ثم يُضاف الجديد فقط.</small>
+ return `<div class="psec pa" id="fbcard"><b>🖼 نسخة المرفقات</b><small>الصور والتسجيلات وأغلفة الكتب والفواتير. كبيرة، فتُنسخ كلها مرة، ثم يُضاف الجديد فقط. وزرّها يحفظ نسخة البيانات أولاً، فتحمي الشقّين بضغطة واحدة.</small>
  <div class="kv"><span>${esc(st)}</span><span>${n?n+' مرفقاً منسوخاً':''}</span></div>${pend!=null&&!FB.run?`<div class="kv"><span>ينتظر النسخ</span><span>${pend} مرفقاً</span></div>`:''}${FB.skip&&!VAULT.open?`<div class="spnote">${FB.skip} مرفقاً في الرفوف الخاصة لا يُنسخ إلا وهي مفتوحة.</div>`:''}
  ${fbRemRow()}
  ${FB.err?`<div class="spnote" style="color:#EF4444">${esc(FB.err)}</div>`:''}${prog}
- ${FB.run?'':`<button class="btn w" style="margin-top:8px" data-act="fb_go">${FB.err&&/جلسة/.test(FB.err)?'تابع النسخ':n?'🖼 انسخ المرفقات الجديدة':'🖼 ابدأ نسخ المرفقات'}</button>`}
+ ${FB.run?'':`<button class="btn w" style="margin-top:8px" data-act="fb_go">${FB.err&&/جلسة/.test(FB.err)?'تابع النسخ':n?'🛡 احفظ البيانات وانسخ المرفقات الجديدة':'🛡 احفظ البيانات وابدأ نسخ المرفقات'}</button>`}
  ${n?'':'<p class="spnote">أبقِ التطبيق مفتوحاً أثناء النسخ الأول (قرابة 1,750 مرفقاً). وإن أُغلق أكمل من حيث توقف.</p>'}</div>`}
 /* بطاقة واحدة لحماية البيانات (v2.35): البيانات والمرفقات في مربع واحد، والفرق بينهما في شرح مطوي */
 function snapLastTxt(){const t=+localStorage.getItem('snap_last')||0;return t?'آخر نسخة مؤرخة: '+new Date(t).toLocaleString('ar-AE',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'لا نسخة مؤرخة بعد'}
@@ -59,7 +59,12 @@ function protectCard(){const g=!!CFG.GOOGLE_CLIENT_ID;
  <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn g" data-act="rs_open">⏪ استرجاع واستيراد</button><button class="btn g" data-act="x_json_all">تصدير الكل</button></div>
  <input type="file" id="impf" accept=".json" style="display:none"></div>`}
 function fbPaint(){const c=$('#fbcard');if(c)c.outerHTML=fbCard()}
-Object.assign(A,{fb_go:()=>fbRun(false),fb_stop:()=>{FB.stop=true;FB.msg='يوقف بعد الملفات الجارية…';fbPaint()}});
+/* زر المرفقات يحفظ نسخة البيانات أولاً (v2.35): ضغطة واحدة تحمي الشقّين */
+async function fbBoth(){if(FB.run)return;try{await dAuth()}catch(e){toast('تعذّر الربط بدرايف: '+(e.message||e));return}
+ FB.msg='📄 يحفظ نسخة البيانات أولاً…';FB.run=true;fbPaint();
+ try{await driveBackup(false);await snapSave()}catch(e){console.error(e);toast('تعذّرت نسخة البيانات، وتُنسخ المرفقات')}
+ FB.run=false;FB.msg='';try{const e=$('#drvst');if(e)e.textContent=driveStatus()}catch(e){}fbPaint();return fbRun(false)}
+Object.assign(A,{fb_go:()=>fbBoth(),fb_stop:()=>{FB.stop=true;FB.msg='يوقف بعد الملفات الجارية…';fbPaint()}});
 /* يكمل تلقائياً متى كان درايف مربوطاً في الجلسة: حتى 60 ملفاً في كل مرة */
 {const _da=driveAuto;driveAuto=function(){_da();try{if(dReady()&&+localStorage.getItem('fb_last')&&!FB.run)setTimeout(()=>fbRun(true,60),8000)}catch(e){}}}
 
@@ -72,10 +77,10 @@ const FB_DAYS=['الأحد','الإثنين','الثلاثاء','الأربعا�
 function fbRem(){PREFS.fbRem=PREFS.fbRem||{};const R=PREFS.fbRem;if(!('on' in R))R.on=true;if(!('day' in R))R.day=6;if(!('h' in R))R.h=10;return R}
 function fbLastAll(){return Math.max(+localStorage.getItem('fb_last')||0,+PREFS.fbLast||0,FB.last||0)}
 function fbLastSet(){try{PREFS.fbLast=FB.last;prefsSave()}catch(e){}}
-function fbRemRow(){const R=fbRem();return `<div class="kv" style="margin-top:6px"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fb_rem" ${R.on?'checked':''} > 🔔 ذكّرني كل أسبوع</label><select id="fb_rd" class="f" style="width:auto;padding:6px 10px">${FB_DAYS.map((d,i)=>`<option value="${i}" ${+R.day===i?'selected':''}>${d}</option>`).join('')}</select></div>${R.on?`<div class="spnote" style="margin-top:2px">يصلك إشعار يوم ${FB_DAYS[+R.day]} الساعة ${R.h} صباحاً إن مضى أسبوع على آخر نسخ، فتضغطه ثم «انسخ الجديد الآن».</div>`:''}`}
+function fbRemRow(){const R=fbRem();return `<div class="kv" style="margin-top:6px"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fb_rem" ${R.on?'checked':''} > 🔔 ذكّرني كل أسبوع</label><select id="fb_rd" class="f" style="width:auto;padding:6px 10px">${FB_DAYS.map((d,i)=>`<option value="${i}" ${+R.day===i?'selected':''}>${d}</option>`).join('')}</select></div>${R.on?`<div class="spnote" style="margin-top:2px">يصلك إشعار يوم ${FB_DAYS[+R.day]} الساعة ${R.h} صباحاً إن مضى أسبوع على آخر نسخ، فتضغطه ثم زر المرفقات، فتُحفظ البيانات ويُنسخ الجديد.</div>`:''}`}
 function fbPush(out,now){try{const R=fbRem();if(!R.on)return;const last=fbLastAll(),from=Math.max(now,last?last+6*DAY:now);
  for(let i=0;i<14;i++){const t=from+i*DAY;if(new Date(t).getDay()!==+R.day)continue;const at=pushAt(t,+R.h||10);if(at<now-600e3||(last&&at<last+6*DAY))continue;
-  out.push({k:'c:fb:'+ymd(at),cat:'imp',at,exp:at+2*DAY,t:'📎 حان نسخ ملفاتك إلى درايف',b:last?'مضى أسبوع على آخر نسخ. اضغط هنا ثم «انسخ الجديد الآن».':'لم تُنسخ ملفاتك إلى درايف بعد. اضغط هنا لتبدأ.',u:'/?go=fb'});break}}catch(e){}}
+  out.push({k:'c:fb:'+ymd(at),cat:'imp',at,exp:at+2*DAY,t:'📎 حان نسخ ملفاتك إلى درايف',b:last?'مضى أسبوع على آخر نسخ. اضغط هنا ثم «احفظ البيانات وانسخ المرفقات الجديدة».':'لم تُنسخ ملفاتك إلى درايف بعد. اضغط هنا لتبدأ.',u:'/?go=fb'});break}}catch(e){}}
 {const _gp=growPush;growPush=function(out,now){_gp(out,now);fbPush(out,now)}}
 {const _pg=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}
  if(g==='fb'){try{sheetSettings('data');setTimeout(()=>{const c=$('#fbcard');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},250)}catch(e){}return}return _pg(u)}}
