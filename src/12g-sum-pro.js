@@ -8,23 +8,35 @@ let SP_BUSY={};
 function spCan(i){return !!i&&!isVault(i)&&(bnIs(i)||String(i.text||'').length>=400)}
 function spKind(i){const t=String(i.title||'');return /بودكاست/.test(t)?'بودكاست':/محاضر/.test(t)?'محاضرة':/دورة/.test(t)?'دورة':/برنامج/.test(t)?'برنامج':/حلقة/.test(t)?'حلقة':'كتاب'}
 const spTitle=i=>String(i.title||'بلا عنوان').replace(/^\u200f/,'').trim();
-function proRow(i){if(!spCan(i))return '';const on=S.proOn===i.id&&i.pro;
- if(!i.pro)return `<div class="sprow"><button class="btn g" data-act="sp_exp" data-id="${i.id}">⬇ تصدير</button></div>`;
+function proRow(i){const can=spCan(i),org=S.aiOn&&!isVault(i)&&bodyNoTitle(i).trim().length>=20;if(!can&&!org)return '';const on=can&&S.proOn===i.id&&i.pro,ob=SP_BUSY['o'+i.id];
+ const ub=S.orgCard&&S.orgCard.id===i.id?`<p class="spnote" style="margin:-2px 0 6px">✓ نُظّمت البطاقة. <a href="#" data-act="sp_orgcu" data-id="${i.id}">↩ تراجع عن التنظيم</a></p>`:'';
+ const obtn=org?`<button class="btn g" data-act="sp_orgc" data-id="${i.id}" ${ob?'disabled':''}>${ob?'<span class="spin"></span> يُنظَّم…':'🧩 نظّم'}</button>`:'';
+ if(!can)return `<div class="sprow">${obtn}</div>${ub}`;
+ const exp=`<button class="btn g" data-act="sp_exp" data-id="${i.id}">⬇ تصدير</button>`;
+ if(!i.pro)return `<div class="sprow">${obtn}${exp}</div>${ub}`;
  const chg=i.pro.len!==String(i.text||'').length;
- return `<div class="sprow"><div class="spseg"><button class="${on?'':'on'}" data-act="sp_view" data-id="${i.id}" data-v="0">الأصل</button><button class="${on?'on':''}" data-act="sp_view" data-id="${i.id}" data-v="1">✨ المحسّنة</button></div><button class="btn g" data-act="sp_exp" data-id="${i.id}">⬇ تصدير</button></div>
+ return `<div class="sprow"><div class="spseg"><button class="${on?'':'on'}" data-act="sp_view" data-id="${i.id}" data-v="0">الأصل</button><button class="${on?'on':''}" data-act="sp_view" data-id="${i.id}" data-v="1">✨ المحسّنة</button></div>${on?'':obtn}${exp}</div>${ub}
  ${on?`<p class="spnote" style="margin:-2px 0 6px">حُسّنت في ${nf({day:'numeric',month:'long',year:'numeric'}).format(new Date(i.pro.at))}${chg?' · عدّلت الأصل بعدها، فأعد التحسين من «تعديل» إن شئت':''}</p>`:''}`}
 /* أزرار المحرر تحت «صنّف بالذكاء» */
 function spEdRow(id){const i=id&&S.items.find(x=>x.id===id),busy=id&&SP_BUSY[id];
- return `<div class="spedrow"><button type="button" class="btn g" data-act="sp_org" id="sp_orgb">🧩 نظّم البطاقة <small>ترتيب وتنسيق دون تغيير كلمة</small></button>${id?`<button type="button" class="btn g" data-act="sp_make" data-id="${id}" data-ed="1" ${busy?'disabled':''}>${busy?'<span class="spin"></span> يُحسَّن…':'✨ '+(i&&i.pro?'أعد التحسين':'حسّن')+' <small>نسخة مصحّحة مرتّبة تُحفظ بجانب الأصل</small>'}</button>`:''}</div>
+ return `<div class="spedrow"><button type="button" class="btn g" data-act="sp_org" data-sel="#c_text" id="sp_orgb">🧩 نظّم البطاقة <small>ترتيب وتنسيق دون تغيير كلمة</small></button>${id?`<button type="button" class="btn g" data-act="sp_make" data-id="${id}" data-ed="1" ${busy?'disabled':''}>${busy?'<span class="spin"></span> يُحسَّن…':'✨ '+(i&&i.pro?'أعد التحسين':'حسّن')+' <small>نسخة مصحّحة مرتّبة تُحفظ بجانب الأصل</small>'}</button>`:''}</div>
  <div id="sp_orgu" class="spnote" hidden></div>`}
 const spWords=t=>spPlain(String(t||'')).replace(/^\s*(#{1,3}|[-*•>]|[0-9٠-٩]+[.)\-–]|[أ-ي][.)\-–])\s+/gm,' ').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(/\s+/).filter(Boolean);
 function spDiff(a,b){const A=spWords(a),B=spWords(b),m=new Map();A.forEach(w=>m.set(w,(m.get(w)||0)+1));let add=0;B.forEach(w=>{const v=m.get(w)||0;if(v>0)m.set(w,v-1);else add++});let miss=0;m.forEach(v=>miss+=v);return {miss,add,n:A.length}}
-async function spOrg(){const ta=$('#c_text'),b=$('#sp_orgb'),u=$('#sp_orgu');if(!ta)return;const t=ta.value.trim();if(t.length<20){toast('اكتب نص البطاقة أولاً');return}
- if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> يُنظَّم…'}
- try{const out=String(await ai('sumorg',{text:t})||'').trim();const d=spDiff(t,out),lim=Math.max(2,Math.round(d.n*.01));
-  if(!out||d.miss>lim||d.add>lim){toast('لم أعتمد التنظيم لأنه غيّر في ألفاظ النص ('+(d.miss?'نقص '+d.miss+' كلمة':'')+(d.miss&&d.add?' و':'')+(d.add?'زيادة '+d.add+' كلمة':'')+')، فبقي نصك كما هو');return}
-  S.orgPrev=t;ta.value=out;ta.dispatchEvent(new Event('input'));if(u){u.hidden=false;u.innerHTML='✓ نُظّمت البطاقة دون تغيير كلمة. راجعها ثم احفظ، أو <a href="#" data-act="sp_orgundo">↩ تراجع عن التنظيم</a>'}}
- catch(e){toast('تعذّر التنظيم: '+(e.message||e))}finally{const bb=$('#sp_orgb');if(bb){bb.disabled=false;bb.innerHTML='🧩 نظّم البطاقة <small>ترتيب وتنسيق دون تغيير كلمة</small>'}}}
+/* التنظيم عام: يعمل على أي حقل كتابة للفوائد (المحرر، الأرشفة، التصوير، «＋ فائدة») وعلى البطاقة نفسها */
+const SP_ORGL='🧩 نظّم البطاقة <small>ترتيب وتنسيق دون تغيير كلمة</small>';
+function spOrgBtn(sel){return `<button type="button" class="btn g w spob" style="width:100%;margin-top:8px" data-act="sp_org" data-sel="${sel}">${SP_ORGL}</button><div class="spnote spou" data-for="${sel}" hidden></div>`}
+async function spOrgRun(t){const out=String(await ai('sumorg',{text:t})||'').trim();const d=spDiff(t,out),lim=Math.max(2,Math.round(d.n*.01));
+ if(!out||d.miss>lim||d.add>lim)throw new Error('لم أعتمد التنظيم لأنه غيّر في ألفاظ النص ('+(d.miss?'نقص '+d.miss+' كلمة':'')+(d.miss&&d.add?' و':'')+(d.add?'زيادة '+d.add+' كلمة':'')+')، فبقي نصك كما هو');return out}
+async function spOrg(sel,el){sel=sel||'#c_text';const ta=$(sel);if(!ta)return;const t=ta.value.trim();if(t.length<20){toast('اكتب النص أولاً');return}
+ const b=el||$('#sp_orgb'),u=document.querySelector(`.spou[data-for="${sel}"]`)||(sel==='#c_text'?$('#sp_orgu'):null);if(b){b.disabled=true;b.innerHTML='<span class="spin"></span> يُنظَّم…'}
+ try{const out=await spOrgRun(t);S.orgPrev={sel,t};ta.value=out;ta.dispatchEvent(new Event('input'));if(u){u.hidden=false;u.innerHTML='✓ نُظّم النص دون تغيير كلمة. راجعه ثم احفظ، أو <a href="#" data-act="sp_orgundo">↩ تراجع عن التنظيم</a>'}}
+ catch(e){toast(String(e.message||e).startsWith('لم أعتمد')?e.message:'تعذّر التنظيم: '+(e.message||e))}finally{if(b){b.disabled=false;b.innerHTML=SP_ORGL}}}
+/* تنظيم البطاقة من شاشة عرضها مباشرة */
+async function spOrgCard(id){const i=S.items.find(x=>x.id===id);if(!i||SP_BUSY['o'+id])return;if(isVault(i)){toast('لا يُرسل محتوى الخزنة إلى الذكاء');return}
+ const body=bodyNoTitle(i),full=String(i.text||''),head=body!==full&&full.endsWith(body)?full.slice(0,full.length-body.length):'';if(body.trim().length<20){toast('النص قصير');return}
+ SP_BUSY['o'+id]=1;sheetItem(id);try{const out=await spOrgRun(body.trim());S.orgCard={id,t:full};i.text=(head?head.replace(/\s*$/,'\n\n'):'')+out;i.updated=Date.now();save();toast('✓ نُظّمت البطاقة دون تغيير كلمة')}
+ catch(e){toast(String(e.message||e).startsWith('لم أعتمد')?e.message:'تعذّر التنظيم: '+(e.message||e))}finally{delete SP_BUSY['o'+id];sheetItem(id)}}
 function proBody(i){return mdView(String(i.pro.md||''),i.id)}
 async function spMake(id,fromEd){const i=S.items.find(x=>x.id===id);if(!i||SP_BUSY[id])return;const edT=fromEd&&$('#c_text')?$('#c_text').value.trim():'';if(!S.aiOn){toast('التحسين يحتاج تفعيل الذكاء الاصطناعي');return}
  if(i.pro&&!confirm('ستُستبدل النسخة المحسّنة الحالية بنسخة جديدة من الأصل. متابعة؟'))return;
@@ -154,8 +166,10 @@ async function spGo(id){const i=S.items.find(x=>x.id===id);if(!i)return;const o=
   download(f.name,blob);say('✓ نُزّل الملف')}catch(e){say('تعذّر التصدير: '+(e.message||e));toast('تعذّر التصدير: '+(e.message||e))}finally{const bb=$('#sp_go');if(bb){bb.disabled=false;bb.textContent='⬇ صدِّر الملف'}}}
 Object.assign(A,{
  sp_make:d=>spMake(d.id,d.ed==='1'),
- sp_org:()=>spOrg(),
- sp_orgundo:()=>{const ta=$('#c_text');if(ta&&S.orgPrev!=null){ta.value=S.orgPrev;ta.dispatchEvent(new Event('input'));S.orgPrev=null;const u=$('#sp_orgu');if(u){u.hidden=false;u.textContent='أُعيد النص كما كان.'}}},
+ sp_org:(d,el)=>spOrg(d&&d.sel,el),
+ sp_orgundo:()=>{const P=S.orgPrev;if(!P)return;const ta=$(P.sel);if(ta){ta.value=P.t;ta.dispatchEvent(new Event('input'));S.orgPrev=null;const u=document.querySelector(`.spou[data-for="${P.sel}"]`)||$('#sp_orgu');if(u){u.hidden=false;u.textContent='أُعيد النص كما كان.'}}},
+ sp_orgc:d=>spOrgCard(d.id),
+ sp_orgcu:d=>{const i=S.items.find(x=>x.id===d.id),P=S.orgCard;if(!i||!P||P.id!==d.id)return;i.text=P.t;i.updated=Date.now();save();S.orgCard=null;toast('أُعيدت البطاقة كما كانت');sheetItem(d.id)},
  sp_view:d=>{S.proOn=d.v==='1'?d.id:null;sheetItem(d.id)},
  sp_exp:d=>sheetSpExp(d.id),
  sp_o:d=>{S.spo=S.spo||{};S.spo[d.k]=d.v;sheetSpExp(d.id)},

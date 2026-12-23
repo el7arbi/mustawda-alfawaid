@@ -111,6 +111,13 @@ function sheetInvMail(){const url=CFG.SUPABASE_URL+'/rest/v1/rpc/fin_inv_add';
 const TOKEN = 'ضع_رمزك_هنا'; // الرمز نفسه الذي في «الربط الآلي»
 const URL = '${url}';
 const KEY = '${CFG.SUPABASE_ANON_KEY}';
+const PING = '${CFG.SUPABASE_URL}/rest/v1/rpc/fin_ping';
+// شغّل الدالة setup مرة واحدة: تضبط التشغيل الآلي كل يوم وتجري أول فحص
+function setup(){
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'run'))
+    ScriptApp.newTrigger('run').timeBased().everyDays(1).atHour(6).create();
+  run();
+}
 // الرسائل التي تضع عليها تصنيف «فواتير»، ورسائل المتاجر المعروفة التي فيها فاتورة أو إيصال
 const QUERY = 'newer_than:3d -label:maaliyati-inv (label:فواتير OR (from:(amazon.ae OR noon.com OR ikea.com OR sharafdg.com OR carrefouruae.com OR jumbo.ae OR apple.com OR etisalat.ae OR du.ae OR talabat.com OR addc.ae) subject:(invoice OR receipt OR "tax invoice" OR فاتورة OR إيصال)))';
 function run() {
@@ -130,6 +137,8 @@ function run() {
     });
     th.addLabel(lab);
   });
+  UrlFetchApp.fetch(PING, {method: 'post', contentType: 'application/json', headers: {apikey: KEY}, muteHttpExceptions: true,
+    payload: JSON.stringify({p_token: TOKEN, p_kind: 'inv'})});
 }
 function send(name, mime, b64, m) {
   UrlFetchApp.fetch(URL, {method: 'post', contentType: 'application/json', headers: {apikey: KEY}, muteHttpExceptions: true,
@@ -138,8 +147,7 @@ function send(name, mime, b64, m) {
  openSheet(`<div class="hd"><h2>📧 فواتير البريد</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card fstep"><b>١.</b> في Gmail أنشئ تصنيفاً اسمه <b>فواتير</b>، وضعه على أي رسالة فيها فاتورة. رسائل المتاجر المعروفة (أمازون، ونون، وإيكيا، وشرف دي جي، واتصالات ودو…) تُلتقط وحدها.<br>
  <b>٢.</b> افتح <b>script.google.com</b> بحسابك ← مشروع جديد ← الصق البرنامج أدناه، وضع رمزك في السطر الأول. إن لم يكن عندك رمز فأنشئه من «الأدوات ← الربط الآلي».<br>
- <b>٣.</b> شغّل الدالة <b>run</b> مرة، ووافق على الأذونات.<br>
- <b>٤.</b> من «المشغّلات» أضف مشغّلاً زمنياً للدالة run <b>مرة كل يوم</b>.<br>
+ <b>٣.</b> اختر الدالة <b>setup</b> واضغط «تشغيل» مرة واحدة، ووافق على الأذونات. هي تضبط التشغيل الآلي كل يوم بنفسها. وإن كان عندك البرنامج القديم فاستبدله بهذا ثم شغّل setup.<br>
  فتصل الفواتير إلى «📧 وصلت من البريد» في الأرشيف، فتراجعها بنقرة.</div>
  <pre class="fcode" style="max-height:220px;overflow:auto;direction:ltr;text-align:left;white-space:pre-wrap">${esc(gs)}</pre><button class="btn g w" data-act="inv_cpgs">نسخ البرنامج</button>`)}
 function invLinkTx(id,v){if(v.tx)return;const t=new Date(v.d+'T12:00').getTime();const x=FIN.tx.find(t2=>t2.kind==='out'&&!(t2.meta&&t2.meta.inv)&&Math.abs(t2.amount-v.a)<=1&&Math.abs(t2.ts-t)<=3*864e5);if(x){x.meta={...(x.meta||{}),inv:id};delete x.meta.invLater;v.tx=x.id;finPut('fin_tx',x)}}

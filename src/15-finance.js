@@ -203,11 +203,14 @@ const finKeyOf=x=>String(x.note||x.merchant||x.cat||'').toLowerCase().replace(/[
 function finIsDup(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.some(x=>x.kind===it.kind&&Math.abs(x.amount-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5)}
 function finRevAdd(items,src,accO){const F=finSet();let n=0;items.forEach(it=>{if(!(it.amount>0))return;const k=it.kind==='in'?FIN_IN:FIN_OUT;const lr=(F.learn||{})[finKeyOf({note:it.merchant||it.note})];let cat=k.some(c=>c[0]===it.cat)?it.cat:(it.kind==='in'?'دخل إضافي':'أخرى');if(lr&&k.some(c=>c[0]===lr))cat=lr;
  const dup=finIsDup(it)||FIN.rev.some(r=>r.kind===it.kind&&Math.abs(r.amount-it.amount)<0.011&&r.date===it.date);const ac=finAccMatch(it.card4)||(accO&&finAcc(accO));const nm=it.merchant||it.note||'',kk=finKeyOf({note:nm});const known=kk&&FIN.tx.some(x=>finKeyOf(x)===kk);const unk=it.kind==='out'&&!lr&&!known&&(!!it.unclear||!nm||cat==='أخرى');FIN.rev.push({rid:finUid(),date:it.date,amount:it.amount,kind:it.kind,cat,note:nm,card4:it.card4||'',acc:ac?ac.id:'',ent:ac?ac.ent:'',src,dup,unk:unk&&!dup,on:!dup});n++});return n}
+function finRevKeep(){const j=JSON.stringify(FIN.rev||[]);if(j===FIN.revJ)return;FIN.revJ=j;PREFS.finRev=JSON.parse(j);clearTimeout(FIN.revT);FIN.revT=setTimeout(()=>prefsSave(),800)}
+function finRevLoad(){if(!FIN.rev.length&&Array.isArray(PREFS.finRev)&&PREFS.finRev.length){FIN.rev=PREFS.finRev.map(r=>({...r}));FIN.revJ=JSON.stringify(FIN.rev)}}
+const FIN_MONEY=/(AED|د\.?إ|درهم|USD|\$|SAR|ر\.?س|EUR|€|GBP|£)\s*[0-9٠-٩]|[0-9٠-٩][0-9٠-٩.,]*\s*(AED|د\.?إ|درهم|USD|SAR|EUR|GBP|دولار|ريال)/i;
 async function finInboxPull(){if(!VAULT.open||!cloud||!user)return;if(!S.aiOn){try{const {count}=await sb.from('fin_inbox').select('id',{count:'exact',head:true});FIN.inboxN=count||0}catch(e){}return}try{const {data,error}=await sb.from('fin_inbox').select('*').order('id').limit(60);if(error||!data||!data.length){FIN.inboxN=0;return}
- FIN.inboxN=data.length;const text=data.map((r,i)=>`--- رسالة ${i+1} (${r.src}) ---\n${r.text}`).join('\n\n');
- const r=await aiJ('finx',{kind:'sms',text,cats:FIN_OUT.map(c=>c[0]),today:new Date().toISOString().slice(0,10)});const n=finRevAdd(r.items||[],'auto');
+ FIN.inboxN=data.length;const keep=data.filter(r=>r.src==='sms'||FIN_MONEY.test(r.text||''));if(!keep.length){await sb.from('fin_inbox').delete().in('id',data.map(x=>x.id));FIN.inboxN=0;return}const text=keep.map((r,i)=>`--- رسالة ${i+1} (${r.src}) ---\n${r.text}`).join('\n\n');
+ const r=await aiJ('finx',{kind:'sms',text,cats:FIN_OUT.map(c=>c[0]),today:new Date().toISOString().slice(0,10)});const n=finRevAdd(r.items||[],'auto');finRevKeep();await prefsSave();
  const {error:e2}=await sb.from('fin_inbox').delete().in('id',data.map(x=>x.id));if(!e2)FIN.inboxN=0;const u=FIN.rev.filter(x=>x.unk).length;if(n)toast(u?'❓ وصل خصم لم أتعرّف عليه، هل تعرفه؟':'📥 وصلت '+n+' حركة من رسائلك، راجعها');if(S.tab==='fin')render()}catch(e){console.warn('fin inbox',e)}}
-function finRevHTML(){if(!FIN.rev.length)return '';const F=finSet();const on=FIN.rev.filter(r=>r.on).length;
+function finRevHTML(){finRevKeep();if(!FIN.rev.length)return '';const F=finSet();const on=FIN.rev.filter(r=>r.on).length;
  return `<div class="card fnrev"><div class="fnrh"><b>📥 حركات للمراجعة (${FIN.rev.length})</b><small>من رسائلك أو بريدك أو الكشف. المكرر يُستبعد تلقائياً.</small></div>
  ${FIN.rev.some(r=>!r.acc)?`<label class="l">لمن الحركات غير المرتبطة بحساب</label><select id="rv_e" class="f">${F.ents.map(e=>`<option value="${e.id}" ${(FIN.ent||FIN.lastEnt||F.ents[0].id)===e.id?'selected':''}>${e.e} ${esc(finEntS(e))}</option>`).join('')}</select>`:''}
  ${FIN.lastStmt&&S.aiOn?`<button class="btn ai w" style="margin:8px 0" data-act="st_rep">🤖 حلّل الكشف وأعدّ تقريراً</button>`:''}<div class="fnrl">${FIN.rev.map(r=>`<div class="fr ${r.on?'on':''} ${r.dup?'dup':''} ${r.unk&&!r.dis?'unk':''} ${r.dis?'dis':''}"><button type="button" class="frc" data-act="rv_tg" data-id="${r.rid}" aria-label="تحديد">${r.on?'✓':''}</button><span class="frt"><b>${esc(r.note||r.cat)}</b><small>${r.date}${r.acc&&finAcc(r.acc)?' · '+esc(finAccName(finAcc(r.acc))):''}${r.card4?' · ••'+esc(r.card4):''}${r.dup?' · مكرر محتمل':''}</small><select class="frs" data-id="${r.rid}" aria-label="البند">${(r.kind==='in'?FIN_IN:FIN_OUT).map(([c,e])=>`<option ${c===r.cat?'selected':''}>${e} ${esc(c)}</option>`).join('')}</select>${r.dis?`<span class="fru">⚠️ ستُحفظ «لا أعرفه» وأذكّرك بمراجعة البنك <a class="lnk" data-act="rv_unk" data-id="${r.rid}" data-v="yes">تراجع</a></span>`:r.unk?`<span class="fru">❓ لم أتعرّف على هذا الخصم، هل تعرفه؟ <button type="button" class="tbp" data-act="rv_unk" data-id="${r.rid}" data-v="yes">أعرفه</button><button type="button" class="tbp" data-act="rv_unk" data-id="${r.rid}" data-v="no">لا أعرفه</button></span>`:''}</span><b class="fta ${r.kind==='in'?'in':''}">${finAmt(r.amount,r.kind)}</b></div>`).join('')}</div>
@@ -289,23 +292,36 @@ function finRepRows(k){const R=finRange(k);return finScope(FIN.tx).filter(x=>R.i
 /* الربط الآلي: رسائل البنك والبريد */
 function sheetFinLink(tok){const url=CFG.SUPABASE_URL+'/rest/v1/rpc/fin_inbox_add';
  const gs=`// الإدارة المالية — يرسل رسائل البنوك من هذا البريد إلى التطبيق كل ساعة
+// شغّل الدالة setup مرة واحدة: تضبط التشغيل الآلي كل ساعة وتجري أول فحص
 const TOKEN = '${tok||'ضع_رمزك_هنا'}';
 const URL = '${url}';
+const PING = '${CFG.SUPABASE_URL}/rest/v1/rpc/fin_ping';
 const KEY = '${CFG.SUPABASE_ANON_KEY}';
-// عدّل هذا السطر: عناوين البنوك التي تصلك منها رسائل الخصم
-const QUERY = 'from:(bank1.ae OR bank2.com) newer_than:3d -label:maaliyati';
+// عناوين البنوك التي تصلك منها رسائل الخصم (أضف غيرها إن احتجت)، ورسائل العروض مستبعدة
+const QUERY = 'from:(adib.ae OR dib.ae OR emiratesislamic.ae OR emiratesnbd.com OR fab.ae OR mashreq.com) newer_than:3d -category:promotions -label:maaliyati';
+// لا تُرسل إلا الرسالة التي فيها مبلغ وحركة
+const MONEY = /(AED|د\\.?إ|درهم|USD|\\$|SAR|ر\\.?س|EUR|€|GBP|£)\\s*[0-9٠-٩]|[0-9٠-٩][0-9٠-٩.,]*\\s*(AED|د\\.?إ|درهم|USD|SAR|EUR|GBP)/i;
+function setup(){
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'run'))
+    ScriptApp.newTrigger('run').timeBased().everyHours(1).create();
+  run();
+}
 function run(){
   const lab = GmailApp.getUserLabelByName('maaliyati') || GmailApp.createLabel('maaliyati');
   GmailApp.search(QUERY, 0, 30).forEach(th => {
     th.getMessages().forEach(m => {
       const t = (m.getSubject() + '\\n' + m.getPlainBody()).slice(0, 3500);
+      if (!MONEY.test(t)) return;
       UrlFetchApp.fetch(URL, {method:'post', contentType:'application/json', headers:{apikey:KEY},
         payload: JSON.stringify({p_token:TOKEN, p_text:t, p_src:'email'}), muteHttpExceptions:true});
     });
     th.addLabel(lab);
   });
+  UrlFetchApp.fetch(PING, {method:'post', contentType:'application/json', headers:{apikey:KEY},
+    payload: JSON.stringify({p_token:TOKEN, p_kind:'mail'}), muteHttpExceptions:true});
 }`;FIN.gs=gs;
  openSheet(`<div class="hd"><h2>🔗 الربط الآلي</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${finLinkCard()}
  <div class="card">${tok?`<b>رمزك السري (يظهر الآن فقط):</b><code class="fcode">${esc(tok)}</code><button class="btn g" data-act="sh_cp" data-v="${esc(tok)}">نسخ الرمز</button><p class="spnote">ضعه في الاختصار وفي برنامج البريد. إن تسرّب فأنشئ رمزاً جديداً فيبطل القديم.</p>`:`<p class="spnote">يحتاج الربط رمزاً سرياً خاصاً بالإدارة المالية، منفصلاً عن رمز المشاركة.</p><button class="btn" data-act="fl_tok">${FIN.tokOn?'أنشئ رمزاً جديداً (يبطل القديم)':'أنشئ الرمز'}</button>`}</div>
  <div class="sec"><span>📱 رسائل البنك على الآيفون</span></div><div class="card fstep"><b>١.</b> افتح تطبيق «الاختصارات» ← «الأتمتة» ← «＋» ← «الرسالة». في «المرسل» اختر جهة البنك، و«يحتوي على» اكتب كلمة مثل «تم خصم» أو «Purchase»، واختر «تشغيل فوراً».<br>
  <b>٢.</b> أضف إجراء «الحصول على محتويات عنوان URL» وضع فيه:<code class="fcode">${esc(url)}</code><button class="btn g" data-act="sh_cp" data-v="${esc(url)}">نسخ العنوان</button><br>الطريقة <b>POST</b>. الرؤوس: <code>apikey</code> وقيمته المفتاح العام <button class="btn g" data-act="sh_cp" data-v="${esc(CFG.SUPABASE_ANON_KEY)}">نسخ المفتاح العام</button>، و<code>Content-Type</code> وقيمته <code>application/json</code>.<br>
@@ -313,7 +329,7 @@ function run(){
  <b>٣.</b> كرّر الأتمتة لكل بنك. تصل الحركات إلى «📥 الوارد» عند فتح الإدارة المالية، فتراجعها بنقرة.</div>
  <div class="sec"><span>✉️ بريد الخصم (Gmail وبقية الحسابات)</span></div><div class="card fstep"><b>١.</b> اختر حساب Gmail واحداً يكون «المجمِّع». وفي حساباتك الأخرى (Outlook وiCloud وغيرها) أنشئ قاعدة تحوّل رسائل البنوك وحدها إليه.<br>
  <b>٢.</b> في حساب المجمِّع افتح <b>script.google.com</b> ← «مشروع جديد»، والصق هذا البرنامج${tok?' (فيه رمزك)':' (ضع رمزك مكان العبارة المحددة)'}، وعدّل سطر QUERY بعناوين بنوكك:<button class="btn g" data-act="fl_cpgs">نسخ البرنامج</button><pre class="fcode" dir="ltr">${esc(gs)}</pre>
- <b>٣.</b> اضغط «تشغيل» مرة واحدة ووافق على الأذونات، ثم من «المشغّلات» (الساعة) أضف مشغّلاً لدالة run «بحسب الوقت ← كل ساعة».</div>
+ <b>٣.</b> اختر الدالة <b>setup</b> من القائمة أعلى المحرر واضغط «تشغيل» مرة واحدة، ووافق على الأذونات. هي تضبط التشغيل الآلي كل ساعة بنفسها، فلا تحتاج إلى إضافة مشغّل يدوياً. وإن كان عندك البرنامج القديم فاستبدله بهذا كاملاً ثم شغّل setup.</div>
  <p class="spnote">لا يرى التطبيق إلا ما يصله من رسائل البنوك. والرمز وحده يتيح الإضافة إلى صندوقك، ولا يتيح قراءة شيء.</p>`)}
 /* قراءة ملف الكشف */
 async function finStmtText(f){const n=(f.name||'').toLowerCase();
@@ -358,7 +374,7 @@ function finActs2(){Object.assign(A,{
   const ttl=k==='yr'?'سنة '+new Date().getFullYear():finMoName(finRange(k)[0]);
   const h=`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>تقرير الإدارة المالية — ${ttl}</title><style>body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma;margin:28px;color:#111}h1{font-size:22px}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:right}.s{display:flex;gap:20px;margin:10px 0}.s div{border:1px solid #ddd;border-radius:10px;padding:10px 14px}</style><h1>تقرير الإدارة المالية — ${ttl}${FIN.ent?' · '+esc(finEnt(FIN.ent).n):''}</h1><div class="s"><div>المصروف<br><b>${finFmt(out)}</b></div><div>الدخل<br><b>${finFmt(inc)}</b></div><div>المتبقي<br><b>${finFmt(inc-out)}</b></div></div><h3>حسب البند</h3><table>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${finFmt(v)}</td><td>${Math.round(v*100/out)}%</td></tr>`).join('')}</table><h3>الحركات</h3><table><tr><th>التاريخ</th><th>الوصف</th><th>البند</th><th>الجهة</th><th>المبلغ</th></tr>${L.map(x=>`<tr><td>${new Date(x.ts).toISOString().slice(0,10)}</td><td>${esc(x.note)}</td><td>${esc(x.cat)}</td><td>${esc(finEnt(x.ent).n)}</td><td>${x.kind==='in'?'+':'−'}${finFmt(x.amount)}</td></tr>`).join('')}</table><script>setTimeout(()=>print(),400)<\/script></html>`;
   const w=window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank');if(!w)toast('اسمح بفتح النوافذ لطباعة التقرير')},
- fn_link:async()=>{try{const {data}=await sb.rpc('fin_token_on');FIN.tokOn=!!data}catch(e){}sheetFinLink('')},
+ fn_link:async()=>{try{const {data}=await sb.rpc('fin_token_on');FIN.tokOn=!!data}catch(e){}await finLinkLoad();sheetFinLink('')},
  fl_tok:async()=>{if(FIN.tokOn&&!confirm('الرمز الجديد يبطل القديم، فيتوقف الاختصار وبرنامج البريد حتى تضع الرمز الجديد. متابعة؟'))return;try{const b=crypto.getRandomValues(new Uint8Array(24));const tok=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tok)))].map(x=>x.toString(16).padStart(2,'0')).join('');const {error}=await sb.rpc('fin_token_set',{p_hash:h});if(error)throw error;FIN.tokOn=true;sheetFinLink(tok)}catch(e){toast('تعذّر إنشاء الرمز: '+(e.message||e))}},
  fl_cpgs:()=>copyText(FIN.gs||'')})}
 document.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('frs')){const r=FIN.rev.find(x=>x.rid===e.target.dataset.id);if(r)r.cat=e.target.value.replace(/^\S+\s/,'')}});
@@ -400,10 +416,11 @@ function finAlerts(){const F=finSet(),now=Date.now(),L=[],mo=finMoKey(now);
  finStmtDue().forEach(a=>L.push({k:'y',ic:'📄',t:`حان كشف حساب ${finAccName(a)}`,s:`${a.st===1?'كل شهر':'كل ثلاثة أشهر'} · أرسله لأحلّل نفقاته`,stf:a.id}));
  {const R0=F.aecb;if(R0&&now-(R0.at||0)>182*864e5)L.push({k:'b',ic:'🏛',t:'حدّث تقريرك الائتماني',s:'مضت ستة أشهر على آخر تقرير',go:'aecb'})}
  wishOpen().filter(wishGood).forEach(w=>L.push({k:'y',ic:'🎯',t:`فرصة شراء: ${w.t}`,s:`${w.ck.store||'عرض حقيقي'}${w.ck.price?' '+finFmt(w.ck.price):''} · ميزانيتك تسمح`,wish:w.id}));
+ {const H=finLinkHealth(FIN.link);if(H&&H.k!=='g')L.push({k:H.k==='r'?'r':'y',ic:'🔗',t:H.t,s:H.s,lnk:1});const HI=finInvHealth(FIN.link);if(HI)L.push({k:'y',ic:'🧾',t:HI.t,s:HI.s,lnk:1})}
  {const nb=(FIN.invBox||[]).length,nw=invWait().length;if(nb)L.push({k:'y',ic:'🧾',t:`${nb} فاتورة وصلت من البريد`,s:'راجعها واحفظها في أرشيف الفواتير',go:'inv'});if(nw)L.push({k:'b',ic:'⏰',t:`${nw} شراء بانتظار فاتورته`,s:'أضف صورتها إلى أرشيف الفواتير',go:'inv'})}
  if(FIN.inboxN&&!S.aiOn)L.push({k:'b',ic:'📥',t:`${FIN.inboxN} رسالة بنكية تنتظر`,s:'تُقرأ عند تفعيل الذكاء',go:''});
  const ord={r:0,y:1,b:2};return L.sort((a,b)=>ord[a.k]-ord[b.k])}
-function finAlRow(x){return `<div class="fal ${x.k}"><span class="fali">${x.ic}</span><span class="falt" ${x.ob?`data-act="fn_ob_ed" data-id="${x.ob}"`:x.dis?`data-act="fn_dis" data-id="${x.dis}"`:x.stf?`data-act="st_for" data-a="${x.stf}"`:x.acc?`data-act="fn_acc" data-id="${x.acc}"`:x.go?`data-act="al_go" data-g="${x.go}"`:x.wish?`data-act="wish_ed" data-id="${x.wish}"`:''}><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x.ob?`<button class="tbp" data-act="fn_ob_paid" data-id="${x.ob}">✓ دُفع</button>`:''}</div>`}
+function finAlRow(x){return `<div class="fal ${x.k}"><span class="fali">${x.ic}</span><span class="falt" ${x.ob?`data-act="fn_ob_ed" data-id="${x.ob}"`:x.dis?`data-act="fn_dis" data-id="${x.dis}"`:x.stf?`data-act="st_for" data-a="${x.stf}"`:x.acc?`data-act="fn_acc" data-id="${x.acc}"`:x.lnk?`data-act="fn_link"`:x.go?`data-act="al_go" data-g="${x.go}"`:x.wish?`data-act="wish_ed" data-id="${x.wish}"`:''}><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x.ob?`<button class="tbp" data-act="fn_ob_paid" data-id="${x.ob}">✓ دُفع</button>`:''}</div>`}
 function sheetFinAlerts(){const L=finAlerts();
  openSheet(`<div class="hd"><h2>🔔 التنبيهات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${L.length?`<div class="card falc">${L.map(finAlRow).join('')}</div>`:`<div class="emp"><div class="emi">🔔</div><b>لا تنبيهات الآن</b><p>تظهر هنا المدفوعات القريبة والمتأخرة، وتجاوز الميزانية، ونقص الرصيد قبل الاستحقاق.</p></div>`}
@@ -426,7 +443,7 @@ async function finCalAdd(L,to){if(!L.length)return 0;
 function finNotify(){try{const R=finSet().rem;if(!R.push||!window.Notification||Notification.permission!=='granted'||!navigator.serviceWorker)return;const k=new Date().toDateString();if(localStorage.getItem('finNt')===k)return;
  const now=Date.now(),L=FIN.ob.filter(o=>finDated(o)&&o.due<now+((o.remind||0)+1)*864e5),sq=finSalAsk();const pq=!sq&&finSpecAsk();if(pq){localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('🗓️ الإدارة المالية',{body:`راتبك ينزل ${pq.dd===1?'غداً':pq.dd===0?'اليوم':'بعد يومين'}: هل توجد التزامات خاصة بهذا الشهر؟ اذكرها لأرتّبها وتُستقطع عند نزوله`,icon:'icon-192.png',tag:'fin'}));return}if(sq){localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('💼 الإدارة المالية',{body:`صباح الخير يا يحيى، هل استلمت راتب ${sq.mo}؟ افتح الإدارة المالية وأكّد بنقرة`,icon:'icon-192.png',tag:'fin'}));return}if(!L.length)return;const late=L.filter(o=>o.due<now-864e5).length;
  localStorage.setItem('finNt',k);navigator.serviceWorker.ready.then(r=>r.showNotification('💰 الإدارة المالية',{body:(()=>{const td=L.filter(o=>o.due<=new Date().setHours(23,59,59,999));return td.length?`هل سدّدت ${td.length===1?'«'+td[0].title+'»':td.length+' دفعات'} اليوم؟ افتح الإدارة المالية وأكّد بنقرة`:`${L.length} من مدفوعاتك مستحقة قريباً${late?'، منها '+late+' متأخرة':''}`})(),icon:'icon-192.png',tag:'fin'}))}catch(e){}}
-function finAfterLoad(){finNotify();if(!FIN.pulled){FIN.pulled=1;finInboxPull()}finTipLoad();finMonthly();wishAuto();invBoxPull().then(()=>{if((FIN.invBox||[]).length&&S.tab==='fin')render()})}
+function finAfterLoad(){finRevLoad();if(!FIN.linkT){FIN.linkT=1;finLinkLoad().then(()=>{if(S.tab==='fin')render()})}finNotify();if(!FIN.pulled){FIN.pulled=1;finInboxPull()}finTipLoad();finMonthly();wishAuto();invBoxPull().then(()=>{if((FIN.invBox||[]).length&&S.tab==='fin')render()})}
 /* الحسابات */
 function finAccHTML(){const A0=finAccs().filter(a=>!FIN.ent||a.ent===FIN.ent);
  const has=A0.filter(a=>!finOwe(a)).map(finAccBal).filter(v=>v!=null),owe=A0.filter(finOwe).map(finAccBal).filter(v=>v!=null);
@@ -918,3 +935,20 @@ Object.assign(A,{fq_cam:()=>{closeSheet();finObxPick()},fq_ob:()=>sheetFinOb(nul
    if(!FIN_OUT.some(c=>c[0]===r.cat))r.cat=FIN_OUT[0][0];if(await finPut('fin_ob',r)){FIN.ob.push(r);saved.push(r);n++}}
   FIN.obx=null;closeSheet();render();toast(n?'حُفظ '+(n>1?n+' التزامات':'الالتزام')+' ✓':'تعذّر الحفظ');
   const R=F.rem;if(saved.length&&R.auto&&(R.cal==='google'||R.cal==='icloud')){const k=await finCalAdd(saved.filter(o=>!o.meta.nodue),R.cal);if(k)toast('وأُضيفت إلى التقويم مع التنبيه ✓')}}});
+
+/* حالة الربط: آخر وصول وآخر فحص للبريد (v2.27) */
+async function finLinkLoad(){try{const {data}=await sb.rpc('fin_link_status');FIN.link=data||null}catch(e){FIN.link=null}return FIN.link}
+function finAgo(t){if(!t)return 'لم يصل شيء بعد';const m=Math.round((Date.now()-new Date(t).getTime())/6e4);const w=m<60?(m<1?'الآن':'قبل '+m+' دقيقة'):m<1440?'قبل '+Math.round(m/60)+' ساعة':'قبل '+Math.round(m/1440)+' يوم';return w+' · '+nf({day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(new Date(t))}
+function finLinkHealth(L){if(!L)return null;const h=t=>t?(Date.now()-new Date(t).getTime())/36e5:1e9;
+ if(!L.last_ping)return {k:'w',t:'لم يعمل الفحص الآلي للبريد بالبرنامج الجديد بعد',s:'استبدل البرنامج في script.google.com بالجديد وشغّل الدالة setup مرة واحدة'};
+ if(h(L.last_ping)>3)return {k:'r',t:'توقّف فحص البريد منذ '+finAgo(L.last_ping).split(' · ')[0].replace('قبل ',''),s:'افتح script.google.com وشغّل الدالة setup مرة واحدة لإعادة التشغيل الآلي'};
+ return {k:'g',t:'فحص البريد يعمل كل ساعة',s:'آخر فحص '+finAgo(L.last_ping)}}
+function finInvHealth(L){if(!L||!(L.n_inv>0))return null;const h=L.last_ping_inv?(Date.now()-new Date(L.last_ping_inv).getTime())/36e5:1e9;
+ if(!L.last_ping_inv)return {t:'فواتير البريد لم تعمل بالبرنامج الجديد بعد',s:'استبدل برنامج الفواتير بالجديد من «الأرشيف ← ربط البريد» وشغّل setup مرة'};
+ if(h>30)return {t:'توقّف جلب فواتير البريد',s:'آخر فحص '+finAgo(L.last_ping_inv).split(' · ')[0]+'، شغّل setup في برنامج الفواتير'};return null}
+function finLinkCard(){const L=FIN.link;if(!L)return '';const H=finLinkHealth(L);
+ return `<div class="card fnlk ${H?H.k:''}"><b>${H?(H.k==='g'?'🟢 ':H.k==='r'?'🔴 ':'🟡 ')+esc(H.t):''}</b>${H?`<p class="spnote" style="margin:2px 0 8px">${esc(H.s)}</p>`:''}
+ <div class="fnlkr"><span>📥 آخر حركة وصلت</span><b>${esc(finAgo(L.last_tx))}${L.last_src?' ('+(L.last_src==='sms'?'رسالة نصية':'بريد')+')':''}</b></div>
+ <div class="fnlkr"><span>🧾 آخر فاتورة وصلت</span><b>${esc(finAgo(L.last_inv))}</b></div>
+ <div class="fnlkr"><span>🕘 آخر فحص لفواتير البريد</span><b>${esc(L.last_ping_inv?finAgo(L.last_ping_inv):'لم يُسجَّل بعد')}</b></div>
+ <div class="fnlkr"><span>🔢 المجموع منذ الربط</span><b>${L.n_tx||0} رسالة · ${L.n_inv||0} فاتورة</b></div></div>`}

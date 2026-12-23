@@ -34,7 +34,7 @@ function recentBooks(){const seen=new Set(),out=[];S.items.slice().sort((a,b)=>b
 function camResult(o){CAM.res=o;CAM.book=null;const B=recentBooks();
  openSheet(`<div class="hd"><h2>📷 النص المستخرج</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <p class="muted" style="margin:0 0 6px">راجع النص وصحّح ما يلزم، ثم اختر الكتاب.${/\[؟\]/.test(o.text)?' الكلمات غير المقروءة معلّمة بـ [؟].':''}</p>
- <textarea id="cam_text" class="f" rows="9" style="width:100%">${esc(o.text)}</textarea>
+ <textarea id="cam_text" class="f" rows="9" style="width:100%">${esc(o.text)}</textarea>${S.aiOn?spOrgBtn('#cam_text'):''}
  <div class="two"><div><label class="l">الصفحة</label><input id="cam_page" class="f" value="${esc(o.page||'')}" inputmode="numeric"></div><div><label class="l">الجزء</label><input id="cam_vol" class="f" value=""></div></div>
  <label class="l">الكتاب</label>${o.header?`<p class="muted" style="margin:0 0 6px">ظهر في رأس الصفحة: «${esc(o.header)}»</p>`:''}
  <div class="scroll" id="cam_books">${B.map((b,k)=>`<span class="chip" data-act="cam_book" data-k="${k}">📘 ${esc(b.t.slice(0,40))}</span>`).join('')}<span class="chip" data-act="cam_book" data-k="-1">✍️ كتاب آخر</span></div>

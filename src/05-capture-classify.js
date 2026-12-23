@@ -291,7 +291,7 @@ async function qnArchive(id,el){const i=S.items.find(x=>x.id===id);if(!i)return;
 function sheetArch(id,j){const i=S.items.find(x=>x.id===id);archProp=j;
  openSheet(`<div class="hd"><h2>أرشفة ونقل</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card"><label class="l">العنوان</label><div class="trow"><span class="emo" style="font-size:24px">${icoH(j.icon||i.icon||'')}</span><input id="a_title" class="f" value="${esc(j.title||i.title||'')}"></div>
- <label class="l" style="margin-top:10px">النص بعد التحرير</label><textarea id="a_text" class="f serif" style="min-height:220px;font-size:19px;line-height:1.9">${esc(j.text)}</textarea>
+ <label class="l" style="margin-top:10px">النص بعد التحرير</label><textarea id="a_text" class="f serif" style="min-height:220px;font-size:19px;line-height:1.9">${esc(j.text)}</textarea>${S.aiOn?spOrgBtn('#a_text'):''}
  ${mView((i.media||[]).filter(m=>m.k==='aud'))}<details class="c" style="margin-top:8px"><summary style="cursor:pointer;color:var(--muted);font-size:14px">النص الأصلي كما دوّنته</summary><div style="white-space:pre-wrap;color:var(--muted);font-size:15px;line-height:1.9;margin-top:6px">${esc(i.text)}</div></details></div>
  <div class="card"><label class="l">ينتقل إلى</label><select id="a_field" class="f">${SHELVES.map(d=>`<option ${d.n===j.field?'selected':''}>${esc(d.n)}</option>`).join('')}</select>
  <select id="a_nb" class="f" style="margin-top:8px">${nbOpts(j.field,j.notebook||'')}</select>
