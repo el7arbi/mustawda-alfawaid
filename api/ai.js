@@ -785,6 +785,18 @@ async function shelftopics(key, p) {
   return { status: 200, body: { topics, map } };
 }
 
+// اقتراح تصميم المنشور من مضمون الفائدة (v2.39)
+const PGRP = { 'شرعي': 'نص شرعي أو حديث أو آية أو فقه أو رقائق ووعظ ديني صريح', 'قانوني': 'قانون أو قضاء أو إجراءات أو حقوق وتشريع', 'إنساني': 'علم نفس أو اجتماع أو سلوك ومشاعر وعلاقات إنسانية عامة', 'مهاري': 'مهارة عملية أو إنتاجية أو تعلّم أو إدارة وتنمية ذاتية', 'فكري': 'حكمة أو فلسفة أو تأمل في الحياة والمعرفة والإنسان، أو فكرة عامة لا تخص مجالاً آخر', 'أسري': 'زواج أو أسرة أو تربية أبناء أو إرشاد أسري' };
+async function pubgrp(key, p) {
+  const t = String(p.text || '').trim().slice(0, 1800);
+  if (t.length < 10) return { status: 400, body: { error: 'النص قصير' } };
+  const sys = `أنت تختار تصميم منشور لفائدة معرفية عربية بحسب مضمون نصها لا بحسب مكتبتها. المجالات:\n${Object.entries(PGRP).map(([k, v]) => '- ' + k + ': ' + v).join('\n')}\nاختر مجالاً واحداً هو الأقرب إلى ما يفهمه القارئ من النص نفسه. أعد JSON فقط: {"g":"المجال","why":"سبب قصير في أقل من 12 كلمة"}`;
+  const { text } = await claudeOnce(key, MAIN, sys, `المكتبة: ${String(p.field || '').slice(0, 80)}\n\nالنص:\n${t}`, 200);
+  let o = null; try { const m = String(text || '').match(/\{[\s\S]*\}/); if (m) o = JSON.parse(m[0]); } catch (e) { }
+  if (!o || !PGRP[o.g]) return { status: 502, body: { error: 'رد غير مفهوم' } };
+  return { status: 200, body: { g: o.g, why: String(o.why || '').slice(0, 120) } };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const key = process.env.ANTHROPIC_API_KEY;
@@ -818,6 +830,7 @@ module.exports = async (req, res) => {
     if (mode === 'goldprice') { const o = await goldprice(key); return res.status(o.status).json(o.body); }
     if (mode === 'herecard') { const o = await herecard(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'shelftopics') { const o = await shelftopics(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'pubgrp') { const o = await pubgrp(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'tplinfer') { const o = await tplinfer(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);
     if (!content || content.length > (mode === 'lectsum' || mode === 'lectask' ? 160000 : ['ask', 'quiz', 'outline', 'csum', 'case', 'auth'].includes(mode) ? 70000 : 24000)) return res.status(400).json({ error: 'bad input' });

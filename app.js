@@ -1930,9 +1930,10 @@ function igCaption(i){const P=cardParts(i),tg=t=>'#'+String(t).trim().replace(/\
  const tags=['معين_المعرفة',i.notebook||i.field,i.topic?i.topic.split('>').pop():'','يحيى_الحربي'].filter(Boolean).map(tg);
  return [(i.title&&!P.body.startsWith(i.title)?i.title:''),P.body,cite?'📚 '+cite:'',[...new Set(tags)].join(' ')].filter(Boolean).join('\n\n').slice(0,2200)}
 function pubText(i){const b=bodyNoTitle(i).replace(YTRE,'').trim(),cit=citation(i);return (i.title?i.title+'\n\n':'')+b+(cit?'\n\n'+cit:'')}
-function pubGrpRow(i){const cur=pubGrpOf(i),own=(PREFS.pubGrp||{})[i.id];
+function pubGrpRow(i){const cur=pubGrpOf(i),own=(PREFS.pubGrp||{})[i.id],sg=pubSugOf(i);
+ const sl=sg==='wait'?`<div class="pgs">✨ يقرأ نص الفائدة ليقترح التصميم…</div>`:sg&&sg.g?(sg.g===cur?`<div class="pgs">✨ الذكاء يرى أن هذا التصميم يناسب مضمونها${sg.why?' · '+esc(sg.why):''}</div>`:`<div class="pgs on">✨ يقترح الذكاء من مضمونها: <b>${esc(pubGrpName(sg.g))}</b>${sg.why?' · '+esc(sg.why):''} <button class="btn sm" data-act="p_grp" data-g="${sg.g}" data-id="${i.id}">اعتمده</button></div>`):'';
  return `<div class="pgrp" id="p_grpw"><div class="pgh"><b>🎨 تصميم المنشور</b><span class="spnote">${own?'اخترته أنت':'تلقائي من مكتبة «'+esc(i.field||'')+'»'}</span></div>
- <div class="pgc">${PUB_GRPS.map(([k,e,n])=>`<button class="chip ${cur===k?'on':''}" data-act="p_grp" data-g="${k}" data-id="${i.id}">${e} ${n}</button>`).join('')}</div>
+ ${sl}<div class="pgc">${PUB_GRPS.map(([k,e,n])=>`<button class="chip ${cur===k?'on':''} ${sg&&sg.g===k&&cur!==k?'sug':''}" data-act="p_grp" data-g="${k}" data-id="${i.id}">${e} ${n}</button>`).join('')}</div>
  ${own?`<button class="grlnk" data-act="p_grp" data-g="" data-id="${i.id}">↺ العودة إلى التلقائي (${esc(pubGrpName(cardGrp(i.field)))})</button>`:''}</div>`}
 function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault(i)){toast('محتوى الرفوف الخاصة لا يُنشر');return}const c=SOC||{};
  const st=p=>{const s=c[p];return !s||c.err?'':s.acc?`<span class="pst ok"><bdi dir="ltr">@${esc(s.acc.username||'')}</bdi></span>`:`<span class="pst">غير مربوط · <a href="#" data-act="settings">اربطه</a></span>`};
@@ -1967,6 +1968,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault
  const ta=$('#p_x'),cnt=()=>{const t=xSplit(ta.value);const bad=t.filter(s=>xLen(s)>280).length;$('#xcnt').innerHTML=`${t.length>1?t.length+' تغريدات (افصل بينها بسطر ---)':'تغريدة واحدة'} · ${t.map(s=>xLen(s)).join(' / ')} حرفاً${bad?` · <b style="color:#ef4444">${bad} تتجاوز 280</b>`:''}`};ta.oninput=cnt;cnt();
  pubBlob=null;if(pubUrl){URL.revokeObjectURL(pubUrl);pubUrl=''}PUBUNDO=null;storyBlob=null;if(storyUrl){URL.revokeObjectURL(storyUrl);storyUrl=''}IGFMT='post';
  const gp=GIPUB;GIPUB=null;(gp?Promise.resolve(gp):drawCard(i,{jpeg:true,text:cardText(i)})).then(b=>{pubBlob=b;pubUrl=URL.createObjectURL(b);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`+(gp?'<div class="spnote">صورة مولّدة بـ Nano Banana · «حدّث البطاقة» يعيد بطاقة التطبيق</div>':'')});
+ try{pubSuggest(i)}catch(e){}
  if(sb)sb.from('social_posts').select('platform,url,created_at').eq('item_id',id).order('created_at',{ascending:false}).limit(6).then(({data})=>{const el=$('#pubprev');if(el&&data&&data.length)el.innerHTML=`<div class="card" style="padding:8px 16px">${data.map(p=>`<div class="kv"><span>نُشرت على ${p.platform==='x'?'إكس':'إنستغرام'} · ${new Date(p.created_at).toLocaleDateString('ar')}</span><span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">عرض ↗</a>`:''}</span></div>`).join('')}</div>`});
  if(!SOC)socLoad().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='النشر على المنصات'&&SOC&&!SOC.err)sheetPub(id)})}
 const FOCI=['نفسي','شرعي','فكري','أسري','اجتماعي','مهاري','قانوني'];
@@ -2583,7 +2585,7 @@ const SET_SECS=[
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
 const APP_VER='2.39';
 const CHLOG=[
-['2.39','24 ديسمبر 2026','صيانة النسخ، والفحص الأسبوعي لحدود الخطة',['🛠 إصلاح تكرار النسخ المؤرخة في درايف: يحفظ التطبيق معرّف كل نسخة ويحدّث الملف نفسه، ولا تُحفظ نسختان في وقت واحد، وتعرض قائمة الاسترجاع أحدث نسخة من كل اسم','📊 فحص أسبوعي لحدود الخطة المجانية كل أحد صباحاً من الخادم، ويصلك إشعار إذا بلغت قاعدة البيانات أو المرفقات 70%. والتنبيه في الرئيسية صار عند 70% بعد أن كان 80%','🧹 حُذفت ثلاثة جداول احتياطية مؤقتة من 22 ديسمبر بإذنك، بعد التأكد أن كل ما فيها موجود في المكتبة']],
+['2.39','24 ديسمبر 2026','اقتراح التصميم من المضمون، وتخفيف المرفقات، وتنبيهات الدفع، وصيانة النسخ',['✨ في صفحة النشر يقرأ الذكاء نص الفائدة ويقترح مجال التصميم الأنسب لمضمونها، كالحكمة الفكرية في مكتبة شرعية، فتعتمده بضغطة أو تتركه','🗜 زر «خفّف الصور الكبيرة في المخزن» في حماية البيانات: يصغّر الصور التي تتجاوز 300 كيلوبايت بعد التأكد أن أصلها الكامل في درايف بالحجم نفسه، فيقل استهلاك حد المرفقات','⚠️ رسائل «مشكلة في الفوترة» تُثبَّت في أعلى المالية وفي «يحتاج انتباهك»، ولا تُحسب حركة مالية، وتزيلها بـ«عالجتها» بعد تحديث طريقة الدفع','🛠 إصلاح تكرار النسخ المؤرخة في درايف: يحفظ التطبيق معرّف كل نسخة ويحدّث الملف نفسه، ولا تُحفظ نسختان في وقت واحد، وتعرض قائمة الاسترجاع أحدث نسخة من كل اسم','📊 فحص أسبوعي لحدود الخطة المجانية كل أحد صباحاً من الخادم، ويصلك إشعار إذا بلغت قاعدة البيانات أو المرفقات 70%. والتنبيه في الرئيسية صار عند 70% بعد أن كان 80%','🧹 حُذفت ثلاثة جداول احتياطية مؤقتة من 22 ديسمبر بإذنك، بعد التأكد أن كل ما فيها موجود في المكتبة']],
  ['2.38','23 ديسمبر 2026','اختيار تصميم المنشور بحسب المجال',['🎨 في صفحة النشر فوق صورة المنشور: «تصميم المنشور» بستة مجالات (شرعي، وقانوني، ونفسي واجتماعي، وأسري، وفكري، ومهاري). التلقائي من مكتبة الفائدة، وما تختاره يتغير فوراً ويُحفظ لتلك الفائدة، ويستعمله النشر الأسبوعي أيضاً','«↺ العودة إلى التلقائي» يرجع تصميم المكتبة','زر «🔄 حدّث المنشور» يطبّق الملاحظة داخل البطاقة والتصميم المختار']],
  ['2.37','23 ديسمبر 2026','البطاقة الرئيسة ورقة عتيقة',['📜 في الكُنّاشة صارت البطاقة الرئيسة ورقة عتيقة: حوافها بنية ذهبية تصفو حتى المنتصف، بملمس حبيبات الورق وبقعتين باهتتين، وإطار ذهبي مزدوج رفيع','أشرطة الألوان الصغيرة (مثل «صندوق الأفكار») صارت ذهبية، وأُزيل خط أزرق داكن كان حول البطاقة']],
  ['2.36','23 ديسمبر 2026','الكُنّاشة بهوية المخطوط',['📜 تصميم الكُنّاشة بروح المخطوط: ورق عاجي، وحبر بني، وعناوين بالأحمر المغري، وزخرفة وإطارات بالذهبي، وأزرار بلازوردي هادئ','✒️ خط شهرزاد للعناوين والنصوص، بأحجام أكبر قليلاً لوضوح القراءة','🖼 البطاقة الرئيسة ورقة بإطار ذهبي مزدوج ونقش النجمة الثمانية، والساعة وصندوق الوارد بالإطار نفسه','🖋 الأيقونات كلها بلون الحبر، والتبويب المفتوح بالأحمر','الشعار والعنوان في الشريط العلوي أكبر، والشعار بلون البني','الزر الرئيسي متدرج بحلقة ذهبية وظل','التعديل خاص بالكُنّاشة، ولا يمسّ التصاميم الأخرى']],
@@ -5915,7 +5917,7 @@ ${finAskBox()}
   <div class="two"><div><label class="l">النوع</label><select id="pv_k" class="f"><option value="out" ${pv.kind==='out'?'selected':''}>مصروف</option><option value="in" ${pv.kind==='in'?'selected':''}>دخل</option></select></div><div><label class="l">لمن</label><select id="pv_e" class="f">${F.ents.map(e=>`<option value="${e.id}" ${pv.ent===e.id?'selected':''}>${e.e} ${esc(finEntS(e))}</option>`).join('')}</select></div></div>
   <label class="l">البند</label><div class="chips fncat">${(pv.kind==='in'?FIN_IN:FIN_OUT).map(([c,e])=>`<button type="button" class="chip ${pv.cat===c?'on':''}" data-act="pv_cat" data-c="${esc(c)}">${e} ${esc(c)}</button>`).join('')}</div>
   <div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:2" data-act="pv_save">✓ احفظ</button><button class="btn g" style="flex:1" data-act="pv_x">إلغاء</button></div></div>`:''}
- ${finRevHTML()}
+ ${finBillHTML()}${finRevHTML()}
  ${finSumTiles(out,inc,dPct,pm)}
 
  ${!isCur&&AL.length?`<div class="sec"><span>🔔 تنبيهات</span>${AL.length>3?`<a data-act="fn_bell">الكل (${AL.length})</a>`:''}</div><div class="card falc">${AL.slice(0,3).map(finAlRow).join('')}</div>`:''}
@@ -6036,6 +6038,19 @@ function finActs(){Object.assign(A,{fn_txt:()=>{FIN.txt=!FIN.txt;render();if(FIN
  fs_save:()=>{const F=finSet();document.querySelectorAll('.fsn').forEach(i=>{const e=F.ents.find(x=>x.id===i.dataset.id);if(e&&i.value.trim())e.n=i.value.trim()});document.querySelectorAll('.fse').forEach(i=>{const e=F.ents.find(x=>x.id===i.dataset.id);if(e&&i.value.trim())e.e=i.value.trim()});F.cur=$('#fs_cur').value;prefsSave();closeSheet();render();toast('حُفظ ✓')}})}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='fn_q'){e.preventDefault();A.fn_parse()}});
 
+/* ---------- تنبيهات «مشكلة في الفوترة»: تُثبَّت في أعلى المالية ولا تُعامل حركةً مالية (v2.39) ---------- */
+const FIN_BILL=/مشكلة في (الفوترة|الدفع|طريقة الدفع)|billing problem|payment (failed|declined|problem)|update your payment|تعذّ?ر (الدفع|التجديد|تحصيل)/i;
+const finBills=()=>(Array.isArray(PREFS.finBill)?PREFS.finBill:[]).filter(b=>!b.done);
+function finBillParse(r){const t=String(r.text||''),L=t.split('\n').map(x=>x.trim()).filter(Boolean);const d=(t.match(/(20\d\d-\d\d-\d\d)/)||[])[1]||String(r.created||'').slice(0,10);
+ const ln=L.find((x,i)=>i>0&&/[0-9٠-٩]/.test(x)&&!/^(من|التاريخ):/.test(x))||L[1]||'';const am=(ln.match(/([0-9٠-٩][0-9٠-٩.,]*)\s*(د\.?إ|درهم|AED)/)||ln.match(/(AED|د\.?إ)\s*([0-9٠-٩][0-9٠-٩.,]*)/)||[]);
+ const name=ln.replace(/\(.*?\)/g,'').replace(/[0-9٠-٩][0-9٠-٩.,]*\s*(د\.?إ\.?|درهم|AED)?\s*(\/\s*شهر)?/g,'').replace(/\s*—\s*/g,' — ').replace(/[\s—-]+$/,'').trim().slice(0,70)||'اشتراك';
+ return {id:'b'+r.id,date:d,name,amt:am[1]&&/[0-9]/.test(am[1])?am[1]:(am[2]||''),src:/apple/i.test(t)?'Apple':''}}
+async function finBillPull(){try{const {data,error}=await sb.from('fin_inbox').select('id,text,created').order('id').limit(200);if(error||!data)return;const B=data.filter(r=>FIN_BILL.test(r.text||''));if(!B.length)return;
+ const cur=Array.isArray(PREFS.finBill)?PREFS.finBill:[];B.forEach(r=>{const b=finBillParse(r),k=b.name.toLowerCase();const o=cur.find(x=>x.name.toLowerCase()===k);if(o){if(b.date>o.date){o.date=b.date;o.amt=b.amt||o.amt}o.done=0}else cur.unshift(b)});
+ PREFS.finBill=cur.slice(0,30);await prefsSave();await sb.from('fin_inbox').delete().in('id',B.map(x=>x.id));if(S.tab==='fin')render()}catch(e){console.warn('fin bill',e)}}
+function finBillHTML(){const L=finBills();if(!L.length)return '';
+ return `<div class="card fbill"><div class="fnrh"><b>⚠️ مشكلة في الدفع (${L.length})</b><small>اشتراكات قد يتوقف تجديدها. حدّث طريقة الدفع${L.some(b=>b.src==='Apple')?' من حسابك في Apple على جهازك (الإعدادات ← اسمك ← الاشتراكات)':''}، ثم اضغط «عالجتها».</small></div>
+ ${L.map(b=>`<div class="fbr"><span><b>${esc(b.name)}</b><small>${b.amt?esc(b.amt)+' د.إ شهرياً · ':''}${b.date?new Date(b.date+'T12:00').toLocaleDateString('ar-AE',{day:'numeric',month:'long'}):''}</small></span><button class="btn g sm" data-act="fb_done" data-id="${b.id}">✓ عالجتها</button></div>`).join('')}</div>`}
 /* ---------- الإدارة المالية: الالتقاط الآلي والذكاء (v2.09 · المرحلتان الثانية والثالثة) ---------- */
 FIN.rev=[];FIN.chat=[];FIN.inboxN=0;
 const finKeyOf=x=>String(x.note||x.merchant||x.cat||'').toLowerCase().replace(/[0-9٠-٩#*\-_.]+/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,3).join(' ');
@@ -6045,7 +6060,7 @@ function finRevAdd(items,src,accO){const F=finSet();let n=0;items.forEach(it=>{i
 function finRevKeep(){const j=JSON.stringify(FIN.rev||[]);if(j===FIN.revJ)return;FIN.revJ=j;PREFS.finRev=JSON.parse(j);clearTimeout(FIN.revT);FIN.revT=setTimeout(()=>prefsSave(),800)}
 function finRevLoad(){if(!FIN.rev.length&&Array.isArray(PREFS.finRev)&&PREFS.finRev.length){FIN.rev=PREFS.finRev.map(r=>({...r}));FIN.revJ=JSON.stringify(FIN.rev)}}
 const FIN_MONEY=/(AED|د\.?إ|درهم|USD|\$|SAR|ر\.?س|EUR|€|GBP|£)\s*[0-9٠-٩]|[0-9٠-٩][0-9٠-٩.,]*\s*(AED|د\.?إ|درهم|USD|SAR|EUR|GBP|دولار|ريال)/i;
-async function finInboxPull(){if(!VAULT.open||!cloud||!user)return;if(!S.aiOn){try{const {count}=await sb.from('fin_inbox').select('id',{count:'exact',head:true});FIN.inboxN=count||0}catch(e){}return}try{const {data,error}=await sb.from('fin_inbox').select('*').order('id').limit(60);if(error||!data||!data.length){FIN.inboxN=0;return}
+async function finInboxPull(){if(!VAULT.open||!cloud||!user)return;await finBillPull();if(!S.aiOn){try{const {count}=await sb.from('fin_inbox').select('id',{count:'exact',head:true});FIN.inboxN=count||0}catch(e){}return}try{const {data,error}=await sb.from('fin_inbox').select('*').order('id').limit(60);if(error||!data||!data.length){FIN.inboxN=0;return}
  FIN.inboxN=data.length;const keep=data.filter(r=>r.src==='sms'||FIN_MONEY.test(r.text||''));if(!keep.length){await sb.from('fin_inbox').delete().in('id',data.map(x=>x.id));FIN.inboxN=0;return}const text=keep.map((r,i)=>`--- رسالة ${i+1} (${r.src}) ---\n${r.text}`).join('\n\n');
  const r=await aiJ('finx',{kind:'sms',text,cats:FIN_OUT.map(c=>c[0]),today:new Date().toISOString().slice(0,10)});const n=finRevAdd(r.items||[],'auto');finRevKeep();await prefsSave();
  const {error:e2}=await sb.from('fin_inbox').delete().in('id',data.map(x=>x.id));if(!e2)FIN.inboxN=0;const u=FIN.rev.filter(x=>x.unk).length;if(n)toast(u?'❓ وصل خصم لم أتعرّف عليه، هل تعرفه؟':'📥 وصلت '+n+' حركة من رسائلك، راجعها');if(S.tab==='fin')render()}catch(e){console.warn('fin inbox',e)}}
@@ -6375,7 +6390,7 @@ function finTipLocal(){const F=finSet(),T=[],mo=finMoKey(Date.now()),{out,inc,M}
 async function finTipLoad(force){const F=finSet();if(!force&&F.tip&&F.tip.d===finToday())return;if(!S.aiOn||!FIN.tx.length||FIN.tipBusy)return;FIN.tipBusy=1;if(force&&S.tab==='fin')render();
  try{const r=await aiJ('fintip',{ctx:finCtx(),today:finToday(),prev:F.tip&&F.tip.t||''});F.tip={d:finToday(),h:r.h,t:r.t};prefsSave()}catch(e){if(force)toast('تعذّرت النصيحة الآن')}FIN.tipBusy=0;if(S.tab==='fin')render()}
 function finHero(){const F=finSet(),tip=F.tip&&F.tip.d===finToday()?F.tip:finTipLocal(),AL=finAlerts(),S0=finSafeV();const nd=new Date();
- const R=[],due=finDueNow(),sq=finSalAsk(),pq=!sq&&finSpecAsk();if(pq){R.push(finSpecRow());const k=new Date().toDateString();let a='';try{a=localStorage.getItem('finSpecAsk')||''}catch(e){}if(a!==k&&!document.documentElement.classList.contains('shon')){try{localStorage.setItem('finSpecAsk',k)}catch(e){}setTimeout(()=>{if(S.tab==='fin'&&finSpecAsk())sheetFinSpec()},450)}}if(sq){R.push(finSalRow());const k=new Date().toDateString();let a='';try{a=localStorage.getItem('finSalAsk')||''}catch(e){}if(a!==k&&!document.documentElement.classList.contains('shon')){try{localStorage.setItem('finSalAsk',k);localStorage.setItem('finDueAsk',k)}catch(e){}setTimeout(()=>{if(S.tab==='fin'&&finSalAsk())sheetFinSal()},450)}}
+ const R=[],due=finDueNow(),fb=finBills();if(fb.length)R.push(`<div class="fhr fbl"><span>⚠️</span><span data-act="fb_open"><b>${fb.length===1?'مشكلة في دفع «'+esc(fb[0].name)+'»':fb.length+' اشتراكات عليها مشكلة في الدفع'}</b><small><em class="fhg">تنبيه</em> حدّث طريقة الدفع حتى لا تنقطع الخدمة</small></span></div>`);const sq=finSalAsk(),pq=!sq&&finSpecAsk();if(pq){R.push(finSpecRow());const k=new Date().toDateString();let a='';try{a=localStorage.getItem('finSpecAsk')||''}catch(e){}if(a!==k&&!document.documentElement.classList.contains('shon')){try{localStorage.setItem('finSpecAsk',k)}catch(e){}setTimeout(()=>{if(S.tab==='fin'&&finSpecAsk())sheetFinSpec()},450)}}if(sq){R.push(finSalRow());const k=new Date().toDateString();let a='';try{a=localStorage.getItem('finSalAsk')||''}catch(e){}if(a!==k&&!document.documentElement.classList.contains('shon')){try{localStorage.setItem('finSalAsk',k);localStorage.setItem('finDueAsk',k)}catch(e){}setTimeout(()=>{if(S.tab==='fin'&&finSalAsk())sheetFinSal()},450)}}
  if(due.length){const k=new Date().toDateString();if(localStorage.getItem('finDueAsk')!==k&&!document.documentElement.classList.contains('shon')){localStorage.setItem('finDueAsk',k);setTimeout(()=>{if(S.tab==='fin'&&finDueNow().length)sheetFinDue()},450)}
   const tot=due.reduce((a,o)=>a+(o.cur&&o.cur!==F.cur?0:o.amount),0);R.push(`<div class="fhr"><span>💳</span><span data-act="fn_due"><b>${due.length===1?'هل سدّدت «'+esc(due[0].title)+'»؟':'هل سدّدت '+due.length+' دفعات مستحقة؟'}</b><small><em class="fhg">سداد</em> ${finFmt(tot)}</small></span>${due.length===1?`<button data-act="fn_due_yes" data-id="${due[0].id}">✓ نعم</button>`:`<button data-act="fn_due">أكّد</button>`}</div>`)}
  if(FIN.rev.length||FIN.inboxN)R.push(`<div class="fhr"><span>📥</span><span data-act="rv_open"><b>${FIN.rev.length?FIN.rev.length+' حركة تنتظر مراجعتك':FIN.inboxN+' رسالة وصلت من البنك والبريد'}</b><small><em class="fhg">الوارد</em> ${FIN.rev.length?'احفظها بنقرة، والمكرر مستبعد':'تُقرأ تلقائياً حين يكون الذكاء مفعّلاً'}</small></span><button data-act="rv_open">راجع</button></div>`);
@@ -7831,7 +7846,7 @@ function fbCard(){const st=FB.last?'آخر نسخ: '+new Date(FB.last).toLocaleS
  ${fbRemRow()}
  ${FB.err?`<div class="spnote" style="color:#EF4444">${esc(FB.err)}</div>`:''}${prog}
  ${FB.run?'':`<button class="btn w" style="margin-top:8px" data-act="fb_go">${FB.err&&/جلسة/.test(FB.err)?'تابع النسخ':n?'🛡 احفظ البيانات وانسخ المرفقات الجديدة':'🛡 احفظ البيانات وابدأ نسخ المرفقات'}</button>`}
- ${n?'':'<p class="spnote">أبقِ التطبيق مفتوحاً أثناء النسخ الأول (قرابة 1,750 مرفقاً). وإن أُغلق أكمل من حيث توقف.</p>'}</div>`}
+ ${fzRow()} ${n?'':'<p class="spnote">أبقِ التطبيق مفتوحاً أثناء النسخ الأول (قرابة 1,750 مرفقاً). وإن أُغلق أكمل من حيث توقف.</p>'}</div>`}
 /* بطاقة واحدة لحماية البيانات (v2.35): البيانات والمرفقات في مربع واحد، والفرق بينهما في شرح مطوي */
 function snapLastTxt(){const t=+localStorage.getItem('snap_last')||0;return t?'آخر نسخة مؤرخة: '+new Date(t).toLocaleString('ar-AE',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'لا نسخة مؤرخة بعد'}
 function protectCard(){const g=!!CFG.GOOGLE_CLIENT_ID;
@@ -8059,3 +8074,44 @@ Object.assign(A,{p_grp:async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)retu
  if(d.g)PREFS.pubGrp[i.id]=d.g;else delete PREFS.pubGrp[i.id];try{prefsSave()}catch(e){}
  const w=$('#p_grpw');if(w)w.outerHTML=pubGrpRow(i);GIPUB=null;const im=$('#p_imgw');if(im)im.innerHTML='<div class="spnote">جارٍ تجهيز التصميم…</div>';
  try{await drawSlide(i)}catch(e){toast('تعذّر تحديث التصميم: '+(e.message||e))}}});
+
+/* تنبيهات مشكلة الدفع في المالية (v2.39) */
+A.fb_done=d=>{const b=(PREFS.finBill||[]).find(x=>x.id===d.id);if(!b)return;b.done=1;prefsSave();render();toast('✓ أُزيل التنبيه')};
+A.fb_open=()=>{FIN.sec='dash';render();setTimeout(()=>{const r=$('.fbill');r&&r.scrollIntoView({block:'start',behavior:'smooth'})},60)};
+
+/* اقتراح التصميم من مضمون الفائدة (v2.39): يُطلب مرة لكل فائدة ويُحفظ، والقرار لك */
+const PUB_SUG_W={};
+function pubSugOf(i){const s=(PREFS.pubSug||{})[i.id];if(s&&s.g&&s.h===pubSugHash(i))return s;return PUB_SUG_W[i.id]?'wait':null}
+const pubSugHash=i=>{const t=String(i.title||'')+String(i.text||'');let h=0;for(let k=0;k<t.length;k++)h=(h*31+t.charCodeAt(k))|0;return h};
+async function pubSuggest(i){if(!S.aiOn||!i||PUB_SUG_W[i.id]||(PREFS.pubGrp||{})[i.id])return;const s=(PREFS.pubSug||{})[i.id];if(s&&s.h===pubSugHash(i))return;
+ PUB_SUG_W[i.id]=1;const rw=()=>{const w=$('#p_grpw');if(w)w.outerHTML=pubGrpRow(i)};rw();
+ try{const r=await aiJ('pubgrp',{text:((i.title?i.title+'\n':'')+(i.text||'')).slice(0,1800),field:i.field||''});if(r&&r.g&&CARD_PALS[r.g]){PREFS.pubSug=PREFS.pubSug||{};PREFS.pubSug[i.id]={g:r.g,why:r.why||'',h:pubSugHash(i)};
+  const K=Object.keys(PREFS.pubSug);if(K.length>400)K.slice(0,K.length-400).forEach(k=>delete PREFS.pubSug[k]);try{prefsSave()}catch(e){}}}
+ catch(e){console.warn('pubgrp',e)}finally{delete PUB_SUG_W[i.id];rw()}}
+/* ---------- تخفيف صور المرفقات (v2.39) ----------
+   لا تُضغط صورة إلا إن كانت نسختها الأصلية في درايف بالحجم نفسه، فيبقى الأصل كاملاً هناك
+   وتُستبدل في المخزن نسخة أخف بالمسار نفسه، فلا يتغير شيء في الفوائد. */
+const FZ_MIN=300e3,FZ_PX=1600,FZ_Q=.8;
+const fzCands=()=>(FB.list||[]).filter(f=>/\.jpe?g$/i.test(f.n)&&f.sz>FZ_MIN&&(f.k!=='vault'||VAULT.open)).filter(f=>{const m=(FB.man||{})[f.p];return m&&m.id&&!m.cz&&m.sz===f.sz});
+async function fzShrink(blob){const b=await createImageBitmap(blob);const k=Math.min(1,FZ_PX/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close&&b.close();return await new Promise(r=>c.toBlob(r,'image/jpeg',FZ_Q))}
+async function fzDriveOk(id,sz){const r=await fetch(DF+'/'+id+'?fields=size,trashed',{headers:dh()});if(r.status===401)throw new Error('انتهت جلسة درايف');if(!r.ok)return false;const j=await r.json();return !j.trashed&&+j.size===sz}
+async function fzRun(){if(FB.run||!cloud||!user)return;FB.run=true;FB.stop=false;FB.err='';FB.done=0;FB.fail=0;FB.bytes=0;FB.total=0;FB.msg='يتهيأ…';fbPaint();let saved=0,did=0,keep=0;
+ try{await dAuth();await fbManLoad();FB.msg='يبحث عن الصور الكبيرة المنسوخة…';fbPaint();await fbScan();const P=fzCands();
+  if(!P.length){toast(fbPending().length?'لا صور كبيرة جاهزة للتخفيف بعد. أكمل نسخ المرفقات أولاً':'✓ لا صور كبيرة تحتاج تخفيفاً');return}
+  const tot=P.reduce((a,f)=>a+f.sz,0);
+  if(!confirm(`سيُخفَّف ${P.length} صورة كبيرة (${fmtMB(tot)}) في مخزن التطبيق، بتصغيرها إلى ${FZ_PX} بكسل.\n\nالأصل الكامل لكل صورة محفوظ في درايف (تأكدت من حجمه قبل التخفيف)، ولا يتغير شيء في فوائدك.\n\nهل أبدأ؟`))return;
+  FB.total=P.length;let i=0,since=0;const work=async()=>{while(i<P.length&&!FB.stop){const f=P[i++],m=FB.man[f.p];try{
+    if(!(await fzDriveOk(m.id,m.sz))){FB.fail++;continue}
+    const {data:blob,error}=await sb.storage.from('media').download(f.p);if(error)throw error;const nb=await fzShrink(blob);
+    if(nb&&nb.size<f.sz*.85){const {error:e2}=await sb.storage.from('media').update(f.p,nb,{contentType:'image/jpeg',upsert:true,cacheControl:'3600'});if(e2)throw e2;m.cz=nb.size;saved+=f.sz-nb.size;did++}else{m.cz=f.sz;keep++}
+    FB.done++;since++}catch(e){FB.fail++;if(/انتهت جلسة|401/.test(String(e.message||e))){FB.stop=true;FB.err='انتهت جلسة درايف. اضغط «خفّف الصور» لإكماله.'}}
+   FB.msg=`يخفّف ${FB.done} من ${FB.total} · وفّر ${fmtMB(saved)}${FB.fail?' · تخطّى '+FB.fail:''}`;if(since>=30){since=0;try{await fbManSave()}catch(e){}}fbPaint()}};
+  await Promise.all([work(),work()]);await fbManSave();try{localStorage.setItem('fz_saved',String((+localStorage.getItem('fz_saved')||0)+saved))}catch(e){}
+  if(USAGE)USAGE.t=0;
+  toast(FB.stop&&!FB.err?`أوقفتَ التخفيف، ووفّر ${fmtMB(saved)}`:`✓ خُفّفت ${did} صورة ووفّرت ${fmtMB(saved)}${keep?` · ${keep} لا تحتاج`:''}${FB.fail?` · تخطّى ${FB.fail}`:''}`)}
+ catch(e){FB.err=String(e.message||e);toast('تعذّر التخفيف: '+FB.err)}
+ finally{FB.run=false;FB.msg='';fbPaint()}}
+function fzRow(){const n=Object.keys(FB.man||{}).length;if(!n||FB.run)return '';const sv=+localStorage.getItem('fz_saved')||0;
+ return `<div class="fzr"><button class="btn g w" data-act="fz_go">🗜 خفّف الصور الكبيرة في المخزن</button><p class="spnote">يصغّر الصور التي تتجاوز 300 كيلوبايت ونُسخ أصلها إلى درايف، فيقل استهلاك المرفقات من حد الخطة.${sv?' وفّر حتى الآن '+fmtMB(sv)+'.':''}</p></div>`}
+Object.assign(A,{fz_go:()=>fzRun()});

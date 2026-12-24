@@ -42,7 +42,7 @@ function fbCard(){const st=FB.last?'آخر نسخ: '+new Date(FB.last).toLocaleS
  ${fbRemRow()}
  ${FB.err?`<div class="spnote" style="color:#EF4444">${esc(FB.err)}</div>`:''}${prog}
  ${FB.run?'':`<button class="btn w" style="margin-top:8px" data-act="fb_go">${FB.err&&/جلسة/.test(FB.err)?'تابع النسخ':n?'🛡 احفظ البيانات وانسخ المرفقات الجديدة':'🛡 احفظ البيانات وابدأ نسخ المرفقات'}</button>`}
- ${n?'':'<p class="spnote">أبقِ التطبيق مفتوحاً أثناء النسخ الأول (قرابة 1,750 مرفقاً). وإن أُغلق أكمل من حيث توقف.</p>'}</div>`}
+ ${fzRow()} ${n?'':'<p class="spnote">أبقِ التطبيق مفتوحاً أثناء النسخ الأول (قرابة 1,750 مرفقاً). وإن أُغلق أكمل من حيث توقف.</p>'}</div>`}
 /* بطاقة واحدة لحماية البيانات (v2.35): البيانات والمرفقات في مربع واحد، والفرق بينهما في شرح مطوي */
 function snapLastTxt(){const t=+localStorage.getItem('snap_last')||0;return t?'آخر نسخة مؤرخة: '+new Date(t).toLocaleString('ar-AE',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'لا نسخة مؤرخة بعد'}
 function protectCard(){const g=!!CFG.GOOGLE_CLIENT_ID;

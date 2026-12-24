@@ -287,9 +287,10 @@ function igCaption(i){const P=cardParts(i),tg=t=>'#'+String(t).trim().replace(/\
  const tags=['معين_المعرفة',i.notebook||i.field,i.topic?i.topic.split('>').pop():'','يحيى_الحربي'].filter(Boolean).map(tg);
  return [(i.title&&!P.body.startsWith(i.title)?i.title:''),P.body,cite?'📚 '+cite:'',[...new Set(tags)].join(' ')].filter(Boolean).join('\n\n').slice(0,2200)}
 function pubText(i){const b=bodyNoTitle(i).replace(YTRE,'').trim(),cit=citation(i);return (i.title?i.title+'\n\n':'')+b+(cit?'\n\n'+cit:'')}
-function pubGrpRow(i){const cur=pubGrpOf(i),own=(PREFS.pubGrp||{})[i.id];
+function pubGrpRow(i){const cur=pubGrpOf(i),own=(PREFS.pubGrp||{})[i.id],sg=pubSugOf(i);
+ const sl=sg==='wait'?`<div class="pgs">✨ يقرأ نص الفائدة ليقترح التصميم…</div>`:sg&&sg.g?(sg.g===cur?`<div class="pgs">✨ الذكاء يرى أن هذا التصميم يناسب مضمونها${sg.why?' · '+esc(sg.why):''}</div>`:`<div class="pgs on">✨ يقترح الذكاء من مضمونها: <b>${esc(pubGrpName(sg.g))}</b>${sg.why?' · '+esc(sg.why):''} <button class="btn sm" data-act="p_grp" data-g="${sg.g}" data-id="${i.id}">اعتمده</button></div>`):'';
  return `<div class="pgrp" id="p_grpw"><div class="pgh"><b>🎨 تصميم المنشور</b><span class="spnote">${own?'اخترته أنت':'تلقائي من مكتبة «'+esc(i.field||'')+'»'}</span></div>
- <div class="pgc">${PUB_GRPS.map(([k,e,n])=>`<button class="chip ${cur===k?'on':''}" data-act="p_grp" data-g="${k}" data-id="${i.id}">${e} ${n}</button>`).join('')}</div>
+ ${sl}<div class="pgc">${PUB_GRPS.map(([k,e,n])=>`<button class="chip ${cur===k?'on':''} ${sg&&sg.g===k&&cur!==k?'sug':''}" data-act="p_grp" data-g="${k}" data-id="${i.id}">${e} ${n}</button>`).join('')}</div>
  ${own?`<button class="grlnk" data-act="p_grp" data-g="" data-id="${i.id}">↺ العودة إلى التلقائي (${esc(pubGrpName(cardGrp(i.field)))})</button>`:''}</div>`}
 function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault(i)){toast('محتوى الرفوف الخاصة لا يُنشر');return}const c=SOC||{};
  const st=p=>{const s=c[p];return !s||c.err?'':s.acc?`<span class="pst ok"><bdi dir="ltr">@${esc(s.acc.username||'')}</bdi></span>`:`<span class="pst">غير مربوط · <a href="#" data-act="settings">اربطه</a></span>`};
@@ -324,6 +325,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault
  const ta=$('#p_x'),cnt=()=>{const t=xSplit(ta.value);const bad=t.filter(s=>xLen(s)>280).length;$('#xcnt').innerHTML=`${t.length>1?t.length+' تغريدات (افصل بينها بسطر ---)':'تغريدة واحدة'} · ${t.map(s=>xLen(s)).join(' / ')} حرفاً${bad?` · <b style="color:#ef4444">${bad} تتجاوز 280</b>`:''}`};ta.oninput=cnt;cnt();
  pubBlob=null;if(pubUrl){URL.revokeObjectURL(pubUrl);pubUrl=''}PUBUNDO=null;storyBlob=null;if(storyUrl){URL.revokeObjectURL(storyUrl);storyUrl=''}IGFMT='post';
  const gp=GIPUB;GIPUB=null;(gp?Promise.resolve(gp):drawCard(i,{jpeg:true,text:cardText(i)})).then(b=>{pubBlob=b;pubUrl=URL.createObjectURL(b);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`+(gp?'<div class="spnote">صورة مولّدة بـ Nano Banana · «حدّث البطاقة» يعيد بطاقة التطبيق</div>':'')});
+ try{pubSuggest(i)}catch(e){}
  if(sb)sb.from('social_posts').select('platform,url,created_at').eq('item_id',id).order('created_at',{ascending:false}).limit(6).then(({data})=>{const el=$('#pubprev');if(el&&data&&data.length)el.innerHTML=`<div class="card" style="padding:8px 16px">${data.map(p=>`<div class="kv"><span>نُشرت على ${p.platform==='x'?'إكس':'إنستغرام'} · ${new Date(p.created_at).toLocaleDateString('ar')}</span><span>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">عرض ↗</a>`:''}</span></div>`).join('')}</div>`});
  if(!SOC)socLoad().then(()=>{const h=$('#sheet .hd h2');if(h&&h.textContent==='النشر على المنصات'&&SOC&&!SOC.err)sheetPub(id)})}
 const FOCI=['نفسي','شرعي','فكري','أسري','اجتماعي','مهاري','قانوني'];
