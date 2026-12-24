@@ -248,7 +248,7 @@ function qnList(){const q=S.items.filter(isQuick).slice().reverse();if(!q.length
  <div class="qnf"><span class="qnd">← ${qnDest(i.id)}</span><span class="qna"><button class="qib" data-act="qn_cp" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="qn_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button><button class="btn s" data-act="qn_arch" data-id="${i.id}">${ic('spark')} أرشفة ونقل</button></span></div></div>`).join('')}${q.length>6?`<div class="spnote" style="text-align:center">و${q.length-6} أخرى في صندوق الأفكار › ${QN_NB}</div>`:''}`}
 function qnBox(){return `<div class="card qn qcl"><button class="qclb" data-act="qc_open"><span>⚡</span><span>اكتب ما يجول في ذهنك: فكرة، مهمة، موعد، قسط…</span></button>
  <div class="qcls"><button class="qclx" data-act="qc_open_mic" aria-label="تكلّم">${ic('mic')}</button><button class="qclx" data-act="qc_open_cam" aria-label="صورة">📷</button></div></div>
- <div id="qnlist">${qnList()}</div>`}
+ ${qcShareBar()}<div id="qnlist">${qnList()}</div>`}
 function qnRefresh(){const el=$('#qnlist');if(el){el.innerHTML=qnList();hydrate(el)}}
 function qnWire(){hydrate($('#qnlist'));const t=$('#qn_t');if(!t)return;t.oninput=()=>{S.qdraft=t.value;t.style.height='auto';t.style.height=Math.min(260,t.scrollHeight)+'px'};
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();A.qn_save()}};t.onfocus=()=>{S.qfocus=1};t.onblur=()=>{if(t.isConnected)S.qfocus=0};if(t.value)t.oninput();if(S.qfocus){t.focus();const n=t.value.length;t.setSelectionRange(n,n)}}

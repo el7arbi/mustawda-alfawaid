@@ -15,8 +15,9 @@ function qcNow(){const d=new Date(),W=['الأحد','الاثنين','الثلا
 function qcWhen(w,def){if(!w)return null;const m=String(w).match(/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?$/);if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3],m[4]?+m[4]:(def||9),m[5]?+m[5]:0,0,0);return {d,time:!!m[4]}}
 
 function sheetQC(o){o=o||{};if(o.ctx!==undefined)QC.ctx=o.ctx;if(o.reset){QC={text:'',img:null,res:null,busy:'',ctx:QC.ctx,pend:null,imgPath:''}}
+ if(o.src){const it=S.items.find(i=>i.id===o.src);if(it){QC={text:String(it.text||'').trim(),img:null,res:null,busy:'',ctx:null,pend:null,imgPath:'',src:it.id,srcUsed:0}}}
  const ai=S.aiOn;
- openSheet(`<div class="hd"><h2>⚡ الالتقاط السريع</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ openSheet(`<div class="hd"><h2>${QC.src?'📲 من المشاركة':'⚡ الالتقاط السريع'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card qcbox"><textarea id="qc_x" class="qcx" rows="4" placeholder="اكتب ما يجول في ذهنك كيفما كان: فكرة، مهمة، موعد، تذكير، قسط، مصروف، فائدة، خاطرة…">${esc(QC.text||'')}</textarea>
   <div id="qc_img">${qcImgHTML()}</div>
   <div class="qcb"><button class="qmic ${REC?'on':''}" data-act="qc_mic" aria-label="تكلّم">${ic('mic')}</button><button class="qcam" data-act="qc_cam" aria-label="صورة">📷</button><span class="qhint" id="qc_h">${esc(QC.busy||'')}</span></div></div>
@@ -24,7 +25,7 @@ function sheetQC(o){o=o||{};if(o.ctx!==undefined)QC.ctx=o.ctx;if(o.reset){QC={te
  <div class="qcrow"><button class="btn g" data-act="qc_raw">📥 احفظ دون تصنيف</button><a class="lnk" data-act="qc_full">✍️ المحرر الكامل</a></div>
  <div id="qc_res">${qcResHTML()}</div>
  <input type="file" id="qc_file" accept="image/*" hidden>`);
- const t=$('#qc_x');t.oninput=()=>{QC.text=t.value;S.qdraft=t.value};if(!QC.res&&!o.cam)setTimeout(()=>{try{t.focus()}catch(e){}},200);
+ const t=$('#qc_x');t.oninput=()=>{QC.text=t.value;if(!QC.src)S.qdraft=t.value};if(QC.src&&S.aiOn&&!QC.res&&QC.text)setTimeout(()=>qcGo(),120);if(!QC.res&&!o.cam)setTimeout(()=>{try{t.focus()}catch(e){}},200);
  t.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();ai?A.qc_go():A.qc_raw()}};
  const f=$('#qc_file');f.onchange=async()=>{const x=f.files&&f.files[0];f.value='';if(!x)return;const b=await compressImg(x);if(QC.img&&QC.img.url)URL.revokeObjectURL(QC.img.url);QC.img={blob:b,url:URL.createObjectURL(b)};QC.imgPath='';const w=$('#qc_img');if(w)w.innerHTML=qcImgHTML();if(S.aiOn&&!QC.res)A.qc_go()};
  if(o.cam)f.click();if(o.mic)setTimeout(()=>A.qc_mic(),150)}
@@ -81,7 +82,8 @@ async function qcVoice(blob,type,dur){if(dur<1)return;const ext=/mp4|aac|m4a/.te
 
 /* التنفيذ */
 async function qcImgUp(){if(!QC.img)return null;if(QC.imgPath)return QC.imgPath;const path=`${user.id}/${uid()}.jpg`;const {error}=await sb.storage.from('media').upload(path,QC.img.blob,{contentType:'image/jpeg',upsert:false,cacheControl:'31536000'});if(error)throw new Error(error.message);QC.imgPath=path;return path}
-function qcNoteItem(x){const nat=x.k==='idea'?'idea':x.k==='kh'?'kh':x.k==='fw'||x.k==='sum'?'fw':natGuess(x.body||x.t,{degree:'فكرة | خاطرة'});const it=fix({text:x.body||x.t,title:x.t||autoTitle(x.body||''),icon:x.k==='sum'?'📝':'',field:'صندوق الأفكار',notebook:QN_NB,degree:'فكرة | خاطرة',source_app:'quick',nat:nat==='task'?'kh':nat});return it}
+function qcNoteItem(x){if(QC.src&&!QC.srcUsed){const o=S.items.find(i=>i.id===QC.src);if(o){const nat=x.k==='idea'?'idea':x.k==='kh'?'kh':x.k==='fw'||x.k==='sum'?'fw':natGuess(x.body||x.t,{degree:'فكرة | خاطرة'});QC.srcUsed=1;
+  Object.assign(o,{text:x.body||x.t||o.text,title:x.t||o.title||autoTitle(x.body||''),notebook:QN_NB,degree:'فكرة | خاطرة',source_app:'quick',nat:nat==='task'?'kh':nat});o.__reuse=1;return o}}const nat=x.k==='idea'?'idea':x.k==='kh'?'kh':x.k==='fw'||x.k==='sum'?'fw':natGuess(x.body||x.t,{degree:'فكرة | خاطرة'});const it=fix({text:x.body||x.t,title:x.t||autoTitle(x.body||''),icon:x.k==='sum'?'📝':'',field:'صندوق الأفكار',notebook:QN_NB,degree:'فكرة | خاطرة',source_app:'quick',nat:nat==='task'?'kh':nat});return it}
 async function qcCal(x,remind){const w=qcWhen(x.when,remind?9:10);if(!w){toast('حدد اليوم');return null}const start=w.d,all=!remind&&!w.time;
  const ev={title:(remind?'🔔 ':'')+(x.t||'تذكير'),start,allDay:all,dur:remind?5:(+x.dur||60),alarm:remind?'0':'30',rrule:x.rr||'',notes:x.body&&x.body!==x.t?x.body:'',url:''};
  if(!CALST&&cloud&&user)try{await calStatus()}catch(e){}const T=calTargets().map(t=>t[0]);let to=localStorage.getItem('calTarget')||'';if(!T.includes(to)||to==='file')to=T.find(t=>t!=='file')||'file';
@@ -90,7 +92,7 @@ async function qcCal(x,remind){const w=qcWhen(x.when,remind?9:10);if(!w){toast('
 async function qcExec(i){const x=qcSync(i);if(!x||x.st)return true;
  if(x.k==='fin_ob'&&!(VAULT.open&&FIN.loaded)){if(!VAULT.open){QC.pend=i;sheetVault();return false}await finLoad();if(!FIN.loaded){toast('تعذّر فتح المالية');return false}}
  try{let msg='';
-  if(QC_NOTE.has(x.k)){if(!(x.body||x.t)){toast('النص فارغ');return false}const it=qcNoteItem(x);const p=await qcImgUp().catch(()=>null);if(p&&!QC.imgUsed){it.media=[{k:'img',p,n:'صورة الالتقاط',s:QC.img.blob.size}];QC.imgUsed=1}S.items.push(it);save();try{qnClassify(it.id)}catch(e){}msg='حُفظ'+(x.k==='note'?'ت':'')+' في صندوق الالتقاط'}
+  if(QC_NOTE.has(x.k)){if(!(x.body||x.t)){toast('النص فارغ');return false}const it=qcNoteItem(x);const p=await qcImgUp().catch(()=>null);if(p&&!QC.imgUsed){it.media=[{k:'img',p,n:'صورة الالتقاط',s:QC.img.blob.size}];QC.imgUsed=1}if(it.__reuse)delete it.__reuse;else S.items.push(it);save();try{qnClassify(it.id)}catch(e){}msg='حُفظ'+(x.k==='note'?'ت':'')+' في صندوق الالتقاط'}
   else if(x.k==='task'){const w=qcWhen(x.when,23);const it=fix({text:x.body||x.t,title:x.t||autoTitle(x.body||''),field:'صندوق الأفكار',notebook:TASK_NB,nat:'task',task:{st:'todo',due:w?(w.time?w.d.getTime():new Date(w.d.getFullYear(),w.d.getMonth(),w.d.getDate()).getTime()):0,time:!!(w&&w.time)}});S.items.push(it);save();msg='أُضيفت إلى «المهام»'+(w?' · '+nf({weekday:'long',day:'numeric',month:'long'}).format(w.d):'')}
   else if(x.k==='remind'||x.k==='event'){msg=await qcCal(x,x.k==='remind');if(!msg)return false}
   else if(x.k==='fin_out'||x.k==='fin_in'){if(!(x.amt>0)){toast('اكتب المبلغ');return false}const d=(x.when||qcYmd(new Date())).slice(0,10);
@@ -102,7 +104,12 @@ async function qcExec(i){const x=qcSync(i);if(!x||x.st)return true;
   x.st='done';x.msg=msg;return true}
  catch(e){toast('تعذّر التنفيذ: '+e.message);return false}}
 function qcAfter(){qcPaint();const R=QC.res||[];if(R.length&&R.every(x=>x.st)){const n=R.filter(x=>x.st==='done').length;QC.text='';S.qdraft='';const t=$('#qc_x');if(t)t.value='';if(QC.img&&QC.img.url)URL.revokeObjectURL(QC.img.url);QC.img=null;const w=$('#qc_img');if(w)w.innerHTML='';
-  setTimeout(()=>{const R2=QC.res;if(R2===R){closeSheet();QC.res=null;QC.imgPath='';QC.imgUsed=0;render();toast(n?'✓ نُفّذ '+(n===1?'أمر واحد':n+' أمور'):'تُرك كل شيء')}},n?1100:300)}}
+  const src=QC.src;if(src){qcShareDone(src);QC.src=null}
+  setTimeout(()=>{const R2=QC.res;if(R2===R){closeSheet();QC.res=null;QC.imgPath='';QC.imgUsed=0;render();toast(n?'✓ نُفّذ '+(n===1?'أمر واحد':n+' أمور'):'تُرك كل شيء');if(src){const nx=qcShares()[0];if(nx)setTimeout(()=>sheetQC({src:nx.id}),700)}}},n?1100:300)}}
+/* المشاركات النصية الواردة من اختصار iOS: تمر بالالتقاط السريع عند فتح التطبيق (v2.41) */
+const qcShares=()=>{const D=new Set(PREFS.qcDone||[]);return S.items.filter(i=>i.source_app==='share'&&i.field==='صندوق الأفكار'&&i.notebook==='للفرز'&&!D.has(i.id)&&String(i.text||'').trim()).sort((a,b)=>(a.created||0)-(b.created||0))};
+function qcShareDone(id){PREFS.qcDone=(PREFS.qcDone||[]).filter(x=>x!==id).concat([id]).slice(-400);try{prefsSave()}catch(e){}}
+function qcShareBar(){if(!S.aiOn)return '';const L=qcShares();if(!L.length)return '';return `<button class="qcsh" data-act="qc_shares"><span>📲</span><span><b>وصل من المشاركة (${L.length})</b><small>${esc(String(L[0].text).replace(/\s+/g,' ').slice(0,70))}${L.length>1?' …':''}</small></span><span class="qcshg">افهمها ✨</span></button>`}
 function qcRaw(){const t=$('#qc_x');QC.text=(t?t.value:QC.text||'').trim();if(!QC.text&&!QC.img){toast('اكتب شيئاً أولاً');return}
  QC.res=[{k:'note',t:QC.text?autoTitle(QC.text):'صورة',body:QC.text||'صورة من الالتقاط السريع',why:''}];qcExec(0).then(ok=>{if(ok)qcAfter()})}
 
@@ -111,7 +118,7 @@ function qcRaw(){const t=$('#qc_x');QC.text=(t?t.value:QC.text||'').trim();if(!Q
 
 /* الصوت عبر المسجّل الموحد */
 Object.assign(A,{
- qc_open:()=>sheetQC(),new_full:()=>{const c=S.tab==='lib'&&hereCtx();sheetCapture(null,c||undefined)},qc_open_mic:()=>sheetQC({mic:1}),qc_open_cam:()=>sheetQC({cam:1}),
+ qc_open:()=>sheetQC(),qc_shares:()=>{const nx=qcShares()[0];if(nx)sheetQC({src:nx.id});else toast('لا مشاركات جديدة')},new_full:()=>{const c=S.tab==='lib'&&hereCtx();sheetCapture(null,c||undefined)},qc_open_mic:()=>sheetQC({mic:1}),qc_open_cam:()=>sheetQC({cam:1}),
  qc_go:()=>qcGo(),qc_raw:()=>qcRaw(),
  qc_mic:()=>{if(!REC){if(!cloud||!user){toast('الصوت يحتاج تسجيل الدخول');return}REC_TO=qcVoice}qnRec()},
  qc_cam:()=>{const f=$('#qc_file');if(f)f.click()},
