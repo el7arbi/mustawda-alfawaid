@@ -101,8 +101,27 @@ function applyEdits(){(PREFS.libDel||[]).forEach(n=>{const k=SHELVES.findIndex(d
  Object.entries(PREFS.nbDel||{}).forEach(([lib,arr])=>{const d=SHELVES.find(x=>x.n===lib);if(d)d.nb=d.nb.filter(n=>!(arr||[]).includes(n))});
  Object.assign(SHELF_E,PREFS.nbE||{});SHELVES.forEach(d=>d.nb.forEach(n=>{NB2LIB[n]=NB2LIB[n]||d.n}))}
 applyPrefs();applyEdits();libOrderApply();
-async function prefsLoad(){if(!cloud||!user)return;try{const {data,error}=await sb.from('user_prefs').select('data').maybeSingle();if(error)throw error;if(data&&data.data){PREFS=Object.assign({libs:[],shelves:{},subs:{}},data.data);try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs();applyEdits();libOrderApply()}}catch(e){console.warn('prefs',e)}}
-async function prefsSave(){try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}if(!cloud||!user)return;const {error}=await sb.from('user_prefs').upsert({user_id:user.id,data:PREFS,updated_at:new Date().toISOString()});if(error)toast('حُفظ على هذا الجهاز فقط: '+error.message)}
+/* المزامنة بالدمج لا بالاستبدال (v2.48 بعد المراجعة المستقلة):
+   - كل حفظ يضع علامة «تعديل لم يُرفع» تُزال عند نجاح الرفع.
+   - عند السحب: إن كان في الجهاز تعديل لم يُرفع دُمجت السحابة معه ثم رُفع الناتج، وإلا أُخذت نسخة السحابة.
+   - عند الرفع: إن تغيّرت السحابة من جهاز آخر منذ آخر مزامنة جُلبت ودُمجت قبل الرفع.
+   - الدمج: الكائنات تُدمج مفتاحاً مفتاحاً (فسجل الأيام والعادات يجتمع من الجهازين)، وعند التعارض تغلب نسخة هذا الجهاز، والقوائم تؤخذ من هذا الجهاز كما هي. */
+const prIsObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+function prefsMerge(base,over){if(!prIsObj(base)||!prIsObj(over))return over===undefined?base:over;const o=Object.assign({},base);Object.keys(over).forEach(k=>{o[k]=prIsObj(base[k])&&prIsObj(over[k])?prefsMerge(base[k],over[k]):over[k]});return o}
+const prPend=v=>{try{if(v===undefined)return localStorage.getItem('prefsPend')==='1';v?localStorage.setItem('prefsPend','1'):localStorage.removeItem('prefsPend')}catch(e){return false}};
+const prAt=v=>{try{if(v===undefined)return localStorage.getItem('prefsAt')||'';localStorage.setItem('prefsAt',v)}catch(e){return ''}};
+function prefsApplyAll(){try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs();applyEdits();libOrderApply()}
+async function prefsLoad(){if(!cloud||!user)return;try{const {data,error}=await sb.from('user_prefs').select('data,updated_at').maybeSingle();if(error)throw error;
+ if(data&&data.data){if(prPend()){PREFS=Object.assign({libs:[],shelves:{},subs:{}},prefsMerge(data.data,PREFS));prAt(data.updated_at||'');prefsApplyAll();prefsSave()}
+  else{PREFS=Object.assign({libs:[],shelves:{},subs:{}},data.data);prAt(data.updated_at||'');prefsApplyAll()}}
+ else if(prPend())prefsSave()}catch(e){console.warn('prefs',e)}}
+let prBusy=false,prAgain=false;
+async function prefsSave(){prPend(1);try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}if(!cloud||!user)return;if(prBusy){prAgain=true;return}prBusy=true;
+ try{const q=await sb.from('user_prefs').select('updated_at').maybeSingle();if(q.error)throw q.error;const remote=q.data&&q.data.updated_at||'';
+  if(remote&&Date.parse(remote)!==Date.parse(prAt()||0)){const f=await sb.from('user_prefs').select('data,updated_at').maybeSingle();if(f.error)throw f.error;if(f.data&&f.data.data){PREFS=Object.assign({libs:[],shelves:{},subs:{}},prefsMerge(f.data.data,PREFS));try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}}}
+  const at=new Date().toISOString();const {error}=await sb.from('user_prefs').upsert({user_id:user.id,data:PREFS,updated_at:at});if(error)throw error;prAt(at);if(!prAgain)prPend(0)}
+ catch(e){toast('حُفظ على هذا الجهاز، ويُرفع عند عودة الاتصال: '+(e.message||e))}
+ finally{prBusy=false;if(prAgain){prAgain=false;prefsSave()}}}
 const LIB_COLS=['#F472B6','#F59E0B','#10B981','#38BDF8','#8B5CF6','#EF4444','#14B8A6','#E879F9'];
 function sheetNewLib(){openSheet(`<div class="hd"><h2>مكتبة جديدة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card"><label class="l" style="margin-top:0">اسم المكتبة</label><input id="nl_n" class="f" placeholder="مثل: التربية الإعلامية">
@@ -339,7 +358,7 @@ async function login(signup){
 }
 function authMsg(t,err){const el=$('#a_msg');if(el){el.textContent=t;el.style.display='block';el.style.borderColor=err?'#f87171':'#34d399'}else toast(t)}
 async function resendConf(){const email=$('#a_email').value.trim();if(!email){authMsg('اكتب بريدك أولاً',true);return}const r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin}});authMsg(r.error?(/rate|security/i.test(r.error.message)?'انتظر دقيقة ثم أعد المحاولة.':r.error.message):'أُعيد إرسال رسالة التأكيد إلى '+email+'.',!!r.error)}
-async function logout(){await sb.auth.signOut();user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
+async function logout(){/* تسجيل الخروج يمسح بيانات النمو والإعدادات من الجهاز بعد رفع ما لم يُرفع، ويبقيها إن تعذّر الرفع حتى لا تضيع (v2.48) */try{if(prPend())await prefsSave()}catch(e){}await sb.auth.signOut();if(!prPend()){try{['prefs','prefsAt'].forEach(k=>localStorage.removeItem(k))}catch(e){}PREFS={libs:[],shelves:{},subs:{}}}user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
 /* ---------- AI (via /api/ai) ---------- */
 async function probeAI(){try{const r=await fetch('/api/ai');const j=await r.json();S.aiOn=!!(j&&j.configured&&cloud&&user)}catch(e){S.aiOn=false}}
 /* إذا خرج التطبيق إلى الخلفية أثناء طلب الذكاء قطع iOS الاتصال («Load failed»)؛ نعيد المحاولة تلقائياً عند العودة */

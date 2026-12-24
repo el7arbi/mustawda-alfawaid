@@ -46,6 +46,6 @@ Object.assign(A,{
 /* عند إغلاق وضع التسبيح تُحدَّث البطاقة والنسبة */
 {const _cs=closeSheet;closeSheet=function(){const was=!!TS_CUR&&$('#sheet')&&$('#sheet').classList.contains('tssh');try{$('#sheet').classList.remove('tssh')}catch(e){}const r=_cs.apply(this,arguments);if(was){TS_CUR=null;clearTimeout(TS_SV);prefsSave();setTimeout(()=>{if(S.tab==='grow'||S.tab==='home')render()},60)}return r}}
 /* بلوغ عدد ذكر واحد في اليوم بند من بنود محاسبة اليوم، ابتداءً من يوم تفعيل العداد */
-{const _dp=grDayPct;grDayPct=function(t){const r=_dp(t),G=grSt(),d=grD(t);if(!G.tsStart||d<G.tsStart)return r;const T=tsSt(),C=T.c[d]||{};
+{const _dp=grDayPct;grDayPct=function(t){const r=_dp(t),d=grD(t),T=tsSt(),st=Object.keys(T.c||{}).sort()[0];if(!st||d<st||(!r&&d<grD()))return r;const C=T.c[d]||{};
  const ok=Object.keys(C).some(id=>{const i=+id.slice(1),g=TS_C[i]||+(T.g[id]||0);return g?C[id]>=g:C[id]>=33})?1:0;const k=(r?r.k:0)+ok,n=(r?r.n:0)+1;return {k,n,p:n?Math.round(k*100/n):100}}}
-{const _wc=wirdCard;wirdCard=function(){const G=grSt();if(!G.tsStart&&WIRD.d){G.tsStart=grD();prefsSave()}return _wc.apply(this,arguments)}}
+/* بداية احتساب المسبحة = أول يوم سُجّل فيه عدّ، فلا يكتب العرض شيئاً (v2.48) */

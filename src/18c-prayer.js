@@ -22,7 +22,7 @@ function prLoc(){let L=null;try{L=JSON.parse(localStorage.getItem('prLoc')||'nul
  if(L&&L.tz===tz)return L;const z=Z||PR_TZ['Asia/Dubai'];return {lat:z[1],lng:z[2],tz,cc:Z?z[0]:'xx',name:Z?z[3]:(typeof tzInfo==='function'?tzInfo(tz).name:tz),auto:true}}
 function prMethodKey(L){return (L&&L.cc&&PR_M[L.cc])?L.cc:'xx'}
 let PR_TICK=0;
-function prayerCard(){{const G0=grSt();if(!G0.prStart){G0.prStart=grD();prefsSave()}}const L=prLoc(),mk=prMethodKey(L),now=Date.now(),T=prTimes(now,L.lat,L.lng,mk),G=grLog(grD(now));G.pr=G.pr||{};
+function prayerCard(){const L=prLoc(),mk=prMethodKey(L),now=Date.now(),T=prTimes(now,L.lat,L.lng,mk),G=grLogR(grD(now));G.pr=G.pr||{};
  const five=PR_NAMES.filter(x=>x[0]!=='sunrise');let nx=five.find(x=>T[x[0]]>now);let nxT=nx?T[nx[0]]:prTimes(now+DAY,L.lat,L.lng,mk).fajr;if(!nx)nx=five[0];
  const left=Math.max(0,nxT-now),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4),hm=x=>new Date(x).toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'}),hs=x=>new Intl.DateTimeFormat('ar-AE',{hour:'numeric',minute:'2-digit'}).formatToParts(new Date(x)).filter(q=>q.type!=='dayPeriod').map(q=>q.value).join('').trim();
  clearTimeout(PR_TICK);PR_TICK=setTimeout(()=>{if(S.tab==='grow'&&!S.grSec&&!document.querySelector('#sheet.on'))render()},Math.min(60e3,left+1500));
@@ -45,7 +45,6 @@ function prAuto(){try{let L=null;try{L=JSON.parse(localStorage.getItem('prLoc')|
 Object.assign(A,{
  pr_cfg:()=>sheetPrCfg(),pr_geo:()=>prGeo(false),
  pr_log:d=>{const L=grLog(grD());L.pr=L.pr||{};L.pr[d.k]=L.pr[d.k]?0:1;if(!L.pr[d.k])delete L.pr[d.k];prefsSave();render()}});
-/* الصلوات الخمس جزء من محاسبة اليوم */
-{const _dp=grDayPct;grDayPct=function(t){const r=_dp(t),G=grSt(),d=grD(t);if(!G.prStart||d<G.prStart)return r;const L=grLog(d),pr=L.pr||{},k5=['fajr','dhuhr','asr','maghrib','isha'].filter(k=>pr[k]).length;const k=(r?r.k:0)+k5,n=(r?r.n:0)+5;return {k,n,p:n?Math.round(k*100/n):100}}}
+/* الصلوات الخمس تُسجَّل في بطاقتها ولا تدخل في نسبة الإنجاز (قرار يحيى بعد المراجعة المستقلة، v2.48) */
 {const _gd=grDash;grDash=function(){const h=_gd(),i=h.indexOf('<div class="card grhero"');return i<0?h:h.slice(0,i)+prayerCard()+h.slice(i)}}
 setTimeout(prAuto,2500);

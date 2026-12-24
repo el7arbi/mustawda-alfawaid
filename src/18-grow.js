@@ -12,25 +12,29 @@ const GR_SP=[['fard','🕌','الصلوات الخمس في وقتها','cnt','�
  ['smt','🌙','صيام الاثنين والخميس','chk','',0,'mt'],['sbd','🌙','صيام الأيام البيض','chk','',0,'bd'],['sdq','💚','صدقة','chk','',0,'d'],['dua','🤲','دعاء للوالدين','chk','',0,'d']];
 const GR_SP_DEF=['fard','am','pm','witr','kahf','sdq'];
 const GR_EV={
- woop:'التباين الذهني مع خطط «إذا… فسأفعل» (WOOP): أثر إيجابي في السلوكيات الصحية (g = 0.28) في مراجعة تحليلية (Cross & Sheffield, 2019)، وخطط «إذا… فسأفعل» وحدها أثرها متوسط إلى كبير في بلوغ الأهداف (d = .65، 94 اختباراً؛ Gollwitzer & Sheeran, 2006).',
+ woop:'التباين الذهني مع خطط «إذا… فسأفعل» (WOOP): أثر إيجابي في السلوكيات الصحية (g = 0.28) في مراجعة تحليلية (Cross & Sheffield, 2019)، وخطط «إذا… فسأفعل» أظهرت أثراً متوسطاً إلى كبير في مراجعة 2006 (d = .65، 94 اختباراً؛ Gollwitzer & Sheeran)، والمراجعة الأوسع (642 اختباراً؛ Sheeran et al., 2024) وجدت آثاراً صغيرة إلى متوسطة تختلف باختلاف نوع النتيجة.',
  why:'الهدف المنسجم مع قيمك يُبذل فيه جهد أدوم ويُبلغ أكثر، ويعود بنفع أكبر على الرضا (Sheldon & Elliot, 1999).',
- hab:'متوسط تكوّن العادة 66 يوماً، وتراوح بين 18 و254 يوماً، وتفويت يوم واحد لا يضر (Lally et al., 2010). وابدأ صغيراً بعد عادة ثابتة، وكافئ نفسك فوراً (Fogg, Tiny Habits).',
+ hab:'المدة التي تصير فيها العادة تلقائية تتفاوت كثيراً بين الناس: وسيطها في دراسة لالي نحو 66 يوماً، وتراوحت بين 18 و254 يوماً، وتفويت يوم واحد لم يُضعفها (Lally et al., 2010). وابدأ صغيراً بعد عادة ثابتة، وكافئ نفسك فوراً (Fogg, Tiny Habits).',
  sp:'«أحبُّ الأعمال إلى الله أدومها وإن قلّ» (البخاري 6464، ومسلم 783): فالقليل الدائم يُقدَّم على الكثير المنقطع.',
  rev:'كلما زادت متابعة التقدّم زاد بلوغ الأهداف، ويزيد الأثر إذا سُجّلت المتابعة (Harkin et al., 2016، 138 دراسة). وقال عمر رضي الله عنه: «حاسبوا أنفسكم قبل أن تُحاسَبوا» (ابن الجوزي، القصاص والمذكرين).',
- jr:'كتابة النِّعم أسبوعياً رفعت التفاؤل والرضا عن الحياة (Emmons & McCullough, 2003)، والكتابة التعبيرية أثرها صغير لكنه ثابت (Guo, 2023: g = −0.12).'};
+ jr:'كتابة النِّعم أسبوعياً رفعت التفاؤل والرضا عن الحياة (Emmons & McCullough, 2003)، والكتابة الحرة عن المواقف الصعبة أثرها صغير في تخفيف الضغط (Guo, 2023).'};
 const grD=(t)=>ymd(t||Date.now());
 function grSt(){PREFS.grow=PREFS.grow||{};const G=PREFS.grow;G.goals=G.goals||[];G.habits=G.habits||[];G.log=G.log||{};G.revs=G.revs||[];G.cfg=G.cfg||{};{const D={revDay:5,evH:21,rem:true,revRem:true,grat:'w'};for(const k in D)if(!(k in G.cfg))G.cfg[k]=D[k]}
  if(!G.sp){G.sp=GR_SP.map(([id,ic,t,kind,unit,tgt,sc])=>({id,ic,t,kind,unit,tgt,sc,on:GR_SP_DEF.includes(id)}))}
  G.kh=G.kh||{on:false,cur:1,end:'',start:''};return G}
 function grLog(d){const G=grSt(),k=d||grD();G.log[k]=G.log[k]||{h:{},s:{}};G.log[k].h=G.log[k].h||{};G.log[k].s=G.log[k].s||{};return G.log[k]}
-function grSave(){const G=grSt(),ks=Object.keys(G.log).sort();if(ks.length>420)ks.slice(0,ks.length-420).forEach(k=>delete G.log[k]);prefsSave()}
+function grSave(){const G=grSt();Object.keys(G.log).forEach(k=>{const L=G.log[k];if(grLogEmpty(L)&&Object.keys(L).every(x=>['h','s'].includes(x)))delete G.log[k]});const ks=Object.keys(G.log).sort();if(ks.length>420)ks.slice(0,ks.length-420).forEach(k=>delete G.log[k]);prefsSave()}
 function grHij(t){try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(new Date(t));return {d:+f.find(x=>x.type==='day').value,m:+f.find(x=>x.type==='month').value}}catch(e){return {d:0,m:0}}}
 function grHijAr(t){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long'}).format(new Date(t))}catch(e){return ''}}
-function grDue(x,t){const d=new Date(t||Date.now()),wd=d.getDay();if(x.sc==='fri')return wd===5;if(x.sc==='mt')return wd===1||wd===4;if(x.sc==='bd'){const h=grHij(d);return h.d>=13&&h.d<=15}if(x.sc==='w')return (x.days||[]).includes(wd);return true}
+function grDue(x,t){const d=new Date(t||Date.now()),wd=d.getDay();if(x.created){const c=Date.parse(x.created);if(c&&grD(d.getTime())<grD(c))return false}if(x.archAt&&grD(d.getTime())>=x.archAt)return false;if(x.sc==='fri')return wd===5;if(x.sc==='mt')return wd===1||wd===4;if(x.sc==='bd'){const h=grHij(d);return h.d>=13&&h.d<=15}if(x.sc==='w')return (x.days||[]).includes(wd);return true}
 const grSpOn=t=>grSt().sp.filter(x=>x.on&&grDue(x,t));
-const grHabOn=t=>grSt().habits.filter(h=>!h.arch&&grDue(h,t));
+const grHabOn=t=>grSt().habits.filter(h=>(!h.arch||(h.archAt&&grD(t||Date.now())<h.archAt))&&grDue(h,t));
 const grSpDone=(x,L)=>x.kind==='cnt'?(+L.s[x.id]||0)>=(+x.tgt||1):!!L.s[x.id];
-function grDayPct(t){const L=grLog(grD(t)),sp=grSpOn(t),hb=grHabOn(t);const n=sp.length+hb.length;if(!n)return null;const k=sp.filter(x=>grSpDone(x,L)).length+hb.filter(h=>L.h[h.id]===1).length,sk=hb.filter(h=>L.h[h.id]===-1).length;return {k,n:n-sk,p:n-sk?Math.round(k*100/(n-sk)):100}}
+/* حساب الإنجاز بأربع حالات (v2.48 بعد المراجعة): أُنجز، ولم يُنجز، وتخطٍّ مقصود، وغير مسجّل أو غير مستحق.
+   القراءة لا تكتب في السجل، واليوم الماضي الذي لم يُسجَّل فيه شيء «لا بيانات» لا «لم يُنجز»، ويوم التخطّي الكامل بلا نسبة. */
+function grLogR(d){const L=grSt().log[d]||{};return {h:L.h||{},s:L.s||{},m:L.m,pr:L.pr,w:L.w}}
+function grLogEmpty(L){return !L||(!Object.keys(L.h||{}).length&&!Object.keys(L.s||{}).length&&!L.m&&!Object.keys(L.pr||{}).length)}
+function grDayPct(t){const d=grD(t),L=grLogR(d),sp=grSpOn(t),hb=grHabOn(t);const n=sp.length+hb.length;if(!n)return null;if(d<grD()&&grLogEmpty(grSt().log[d]))return null;const k=sp.filter(x=>grSpDone(x,L)).length+hb.filter(h=>L.h[h.id]===1).length,sk=hb.filter(h=>L.h[h.id]===-1).length;if(!(n-sk))return null;return {k,n:n-sk,p:Math.round(k*100/(n-sk))}}
 function grStreak(h){let n=0,t=Date.now();const G=grSt();for(let i=0;i<400;i++){const k=grD(t-i*DAY),v=(G.log[k]&&G.log[k].h||{})[h.id];if(!grDue(h,t-i*DAY))continue;if(v===1)n++;else if(v===-1)continue;else if(i===0)continue;else break}return n}
 function grReps(h){const G=grSt();return Object.values(G.log).filter(L=>L.h&&L.h[h.id]===1).length}
 function grKh(){const K=grSt().kh;if(!K.on||!K.end)return null;const left=Math.max(0,GR_QP-(+K.cur||1)+1),days=Math.max(1,Math.ceil((new Date(K.end+'T23:59').getTime()-Date.now())/DAY)),today=+(grLog().kp||0);return {left,days,share:Math.ceil(left/days),today,pct:Math.round(((+K.cur||1)-1)*100/GR_QP)}}
@@ -48,8 +52,12 @@ function vGrow(){grSt();const sec=GR_SECS.find(x=>x[0]===S.grSec);
  if(!sec)return grDash();
  const body={goals:grGoals,hab:grHabits,sp:grSp,rev:grRev,jr:grJr}[sec[0]];
  return `<div class="sthd"><button class="ib" data-act="gr_sec" data-p="">${ic('chev')}</button><h2>${sec[1]} ${sec[2]}</h2></div>${body()}`}
-function grRevDue(){const G=grSt(),r=G.revs[0];const wd=new Date().getDay();return (!r||Date.now()-new Date(r.d+'T12:00').getTime()>5*DAY)&&(wd===+G.cfg.revDay||!r||Date.now()-new Date(r.d+'T12:00').getTime()>8*DAY)}
-function grDash(){const G=grSt(),now=Date.now(),L=grLog(),P=grDayPct(now),sp=grSpOn(now),hb=grHabOn(now),K=grKh();
+/* عمر الاستعمال بالأيام: من أول يوم فيه سجل أو هدف أو عادة (حساب لا يكتب شيئاً) */
+function grSince(){const G=grSt(),c=[...Object.keys(G.log||{})];(G.goals||[]).concat(G.habits||[]).forEach(x=>{if(x.created)c.push(String(x.created).slice(0,10))});c.sort();return c[0]||grD()}
+function grAge(){return Math.floor((Date.parse(grD()+'T12:00')-Date.parse(grSince()+'T12:00'))/DAY)}
+function grSimple(){const C=grSt().cfg||{};return C.simple!==undefined&&C.simple!==null?!!C.simple:grAge()<14}
+function grRevDue(){const G=grSt(),r=G.revs[0];if(!r&&grAge()<7)return false;const wd=new Date().getDay();return (!r||Date.now()-new Date(r.d+'T12:00').getTime()>5*DAY)&&(wd===+G.cfg.revDay||!r||Date.now()-new Date(r.d+'T12:00').getTime()>8*DAY)}
+function grDash(){const G=grSt(),now=Date.now(),L=grLogR(grD()),P=grDayPct(now),sp=grSpOn(now),hb=grHabOn(now),K=grKh();
  const goals=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop').slice(0,3);
  const hdr=`<div class="card grhero"><div class="grhd"><div><b>${esc(new Date().toLocaleDateString('ar-AE',{weekday:'long',day:'numeric',month:'long'}))}</b><small>${esc(grHijAr(now))}</small></div>${P?`<div class="grring" style="--p:${P.p}"><span>${P.p}%</span></div>`:''}</div>
   ${P?`<small class="muted">أنجزتَ اليوم ${P.k} من ${P.n}</small>`:`<small class="muted">ابدأ باختيار أورادك وعاداتك.</small>`}
@@ -61,7 +69,7 @@ function grDash(){const G=grSt(),now=Date.now(),L=grLog(),P=grDayPct(now),sp=grS
  const glC=`<div class="card"><div class="grct"><b>🎯 أهدافي</b><button class="grlnk" data-act="gr_sec" data-p="goals">الكل</button></div>${goals.length?goals.map(grGoalMini).join(''):`<button class="btn g w" data-act="gr_goalnew">＋ أضف هدفاً</button>`}</div>`;
  const h=new Date().getHours(),jrC=`<div class="card"><div class="grct"><b>📓 ${h<12?'صباحك':'خاتمة يومك'}</b><button class="grlnk" data-act="gr_sec" data-p="jr">اليوميات</button></div><div class="row" style="gap:8px;flex-wrap:wrap">
   <button class="btn g" data-act="gr_jrnew" data-k="${h<12?'am':'pm'}">${h<12?'☀️ نيّة اليوم وأهم ثلاثة أعمال':'🌙 ما الذي أحسنتُه اليوم؟'}</button><button class="btn g" data-act="gr_jrnew" data-k="gr">🙏 نِعم أشكر الله عليها</button></div></div>`;
- return `<div class="sec">🌱 النمو الشخصي</div>${hdr}${rev}${grWeekCard(now)}${grTiles(now)}<!--grT-->${spC}${hbC}${glC}${jrC}`}
+ const simp=grSimple();return `<div class="sec">🌱 النمو الشخصي</div>${hdr}${rev}${simp||grAge()<7?'':grWeekCard(now)}${simp?'':grTiles(now)}<!--grT-->${spC}${hbC}${glC}${jrC}`}
 /* لوحة النتائج: أسبوعك، وبطاقات الأقسام */
 function grWeekCard(now){const G=grSt(),wd=['ح','ن','ث','ر','خ','ج','س'],day=t=>{const P=grDayPct(t);return P?P.p:null};
  const d=[];for(let i=6;i>=0;i--){const t=now-i*DAY;d.push({t,p:day(t)})}
@@ -74,7 +82,7 @@ function grWeekCard(now){const G=grSt(),wd=['ح','ن','ث','ر','خ','ج','س'],
  <div class="grwk">${d.map((x,i)=>`<span class="${i===6?'td':''}"><i style="height:${x.p==null?4:Math.max(6,x.p)}%"></i><small>${wd[new Date(x.t).getDay()]}</small></span>`).join('')}</div>
  <div class="grtr"><small class="muted">آخر أربعة أسابيع</small><div>${wk.map((p,i)=>`<span><b>${p==null?'—':p+'%'}</b><small>${['قبل 3 أسابيع','قبل أسبوعين','الماضي','الحالي'][i]}</small></span>`).join('')}</div></div>
  <div class="grst">${st.map(x=>`<span><em class="gsi">${x[0]}</em><b>${x[2]}</b><small>${x[1]}</small></span>`).join('')}</div></section>`}
-function grTiles(now){const G=grSt(),L=grLog(),V=G.vis||{},A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop'),hb=grHabOn(now),sp=grSpOn(now),K=grKh();
+function grTiles(now){const G=grSt(),L=grLogR(grD()),V=G.vis||{},A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop'),hb=grHabOn(now),sp=grSpOn(now),K=grKh();
  const gp=A1.length?Math.round(A1.reduce((a,g)=>{const c=(g.chk||[])[0],S2=g.steps||[];return a+(c?c.p:S2.length?S2.filter(x=>x.done).length*100/S2.length:0)},0)/A1.length):0;
  const hd=hb.filter(h=>L.h[h.id]===1).length,best=G.habits.filter(h=>!h.arch).reduce((m,h)=>Math.max(m,grStreak(h)),0),spd=sp.filter(x=>grSpDone(x,L)).length;
  const due=typeof gsChkDue==='function'?A1.filter(gsChkDue).length:0,r=G.revs[0];
@@ -118,7 +126,7 @@ ${grEv('woop')}</details>
 function sheetGoalView(id){const g=grSt().goals.find(x=>x.id===id);if(!g)return;const S2=g.steps||[],d=S2.filter(x=>x.done).length;
  openSheet(`<div class="hd"><h2>🎯 ${esc(g.t)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card"><small class="muted">${esc(g.area||'')}${g.due?' · حتى '+ymdAr(new Date(g.due+'T12:00')):''}</small>${grBar(S2.length?d*100/S2.length:0)}${g.why?`<div class="kv"><span>لماذا</span><span>${esc(g.why)}</span></div>`:''}${g.out?`<div class="kv"><span>أفضل نتيجة</span><span>${esc(g.out)}</span></div>`:''}${g.obs?`<div class="kv"><span>العائق</span><span>${esc(g.obs)}</span></div>`:''}</div>
- ${(g.plans||[]).filter(p=>p.i||p.t).length?`<div class="card"><b>خطتي</b>${g.plans.filter(p=>p.i||p.t).map(p=>`<div class="grplan">إذا <b>${esc(String(p.i||"").replace(/^إذا\s*/,""))}</b> ← <b>${esc(p.t)}</b></div>`).join('')}</div>`:''}
+ ${(g.plans||[]).filter(p=>p.i||p.t).length?`<div class="card"><b>خطتي</b>${g.plans.filter(p=>p.i||p.t).map(p=>`<div class="grplan">إذا <b>${esc(String(p.i||"").replace(/^\s*إذا\s*/,""))}</b> ← <b>${esc(p.t)}</b></div>`).join('')}</div>`:''}
  <div class="card"><b>الخطوات (${d}/${S2.length})</b>${S2.map((x,i)=>`<button class="grrow ${x.done?'ok':''}" data-act="gr_step" data-id="${id}" data-i="${i}"><span class="grt"><b>${esc(x.t)}</b></span><span class="grchk">${x.done?'✓':''}</span></button>`).join('')||'<div class="spnote">لا خطوات بعد.</div>'}</div>
  <button class="btn g w" data-act="gr_goaledit" data-id="${id}">✏️ تعديل الهدف</button>`)}
 
@@ -129,7 +137,7 @@ function grHabits(){const G=grSt(),H=G.habits.filter(h=>!h.arch),now=Date.now();
  ${H.map(h=>{const r=grReps(h);return `<div class="card grhab"><div class="grct"><b>${h.ic||'🔁'} ${esc(h.t)}</b><button class="grlnk" data-act="gr_habedit" data-id="${h.id}">تعديل</button></div>
   ${h.cue?`<small class="muted">بعد أن ${esc(h.cue)} ← ${esc(h.tiny||h.t)}</small>`:''}
   <div class="grweek">${days.map(t=>{const v=(G.log[grD(t)]&&G.log[grD(t)].h||{})[h.id],due=grDue(h,t);return `<button class="${v===1?'ok':v===-1?'sk':''} ${due?'':'off'}" data-act="gr_ht" data-id="${h.id}" data-d="${grD(t)}" ${due?'':'disabled'}><small>${new Date(t).toLocaleDateString('ar-AE',{weekday:'narrow'})}</small><span>${v===1?'✓':v===-1?'⏭':''}</span></button>`}).join('')}</div>
-  <div class="kv"><span>🔥 متتالية ${grStreak(h)}</span><span>${r} من 66 تكراراً</span></div>${grBar(r*100/66)}</div>`}).join('')||'<div class="emp">لا عادات بعد.</div>'}
+  <div class="kv"><span>🔥 متتالية ${grStreak(h)}</span><span>${r} مرة منذ بدأتها</span></div></div>`}).join('')||'<div class="emp">لا عادات بعد.</div>'}
  <small class="muted">اضغط اليوم مرة: ✓ فعلتُها، ومرة ثانية: ⏭ تخطٍّ بعذر (لا يكسر السلسلة)، والثالثة تمسح.</small>
  ${G.habits.filter(h=>h.arch).length?`<details class="chg"><summary><span class="cht"><b>عادات مؤرشفة (${G.habits.filter(h=>h.arch).length})</b></span></summary>${G.habits.filter(h=>h.arch).map(h=>`<div class="kv"><span>${esc(h.t)}</span><button class="grlnk" data-act="gr_habarch" data-id="${h.id}">إعادة</button></div>`).join('')}</details>`:''}`}
 function sheetHabit(id){const h=id?grSt().habits.find(x=>x.id===id):{sc:'d',days:[0,1,2,3,4,5,6]};if(!h)return;const wd=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -146,7 +154,7 @@ function sheetHabit(id){const h=id?grSt().habits.find(x=>x.id===id):{sc:'d',days
  ${id?`<button class="btn g w" style="margin-top:8px" data-act="gr_habarch" data-id="${id}">📦 أرشفة العادة</button>`:''}`)}
 
 /* الجانب الروحي */
-function grSp(){const G=grSt(),L=grLog(),on=G.sp.filter(x=>x.on),K=grKh(),now=Date.now();
+function grSp(){const G=grSt(),L=grLogR(grD()),on=G.sp.filter(x=>x.on),K=grKh(),now=Date.now();
  const wk=[...Array(7)].map((_,i)=>now-(6-i)*DAY);
  return `${grEv('sp')}
  <div class="card"><b>اليوم</b>${grSpOn(now).map(x=>grSpRow(x,L)).join('')||'<div class="spnote">لا أوراد مجدولة اليوم.</div>'}</div>
@@ -218,7 +226,7 @@ Object.assign(A,{
  gr_habnew:()=>sheetHabit(''),gr_habedit:d=>sheetHabit(d.id),
  gr_habsave:d=>{const t=$('#gh_t').value.trim();if(!t){toast('اكتب العادة أولاً');return}const G=grSt();let h=d.id?G.habits.find(x=>x.id===d.id):null;if(!h){h={id:uid(),created:new Date().toISOString()};G.habits.push(h)}
   Object.assign(h,{t,cue:$('#gh_cue').value.trim(),tiny:$('#gh_tiny').value.trim(),ic:$('#gh_ic').value.trim()||'🔁',sc:$('#gh_sc').value,at:($('#gh_at')||{}).value||'',days:[...document.querySelectorAll('.gh_wd:checked')].map(x=>+x.value)});grSave();closeSheet();render();toast('✓ حُفظت العادة')},
- gr_habarch:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;h.arch=!h.arch;grSave();closeSheet();render()},
+ gr_habarch:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;h.arch=!h.arch;if(h.arch)h.archAt=grD();else delete h.archAt;grSave();closeSheet();render()},
  gr_spset:()=>sheetSpSet(),
  gr_spsave:()=>{const G=grSt();document.querySelectorAll('.gs_on').forEach(c=>{const x=G.sp.find(y=>y.id===c.dataset.id);if(x)x.on=c.checked});document.querySelectorAll('.gs_tg').forEach(c=>{const x=G.sp.find(y=>y.id===c.dataset.id);if(x)x.tgt=Math.max(1,+c.value||1)});
   const nt=$('#gs_nt').value.trim();if(nt)G.sp.push({id:'u'+uid().slice(0,6),ic:'🤲',t:nt,kind:'chk',unit:'',tgt:0,sc:$('#gs_nsc').value,on:true});grSave();closeSheet();render();toast('✓ حُفظت أورادك')},
@@ -252,7 +260,7 @@ function setGrowBody(){const C=grSt().cfg,wd=['الأحد','الاثنين','ا�
 
 /* إشعارات الهاتف: يُستدعى من جدولة 07c ضمن فئة «المهم» */
 function growPush(out,now){try{const G=grSt(),C=G.cfg;if(C.rem){for(let i=0;i<3;i++){const t=now+i*DAY,at=pushAt(t,+C.evH||21);if(at<now-600e3)continue;const P=i===0?grDayPct(t):{k:0,n:grSpOn(t).length+grHabOn(t).length};if(!P||!P.n||(i===0&&P.k>=P.n))continue;
-   out.push({k:'c:gr:ev:'+grD(t),cat:'imp',at,exp:pushAt(t,23,59),t:i===0?'🌱 بقي من يومك '+(P.n-P.k)+' من '+P.n:'🌱 أورادك وعاداتك لليوم',b:'القليل الدائم خير: افتح «النمو الشخصي» قبل أن ينتهي اليوم',u:'/?go=grow'})}}
+   out.push({k:'c:gr:ev:'+grD(t),cat:'imp',at,exp:pushAt(t,23,59),t:'🌱 لحظة لنفسك',b:'القليل الدائم خير: افتح «النمو الشخصي» حين يناسبك',u:'/?go=grow'})}}
   if(C.revRem){const last=G.revs[0];for(let i=0;i<8;i++){const t=now+i*DAY;if(new Date(t).getDay()!==+C.revDay)continue;if(last&&grD(t)===last.d)break;const at=pushAt(t,20);if(at<now-600e3)continue;out.push({k:'c:gr:rev:'+grD(t),cat:'imp',at,exp:pushAt(t,23,59)+DAY,t:'🧭 حان وقت مراجعة الأسبوع',b:'خمس دقائق: ما تقدّم، وما تعثّر، ومحاسبة النفس، ونِعم الأسبوع',u:'/?go=grow'});break}}}catch(e){}}
 
 const GR_HT=[['📖','القراءة','أصلّي الفجر','أقرأ صفحتين'],['🚶','المشي','أتناول العشاء','أمشي 10 دقائق'],['💧','شرب الماء','أستيقظ','أشرب كوب ماء'],['🌙','النوم مبكراً','أصلّي العشاء','أطفئ الشاشات قبل النوم بنصف ساعة'],['✍️','الكتابة','أنتهي من الفطور','أكتب فقرة واحدة'],['📞','صلة الرحم','أصلّي الجمعة','أتصل بقريب واحد'],['🏋️','تمارين القوة','أعود من الدوام','أؤدي تمريناً واحداً'],['📵','تقليل الهاتف','أدخل البيت','أضع الهاتف في مكانه']];
