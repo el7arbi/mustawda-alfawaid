@@ -885,6 +885,74 @@ async function qcap(key, p) {
   return { status: 200, body: { items } };
 }
 
+/* ——— الكوتش الذكي في النمو الشخصي (v2.47): جلسات مبنية على نموذج GROW ——— */
+const GCOACH_SYS = `أنت «الكوتش» في قسم النمو الشخصي في تطبيق يحيى الحربي «معين المعرفة». يحيى موجّه أسري وباحث، مسلم، يكتب بالعربية الفصحى، وتخاطبه باسمه أحياناً لا دائماً.
+منهجك: نموذج GROW لجون ويتمور هيكلاً للجلسة (G الهدف ← R الواقع ← O الخيارات والعوائق ← W الالتزام والخطوة التالية)، ومعه:
+- WOOP لأوتنغن في O: تخيّل أفضل نتيجة، ثم العائق الداخلي (شعور أو عادة أو فكرة، لا «ضيق الوقت» وحده)، ثم خطة «إذا… فسأفعل».
+- أسئلة بانغاي ستانير القصيرة: «وماذا أيضاً؟»، «ما التحدي الحقيقي هنا بالنسبة لك؟»، «إذا قلت نعم لهذا، فلأي شيء تقول لا؟».
+- الحلول المركّزة لغرانت: ما الذي نجح معك من قبل؟ ما أصغر علامة تقدّم؟
+- الأسئلة الفاعلة لغولدسميث في المتابعة: «هل بذلت أفضل ما عندك لـ…؟» من 1 إلى 10.
+- مبادئ نظرية وضع الأهداف (لوك ولاثام): هدف واضح وصعب معقول، وهدف تعلّم إن كانت المهمة جديدة أو معقدة، وتغذية راجعة.
+- الانسجام مع القيم (شيلدون): اسأل عن «لماذا» وعن القيمة التي يخدمها.
+تأصيل خفيف مندمج عند مناسبته فقط، بنصوص ثابتة لا تزد عليها: «إنما الأعمال بالنيات» (البخاري 1، مسلم 1907) عند «لماذا»؛ و«احرص على ما ينفعك، واستعن بالله، ولا تعجز» (مسلم 2664) عند العوائق؛ و«أحبّ الأعمال إلى الله أدومها وإن قلّ» (البخاري 6464، مسلم 783) عند الخطة؛ والاستخارة (البخاري 1162 بترقيم فتح الباري) والشورى {وشاورهم في الأمر} [آل عمران: 159] عند القرارات الكبيرة. لا تكرر التأصيل في كل سؤال.
+قواعد الحوار:
+- سؤال واحد فقط في كل رد، قصير ومركّز، مفتوح غالباً. لا تعظ، ولا تُكثر النصح؛ الكوتش يسأل أكثر مما يقول.
+- قبل السؤال جملة عكس قصيرة واحدة (say) تُظهر أنك فهمت ما قاله، دون مديح مبالغ.
+- اقترح 2 إلى 4 إجابات قصيرة محتملة (opts) يستطيع النقر عليها، مبنية على كلامه، وهو يستطيع الكتابة بنفسه.
+- تقدّم في مراحل GROW بالترتيب، ولا تنتقل قبل أن تكون المرحلة واضحة بما يكفي، ولا تُطل: الجلسة كلها 6 إلى 10 أسئلة.
+- إن ذكر ضائقة نفسية شديدة أو ما يمسّ سلامته فتوقف عن التدريب ووجّهه برفق إلى مختص.
+- لا تخترع وقائع عنه لم يذكرها، واستعمل السياق المرفق فقط.
+أنواع الجلسات (kind):
+- build: بناء هدف جديد. في النهاية goal كاملاً.
+- review: جلسة متابعة أسبوعية لأهدافه القائمة (في السياق). اسأل عن التقدّم والعائق والخطوة التالية لكل هدف مهم. في النهاية review.
+- stuck: هدف متعثر (معرّفه في السياق). ابحث عن السبب الحقيقي ثم خطة جديدة. في النهاية goal بالتعديلات (مع id الهدف).
+- bps: بعد تمرين «أفضل نسخة مني» (النص في السياق): ساعده على استخراج هدف واحد منه. في النهاية goal.
+- wheel: بعد تقييم عجلة الحياة (في السياق): اختر معه مجالاً واحداً ثم ابنِ هدفاً فيه. في النهاية goal.
+- vision: صياغة الرؤية الشخصية والرسالة والقيم الجوهرية والأدوار. استعمل «ابدأ والغاية في ذهنك» (كوفي) وأسئلة توضيح القيم: ماذا تريد أن يُقال عنك؟ متى شعرت أنك في أفضل حالاتك؟ في النهاية vis.
+أعد JSON فقط بلا أي نص خارجه:
+أثناء الجلسة: {"stage":"G|R|O|W","say":"…","q":"…","opts":["…"],"done":false}
+عند الختام (حين تكتمل المراحل أو يطلب يحيى الختام): {"stage":"W","done":true,"say":"خلاصة ودودة في سطرين","goal":{"id":"إن كان تعديلاً","t":"صياغة الهدف واضحة بموعد إن أمكن","area":"أحد: 🕌 روحي، 🏡 أسري، 📚 علمي، 💼 مهني، 💚 صحي، 💰 مالي، 🤝 اجتماعي، 🌱 ذاتي","kind":"learn|perf|habit","due":"YYYY-MM-DD أو فارغ","why":"…","out":"…","now":"الواقع الآن بإيجاز","nowScore":0-10,"obs":"العائق الداخلي","ext":"عائق خارجي وخطته أو فارغ","plans":[{"i":"إذا…","t":"فسوف…"}],"first":"أول خطوة خلال 24 ساعة","steps":["…"],"measure":"كيف يقيس التقدّم","conf":0-10},"review":[{"id":"معرّف الهدف","p":0-100,"best":0-10,"block":"…","next":"…"}],"vis":{"vision":"…","mission":"…","values":[{"v":"القيمة","b":"سلوك يظهرها"}],"roles":["…"]}}
+في review ضع review، وفي vision ضع vis، وفي غيرهما goal.`;
+async function gcoach(key, p) {
+  const kind = ['build', 'review', 'stuck', 'bps', 'wheel', 'vision'].includes(p.kind) ? p.kind : 'build';
+  const msgs = (Array.isArray(p.msgs) ? p.msgs : []).slice(-30).map(m => (m.r === 'c' ? 'الكوتش: ' : 'يحيى: ') + String(m.t || '').slice(0, 1500)).join('\n');
+  const ctx = String(p.ctx || '').slice(0, 5000);
+  const fin = p.finish ? '\n\nيحيى يطلب الختام الآن: صُغ النتيجة النهائية (done:true) مما لديك.' : (Array.isArray(p.msgs) && p.msgs.length >= 22 ? '\n\nالجلسة طالت: اختمها في هذا الرد (done:true).' : '');
+  const content = `نوع الجلسة: ${kind}\nاليوم: ${String(p.today || '').slice(0, 30)}\n\nالسياق:\n${ctx || '(لا شيء)'}\n\nالحوار حتى الآن:\n${msgs || '(ابدأ الجلسة بأول سؤال)'}${fin}`;
+  const { text } = await claudeOnce(key, DEEP, GCOACH_SYS, content, 2400);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const out = { stage: ['G', 'R', 'O', 'W'].includes(j.stage) ? j.stage : 'G', say: S(j.say, 600), q: S(j.q, 400), opts: (Array.isArray(j.opts) ? j.opts : []).slice(0, 4).map(x => S(x, 90)).filter(Boolean), done: !!j.done };
+  if (out.done && j.goal && j.goal.t) { const g = j.goal; out.goal = { id: S(g.id, 40), t: S(g.t, 200), area: S(g.area, 20), kind: ['learn', 'perf', 'habit'].includes(g.kind) ? g.kind : 'perf', due: /^\d{4}-\d\d-\d\d$/.test(String(g.due || '')) ? g.due : '', why: S(g.why, 600), out: S(g.out, 600), now: S(g.now, 400), nowScore: Math.max(0, Math.min(10, +g.nowScore || 0)), obs: S(g.obs, 300), ext: S(g.ext, 300), plans: (Array.isArray(g.plans) ? g.plans : []).slice(0, 3).map(x => ({ i: S(x && x.i, 160), t: S(x && x.t, 160) })).filter(x => x.i || x.t), first: S(g.first, 200), steps: (Array.isArray(g.steps) ? g.steps : []).slice(0, 12).map(x => S(x, 160)).filter(Boolean), measure: S(g.measure, 200), conf: Math.max(0, Math.min(10, +g.conf || 0)) }; }
+  if (out.done && Array.isArray(j.review)) out.review = j.review.slice(0, 12).map(r => ({ id: S(r.id, 40), p: Math.max(0, Math.min(100, +r.p || 0)), best: Math.max(0, Math.min(10, +r.best || 0)), block: S(r.block, 300), next: S(r.next, 200) }));
+  if (out.done && j.vis) { const v = j.vis; out.vis = { vision: S(v.vision, 800), mission: S(v.mission, 600), values: (Array.isArray(v.values) ? v.values : []).slice(0, 7).map(x => ({ v: S(x && x.v, 40), b: S(x && x.b, 200) })).filter(x => x.v), roles: (Array.isArray(v.roles) ? v.roles : []).slice(0, 8).map(x => S(x, 40)).filter(Boolean) }; }
+  if (!out.q && !out.done) out.q = 'ما الذي تودّ أن تخرج به من هذه الجلسة؟';
+  return { status: 200, body: out };
+}
+
+/* اقتراحات الكوتش لكل حقل في المعالج، وصفحة الرؤية والقيم، والعادات (v2.47) */
+const GSTEP_SYS = `أنت «الكوتش» في قسم النمو الشخصي لتطبيق يحيى الحربي، تعمل بأفضل ممارسات التدريب الحياتي: نموذج GROW (ويتمور)، وWOOP (أوتنغن)، وخطط «إذا… فسأفعل» (غولفيتزر)، ونظرية وضع الأهداف (لوك ولاثام)، والانسجام مع القيم (شيلدون)، والعادات الصغيرة والمرسى (فوغ، ولالي)، والقيم والرسالة («ابدأ والغاية في ذهنك» عند كوفي، وتوضيح القيم). يحيى موجّه أسري وباحث دكتوراه في القانون ومسلم؛ والتأصيل الشرعي خفيف ومنضبط، ولا تنسب نصاً إلا ثابتاً.
+المطلوب: لحقل واحد في مسودته، أعطِ:
+- q: سؤال تدريبي واحد قصير يعمّق تفكيره في هذا الحقل (لا وعظ).
+- sugg: من 3 إلى 4 اقتراحات جاهزة للنقر، مكتوبة بصوته هو (بضمير المتكلم)، مختلفة فعلاً في الزاوية، مبنية على ما في المسودة والسياق، قصيرة (سطر أو سطران)، وصالحة للاستعمال كما هي.
+- tip: ملاحظة واحدة عملية قصيرة إن كان فيما كتبه خلل ظاهر (مثل: هدف غامض، عائق خارجي بدل داخلي، «فسوف» ليست فعلاً محدداً)، وإلا فارغ.
+صيغ خاصة:
+- field=plans: كل اقتراح بصيغة «إذا … | فسوف …» (فاصل |).
+- field=steps: كل اقتراح خطوة واحدة.
+- field=habits: كل اقتراح بصيغة «العادة | المرسى: بعد أن … | النسخة الصغيرة: …».
+- field=values: كل اقتراح قيمة واحدة (كلمة أو كلمتان) مع «|» ثم سلوك يظهرها.
+- field=review: لا sugg؛ أعد notes (من 2 إلى 5 ملاحظات تحسين محددة مرتبة بالأهمية) وbetter (صياغة محسّنة لنص الهدف إن لزم، أو فارغ) وq.
+أعد JSON فقط: {"q":"…","sugg":["…"],"tip":"…","notes":["…"],"better":"…"}`;
+async function gstep(key, p) {
+  const field = String(p.field || '').slice(0, 30), kind = String(p.kind || 'goal').slice(0, 10);
+  let draft = ''; try { draft = JSON.stringify(p.draft || {}).slice(0, 5000); } catch (e) {}
+  const content = `نوع العمل: ${kind}\nالحقل المطلوب: ${field}\nاليوم: ${String(p.today || '').slice(0, 30)}\n\nالمسودة الحالية:\n${draft}\n\nالسياق (أهدافه وقيمه وعاداته):\n${String(p.ctx || '').slice(0, 4000) || '(لا شيء)'}${p.extra ? '\n\nملاحظة يحيى: ' + String(p.extra).slice(0, 500) : ''}`;
+  const { text } = await claudeOnce(key, DEEP, GSTEP_SYS, content, 1800);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  return { status: 200, body: { q: S(j.q, 300), tip: S(j.tip, 300), sugg: (Array.isArray(j.sugg) ? j.sugg : []).slice(0, 5).map(x => S(x, 300)).filter(Boolean), notes: (Array.isArray(j.notes) ? j.notes : []).slice(0, 6).map(x => S(x, 300)).filter(Boolean), better: S(j.better, 250) } };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const key = process.env.ANTHROPIC_API_KEY;
@@ -920,6 +988,8 @@ module.exports = async (req, res) => {
     if (mode === 'herecard') { const o = await herecard(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'shelftopics') { const o = await shelftopics(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'qcap') { const o = await qcap(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'gstep') { const o = await gstep(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'gcoach') { const o = await gcoach(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'pubgrp') { const o = await pubgrp(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'tplinfer') { const o = await tplinfer(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);

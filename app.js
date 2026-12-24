@@ -2594,8 +2594,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.46';
+const APP_VER='2.47';
 const CHLOG=[
+['2.47','24 ديسمبر 2026','النمو الشخصي منصة كوتش على نموذج GROW',['الصفحة الرئيسية للنمو الشخصي لوحة نتائج: رسالتك، ومسار تقدّمك (الأسبوع، وآخر أربعة أسابيع، والعادات والأوراد في 30 يوماً)، وبطاقات الأقسام بأرقامها','استوديو الأهداف: بناء الهدف في سبع خطوات على GROW (الهدف، فالواقع، فالخيارات والعوائق، فالالتزام)، مع WOOP وخطط «إذا… فسأفعل»، ومقياس جودة لكل هدف','الكوتش الذكي في كل خطوة: اقتراحات تنقرها، ومكان لإضافتك، ومراجعة للهدف كله، بأقوى نموذج متاح','جلسات الكوتش: هدف جديد، ومتابعة أسبوعية، وهدف متعثر، ومن عجلة الحياة، ومن تمرين «أفضل نسخة مني»، وصياغة الرؤية والرسالة والقيم','صفحة جديدة: الرؤية والرسالة والقيم والأدوار، وهرم النمو من الرؤية إلى العادات','منظومة العادات: عادة من هدف، وربط كل عادة بهدفها، واقتراحات الكوتش للمرسى والنسخة الصغيرة','المتابعة الأسبوعية لكل هدف بسؤال «هل بذلتُ أفضل ما عندي؟»، وتظهر في المراجعة الأسبوعية','صفحة «اعرف نفسك»: نقاط قوتك من التصنيف الرباعي والعشرين، وملامح شخصيتك بمقياس العوامل الخمسة القصير مع نصيحة انضباط تناسبك، وميزان مشاعرك، وخطوات «عند التعثّر»','سبعة مبادئ مبنية على الأبحاث بأدلتها، وتأصيل شرعي خفيف في مواضعه']],
 ['2.46','24 ديسمبر 2026','عداد الأذكار',['في «زاد اليوم» على بطاقة الذكر والدعاء وأذكار الليل: عداد صغير بالعدد وشريط التقدّم، ونقرة تفتح «وضع التسبيح»','وضع التسبيح: نص الذكر بخط واضح وحلقة كبيرة، والنقر في أي مكان يعدّ، مع نبضة مرئية وصوت نقرة اختياري','العدد من الحديث إن ذُكر فيه (100 للتسبيح والتهليل، و3 للكلمات الأربع)، وإلا تختار: حرّ أو 33 أو 100. وفيه «−١» والتصفير بضغطتين','العدّ يُحفظ لليوم، وبلوغ العدد يُسجَّل «قرأته» ويدخل في محاسبة اليوم']],
 ['2.45','24 ديسمبر 2026','بطاقة أوقات الصلاة',['بطاقة جديدة في النمو الشخصي فوق محاسبة اليوم: الصلوات الخمس والشروق، والصلاة القادمة مع الوقت المتبقي','الأوقات تُحسب على الجهاز بحسب موقعك، وطريقة الحساب بحسب الدولة (الإمارات بطريقة الهيئة، والسعودية أم القرى، ومصر الهيئة المصرية...)، وتتغير بتغيّر توقيت جهازك أو بزر «استعمل موقعي الحالي»','انقر الصلاة بعد أدائها فتُسجَّل وتدخل في نسبة محاسبة اليوم، دون إشعارات']],
 ['2.44','24 ديسمبر 2026','مصادر التعليم العالي، وزر أوضح',['🏛 «اسأل عن جامعتك» يبحث أيضاً في مواقع التعليم العالي الرسمية: وزارة التعليم العالي وهيئة الاعتماد ودائرة التعليم والمعرفة في الإمارات، والوزارة والمجلس الأعلى للجامعات في مصر','👁 زر القسم النشط صار بلون كتابة واضح على الأزرق الفاتح في كوكبة الغسق والليل']],
@@ -7739,8 +7740,30 @@ function grDash(){const G=grSt(),now=Date.now(),L=grLog(),P=grDayPct(now),sp=grS
  const glC=`<div class="card"><div class="grct"><b>🎯 أهدافي</b><button class="grlnk" data-act="gr_sec" data-p="goals">الكل</button></div>${goals.length?goals.map(grGoalMini).join(''):`<button class="btn g w" data-act="gr_goalnew">＋ أضف هدفاً</button>`}</div>`;
  const h=new Date().getHours(),jrC=`<div class="card"><div class="grct"><b>📓 ${h<12?'صباحك':'خاتمة يومك'}</b><button class="grlnk" data-act="gr_sec" data-p="jr">اليوميات</button></div><div class="row" style="gap:8px;flex-wrap:wrap">
   <button class="btn g" data-act="gr_jrnew" data-k="${h<12?'am':'pm'}">${h<12?'☀️ نيّة اليوم وأهم ثلاثة أعمال':'🌙 ما الذي أحسنتُه اليوم؟'}</button><button class="btn g" data-act="gr_jrnew" data-k="gr">🙏 نِعم أشكر الله عليها</button></div></div>`;
- return `<div class="sec">🌱 النمو الشخصي</div>${hdr}${rev}${spC}${hbC}${glC}${jrC}
- <div class="setlist" style="margin-top:6px">${GR_SECS.map(x=>`<button class="setrow" data-act="gr_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`}
+ return `<div class="sec">🌱 النمو الشخصي</div>${hdr}${rev}${grWeekCard(now)}${grTiles(now)}<!--grT-->${spC}${hbC}${glC}${jrC}`}
+/* لوحة النتائج: أسبوعك، وبطاقات الأقسام */
+function grWeekCard(now){const G=grSt(),wd=['ح','ن','ث','ر','خ','ج','س'],day=t=>{const P=grDayPct(t);return P?P.p:null};
+ const d=[];for(let i=6;i>=0;i--){const t=now-i*DAY;d.push({t,p:day(t)})}
+ const wk=[];for(let w=3;w>=0;w--){let s=0,n=0;for(let i=0;i<7;i++){const p=day(now-(w*7+i)*DAY);if(p!=null){s+=p;n++}}wk.push(n?Math.round(s/n):null)}
+ const cur=wk[3],prv=wk[2],dl=cur!=null&&prv!=null?cur-prv:null;
+ let hn=0,hk=0,sn=0,sk=0;for(let i=0;i<30;i++){const t=now-i*DAY,L=(G.log[grD(t)])||{h:{},s:{}};grHabOn(t).forEach(h=>{if((L.h||{})[h.id]===-1)return;hn++;if((L.h||{})[h.id]===1)hk++});grSpOn(t).forEach(x=>{sn++;if(grSpDone(x,Object.assign({h:{},s:{}},L)))sk++})}
+ const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const chkM=G.goals.reduce((a,g)=>a+(g.chk||[]).filter(c=>new Date(c.d+'T12:00')>=m0).length,0),doneN=G.goals.filter(g=>g.st==='done').length;
+ const st=[['🔁','العادات (30 يوماً)',hn?Math.round(hk*100/hn)+'%':'—'],['📿','الأوراد (30 يوماً)',sn?Math.round(sk*100/sn)+'%':'—'],['🏆','أهداف بلغتها',doneN],['📈','متابعات هذا الشهر',chkM]];
+ return `<section class="card grpath"><div class="grct"><b>📊 مسار تقدّمك</b>${cur!=null?`<small class="grdl ${dl>0?'up':dl<0?'dn':''}">هذا الأسبوع ${cur}%${dl!=null?(dl?` · ${dl>0?'▲ أعلى':'▼ أقل'} بـ${Math.abs(dl)} نقطة`:' · مثل الماضي'):''}</small>`:''}</div>
+ <div class="grwk">${d.map((x,i)=>`<span class="${i===6?'td':''}"><i style="height:${x.p==null?4:Math.max(6,x.p)}%"></i><small>${wd[new Date(x.t).getDay()]}</small></span>`).join('')}</div>
+ <div class="grtr"><small class="muted">آخر أربعة أسابيع</small><div>${wk.map((p,i)=>`<span><b>${p==null?'—':p+'%'}</b><small>${['قبل 3 أسابيع','قبل أسبوعين','الماضي','الحالي'][i]}</small></span>`).join('')}</div></div>
+ <div class="grst">${st.map(x=>`<span><em class="gsi">${x[0]}</em><b>${x[2]}</b><small>${x[1]}</small></span>`).join('')}</div></section>`}
+function grTiles(now){const G=grSt(),L=grLog(),V=G.vis||{},A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop'),hb=grHabOn(now),sp=grSpOn(now),K=grKh();
+ const gp=A1.length?Math.round(A1.reduce((a,g)=>{const c=(g.chk||[])[0],S2=g.steps||[];return a+(c?c.p:S2.length?S2.filter(x=>x.done).length*100/S2.length:0)},0)/A1.length):0;
+ const hd=hb.filter(h=>L.h[h.id]===1).length,best=G.habits.filter(h=>!h.arch).reduce((m,h)=>Math.max(m,grStreak(h)),0),spd=sp.filter(x=>grSpDone(x,L)).length;
+ const due=typeof gsChkDue==='function'?A1.filter(gsChkDue).length:0,r=G.revs[0];
+ const T=[['vis','🧭','الرؤية والقيم',V.mission||V.vision?((V.values||[]).length+' قيم'):'ابدأ هنا',V.mission?'رسالتك مكتوبة':'اكتب رؤيتك ورسالتك',V.mission?100:V.vision?50:0],
+  ['goals','🎯','الأهداف',A1.length?A1.length+' قائمة':'لا أهداف',A1.length?('متوسط التقدّم '+gp+'%'+(due?' · '+due+' للمتابعة':'')):'ابنِ أول هدف',gp],
+  ['hab','🔁','العادات',hb.length?hd+' / '+hb.length:'—',best?'🔥 أطول سلسلة '+best:'اربطها بأهدافك',hb.length?hd*100/hb.length:0],
+  ['sp','📿','الجانب الروحي',sp.length?spd+' / '+sp.length:'—',K?'الختمة '+K.pct+'%':'أورادك اليوم',sp.length?spd*100/sp.length:0],
+  ['rev','🗓','المراجعة',r?ymdAr(new Date(r.d+'T12:00')):'لم تبدأ',grRevDue()?'حان وقتها':'محاسبة النفس كل أسبوع',r?100:0],
+  ['jr','📓','اليوميات',VAULT.open?grJrItems().length+'':'🔒',VAULT.open?'تدوينة':'مقفلة بالرمز',0]];
+ return `<div class="grtiles">${T.map(x=>`<button class="grtile" data-act="gr_sec" data-p="${x[0]}"><span class="grti">${x[1]}</span><small>${esc(x[2])}</small><b>${esc(String(x[3]))}</b><em>${esc(x[4])}</em><i class="grtb"><i style="width:${Math.round(x[5])}%"></i></i></button>`).join('')}</div>`}
 function grSpRow(x,L){const v=+L.s[x.id]||0,done=grSpDone(x,L);
  if(x.kind==='cnt')return `<div class="grrow ${done?'ok':''}"><span class="gri">${x.ic}</span><span class="grt"><b>${esc(x.t)}</b><small>${v} / ${x.tgt} ${esc(x.unit||'')}</small></span><span class="grstep"><button data-act="gr_spc" data-id="${x.id}" data-n="-1" aria-label="أنقص">−</button><button data-act="gr_spc" data-id="${x.id}" data-n="1" aria-label="زد">＋</button>${+x.tgt>=10?`<button data-act="gr_spc" data-id="${x.id}" data-n="${x.tgt}" aria-label="أكملت">✓</button>`:''}</span></div>`;
  return `<button class="grrow ${done?'ok':''}" data-act="gr_spt" data-id="${x.id}"><span class="gri">${x.ic}</span><span class="grt"><b>${esc(x.t)}</b>${x.sc!=='d'?`<small>${GR_SC[x.sc]}</small>`:''}</span><span class="grchk">${done?'✓':''}</span></button>`}
@@ -7774,7 +7797,7 @@ ${grEv('woop')}</details>
 function sheetGoalView(id){const g=grSt().goals.find(x=>x.id===id);if(!g)return;const S2=g.steps||[],d=S2.filter(x=>x.done).length;
  openSheet(`<div class="hd"><h2>🎯 ${esc(g.t)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card"><small class="muted">${esc(g.area||'')}${g.due?' · حتى '+ymdAr(new Date(g.due+'T12:00')):''}</small>${grBar(S2.length?d*100/S2.length:0)}${g.why?`<div class="kv"><span>لماذا</span><span>${esc(g.why)}</span></div>`:''}${g.out?`<div class="kv"><span>أفضل نتيجة</span><span>${esc(g.out)}</span></div>`:''}${g.obs?`<div class="kv"><span>العائق</span><span>${esc(g.obs)}</span></div>`:''}</div>
- ${(g.plans||[]).filter(p=>p.i||p.t).length?`<div class="card"><b>خطتي</b>${g.plans.filter(p=>p.i||p.t).map(p=>`<div class="grplan">إذا <b>${esc(p.i)}</b> ← <b>${esc(p.t)}</b></div>`).join('')}</div>`:''}
+ ${(g.plans||[]).filter(p=>p.i||p.t).length?`<div class="card"><b>خطتي</b>${g.plans.filter(p=>p.i||p.t).map(p=>`<div class="grplan">إذا <b>${esc(String(p.i||"").replace(/^إذا\s*/,""))}</b> ← <b>${esc(p.t)}</b></div>`).join('')}</div>`:''}
  <div class="card"><b>الخطوات (${d}/${S2.length})</b>${S2.map((x,i)=>`<button class="grrow ${x.done?'ok':''}" data-act="gr_step" data-id="${id}" data-i="${i}"><span class="grt"><b>${esc(x.t)}</b></span><span class="grchk">${x.done?'✓':''}</span></button>`).join('')||'<div class="spnote">لا خطوات بعد.</div>'}</div>
  <button class="btn g w" data-act="gr_goaledit" data-id="${id}">✏️ تعديل الهدف</button>`)}
 
@@ -8108,6 +8131,354 @@ Object.assign(A,{
 {const _dp=grDayPct;grDayPct=function(t){const r=_dp(t),G=grSt(),d=grD(t);if(!G.tsStart||d<G.tsStart)return r;const T=tsSt(),C=T.c[d]||{};
  const ok=Object.keys(C).some(id=>{const i=+id.slice(1),g=TS_C[i]||+(T.g[id]||0);return g?C[id]>=g:C[id]>=33})?1:0;const k=(r?r.k:0)+ok,n=(r?r.n:0)+1;return {k,n,p:n?Math.round(k*100/n):100}}}
 {const _wc=wirdCard;wirdCard=function(){const G=grSt();if(!G.tsStart&&WIRD.d){G.tsStart=grD();prefsSave()}return _wc.apply(this,arguments)}}
+/* استوديو الأهداف والكوتش الذكي (v2.47) — مبني على نموذج GROW لويتمور (الهدف ← الواقع ← الخيارات ← الالتزام)،
+   ومعه WOOP لأوتنغن، وأسئلة بانغاي ستانير، والحلول المركّزة لغرانت، والأسئلة الفاعلة لغولدسميث، وتأصيل خفيف.
+   البيانات في PREFS.grow: goals (حقول GROW مضافة)، وwheel (عجلة الحياة)، وbps (أفضل نسخة مني)، وcoach (الجلسة الجارية). */
+const GROW_PH=[['G','الهدف','ما الذي تريده؟'],['R','الواقع','أين أنت الآن؟'],['O','الخيارات','ما الطرق والعوائق؟'],['W','الالتزام','ما الذي ستفعله، ومتى؟']];
+const GS_PR=[
+ ['clear','🎯','واضح وصعب، ومعقول','الهدف المحدد الصعب يرفع الجهد والأداء أكثر من «سأبذل جهدي». والصعوبة المعقولة تحدٍّ تصدّق أنك تقدر عليه، فإن شككت فصغّره.','بدل «أتقدّم في الرسالة»: «أنهي مسودة المبحث الأول من الباب الثاني قبل 31 يناير».','نظرية وضع الأهداف (Locke & Latham, 2002؛ 2019). وفي تحليل 141 بحثاً كان لوضع الهدف أثر صغير ثابت (d = 0.34)، أكبر حين يكون الهدف صعباً أو معلناً (Epton et al., 2017).'],
+ ['why','🧭','لماذا؟ قيمتك ونيتك','الهدف المنسجم مع قيمك واهتمامك يُبذل فيه جهد أدوم ويُبلغ أكثر، ويزيد الرضا بعد بلوغه. أما ما تسوقه توقعات الآخرين أو الشعور بالذنب فيتعثر أسرع.','«أنهي الباب لأنه علم ينفع الأسر وأحتسبه» أقوى من «لأن المشرف ينتظره».','نموذج الانسجام الذاتي (Sheldon & Elliot, 1999)، وأيّده تحليل 77 دراسة (Sezer et al., 2025). و«إنما الأعمال بالنيات» (البخاري 1، ومسلم 1907).'],
+ ['learn','📚','هدف تعلّم أم أداء؟','في المهام الجديدة أو المعقدة يكون هدف التعلّم (إتقان طريقة) أنفع من هدف الأداء (رقم ونتيجة). فإذا أتقنت الطريقة جاء الأداء.','بدل «أكتب 50 صفحة»: «أتقن منهج التحليل المقارن في ثلاثة مباحث».','Locke & Latham (2019)؛ وLatham et al. (2007) عن أهداف التعلّم في المهام المعقدة.'],
+ ['woop','🌗','الأمنية ثم العائق (WOOP)','تخيّل أفضل نتيجة، ثم واجه العائق الذي في داخلك: شعور أو عادة أو فكرة. هذا التباين يحوّل الأمنية إلى طاقة عمل أكثر من التفكير الإيجابي وحده.','«أفضل نتيجة: أناقش الرسالة مطمئناً. العائق: أؤجل حين لا أعرف من أين أبدأ».','Oettingen وGollwitzer؛ وفي تحليل 21 دراسة: g = 0.34، وأكبر حين يحاورك مرشد (Wang et al., 2021). و«احرص على ما ينفعك، واستعن بالله، ولا تعجز» (مسلم 2664).'],
+ ['ifthen','🔀','خطة «إذا… فسأفعل»','اربط الفعل بموقف محدد: وقت ومكان، أو بعد عمل معتاد، أو عند ظهور العائق نفسه. والصيغة الشرطية مع تكرارها في الذهن تقوّي أثرها.','«إذا جلستُ إلى المكتب بعد الفجر، فسأفتح ملف الفصل وأكتب 20 دقيقة».','Gollwitzer & Sheeran (2006): d = 0.65 في 94 اختباراً؛ وSheeran et al. (2024): 642 اختباراً.'],
+ ['track','📈','تابِع ودوّن','متابعة التقدّم وتسجيله من أقوى ما يرفع فرص البلوغ، ويزيد الأثر إذا دوّنته أو أطلعت عليه غيرك. واسأل نفسك: «هل بذلتُ أفضل ما عندي؟» لا «هل نجحت؟».','كل أسبوع: كم تقدّمت؟ ما الذي عطّلني؟ ما خطوتي التالية؟','Harkin et al. (2016): 138 دراسة، d = 0.40؛ والأسئلة الفاعلة عند غولدسميث (Triggers, 2015).'],
+ ['keep','🌱','القليل الدائم','الخطوة الصغيرة المستمرة أبقى من الاندفاعة المنقطعة. ابدأ بخطوة تُنجز في دقائق، ثم ارفع.','«20 دقيقة كتابة كل يوم» تفوق «يوماً كاملاً كل شهر».','«أحبّ الأعمال إلى الله أدومها وإن قلّ» (البخاري 6464، ومسلم 783).']];
+const GS_KIND={learn:['📚','هدف تعلّم','تتقن طريقة أو مهارة (أنفع في الجديد والمعقد)'],perf:['🏁','هدف أداء','نتيجة أو رقم محدد'],habit:['🔁','هدف سلوك دائم','فعل يتكرر حتى يثبت']};
+const GW_ST=[['G','الهدف'],['G','لماذا؟'],['G','أفضل نتيجة'],['R','الواقع'],['O','الخيارات والعوائق'],['W','الخطة'],['W','الالتزام']];
+const GS_WHY=[['a1','a','لأنه يعبّر عن قيمي وما أؤمن به'],['a2','a','لأنه يهمني ويثير اهتمامي'],['c1','c','لأن غيري يتوقعه مني'],['c2','c','حتى لا أشعر بالذنب أو التقصير']];
+const GS_TS={why:'وأصلِح النية: «إنما الأعمال بالنيات» (البخاري 1، ومسلم 1907).',obs:'«احرص على ما ينفعك، واستعن بالله، ولا تعجز» (مسلم 2664).',plan:'«أحبّ الأعمال إلى الله أدومها وإن قلّ» (البخاري 6464، ومسلم 783).',big:'للقرارات الكبيرة: صلاة الاستخارة (البخاري 1162 بترقيم فتح الباري)، والاستشارة: {وشاورهم في الأمر} [آل عمران: 159].'};
+function gsG(){const G=grSt();G.wheel=G.wheel||[];G.bps=G.bps||[];return G}
+/* ——— مقياس جودة الهدف ——— */
+function grGQ(g){const C=[['هدف واضح بموعد',!!(g.t&&g.t.length>=6&&g.due)],['لماذا؟ منسجم مع قيمك',!!g.why&&!(g.conc&&g.conc.c>g.conc.a)],['أفضل نتيجة متخيّلة',!!g.out],['العائق الداخلي محدد',!!g.obs],['خطة «إذا… فسأفعل»',(g.plans||[]).some(p=>p.i&&p.t)],['خطوة أولى وخطوات',(g.steps||[]).length>0],['طريقة القياس والمتابعة',!!g.measure]];
+ return {k:C.filter(c=>c[1]).length,n:C.length,miss:C.filter(c=>!c[1]).map(c=>c[0]),C}}
+function gsChkDue(g){if(g.st&&g.st!=='act')return false;const c=(g.chk||[])[0],base=c?new Date(c.d+'T12:00').getTime():new Date(g.created||Date.now()).getTime();return Date.now()-base>6.5*DAY}
+{const _m=grGoalMini;grGoalMini=function(g){const h=_m(g),q=grGQ(g),due=gsChkDue(g);const i=h.lastIndexOf('</button>');return h.slice(0,i)+`<span class="gsqrow"><small class="gsq ${q.k===q.n?'ok':''}">الجودة ${q.k}/${q.n}</small>${due?'<small class="gsdue">📈 حان موعد المتابعة</small>':''}</span>`+h.slice(i)}}
+/* ——— صفحة الأهداف: استوديو الأهداف ——— */
+function gsGrowPills(cur){return `<div class="gsgrow">${GROW_PH.map(p=>`<span class="${cur===p[0]?'on':''}"><b>${p[0]}</b><small>${p[1]}</small></span>`).join('')}</div>`}
+grGoals=function(){const G=gsG(),A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop'),D=G.goals.filter(g=>g.st==='done'),Dr=G.goals.filter(g=>g.st==='drop');
+ const ar={};A1.forEach(g=>{ar[g.area||'🌱 ذاتي']=(ar[g.area||'🌱 ذاتي']||0)+1});const dueN=A1.filter(gsChkDue).length,W=G.wheel[0];
+ return `<div class="card gshero"><b>🧑‍🏫 استوديو الأهداف</b><small class="muted">كل هدف يُبنى على نموذج GROW: الهدف، فالواقع، فالخيارات، فالالتزام.</small>${gsGrowPills('')}
+  <div class="row gsgo"><button class="btn" data-act="gw_new">🧭 أبنيه بنفسي</button><button class="btn s" data-act="gc_start" data-k="build">🤖 مع الكوتش</button></div>
+  <button type="button" class="lnk gsq2" data-act="gr_goalq">النموذج السريع (كل الحقول في شاشة واحدة)</button></div>
+ <div class="gstools">
+  <button class="card gst" data-act="gc_start" data-k="review"><span>📈</span><b>جلسة متابعة</b><small>${dueN?dueN+' هدف حان موعد متابعته':'مع الكوتش، كل أسبوع'}</small></button>
+  <button class="card gst" data-act="gc_stuckpick"><span>🧱</span><b>أنا عالق</b><small>هدف متعثر؟ نجد السبب ونعيد الخطة</small></button>
+  <button class="card gst" data-act="gs_wheel"><span>☸️</span><b>عجلة الحياة</b><small>${W?'آخر تقييم: '+ymdAr(new Date(W.d+'T12:00')):'قيّم ثمانية مجالات لتختار أين تبدأ'}</small></button>
+  <button class="card gst" data-act="gs_bps"><span>🌅</span><b>أفضل نسخة مني</b><small>تمرين كتابة يكشف ما تريده حقاً</small></button></div>
+ <details class="card gspr"><summary><b>📚 سبعة مبادئ تعمل</b><small class="muted"> · من أبحاث وضع الأهداف والتدريب</small></summary><div class="gsprl">${GS_PR.map(p=>`<button type="button" class="gsprc" data-act="gs_pr" data-k="${p[0]}"><span>${p[1]}</span><b>${esc(p[2])}</b></button>`).join('')}</div></details>
+ ${Object.keys(ar).length?`<div class="grareas">${GR_AREAS.map(a=>`<span class="${ar[a]?'on':''}">${esc(a.replace(/^\S+\s/,''))}${ar[a]?' · '+ar[a]:''}</span>`).join('')}</div><small class="muted">توزّع أهدافك القائمة على مجالات حياتك.</small>`:''}
+ ${A1.map(grGoalMini).join('')||'<div class="emp">لا أهداف قائمة بعد. ابدأ بنفسك، أو مع الكوتش.</div>'}
+ ${D.length?`<details class="chg"><summary><span class="cht"><b>✓ أهداف بلغتها (${D.length})</b></span></summary>${D.map(grGoalMini).join('')}</details>`:''}
+ ${Dr.length?`<details class="chg"><summary><span class="cht"><b>أهداف تركتها (${Dr.length})</b></span></summary>${Dr.map(grGoalMini).join('')}</details>`:''}`};
+function sheetGsPr(k){const p=GS_PR.find(x=>x[0]===k);if(!p)return;const i=GS_PR.indexOf(p);
+ openSheet(`<div class="hd"><h2>${p[1]} ${esc(p[2])}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><p class="gsp">${esc(p[3])}</p><div class="gsex"><b>مثال</b><p>${esc(p[4])}</p></div><small class="muted gsev">📖 ${esc(p[5])}</small></div>
+ <div class="row" style="gap:8px">${i>0?`<button class="btn g" style="flex:1" data-act="gs_pr" data-k="${GS_PR[i-1][0]}">‹ السابق</button>`:''}${i<GS_PR.length-1?`<button class="btn g" style="flex:1" data-act="gs_pr" data-k="${GS_PR[i+1][0]}">التالي ›</button>`:`<button class="btn" style="flex:1" data-act="gw_new">🧭 ابنِ هدفك الآن</button>`}</div>`)}
+/* ——— المعالج: أبنيه بنفسي (سبع خطوات على GROW) ——— */
+function gwFrom(g){g=g||{};return {_id:g.id||'',_s:0,t:g.t||'',area:g.area||'🌱 ذاتي',kind:g.kind||'',due:g.due||'',why:g.why||'',niyya:g.niyya||'',conc:Object.assign({},g.conc||{}),cw:Object.assign({},g.cw||{}),out:g.out||'',now:g.now||'',nowScore:g.nowScore==null?'':g.nowScore,res:g.res||'',opts:g.opts||'',obs:g.obs||'',ext:g.ext||'',plans:(g.plans&&g.plans.length?g.plans:[]).map(p=>({i:p.i||'',t:p.t||''})),first:g.first||'',stepsTx:(g.steps||[]).filter(x=>!x.done).map(x=>x.t).filter(t=>t!==g.first).join('\n'),measure:g.measure||'',conf:g.conf==null?'':g.conf,partner:g.partner||'',big:!!g.big,vals:(g.vals||[]).slice()}}
+function gwRead(){const D=S.gw;if(!D)return;const v=id=>{const e=$('#'+id);return e?e.value:null};const set=(k,id,f)=>{const x=v(id);if(x!==null)D[k]=f?f(x):x.trim()};
+ set('t','gw_t');set('due','gw_due');set('why','gw_why');set('niyya','gw_niy');set('out','gw_out');set('now','gw_now');set('res','gw_res');set('opts','gw_opts');set('obs','gw_obs');set('ext','gw_ext');set('first','gw_first');set('stepsTx','gw_steps',x=>x);set('measure','gw_meas');set('partner','gw_part');
+ if($('#gw_ns'))D.nowScore=+$('#gw_ns').value;if($('#gw_cf'))D.conf=+$('#gw_cf').value;if($('#gw_big'))D.big=$('#gw_big').checked;
+ GS_WHY.forEach(w=>{const e=$('#gw_w_'+w[0]);if(e)D.cw[w[0]]=e.checked});D.conc={a:GS_WHY.filter(w=>w[1]==='a'&&D.cw[w[0]]).length,c:GS_WHY.filter(w=>w[1]==='c'&&D.cw[w[0]]).length};
+ if($('#gw_i0')){D.plans=[0,1].map(i=>({i:(v('gw_i'+i)||'').trim(),t:(v('gw_th'+i)||'').trim()})).filter(p=>p.i||p.t)}}
+function gwTip(k){const p=GS_PR.find(x=>x[0]===k);return p?`<button type="button" class="gstip" data-act="gs_pr" data-k="${k}">${p[1]} ${esc(p[2])} ›</button>`:''}
+function sheetGW(){const D=S.gw;if(!D)return;const s=D._s,st=GW_ST[s],P=D.plans.concat([{i:'',t:''},{i:'',t:''}]).slice(0,2);let body='';
+ if(s===0)body=`<label class="l">في أي مجال من حياتك؟</label><div class="grchips">${GR_AREAS.map(a=>`<button class="grchip ${D.area===a?'on':''}" data-act="gw_area" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+  <label class="l">ما الذي تريد بلوغه؟ (اكتبه بصيغة واضحة)</label><input id="gw_t" class="f" value="${esc(D.t)}" placeholder="مثال: أنهي مسودة المبحث الأول من الباب الثاني">${gsAI('goal','t')}
+  <label class="l">ما نوعه؟</label><div class="gskind">${Object.entries(GS_KIND).map(([k,x])=>`<button type="button" class="gsk ${D.kind===k?'on':''}" data-act="gw_kind" data-v="${k}"><b>${x[0]} ${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>
+  <label class="l">متى؟ (الموعد يجعل الهدف هدفاً لا أمنية)</label><input id="gw_due" type="date" class="f" value="${esc(D.due)}">${gwTip('clear')}${gwTip('learn')}`;
+ if(s===1)body=`<label class="l">لماذا يهمك هذا الهدف؟ ما القيمة التي يخدمها؟</label><textarea id="gw_why" class="f" placeholder="مثال: لأنه علم ينفع الأسر، ولأني أحب أن أُتمّ ما بدأت">${esc(D.why)}</textarea>${gsAI('goal','why')}${gwVals(D)}
+  <label class="l">ما الذي يدفعك إليه؟ (اختر ما ينطبق بصدق)</label>${GS_WHY.map(w=>`<label class="gsck"><input type="checkbox" id="gw_w_${w[0]}" ${D.cw[w[0]]?'checked':''}> ${esc(w[2])}</label>`).join('')}
+  <small class="muted gsnote">إذا غلب «غيري يتوقعه» و«حتى لا أشعر بالذنب»، فابحث فيه عن معنى يخصك، أو أعد صياغته حتى يصير هدفك أنت.</small>
+  <label class="l">نيتي فيه</label><input id="gw_niy" class="f" value="${esc(D.niyya)}" placeholder="مثال: أبتغي به نفع الناس وبرّ والديّ"><small class="muted gsnote">🌿 ${esc(GS_TS.why)}</small>${gwTip('why')}`;
+ if(s===2)body=`<label class="l">تخيّل أنك بلغته. ما أفضل نتيجة له؟ صفها في كلمات، ثم تأمّلها لحظة.</label><textarea id="gw_out" class="f" placeholder="مثال: أقف في المناقشة مطمئناً، وأرى أثر بحثي في عمل المحاكم">${esc(D.out)}</textarea>${gsAI('goal','out')}
+  <button type="button" class="lnk" data-act="gs_bps">🌅 لا تعرف بعد؟ جرّب تمرين «أفضل نسخة مني»</button>${gwTip('woop')}`;
+ if(s===3)body=`<label class="l">أين أنت الآن من هذا الهدف؟ <b id="gw_nsv">${D.nowScore===''?3:D.nowScore}</b> من 10</label><input id="gw_ns" type="range" min="0" max="10" step="1" value="${D.nowScore===''?3:D.nowScore}" class="gsr" oninput="document.getElementById('gw_nsv').textContent=this.value">
+  <label class="l">ما الذي فعلته حتى الآن؟ وما الذي نجح معك من قبل في مثله؟</label><textarea id="gw_now" class="f">${esc(D.now)}</textarea>${gsAI('goal','now')}
+  <label class="l">ما مواردك؟ (وقت، ومهارة، وأشخاص يعينونك)</label><input id="gw_res" class="f" value="${esc(D.res)}">`;
+ if(s===4)body=`<label class="l">ما الطرق الممكنة لبلوغه؟ اكتب ثلاثاً على الأقل، ثم اسأل نفسك: «وماذا أيضاً؟»</label><textarea id="gw_opts" class="f" placeholder="طريقة في كل سطر">${esc(D.opts)}</textarea>${gsAI('goal','opts')}
+  <label class="l">العائق الذي في داخلك: ما الذي يحدث عادةً قبل أن تتوقف أو تؤجل مباشرة؟</label><textarea id="gw_obs" class="f" placeholder="شعور أو عادة أو فكرة، مثال: أشعر بثقل البداية فأفتح الجوال">${esc(D.obs)}</textarea>${gsAI('goal','obs')}
+  <label class="l">عائق خارجي (اختياري) وكيف تتعامل معه</label><input id="gw_ext" class="f" value="${esc(D.ext)}" placeholder="مثال: ضغط العمل آخر الشهر ← أقدّم الكتابة إلى الصباح"><small class="muted gsnote">🌿 ${esc(GS_TS.obs)}</small>${gwTip('woop')}`;
+ if(s===5)body=`<label class="l">خطتك «إذا… فسأفعل» (واحدة على الأقل، ويفضّل أن تكون إحداهما للعائق نفسه)</label>
+  ${P.map((p,i)=>`<div class="grif"><input class="f" id="gw_i${i}" value="${esc(p.i)}" placeholder="${i?'إذا ظهر العائق: إذا شعرتُ بـ…':'إذا… (وقت ومكان، أو بعد عمل معتاد)'}"><input class="f" id="gw_th${i}" value="${esc(p.t)}" placeholder="فسوف… (فعل تبدؤه في دقيقة)"></div>`).join('')}${gsAI('goal','plans')}
+  <div class="gscue"><small class="muted">صيغ مساعدة:</small>${['بعد أن أصلي الفجر،','إذا جلستُ إلى المكتب،','إذا شعرتُ بالتسويف،','كل يوم سبت الساعة 9،'].map(c=>`<button type="button" class="chip" data-act="gw_cue" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <label class="l">أول خطوة خلال 24 ساعة</label><input id="gw_first" class="f" value="${esc(D.first)}" placeholder="مثال: أفتح ملف الفصل وأكتب العناوين الفرعية">${gsAI('goal','first')}
+  <label class="l">الخطوات التالية (خطوة في كل سطر)</label><textarea id="gw_steps" class="f" style="min-height:80px">${esc(D.stepsTx)}</textarea>${gsAI('goal','steps')}<small class="muted gsnote">🌿 ${esc(GS_TS.plan)}</small>${gwTip('ifthen')}`;
+ if(s===6){const q=grGQ(gwGoal(true));const lo=D.conf!==''&&D.conf<7;
+  body=`<label class="l">كم تثق أنك ستنفّذ الخطة؟ <b id="gw_cfv">${D.conf===''?7:D.conf}</b> من 10</label><input id="gw_cf" type="range" min="0" max="10" step="1" value="${D.conf===''?7:D.conf}" class="gsr" oninput="document.getElementById('gw_cfv').textContent=this.value">
+  <small class="muted gsnote">${lo?'⚠️ ثقتك أقل من 7: صغّر الهدف، أو أضف عوناً، حتى تصل إلى 7 على الأقل.':'إن كانت أقل من 7 فصغّر الهدف أو أضف عوناً.'}</small>
+  <label class="l">كيف تقيس تقدّمك؟</label><input id="gw_meas" class="f" value="${esc(D.measure)}" placeholder="مثال: عدد المباحث المنجزة، أو الصفحات كل أسبوع">${gsAI('goal','measure')}
+  <label class="l">من تُطلعه على هدفك؟ (اختياري، الهدف المعلن أقوى أثراً)</label><input id="gw_part" class="f" value="${esc(D.partner)}" placeholder="مثال: المشرف، أو صديق أثق به">
+  <label class="gsck"><input type="checkbox" id="gw_big" ${D.big?'checked':''}> قرار كبير يحتاج استخارة واستشارة</label><small class="muted gsnote">🌿 ${esc(GS_TS.big)}</small>
+  <div class="card gsqc"><b>جودة الهدف: ${q.k} من ${q.n}</b>${grBar(q.k*100/q.n)}${q.C.map(c=>`<small class="${c[1]?'ok':'no'}">${c[1]?'✓':'○'} ${esc(c[0])}</small>`).join('')}</div>${gsAI('goal','review')}${gwTip('track')}`}
+ openSheet(`<div class="hd"><h2>🧭 ${D._id?'تعديل الهدف':'هدف جديد'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${gsGrowPills(st[0])}<div class="gwsteps">${GW_ST.map((x,i)=>`<i class="${i<s?'d':i===s?'on':''}"></i>`).join('')}</div>
+ <div class="gwhd"><small>الخطوة ${s+1} من ${GW_ST.length} · ${st[0]}</small><b>${esc(st[1])}</b></div>${body}
+ <div class="row gwnav">${s?'<button class="btn g" data-act="gw_prev">‹ السابق</button>':''}${s<GW_ST.length-1?'<button class="btn" data-act="gw_next">التالي ›</button>':'<button class="btn" data-act="gw_save">✓ احفظ الهدف</button>'}</div>
+ ${s<GW_ST.length-1&&D.t?'<button type="button" class="lnk gwskip" data-act="gw_save">احفظه الآن وأكمل لاحقاً</button>':''}`)}
+function gwGoal(dry){const D=S.gw,G=grSt();let g=D._id?G.goals.find(x=>x.id===D._id):null;const base=g?Object.assign({},g):{id:uid(),st:'act',created:new Date().toISOString(),steps:[]};
+ const done=(base.steps||[]).filter(x=>x.done),lines=[D.first].concat(String(D.stepsTx||'').split('\n')).map(x=>x.trim()).filter(Boolean),uniq=[...new Set(lines)];
+ const o=Object.assign(base,{t:D.t,area:D.area,kind:D.kind,due:D.due,why:D.why,niyya:D.niyya,conc:D.conc,cw:D.cw,out:D.out,now:D.now,nowScore:D.nowScore===''?null:+D.nowScore,res:D.res,opts:D.opts,obs:D.obs,ext:D.ext,plans:D.plans,first:D.first,measure:D.measure,conf:D.conf===''?null:+D.conf,partner:D.partner,big:D.big,vals:D.vals||[],steps:done.concat(uniq.map(t=>{const old=(base.steps||[]).find(x=>!x.done&&x.t===t);return old||{t,done:false}}))});
+ if(dry)return o;if(!g)G.goals.unshift(o);else Object.assign(g,o);return o}
+/* ——— عرض الهدف: الجودة، وGROW، والمتابعة الأسبوعية ——— */
+{const _v=sheetGoalView;sheetGoalView=function(id){_v(id);const g=grSt().goals.find(x=>x.id===id);if(!g)return;const q=grGQ(g),K=GS_KIND[g.kind],c=(g.chk||[])[0];
+ const ex=`<div class="card gsqc"><b>جودة الهدف: ${q.k} من ${q.n}</b>${grBar(q.k*100/q.n)}${q.miss.length?`<small class="muted">ينقصه: ${q.miss.map(esc).join('، ')}</small><button type="button" class="lnk" data-act="gr_goaledit" data-id="${id}">أكمله في المعالج ›</button>`:'<small class="ok">✓ هدف مكتمل الأركان</small>'}</div>
+  ${(K||g.now||g.measure||g.conf!=null||g.niyya)?`<div class="card">${K?`<div class="kv"><span>النوع</span><span>${K[0]} ${K[1]}</span></div>`:''}${g.niyya?`<div class="kv"><span>النية</span><span>${esc(g.niyya)}</span></div>`:''}${g.now?`<div class="kv"><span>الواقع</span><span>${esc(g.now)}${g.nowScore!=null?' ('+g.nowScore+'/10)':''}</span></div>`:''}${g.ext?`<div class="kv"><span>عائق خارجي</span><span>${esc(g.ext)}</span></div>`:''}${g.measure?`<div class="kv"><span>القياس</span><span>${esc(g.measure)}</span></div>`:''}${g.conf!=null?`<div class="kv"><span>الثقة</span><span>${g.conf}/10</span></div>`:''}${g.partner?`<div class="kv"><span>أطلعتُ</span><span>${esc(g.partner)}</span></div>`:''}</div>`:''}
+  <div class="card"><div class="grct"><b>📈 المتابعة الأسبوعية</b>${gsChkDue(g)?'<small class="gsdue">حان موعدها</small>':''}</div>
+  ${(g.chk||[]).length?`<div class="gschart">${(g.chk||[]).slice(0,10).reverse().map(x=>`<i style="height:${Math.max(6,x.p)}%" title="${x.p}%"></i>`).join('')}</div><small class="muted">آخر متابعة ${ymdAr(new Date(c.d+'T12:00'))}: التقدّم ${c.p}% · بذلتُ ${c.best}/10${c.next?' · التالي: '+esc(c.next):''}</small>`:'<small class="muted">لا متابعة بعد. المتابعة المدوّنة من أقوى ما يرفع فرص البلوغ.</small>'}
+  <div class="row" style="gap:8px;margin-top:8px"><button class="btn g" style="flex:1" data-act="gs_chk" data-id="${id}">📝 تابِع بنفسك</button><button class="btn g" style="flex:1" data-act="gc_start" data-k="stuck" data-id="${id}">🧑‍🏫 جلسة مع الكوتش</button></div></div>`;
+ const b=$('#sheet .btn[data-act=gr_goaledit]');if(b)b.insertAdjacentHTML('beforebegin',ex)}}
+function sheetGsChk(id){const g=grSt().goals.find(x=>x.id===id);if(!g)return;const c=(g.chk||[])[0]||{};const S2=g.steps||[],sp=S2.length?Math.round(S2.filter(x=>x.done).length*100/S2.length):0,p0=c.p!=null?c.p:sp;
+ openSheet(`<div class="hd"><h2>📈 متابعة: ${esc(g.t)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <label class="l">كم قطعتَ من الهدف؟ <b id="gk_pv">${p0}</b>%</label><input id="gk_p" type="range" min="0" max="100" step="5" value="${p0}" class="gsr" oninput="document.getElementById('gk_pv').textContent=this.value">
+ <label class="l">هل بذلتُ أفضل ما عندي لهذا الهدف هذا الأسبوع؟ <b id="gk_bv">${c.best||7}</b> من 10</label><input id="gk_b" type="range" min="0" max="10" step="1" value="${c.best||7}" class="gsr" oninput="document.getElementById('gk_bv').textContent=this.value">
+ <label class="l">ما انتصاري الصغير هذا الأسبوع؟</label><input id="gk_w" class="f" placeholder="ولو كان صغيراً، فالتقدّم الصغير يغذّي الدافع">
+ <label class="l">ما الذي ساعدني؟</label><input id="gk_h" class="f">
+ <label class="l">ما الذي عطّلني؟</label><input id="gk_k" class="f">
+ <label class="l">خطوتي التالية</label><input id="gk_n" class="f" placeholder="فعل واضح هذا الأسبوع"><label class="gsck"><input type="checkbox" id="gk_add" checked> أضفها إلى خطوات الهدف</label>
+ <button class="btn w" data-act="gs_chksave" data-id="${id}">✓ احفظ المتابعة</button>`)}
+function gsChkPush(g,r){g.chk=g.chk||[];g.chk.unshift({d:ymd(Date.now()),p:+r.p||0,best:+r.best||0,help:r.help||'',win:r.win||'',block:r.block||'',next:r.next||''});g.chk=g.chk.slice(0,40);if(r.add&&r.next){g.steps=g.steps||[];if(!g.steps.some(x=>!x.done&&x.t===r.next))g.steps.push({t:r.next,done:false})}}
+/* ——— عجلة الحياة ——— */
+function gsRadar(v,prev){const n=GR_AREAS.length,R=96,cx=120,cy=120,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ const poly=V=>GR_AREAS.map((a,i)=>pt(i,R*(+V[a]||0)/10).map(x=>x.toFixed(1)).join(',')).join(' ');
+ return `<svg viewBox="0 0 240 240" class="gsrad" role="img" aria-label="عجلة الحياة">${[2,4,6,8,10].map(k=>`<polygon points="${GR_AREAS.map((a,i)=>pt(i,R*k/10).map(x=>x.toFixed(1)).join(',')).join(' ')}" class="gsg"/>`).join('')}
+  ${GR_AREAS.map((a,i)=>{const p=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" class="gsg"/>`}).join('')}
+  ${prev?`<polygon points="${poly(prev)}" class="gsp0"/>`:''}<polygon points="${poly(v)}" class="gsp1"/>
+  ${GR_AREAS.map((a,i)=>{const p=pt(i,R+16);return `<text x="${p[0].toFixed(1)}" y="${(p[1]+4).toFixed(1)}" text-anchor="middle" class="gsl">${a.split(' ')[0]}</text>`}).join('')}</svg>`}
+function sheetGsWheel(){const G=gsG(),L=G.wheel[0],v=Object.assign({},L?L.v:{});GR_AREAS.forEach(a=>{if(v[a]==null)v[a]=5});S.gsWv=v;
+ openSheet(`<div class="hd"><h2>☸️ عجلة الحياة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <small class="muted">قيّم رضاك عن كل مجال الآن من 1 إلى 10. لا يوجد جواب صحيح: الصدق هنا يدلّك على أين تبدأ.</small>
+ <div id="gs_rad">${gsRadar(v,G.wheel[1]&&G.wheel[1].v)}</div>
+ ${GR_AREAS.map((a,i)=>`<label class="l gswl">${esc(a)} <b id="gs_wv${i}">${v[a]}</b></label><input type="range" min="1" max="10" step="1" value="${v[a]}" class="gsr" data-i="${i}" oninput="gsWheelIn(this)">`).join('')}
+ <button class="btn w" data-act="gs_wsave">✓ احفظ التقييم</button>
+ ${G.wheel.length?`<small class="muted" style="display:block;margin-top:6px">${G.wheel.length} تقييم محفوظ. الخط الباهت هو التقييم السابق.</small>`:''}`)}
+function gsWheelIn(el){const i=+el.dataset.i,a=GR_AREAS[i];S.gsWv[a]=+el.value;const b=$('#gs_wv'+i);if(b)b.textContent=el.value;const G=gsG(),r=$('#gs_rad');if(r)r.innerHTML=gsRadar(S.gsWv,G.wheel[0]&&G.wheel[0].v)}
+function sheetGsWheelRes(){const G=gsG(),L=G.wheel[0];if(!L)return;const low=GR_AREAS.slice().sort((a,b)=>L.v[a]-L.v[b]).slice(0,2);
+ openSheet(`<div class="hd"><h2>☸️ نتيجة العجلة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div>${gsRadar(L.v,G.wheel[1]&&G.wheel[1].v)}</div>
+ <div class="card"><b>أقل مجالين رضاً</b>${low.map(a=>`<div class="kv"><span>${esc(a)}</span><span>${L.v[a]}/10</span></div>`).join('')}<small class="muted">ليس الأقل دائماً هو الأَولى؛ اختر المجال الذي إن تحسّن رفع غيره.</small></div>
+ ${low.map(a=>`<button class="btn g w" data-act="gw_new" data-a="${esc(a)}">🧭 ابنِ هدفاً في «${esc(a.replace(/^\S+\s/,''))}»</button>`).join('')}
+ <button class="btn w" data-act="gc_start" data-k="wheel">🧑‍🏫 ناقش النتيجة مع الكوتش</button>`)}
+/* ——— أفضل نسخة مني ——— */
+function sheetGsBps(){const G=gsG(),L=G.bps[0];
+ openSheet(`<div class="hd"><h2>🌅 أفضل نسخة مني</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><p class="gsp">تخيّل نفسك بعد ثلاث سنوات، وقد سار كل شيء على أحسن ما يمكن بعد جهد صادق وتوفيق من الله. اكتب 10 دقائق عمّا تراه: في بيتك، وعلمك، وعملك، وعلاقتك بربك. اكتب بلا تنقيح.</p><small class="muted gsev">📖 تمرين «أفضل ذات ممكنة»: في تحليل 29 دراسة رفع الرضا (d = 0.33) والتفاؤل (d = 0.33) (Carrillo et al., 2019).</small></div>
+ <textarea id="gs_bpt" class="f" style="min-height:220px" placeholder="بعد ثلاث سنوات…">${esc(L&&Date.now()-new Date(L.d+'T12:00').getTime()<DAY?L.t:'')}</textarea>
+ <div class="row" style="gap:8px"><button class="btn g" style="flex:1" data-act="gs_bpsave">✓ احفظ</button><button class="btn" style="flex:1" data-act="gs_bpcoach">🧑‍🏫 استخرج منه هدفاً مع الكوتش</button></div>
+ ${G.bps.length?`<details class="chg"><summary><span class="cht"><b>كتاباتي السابقة (${G.bps.length})</b></span></summary>${G.bps.map(x=>`<div class="card"><small class="muted">${ymdAr(new Date(x.d+'T12:00'))}</small><p class="gsp">${esc(x.t)}</p></div>`).join('')}</details>`:''}`)}
+function gsBpsSave(){const t=($('#gs_bpt')||{}).value||'';if(t.trim().length<20){toast('اكتب بضعة أسطر أولاً');return null}const G=gsG(),d=ymd(Date.now());if(G.bps[0]&&G.bps[0].d===d)G.bps[0].t=t.trim();else G.bps.unshift({d,t:t.trim()});G.bps=G.bps.slice(0,12);grSave();return t.trim()}
+/* ——— الكوتش الذكي ——— */
+const GC_K={vision:['🧭','الرؤية والرسالة والقيم'],build:['🎯','بناء هدف'],review:['📈','جلسة متابعة'],stuck:['🧱','هدف متعثر'],bps:['🌅','من أفضل نسخة مني'],wheel:['☸️','من عجلة الحياة']};
+function gcCtx(kind,gid){const G=gsG(),A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop');const L=[];
+ const gl=g=>{const S2=g.steps||[],c=(g.chk||[])[0];return `- [${g.id}] ${g.t} | ${g.area||''}${g.due?' | حتى '+g.due:''} | الخطوات ${S2.filter(x=>x.done).length}/${S2.length}${c?' | آخر متابعة '+c.d+' تقدّم '+c.p+'%':''}${g.why?' | لماذا: '+g.why.slice(0,160):''}${g.obs?' | العائق: '+g.obs.slice(0,120):''}${(g.plans||[]).filter(p=>p.i).map(p=>' | إذا '+p.i+' ← '+p.t).join('').slice(0,240)}`};
+ if(kind==='stuck'&&gid){const g=G.goals.find(x=>x.id===gid);if(g){L.push('الهدف المتعثر:');L.push(gl(g));const nx=(g.steps||[]).filter(x=>!x.done).slice(0,5).map(x=>x.t);if(nx.length)L.push('خطوات معلّقة: '+nx.join('؛ '));if(g.now)L.push('الواقع الذي كتبه: '+g.now.slice(0,200))}}
+ L.push('الأهداف القائمة ('+A1.length+'):');A1.slice(0,10).forEach(g=>L.push(gl(g)));
+ const hb=(G.habits||[]).filter(h=>!h.arch).slice(0,10);if(hb.length)L.push('العادات: '+hb.map(h=>h.t+(typeof grStreak==='function'?' ('+grStreak(h)+' متتالية)':'')).join('، '));
+ if(G.wheel[0])L.push('عجلة الحياة ('+G.wheel[0].d+'): '+GR_AREAS.map(a=>a.replace(/^\S+\s/,'')+' '+G.wheel[0].v[a]).join('، '));
+ {const V=G.vis||{};if(V.vision)L.push('رؤيته: '+V.vision.slice(0,400));if(V.mission)L.push('رسالته: '+V.mission.slice(0,300));if((V.values||[]).length)L.push('قيمه الجوهرية: '+V.values.map(x=>x.v+(x.b?' ('+x.b+')':'')).join('، ').slice(0,500));if((V.roles||[]).length)L.push('أدواره: '+V.roles.join('، '))}
+ if(kind==='bps'&&G.bps[0])L.push('نص «أفضل نسخة مني»:\n'+G.bps[0].t.slice(0,2500));
+ return L.join('\n')}
+function gcSess(){const G=gsG();return G.coach}
+async function gcAsk(finish){const C=gcSess();if(!C||C.busy)return;C.busy=true;sheetGc();
+ try{const r=await aiJ('gcoach',{kind:C.kind,msgs:C.msgs,ctx:gcCtx(C.kind,C.gid),today:ymd(Date.now()),finish:!!finish});C.busy=false;
+  C.stage=r.stage||C.stage||'G';C.msgs.push({r:'c',t:(r.say?r.say+'\n':'')+(r.q||''),say:r.say||'',q:r.q||'',opts:r.opts||[]});if(r.done){C.done=true;C.res={goal:r.goal||null,review:r.review||null,vis:r.vis||null,say:r.say||''}}
+  C.at=Date.now();grSave();sheetGc()}catch(e){C.busy=false;sheetGc();toast('تعذّر الاتصال بالكوتش: '+(e.message||e))}}
+function gcStart(kind,gid){const G=gsG();G.coach={kind,gid:gid||'',msgs:[],stage:'G',done:false,at:Date.now()};grSave();gcAsk(false)}
+function sheetGc(){const C=gcSess();if(!C)return;const K=GC_K[C.kind]||GC_K.build,last=C.msgs.filter(m=>m.r==='c').slice(-1)[0];
+ const bub=C.msgs.map((m,i)=>m.r==='c'?`<div class="gcb c">${m.say?`<p class="gcs">${esc(m.say)}</p>`:''}${m.q?`<p class="gcq">${esc(m.q)}</p>`:m.say?'':`<p class="gcq">${esc(m.t)}</p>`}</div>`:`<div class="gcb u"><p>${esc(m.t)}</p></div>`).join('');
+ let res='';if(C.done&&C.res){const g=C.res.goal,R=C.res.review;
+  if(g)res=`<div class="card gcres"><b>📋 الهدف كما صاغه الكوتش</b><div class="kv"><span>الهدف</span><span>${esc(g.t)}</span></div>${g.due?`<div class="kv"><span>الموعد</span><span>${esc(g.due)}</span></div>`:''}${g.why?`<div class="kv"><span>لماذا</span><span>${esc(g.why)}</span></div>`:''}${g.obs?`<div class="kv"><span>العائق</span><span>${esc(g.obs)}</span></div>`:''}${(g.plans||[]).map(p=>`<div class="grplan">إذا <b>${esc(String(p.i||"").replace(/^إذا\s*/,""))}</b> ← <b>${esc(p.t)}</b></div>`).join('')}${g.first?`<div class="kv"><span>أول خطوة</span><span>${esc(g.first)}</span></div>`:''}${g.measure?`<div class="kv"><span>القياس</span><span>${esc(g.measure)}</span></div>`:''}
+   <div class="row" style="gap:8px;margin-top:8px"><button class="btn" style="flex:1" data-act="gc_accept">✓ اعتمده</button><button class="btn g" style="flex:1" data-act="gc_toWiz">✏️ راجعه في المعالج</button></div></div>`;
+  const V=C.res.vis;if(V)res=`<div class="card gcres"><b>📋 كما صاغها الكوتش</b>${V.vision?`<div class="kv"><span>الرؤية</span><span>${esc(V.vision)}</span></div>`:''}${V.mission?`<div class="kv"><span>الرسالة</span><span>${esc(V.mission)}</span></div>`:''}${(V.values||[]).map(x=>`<div class="kv"><span>${esc(x.v)}</span><span>${esc(x.b||'')}</span></div>`).join('')}${(V.roles||[]).length?`<div class="kv"><span>الأدوار</span><span>${V.roles.map(esc).join('، ')}</span></div>`:''}<button class="btn w" data-act="vs_acceptc">✓ اعتمدها في صفحة الرؤية</button></div>`;
+  if(R&&R.length)res=`<div class="card gcres"><b>📋 خلاصة المتابعة</b>${R.map(r=>{const gg=grSt().goals.find(x=>x.id===r.id);return gg?`<div class="kv"><span>${esc(gg.t)}</span><span>${r.p}% · بذل ${r.best}/10${r.next?'<br>التالي: '+esc(r.next):''}</span></div>`:''}).join('')}<button class="btn w" data-act="gc_saverev">✓ احفظها في متابعة أهدافي</button></div>`}
+ openSheet(`<div class="hd"><h2>🧑‍🏫 الكوتش · ${K[0]} ${K[1]}</h2><button class="ib" data-act="close">${ic('x')}</button></div>${gsGrowPills(C.stage||'G')}
+ <div class="gcw" id="gc_w">${bub}${C.busy?'<div class="gcb c gcwait"><p>…</p></div>':''}</div>${res}
+ ${!C.done&&last&&!C.busy?`${(last.opts||[]).length?`<div class="gcopts">${last.opts.map((o,i)=>`<button type="button" class="chip" data-act="gc_opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`:''}
+ <div class="gcin"><textarea id="gc_t" class="f" placeholder="اكتب جوابك…"></textarea><button class="btn" data-act="gc_send" aria-label="أرسل">${ic('chev')}</button></div>
+ <div class="row gcft"><button type="button" class="lnk" data-act="gc_fin">اختم الآن وصُغ النتيجة</button><button type="button" class="lnk" data-act="gc_new" data-k="${C.kind}">↺ ابدأ من جديد</button></div>`:''}
+ ${C.done?`<button type="button" class="lnk" data-act="gc_new" data-k="${C.kind}">↺ جلسة جديدة</button>`:''}`);
+ const w=$('#gc_w');if(w)w.scrollTop=w.scrollHeight;const t=$('#gc_t');if(t)t.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();A.gc_send()}})}
+function gcGoalApply(r){const G=grSt();let g=r.id?G.goals.find(x=>x.id===r.id):null;const steps=[r.first].concat(r.steps||[]).map(x=>String(x||'').trim()).filter(Boolean);
+ const f={t:r.t,area:GR_AREAS.includes(r.area)?r.area:(g&&g.area)||'🌱 ذاتي',kind:r.kind,due:r.due||(g&&g.due)||'',why:r.why,out:r.out,now:r.now,nowScore:r.nowScore,obs:r.obs,ext:r.ext,plans:r.plans,first:r.first,measure:r.measure,conf:r.conf,src:'coach'};
+ if(g){Object.keys(f).forEach(k=>{if(f[k]!==''&&f[k]!=null&&!(Array.isArray(f[k])&&!f[k].length))g[k]=f[k]});g.steps=g.steps||[];[...new Set(steps)].forEach(t=>{if(!g.steps.some(x=>x.t===t))g.steps.push({t,done:false})})}
+ else{g=Object.assign({id:uid(),st:'act',created:new Date().toISOString(),steps:[...new Set(steps)].map(t=>({t,done:false}))},f);G.goals.unshift(g)}return g}
+/* بطاقة الكوتش في لوحة النمو */
+{const _d=grDash;grDash=function(){const h=_d(),G=gsG(),A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop'),due=A1.filter(gsChkDue).length,C=G.coach,open=C&&!C.done&&C.msgs&&C.msgs.length&&Date.now()-(C.at||0)<3*DAY;
+ const card=`<section class="card gsdash"><div class="grct"><b>🧑‍🏫 الكوتش</b><small class="muted">على نموذج GROW</small></div>
+  ${open?`<button class="grrow" data-act="gc_resume"><span class="gri">💬</span><span class="grt"><b>أكمل جلستك: ${esc((GC_K[C.kind]||GC_K.build)[1])}</b><small>${C.msgs.filter(m=>m.r==='u').length} إجابة حتى الآن</small></span></button>`:''}
+  <div class="gsdq"><button class="btn g" data-act="gc_start" data-k="build">🎯 هدف جديد</button><button class="btn g ${due?'gsdueb':''}" data-act="gc_start" data-k="review">📈 متابعة${due?' · '+due:''}</button><button class="btn g" data-act="gc_stuckpick">🧱 عالق</button></div></section>`;
+ const i=h.indexOf('<!--grT-->');return i<0?h:h.slice(0,i)+card+h.slice(i)}}
+Object.assign(A,{
+ gr_goalnew:()=>A.gw_new({}),
+ gr_goaledit:d=>{const g=grSt().goals.find(x=>x.id===d.id);S.gw=gwFrom(g);const q=grGQ(g);if(q.miss.length){const m={'هدف واضح بموعد':0,'لماذا؟ منسجم مع قيمك':1,'أفضل نتيجة متخيّلة':2,'العائق الداخلي محدد':4,'خطة «إذا… فسأفعل»':5,'خطوة أولى وخطوات':5,'طريقة القياس والمتابعة':6};S.gw._s=m[q.miss[0]]||0}sheetGW()},
+ gr_goalq:()=>sheetGoal(''),
+ gw_new:d=>{S.gw=gwFrom(null);if(d&&d.a)S.gw.area=d.a;sheetGW()},
+ gw_area:d=>{gwRead();S.gw.area=d.v;document.querySelectorAll('#sheet [data-act=gw_area]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v))},
+ gw_kind:d=>{gwRead();S.gw.kind=d.v;document.querySelectorAll('#sheet [data-act=gw_kind]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v))},
+ gw_cue:d=>{const a=$('#gw_i0'),b=$('#gw_i1');const t=a&&!a.value?a:b&&!b.value?b:a;if(t){t.value=d.v+' ';t.focus()}},
+ gw_next:()=>{gwRead();if(S.gw._s===0&&!S.gw.t){toast('اكتب الهدف أولاً');return}S.gw._s=Math.min(GW_ST.length-1,S.gw._s+1);sheetGW()},
+ gw_prev:()=>{gwRead();S.gw._s=Math.max(0,S.gw._s-1);sheetGW()},
+ gw_save:()=>{gwRead();if(!S.gw.t){toast('اكتب الهدف أولاً');return}const g=gwGoal(false),q=grGQ(g);grSave();S.gw=null;closeSheet();render();toast(q.k===q.n?'✓ حُفظ هدف مكتمل الأركان':'✓ حُفظ الهدف · الجودة '+q.k+'/'+q.n);setTimeout(()=>sheetGoalView(g.id),250)},
+ gs_pr:d=>sheetGsPr(d.k),
+ gs_chk:d=>sheetGsChk(d.id),
+ gs_chksave:d=>{const g=grSt().goals.find(x=>x.id===d.id);if(!g)return;gsChkPush(g,{p:$('#gk_p').value,best:$('#gk_b').value,help:$('#gk_h').value.trim(),win:($('#gk_w')||{}).value?$('#gk_w').value.trim():'',block:$('#gk_k').value.trim(),next:$('#gk_n').value.trim(),add:$('#gk_add').checked});grSave();closeSheet();render();toast('✓ حُفظت المتابعة');setTimeout(()=>sheetGoalView(g.id),250)},
+ gs_wheel:()=>sheetGsWheel(),
+ gs_wsave:()=>{const G=gsG(),d=ymd(Date.now()),v=Object.assign({},S.gsWv);if(G.wheel[0]&&G.wheel[0].d===d)G.wheel[0].v=v;else G.wheel.unshift({d,v});G.wheel=G.wheel.slice(0,24);grSave();sheetGsWheelRes()},
+ gs_bps:()=>{if(S.gw&&$('#gw_out'))gwRead();sheetGsBps()},
+ gs_bpsave:()=>{if(gsBpsSave()){toast('✓ حُفظت كتابتك');sheetGsBps()}},
+ gs_bpcoach:()=>{if(gsBpsSave())gcStart('bps')},
+ gc_start:d=>{const k=d.k||'build';if(k==='review'&&!grSt().goals.some(g=>g.st!=='done'&&g.st!=='drop')){toast('لا أهداف قائمة لمتابعتها بعد');return}gcStart(k,d.id||'')},
+ gc_resume:()=>sheetGc(),
+ gc_new:d=>gcStart(d.k||'build',(gcSess()||{}).gid||''),
+ gc_stuckpick:()=>{const A1=grSt().goals.filter(g=>g.st!=='done'&&g.st!=='drop');if(!A1.length){gcStart('stuck','');return}
+  openSheet(`<div class="hd"><h2>🧱 أي هدف تعثّر؟</h2><button class="ib" data-act="close">${ic('x')}</button></div>${A1.map(g=>`<button class="grrow" data-act="gc_start" data-k="stuck" data-id="${g.id}"><span class="gri">🎯</span><span class="grt"><b>${esc(g.t)}</b><small>${esc(g.area||'')}</small></span></button>`).join('')}<button class="btn g w" data-act="gc_start" data-k="stuck">أمر آخر لم أسجّله هدفاً</button>`)},
+ gc_opt:d=>{const C=gcSess(),last=C&&C.msgs.filter(m=>m.r==='c').slice(-1)[0];if(!last)return;const o=(last.opts||[])[+d.i];const t=$('#gc_t');if(t){t.value=(t.value?t.value+' ':'')+o;t.focus()}},
+ gc_send:()=>{const C=gcSess(),t=$('#gc_t');if(!C||!t)return;const v=t.value.trim();if(!v){toast('اكتب جوابك أو اختر من المقترحات');return}C.msgs.push({r:'u',t:v});gcAsk(false)},
+ gc_fin:()=>{const C=gcSess();if(!C)return;const t=$('#gc_t');if(t&&t.value.trim())C.msgs.push({r:'u',t:t.value.trim()});gcAsk(true)},
+ gc_accept:()=>{const C=gcSess();if(!C||!C.res||!C.res.goal)return;const g=gcGoalApply(C.res.goal);C.res.saved=g.id;grSave();closeSheet();render();toast('✓ اعتُمد الهدف');setTimeout(()=>sheetGoalView(g.id),250)},
+ gc_toWiz:()=>{const C=gcSess();if(!C||!C.res||!C.res.goal)return;const r=C.res.goal,g0=r.id?grSt().goals.find(x=>x.id===r.id):null;const D=gwFrom(g0);Object.assign(D,{t:r.t||D.t,area:GR_AREAS.includes(r.area)?r.area:D.area,kind:r.kind||D.kind,due:r.due||D.due,why:r.why||D.why,out:r.out||D.out,now:r.now||D.now,nowScore:r.nowScore!=null?r.nowScore:D.nowScore,obs:r.obs||D.obs,ext:r.ext||D.ext,plans:(r.plans&&r.plans.length)?r.plans:D.plans,first:r.first||D.first,stepsTx:(r.steps||[]).join('\n')||D.stepsTx,measure:r.measure||D.measure,conf:r.conf!=null?r.conf:D.conf});S.gw=D;sheetGW()},
+ gc_saverev:()=>{const C=gcSess();if(!C||!C.res||!C.res.review)return;let n=0;C.res.review.forEach(r=>{const g=grSt().goals.find(x=>x.id===r.id);if(g){gsChkPush(g,Object.assign({},r,{add:true}));n++}});C.res.saved=1;grSave();closeSheet();render();toast('✓ حُفظت متابعة '+n+' هدف')}});
+/* الكوتش في كل حقل، وصفحة «الرؤية والرسالة والقيم»، و«منظومة العادات» (v2.47).
+   كل حقل: اقتراحات ذكية من الكوتش تنقرها، ومكان لإضافتك الشخصية. البناء: الرؤية ← الرسالة ← القيم ← الأهداف ← العادات. */
+S.gsAI=S.gsAI||{};
+const GS_FT={t:['gw_t','set'],why:['gw_why','add'],out:['gw_out','add'],now:['gw_now','add'],opts:['gw_opts','line'],obs:['gw_obs','set'],plans:['','plan'],first:['gw_first','set'],steps:['gw_steps','line'],measure:['gw_meas','set'],
+ vision:['vs_vis','set'],mission:['vs_mis','set'],values:['','val'],roles:['','role'],habits:['','hab']};
+const GS_FL={t:'صياغة الهدف',why:'لماذا',out:'أفضل نتيجة',now:'الواقع',opts:'الخيارات',obs:'العائق',plans:'خطط «إذا… فسأفعل»',first:'أول خطوة',steps:'الخطوات',measure:'القياس',review:'مراجعة الهدف كله',vision:'الرؤية',mission:'الرسالة',values:'القيم',roles:'الأدوار',habits:'العادات'};
+function gsAI(kind,f){const R=S.gsAI[kind+':'+f];return `<div class="gsai" id="gsai_${kind}_${f}">${gsAIin(kind,f,R)}</div>`}
+function gsAIin(kind,f,R){const lab=f==='review'?'🧑‍🏫 راجع الكوتش هدفي كله':'✨ اقترح الكوتش';
+ if(!R)return `<button type="button" class="gsaib" data-act="gs_ai" data-k="${kind}" data-f="${f}">${lab}</button>`;
+ if(R.busy)return `<div class="gsair"><small class="muted">🧑‍🏫 الكوتش يفكّر في «${esc(GS_FL[f]||f)}»…</small></div>`;
+ return `<div class="gsair">${R.q?`<p class="gsaq">🧑‍🏫 ${esc(R.q)}</p>`:''}${R.tip?`<small class="gsat">💡 ${esc(R.tip)}</small>`:''}
+  ${(R.notes||[]).length?`<ol class="gsan">${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:''}${R.better?`<button type="button" class="chip gsas" data-act="gs_better" data-k="${kind}">✍️ اعتمد الصياغة: ${esc(R.better)}</button>`:''}
+  ${(R.sugg||[]).length?`<div class="gsas2">${R.sugg.map((x,i)=>`<button type="button" class="chip gsas" data-act="gs_ais" data-k="${kind}" data-f="${f}" data-i="${i}">${esc(x.replace(/\s*\|\s*/g,' ← '))}</button>`).join('')}</div>`:''}
+  <div class="gsaf"><input class="f" id="gsx_${kind}_${f}" placeholder="أضف توجيهاً للكوتش (اختياري) ثم أعد"><button type="button" class="gsaib" data-act="gs_ai" data-k="${kind}" data-f="${f}">↻ غيرها</button></div></div>`}
+function gsDraft(kind){if(kind==='goal'){gwRead();const D=Object.assign({},S.gw||{});delete D._s;delete D._id;delete D.cw;return D}
+ if(kind==='vis'){vsRead();return Object.assign({},grSt().vis||{})}
+ if(kind==='me'){const M=grSt().me||{};return {strengths:M.str||[]}}
+ if(kind==='habit'){const g=S.habGoal?grSt().goals.find(x=>x.id===S.habGoal):null;return {habit:{t:($('#gh_t')||{}).value||'',cue:($('#gh_cue')||{}).value||'',tiny:($('#gh_tiny')||{}).value||''},goal:g?{t:g.t,why:g.why,plans:g.plans,first:g.first,kind:g.kind}:null}}return {}}
+async function gsAsk(kind,f){const k=kind+':'+f,box=$('#gsai_'+kind+'_'+f);const extra=(($('#gsx_'+kind+'_'+f)||{}).value||'').trim();const draft=gsDraft(kind);
+ S.gsAI[k]={busy:1};if(box)box.innerHTML=gsAIin(kind,f,S.gsAI[k]);
+ try{const r=await aiJ('gstep',{kind,field:f,draft,ctx:gcCtx('build'),extra,today:ymd(Date.now())});S.gsAI[k]=r}catch(e){delete S.gsAI[k];toast('تعذّر الاتصال بالكوتش: '+(e.message||e))}
+ const b2=$('#gsai_'+kind+'_'+f);if(b2)b2.innerHTML=gsAIin(kind,f,S.gsAI[k])}
+function gsApply(kind,f,txt){const T=GS_FT[f]||['','set'],parts=txt.split('|').map(x=>x.trim());
+ if(T[1]==='plan'){const i=parts[0]||'',t=(parts[1]||'').replace(/^فسوف\s*/,'');let r=[0,1].find(n=>{const a=$('#gw_i'+n);return a&&!a.value.trim()});if(r==null)r=1;const a=$('#gw_i'+r),b=$('#gw_th'+r);if(a)a.value=i;if(b)b.value=t?'فسوف '+t:'';toast('✓ وُضعت في الخطة');return}
+ if(T[1]==='val'){vsRead();const V=vsSt(),v=(parts[0]||'').slice(0,40);if(v&&!V.values.some(x=>x.v===v)){if(V.values.length>=7){toast('القيم الجوهرية 7 على الأكثر');return}V.values.push({v,b:parts[1]||''})}sheetVsRefresh();return}
+ if(T[1]==='role'){vsRead();const V=vsSt(),v=(parts[0]||'').slice(0,40);if(v&&!V.roles.includes(v))V.roles.push(v);sheetVsRefresh();return}
+ if(T[1]==='hab'){const t=$('#gh_t'),c=$('#gh_cue'),y=$('#gh_tiny');if(t)t.value=parts[0]||'';if(c)c.value=(parts[1]||'').replace(/^المرسى:\s*/,'').replace(/^بعد أن\s*/,'');if(y)y.value=(parts[2]||'').replace(/^النسخة الصغيرة:\s*/,'');toast('✓ وُضعت في العادة');return}
+ if(T[1]==='note'||!T[0]){try{navigator.clipboard.writeText(txt.replace(/\s*\|\s*/g,' ← '))}catch(e){}toast('✓ نُسخت، أضفها خطوةً في هدفك');return}
+ const e=$('#'+T[0]);if(!e)return;const v=txt.replace(/\s*\|\s*/g,' ');if(T[1]==='set'||!e.value.trim())e.value=v;else e.value=e.value.trim()+(T[1]==='line'?'\n':' ')+v;e.focus()}
+function gwVals(D){const V=(grSt().vis||{}).values||[];if(!V.length)return `<small class="muted gsnote">🧭 حدّد قيمك الجوهرية في صفحة «الرؤية والرسالة والقيم» لتربط بها أهدافك. <button type="button" class="lnk" data-act="gr_sec" data-p="vis">افتحها ›</button></small>`;
+ return `<label class="l">أي قيمك يخدم؟</label><div class="grchips">${V.map(x=>`<button type="button" class="grchip ${(D.vals||[]).includes(x.v)?'on':''}" data-act="gw_val" data-v="${esc(x.v)}">${esc(x.v)}</button>`).join('')}</div>`}
+/* ——— الرؤية والرسالة والقيم ——— */
+const VS_VALS=['الإيمان','الإحسان','الإتقان','العلم','الحكمة','الأسرة','البر','الرحمة','العدل','الصدق','الأمانة','المسؤولية','خدمة الناس','العطاء','الأثر','الصبر','الشكر','التواضع','الشجاعة','الانضباط','النمو','الإبداع','الاستقلال','الصحة','التوازن','الطمأنينة','الصداقة','الريادة','الوفاء','الجمال'];
+function vsSt(){const G=grSt();G.vis=G.vis||{};const V=G.vis;V.values=V.values||[];V.roles=V.roles||[];return V}
+function vsRead(){if(!$('#vs_vis'))return;const V=vsSt();V.vision=$('#vs_vis').value.trim();V.mission=$('#vs_mis').value.trim();V.values.forEach((x,i)=>{const e=$('#vs_vb'+i);if(e)x.b=e.value.trim()});const r=$('#vs_rn');if(r&&r.value.trim()){r.value.split(/[،,]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!V.roles.includes(x))V.roles.push(x)});r.value=''}}
+function grVis(){const V=vsSt(),G=grSt(),gN=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop').length,hN=G.habits.filter(h=>!h.arch).length;
+ const lvl=[['🌅','الرؤية',V.vision?'✓':'—'],['📜','الرسالة',V.mission?'✓':'—'],['💎','القيم',V.values.length||'—'],['🎯','الأهداف',gN||'—'],['🔁','العادات',hN||'—']];
+ return `<div class="card vspy"><b>هرم النمو</b><small class="muted">الرؤية تحدد الاتجاه، والرسالة تحدد الدور، والقيم تحكم الطريق، ثم تأتي الأهداف، وتثبّتها العادات.</small><div class="vsl">${lvl.map((x,i)=>`<span style="--w:${100-i*12}%"><b>${x[0]} ${x[1]}</b><small>${x[2]}</small></span>`).join('')}</div>
+  <button class="btn s w" data-act="gc_start" data-k="vision">🧑‍🏫 صُغها مع الكوتش في جلسة واحدة</button></div>
+ <div class="card"><b>🌅 رؤيتي</b><small class="muted">كيف تريد أن تكون حياتك بعد عشر سنوات؟ ماذا تريد أن يُقال عنك؟</small><textarea id="vs_vis" class="f" placeholder="مثال: أسرة مطمئنة، وعلم نافع يصل إلى المحاكم والأسر…">${esc(V.vision||'')}</textarea>${gsAI('vis','vision')}</div>
+ <div class="card"><b>📜 رسالتي</b><small class="muted">لماذا أنا هنا؟ ماذا أقدّم، ولمن، وكيف؟ مثال الصيغة: «أن أفعل… لـ… من خلال…»</small><textarea id="vs_mis" class="f">${esc(V.mission||'')}</textarea>${gsAI('vis','mission')}</div>
+ <div class="card"><b>💎 قيمي الجوهرية</b><small class="muted">اختر من 3 إلى 7 قيم تحكم قراراتك، ثم اكتب لكل قيمة سلوكاً يظهرها. القيمة التي لا تظهر في سلوك شعار.</small>
+  <div class="grchips vsvc">${VS_VALS.map(v=>`<button type="button" class="grchip ${V.values.some(x=>x.v===v)?'on':''}" data-act="vs_val" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+  <div class="row" style="gap:6px"><input id="vs_vn" class="f" placeholder="قيمة أخرى…"><button class="btn g" data-act="vs_valadd">＋</button></div>
+  ${V.values.map((x,i)=>`<div class="vsvr"><b>${esc(x.v)}</b><input id="vs_vb${i}" class="f" value="${esc(x.b||'')}" placeholder="كيف تظهر في سلوكي؟"><button class="ib" data-act="vs_valdel" data-i="${i}" aria-label="احذف">${ic('x')}</button></div>`).join('')}${gsAI('vis','values')}</div>
+ <div class="card"><b>👥 أدواري</b><small class="muted">الأدوار التي تحمل فيها رسالتك: أب، وزوج، وابن، وباحث، وموجّه…</small><div class="grchips">${V.roles.map((r,i)=>`<button type="button" class="grchip on" data-act="vs_roledel" data-i="${i}">${esc(r)} ✕</button>`).join('')}</div><input id="vs_rn" class="f" placeholder="أضف أدواراً (افصل بفاصلة)">${gsAI('vis','roles')}</div>
+ <button class="btn w" data-act="vs_save">✓ احفظ الرؤية والرسالة والقيم</button>
+ <small class="muted gsev" style="display:block;margin-top:8px">📖 «ابدأ والغاية في ذهنك» (Covey, 1989). والأهداف المنسجمة مع القيم يُبذل فيها جهد أدوم وتُبلغ أكثر (Sheldon & Elliot, 1999؛ Sezer et al., 2025).${V.upd?' · آخر تحديث: '+ymdAr(new Date(V.upd)):''}</small>`}
+function sheetVsRefresh(){if(S.tab==='grow'&&S.grSec==='vis'){render()}}
+/* ——— منظومة العادات ——— */
+{const _h=grHabits;grHabits=function(){const G=grSt(),A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop'),H=G.habits.filter(h=>!h.arch),lk=A1.map(g=>[g,H.filter(h=>h.goal===g.id).length]);
+ const top=`<div class="card gshab"><b>🔁 منظومة العادات</b><small class="muted">العادة تثبّت الهدف: اربط كل عادة بهدف، والهدف بقيمة. ابدأ بنسخة صغيرة بعد عمل ثابت (مرسى)، فمتوسط تكوّن العادة 66 يوماً، وتفويت يوم لا يهدمها.</small>
+  <div class="row gsgo"><button class="btn" data-act="hab_fromgoal">🎯 عادة من هدف</button><button class="btn g" data-act="gr_habnew">＋ عادة مستقلة</button></div>
+  ${lk.length?`<div class="gshl">${lk.map(([g,n])=>`<button class="grrow" data-act="hab_fromgoal" data-id="${g.id}"><span class="gri">🎯</span><span class="grt"><b>${esc(g.t)}</b><small>${n?n+' عادة مرتبطة':'لا عادة مرتبطة بعد · أضف واحدة'}</small></span><span class="sech">＋</span></button>`).join('')}</div>`:''}
+  <small class="muted gsev">📖 Lally et al. (2010)؛ وFogg (Tiny Habits, 2019)؛ وخطط «إذا… فسأفعل» (Gollwitzer & Sheeran, 2006). «أحبّ الأعمال إلى الله أدومها وإن قلّ» (البخاري 6464، ومسلم 783).</small></div>`;
+ return top+_h()}}
+{const _s=sheetHabit;sheetHabit=function(id){_s(id);const h=id?grSt().habits.find(x=>x.id===id):null;if(h&&h.goal)S.habGoal=h.goal;else if(id)S.habGoal='';const A1=grSt().goals.filter(g=>g.st!=='done'&&g.st!=='drop');const g=S.habGoal?grSt().goals.find(x=>x.id===S.habGoal):null;
+ if(!id&&g){const t=$('#gh_t');if(t&&!t.value){const p=(g.plans||[]).find(x=>x.t);if(p){t.value=p.t.replace(/^فسوف\s*/,'');const c=$('#gh_cue');if(c)c.value=p.i.replace(/^إذا\s*/,'').replace(/،\s*$/,'')}}}
+ const x=$('#gh_t');if(!x)return;const blk=`<label class="l">مرتبطة بهدف</label><select id="gh_goal" class="f"><option value="">— لا —</option>${A1.map(a=>`<option value="${a.id}" ${S.habGoal===a.id?'selected':''}>${esc(a.t)}</option>`).join('')}</select>${gsAI('habit','habits')}`;
+ x.insertAdjacentHTML('afterend',blk);const sel=$('#gh_goal');if(sel)sel.addEventListener('change',()=>{S.habGoal=sel.value;delete S.gsAI['habit:habits']})}}
+{const _hs=A.gr_habsave;A.gr_habsave=function(d){const gid=($('#gh_goal')||{}).value||'',t=($('#gh_t')||{}).value||'';const G=grSt(),before=G.habits.length;_hs(d);let h=d.id?G.habits.find(x=>x.id===d.id):(G.habits.length>before?G.habits[G.habits.length-1]:null);if(h&&t.trim()){h.goal=gid;grSave()}S.habGoal=''}}
+Object.assign(A,{
+ gs_ai:d=>gsAsk(d.k,d.f),
+ gs_ais:d=>{const R=S.gsAI[d.k+':'+d.f];if(!R||!R.sugg)return;gsApply(d.k,d.f,R.sugg[+d.i]||'')},
+ gs_better:d=>{const R=S.gsAI[d.k+':review'];if(!R||!R.better)return;const e=$('#gw_t');if(S.gw){gwRead();S.gw.t=R.better;toast('✓ عُدّلت صياغة الهدف');if(e)e.value=R.better}},
+ gw_val:d=>{gwRead();const D=S.gw;D.vals=D.vals||[];const i=D.vals.indexOf(d.v);if(i<0)D.vals.push(d.v);else D.vals.splice(i,1);document.querySelectorAll('#sheet [data-act=gw_val]').forEach(b=>b.classList.toggle('on',D.vals.includes(b.dataset.v)))},
+ vs_val:d=>{vsRead();const V=vsSt(),i=V.values.findIndex(x=>x.v===d.v);if(i>=0)V.values.splice(i,1);else{if(V.values.length>=7){toast('القيم الجوهرية 7 على الأكثر');return}V.values.push({v:d.v,b:''})}render()},
+ vs_valadd:()=>{const e=$('#vs_vn'),v=(e&&e.value||'').trim();if(!v)return;vsRead();const V=vsSt();if(V.values.length>=7){toast('القيم الجوهرية 7 على الأكثر');return}if(!V.values.some(x=>x.v===v))V.values.push({v,b:''});render()},
+ vs_valdel:d=>{vsRead();vsSt().values.splice(+d.i,1);render()},
+ vs_roledel:d=>{vsRead();vsSt().roles.splice(+d.i,1);render()},
+ vs_save:()=>{vsRead();const V=vsSt();V.upd=new Date().toISOString();grSave();toast('✓ حُفظت');render()},
+ vs_acceptc:()=>{const C=gcSess();if(!C||!C.res||!C.res.vis)return;const V=vsSt(),R=C.res.vis;if(R.vision)V.vision=R.vision;if(R.mission)V.mission=R.mission;if(R.values&&R.values.length)V.values=R.values.slice(0,7);if(R.roles&&R.roles.length)V.roles=[...new Set(V.roles.concat(R.roles))];V.upd=new Date().toISOString();C.res.saved=1;grSave();closeSheet();S.tab='grow';S.grSec='vis';render();toast('✓ اعتُمدت الرؤية والرسالة والقيم')},
+ hab_fromgoal:d=>{const A1=grSt().goals.filter(g=>g.st!=='done'&&g.st!=='drop');if(d&&d.id){S.habGoal=d.id;delete S.gsAI['habit:habits'];sheetHabit('');return}
+  if(!A1.length){toast('ابنِ هدفاً أولاً، أو أضف عادة مستقلة');return}openSheet(`<div class="hd"><h2>🎯 من أي هدف؟</h2><button class="ib" data-act="close">${ic('x')}</button></div>${A1.map(g=>`<button class="grrow" data-act="hab_fromgoal" data-id="${g.id}"><span class="gri">🎯</span><span class="grt"><b>${esc(g.t)}</b><small>${esc(g.area||'')}</small></span></button>`).join('')}`)}});
+/* قسم الرؤية في النمو الشخصي، ورسالتي في أعلى اللوحة */
+GR_SECS.unshift(['vis','🧭','الرؤية والرسالة والقيم',()=>{const V=grSt().vis||{};return V.mission?'رسالتي: '+V.mission.slice(0,40)+(V.mission.length>40?'…':''):(V.values||[]).length?(V.values.length+' قيم جوهرية'):'الاتجاه الذي تُبنى عليه الأهداف والعادات'}]);
+{const _vg=vGrow;vGrow=function(){if(S.grSec==='vis')return `<div class="sthd"><button class="ib" data-act="gr_sec" data-p="">${ic('chev')}</button><h2>🧭 الرؤية والرسالة والقيم</h2></div>${grVis()}`;return _vg()}}
+{const _d=grDash;grDash=function(){const h=_d(),V=grSt().vis||{};if(!V.mission&&!V.vision){const m='<div class="sec">🌱 النمو الشخصي</div>',i=h.indexOf(m);return i<0?h:h.slice(0,i+m.length)+`<button class="card vsdash vs0" data-act="gr_sec" data-p="vis"><small>🧭 ابدأ من هنا</small><b>اكتب رؤيتك ورسالتك وقيمك، فعليها تُبنى أهدافك وعاداتك</b></button>`+h.slice(i+m.length)}const card=`<button class="card vsdash" data-act="gr_sec" data-p="vis"><small>🧭 ${V.mission?'رسالتي':'رؤيتي'}</small><b>${esc((V.mission||V.vision).slice(0,160))}</b>${(V.values||[]).length?`<span>${V.values.slice(0,5).map(x=>`<i>${esc(x.v)}</i>`).join('')}</span>`:''}</button>`;const m='<div class="sec">🌱 النمو الشخصي</div>',i=h.indexOf(m);return i<0?h:h.slice(0,i+m.length)+card+h.slice(i+m.length)}}
+/* في عرض الهدف: قيمه، وزر «ابنِ منه عادة» */
+{const _v=sheetGoalView;sheetGoalView=function(id){_v(id);const g=grSt().goals.find(x=>x.id===id);if(!g)return;const H=grSt().habits.filter(h=>!h.arch&&h.goal===id);
+ const ex=`<div class="card"><div class="grct"><b>🔁 عادات تخدم هذا الهدف</b></div>${(g.vals||[]).length?`<small class="muted">يخدم: ${g.vals.map(esc).join('، ')}</small>`:''}${H.map(h=>`<div class="grplan">🔁 ${esc(h.t)}${h.cue?' · بعد أن '+esc(h.cue):''}</div>`).join('')||'<small class="muted">لا عادة بعد. العادة الصغيرة الدائمة تحمل الهدف إلى آخره.</small>'}<button class="btn g w" style="margin-top:8px" data-act="hab_fromgoal" data-id="${id}">＋ ابنِ منه عادة</button></div>`;
+ const b=$('#sheet .btn[data-act=gr_goaledit]');if(b)b.insertAdjacentHTML('beforebegin',ex)}}
+/* المراجعة الأسبوعية: تبدأ بمتابعة الأهداف (مسار GROW الأسبوعي) */
+{const _r=grRev;grRev=function(){const G=grSt(),A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop');if(!A1.length)return _r();const due=A1.filter(gsChkDue);
+ return `<div class="card gshab"><b>📈 أهدافك هذا الأسبوع</b><small class="muted">${due.length?due.length+' هدف حان موعد متابعته.':'تابعتَ أهدافك هذا الأسبوع.'} المتابعة المدوّنة من أقوى ما يرفع فرص البلوغ.</small>
+  ${A1.map(g=>{const c=(g.chk||[])[0];return `<button class="grrow" data-act="gs_chk" data-id="${g.id}"><span class="gri">${gsChkDue(g)?'⏳':'✓'}</span><span class="grt"><b>${esc(g.t)}</b><small>${c?'آخر متابعة: '+c.p+'%':'لم تتابعه بعد'}</small></span><span class="sech">${ic('chev')}</span></button>`}).join('')}
+  <button class="btn s w" data-act="gc_start" data-k="review">🧑‍🏫 تابعها مع الكوتش في جلسة واحدة</button></div>`+_r()}}
+/* «اعرف نفسك» (v2.47): من علم النفس الإيجابي (نقاط القوة)، وعلم نفس الشخصية (العوامل الخمسة)، والذكاء العاطفي (تسمية الشعور والرحمة بالنفس)،
+   مبسّطة وموجّهة إلى غاية واحدة: الاستمرار والانضباط. البيانات في PREFS.grow.me = {str:[...], tipi:{1..10}, tipiAt, feel:[{t,e,n,w}]}. */
+const ME_STR=[['الحكمة والمعرفة',['الإبداع','حب الاستطلاع','انفتاح العقل','حب التعلّم','بُعد النظر']],['الشجاعة',['الشجاعة','المثابرة','الصدق','الحيوية']],['الإنسانية',['المودة','اللطف','الذكاء الاجتماعي']],['العدالة',['روح الفريق','الإنصاف','القيادة']],['الاعتدال',['العفو','التواضع','التروّي','ضبط النفس']],['السموّ',['تذوّق الجمال','الامتنان','الأمل','الدعابة','الروحانية']]];
+const ME_TIPI=[['منفتح ومتحمّس','E',0],['ناقد وكثير الجدال','A',1],['جدير بالثقة ومنضبط','C',0],['قلق وسريع الانزعاج','S',1],['منفتح على التجارب الجديدة، متعدد الاهتمامات','O',0],['متحفّظ وهادئ','E',1],['متعاطف ودافئ','A',0],['غير منظّم وقليل الاهتمام بالتفاصيل','C',1],['هادئ ومستقر انفعالياً','S',0],['تقليدي وقليل الإبداع','O',1]];
+const ME_TR={C:['الانضباط والتنظيم','لا تعتمد على الإرادة وحدها: اعتمد على خطط «إذا… فسأفعل»، وجهّز بيئتك مسبقاً، وابدأ بنسخة صغيرة.','احذر الكمالية: «جيد ومُنجَز» خير من «كامل ومؤجَّل»، واجعل للراحة موعداً كما للعمل.'],
+ S:['الاستقرار الانفعالي','المشاعر الصعبة تسبق التوقف غالباً: سمِّ شعورك في «ميزان مشاعري»، وعامل تعثّرك برحمة لا بجلد ذات.','هذا رصيد: استعمله في الأيام الصعبة، وكن سنداً لغيرك.'],
+ E:['الانبساط','احمِ وقت التركيز الهادئ، واجعل متابعتك مكتوبة لا علنية.','استفد من الناس: أطلع صديقاً على هدفك، أو اعمل مع رفيق.'],
+ A:['الوداعة والتعاطف','اجعل لنفسك معياراً مستقلاً، ونافس نفسك لا غيرك.','اربط هدفك بنفع من تحب، فهذا يحرّكك أكثر.'],
+ O:['الانفتاح','الثبات قوتك: روتين ثابت في وقت ثابت يناسبك.','الروتين يملّك: غيّر طريقة التنفيذ مع ثبات الهدف، وفضّل أهداف التعلّم.']};
+const ME_FEEL=[['مطمئن','+'],['متحمّس','+'],['ممتن','+'],['راضٍ','+'],['متفائل','+'],['قلق','-'],['خائف من الفشل','-'],['محبط','-'],['متعب','-'],['ضجِر','-'],['متوتر','-'],['مثقَل','-'],['حزين','-'],['غاضب','-']];
+const ME_FT={'قلق':'صغّر الخطوة إلى دقيقتين، وابدأ بها الآن. القلق يخفّ بالفعل لا بالتفكير.','خائف من الفشل':'اجعل هدف اليوم هدف تعلّم لا أداء: «أجرّب وأتعلّم» بدل «أنجح أو أفشل».','محبط':'تعثّرك لا يلغي ما مضى. انظر إلى آخر خطوة أنجزتها، وعد بنسخة صغيرة.','متعب':'استرح قليلاً بنية، ثم نفّذ النسخة الصغيرة فقط. القليل الدائم يكفي اليوم.','ضجِر':'غيّر الطريقة لا الهدف: استعمل إحدى نقاط قوتك بطريقة جديدة.','متوتر':'خذ عشرة أنفاس هادئة، ثم اكتب ما يشغلك واختر منه أمراً واحداً.','مثقَل':'اكتب كل ما عليك، ثم اختر أهم ثلاثة، وأجّل الباقي بلا ذنب.','حزين':'كن رفيقاً بنفسك اليوم، وتواصل مع شخص تحبه. الهدف ينتظرك.','غاضب':'لا تقرّر الآن. توقف، وتوضأ، وعد بعد هدوء.'};
+function meSt(){const G=grSt();G.me=G.me||{};const M=G.me;M.str=M.str||[];M.tipi=M.tipi||{};M.feel=M.feel||[];return M}
+function meTraits(){const M=meSt(),T=M.tipi;if(Object.keys(T).length<10)return null;const R={};['E','A','C','S','O'].forEach(k=>{const it=ME_TIPI.map((x,i)=>[x,i+1]).filter(([x])=>x[1]===k);R[k]=Math.round(it.reduce((a,[x,i])=>a+(x[2]?8-(+T[i]):+T[i]),0)/it.length*10)/10});return R}
+function grMe(){const M=meSt(),R=meTraits(),F=M.feel.slice(0,14);
+ return `<div class="card gshab"><b>🧠 اعرف نفسك لتستمر</b><small class="muted">ثلاث أدوات قصيرة: نقاط قوتك تمنحك الطاقة، وملامح شخصيتك تختار لك طريقة الانضباط المناسبة، وميزان مشاعرك يكشف ما يسبق التوقف.</small></div>
+ <div class="card"><div class="grct"><b>💪 نقاط قوتي</b><small class="muted">${M.str.length}/5</small></div><small class="muted">اختر خمساً تشعر أنها «أنت» فعلاً، وتنشط حين تستعملها.</small>
+  ${ME_STR.map(([g,L])=>`<small class="mesg">${esc(g)}</small><div class="grchips">${L.map(s=>`<button type="button" class="grchip ${M.str.includes(s)?'on':''}" data-act="me_str" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>`).join('')}
+  ${M.str.length?`<div class="gsex"><b>هذا الأسبوع</b><p>استعمل إحدى قواك بطريقة جديدة في أحد أهدافك. مثال: «حب التعلّم» ← تعلّم أداة جديدة للكتابة في المبحث.</p></div>${gsAI('me','strengths')}`:''}
+  <small class="muted gsev">📖 تصنيف نقاط القوة الأربع والعشرين (Peterson & Seligman, 2004). واستعمال نقاط القوة المميزة بطريقة جديدة رفع الرفاه في تجارب عشوائية (Proyer et al., 2015؛ Gander et al., 2024).</small></div>
+ <div class="card"><div class="grct"><b>🧩 ملامح شخصيتي</b>${M.tipiAt?`<small class="muted">${ymdAr(new Date(M.tipiAt))}</small>`:''}</div>
+  ${R?`<div class="metr">${['C','S','E','A','O'].map(k=>`<div class="metrr"><span><b>${ME_TR[k][0]}</b><small>${R[k]} / 7</small></span><i class="grtb"><i style="width:${Math.round((R[k]-1)/6*100)}%"></i></i><small class="muted">${R[k]<4?'<b>منخفض:</b> '+esc(ME_TR[k][1]):R[k]>=5?'<b>مرتفع:</b> '+esc(ME_TR[k][2]):'<b>متوسط:</b> '+esc(ME_TR[k][1])}</small></div>`).join('')}</div>
+   <button class="btn g w" data-act="me_tipi">↺ أعد الاختبار</button>`:`<small class="muted">عشر عبارات قصيرة (دقيقتان) تقيس العوامل الخمسة للشخصية تقريباً، ثم نصيحة عملية للانضباط تناسبك.</small><button class="btn w" data-act="me_tipi">ابدأ</button>`}
+  <small class="muted gsev">📖 مقياس TIPI القصير (Gosling, Rentfrow & Swann, 2003)، بترجمة غير مقنّنة للاسترشاد لا للتشخيص. والانضباط (Conscientiousness) أقوى العوامل ارتباطاً بالإنجاز.</small></div>
+ <div class="card"><div class="grct"><b>🌡 ميزان مشاعري</b></div><small class="muted">بماذا تشعر الآن تجاه أهدافك؟ تسمية الشعور وحدها تخفّف حدّته.</small>
+  <div class="grchips mefe">${ME_FEEL.map(([e,s])=>`<button type="button" class="grchip ${s==='+'?'mep':'men'}" data-act="me_feel" data-v="${esc(e)}">${esc(e)}</button>`).join('')}</div>
+  ${F.length?`<div class="mefh">${F.map(x=>`<span class="${(ME_FEEL.find(y=>y[0]===x.e)||[])[1]==='+'?'p':'n'}" title="${esc(x.e)}">${esc(x.e)}</span>`).join('')}</div>`:''}
+  <small class="muted gsev">📖 تسمية الشعور تخفّض نشاط اللوزة الدماغية (Lieberman et al., 2007). والرحمة بالنفس بعد الإخفاق تزيد الدافع إلى التحسّن (Breines & Chen, 2012).</small></div>
+ <div class="card"><b>🧯 عند التعثّر</b><ol class="gsan"><li>سمِّ ما حدث وما شعرت به، بلا جلد ذات.</li><li>كن لنفسك كما تكون لصديق تعثّر: «هذا يحدث لكل الناس».</li><li>لا تفوّت مرتين: عد اليوم بالنسخة الصغيرة.</li><li>عدّل خطة «إذا… فسأفعل» للموقف الذي أوقفك.</li></ol><button class="btn s w" data-act="gc_stuckpick">🧑‍🏫 تحدّث مع الكوتش</button>
+  <small class="muted gsev">📖 Breines & Chen (2012)؛ وتفويت يوم لا يهدم العادة (Lally et al., 2010). و«احرص على ما ينفعك، واستعن بالله، ولا تعجز» (مسلم 2664).</small></div>`}
+function sheetMeTipi(){const T=meSt().tipi;S.meT=Object.assign({},T);
+ openSheet(`<div class="hd"><h2>🧩 ملامح شخصيتي</h2><button class="ib" data-act="close">${ic('x')}</button></div><small class="muted">أرى نفسي: (1 لا أوافق إطلاقاً … 7 أوافق تماماً). أجب عن حالك المعتاد لا عن يومك.</small>
+ ${ME_TIPI.map((x,i)=>`<div class="metq"><b>${i+1}. ${esc(x[0])}</b><div class="metsc">${[1,2,3,4,5,6,7].map(n=>`<button type="button" class="${+T[i+1]===n?'on':''}" data-act="me_tq" data-i="${i+1}" data-v="${n}">${n}</button>`).join('')}</div></div>`).join('')}
+ <button class="btn w" data-act="me_tsave">✓ احسب النتيجة</button>`)}
+function sheetMeFeel(e){const pos=(ME_FEEL.find(y=>y[0]===e)||[])[1]==='+';
+ openSheet(`<div class="hd"><h2>🌡 أشعر أني ${esc(e)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <label class="l">كم شدّته؟ <b id="mf_nv">3</b> من 5</label><input id="mf_n" type="range" min="1" max="5" step="1" value="3" class="gsr" oninput="document.getElementById('mf_nv').textContent=this.value">
+ <label class="l">بماذا يتعلّق؟ (اختياري)</label><input id="mf_w" class="f" placeholder="مثال: الكتابة في المبحث">
+ <div class="gsex"><b>${pos?'استثمره':'خطوة الآن'}</b><p>${esc(pos?'هذه لحظة مناسبة للخطوة الأصعب في هدفك، فابدأ بها الآن.':ME_FT[e]||'سمِّ الشعور، ثم خذ خطوة صغيرة.')}</p></div>
+ ${pos?'':`<small class="muted gsnote">🤍 التعثّر جزء من طريق كل إنسان، فكن لنفسك كما تكون لصديق تعثّر.</small>`}
+ <button class="btn w" data-act="me_fsave" data-v="${esc(e)}">✓ سجّله</button>`)}
+Object.assign(A,{
+ me_str:d=>{const M=meSt(),i=M.str.indexOf(d.v);if(i>=0)M.str.splice(i,1);else{if(M.str.length>=5){toast('خمس نقاط قوة تكفي، أزل واحدة أولاً');return}M.str.push(d.v)}grSave();render()},
+ me_tipi:()=>sheetMeTipi(),
+ me_tq:d=>{S.meT[d.i]=+d.v;document.querySelectorAll(`#sheet [data-act=me_tq][data-i="${d.i}"]`).forEach(b=>b.classList.toggle('on',+b.dataset.v===+d.v))},
+ me_tsave:()=>{if(Object.keys(S.meT||{}).length<10){toast('أجب عن العبارات العشر');return}const M=meSt();M.tipi=Object.assign({},S.meT);M.tipiAt=new Date().toISOString();grSave();closeSheet();render();toast('✓ حُسبت ملامح شخصيتك')},
+ me_feel:d=>sheetMeFeel(d.v),
+ me_fsave:d=>{const M=meSt();M.feel.unshift({t:Date.now(),e:d.v,n:+$('#mf_n').value,w:$('#mf_w').value.trim().slice(0,120)});M.feel=M.feel.slice(0,90);grSave();closeSheet();render();toast('✓ سُجّل شعورك')}});
+GR_SECS.splice(1,0,['me','🧠','اعرف نفسك',()=>{const M=grSt().me||{};const n=(M.str||[]).length;return n?n+' نقاط قوة'+(M.tipiAt?' · ملامح الشخصية':''):'نقاط القوة، والشخصية، والمشاعر'}]);
+{const _vg=vGrow;vGrow=function(){if(S.grSec==='me')return `<div class="sthd"><button class="ib" data-act="gr_sec" data-p="">${ic('chev')}</button><h2>🧠 اعرف نفسك</h2></div>${grMe()}`;return _vg()}}
+/* الكوتش يعرف قواك وملامحك وآخر مشاعرك */
+{const _c=gcCtx;gcCtx=function(kind,gid){const s=_c(kind,gid),M=grSt().me||{},R=meTraits(),L=[];if((M.str||[]).length)L.push('نقاط قوته: '+M.str.join('، '));if(R)L.push('ملامح شخصيته (TIPI من 7): الانضباط '+R.C+'، الاستقرار الانفعالي '+R.S+'، الانبساط '+R.E+'، الوداعة '+R.A+'، الانفتاح '+R.O);const f=(M.feel||[]).slice(0,3);if(f.length)L.push('آخر مشاعره تجاه أهدافه: '+f.map(x=>x.e+(x.w?' ('+x.w+')':'')).join('، '));return s+(L.length?'\n'+L.join('\n'):'')}}
+GS_FT.strengths=['','note'];GS_FL.strengths='استعمال نقاط القوة';
+/* بطاقة «اعرف نفسك» في لوحة النتائج */
+{const _t=grTiles;grTiles=function(now){const h=_t(now),M=grSt().me||{},n=(M.str||[]).length,f=(M.feel||[])[0];const tile=`<button class="grtile" data-act="gr_sec" data-p="me"><span class="grti">🧠</span><small>اعرف نفسك</small><b>${n?n+' قوى':'ابدأ'}</b><em>${f?'آخر شعور: '+esc(f.e):'القوة والشخصية والمشاعر'}</em><i class="grtb"><i style="width:${Math.min(100,n*20)}%"></i></i></button>`;const i=h.indexOf('<button class="grtile" data-act="gr_sec" data-p="rev"');return i<0?h:h.slice(0,i)+tile+h.slice(i)}}
 /* نسخ المرفقات احتياطياً إلى درايف (v2.33)
    يقرأ ملفات المستخدم من مخزن Supabase (media/<uid>/…)، وينسخها إلى درايف: «معين المعرفة ← نسخة الملفات».
    كل مرة يضيف الجديد فقط، بسجل «سجل النسخ.json» داخل المجلد نفسه (فيعمل من أي جهاز).

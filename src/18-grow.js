@@ -61,8 +61,30 @@ function grDash(){const G=grSt(),now=Date.now(),L=grLog(),P=grDayPct(now),sp=grS
  const glC=`<div class="card"><div class="grct"><b>🎯 أهدافي</b><button class="grlnk" data-act="gr_sec" data-p="goals">الكل</button></div>${goals.length?goals.map(grGoalMini).join(''):`<button class="btn g w" data-act="gr_goalnew">＋ أضف هدفاً</button>`}</div>`;
  const h=new Date().getHours(),jrC=`<div class="card"><div class="grct"><b>📓 ${h<12?'صباحك':'خاتمة يومك'}</b><button class="grlnk" data-act="gr_sec" data-p="jr">اليوميات</button></div><div class="row" style="gap:8px;flex-wrap:wrap">
   <button class="btn g" data-act="gr_jrnew" data-k="${h<12?'am':'pm'}">${h<12?'☀️ نيّة اليوم وأهم ثلاثة أعمال':'🌙 ما الذي أحسنتُه اليوم؟'}</button><button class="btn g" data-act="gr_jrnew" data-k="gr">🙏 نِعم أشكر الله عليها</button></div></div>`;
- return `<div class="sec">🌱 النمو الشخصي</div>${hdr}${rev}${spC}${hbC}${glC}${jrC}
- <div class="setlist" style="margin-top:6px">${GR_SECS.map(x=>`<button class="setrow" data-act="gr_sec" data-p="${x[0]}"><span class="sei">${x[1]}</span><span class="set"><b>${x[2]}</b><small>${esc(x[3]())}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`}
+ return `<div class="sec">🌱 النمو الشخصي</div>${hdr}${rev}${grWeekCard(now)}${grTiles(now)}<!--grT-->${spC}${hbC}${glC}${jrC}`}
+/* لوحة النتائج: أسبوعك، وبطاقات الأقسام */
+function grWeekCard(now){const G=grSt(),wd=['ح','ن','ث','ر','خ','ج','س'],day=t=>{const P=grDayPct(t);return P?P.p:null};
+ const d=[];for(let i=6;i>=0;i--){const t=now-i*DAY;d.push({t,p:day(t)})}
+ const wk=[];for(let w=3;w>=0;w--){let s=0,n=0;for(let i=0;i<7;i++){const p=day(now-(w*7+i)*DAY);if(p!=null){s+=p;n++}}wk.push(n?Math.round(s/n):null)}
+ const cur=wk[3],prv=wk[2],dl=cur!=null&&prv!=null?cur-prv:null;
+ let hn=0,hk=0,sn=0,sk=0;for(let i=0;i<30;i++){const t=now-i*DAY,L=(G.log[grD(t)])||{h:{},s:{}};grHabOn(t).forEach(h=>{if((L.h||{})[h.id]===-1)return;hn++;if((L.h||{})[h.id]===1)hk++});grSpOn(t).forEach(x=>{sn++;if(grSpDone(x,Object.assign({h:{},s:{}},L)))sk++})}
+ const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const chkM=G.goals.reduce((a,g)=>a+(g.chk||[]).filter(c=>new Date(c.d+'T12:00')>=m0).length,0),doneN=G.goals.filter(g=>g.st==='done').length;
+ const st=[['🔁','العادات (30 يوماً)',hn?Math.round(hk*100/hn)+'%':'—'],['📿','الأوراد (30 يوماً)',sn?Math.round(sk*100/sn)+'%':'—'],['🏆','أهداف بلغتها',doneN],['📈','متابعات هذا الشهر',chkM]];
+ return `<section class="card grpath"><div class="grct"><b>📊 مسار تقدّمك</b>${cur!=null?`<small class="grdl ${dl>0?'up':dl<0?'dn':''}">هذا الأسبوع ${cur}%${dl!=null?(dl?` · ${dl>0?'▲ أعلى':'▼ أقل'} بـ${Math.abs(dl)} نقطة`:' · مثل الماضي'):''}</small>`:''}</div>
+ <div class="grwk">${d.map((x,i)=>`<span class="${i===6?'td':''}"><i style="height:${x.p==null?4:Math.max(6,x.p)}%"></i><small>${wd[new Date(x.t).getDay()]}</small></span>`).join('')}</div>
+ <div class="grtr"><small class="muted">آخر أربعة أسابيع</small><div>${wk.map((p,i)=>`<span><b>${p==null?'—':p+'%'}</b><small>${['قبل 3 أسابيع','قبل أسبوعين','الماضي','الحالي'][i]}</small></span>`).join('')}</div></div>
+ <div class="grst">${st.map(x=>`<span><em class="gsi">${x[0]}</em><b>${x[2]}</b><small>${x[1]}</small></span>`).join('')}</div></section>`}
+function grTiles(now){const G=grSt(),L=grLog(),V=G.vis||{},A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop'),hb=grHabOn(now),sp=grSpOn(now),K=grKh();
+ const gp=A1.length?Math.round(A1.reduce((a,g)=>{const c=(g.chk||[])[0],S2=g.steps||[];return a+(c?c.p:S2.length?S2.filter(x=>x.done).length*100/S2.length:0)},0)/A1.length):0;
+ const hd=hb.filter(h=>L.h[h.id]===1).length,best=G.habits.filter(h=>!h.arch).reduce((m,h)=>Math.max(m,grStreak(h)),0),spd=sp.filter(x=>grSpDone(x,L)).length;
+ const due=typeof gsChkDue==='function'?A1.filter(gsChkDue).length:0,r=G.revs[0];
+ const T=[['vis','🧭','الرؤية والقيم',V.mission||V.vision?((V.values||[]).length+' قيم'):'ابدأ هنا',V.mission?'رسالتك مكتوبة':'اكتب رؤيتك ورسالتك',V.mission?100:V.vision?50:0],
+  ['goals','🎯','الأهداف',A1.length?A1.length+' قائمة':'لا أهداف',A1.length?('متوسط التقدّم '+gp+'%'+(due?' · '+due+' للمتابعة':'')):'ابنِ أول هدف',gp],
+  ['hab','🔁','العادات',hb.length?hd+' / '+hb.length:'—',best?'🔥 أطول سلسلة '+best:'اربطها بأهدافك',hb.length?hd*100/hb.length:0],
+  ['sp','📿','الجانب الروحي',sp.length?spd+' / '+sp.length:'—',K?'الختمة '+K.pct+'%':'أورادك اليوم',sp.length?spd*100/sp.length:0],
+  ['rev','🗓','المراجعة',r?ymdAr(new Date(r.d+'T12:00')):'لم تبدأ',grRevDue()?'حان وقتها':'محاسبة النفس كل أسبوع',r?100:0],
+  ['jr','📓','اليوميات',VAULT.open?grJrItems().length+'':'🔒',VAULT.open?'تدوينة':'مقفلة بالرمز',0]];
+ return `<div class="grtiles">${T.map(x=>`<button class="grtile" data-act="gr_sec" data-p="${x[0]}"><span class="grti">${x[1]}</span><small>${esc(x[2])}</small><b>${esc(String(x[3]))}</b><em>${esc(x[4])}</em><i class="grtb"><i style="width:${Math.round(x[5])}%"></i></i></button>`).join('')}</div>`}
 function grSpRow(x,L){const v=+L.s[x.id]||0,done=grSpDone(x,L);
  if(x.kind==='cnt')return `<div class="grrow ${done?'ok':''}"><span class="gri">${x.ic}</span><span class="grt"><b>${esc(x.t)}</b><small>${v} / ${x.tgt} ${esc(x.unit||'')}</small></span><span class="grstep"><button data-act="gr_spc" data-id="${x.id}" data-n="-1" aria-label="أنقص">−</button><button data-act="gr_spc" data-id="${x.id}" data-n="1" aria-label="زد">＋</button>${+x.tgt>=10?`<button data-act="gr_spc" data-id="${x.id}" data-n="${x.tgt}" aria-label="أكملت">✓</button>`:''}</span></div>`;
  return `<button class="grrow ${done?'ok':''}" data-act="gr_spt" data-id="${x.id}"><span class="gri">${x.ic}</span><span class="grt"><b>${esc(x.t)}</b>${x.sc!=='d'?`<small>${GR_SC[x.sc]}</small>`:''}</span><span class="grchk">${done?'✓':''}</span></button>`}
@@ -96,7 +118,7 @@ ${grEv('woop')}</details>
 function sheetGoalView(id){const g=grSt().goals.find(x=>x.id===id);if(!g)return;const S2=g.steps||[],d=S2.filter(x=>x.done).length;
  openSheet(`<div class="hd"><h2>🎯 ${esc(g.t)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card"><small class="muted">${esc(g.area||'')}${g.due?' · حتى '+ymdAr(new Date(g.due+'T12:00')):''}</small>${grBar(S2.length?d*100/S2.length:0)}${g.why?`<div class="kv"><span>لماذا</span><span>${esc(g.why)}</span></div>`:''}${g.out?`<div class="kv"><span>أفضل نتيجة</span><span>${esc(g.out)}</span></div>`:''}${g.obs?`<div class="kv"><span>العائق</span><span>${esc(g.obs)}</span></div>`:''}</div>
- ${(g.plans||[]).filter(p=>p.i||p.t).length?`<div class="card"><b>خطتي</b>${g.plans.filter(p=>p.i||p.t).map(p=>`<div class="grplan">إذا <b>${esc(p.i)}</b> ← <b>${esc(p.t)}</b></div>`).join('')}</div>`:''}
+ ${(g.plans||[]).filter(p=>p.i||p.t).length?`<div class="card"><b>خطتي</b>${g.plans.filter(p=>p.i||p.t).map(p=>`<div class="grplan">إذا <b>${esc(String(p.i||"").replace(/^إذا\s*/,""))}</b> ← <b>${esc(p.t)}</b></div>`).join('')}</div>`:''}
  <div class="card"><b>الخطوات (${d}/${S2.length})</b>${S2.map((x,i)=>`<button class="grrow ${x.done?'ok':''}" data-act="gr_step" data-id="${id}" data-i="${i}"><span class="grt"><b>${esc(x.t)}</b></span><span class="grchk">${x.done?'✓':''}</span></button>`).join('')||'<div class="spnote">لا خطوات بعد.</div>'}</div>
  <button class="btn g w" data-act="gr_goaledit" data-id="${id}">✏️ تعديل الهدف</button>`)}
 
