@@ -20,3 +20,9 @@ async function pubSuggest(i){if(!S.aiOn||!i||PUB_SUG_W[i.id]||(PREFS.pubGrp||{})
 
 /* نص البطاقة: العودة إلى نص الفائدة الأصلي (v2.42) */
 A.p_ctreset=async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const e=$('#p_ct');if(e)e.value=cardText0(i);await drawSlide(i);toast('أُعيد نص البطاقة الأصلي')};
+
+/* بطاقات المنصات في صفحة النشر مطوية، وتُفتح المطلوبة بضغطة على عنوانها (v2.42) */
+let PUBOPEN=new Set();
+function pubFold(){document.querySelectorAll('#sheet .card.pub').forEach(c=>{const h=c.querySelector('.ph');if(!h)return;const k=/إكس/.test(h.textContent)?'x':/إنستغرام/.test(h.textContent)?'ig':/واتساب/.test(h.textContent)?'wa':/فيسبوك/.test(h.textContent)?'fb':'';if(!k)return;
+ c.classList.add('pubf');c.dataset.pk=k;c.classList.toggle('open',PUBOPEN.has(k));if(!h.querySelector('.pfch'))h.insertAdjacentHTML('beforeend','<span class="pfch" aria-hidden="true">⌄</span>');
+ h.onclick=e=>{if(e.target.closest('a,button'))return;const o=!c.classList.contains('open');c.classList.toggle('open',o);if(o){PUBOPEN.add(k);setTimeout(()=>c.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}else PUBOPEN.delete(k)}})}

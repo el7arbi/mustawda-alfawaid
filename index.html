@@ -1211,6 +1211,8 @@ html[data-skin=ed] .qck,html[data-skin=ed] .qcim img{border-radius:0}
 .qcsh{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid color-mix(in srgb,var(--primary) 35%,var(--line));background:color-mix(in srgb,var(--primary) 8%,var(--surface));color:var(--ink);border-radius:16px;padding:10px 12px;margin:-4px 0 12px;font:inherit;cursor:pointer}
 .qcsh>span:first-child{font-size:20px}.qcsh>span:nth-child(2){flex:1;display:flex;flex-direction:column;min-width:0}.qcsh small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qcshg{color:var(--primary);font-weight:700;font-size:14px;white-space:nowrap}
 html[data-skin=ink] .qcsh{background:#F4EAD3;border-color:#C9B48A}html[data-skin=ink] .qcshg{color:#8E2A1C}html[data-skin=ed] .qcsh{border-radius:0}
+.card.pubf>.ph{cursor:pointer;user-select:none;margin-bottom:0}.card.pubf.open>.ph{margin-bottom:10px}.card.pubf:not(.open)>*:not(.ph){display:none!important}.card.pubf{padding-top:12px;padding-bottom:12px}
+.pfch{font-size:18px;line-height:1;color:var(--muted);transition:transform .2s;display:inline-block}.card.pubf.open .pfch{transform:rotate(180deg)}.card.pubf .pst{margin-inline-start:auto}
 </style>
 </head>
 <body>
@@ -3174,10 +3176,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault
   <textarea id="p_note" class="f" style="min-height:90px;font-family:inherit;font-size:16px" placeholder="اكتب ما تريد إضافته أو تعديله، مثل: عرّف كلمة «الرفق» وأضف جملة عن أثره في البيت، أو: اختصر الكابشن واحذف الوسوم"></textarea>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn s" data-act="p_note" data-id="${id}">${ic('spark')} نفّذ ملاحظاتي</button><button class="btn g" data-act="p_undo" data-id="${id}" id="p_undo" style="display:none">تراجع</button>`:'<span class="spnote">فعّل الذكاء الاصطناعي من الإعدادات لتنفيذ الملاحظات.</span>'}</div>
   <div id="p_sum" class="spnote"></div></div>
- <div class="card pub"><div class="ph"><b>${brandIc('x','sm')} إكس</b>${st('x')}</div>
-  <textarea id="p_x" class="f" style="min-height:150px;font-family:inherit;font-size:16px">${esc(xs.join('\n---\n'))}</textarea><div id="xcnt" class="spnote"></div><label class="spnote" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="p_ximg" checked> أرفق صورة البطاقة بالتغريدة الأولى</label>
-  <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="tweet" data-id="${id}">${ic('spark')} تغريدة</button><button class="btn g" data-act="p_ai" data-k="thread" data-id="${id}">${ic('spark')} سلسلة</button>`:''}<button class="btn s" data-act="p_x" data-id="${id}" ${on('x')?'':'disabled'}>انشر على إكس</button></div></div>
- <div class="card pub"><div class="ph"><b>${brandIc('ig','sm')} إنستغرام</b>${st('ig')}</div>
+ <div class="card pubimg"><div class="ph"><b>🖼 صورة المنشور</b><span class="pst">لإنستغرام وإكس وواتساب</span></div>
   <div class="seg" style="display:flex;gap:8px;margin-bottom:8px"><button class="btn s" style="flex:1" data-act="p_fmt" data-f="post" data-id="${id}" id="p_fpost">بوست (4:5)</button><button class="btn g" style="flex:1" data-act="p_fmt" data-f="story" data-id="${id}" id="p_fstory">ستوري (9:16)</button></div>
   ${pubGrpRow(i)}
   <div id="p_imgw" class="pimg"><div class="spnote">جارٍ تجهيز البطاقة…</div></div>${GX_ON?`
@@ -3185,7 +3184,11 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault
   <details class="c pctw" id="p_ctw"><summary>✏️ نص البطاقة <span class="refty">· ما يظهر في الصورة</span></summary><textarea id="p_ct" class="f" style="min-height:130px;font-family:inherit;font-size:16px;margin-top:6px">${esc(cardText(i))}</textarea><div class="spnote">السطر الأول عنوان البطاقة، ثم سطر فارغ، ثم النص. عدّله ثم اضغط «🔄 حدّث المنشور». <a class="lnk" data-act="p_ctreset" data-id="${id}">↺ النص الأصلي</a></div></details>
   <div id="p_notew"><div class="spnote" style="margin-bottom:4px">ملاحظة داخل البطاقة (تظهر في صورة إنستغرام وإكس)</div>
    <input id="p_cnt" class="f" style="font-family:inherit;font-size:16px;margin-bottom:6px" placeholder="عنوان الملاحظة، مثل: معاني الكلمات"><textarea id="p_cnb" class="f" style="min-height:80px;font-family:inherit;font-size:16px" placeholder="نص قصير يظهر أسفل البطاقة"></textarea>
-   <div class="row" style="margin-top:6px"><button class="btn s" data-act="p_slidere" data-id="${id}">🔄 حدّث المنشور</button><span class="spnote" style="align-self:center">يطبّق الملاحظة والتصميم المختار</span></div></div>
+   <div class="row" style="margin-top:6px"><button class="btn s" data-act="p_slidere" data-id="${id}">🔄 حدّث المنشور</button><span class="spnote" style="align-self:center">يطبّق الملاحظة والتصميم المختار</span></div></div></div>
+ <div class="card pub"><div class="ph"><b>${brandIc('x','sm')} إكس</b>${st('x')}</div>
+  <textarea id="p_x" class="f" style="min-height:150px;font-family:inherit;font-size:16px">${esc(xs.join('\n---\n'))}</textarea><div id="xcnt" class="spnote"></div><label class="spnote" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="p_ximg" checked> أرفق صورة البطاقة بالتغريدة الأولى</label>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap">${S.aiOn?`<button class="btn g" data-act="p_ai" data-k="tweet" data-id="${id}">${ic('spark')} تغريدة</button><button class="btn g" data-act="p_ai" data-k="thread" data-id="${id}">${ic('spark')} سلسلة</button>`:''}<button class="btn s" data-act="p_x" data-id="${id}" ${on('x')?'':'disabled'}>انشر على إكس</button></div></div>
+ <div class="card pub"><div class="ph"><b>${brandIc('ig','sm')} إنستغرام</b>${st('ig')}</div>
   ${imgs.length?`<label class="pchk"><input type="checkbox" id="p_withimg"> أضف صور الفائدة (${imgs.length}) بعد البطاقة كشرائح</label>`:''}
   <div id="p_storynote" class="spnote" style="display:none">الستوري يُنشر صورةً فقط بلا كابشن، ويختفي بعد 24 ساعة. الملاحظة داخل البطاقة تظهر فيه.</div>
   <textarea id="p_ig" class="f" style="min-height:140px;font-family:inherit;font-size:16px">${esc(igCaption(i))}</textarea>
@@ -3195,6 +3198,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault
   <label class="pchk"><input type="checkbox" id="p_waimg" checked> أرفق صورة البطاقة</label>
   <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn s" data-act="p_wa">${ic('share')} مشاركة إلى واتساب</button><button class="btn g" data-act="p_wacopy">${ic('copy')} نسخ النص</button><a class="btn g" href="${WA_CH}" target="_blank" rel="noopener">افتح القناة ↗</a></div>
   <div class="spnote">اضغط «مشاركة»، ثم اختر واتساب، ثم قناة «مودة ورحمة الثقافية»، ثم أرسل. وإن لم يظهر النص مع الصورة فقد نسخه التطبيق: الصقه في خانة التعليق.</div></div>`);
+ try{pubFold()}catch(e){}
  const ta=$('#p_x'),cnt=()=>{const t=xSplit(ta.value);const bad=t.filter(s=>xLen(s)>280).length;$('#xcnt').innerHTML=`${t.length>1?t.length+' تغريدات (افصل بينها بسطر ---)':'تغريدة واحدة'} · ${t.map(s=>xLen(s)).join(' / ')} حرفاً${bad?` · <b style="color:#ef4444">${bad} تتجاوز 280</b>`:''}`};ta.oninput=cnt;cnt();
  pubBlob=null;if(pubUrl){URL.revokeObjectURL(pubUrl);pubUrl=''}PUBUNDO=null;storyBlob=null;if(storyUrl){URL.revokeObjectURL(storyUrl);storyUrl=''}IGFMT='post';
  const gp=GIPUB;GIPUB=null;(gp?Promise.resolve(gp):drawCard(i,{jpeg:true,text:cardText(i)})).then(b=>{pubBlob=b;pubUrl=URL.createObjectURL(b);const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${pubUrl}" alt="">`+(gp?'<div class="spnote">صورة مولّدة بـ Nano Banana · «حدّث البطاقة» يعيد بطاقة التطبيق</div>':'')});
@@ -9345,6 +9349,12 @@ async function pubSuggest(i){if(!S.aiOn||!i||PUB_SUG_W[i.id]||(PREFS.pubGrp||{})
 
 /* نص البطاقة: العودة إلى نص الفائدة الأصلي (v2.42) */
 A.p_ctreset=async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const e=$('#p_ct');if(e)e.value=cardText0(i);await drawSlide(i);toast('أُعيد نص البطاقة الأصلي')};
+
+/* بطاقات المنصات في صفحة النشر مطوية، وتُفتح المطلوبة بضغطة على عنوانها (v2.42) */
+let PUBOPEN=new Set();
+function pubFold(){document.querySelectorAll('#sheet .card.pub').forEach(c=>{const h=c.querySelector('.ph');if(!h)return;const k=/إكس/.test(h.textContent)?'x':/إنستغرام/.test(h.textContent)?'ig':/واتساب/.test(h.textContent)?'wa':/فيسبوك/.test(h.textContent)?'fb':'';if(!k)return;
+ c.classList.add('pubf');c.dataset.pk=k;c.classList.toggle('open',PUBOPEN.has(k));if(!h.querySelector('.pfch'))h.insertAdjacentHTML('beforeend','<span class="pfch" aria-hidden="true">⌄</span>');
+ h.onclick=e=>{if(e.target.closest('a,button'))return;const o=!c.classList.contains('open');c.classList.toggle('open',o);if(o){PUBOPEN.add(k);setTimeout(()=>c.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}else PUBOPEN.delete(k)}})}
 /* ---------- تخفيف صور المرفقات (v2.39) ----------
    لا تُضغط صورة إلا إن كانت نسختها الأصلية في درايف بالحجم نفسه، فيبقى الأصل كاملاً هناك
    وتُستبدل في المخزن نسخة أخف بالمسار نفسه، فلا يتغير شيء في الفوائد. */
