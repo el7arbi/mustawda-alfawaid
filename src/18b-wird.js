@@ -39,13 +39,13 @@ function wirdCard(){const W=wirdCfg();if(!W.on)return '';wirdLoad();if(!WIRD.d){
  S.wdAlt=S.wdAlt||{};const k=S.wdK&&WIRD_SL.some(s=>s[0]===S.wdK)?S.wdK:wirdNow(),it=wirdItem(k,Date.now(),S.wdAlt[k]),rd=(W.read[ymd(Date.now())]||{});
  return `<div class="card wird"><div class="wdhd"><b>🌾 زاد اليوم</b><button class="ib" data-act="wd_cfg" aria-label="إعدادات زاد اليوم">${ic('gear')}</button></div>
  <div class="chips wdsl">${WIRD_SL.map(s=>`<button type="button" class="chip ${s[0]===k?'on':''}" data-act="wd_k" data-k="${s[0]}">${s[2]} ${esc(s[3])}${rd[s[0]]?' ✓':''}<small>${esc(wirdT(s[0]))}</small></button>`).join('')}</div>
- <b class="wdt">${esc(it.t)}</b>${wirdBody(it,false)}
+ <b class="wdt">${esc(it.t)}</b>${wirdBody(it,false)}${wirdTsRow(it)}
  <div class="row wdac"><button class="btn s" data-act="wd_read" data-k="${k}">${rd[k]?'✓ قرأته':'قرأته'}</button><button class="btn g" data-act="wd_pub" data-k="${k}">📣 للنشر</button><button class="btn g" data-act="wd_alt" data-k="${k}" aria-label="غيره">🔀</button><button class="btn g" data-act="wd_cp" data-k="${k}">📋</button></div></div>`}
 function wirdHome(sm){const W=wirdCfg();if(!W.on)return '';wirdLoad();if(!WIRD.d)return '';const k=wirdNow(),it=wirdItem(k,Date.now()),s=WIRD_SL.find(x=>x[0]===k);
  const sn=(it.ty==='q'?it.v:it.x).replace(/\s+/g,' ');return `<button class="card wdhome" data-act="wd_open" data-k="${k}"><span class="wdhi">${s[2]}</span><span class="wdhb"><small>${esc(s[3])} · ${esc(wirdT(k))}</small><b>${esc(it.t)}</b>${sm?'':`<span>${esc(sn.slice(0,140))}${sn.length>140?'…':''}</span>`}</span><span class="sech">${ic('chev')}</span></button>`}
 function sheetWird(k){wirdLoad().then(()=>{if(!WIRD.d){toast('تعذّر تحميل زاد اليوم');return}k=WIRD_SL.some(s=>s[0]===k)?k:wirdNow();S.wdAlt=S.wdAlt||{};const it=wirdItem(k,Date.now(),S.wdAlt[k]),s=WIRD_SL.find(x=>x[0]===k),rd=(wirdCfg().read[ymd(Date.now())]||{});
  openSheet(`<div class="hd"><h2>${s[2]} ${esc(s[3])}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card wird"><b class="wdt">${esc(it.t)}</b>${wirdBody(it,true)}<small class="muted" style="display:block;margin-top:8px">${esc(it.src||'')}${it.more?'<br>'+esc(it.more):''}</small></div>
+ <div class="card wird"><b class="wdt">${esc(it.t)}</b>${wirdBody(it,true)}<small class="muted" style="display:block;margin-top:8px">${esc(it.src||'')}${it.more?'<br>'+esc(it.more):''}</small>${wirdTsRow(it)}</div>
  <div class="row wdac"><button class="btn s" data-act="wd_read" data-k="${k}">${rd[k]?'✓ قرأته':'قرأته'}</button><button class="btn g" data-act="wd_pub" data-k="${k}">📣 أضفه للنشر</button><button class="btn g" data-act="wd_alt" data-k="${k}" data-sh="1">🔀 غيره</button><button class="btn g" data-act="wd_cp" data-k="${k}">📋 انسخ</button></div>`)})}
 function sheetWirdCfg(){const W=wirdCfg();
  openSheet(`<div class="hd"><h2>🌾 إعدادات زاد اليوم</h2><button class="ib" data-act="close">${ic('x')}</button></div>
