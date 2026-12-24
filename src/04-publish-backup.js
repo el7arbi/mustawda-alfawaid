@@ -79,7 +79,7 @@ function sigFooter(x,W,H,PAL){const F=SIG_FONTS[SIG_F]||SIG_FONTS.a,cy=H-172,FH=
  socIco(x,'ig',px+isz/2,my,PAL.al);px+=isz+8;socIco(x,'tt',px+isz/2,my,PAL.al);px+=isz+sp;x.fillStyle='rgba(255,255,255,.92)';x.fillText(h1,px,my+9);px+=w1;
  x.fillStyle=PAL.a;x.beginPath();x.arc(px+sep/2,my,3,0,7);x.fill();px+=sep;socIco(x,'yt',px+isz/2,my,PAL.al);px+=isz+sp;x.fillStyle='rgba(255,255,255,.92)';x.fillText(h2,px,my+9);
  x.direction='rtl';x.textAlign='center'}
-async function drawCard(i,o={}){await loadF();const GK0=o.grp&&CARD_PALS[o.grp]?o.grp:pubGrpOf(i);const PAL=CARD_PALS[GK0];const P=cardParts(i),ST=!!o.story,[c,x]=cvs(ST?1920:CH),W=CW,H=ST?1920:CH,T=ST?210:0,B=ST?240:0;
+async function drawCard(i,o={}){await loadF();if(o.text&&String(o.text).trim()!==cardText0(i).trim()){const L=String(o.text).trim().split('\n');const t=(L.shift()||'').trim();i=Object.assign({},i,{title:t||i.title,text:L.join('\n').trim()||i.text})}const GK0=o.grp&&CARD_PALS[o.grp]?o.grp:pubGrpOf(i);const PAL=CARD_PALS[GK0];const P=cardParts(i),ST=!!o.story,[c,x]=cvs(ST?1920:CH),W=CW,H=ST?1920:CH,T=ST?210:0,B=ST?240:0;
  x.fillStyle='#141619';x.fillRect(0,0,W,H);
  const orb=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)};
  orb(W*.92,H*.08,620,(PAL.orb||PAL.a)+'8c');orb(W*.05,H*.95,700,PAL.b1+'cc');orb(W*.5,H*.5,500,'rgba(255,255,255,.04)');
@@ -281,7 +281,9 @@ const xLen=t=>[...String(t).replace(/https?:\/\/\S+/g,'x'.repeat(23))].length;
 const xSplit=t=>String(t).split(/\n\s*---\s*\n/).map(s=>s.trim()).filter(Boolean);
 function xAuto(t){const parts=[];let cur='';String(t).replace(/\n{2,}/g,'\n').split(/(?<=[.!؟?:؛\n])\s*/).forEach(s=>{s=s.trim();if(!s)return;const tr=cur?cur+' '+s:s;if(xLen(tr)<=270){cur=tr;return}
  if(cur)parts.push(cur);while(xLen(s)>270){const a=[...s];let k=268;const sp=a.slice(0,268).lastIndexOf(' ');if(sp>150)k=sp;parts.push(a.slice(0,k).join('').trim()+'…');s=a.slice(k).join('').trim()}cur=s});if(cur)parts.push(cur);return parts}
-function cardText(i){const b=bodyNoTitle(i).replace(YTRE,'').trim();let t=b;if([...b].length>300){t=b.slice(0,270);t=t.slice(0,Math.max(t.lastIndexOf(' '),200))+'…'}return (i.title?i.title+'\n\n':'')+t}
+function pubHash(i){const t=String(i.title||'')+String(i.text||'');let h=0;for(let k=0;k<t.length;k++)h=(h*31+t.charCodeAt(k))|0;return h}
+function cardText(i){const ov=(PREFS.pubCard||{})[i.id];if(ov&&ov.t&&ov.h===pubHash(i))return ov.t;return cardText0(i)}
+function cardText0(i){const b=bodyNoTitle(i).replace(YTRE,'').trim();let t=b;if([...b].length>300){t=b.slice(0,270);t=t.slice(0,Math.max(t.lastIndexOf(' '),200))+'…'}return (i.title?i.title+'\n\n':'')+t}
 function igCaption(i){const P=cardParts(i),tg=t=>'#'+String(t).trim().replace(/\s+/g,'_');
  const cite=[P.cite,P.grade?'('+P.grade+')':''].filter(Boolean).join(' ');
  const tags=['معين_المعرفة',i.notebook||i.field,i.topic?i.topic.split('>').pop():'','يحيى_الحربي'].filter(Boolean).map(tg);
@@ -310,6 +312,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault
   ${pubGrpRow(i)}
   <div id="p_imgw" class="pimg"><div class="spnote">جارٍ تجهيز البطاقة…</div></div>${GX_ON?`
   <button class="btn g w" style="width:100%;margin:6px 0" data-act="p_gen" data-id="${id}">🎨 بدّلها بصورة مولّدة (Nano Banana)</button>`:''}
+  <details class="c pctw" id="p_ctw"><summary>✏️ نص البطاقة <span class="refty">· ما يظهر في الصورة</span></summary><textarea id="p_ct" class="f" style="min-height:130px;font-family:inherit;font-size:16px;margin-top:6px">${esc(cardText(i))}</textarea><div class="spnote">السطر الأول عنوان البطاقة، ثم سطر فارغ، ثم النص. عدّله ثم اضغط «🔄 حدّث المنشور». <a class="lnk" data-act="p_ctreset" data-id="${id}">↺ النص الأصلي</a></div></details>
   <div id="p_notew"><div class="spnote" style="margin-bottom:4px">ملاحظة داخل البطاقة (تظهر في صورة إنستغرام وإكس)</div>
    <input id="p_cnt" class="f" style="font-family:inherit;font-size:16px;margin-bottom:6px" placeholder="عنوان الملاحظة، مثل: معاني الكلمات"><textarea id="p_cnb" class="f" style="min-height:80px;font-family:inherit;font-size:16px" placeholder="نص قصير يظهر أسفل البطاقة"></textarea>
    <div class="row" style="margin-top:6px"><button class="btn s" data-act="p_slidere" data-id="${id}">🔄 حدّث المنشور</button><span class="spnote" style="align-self:center">يطبّق الملاحظة والتصميم المختار</span></div></div>
@@ -343,7 +346,8 @@ async function pubAI(d,el){const i=S.items.find(x=>x.id===d.id);const old=el.inn
   if(d.k==='igcap')$('#p_ig').value=t.slice(0,2200);else{const ta=$('#p_x');ta.value=d.k==='thread'?xSplit(t.replace(/\n-{3,}\n/g,'\n---\n')).join('\n---\n'):t;ta.oninput()}}
  catch(e){toast('تعذّرت الصياغة: '+e.message)}el.disabled=false;el.innerHTML=old}
 let IGFMT='post';
-async function drawSlide(i){const t=$('#p_cnt').value.trim(),b=$('#p_cnb').value.trim(),O={jpeg:true,text:cardText(i),noteTitle:t,note:b};
+function pubCardSet(i,t){PREFS.pubCard=PREFS.pubCard||{};if(!t||t===cardText0(i))delete PREFS.pubCard[i.id];else PREFS.pubCard[i.id]={t:t.slice(0,1200),h:pubHash(i)};const K=Object.keys(PREFS.pubCard);if(K.length>300)K.slice(0,K.length-300).forEach(k=>delete PREFS.pubCard[k]);try{prefsSave()}catch(e){}}
+async function drawSlide(i){const t=$('#p_cnt').value.trim(),b=$('#p_cnb').value.trim(),ce=$('#p_ct'),ct=ce?ce.value.trim():'';if(ce)pubCardSet(i,ct);const O={jpeg:true,text:ct||cardText(i),noteTitle:t,note:b};
  pubBlob=await drawCard(i,O);if(pubUrl)URL.revokeObjectURL(pubUrl);pubUrl=URL.createObjectURL(pubBlob);
  if(IGFMT==='story'){storyBlob=await drawCard(i,{...O,story:true});if(storyUrl)URL.revokeObjectURL(storyUrl);storyUrl=URL.createObjectURL(storyBlob)}
  const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${IGFMT==='story'?storyUrl:pubUrl}" alt=""${IGFMT==='story'?' style="max-width:62%;margin:0 auto 8px"':''}>`}
@@ -354,14 +358,14 @@ async function pubFmt(d){const i=S.items.find(x=>x.id===d.id);IGFMT=d.f;
  const w=$('#p_imgw');if(w)w.innerHTML='<div class="spnote">جارٍ تجهيز البطاقة…</div>';await drawSlide(i)}
 async function pubNote(d,el){const i=S.items.find(x=>x.id===d.id);const note=$('#p_note').value.trim();if(!note){toast('اكتب ملاحظتك أولاً');return}
  const old=el.innerHTML;el.disabled=true;el.textContent='جارٍ التنفيذ…';const P=cardParts(i);
- PUBUNDO={wa:$('#p_wa').value,ig:$('#p_ig').value,x:$('#p_x').value,st:$('#p_cnt').value,sb:$('#p_cnb').value};
- try{const j=parseJSON(await ai('pubnote',{...genOpts('p',i),text:pubText(i),cite:P.cite,grade:P.grade,caption:$('#p_ig').value,x:$('#p_x').value,note}));if(!j)throw new Error('رد غير مفهوم');
+ PUBUNDO={wa:$('#p_wa').value,ig:$('#p_ig').value,x:$('#p_x').value,st:$('#p_cnt').value,sb:$('#p_cnb').value,ct:($('#p_ct')||{}).value};
+ try{const j=parseJSON(await ai('pubnote',{...genOpts('p',i),text:pubText(i),cite:P.cite,grade:P.grade,caption:$('#p_ig').value,x:$('#p_x').value,card:($('#p_ct')||{}).value||cardText(i),note}));if(!j)throw new Error('رد غير مفهوم');
   if(j.caption){$('#p_ig').value=String(j.caption).slice(0,2200);$('#p_wa').value=$('#p_ig').value.split('\n').filter(l=>!/^\s*#/.test(l)).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
   if(j.x){$('#p_x').value=xSplit(String(j.x).replace(/\n-{3,}\n/g,'\n---\n')).join('\n---\n');$('#p_x').oninput()}
-  $('#p_cnt').value=j.note_title||'';$('#p_cnb').value=j.card_note||'';await drawSlide(i);
+  $('#p_cnt').value=j.note_title||'';$('#p_cnb').value=j.card_note||'';if(j.card_text&&$('#p_ct')){$('#p_ct').value=String(j.card_text).trim().slice(0,1200);const dw=$('#p_ctw');if(dw)dw.open=true}await drawSlide(i);
   $('#p_sum').textContent=(j.summary?'✓ '+j.summary+' — ':'')+'راجع النصوص والصور أدناه، وعدّل ما شئت، ثم انشر.';$('#p_undo').style.display=''}
  catch(e){toast('تعذّر التنفيذ: '+e.message);PUBUNDO=null}el.disabled=false;el.innerHTML=old}
-async function pubUndo(d){if(!PUBUNDO)return;const i=S.items.find(x=>x.id===d.id);$('#p_ig').value=PUBUNDO.ig;$('#p_wa').value=PUBUNDO.wa;$('#p_x').value=PUBUNDO.x;$('#p_x').oninput();$('#p_cnt').value=PUBUNDO.st;$('#p_cnb').value=PUBUNDO.sb;await drawSlide(i);PUBUNDO=null;$('#p_undo').style.display='none';$('#p_sum').textContent='أُعيدت النصوص كما كانت.'}
+async function pubUndo(d){if(!PUBUNDO)return;const i=S.items.find(x=>x.id===d.id);$('#p_ig').value=PUBUNDO.ig;$('#p_wa').value=PUBUNDO.wa;$('#p_x').value=PUBUNDO.x;$('#p_x').oninput();$('#p_cnt').value=PUBUNDO.st;$('#p_cnb').value=PUBUNDO.sb;if($('#p_ct')&&PUBUNDO.ct!=null)$('#p_ct').value=PUBUNDO.ct;await drawSlide(i);PUBUNDO=null;$('#p_undo').style.display='none';$('#p_sum').textContent='أُعيدت النصوص كما كانت.'}
 async function upPub(blob){const tmp=`${user.id}/pub/${uid()}.jpg`;const up=await sb.storage.from('media').upload(tmp,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw new Error(up.error.message);return tmp}
 async function pubX(d,el){const tw=xSplit($('#p_x').value);if(!tw.length){toast('النص فارغ');return}if(tw.some(s=>xLen(s)>280)){toast('في السلسلة تغريدة تتجاوز 280 حرفاً');return}
  const acc=SOC&&SOC.x&&SOC.x.acc;if(!confirm(`سيُنشر الآن علناً على حساب @${acc?acc.username:''} في إكس: ${tw.length>1?'سلسلة من '+tw.length+' تغريدات':'تغريدة واحدة'}. متابعة؟`))return;

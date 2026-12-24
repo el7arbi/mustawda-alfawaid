@@ -17,7 +17,7 @@ function pwPil(i){if(i.lab&&i.lab.no){const d=(i.lab.dom||'')+' '+(i.lab.typ||''
  if(/زوج|أسر|طلاق|الأبناء|أبناء|تربية|الوالدين|بيت/.test(t))return 'fam';if(/نفس|مشاعر|عاطف|قلق|ضغوط|الذات/.test(t))return 'psy';return 'val'}
 const pwBody=i=>mdPlain(bodyNoTitle(i)).replace(YTRE,'').trim();
 const PW_ARC='أرشيف المنشورات';
-const pwOk=i=>!isVault(i)&&i.notebook!==PW_ARC&&i.source_app!=='pubw'&&!pendHas(i)&&!inSort(i)&&natOf(i)!=='task'&&!isBio(i)&&!(PREFS.pubUsed||[]).includes(i.id)&&(i.field!=='صندوق الأفكار'||!!(i.lab&&i.lab.pubq))&&pwBody(i).length>=60&&pwBody(i).length<=2500;
+const pwOk=i=>!isVault(i)&&i.notebook!==PW_ARC&&i.source_app!=='pubw'&&!pendHas(i)&&!inSort(i)&&natOf(i)!=='task'&&!isBio(i)&&!(PREFS.pubUsed||[]).includes(i.id)&&!(PREFS.pubNo||[]).includes(i.id)&&(i.field!=='صندوق الأفكار'||!!(i.lab&&i.lab.pubq))&&pwBody(i).length>=60&&pwBody(i).length<=2500;
 function pwScore(i){return (i.lab&&i.lab.pubq?100:0)+(i.stage==='ready'?40:i.stage==='verified'?25:0)+(i.fav?20:0)+(srcLine(i)?10:0)+(isMine(i)?8:0)+Math.random()*15}
 function pwPick(p,used){const C=S.items.filter(i=>!used.has(i.id)&&pwPil(i)===p&&pwOk(i)).map(i=>[pwScore(i),i]).sort((a,b)=>b[0]-a[0]);return C.length?C[0][1]:null}
 const pwCur=()=>{const w=PREFS.pubw;return w&&w.k===dayKey(pwSat())?w:null};
@@ -49,7 +49,7 @@ function pwCard(w,s){const i=S.items.find(x=>x.id===s.id),st=PW_ST[s.st]||PW_ST.
  return `<div class="card pws ${s.st} ${today?'today':''}" id="pws${s.d}"><div class="pwh"><b>${PW_DAYS[s.d]} <small>${nf({day:'numeric',month:'long'}).format(dt)}</small></b><span class="bd">${PW_PIL[s.p][0]} ${PW_PIL[s.p][1]}</span><span class="bd">${PW_FMT[s.f][0]} ${PW_FMT[s.f][1]}</span><span class="pwst">${st[0]} ${st[1]}</span></div>
  ${i?`<div class="pwt" data-act="open" data-id="${i.id}">${esc(i.title||autoTitle(i.text))}</div>`:'<div class="spnote">لا توجد فائدة مناسبة لهذا المحور بعد. اختر واحدة من أي بطاقة بزر «✍️ إلى منشورات الأسبوع».</div>'}
  ${head&&s.st!=='gen'?`<div class="pwx">${esc(head.slice(0,140))}</div>`:''}
- <div class="tks">${s.st==='draft'?`<button class="on" data-act="pw_ok" data-d="${s.d}">✓ اعتمد</button>`:''}${s.tx&&s.st!=='gen'?`<button data-act="pw_slot" data-d="${s.d}">✏️ راجع</button>`:''}${s.st==='ok'||s.st==='draft'?`<button data-act="pw_pub" data-d="${s.d}">📣 انشر</button>`:''}${s.st==='ok'?`<button data-act="pw_done" data-d="${s.d}">✓ نشرتُه</button>`:''}${s.st==='done'&&s.arc&&S.items.some(x=>x.id===s.arc)?`<button data-act="open" data-id="${s.arc}">🗂 في الأرشيف</button>`:''}${s.st==='err'?`<button data-act="pw_re" data-d="${s.d}">↻ أعد المحاولة</button>`:''}${s.st!=='done'&&s.st!=='gen'?`<button data-act="pw_swap" data-d="${s.d}">🔄 فائدة أخرى</button>`:''}${s.st!=='done'&&s.st!=='gen'&&s.st!=='skip'?`<button data-act="pw_skip" data-d="${s.d}">⤼ تخطَّ</button>`:''}</div></div>`}
+ <div class="tks">${s.st==='draft'?`<button class="on" data-act="pw_ok" data-d="${s.d}">✓ اعتمد</button>`:''}${s.tx&&s.st!=='gen'?`<button data-act="pw_slot" data-d="${s.d}">✏️ راجع</button>`:''}${s.st==='ok'||s.st==='draft'?`<button data-act="pw_pub" data-d="${s.d}">📣 انشر</button>`:''}${s.st==='ok'?`<button data-act="pw_done" data-d="${s.d}">✓ نشرتُه</button>`:''}${s.st==='done'&&s.arc&&S.items.some(x=>x.id===s.arc)?`<button data-act="open" data-id="${s.arc}">🗂 في الأرشيف</button>`:''}${s.st==='err'?`<button data-act="pw_re" data-d="${s.d}">↻ أعد المحاولة</button>`:''}${s.st!=='done'&&s.st!=='gen'?`<button data-act="pw_swap" data-d="${s.d}">🔄 فائدة أخرى</button>`:''}${s.st!=='done'&&s.st!=='gen'&&s.st!=='skip'?`<button data-act="pw_skip" data-d="${s.d}">⤼ تخطَّ</button><button data-act="pw_more" data-d="${s.d}">📅 أجّل…</button>`:''}</div></div>`}
 function pwSum(w){const L=w.slots.filter(s=>(s.st==='done'||s.st==='ok')&&s.d<6).map(s=>{const i=S.items.find(x=>x.id===s.id);if(!i)return '';const t=(s.tx&&s.tx.wa||pwBody(i)).replace(/\s+/g,' ').trim();return '◆ '+(i.title||autoTitle(i.text))+'\n'+t.slice(0,140)+(t.length>140?'…':'')}).filter(Boolean);
  return L.length?`🌿 حصاد الأسبوع في «مودة ورحمة»\n\n${L.join('\n\n')}\n\nجمعة مباركة، ونلقاكم الأسبوع القادم بإذن الله.`:''}
 function sheetWeek(){const w=pwCur();
@@ -82,11 +82,11 @@ async function pwSlideImgs(d){const w=pwCur(),s=w&&w.slots.find(x=>x.d===d);if(!
  if(box)box.innerHTML=B.map(b=>`<img src="${URL.createObjectURL(b)}" alt="">`).join('')+`<button class="btn s w" style="margin-top:8px" data-act="pw_slshare">${ic('share')} احفظ أو شارك الشرائح (${files.length})</button>`;window.__pwFiles=files}
 function pwPublish(d){const w=pwCur(),s=w&&w.slots.find(x=>x.d===d);if(!s)return;if($('#pw_ig'))pwRead(s);const i=S.items.find(x=>x.id===s.id);if(!i)return;prefsSave();sheetPub(i.id);
  const fill=()=>{const set=(id,v)=>{const el=$('#'+id);if(el&&v){el.value=v;el.dispatchEvent(new Event('input'))}};set('p_ig',s.tx.ig);set('p_x',s.tx.x);set('p_wa',s.tx.wa);
-  const h=$('#sheet .hd');if(h&&!$('#pwback')){h.insertAdjacentHTML('afterend',`<div class="card ibc" id="pwback"><div><b>📣 منشور ${PW_DAYS[d]} من دفعة الأسبوع</b><small>النصوص من الدفعة. بعد النشر اضغط «نشرتُه».</small></div><span class="tks"><button class="on" data-act="pw_done" data-d="${d}">✓ نشرتُه</button><button data-act="pw_open">الدفعة</button></span></div>`)}};
+  const h=$('#sheet .hd');if(h&&!$('#pwback')){h.insertAdjacentHTML('afterend',`<div class="card ibc" id="pwback"><div><b>📣 منشور ${PW_DAYS[d]} من دفعة الأسبوع</b><small>النصوص من الدفعة. بعد النشر اضغط «نشرتُه».</small></div><span class="tks"><button class="on" data-act="pw_done" data-d="${d}">✓ نشرتُه</button><button data-act="pw_more" data-d="${d}">⋯ أجّل</button><button data-act="pw_open">الدفعة</button></span></div>`)}};
  fill();setTimeout(fill,600)}
 function pwTodayCard(){const w=pwCur();if(!w)return '';const s=w.slots.find(x=>dayKey(pwDate(w,x.d))===dayKey(Date.now()));if(!s||s.st==='skip'||s.st==='empty')return '';const i=S.items.find(x=>x.id===s.id);if(!i)return '';const st=PW_ST[s.st]||PW_ST.draft;
  return `<div class="card pwtd ${s.st}"><div class="pwh"><b>📣 منشور اليوم</b><span class="bd">${PW_PIL[s.p][0]} ${PW_PIL[s.p][1]}</span><span class="bd">${PW_FMT[s.f][0]} ${PW_FMT[s.f][1]}</span><span class="pwst">${st[0]} ${st[1]}</span></div><div class="pwt" data-act="${s.tx?'pw_slot':'pw_open'}" data-d="${s.d}">${esc(i.title||autoTitle(i.text))}</div>
- <div class="tks">${s.st==='done'?'<span class="spnote">نُشر اليوم ✓</span>':`${s.st==='draft'?`<button class="on" data-act="pw_ok" data-d="${s.d}">✓ اعتمد</button>`:''}${s.tx?`<button data-act="pw_pub" data-d="${s.d}">📣 انشر الآن</button><button data-act="pw_slot" data-d="${s.d}">✏️ راجع</button>`:''}${s.st==='ok'?`<button data-act="pw_done" data-d="${s.d}">✓ نشرتُه</button>`:''}`}<button data-act="pw_open">الأسبوع ›</button></div></div>`}
+ <div class="tks">${s.st==='done'?'<span class="spnote">نُشر اليوم ✓</span>':`${s.st==='draft'?`<button class="on" data-act="pw_ok" data-d="${s.d}">✓ اعتمد</button>`:''}<button data-act="pw_more" data-d="${s.d}">⋯ استبعد أو أجّل</button>${s.tx?`<button data-act="pw_pub" data-d="${s.d}">📣 انشر الآن</button><button data-act="pw_slot" data-d="${s.d}">✏️ راجع</button>`:''}${s.st==='ok'?`<button data-act="pw_done" data-d="${s.d}">✓ نشرتُه</button>`:''}`}<button data-act="pw_open">الأسبوع ›</button></div></div>`}
 function pwStudioCard(){const w=pwCur();if(!w)return `<div class="card pwsc" data-act="pw_open"><div class="pwh"><b>✍️ منشورات الأسبوع</b><span class="pwst">${S.aiOn?'جهّز الدفعة ›':'فعّل الذكاء أولاً'}</span></div><div class="spnote">7 منشورات من فوائدك بنسب المحاور، لإنستغرام وفيسبوك وإكس وقناة واتساب</div></div>`;
  const n=k=>w.slots.filter(s=>s.st===k).length;return `<div class="card pwsc" data-act="pw_open"><div class="pwh"><b>✍️ منشورات الأسبوع</b><span class="pwst">${n('draft')?n('draft')+' بانتظار اعتمادك':'افتح ›'}</span></div>
  <div class="pwdots">${w.slots.map(s=>`<span class="pwd ${s.st} ${dayKey(pwDate(w,s.d))===dayKey(Date.now())?'today':''}" title="${PW_DAYS[s.d]} · ${(PW_ST[s.st]||PW_ST.draft)[1]}"><i>${PW_DAYS[s.d].replace('ال','').slice(0,2)}</i>${(PW_ST[s.st]||PW_ST.draft)[0]}</span>`).join('')}</div>
@@ -389,3 +389,24 @@ Object.assign(A,{crs_open:d=>{S.crs=d.id;render();window.scrollTo(0,0)},crs_back
  crs_sumsave:d=>{const c=(PREFS.courses||[]).find(x=>x.id===d.id);sheetCapture(null,{title:'ملخص مقرر '+c.name,text:c.sum,degree:'تلخيص',field:c.f,notebook:c.nb,topic:c.tp||'',stage:'edited'})},
  crs_cal:d=>{const c=(PREFS.courses||[]).find(x=>x.id===d.id),ex=crsNextExam(c);if(ex)sheetEvent({title:'اختبار '+ex.n+' — '+c.name,date:ex.t})}});
 
+
+/* استبعاد منشور اليوم أو تأجيله (v2.42) */
+function sheetPwMore(d){const w=pwCur();if(!w)return;const s=w.slots.find(x=>x.d===d);if(!s)return;const i=S.items.find(x=>x.id===s.id);
+ const later=w.slots.filter(x=>x.d!==d&&x.st!=='done'&&x.st!=='gen'&&pwDate(w,x.d).getTime()>=new Date().setHours(0,0,0,0));
+ openSheet(`<div class="hd"><h2>⋯ منشور ${PW_DAYS[d]}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${i?`<div class="card" style="font-size:15px"><b>${esc(i.title||autoTitle(i.text))}</b></div>`:''}
+ <div class="card"><b>📅 أجّله إلى يوم آخر هذا الأسبوع</b><div class="spnote" style="margin:4px 0 8px">يتبادل مع منشور ذلك اليوم مكانه.</div>
+ ${later.length?`<div class="chips">${later.map(x=>`<button class="chip" data-act="pw_move" data-d="${d}" data-to="${x.d}">${PW_DAYS[x.d]}${x.st==='skip'||x.st==='empty'?' · فارغ':''}</button>`).join('')}</div>`:'<div class="spnote">لا يوم بعده متاح هذا الأسبوع.</div>'}</div>
+ <div class="setlist">
+  <button class="setrow" data-act="pw_skip1" data-d="${d}"><span class="sei">⤼</span><span class="set"><b>لا تنشره هذا الأسبوع</b><small>يبقى في مكتبتك، وقد يُقترح في دفعة لاحقة</small></span></button>
+  <button class="setrow" data-act="pw_swap1" data-d="${d}"><span class="sei">🔄</span><span class="set"><b>بدّله بفائدة أخرى</b><small>من المحور نفسه</small></span></button>
+  <button class="setrow" data-act="pw_never" data-d="${d}"><span class="sei">🚫</span><span class="set"><b>لا تقترح هذه الفائدة للنشر أبداً</b><small>ويُجهَّز مكانها منشور آخر</small></span></button>
+ </div>`)}
+Object.assign(A,{
+ pw_more:d=>sheetPwMore(+d.d),
+ pw_move:d=>{const w=pwCur();if(!w)return;const a=pwSlot(w.k,+d.d),b=pwSlot(w.k,+d.to);if(!a||!b)return;['id','tx','st','fix','p','f','arc'].forEach(k=>{const t=a[k];a[k]=b[k];b[k]=t});['id','tx','st','fix','p','f','arc'].forEach(k=>{if(a[k]===undefined)delete a[k];if(b[k]===undefined)delete b[k]});
+  prefsSave();closeSheet();render();toast('📅 أُجّل إلى '+PW_DAYS[+d.to])},
+ pw_skip1:d=>{closeSheet();A.pw_skip(d);toast('⤼ لن يُنشر هذا الأسبوع')},
+ pw_swap1:d=>{closeSheet();A.pw_swap(d)},
+ pw_never:d=>{const w=pwCur(),s=w&&pwSlot(w.k,+d.d);if(!s)return;if(s.id){PREFS.pubNo=(PREFS.pubNo||[]).filter(x=>x!==s.id).concat([s.id]).slice(-500)}prefsSave();closeSheet();toast('🚫 لن تُقترح للنشر مرة أخرى');A.pw_swap(d)}
+});

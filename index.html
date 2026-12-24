@@ -2949,7 +2949,7 @@ function sigFooter(x,W,H,PAL){const F=SIG_FONTS[SIG_F]||SIG_FONTS.a,cy=H-172,FH=
  socIco(x,'ig',px+isz/2,my,PAL.al);px+=isz+8;socIco(x,'tt',px+isz/2,my,PAL.al);px+=isz+sp;x.fillStyle='rgba(255,255,255,.92)';x.fillText(h1,px,my+9);px+=w1;
  x.fillStyle=PAL.a;x.beginPath();x.arc(px+sep/2,my,3,0,7);x.fill();px+=sep;socIco(x,'yt',px+isz/2,my,PAL.al);px+=isz+sp;x.fillStyle='rgba(255,255,255,.92)';x.fillText(h2,px,my+9);
  x.direction='rtl';x.textAlign='center'}
-async function drawCard(i,o={}){await loadF();const GK0=o.grp&&CARD_PALS[o.grp]?o.grp:pubGrpOf(i);const PAL=CARD_PALS[GK0];const P=cardParts(i),ST=!!o.story,[c,x]=cvs(ST?1920:CH),W=CW,H=ST?1920:CH,T=ST?210:0,B=ST?240:0;
+async function drawCard(i,o={}){await loadF();if(o.text&&String(o.text).trim()!==cardText0(i).trim()){const L=String(o.text).trim().split('\n');const t=(L.shift()||'').trim();i=Object.assign({},i,{title:t||i.title,text:L.join('\n').trim()||i.text})}const GK0=o.grp&&CARD_PALS[o.grp]?o.grp:pubGrpOf(i);const PAL=CARD_PALS[GK0];const P=cardParts(i),ST=!!o.story,[c,x]=cvs(ST?1920:CH),W=CW,H=ST?1920:CH,T=ST?210:0,B=ST?240:0;
  x.fillStyle='#141619';x.fillRect(0,0,W,H);
  const orb=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)};
  orb(W*.92,H*.08,620,(PAL.orb||PAL.a)+'8c');orb(W*.05,H*.95,700,PAL.b1+'cc');orb(W*.5,H*.5,500,'rgba(255,255,255,.04)');
@@ -3151,7 +3151,9 @@ const xLen=t=>[...String(t).replace(/https?:\/\/\S+/g,'x'.repeat(23))].length;
 const xSplit=t=>String(t).split(/\n\s*---\s*\n/).map(s=>s.trim()).filter(Boolean);
 function xAuto(t){const parts=[];let cur='';String(t).replace(/\n{2,}/g,'\n').split(/(?<=[.!؟?:؛\n])\s*/).forEach(s=>{s=s.trim();if(!s)return;const tr=cur?cur+' '+s:s;if(xLen(tr)<=270){cur=tr;return}
  if(cur)parts.push(cur);while(xLen(s)>270){const a=[...s];let k=268;const sp=a.slice(0,268).lastIndexOf(' ');if(sp>150)k=sp;parts.push(a.slice(0,k).join('').trim()+'…');s=a.slice(k).join('').trim()}cur=s});if(cur)parts.push(cur);return parts}
-function cardText(i){const b=bodyNoTitle(i).replace(YTRE,'').trim();let t=b;if([...b].length>300){t=b.slice(0,270);t=t.slice(0,Math.max(t.lastIndexOf(' '),200))+'…'}return (i.title?i.title+'\n\n':'')+t}
+function pubHash(i){const t=String(i.title||'')+String(i.text||'');let h=0;for(let k=0;k<t.length;k++)h=(h*31+t.charCodeAt(k))|0;return h}
+function cardText(i){const ov=(PREFS.pubCard||{})[i.id];if(ov&&ov.t&&ov.h===pubHash(i))return ov.t;return cardText0(i)}
+function cardText0(i){const b=bodyNoTitle(i).replace(YTRE,'').trim();let t=b;if([...b].length>300){t=b.slice(0,270);t=t.slice(0,Math.max(t.lastIndexOf(' '),200))+'…'}return (i.title?i.title+'\n\n':'')+t}
 function igCaption(i){const P=cardParts(i),tg=t=>'#'+String(t).trim().replace(/\s+/g,'_');
  const cite=[P.cite,P.grade?'('+P.grade+')':''].filter(Boolean).join(' ');
  const tags=['معين_المعرفة',i.notebook||i.field,i.topic?i.topic.split('>').pop():'','يحيى_الحربي'].filter(Boolean).map(tg);
@@ -3180,6 +3182,7 @@ function sheetPub(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(isVault
   ${pubGrpRow(i)}
   <div id="p_imgw" class="pimg"><div class="spnote">جارٍ تجهيز البطاقة…</div></div>${GX_ON?`
   <button class="btn g w" style="width:100%;margin:6px 0" data-act="p_gen" data-id="${id}">🎨 بدّلها بصورة مولّدة (Nano Banana)</button>`:''}
+  <details class="c pctw" id="p_ctw"><summary>✏️ نص البطاقة <span class="refty">· ما يظهر في الصورة</span></summary><textarea id="p_ct" class="f" style="min-height:130px;font-family:inherit;font-size:16px;margin-top:6px">${esc(cardText(i))}</textarea><div class="spnote">السطر الأول عنوان البطاقة، ثم سطر فارغ، ثم النص. عدّله ثم اضغط «🔄 حدّث المنشور». <a class="lnk" data-act="p_ctreset" data-id="${id}">↺ النص الأصلي</a></div></details>
   <div id="p_notew"><div class="spnote" style="margin-bottom:4px">ملاحظة داخل البطاقة (تظهر في صورة إنستغرام وإكس)</div>
    <input id="p_cnt" class="f" style="font-family:inherit;font-size:16px;margin-bottom:6px" placeholder="عنوان الملاحظة، مثل: معاني الكلمات"><textarea id="p_cnb" class="f" style="min-height:80px;font-family:inherit;font-size:16px" placeholder="نص قصير يظهر أسفل البطاقة"></textarea>
    <div class="row" style="margin-top:6px"><button class="btn s" data-act="p_slidere" data-id="${id}">🔄 حدّث المنشور</button><span class="spnote" style="align-self:center">يطبّق الملاحظة والتصميم المختار</span></div></div>
@@ -3213,7 +3216,8 @@ async function pubAI(d,el){const i=S.items.find(x=>x.id===d.id);const old=el.inn
   if(d.k==='igcap')$('#p_ig').value=t.slice(0,2200);else{const ta=$('#p_x');ta.value=d.k==='thread'?xSplit(t.replace(/\n-{3,}\n/g,'\n---\n')).join('\n---\n'):t;ta.oninput()}}
  catch(e){toast('تعذّرت الصياغة: '+e.message)}el.disabled=false;el.innerHTML=old}
 let IGFMT='post';
-async function drawSlide(i){const t=$('#p_cnt').value.trim(),b=$('#p_cnb').value.trim(),O={jpeg:true,text:cardText(i),noteTitle:t,note:b};
+function pubCardSet(i,t){PREFS.pubCard=PREFS.pubCard||{};if(!t||t===cardText0(i))delete PREFS.pubCard[i.id];else PREFS.pubCard[i.id]={t:t.slice(0,1200),h:pubHash(i)};const K=Object.keys(PREFS.pubCard);if(K.length>300)K.slice(0,K.length-300).forEach(k=>delete PREFS.pubCard[k]);try{prefsSave()}catch(e){}}
+async function drawSlide(i){const t=$('#p_cnt').value.trim(),b=$('#p_cnb').value.trim(),ce=$('#p_ct'),ct=ce?ce.value.trim():'';if(ce)pubCardSet(i,ct);const O={jpeg:true,text:ct||cardText(i),noteTitle:t,note:b};
  pubBlob=await drawCard(i,O);if(pubUrl)URL.revokeObjectURL(pubUrl);pubUrl=URL.createObjectURL(pubBlob);
  if(IGFMT==='story'){storyBlob=await drawCard(i,{...O,story:true});if(storyUrl)URL.revokeObjectURL(storyUrl);storyUrl=URL.createObjectURL(storyBlob)}
  const w=$('#p_imgw');if(w)w.innerHTML=`<img src="${IGFMT==='story'?storyUrl:pubUrl}" alt=""${IGFMT==='story'?' style="max-width:62%;margin:0 auto 8px"':''}>`}
@@ -3224,14 +3228,14 @@ async function pubFmt(d){const i=S.items.find(x=>x.id===d.id);IGFMT=d.f;
  const w=$('#p_imgw');if(w)w.innerHTML='<div class="spnote">جارٍ تجهيز البطاقة…</div>';await drawSlide(i)}
 async function pubNote(d,el){const i=S.items.find(x=>x.id===d.id);const note=$('#p_note').value.trim();if(!note){toast('اكتب ملاحظتك أولاً');return}
  const old=el.innerHTML;el.disabled=true;el.textContent='جارٍ التنفيذ…';const P=cardParts(i);
- PUBUNDO={wa:$('#p_wa').value,ig:$('#p_ig').value,x:$('#p_x').value,st:$('#p_cnt').value,sb:$('#p_cnb').value};
- try{const j=parseJSON(await ai('pubnote',{...genOpts('p',i),text:pubText(i),cite:P.cite,grade:P.grade,caption:$('#p_ig').value,x:$('#p_x').value,note}));if(!j)throw new Error('رد غير مفهوم');
+ PUBUNDO={wa:$('#p_wa').value,ig:$('#p_ig').value,x:$('#p_x').value,st:$('#p_cnt').value,sb:$('#p_cnb').value,ct:($('#p_ct')||{}).value};
+ try{const j=parseJSON(await ai('pubnote',{...genOpts('p',i),text:pubText(i),cite:P.cite,grade:P.grade,caption:$('#p_ig').value,x:$('#p_x').value,card:($('#p_ct')||{}).value||cardText(i),note}));if(!j)throw new Error('رد غير مفهوم');
   if(j.caption){$('#p_ig').value=String(j.caption).slice(0,2200);$('#p_wa').value=$('#p_ig').value.split('\n').filter(l=>!/^\s*#/.test(l)).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
   if(j.x){$('#p_x').value=xSplit(String(j.x).replace(/\n-{3,}\n/g,'\n---\n')).join('\n---\n');$('#p_x').oninput()}
-  $('#p_cnt').value=j.note_title||'';$('#p_cnb').value=j.card_note||'';await drawSlide(i);
+  $('#p_cnt').value=j.note_title||'';$('#p_cnb').value=j.card_note||'';if(j.card_text&&$('#p_ct')){$('#p_ct').value=String(j.card_text).trim().slice(0,1200);const dw=$('#p_ctw');if(dw)dw.open=true}await drawSlide(i);
   $('#p_sum').textContent=(j.summary?'✓ '+j.summary+' — ':'')+'راجع النصوص والصور أدناه، وعدّل ما شئت، ثم انشر.';$('#p_undo').style.display=''}
  catch(e){toast('تعذّر التنفيذ: '+e.message);PUBUNDO=null}el.disabled=false;el.innerHTML=old}
-async function pubUndo(d){if(!PUBUNDO)return;const i=S.items.find(x=>x.id===d.id);$('#p_ig').value=PUBUNDO.ig;$('#p_wa').value=PUBUNDO.wa;$('#p_x').value=PUBUNDO.x;$('#p_x').oninput();$('#p_cnt').value=PUBUNDO.st;$('#p_cnb').value=PUBUNDO.sb;await drawSlide(i);PUBUNDO=null;$('#p_undo').style.display='none';$('#p_sum').textContent='أُعيدت النصوص كما كانت.'}
+async function pubUndo(d){if(!PUBUNDO)return;const i=S.items.find(x=>x.id===d.id);$('#p_ig').value=PUBUNDO.ig;$('#p_wa').value=PUBUNDO.wa;$('#p_x').value=PUBUNDO.x;$('#p_x').oninput();$('#p_cnt').value=PUBUNDO.st;$('#p_cnb').value=PUBUNDO.sb;if($('#p_ct')&&PUBUNDO.ct!=null)$('#p_ct').value=PUBUNDO.ct;await drawSlide(i);PUBUNDO=null;$('#p_undo').style.display='none';$('#p_sum').textContent='أُعيدت النصوص كما كانت.'}
 async function upPub(blob){const tmp=`${user.id}/pub/${uid()}.jpg`;const up=await sb.storage.from('media').upload(tmp,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw new Error(up.error.message);return tmp}
 async function pubX(d,el){const tw=xSplit($('#p_x').value);if(!tw.length){toast('النص فارغ');return}if(tw.some(s=>xLen(s)>280)){toast('في السلسلة تغريدة تتجاوز 280 حرفاً');return}
  const acc=SOC&&SOC.x&&SOC.x.acc;if(!confirm(`سيُنشر الآن علناً على حساب @${acc?acc.username:''} في إكس: ${tw.length>1?'سلسلة من '+tw.length+' تغريدات':'تغريدة واحدة'}. متابعة؟`))return;
@@ -5412,7 +5416,7 @@ function pwPil(i){if(i.lab&&i.lab.no){const d=(i.lab.dom||'')+' '+(i.lab.typ||''
  if(/زوج|أسر|طلاق|الأبناء|أبناء|تربية|الوالدين|بيت/.test(t))return 'fam';if(/نفس|مشاعر|عاطف|قلق|ضغوط|الذات/.test(t))return 'psy';return 'val'}
 const pwBody=i=>mdPlain(bodyNoTitle(i)).replace(YTRE,'').trim();
 const PW_ARC='أرشيف المنشورات';
-const pwOk=i=>!isVault(i)&&i.notebook!==PW_ARC&&i.source_app!=='pubw'&&!pendHas(i)&&!inSort(i)&&natOf(i)!=='task'&&!isBio(i)&&!(PREFS.pubUsed||[]).includes(i.id)&&(i.field!=='صندوق الأفكار'||!!(i.lab&&i.lab.pubq))&&pwBody(i).length>=60&&pwBody(i).length<=2500;
+const pwOk=i=>!isVault(i)&&i.notebook!==PW_ARC&&i.source_app!=='pubw'&&!pendHas(i)&&!inSort(i)&&natOf(i)!=='task'&&!isBio(i)&&!(PREFS.pubUsed||[]).includes(i.id)&&!(PREFS.pubNo||[]).includes(i.id)&&(i.field!=='صندوق الأفكار'||!!(i.lab&&i.lab.pubq))&&pwBody(i).length>=60&&pwBody(i).length<=2500;
 function pwScore(i){return (i.lab&&i.lab.pubq?100:0)+(i.stage==='ready'?40:i.stage==='verified'?25:0)+(i.fav?20:0)+(srcLine(i)?10:0)+(isMine(i)?8:0)+Math.random()*15}
 function pwPick(p,used){const C=S.items.filter(i=>!used.has(i.id)&&pwPil(i)===p&&pwOk(i)).map(i=>[pwScore(i),i]).sort((a,b)=>b[0]-a[0]);return C.length?C[0][1]:null}
 const pwCur=()=>{const w=PREFS.pubw;return w&&w.k===dayKey(pwSat())?w:null};
@@ -5444,7 +5448,7 @@ function pwCard(w,s){const i=S.items.find(x=>x.id===s.id),st=PW_ST[s.st]||PW_ST.
  return `<div class="card pws ${s.st} ${today?'today':''}" id="pws${s.d}"><div class="pwh"><b>${PW_DAYS[s.d]} <small>${nf({day:'numeric',month:'long'}).format(dt)}</small></b><span class="bd">${PW_PIL[s.p][0]} ${PW_PIL[s.p][1]}</span><span class="bd">${PW_FMT[s.f][0]} ${PW_FMT[s.f][1]}</span><span class="pwst">${st[0]} ${st[1]}</span></div>
  ${i?`<div class="pwt" data-act="open" data-id="${i.id}">${esc(i.title||autoTitle(i.text))}</div>`:'<div class="spnote">لا توجد فائدة مناسبة لهذا المحور بعد. اختر واحدة من أي بطاقة بزر «✍️ إلى منشورات الأسبوع».</div>'}
  ${head&&s.st!=='gen'?`<div class="pwx">${esc(head.slice(0,140))}</div>`:''}
- <div class="tks">${s.st==='draft'?`<button class="on" data-act="pw_ok" data-d="${s.d}">✓ اعتمد</button>`:''}${s.tx&&s.st!=='gen'?`<button data-act="pw_slot" data-d="${s.d}">✏️ راجع</button>`:''}${s.st==='ok'||s.st==='draft'?`<button data-act="pw_pub" data-d="${s.d}">📣 انشر</button>`:''}${s.st==='ok'?`<button data-act="pw_done" data-d="${s.d}">✓ نشرتُه</button>`:''}${s.st==='done'&&s.arc&&S.items.some(x=>x.id===s.arc)?`<button data-act="open" data-id="${s.arc}">🗂 في الأرشيف</button>`:''}${s.st==='err'?`<button data-act="pw_re" data-d="${s.d}">↻ أعد المحاولة</button>`:''}${s.st!=='done'&&s.st!=='gen'?`<button data-act="pw_swap" data-d="${s.d}">🔄 فائدة أخرى</button>`:''}${s.st!=='done'&&s.st!=='gen'&&s.st!=='skip'?`<button data-act="pw_skip" data-d="${s.d}">⤼ تخطَّ</button>`:''}</div></div>`}
+ <div class="tks">${s.st==='draft'?`<button class="on" data-act="pw_ok" data-d="${s.d}">✓ اعتمد</button>`:''}${s.tx&&s.st!=='gen'?`<button data-act="pw_slot" data-d="${s.d}">✏️ راجع</button>`:''}${s.st==='ok'||s.st==='draft'?`<button data-act="pw_pub" data-d="${s.d}">📣 انشر</button>`:''}${s.st==='ok'?`<button data-act="pw_done" data-d="${s.d}">✓ نشرتُه</button>`:''}${s.st==='done'&&s.arc&&S.items.some(x=>x.id===s.arc)?`<button data-act="open" data-id="${s.arc}">🗂 في الأرشيف</button>`:''}${s.st==='err'?`<button data-act="pw_re" data-d="${s.d}">↻ أعد المحاولة</button>`:''}${s.st!=='done'&&s.st!=='gen'?`<button data-act="pw_swap" data-d="${s.d}">🔄 فائدة أخرى</button>`:''}${s.st!=='done'&&s.st!=='gen'&&s.st!=='skip'?`<button data-act="pw_skip" data-d="${s.d}">⤼ تخطَّ</button><button data-act="pw_more" data-d="${s.d}">📅 أجّل…</button>`:''}</div></div>`}
 function pwSum(w){const L=w.slots.filter(s=>(s.st==='done'||s.st==='ok')&&s.d<6).map(s=>{const i=S.items.find(x=>x.id===s.id);if(!i)return '';const t=(s.tx&&s.tx.wa||pwBody(i)).replace(/\s+/g,' ').trim();return '◆ '+(i.title||autoTitle(i.text))+'\n'+t.slice(0,140)+(t.length>140?'…':'')}).filter(Boolean);
  return L.length?`🌿 حصاد الأسبوع في «مودة ورحمة»\n\n${L.join('\n\n')}\n\nجمعة مباركة، ونلقاكم الأسبوع القادم بإذن الله.`:''}
 function sheetWeek(){const w=pwCur();
@@ -5477,11 +5481,11 @@ async function pwSlideImgs(d){const w=pwCur(),s=w&&w.slots.find(x=>x.d===d);if(!
  if(box)box.innerHTML=B.map(b=>`<img src="${URL.createObjectURL(b)}" alt="">`).join('')+`<button class="btn s w" style="margin-top:8px" data-act="pw_slshare">${ic('share')} احفظ أو شارك الشرائح (${files.length})</button>`;window.__pwFiles=files}
 function pwPublish(d){const w=pwCur(),s=w&&w.slots.find(x=>x.d===d);if(!s)return;if($('#pw_ig'))pwRead(s);const i=S.items.find(x=>x.id===s.id);if(!i)return;prefsSave();sheetPub(i.id);
  const fill=()=>{const set=(id,v)=>{const el=$('#'+id);if(el&&v){el.value=v;el.dispatchEvent(new Event('input'))}};set('p_ig',s.tx.ig);set('p_x',s.tx.x);set('p_wa',s.tx.wa);
-  const h=$('#sheet .hd');if(h&&!$('#pwback')){h.insertAdjacentHTML('afterend',`<div class="card ibc" id="pwback"><div><b>📣 منشور ${PW_DAYS[d]} من دفعة الأسبوع</b><small>النصوص من الدفعة. بعد النشر اضغط «نشرتُه».</small></div><span class="tks"><button class="on" data-act="pw_done" data-d="${d}">✓ نشرتُه</button><button data-act="pw_open">الدفعة</button></span></div>`)}};
+  const h=$('#sheet .hd');if(h&&!$('#pwback')){h.insertAdjacentHTML('afterend',`<div class="card ibc" id="pwback"><div><b>📣 منشور ${PW_DAYS[d]} من دفعة الأسبوع</b><small>النصوص من الدفعة. بعد النشر اضغط «نشرتُه».</small></div><span class="tks"><button class="on" data-act="pw_done" data-d="${d}">✓ نشرتُه</button><button data-act="pw_more" data-d="${d}">⋯ أجّل</button><button data-act="pw_open">الدفعة</button></span></div>`)}};
  fill();setTimeout(fill,600)}
 function pwTodayCard(){const w=pwCur();if(!w)return '';const s=w.slots.find(x=>dayKey(pwDate(w,x.d))===dayKey(Date.now()));if(!s||s.st==='skip'||s.st==='empty')return '';const i=S.items.find(x=>x.id===s.id);if(!i)return '';const st=PW_ST[s.st]||PW_ST.draft;
  return `<div class="card pwtd ${s.st}"><div class="pwh"><b>📣 منشور اليوم</b><span class="bd">${PW_PIL[s.p][0]} ${PW_PIL[s.p][1]}</span><span class="bd">${PW_FMT[s.f][0]} ${PW_FMT[s.f][1]}</span><span class="pwst">${st[0]} ${st[1]}</span></div><div class="pwt" data-act="${s.tx?'pw_slot':'pw_open'}" data-d="${s.d}">${esc(i.title||autoTitle(i.text))}</div>
- <div class="tks">${s.st==='done'?'<span class="spnote">نُشر اليوم ✓</span>':`${s.st==='draft'?`<button class="on" data-act="pw_ok" data-d="${s.d}">✓ اعتمد</button>`:''}${s.tx?`<button data-act="pw_pub" data-d="${s.d}">📣 انشر الآن</button><button data-act="pw_slot" data-d="${s.d}">✏️ راجع</button>`:''}${s.st==='ok'?`<button data-act="pw_done" data-d="${s.d}">✓ نشرتُه</button>`:''}`}<button data-act="pw_open">الأسبوع ›</button></div></div>`}
+ <div class="tks">${s.st==='done'?'<span class="spnote">نُشر اليوم ✓</span>':`${s.st==='draft'?`<button class="on" data-act="pw_ok" data-d="${s.d}">✓ اعتمد</button>`:''}<button data-act="pw_more" data-d="${s.d}">⋯ استبعد أو أجّل</button>${s.tx?`<button data-act="pw_pub" data-d="${s.d}">📣 انشر الآن</button><button data-act="pw_slot" data-d="${s.d}">✏️ راجع</button>`:''}${s.st==='ok'?`<button data-act="pw_done" data-d="${s.d}">✓ نشرتُه</button>`:''}`}<button data-act="pw_open">الأسبوع ›</button></div></div>`}
 function pwStudioCard(){const w=pwCur();if(!w)return `<div class="card pwsc" data-act="pw_open"><div class="pwh"><b>✍️ منشورات الأسبوع</b><span class="pwst">${S.aiOn?'جهّز الدفعة ›':'فعّل الذكاء أولاً'}</span></div><div class="spnote">7 منشورات من فوائدك بنسب المحاور، لإنستغرام وفيسبوك وإكس وقناة واتساب</div></div>`;
  const n=k=>w.slots.filter(s=>s.st===k).length;return `<div class="card pwsc" data-act="pw_open"><div class="pwh"><b>✍️ منشورات الأسبوع</b><span class="pwst">${n('draft')?n('draft')+' بانتظار اعتمادك':'افتح ›'}</span></div>
  <div class="pwdots">${w.slots.map(s=>`<span class="pwd ${s.st} ${dayKey(pwDate(w,s.d))===dayKey(Date.now())?'today':''}" title="${PW_DAYS[s.d]} · ${(PW_ST[s.st]||PW_ST.draft)[1]}"><i>${PW_DAYS[s.d].replace('ال','').slice(0,2)}</i>${(PW_ST[s.st]||PW_ST.draft)[0]}</span>`).join('')}</div>
@@ -5784,6 +5788,27 @@ Object.assign(A,{crs_open:d=>{S.crs=d.id;render();window.scrollTo(0,0)},crs_back
  crs_sumsave:d=>{const c=(PREFS.courses||[]).find(x=>x.id===d.id);sheetCapture(null,{title:'ملخص مقرر '+c.name,text:c.sum,degree:'تلخيص',field:c.f,notebook:c.nb,topic:c.tp||'',stage:'edited'})},
  crs_cal:d=>{const c=(PREFS.courses||[]).find(x=>x.id===d.id),ex=crsNextExam(c);if(ex)sheetEvent({title:'اختبار '+ex.n+' — '+c.name,date:ex.t})}});
 
+
+/* استبعاد منشور اليوم أو تأجيله (v2.42) */
+function sheetPwMore(d){const w=pwCur();if(!w)return;const s=w.slots.find(x=>x.d===d);if(!s)return;const i=S.items.find(x=>x.id===s.id);
+ const later=w.slots.filter(x=>x.d!==d&&x.st!=='done'&&x.st!=='gen'&&pwDate(w,x.d).getTime()>=new Date().setHours(0,0,0,0));
+ openSheet(`<div class="hd"><h2>⋯ منشور ${PW_DAYS[d]}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${i?`<div class="card" style="font-size:15px"><b>${esc(i.title||autoTitle(i.text))}</b></div>`:''}
+ <div class="card"><b>📅 أجّله إلى يوم آخر هذا الأسبوع</b><div class="spnote" style="margin:4px 0 8px">يتبادل مع منشور ذلك اليوم مكانه.</div>
+ ${later.length?`<div class="chips">${later.map(x=>`<button class="chip" data-act="pw_move" data-d="${d}" data-to="${x.d}">${PW_DAYS[x.d]}${x.st==='skip'||x.st==='empty'?' · فارغ':''}</button>`).join('')}</div>`:'<div class="spnote">لا يوم بعده متاح هذا الأسبوع.</div>'}</div>
+ <div class="setlist">
+  <button class="setrow" data-act="pw_skip1" data-d="${d}"><span class="sei">⤼</span><span class="set"><b>لا تنشره هذا الأسبوع</b><small>يبقى في مكتبتك، وقد يُقترح في دفعة لاحقة</small></span></button>
+  <button class="setrow" data-act="pw_swap1" data-d="${d}"><span class="sei">🔄</span><span class="set"><b>بدّله بفائدة أخرى</b><small>من المحور نفسه</small></span></button>
+  <button class="setrow" data-act="pw_never" data-d="${d}"><span class="sei">🚫</span><span class="set"><b>لا تقترح هذه الفائدة للنشر أبداً</b><small>ويُجهَّز مكانها منشور آخر</small></span></button>
+ </div>`)}
+Object.assign(A,{
+ pw_more:d=>sheetPwMore(+d.d),
+ pw_move:d=>{const w=pwCur();if(!w)return;const a=pwSlot(w.k,+d.d),b=pwSlot(w.k,+d.to);if(!a||!b)return;['id','tx','st','fix','p','f','arc'].forEach(k=>{const t=a[k];a[k]=b[k];b[k]=t});['id','tx','st','fix','p','f','arc'].forEach(k=>{if(a[k]===undefined)delete a[k];if(b[k]===undefined)delete b[k]});
+  prefsSave();closeSheet();render();toast('📅 أُجّل إلى '+PW_DAYS[+d.to])},
+ pw_skip1:d=>{closeSheet();A.pw_skip(d);toast('⤼ لن يُنشر هذا الأسبوع')},
+ pw_swap1:d=>{closeSheet();A.pw_swap(d)},
+ pw_never:d=>{const w=pwCur(),s=w&&pwSlot(w.k,+d.d);if(!s)return;if(s.id){PREFS.pubNo=(PREFS.pubNo||[]).filter(x=>x!==s.id).concat([s.id]).slice(-500)}prefsSave();closeSheet();toast('🚫 لن تُقترح للنشر مرة أخرى');A.pw_swap(d)}
+});
 // ---------- 7) خريطة الإتقان ----------
 function mastery(L){if(!L.length)return 0;const srs=L.filter(i=>i.srs==='review'&&i.ivl>=21).length/L.length;const C=L.flatMap(i=>i.qa||[]);const cm=C.length?C.filter(c=>(c.b||0)>=4).length/C.length:null;
  return Math.round(100*(cm==null?srs:(srs*0.6+cm*0.4)))}
@@ -9311,12 +9336,15 @@ A.fb_open=()=>{FIN.sec='dash';render();setTimeout(()=>{const r=$('.fbill');r&&r.
 /* اقتراح التصميم من مضمون الفائدة (v2.39): يُطلب مرة لكل فائدة ويُحفظ، والقرار لك */
 const PUB_SUG_W={};
 function pubSugOf(i){const s=(PREFS.pubSug||{})[i.id];if(s&&s.g&&s.h===pubSugHash(i))return s;return PUB_SUG_W[i.id]?'wait':null}
-const pubSugHash=i=>{const t=String(i.title||'')+String(i.text||'');let h=0;for(let k=0;k<t.length;k++)h=(h*31+t.charCodeAt(k))|0;return h};
+const pubSugHash=i=>pubHash(i);
 async function pubSuggest(i){if(!S.aiOn||!i||PUB_SUG_W[i.id]||(PREFS.pubGrp||{})[i.id])return;const s=(PREFS.pubSug||{})[i.id];if(s&&s.h===pubSugHash(i))return;
  PUB_SUG_W[i.id]=1;const rw=()=>{const w=$('#p_grpw');if(w)w.outerHTML=pubGrpRow(i)};rw();
  try{const r=await aiJ('pubgrp',{text:((i.title?i.title+'\n':'')+(i.text||'')).slice(0,1800),field:i.field||''});if(r&&r.g&&CARD_PALS[r.g]){PREFS.pubSug=PREFS.pubSug||{};PREFS.pubSug[i.id]={g:r.g,why:r.why||'',h:pubSugHash(i)};
   const K=Object.keys(PREFS.pubSug);if(K.length>400)K.slice(0,K.length-400).forEach(k=>delete PREFS.pubSug[k]);try{prefsSave()}catch(e){}}}
  catch(e){console.warn('pubgrp',e)}finally{delete PUB_SUG_W[i.id];rw()}}
+
+/* نص البطاقة: العودة إلى نص الفائدة الأصلي (v2.42) */
+A.p_ctreset=async d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;const e=$('#p_ct');if(e)e.value=cardText0(i);await drawSlide(i);toast('أُعيد نص البطاقة الأصلي')};
 /* ---------- تخفيف صور المرفقات (v2.39) ----------
    لا تُضغط صورة إلا إن كانت نسختها الأصلية في درايف بالحجم نفسه، فيبقى الأصل كاملاً هناك
    وتُستبدل في المخزن نسخة أخف بالمسار نفسه، فلا يتغير شيء في الفوائد. */
