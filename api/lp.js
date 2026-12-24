@@ -48,7 +48,9 @@ function parseFeed(xml) {
     items.push({ t: tag(x, 'title').slice(0, 200), au: enc.replace(/&amp;/g, '&'), d: dur(tag(x, 'itunes:duration')), g: tag(x, 'guid').slice(0, 200) || enc, pd: tag(x, 'pubDate').slice(0, 40) });
   }
   items.reverse(); // الأقدم أولاً: الحلقة 1 هي أول حلقة
-  return { title: title.slice(0, 200), items };
+  const img = (ch.match(/<itunes:image[^>]*href=["']([^"']+)["']/i) || [])[1] || ((ch.match(/<image[\s>][\s\S]*?<url>([\s\S]*?)<\/url>/i) || [])[1] || '');
+  const cov = /^https?:\/\//.test(img.trim()) ? img.trim().replace(/&amp;/g, '&').slice(0, 500) : '';
+  return { title: title.slice(0, 200), items, cov };
 }
 
 module.exports = async (req, res) => {
@@ -76,7 +78,7 @@ module.exports = async (req, res) => {
     if (b.op === 'ytpl') {
       const key = String(process.env.YT_API_KEY || '').replace(/\s+/g, ''); if (!key) return res.status(400).json({ error: 'NO_KEY' });
       const list = String(b.list || ''); if (!/^[\w-]{10,64}$/.test(list)) return res.status(400).json({ error: 'list' });
-      const items = []; let tok = '';
+      const items = []; let tok = '', cov = '';
       for (let p = 0; p < 8; p++) {
         const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 10000); let j;
         try {
@@ -89,10 +91,10 @@ module.exports = async (req, res) => {
             return res.status(400).json({ error: ar[why] || ('يوتيوب: ' + (why || ('HTTP ' + r.status)) + (j.error && j.error.message ? ' — ' + String(j.error.message).replace(key, '…').slice(0, 160) : '')) });
           }
         } finally { clearTimeout(tm); }
-        (j.items || []).forEach(x => { const s = x.snippet || {}, c = x.contentDetails || {}; const id = s.resourceId && s.resourceId.videoId; if (id) items.push({ id, t: String(s.title || '').slice(0, 200), pd: String(c.videoPublishedAt || s.publishedAt || '').slice(0, 40) }); });
+        (j.items || []).forEach(x => { const s = x.snippet || {}, c = x.contentDetails || {}; const id = s.resourceId && s.resourceId.videoId; if (id) items.push({ id, t: String(s.title || '').slice(0, 200), pd: String(c.videoPublishedAt || s.publishedAt || '').slice(0, 40) }); if (!cov && id) { const th = s.thumbnails || {}; const o = th.maxres || th.standard || th.high || th.medium || th.default; if (o && o.url) cov = String(o.url).slice(0, 500) } });
         tok = j.nextPageToken || ''; if (!tok) break;
       }
-      return res.status(200).json({ items });
+      return res.status(200).json({ items, cov });
     }
     return res.status(400).json({ error: 'op' });
   } catch (e) {

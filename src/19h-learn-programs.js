@@ -27,6 +27,8 @@ const lpNoteTopic=(p,e)=>lpSeries(p)?p.topic+' > '+lpEpLbl(p,e).replace(/>/g,'�
 function lpRetopic(p){lpNotes(p.id).forEach(x=>{const e=lpEps(p).find(y=>+y.n===+x.lp.ep);x.notebook=LP_CRS;x.field=LP_LIB;x.topic=e?lpNoteTopic(p,e):p.topic})}
 const lpProgs=()=>S.items.filter(i=>i.lp&&i.lp.k==='prog');
 const lpGet=id=>S.items.find(i=>i.id===id&&i.lp&&i.lp.k==='prog');
+/* v2.50: صورة غلاف البرنامج: من الرابط تلقائياً، أو ترفعها بنفسك */
+function lpCovImg(c){c=String(c||'');if(!c)return '';return /^https?:\/\//.test(c)?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<img data-sp="${esc(c)}" alt="" loading="lazy">`}
 const lpNotes=(pid,n)=>S.items.filter(i=>i.lp&&i.lp.k==='note'&&i.lp.pid===pid&&(n==null||+i.lp.ep===+n)).sort((a,b)=>(+a.lp.ep-+b.lp.ep)||((a.lp.at||0)-(b.lp.at||0))||(a.created-b.created));
 const lpEps=p=>(p.lp.eps=p.lp.eps||[]);
 const lpDone=p=>lpEps(p).filter(e=>e.st==='done').length;
@@ -46,7 +48,7 @@ function lpNextEp(p){return lpEps(p).find(e=>e.st==='stop')||lpEps(p).find(e=>e.
 function lpResumeCard(){const R=lpLastStop();if(!R)return '';return `<button class="card lpres" data-act="lp_ep" data-id="${R.p.id}" data-n="${R.e.n}"><span class="lpri">▶️</span><span class="lprt"><small>تابع من حيث توقفت</small><b>${esc(R.p.title)} · ${esc(R.e.t||('المحاضرة '+R.e.n))}</b><small>توقفت عند <bdi dir="ltr">${lpT(R.e.at)}</bdi>${R.e.d?' من <bdi dir="ltr">'+lpT(R.e.d)+'</bdi>':''}</small></span><span class="btn">استأنف</span></button>`}
 function lpCard(p){const L=p.lp,tot=lpTot(p),dn=lpDone(p),pc=tot?Math.round(dn*100/tot):0;
  const sub=L.kind==='live'?`حيّ${(L.live&&L.live.wd&&L.live.wd.length)?' · '+L.live.wd.map(d=>LP_WD[d]).join('، ')+(L.live.hm?' '+L.live.hm:''):''} · ${lpEps(p).length} حلقة حضرتها`:`${L.src==='pod'?'سلسلة بودكاست':'دورة مسجّلة'}${L.src==='yt'?' · يوتيوب':''} · ${dn} من ${tot||'؟'}${tot&&dn>=tot?' · مكتملة ✓':''}`;
- return `<div class="card lpc ${L.kind==='live'?'lplive':''}"><button class="lpcb" data-act="lp_open" data-id="${p.id}"><span class="lpi">${lpIcon(p)}</span><span class="lpct"><b>${esc(p.title)}</b><small>${esc(sub)}</small>${L.kind!=='live'&&tot?`<i class="grtb"><i style="width:${pc}%"></i></i>`:''}</span></button>${L.kind==='live'?`<button class="btn g lpadd" data-act="lp_today" data-id="${p.id}">＋ حلقة اليوم</button>`:''}</div>`}
+ return `<div class="card lpc ${L.kind==='live'?'lplive':''}"><button class="lpcb" data-act="lp_open" data-id="${p.id}">${L.cov?`<span class="lpi lpcov">${lpCovImg(L.cov)}</span>`:`<span class="lpi">${lpIcon(p)}</span>`}<span class="lpct"><b>${esc(p.title)}</b><small>${esc(sub)}</small>${L.kind!=='live'&&tot?`<i class="grtb"><i style="width:${pc}%"></i></i>`:''}</span></button>${L.kind==='live'?`<button class="btn g lpadd" data-act="lp_today" data-id="${p.id}">＋ حلقة اليوم</button>`:''}</div>`}
 function lpList(){const P=lpProgs(),f=S.lpSh||'';
  const chips=`<div class="lpchips"><button class="chip ${!f?'on':''}" data-act="lp_sh" data-v="">الكل</button>${LP_SH.map(([n,e])=>`<button class="chip ${f===n?'on':''}" data-act="lp_sh" data-v="${n}">${e} ${n}</button>`).join('')}</div>`;
  const groups=LP_SH.filter(([n])=>!f||f===n).map(([n,e])=>{const L=P.filter(p=>lpSecOf(p)===n).sort((a,b)=>((b.lp.last||{}).t||b.created)-((a.lp.last||{}).t||a.created));return L.length?`<div class="lpgh">${e} ${n} <small>· ${L.length}</small></div>${L.map(lpCard).join('')}`:''}).join('');
@@ -54,15 +56,38 @@ function lpList(){const P=lpProgs(),f=S.lpSh||'';
  ${lpResumeCard()}${P.length?chips+groups:`<div class="card lpemp"><b>لا برامج بعد</b><small class="muted">أضف دورة مسجّلة، أو سلسلة بودكاست، أو درساً حياً أسبوعياً. تختار له تخصصاً من الستة، فيُنشأ له مجلد في «${LP_LIB} ← ${LP_CRS} ← التخصص».</small><button class="btn w" data-act="lp_new">＋ أضف برنامجك الأول</button></div>`}`}
 /* ——— صفحة البرنامج ——— */
 function lpPage(p){const L=p.lp,E=lpEps(p),tot=lpTot(p),dn=lpDone(p),pc=tot?Math.round(dn*100/tot):0,nx=lpNextEp(p),N=lpNotes(p.id);
- const rows=E.map(e=>{const k=lpNotes(p.id,e.n).length;return `<button class="lpep" data-act="lp_ep" data-id="${p.id}" data-n="${e.n}"><span class="lpst ${e.st==='done'?'d':e.st==='stop'?'p':''}">${e.st==='done'?'✓':e.st==='stop'?'⏸':e.n}</span><span class="lpet"><b>${esc(e.t||((L.kind==='live'?'حلقة ':'المحاضرة ')+e.n))}</b>${e.st==='stop'?`<small>توقفت عند <bdi dir="ltr">${lpT(e.at)}</bdi>${e.nt?' · '+esc(e.nt):''}</small>`:e.dt&&L.kind==='live'?`<small>${esc(ymdAr(new Date(e.dt)))}</small>`:''}</span>${k?`<small class="lptag">${k} ${k===1?'نقطة':k===2?'نقطتان':'نقاط'}</small>`:''}</button>`}).join('');
+ const rows=E.map(e=>{const k=lpPtCount(p.id,e.n);return `<button class="lpep" data-act="lp_ep" data-id="${p.id}" data-n="${e.n}"><span class="lpst ${e.st==='done'?'d':e.st==='stop'?'p':''}">${e.st==='done'?'✓':e.st==='stop'?'⏸':e.n}</span><span class="lpet"><b>${esc(e.t||((L.kind==='live'?'حلقة ':'المحاضرة ')+e.n))}</b>${e.st==='stop'?`<small>توقفت عند <bdi dir="ltr">${lpT(e.at)}</bdi>${e.nt?' · '+esc(e.nt):''}</small>`:e.dt&&L.kind==='live'?`<small>${esc(ymdAr(new Date(e.dt)))}</small>`:''}</span>${k?`<small class="lptag">${k} ${k===1?'نقطة':k===2?'نقطتان':'نقاط'}</small>`:''}</button>`}).join('');
  return `<div class="card"><small class="muted">🎓 ${esc(LP_LIB)} ← ${esc(LP_CRS)} ← ${esc(String(p.topic||'').replace(/ > /g,' ← '))} · ${L.kind==='live'?'برنامج حيّ':L.src==='pod'?'سلسلة بودكاست':'دورة مسجّلة'}</small>
-  ${L.kind!=='live'?`<div class="lpbig"><b>${dn} من ${tot||'؟'}</b> <small class="muted">${L.kind==='live'?'حلقة':'محاضرة'} · ${N.length} نقطة مدوّنة في المكتبة</small></div>${tot?`<i class="grtb"><i style="width:${pc}%"></i></i>`:''}`:`<div class="lpbig"><b>${E.length}</b> <small class="muted">حلقة حضرتها · ${N.length} نقطة مدوّنة</small></div>${L.live&&L.live.wd&&L.live.wd.length?`<small class="muted">🔔 ${L.live.wd.map(d=>LP_WD[d]).join('، ')} ${esc(L.live.hm||'')}${L.live.rem?' · بإشعار قبل ربع ساعة':''}</small>`:''}`}
+  ${L.kind!=='live'?`<div class="lpbig"><b>${dn} من ${tot||'؟'}</b> <small class="muted">${L.kind==='live'?'حلقة':'محاضرة'} · ${lpStats(p).pts} نقطة مدوّنة في المكتبة</small></div>${tot?`<i class="grtb"><i style="width:${pc}%"></i></i>`:''}`:`<div class="lpbig"><b>${E.length}</b> <small class="muted">حلقة حضرتها · ${lpStats(p).pts} نقطة مدوّنة</small></div>${L.live&&L.live.wd&&L.live.wd.length?`<small class="muted">🔔 ${L.live.wd.map(d=>LP_WD[d]).join('، ')} ${esc(L.live.hm||'')}${L.live.rem?' · بإشعار قبل ربع ساعة':''}</small>`:''}`}
   ${L.kind==='live'?`<button class="btn w" data-act="lp_today" data-id="${p.id}">＋ حلقة اليوم</button>`:nx?`<button class="btn w" data-act="lp_ep" data-id="${p.id}" data-n="${nx.n}">▶ ${nx.st==='stop'?'استأنف '+esc(nx.t||('المحاضرة '+nx.n))+' عند '+lpT(nx.at):'ابدأ '+esc(nx.t||('المحاضرة '+nx.n))}</button>`:''}</div>
  <div class="card lpeps">${rows||'<small class="muted">لا حلقات بعد. أضفها من «✏️ عدّل البرنامج».</small>'}</div>
  <div class="row lpacts"><button class="btn g" data-act="lp_psum" data-id="${p.id}">✨ ملخص البرنامج</button><button class="btn g" data-act="lp_lib" data-id="${p.id}">📂 في المكتبة</button><button class="btn g" data-act="lp_edit" data-id="${p.id}">✏️ عدّل</button></div>
  ${(S.lpSum&&S.lpSum.pid===p.id&&S.lpSum.ep==null)?lpSumCard(S.lpSum):''}`}
-function vLpSec(){if(S.lpId){const p=lpGet(S.lpId);if(p)return `<div class="sthd"><button class="ib" data-act="lp_back">${ic('chev')}</button><h2>${lpIcon(p)} ${esc(p.title)}</h2></div>${lpPage(p)}`;S.lpId=null}
+function vLpSec(){if(S.lpId){const p=lpGet(S.lpId);if(p)return `<div class="sthd"><button class="ib" data-act="lp_back">${ic('chev')}</button><h2>${lpIcon(p)} ${esc(p.title)}</h2></div>${p.lp.cov?`<div class="lpban">${lpCovImg(p.lp.cov)}</div>`:''}${lpPage(p)}`;S.lpId=null}
  return `<div class="sthd"><button class="ib" data-act="ln_sec" data-p="">${ic('chev')}</button><h2>📚 برامجي التعليمية</h2></div>${lpList()}`}
+
+/* v2.50: «ملخص الحلقة» فائدة واحدة متكاملة في مجلد الحلقة (طلب يحيى): نقاطك بأوقاتها، وملخصات الذكاء، والفوائد المستخرجة.
+   ولا تصير نقطة فائدةً مستقلة إلا إذا اخترتها بزر «↗» بجانبها، فتُصنَّف في مكتبتها وتبقى في الملخص مربوطة بأصلها. */
+function lpCovSet(c,auto){if(!S.lpF)return;if(auto&&S.lpF.cov&&!/^https?:/.test(S.lpF.cov))return;S.lpF.cov=c||'';const v=$('#lp_covp');if(v){v.innerHTML=lpCovImg(S.lpF.cov)||'<i>🖼</i>';hydrate(v)}const r=$('#lp_covrm');if(r)r.style.display=S.lpF.cov?'':'none'}
+async function lpCovUpload(f){if(!sb||!user){toast('سجّل الدخول أولاً');return}toast('⬆ يرفع الصورة…');try{const b=typeof compressImg==='function'?await compressImg(f):f;const path=`${user.id}/lp/cov-${uid()}.jpg`;
+ const {error}=await sb.storage.from('media').upload(path,b,{contentType:b.type||'image/jpeg',upsert:false});if(error)throw new Error(error.message);lpCovSet(path,0);toast('✓ رُفعت صورة الغلاف. احفظ البرنامج لتثبيتها')}catch(e){toast('تعذّر رفع الصورة: '+(e.message||e))}}
+const lpPN=(pid,n)=>lpNotes(pid,n).find(x=>x.lp.pn)||null;
+const lpEt=(p,e)=>e.t||((p.lp.kind==='live'?'حلقة ':'المحاضرة ')+e.n);
+function lpPNtext(x){const L=x.lp,out=[];(L.ai||[]).forEach(a=>out.push((a.h?'✨ '+a.h+'\n':'')+String(a.t||'')));
+ if((L.fws||[]).length)out.push('💡 الفوائد\n'+L.fws.map(f=>'• '+(f.t?f.t+': ':'')+f.x).join('\n'));
+ if((L.pts||[]).length)out.push('📝 نقاطي\n'+L.pts.map(q=>(q.at!=null?'['+lpT(q.at)+'] ':'• ')+q.x).join('\n'));return out.join('\n\n')}
+function lpPNsync(p,e,x){x.text=lpPNtext(x);x.title='ملخص الحلقة: '+lpEt(p,e);x.topic=lpNoteTopic(p,e);x.field=LP_LIB;x.notebook=LP_CRS;x.source=p.title+' — '+lpEt(p,e)}
+function lpPNget(p,e){let x=lpPN(p.id,e.n);if(!x){x=fix({text:'',title:'ملخص الحلقة: '+lpEt(p,e),type:'محاضرة',degree:'تلخيص',field:LP_LIB,notebook:LP_CRS,topic:lpNoteTopic(p,e),source:p.title+' — '+lpEt(p,e),icon:'📒',lp:{k:'note',pid:p.id,ep:e.n,at:null,pn:1,pts:[],ai:[],fws:[]}});S.items.unshift(x)}
+ x.lp.pts=x.lp.pts||[];x.lp.ai=x.lp.ai||[];x.lp.fws=x.lp.fws||[];return x}
+const lpPtSort=A2=>A2.map((q,i)=>({q,i})).sort((a,b)=>((a.q.at==null?1e9:a.q.at)-(b.q.at==null?1e9:b.q.at))||a.i-b.i).map(o=>o.q);
+function lpPNmerge(p,e){const old=lpNotes(p.id,e.n).filter(x=>!x.lp.pn&&!x.lp.tx);if(!old.length)return false;const x=lpPNget(p,e);
+ old.sort((a,b)=>a.created-b.created).forEach(o=>{const fw=(o.links||[]).find(l=>l!==x.id)||((S.items.find(i=>i.id!==o.id&&i.field!==LP_LIB&&(i.links||[]).includes(o.id))||{}).id)||'';
+  if(o.lp.sum)x.lp.ai.push({h:String(o.title||'').split(':')[0].trim()||'الملخص',t:String(o.text||'')});else if(o.lp.fw)x.lp.fws.push({t:String(o.title||''),x:String(o.text||''),fw});else x.lp.pts.push({x:String(o.text||''),at:o.lp.at,fw});
+  x.links=[...new Set((x.links||[]).concat((o.links||[]).filter(l=>l!==x.id)))]});
+ const ids=new Set(old.map(o=>o.id));S.items.forEach(i=>{if(i.links&&i.links.some(l=>ids.has(l)))i.links=[...new Set(i.links.map(l=>ids.has(l)?x.id:l))].filter(l=>l!==i.id)});
+ S.items=S.items.filter(i=>!ids.has(i.id));x.lp.pts=lpPtSort(x.lp.pts);lpPNsync(p,e,x);return true}
+function lpPtsAll(pid,n){const x=lpPN(pid,n);return ((x&&x.lp.pts)||[]).map(q=>q.x).concat(lpNotes(pid,n).filter(y=>!y.lp.pn&&!y.lp.sum&&!y.lp.tx&&!y.lp.fw).map(y=>y.text))}
+function lpPtCount(pid,n){const x=lpPN(pid,n);return ((x&&x.lp.pts)||[]).length+lpNotes(pid,n).filter(y=>!y.lp.pn&&!y.lp.sum&&!y.lp.tx&&!y.lp.fw).length}
 /* ——— صفحة المحاضرة ——— */
 let LPP=null;
 function lpYtReady(cb){if(window.YT&&YT.Player)return cb();(window._lpq=window._lpq||[]).push(cb);if(!document.getElementById('yt_api')){const s=document.createElement('script');s.id='yt_api';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);const o=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){try{o&&o()}catch(e){}(window._lpq||[]).splice(0).forEach(f=>{try{f()}catch(e){}})}}}
@@ -70,7 +95,7 @@ function lpPos(){try{if(LPP&&LPP.kind==='yt'&&LPP.p&&LPP.p.getCurrentTime)return
 function lpDur(){try{if(LPP&&LPP.kind==='yt'&&LPP.p&&LPP.p.getDuration)return LPP.p.getDuration();if(LPP&&LPP.kind==='au'){const a=$('#lp_au');if(a&&isFinite(a.duration))return a.duration}}catch(e){}return 0}
 function lpSeek(s){try{if(LPP&&LPP.kind==='yt'&&LPP.p&&LPP.p.seekTo){LPP.p.seekTo(s,true);LPP.p.playVideo&&LPP.p.playVideo();return}if(LPP&&LPP.kind==='au'){const a=$('#lp_au');if(a){a.currentTime=s;a.play().catch(()=>{})}}}catch(e){}}
 function lpAutoPos(pid,n){const p=lpGet(pid),e=p&&lpEps(p).find(x=>+x.n===+n);if(!e)return;const s=lpPos(),d=lpDur();if(s==null||s<5)return;if(e.st==='done')return;e.at=Math.round(s);if(d)e.d=Math.round(d);e.st='stop';e.dt=Date.now();p.lp.last={n:e.n,at:e.at,t:Date.now()};save()}
-function sheetLpEp(pid,n){const p=lpGet(pid);if(!p)return;const e=lpEps(p).find(x=>+x.n===+n);if(!e)return;const L=p.lp,u=e.u||(L.src==='yt'&&lpYtId(L.url)&&lpEps(p).length===1?L.url:''),yt=lpYtId(u),N=lpNotes(pid,n);
+function sheetLpEp(pid,n){const p=lpGet(pid);if(!p)return;const e=lpEps(p).find(x=>+x.n===+n);if(!e)return;if(lpPNmerge(p,e))save();const PN=lpPN(pid,n),PT=(PN&&PN.lp.pts)||[];const L=p.lp,u=e.u||(L.src==='yt'&&lpYtId(L.url)&&lpEps(p).length===1?L.url:''),yt=lpYtId(u),N=lpNotes(pid,n);
  const pl=yt?`<div class="lpvid"><div id="lp_pl"></div></div>`:e.au?`<audio id="lp_au" class="lpau" controls preload="metadata" src="${esc(e.au)}"></audio>`:u?`<a class="btn g w" href="${esc(u)}" target="_blank" rel="noopener">↗ افتح المحاضرة${e.at?' (توقفت عند '+lpT(e.at)+')':''}</a>`:`<div class="lpnol"><small class="muted">لا رابط لهذه المحاضرة. أضفه ليُشغَّل هنا ويُستأنف من موضع التوقف.</small><div class="row" style="gap:6px"><input id="lp_u" class="f" placeholder="رابط يوتيوب أو صفحة المحاضرة" dir="ltr"><button class="btn g" data-act="lp_seturl" data-id="${pid}" data-n="${n}">حفظ</button></div></div>`;
  const live=!yt&&!e.au;
  openSheet(`<div class="hd"><h2>${esc(e.t||((L.kind==='live'?'حلقة ':'المحاضرة ')+e.n))}</h2><button class="ib" data-act="lp_close" data-id="${pid}" data-n="${n}">${ic('x')}</button></div>
@@ -79,9 +104,9 @@ function sheetLpEp(pid,n){const p=lpGet(pid);if(!p)return;const e=lpEps(p).find(
  <div class="row lpstb"><button class="btn ${e.st==='done'?'g':''}" data-act="lp_done" data-id="${pid}" data-n="${n}">${e.st==='done'?'↺ لم أُتمّها':'✓ أتممتها'}</button><button class="btn g" data-act="lp_stop" data-id="${pid}" data-n="${n}">⏸ توقفت هنا</button></div>
  ${live?`<div class="row lpman"><label class="muted">موضع التوقف</label><input id="lp_at" class="f" dir="ltr" placeholder="23:40" value="${e.at?lpT(e.at):''}"></div>`:''}
  <input id="lp_nt" class="f" placeholder="ملاحظة قصيرة عن موضع التوقف (اختيارية)" value="${esc(e.nt||'')}">
- <div class="card lpnotes"><div class="grct"><b>📝 أهم النقاط</b><small class="muted">كل نقطة فائدة في مجلد البرنامج بالمكتبة</small></div>
-  ${N.map(x=>`<div class="lpnote">${x.lp.at!=null?`<button class="lptm" data-act="lp_seek" data-s="${x.lp.at}"><bdi dir="ltr">${lpT(x.lp.at)}</bdi></button>`:''}<span>${esc(x.text)}</span><button class="ib" data-act="lp_ndel" data-id="${x.id}" data-p="${pid}" data-n="${n}" aria-label="احذف">${ic('x')}</button></div>`).join('')||'<small class="muted">لم تدوّن نقطة بعد.</small>'}
-  ${N.length?`<button type="button" class="lnk lpxgo" data-act="lp_x" data-id="${pid}" data-n="${n}">↗ اجعل بعضها فوائد مستقلة في تخصصاتها</button>`:''}<textarea id="lp_pt" class="f" rows="2" placeholder="اكتب نقطة… وتُحفظ فائدةً موثّقة بالبرنامج والمحاضرة والدقيقة"></textarea>
+ <div class="card lpnotes"><div class="grct"><b>📝 أهم النقاط</b><small class="muted">تُجمع في «ملخص الحلقة» فائدةً واحدة في مجلدها بالمكتبة</small></div>
+  ${PT.map((q,i)=>`<div class="lpnote">${q.at!=null?`<button class="lptm" data-act="lp_seek" data-s="${q.at}"><bdi dir="ltr">${lpT(q.at)}</bdi></button>`:''}<span>${esc(q.x)}${q.fw?' <small class="lpfw">💡 فائدة مستقلة</small>':''}</span><button class="ib lpx1" data-act="lp_px" data-id="${pid}" data-n="${n}" data-i="${i}" title="اجعلها فائدة مستقلة" aria-label="اجعلها فائدة مستقلة">↗</button><button class="ib" data-act="lp_pdel" data-id="${pid}" data-n="${n}" data-i="${i}" aria-label="احذف">${ic('x')}</button></div>`).join('')||'<small class="muted">لم تدوّن نقطة بعد.</small>'}
+  ${PN?`<div class="row lppn"><button type="button" class="btn g" data-act="lp_pnopen" data-id="${PN.id}">📒 افتح ملخص الحلقة</button><button type="button" class="btn g" data-act="lp_x" data-id="${pid}" data-n="${n}">↗ فوائد مستقلة</button></div>`:''}<textarea id="lp_pt" class="f" rows="2" placeholder="اكتب نقطة… وتُضاف إلى ملخص الحلقة بدقيقتها"></textarea>
   <div class="row" style="gap:6px"><button class="btn g" data-act="lp_tm">⏱ الوقت الحالي</button><span style="flex:1"></span><button class="btn" data-act="lp_padd" data-id="${pid}" data-n="${n}">＋ احفظ النقطة</button></div></div>
  <div class="card"><b>✨ الذكاء</b><div class="row lpai"><button class="btn g" data-act="lp_sum" data-id="${pid}" data-n="${n}">لخّص نقاطي</button><button class="btn g" data-act="lp_txo">لخّص من نص مفرّغ</button>${e.au&&L.feed?`<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="feed">🎙 فرّغ الحلقة ولخّصها</button>`:''}<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="file">🎧 أرفق ملفاً صوتياً</button>${lpTxOf(pid,n)?`<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="saved">📄 من النص المفرّغ المحفوظ</button>`:''}</div>
   ${S.lpPick&&S.lpPick.pid===pid&&+S.lpPick.n===+n?`<div class="lpmodes"><small class="muted">${S.lpPick.w==='saved'?'ماذا تريد من النص المحفوظ؟':'اختر نوع الناتج قبل التفريغ، كما في «المحاضرات»'}</small>${Object.entries(LC_MODE).filter(([k])=>S.lpPick.w!=='saved'||k!=='raw').map(([k,v])=>`<button class="lpmode" data-act="lp_mgo" data-id="${pid}" data-n="${n}" data-m="${k}"><span>${v[0]}</span><span><b>${esc(v[1])}</b><small>${esc(v[2])}</small></span></button>`).join('')}</div>`:''}<input type="file" id="lp_af" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.mp4" style="display:none">
@@ -99,12 +124,14 @@ function lpSumCard(R){if(R.busy)return `<div class="card lpsum"><small class="mu
  return `<div class="card lpsum"><b>✨ الملخص</b>${r.sum?`<p>${esc(r.sum)}</p>`:''}${(r.pts||[]).length?`<ul>${r.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${(r.terms||[]).length?`<small class="mesg">المصطلحات</small>${r.terms.map(x=>`<div class="kv"><span>${esc(x.t)}</span><span>${esc(x.d)}</span></div>`).join('')}`:''}${(r.q||[]).length?`<small class="mesg">أسئلة مراجعة</small><ul>${r.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   <button class="btn w" data-act="lp_sumsave">💾 احفظ الملخص فائدةً في المكتبة</button></div>`}
 /* ——— تسجيل البرنامج وتعديله ——— */
-function sheetLpNew(id){lpEnsure();S.lpEdit=id||null;const p=id?lpGet(id):null,L=p?p.lp:{kind:'rec',live:{wd:[],hm:'',rem:true}},sh=p?lpSecOf(p):(S.lpSh||'نفسي');S.lpF={sh,kind:L.kind||'rec',wd:((L.live||{}).wd||[]).slice()};
+function sheetLpNew(id){lpEnsure();S.lpEdit=id||null;const p=id?lpGet(id):null,L=p?p.lp:{kind:'rec',live:{wd:[],hm:'',rem:true}},sh=p?lpSecOf(p):(S.lpSh||'نفسي');S.lpF={sh,kind:L.kind||'rec',wd:((L.live||{}).wd||[]).slice(),cov:L.cov||''};
  openSheet(`<div class="hd"><h2>${p?'✏️ عدّل البرنامج':'＋ برنامج تعليمي'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <label class="l">اسم البرنامج</label><input id="lp_t" class="f" value="${esc(p?p.title:'')}" placeholder="مثل: العلاج المعرفي السلوكي">
  <label class="l">التخصص</label><div class="lpchips" id="lp_shs">${LP_SH.map(([n,e])=>`<button type="button" class="chip ${sh===n?'on':''}" data-act="lp_fsh" data-v="${n}">${e} ${n}</button>`).join('')}</div>
  <label class="l">طبيعته</label><div class="lpchips" id="lp_kd"><button type="button" class="chip ${S.lpF.kind==='rec'?'on':''}" data-act="lp_fk" data-v="rec">🎓 مسجّل (دورة أو سلسلة)</button><button type="button" class="chip ${S.lpF.kind==='live'?'on':''}" data-act="lp_fk" data-v="live">🔴 حيّ (درس دوري)</button></div>
  <label class="l">الرابط (اختياري)</label><input id="lp_url" class="f" dir="ltr" value="${esc(p?(L.feed||L.url||''):'')}" placeholder="قائمة يوتيوب، أو مقطع، أو خلاصة بودكاست RSS، أو صفحة الدورة">
+ <label class="l">صورة الغلاف</label><div class="row lpcovf"><span class="lpcovp" id="lp_covp">${lpCovImg(S.lpF.cov)||'<i>🖼</i>'}</span><button type="button" class="btn g" data-act="lp_covup">⬆ ارفع صورة</button><button type="button" class="lnk" data-act="lp_covrm" id="lp_covrm" style="${S.lpF.cov?'':'display:none'}">أزلها</button></div>
+ <input type="file" id="lp_covf" accept="image/*" style="display:none"><small class="muted">تُجلب تلقائياً من قائمة يوتيوب أو البودكاست عند «اجلب الحلقات»، أو ارفع صورة من جهازك.</small>
  <div id="lp_recw" style="${S.lpF.kind==='live'?'display:none':''}">
   <label class="l">المحاضرات</label><div class="row" style="gap:6px"><input id="lp_n" class="f" type="number" min="0" inputmode="numeric" placeholder="العدد" style="width:90px" value="${p?lpEps(p).length||'':''}"><button type="button" class="btn g" style="flex:1" data-act="lp_fetch">⤓ اجلب الحلقات من الرابط</button></div>
   <textarea id="lp_ts" class="f" rows="5" placeholder="أو الصق العناوين، عنواناً في كل سطر. ويمكن أن يتبع العنوانَ رابطُه بعد علامة |">${p?lpEps(p).map(e=>(e.t||'')+(e.u?' | '+e.u:'')).join('\n'):''}</textarea>
@@ -117,6 +144,7 @@ function sheetLpNew(id){lpEnsure();S.lpEdit=id||null;const p=id?lpGet(id):null,L
  <label class="l">وصف قصير (اختياري)</label><textarea id="lp_ds" class="f" rows="2">${esc(p&&p.text&&!/^برنامج تعليمي:/.test(p.text)?p.text:'')}</textarea>
  <button class="btn w" data-act="lp_save" data-id="${id||''}">✓ احفظ</button>
  ${p?`<button type="button" class="lnk" data-act="lp_del" data-id="${p.id}" style="color:var(--danger)">احذف البرنامج (تبقى نقاطه فوائد في المكتبة)</button>`:''}`);
+ {const f=$('#lp_covf');if(f)f.addEventListener('change',async()=>{const x=f.files&&f.files[0];f.value='';if(x)await lpCovUpload(x)});hydrate($('#sheet'))}
  if(S.lpFetched)S.lpFetched=null}
 /* v2.50: ترتيب الحلقات برقمها (طلب يحيى). يُقرأ الرقم من «الحلقة 37» أو «حلقة 37» أو «Ep 37» أو «#37»، وما لا رقم له يتبع ما قبله.
    وتُطابَق الحلقات القديمة برابطها ثم بعنوانها، فينتقل تقدّمك ونقاطك مع الحلقة إذا تغيّر ترتيبها. */
@@ -154,9 +182,9 @@ Object.assign(A,{
   let last=-Infinity;K.forEach(o=>{if(o.v==null)o.v=last;else last=o.v});K.sort((a,b)=>a.v-b.v||a.i-b.i);lpTsWrite(K.map(o=>o.x));m.textContent='✓ رُتّبت من الأقدم نشراً إلى الأحدث'+(c<L.length?' ('+c+' منها بتاريخ معروف)':'')},
  lp_rev:()=>{const L=lpTsLines(),m=$('#lp_fmsg');if(L.length<2)return;lpTsWrite(L.reverse());m.textContent='✓ عُكس ترتيب '+L.length+' حلقة'},
  lp_fetch:async()=>{const u=$('#lp_url').value.trim(),m=$('#lp_fmsg');if(!u){toast('ضع الرابط أولاً');return}m.textContent='يجلب…';
-  try{let F=[];if(lpIsFeed(u)||lpSrcOf(u)==='web'){const j=await lpApi('rss',{url:u});F=(j.items||[]).map(x=>({t:x.t,au:x.au,g:x.g,d:x.d,pd:x.pd||''}));if(!$('#lp_t').value.trim()&&j.title)$('#lp_t').value=j.title}
-   else if(lpYtList(u)){const j=await lpApi('ytpl',{list:lpYtList(u)});F=(j.items||[]).map(x=>({t:x.t,u:'https://youtu.be/'+x.id,pd:x.pd||''}))}
-   else if(lpYtId(u)){const j=await lpApi('yt',{ids:[lpYtId(u)]});F=(j.items||[]).map(x=>({t:x.t,u}));if(!$('#lp_t').value.trim()&&F[0])$('#lp_t').value=F[0].t}
+  try{let F=[];if(lpIsFeed(u)||lpSrcOf(u)==='web'){const j=await lpApi('rss',{url:u});F=(j.items||[]).map(x=>({t:x.t,au:x.au,g:x.g,d:x.d,pd:x.pd||''}));if(j.cov)lpCovSet(j.cov,1);if(!$('#lp_t').value.trim()&&j.title)$('#lp_t').value=j.title}
+   else if(lpYtList(u)){const j=await lpApi('ytpl',{list:lpYtList(u)});F=(j.items||[]).map(x=>({t:x.t,u:'https://youtu.be/'+x.id,pd:x.pd||''}));if(j.cov)lpCovSet(j.cov,1)}
+   else if(lpYtId(u)){lpCovSet('https://i.ytimg.com/vi/'+lpYtId(u)+'/hqdefault.jpg',1);const j=await lpApi('yt',{ids:[lpYtId(u)]});F=(j.items||[]).map(x=>({t:x.t,u}));if(!$('#lp_t').value.trim()&&F[0])$('#lp_t').value=F[0].t}
    const O=lpAutoOrder(F);F=O.L;S.lpFetched=F;lpTsWrite(F);$('#lp_n').value=F.length;m.textContent=F.length?'✓ جُلبت '+F.length+' حلقة'+(O.ch?(O.how==='date'?'، ورُتّبت من الأقدم نشراً':'، ورُتّبت حسب رقم الحلقة'):''):'لم أجد حلقات في الرابط'}catch(e){m.textContent='تعذّر الجلب: '+(e.message||e)}},
  lp_save:d=>{const t=$('#lp_t').value.trim();if(!t){toast('اكتب اسم البرنامج');return}lpEnsure();const F=S.lpF,u=$('#lp_url').value.trim(),ds=$('#lp_ds').value.trim();
   let p=d.id?lpGet(d.id):null;const src=lpSrcOf(u),feed=src==='pod'||(S.lpFetched||[]).some(x=>x.au)?u:'';
@@ -165,6 +193,7 @@ Object.assign(A,{
   if(!p){p=fix({title:t,text:ds||('برنامج تعليمي: '+t),type:'أخرى',degree:'تأليفي',field:LP_LIB,notebook:LP_CRS,topic:tp,icon:F.kind==='live'?'🔴':src==='pod'?'🎧':'🎓',source:u,lp:{k:'prog',sec:F.sh,kind:F.kind,src:feed?'pod':src,url:u,feed,eps:[],live,ct:Date.now()}});S.items.unshift(p)}
   else{p.title=t;p.text=ds||('برنامج تعليمي: '+t);p.notebook=LP_CRS;p.topic=tp;p.source=u;p.lp=Object.assign({},p.lp,{sec:F.sh,kind:F.kind,src:feed?'pod':src,url:u,feed:feed||p.lp.feed||'',live});
    lpNotes(p.id).forEach(x=>{x.source=t+(String(x.source||'').includes(' — ')?' — '+String(x.source).split(' — ').slice(1).join(' — '):'')})}
+  p.lp.cov=F.cov||'';
   if(F.kind!=='live'){const NE=lpReadEps(p.lp.eps),M={};NE.forEach(e=>{if(e._o)M[e._o]=e.n;delete e._o});
    lpNotes(p.id).forEach(x=>{if(x.lp&&x.lp.ep!=null&&M[x.lp.ep]!=null)x.lp.ep=M[x.lp.ep]});if(p.lp.last&&M[p.lp.last.n]!=null)p.lp.last.n=M[p.lp.last.n];p.lp.eps=NE}
   lpRetopic(p);let ch=lpSub(F.sh)|lpSub(tp);if(lpSeries(p))lpEps(p).forEach(e=>{ch=lpSub(lpNoteTopic(p,e))|ch});
@@ -184,14 +213,17 @@ Object.assign(A,{
  lp_tm:()=>{const s=lpPos(),t=$('#lp_pt');if(s==null){toast('شغّل المحاضرة أولاً');return}t.dataset.at=Math.round(s);t.value=(t.value?t.value+' ':'')+'['+lpT(s)+'] ';t.focus()},
  lp_padd:d=>{const p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n),t=$('#lp_pt');let v=(t.value||'').trim();if(!e||!v){toast('اكتب النقطة');return}
   let at=t.dataset.at!=null&&t.dataset.at!==''?+t.dataset.at:null;const m=v.match(/^\[(\d{1,2}(?::\d{2}){1,2})\]\s*/);if(m){at=lpParseT(m[1]);v=v.slice(m[0].length).trim()}if(at==null){const s=lpPos();if(s!=null&&s>0)at=Math.round(s)}
-  const et=e.t||((p.lp.kind==='live'?'حلقة ':'المحاضرة ')+e.n);
-  const x=fix({text:v,title:autoTitle(v),type:'محاضرة',degree:'تلخيص',field:LP_LIB,notebook:LP_CRS,topic:lpNoteTopic(p,e),source:p.title+' — '+et+(at!=null?' — الدقيقة '+lpT(at):''),icon:'📝',lp:{k:'note',pid:p.id,ep:e.n,at}});
-  S.items.unshift(x);p.lp.last=Object.assign({},p.lp.last||{},{t:Date.now()});save();t.value='';delete t.dataset.at;sheetLpEp(d.id,d.n);toast('✓ حُفظت فائدةً في مجلد «'+lpEpLbl(p,e)+'»')},
+  const x=lpPNget(p,e);x.lp.pts.push({x:v,at});x.lp.pts=lpPtSort(x.lp.pts);lpPNsync(p,e,x);if(lpSub(lpNoteTopic(p,e)))prefsSave();
+  p.lp.last=Object.assign({},p.lp.last||{},{t:Date.now()});save();t.value='';delete t.dataset.at;sheetLpEp(d.id,d.n);toast('✓ أُضيفت إلى ملخص الحلقة')},
+ lp_pdel:d=>{const p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n),x=lpPN(d.id,d.n);if(!e||!x||!x.lp.pts[+d.i]||!confirm('حذف هذه النقطة من ملخص الحلقة؟'))return;x.lp.pts.splice(+d.i,1);
+  if(!x.lp.pts.length&&!x.lp.ai.length&&!x.lp.fws.length)S.items=S.items.filter(i=>i.id!==x.id);else lpPNsync(p,e,x);save();sheetLpEp(d.id,d.n)},
+ lp_px:d=>{const x=lpPN(d.id,d.n);if(!x)return;S.lpX={pid:d.id,n:+d.n,sel:{[x.id+':p'+d.i]:true},res:{},busy:0};sheetLpX(d.id,d.n);A.lp_xcls({id:d.id,n:d.n})},
+ lp_pnopen:d=>{closeSheet();sheetItem(d.id)},
  lp_ndel:d=>{const x=S.items.find(i=>i.id===d.id);if(!x||!confirm('حذف هذه النقطة من المكتبة؟'))return;S.items=S.items.filter(i=>i.id!==d.id);save();sheetLpEp(d.p,d.n)},
  lp_seturl:d=>{const p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n),u=($('#lp_u')||{}).value||'';if(!e||!u.trim())return;e.u=u.trim();save();sheetLpEp(d.id,d.n)},
  lp_epedit:d=>{const p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n);if(!e)return;const t=prompt('عنوان المحاضرة',e.t||'');if(t===null)return;const u=prompt('رابطها (يوتيوب أو صفحة)',e.u||'');e.t=t.trim();if(u!==null)e.u=u.trim();lpRetopic(p);if(lpSub(lpNoteTopic(p,e)))prefsSave();save();sheetLpEp(d.id,d.n)},
  lp_txo:()=>{const w=$('#lp_txw');if(w)w.style.display=w.style.display==='none'?'':'none'},
- lp_sum:async d=>{const p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n);if(!e)return;const tx=d.tx?(($('#lp_tx')||{}).value||'').trim():'';const pts=lpNotes(p.id,e.n).filter(x=>!x.lp.sum&&!x.lp.tx).map(x=>x.text);if(!pts.length&&!tx){toast('دوّن نقاطاً أو الصق النص أولاً');return}
+ lp_sum:async d=>{const p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n);if(!e)return;const tx=d.tx?(($('#lp_tx')||{}).value||'').trim():'';const pts=lpPtsAll(p.id,e.n);if(!pts.length&&!tx){toast('دوّن نقاطاً أو الصق النص أولاً');return}
   S.lpSum={pid:p.id,ep:e.n,busy:1};sheetLpEp(d.id,d.n);try{const r=await aiJ('lpsum',{prog:p.title,sh:lpSecOf(p),ep:e.t||('المحاضرة '+e.n),pts,tx});S.lpSum={pid:p.id,ep:e.n,r}}catch(x){S.lpSum=null;toast('تعذّر التلخيص: '+(x.message||x))}if($('#lp_pt'))sheetLpEp(d.id,d.n)},
  lp_stt:d=>A.lp_mpick({id:d.id,n:d.n,w:'feed'}),
  lp_stt_old:async d=>{const p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n);if(!e||!p.lp.feed)return;S.lpSum={pid:p.id,ep:e.n,busy:1};sheetLpEp(d.id,d.n);toast('🎙 يفرّغ الحلقة… قد يستغرق دقائق');
@@ -200,17 +232,16 @@ Object.assign(A,{
  lp_mpick:d=>{S.lpPick={pid:d.id,n:+d.n,w:d.w};sheetLpEp(d.id,d.n);setTimeout(()=>{const m=document.querySelector('#sheet .lpmodes');if(m)m.scrollIntoView({block:'center'})},60)},
  lp_mgo:d=>{const P=S.lpPick||{};S.lpPick=null;const mode=d.m;if(P.w==='file'){const f=$('#lp_af');if(!f)return;f.onchange=()=>{const x=f.files&&f.files[0];if(x)lpAudio(d.id,d.n,x,mode)};f.click();sheetLpEp(d.id,d.n)}else if(P.w==='feed')lpFeedTx(d.id,d.n,mode);else lpLecSum(d.id,d.n,(lpTxOf(d.id,d.n)||{}).text||'',mode)},
  lp_lecsave:()=>{const R=S.lpSum;if(!R||!R.lec)return;const p=lpGet(R.pid),e=p&&lpEps(p).find(x=>+x.n===+R.ep);if(!e)return;const et=e.t||((p.lp.kind==='live'?'حلقة ':'المحاضرة ')+e.n),tp=lpNoteTopic(p,e),src=p.title+' — '+et;
-  const add=o=>{const x=fix(Object.assign({type:'محاضرة',field:LP_LIB,notebook:LP_CRS,topic:tp,source:src},o));S.items.unshift(x)};
-  add({text:String(R.lec.summary||''),title:LC_MODE[R.mode][1]+': '+et,degree:'مولّدة بالذكاء',icon:LC_MODE[R.mode][0],lp:{k:'note',pid:p.id,ep:e.n,at:null,sum:1}});
-  (R.lec.fawaid||[]).forEach(f=>add({text:String(f.x||''),title:String(f.t||'').replace(/^📌\s*/,''),degree:'مولّدة بالذكاء',icon:f.mk?'📌':'💡',lp:{k:'note',pid:p.id,ep:e.n,at:null,fw:1}}));
-  save();S.lpSum=null;toast('✓ حُفظ في مجلد «'+lpEpLbl(p,e)+'». ويمكنك جعل بعض فوائده مستقلة في تخصصاتها');S.lpX=null;sheetLpX(p.id,e.n)},
+  const x=lpPNget(p,e);x.lp.ai.push({h:LC_MODE[R.mode][1],t:String(R.lec.summary||'')});(R.lec.fawaid||[]).forEach(f=>x.lp.fws.push({t:String(f.t||'').replace(/^📌\s*/,''),x:String(f.x||'')}));lpPNsync(p,e,x);
+  if(lpSub(tp))prefsSave();save();S.lpSum=null;toast('✓ أُضيف إلى «ملخص الحلقة». ولتجعل نقطةً فائدة مستقلة اضغط ↗ بجانبها أو «فوائد مستقلة»');sheetLpEp(p.id,e.n)},
  lp_aud:d=>{const f=$('#lp_af');if(!f)return;f.onchange=()=>{const x=f.files&&f.files[0];if(x)lpAudio(d.id,d.n,x)};f.click()},
  lp_psum:async d=>{const p=lpGet(d.id);if(!p)return;const pts=lpNotes(p.id).map(x=>(x.lp.ep?'['+x.lp.ep+'] ':'')+x.text);if(!pts.length){toast('لا نقاط مدوّنة في هذا البرنامج بعد');return}S.lpSum={pid:p.id,ep:null,busy:1};render();
   try{const r=await aiJ('lpsum',{prog:p.title,sh:lpSecOf(p),pts});S.lpSum={pid:p.id,ep:null,r}}catch(x){S.lpSum=null;toast('تعذّر التلخيص: '+(x.message||x))}render()},
  lp_sumsave:()=>{const R=S.lpSum;if(!R||!R.r)return;const p=lpGet(R.pid);if(!p)return;const e=R.ep!=null?lpEps(p).find(x=>+x.n===+R.ep):null,r=R.r;
   const txt=[r.sum,(r.pts||[]).map(x=>'• '+x).join('\n'),(r.terms||[]).length?'المصطلحات:\n'+r.terms.map(x=>'• '+x.t+': '+x.d).join('\n'):''].filter(Boolean).join('\n\n');
-  const x=fix({text:txt,title:'ملخص: '+(e?(e.t||('المحاضرة '+e.n)):p.title),type:'محاضرة',degree:'مولّدة بالذكاء',field:LP_LIB,notebook:LP_CRS,topic:e?lpNoteTopic(p,e):p.topic,source:p.title+(e?' — '+(e.t||('المحاضرة '+e.n)):''),icon:'✨',lp:{k:'note',pid:p.id,ep:e?e.n:0,at:null,sum:1}});
-  S.items.unshift(x);save();S.lpSum=null;toast('✓ حُفظ الملخص في المكتبة');if(e&&$('#lp_pt')){S.lpX=null;sheetLpX(p.id,e.n)}else render()},
+  if(e){const x=lpPNget(p,e);x.lp.ai.push({h:'ملخص نقاطي',t:txt});lpPNsync(p,e,x);if(lpSub(lpNoteTopic(p,e)))prefsSave();save();S.lpSum=null;toast('✓ أُضيف الملخص إلى «ملخص الحلقة»');if($('#lp_pt'))sheetLpEp(p.id,e.n);else render();return}
+  const x=fix({text:txt,title:'ملخص: '+p.title,type:'محاضرة',degree:'مولّدة بالذكاء',field:LP_LIB,notebook:LP_CRS,topic:p.topic,source:p.title,icon:'✨',lp:{k:'note',pid:p.id,ep:0,at:null,sum:1}});
+  S.items.unshift(x);save();S.lpSum=null;toast('✓ حُفظ الملخص في المكتبة');render()},
  lp_lib:d=>{const p=lpGet(d.id);if(!p)return;if(typeof libFrom==="function")libFrom();S.tab='lib';S.fieldF=LP_LIB;S.nbF=LP_CRS;S.topicF=p.topic;render();window.scrollTo(0,0)},
  lp_go:d=>{closeSheet();S.tab='learn';S.lnSec='prog';S.lpId=d.id;render();window.scrollTo(0,0)}});
 /* ——— الإدراج في التعلّم والقائمة والرئيسية والمكتبة والإشعارات ——— */
@@ -294,7 +325,7 @@ function lpStats(p){const E=lpEps(p),tot=lpTot(p),dn=E.filter(e=>e.st==='done'),
  const left=Math.max(0,tot-dn.length),leftSec=E.filter(e=>e.st!=='done').reduce((a,e)=>a+Math.max(0,(+e.d||avg)-(+e.at||0)),0)+Math.max(0,tot-E.length)*avg;
  const last4=wk.slice(-4).reduce((a,b)=>a+b,0),pace=last4/4;const eta=pace>0&&left?new Date(now+left/pace*7*DAY):null;
  const lastT=Math.max(0,...E.map(e=>e.dt||0),((p.lp.last||{}).t)||0);
- const N=lpNotes(p.id);return {tot,dn:dn.length,left,pc:tot?Math.round(dn.length*100/tot):0,spent,leftSec,wk,pace,eta,lastT,pts:N.filter(x=>!x.lp.sum&&!x.lp.tx&&!x.lp.fw).length,sums:N.filter(x=>x.lp.sum).length,fw:N.filter(x=>x.lp.fw).length,stop:E.find(e=>e.st==='stop')}}
+ const N=lpNotes(p.id);return {tot,dn:dn.length,left,pc:tot?Math.round(dn.length*100/tot):0,spent,leftSec,wk,pace,eta,lastT,pts:N.filter(x=>!x.lp.sum&&!x.lp.tx&&!x.lp.fw&&!x.lp.pn).length+N.filter(x=>x.lp.pn).reduce((a,x)=>a+(x.lp.pts||[]).length,0),sums:N.filter(x=>x.lp.sum).length+N.filter(x=>x.lp.pn).reduce((a,x)=>a+(x.lp.ai||[]).length,0),fw:N.filter(x=>x.lp.fw).length+N.filter(x=>x.lp.pn).reduce((a,x)=>a+(x.lp.fws||[]).length,0),stop:E.find(e=>e.st==='stop')}}
 const lpH=s=>{s=Math.round(+s||0);if(!s)return '—';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?h+' س'+(m?' '+m+' د':''):m+' د'};
 function lpDash(p){const S2=lpStats(p),L=p.lp,live=L.kind==='live',mx=Math.max(1,...S2.wk);
  const bars=`<div class="lpwk">${S2.wk.map((v,i)=>`<i title="${v}" style="height:${Math.max(4,Math.round(v*100/mx))}%" class="${v?'on':''}"></i>`).join('')}</div><small class="muted lpwkl">${live?'حضورك':'ما أتممته'} في آخر 8 أسابيع</small>`;
@@ -310,7 +341,11 @@ function lpDash(p){const S2=lpStats(p),L=p.lp,live=L.kind==='live',mx=Math.max(1
 /* ——— فوائد مستقلة من ملخص المحاضرة ونقاطها (v2.49، طلب يحيى) ———
    تختار نقاطاً من ملخص الحلقة أو فوائدها أو نقاطك، فتُصنَّف كل واحدة بميزان التصنيف نفسه في المكتبة وتُحفظ فائدةً مستقلة في مكتبتها ورفّها،
    موثّقة بالبرنامج والحلقة ومربوطة بأصلها، ويبقى الأصل في مجلد الحلقة كما هو. */
-function lpXCands(pid,n){const C=[];lpNotes(pid,n).forEach(x=>{if(x.lp.tx)return;if(x.lp.sum){String(x.text||'').split('\n').map(l=>l.trim()).filter(l=>/^([-•*]|\d+[.)])\s+/.test(l)).forEach((l,k)=>{const t=l.replace(/^([-•*]|\d+[.)])\s+/,'').replace(/\*\*/g,'').trim();if(t.length>12)C.push({k:x.id+':'+k,o:x.id,t:'',x:t,from:'الملخص'})})}
+function lpXCands(pid,n){const C=[];const bl=t=>String(t||'').split('\n').map(l=>l.trim()).filter(l=>/^([-•*]|\d+[.)])\s+/.test(l)).map(l=>l.replace(/^([-•*]|\d+[.)])\s+/,'').replace(/\*\*/g,'').trim()).filter(t=>t.length>12);
+ lpNotes(pid,n).forEach(x=>{if(x.lp.tx)return;
+ if(x.lp.pn){(x.lp.pts||[]).forEach((q,i)=>C.push({k:x.id+':p'+i,o:x.id,t:'',x:q.x,from:'نقطتك'+(q.fw?' · ✓ صارت فائدة':''),pi:['pts',i]}));
+  (x.lp.fws||[]).forEach((f,i)=>C.push({k:x.id+':f'+i,o:x.id,t:f.t||'',x:f.x,from:'فائدة في الملخص'+(f.fw?' · ✓ صارت فائدة':''),pi:['fws',i]}));
+  (x.lp.ai||[]).forEach((a,j)=>bl(a.t).forEach((t,k)=>C.push({k:x.id+':a'+j+'_'+k,o:x.id,t:'',x:t,from:'الملخص'})));return}if(x.lp.sum){String(x.text||'').split('\n').map(l=>l.trim()).filter(l=>/^([-•*]|\d+[.)])\s+/.test(l)).forEach((l,k)=>{const t=l.replace(/^([-•*]|\d+[.)])\s+/,'').replace(/\*\*/g,'').trim();if(t.length>12)C.push({k:x.id+':'+k,o:x.id,t:'',x:t,from:'الملخص'})})}
  else C.push({k:x.id,o:x.id,t:x.lp.fw?String(x.title||''):'',x:String(x.text||''),from:x.lp.fw?'فائدة مستخرجة':'نقطتك'})});return C}
 function sheetLpX(pid,n){const p=lpGet(pid),e=p&&lpEps(p).find(x=>+x.n===+n);if(!e)return;const X=S.lpX&&S.lpX.pid===pid&&+S.lpX.n===+n?S.lpX:(S.lpX={pid,n:+n,sel:{},res:{},busy:0});const C=lpXCands(pid,n);
  const pl=r=>{const L=[r].concat(r.alts||[]).filter(a=>a&&a.field);return `<select class="f lpxp" data-k="">${L.map((a,i)=>`<option value="${i}">${esc(a.field+(a.notebook?' › '+a.notebook:'')+(a.topic?' › '+a.topic:''))}</option>`).join('')}<option value="keep">↩ أبقها في مجلد الحلقة فقط</option></select>${r.why?`<small class="muted">${esc(r.why)}${r.conf&&r.conf!=='high'?' · ⚠️ يحتاج قرارك':''}</small>`:''}`};
@@ -330,5 +365,5 @@ Object.assign(A,{
  lp_xsave:d=>{const X=S.lpX,p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n);if(!X||!e)return;const et=e.t||((p.lp.kind==='live'?'حلقة ':'المحاضرة ')+e.n);let n=0;
   lpXCands(d.id,d.n).filter(c=>X.sel[c.k]&&X.res[c.k]).forEach(c=>{const r=X.res[c.k];if(r.pick==='keep')return;const L=[r].concat(r.alts||[]),to=L[+r.pick||0]||r;
    const x=fix({text:c.x,title:c.t||autoTitle(c.x),type:'محاضرة',degree:'تلخيص',field:to.field,notebook:to.notebook||'',topic:to.topic||'',source:p.title+' — '+et,icon:'💡',links:[c.o]});
-   S.items.unshift(x);const o=S.items.find(y=>y.id===c.o);if(o){o.links=[...new Set((o.links||[]).concat([x.id]))]}try{logMove(x,{f:LP_LIB,nb:LP_CRS,tp:lpNoteTopic(p,e)},{f:x.field,nb:x.notebook,tp:x.topic},'فائدة مستقلة من «'+p.title+'»')}catch(z){}n++});
+   S.items.unshift(x);const o=S.items.find(y=>y.id===c.o);if(o){o.links=[...new Set((o.links||[]).concat([x.id]))];if(c.pi&&o.lp&&o.lp[c.pi[0]]&&o.lp[c.pi[0]][c.pi[1]])o.lp[c.pi[0]][c.pi[1]].fw=x.id}try{logMove(x,{f:LP_LIB,nb:LP_CRS,tp:lpNoteTopic(p,e)},{f:x.field,nb:x.notebook,tp:x.topic},'فائدة مستقلة من «'+p.title+'»')}catch(z){}n++});
   if(!n){toast('لم يُحفظ شيء');return}save();S.lpX=null;toast('✓ حُفظت '+n+' فائدة مستقلة في أماكنها');sheetLpEp(d.id,d.n)}});
