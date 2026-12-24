@@ -26,3 +26,13 @@ let PUBOPEN=new Set();
 function pubFold(){document.querySelectorAll('#sheet .card.pub').forEach(c=>{const h=c.querySelector('.ph');if(!h)return;const k=/إكس/.test(h.textContent)?'x':/إنستغرام/.test(h.textContent)?'ig':/واتساب/.test(h.textContent)?'wa':/فيسبوك/.test(h.textContent)?'fb':'';if(!k)return;
  c.classList.add('pubf');c.dataset.pk=k;c.classList.toggle('open',PUBOPEN.has(k));if(!h.querySelector('.pfch'))h.insertAdjacentHTML('beforeend','<span class="pfch" aria-hidden="true">⌄</span>');
  h.onclick=e=>{if(e.target.closest('a,button'))return;const o=!c.classList.contains('open');c.classList.toggle('open',o);if(o){PUBOPEN.add(k);setTimeout(()=>c.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}else PUBOPEN.delete(k)}})}
+
+/* زر القمر في الأعلى: كان يبدّل وضعاً ليلياً لا يظهر إلا في «كلاسيكي»، فصار يفتح مبدّل المظهر السريع (v2.42) */
+function sheetLook(){const cur=document.documentElement.dataset.skin||'cosmos';
+ const SK=[['cosmos','🌌','كوكبة','نهار وغسق وليل بحسب الوقت'],['ink','📜','كُنّاشة','ورق المخطوط وخط شهرزاد'],['ed','📰','تحرير','أبيض وأسود بخطوط واضحة'],['classic','🗂','كلاسيكي','الهادئ الأول، وفيه وضع ليلي']];
+ openSheet(`<div class="hd"><h2>🎨 المظهر</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="setlist">${SK.map(([k,e,n,d])=>`<button class="setrow ${cur===k?'on':''}" data-act="look_skin" data-p="${k}"><span class="sei">${e}</span><span class="set"><b>${n}${cur===k?' ✓':''}</b><small>${d}</small></span></button>`).join('')}</div>
+ ${cur==='classic'?`<button class="btn w" style="width:100%;margin-top:10px" data-act="look_dark">🌙 ${document.documentElement.dataset.theme==='dark'?'الوضع النهاري':'الوضع الليلي'}</button>`:''}
+ ${cur==='cosmos'?todCard():''}<div class="spnote" style="margin-top:8px">والمزيد في الإعدادات ← المظهر.</div>`)}
+Object.assign(A,{look_skin:d=>{document.documentElement.dataset.skin=d.p;localStorage.setItem('skin',d.p);applyTod();render();sheetLook()},
+ look_dark:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme);sheetLook()}});

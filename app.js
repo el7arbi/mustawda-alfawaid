@@ -2804,7 +2804,7 @@ const A={
  qsearch:()=>goSearch(),sci_clr:()=>{S.sciShow=null;render()},lib_back:()=>{if(S.favV){if(S.fieldF){S.fieldF='';render();scrollTo(0,0)}else{S.favV=false;S.tab='map';render();scrollTo(0,0)}return}const F=S.from;if(S.inbox){S.inbox=null;if(F){S.from=null;S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0))}else render();return}if(S.sciShow){S.sciShow=null;render();return}if(S.nbF&&S.topicF){S.topicF='';window.scrollTo(0,0);render();return}if(F){S.from=null;S.fieldF='';S.nbF='';S.topicF='';S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0));return}if(S.nbF&&S.topicF)S.topicF='';else if(S.nbF)S.nbF='';else{S.fieldF='';S.topicF=''}window.scrollTo(0,0);render()},tab:d=>{if(d.t==='inbox'&&S.tab!=='inbox'&&typeof navPush==='function'&&(NAV.length===0||NAV[NAV.length-1].tab!==S.tab))navPush();S.from=null;S.sciShow=null;S.inbox=null;S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
  new:()=>{if(S.tab==='fin'&&VAULT.open&&FIN.loaded){sheetFinQuick();return}const c=S.tab==='lib'&&hereCtx();sheetQC({ctx:c||null})},new_here:()=>sheetCapture(null,hereCtx()),vw_set:d=>{vwSet(d.k,d.v,d.c);if(d.c&&d.c.startsWith('lab'))sheetLabList();else render()},
  close:closeSheet,
- theme:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
+ theme:()=>{if((document.documentElement.dataset.skin||'cosmos')!=='classic'){sheetLook();return}const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
  st_sec:d=>{S.stSec=d.p||'';render();window.scrollTo(0,0)},
  settings:()=>sheetSettings(''),set_go:d=>{SET_RET=d.s;if(d.p){SET_UP=S.uniP;S.uniP=d.p}const f=A[d.a];if(f)f(d)},set_ret:()=>{const r=SET_RET;SET_RET='';if(SET_UP!==null){S.uniP=SET_UP;SET_UP=null}sheetSettings(r||'')},tabs_open:()=>sheetTabs(),set_sec:d=>sheetSettings(d.p),set_back:()=>sheetSettings(SETSEC==='subj'?'libs':''),
  brainst:d=>{localStorage.setItem('brain',d.p);sheetSettings();render()},
@@ -8126,6 +8126,16 @@ let PUBOPEN=new Set();
 function pubFold(){document.querySelectorAll('#sheet .card.pub').forEach(c=>{const h=c.querySelector('.ph');if(!h)return;const k=/إكس/.test(h.textContent)?'x':/إنستغرام/.test(h.textContent)?'ig':/واتساب/.test(h.textContent)?'wa':/فيسبوك/.test(h.textContent)?'fb':'';if(!k)return;
  c.classList.add('pubf');c.dataset.pk=k;c.classList.toggle('open',PUBOPEN.has(k));if(!h.querySelector('.pfch'))h.insertAdjacentHTML('beforeend','<span class="pfch" aria-hidden="true">⌄</span>');
  h.onclick=e=>{if(e.target.closest('a,button'))return;const o=!c.classList.contains('open');c.classList.toggle('open',o);if(o){PUBOPEN.add(k);setTimeout(()=>c.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}else PUBOPEN.delete(k)}})}
+
+/* زر القمر في الأعلى: كان يبدّل وضعاً ليلياً لا يظهر إلا في «كلاسيكي»، فصار يفتح مبدّل المظهر السريع (v2.42) */
+function sheetLook(){const cur=document.documentElement.dataset.skin||'cosmos';
+ const SK=[['cosmos','🌌','كوكبة','نهار وغسق وليل بحسب الوقت'],['ink','📜','كُنّاشة','ورق المخطوط وخط شهرزاد'],['ed','📰','تحرير','أبيض وأسود بخطوط واضحة'],['classic','🗂','كلاسيكي','الهادئ الأول، وفيه وضع ليلي']];
+ openSheet(`<div class="hd"><h2>🎨 المظهر</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="setlist">${SK.map(([k,e,n,d])=>`<button class="setrow ${cur===k?'on':''}" data-act="look_skin" data-p="${k}"><span class="sei">${e}</span><span class="set"><b>${n}${cur===k?' ✓':''}</b><small>${d}</small></span></button>`).join('')}</div>
+ ${cur==='classic'?`<button class="btn w" style="width:100%;margin-top:10px" data-act="look_dark">🌙 ${document.documentElement.dataset.theme==='dark'?'الوضع النهاري':'الوضع الليلي'}</button>`:''}
+ ${cur==='cosmos'?todCard():''}<div class="spnote" style="margin-top:8px">والمزيد في الإعدادات ← المظهر.</div>`)}
+Object.assign(A,{look_skin:d=>{document.documentElement.dataset.skin=d.p;localStorage.setItem('skin',d.p);applyTod();render();sheetLook()},
+ look_dark:()=>{const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme);sheetLook()}});
 /* ---------- تخفيف صور المرفقات (v2.39) ----------
    لا تُضغط صورة إلا إن كانت نسختها الأصلية في درايف بالحجم نفسه، فيبقى الأصل كاملاً هناك
    وتُستبدل في المخزن نسخة أخف بالمسار نفسه، فلا يتغير شيء في الفوائد. */
