@@ -61,6 +61,24 @@ module.exports = async (req, res) => {
       if (r.status >= 500) return res.status(502).json({ error: 'ElevenLabs ' + r.status + ': الخدمة لا تستجيب الآن' });
       return res.status(200).json({ ok: true, stt: r.status });
     }
+    if (body.op === 'stt_feed') {
+      // تفريغ حلقة بودكاست من خلاصتها (v2.49): يُعاد جلب الخلاصة نفسها، ولا يُقبل إلا رابط صوت مذكور فيها
+      if (!process.env.ELEVENLABS_API_KEY) return res.status(400).json({ error: 'NO_KEY' });
+      const LP = require('./lp');
+      const fu = LP.safeUrl(body.feed); if (!fu) return res.status(400).json({ error: 'رابط الخلاصة غير صالح' });
+      const F = LP.parseFeed(await LP.fetchCapped(fu, 6 * 1024 * 1024, 15000));
+      const it = F.items.find(x => x.g === String(body.g || '')) || F.items[+body.i];
+      const au = it && LP.safeUrl(it.au); if (!au) return res.status(404).json({ error: 'لم أجد ملف صوت لهذه الحلقة في الخلاصة' });
+      const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 120000);
+      let buf;
+      try { const r = await fetch(au, { signal: ac.signal, redirect: 'follow' }); if (!r.ok) return res.status(400).json({ error: 'تعذّر جلب صوت الحلقة (' + r.status + ')' });
+        const n = +(r.headers.get('content-length') || 0); if (n > MAX_BYTES) return res.status(413).json({ error: 'الحلقة أكبر من الحد المسموح' });
+        buf = Buffer.from(await r.arrayBuffer()); } finally { clearTimeout(tm); }
+      if (buf.length > MAX_BYTES) return res.status(413).json({ error: 'الحلقة أكبر من الحد المسموح' });
+      let j; try { j = await scribe(buf, 'episode.mp3', 'audio/mpeg', 'scribe_v3'); } catch (e) { if (e.status === 400 || e.status === 422) j = await scribe(buf, 'episode.mp3', 'audio/mpeg', 'scribe_v2'); else throw e; }
+      const segs = paras(j.words); const words = (j.words || []).filter(w => w.type === 'word');
+      return res.status(200).json({ text: String(j.text || '').trim(), segs, dur: words.length ? Math.round(words[words.length - 1].end || 0) : 0 });
+    }
     if (body.op !== 'stt') return res.status(400).json({ error: 'op' });
     if (!process.env.ELEVENLABS_API_KEY) return res.status(400).json({ error: 'NO_KEY' });
     const urls = Array.isArray(body.urls) ? body.urls.slice(0, 60) : [];

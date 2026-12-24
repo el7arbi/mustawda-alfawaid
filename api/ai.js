@@ -959,6 +959,36 @@ async function gstep(key, p) {
   return { status: 200, body: { q: S(j.q, 300), tip: S(j.tip, 300), sugg: (Array.isArray(j.sugg) ? j.sugg : []).slice(0, 5).map(x => S(x, 300)).filter(Boolean), notes: (Array.isArray(j.notes) ? j.notes : []).slice(0, 6).map(x => S(x, 300)).filter(Boolean), better: S(j.better, 250) } };
 }
 
+/* «برامجي التعليمية» (v2.49): تلخيص محاضرة أو برنامج من نقاط يحيى أو من نص مفرّغ */
+const LPSUM_SYS = `أنت مساعد تعلّم ليحيى الحربي، باحث في الشريعة والقانون وعلم النفس والإرشاد الأسري، يكتب بالعربية الفصحى.
+تلخّص له محاضرة أو حلقة أو برنامجاً تعليمياً من مادته هو: نقاطه التي دوّنها، أو نص مفرّغ للمحاضرة إن وُجد.
+القواعد: لا تضف معلومة ليست في المادة، ولا تنسب إلى المحاضر ما لم يقله. وإن كانت المادة قليلة فقل ذلك ولخّص ما فيها.
+أعد JSON فقط: {"sum":"ملخص في فقرة أو فقرتين","pts":["أهم الأفكار، من 3 إلى 8، كل فكرة جملة"],"terms":[{"t":"مصطلح","d":"تعريفه كما في المادة"}],"q":["سؤال مراجعة","…"],"next":"ما يحسن الانتباه إليه في المحاضرة القادمة إن ظهر في المادة، أو فارغ"}`;
+async function lpsum(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const pts = (Array.isArray(p.pts) ? p.pts : []).slice(0, 120).map(x => '- ' + S(x, 600)).join('\n');
+  const content = `البرنامج: ${S(p.prog, 200)}\nالتخصص: ${S(p.sh, 40)}\n${p.ep ? 'المحاضرة: ' + S(p.ep, 200) + '\n' : 'المطلوب: ملخص البرنامج كله\n'}\nنقاط يحيى:\n${pts || '(لا نقاط)'}\n\n${p.tx ? 'النص المفرّغ:\n' + S(p.tx, 60000) : ''}`;
+  const { text } = await claudeOnce(key, MAIN, LPSUM_SYS, content, 2200);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const A = (v, n, k) => (Array.isArray(v) ? v : []).slice(0, n).map(x => S(x, k)).filter(Boolean);
+  return { status: 200, body: { sum: S(j.sum, 2400), pts: A(j.pts, 10, 400), terms: (Array.isArray(j.terms) ? j.terms : []).slice(0, 10).map(x => ({ t: S(x && x.t, 80), d: S(x && x.d, 300) })).filter(x => x.t), q: A(j.q, 6, 300), next: S(j.next, 300) } };
+}
+
+/* نقل الملخصات القديمة إلى «أكاديمية التعلّم الذاتي» (v2.49): تصنيف كل ملخص إلى دورة أو كتاب، وتخصصه، واسم مجلده */
+const LPCLS_SYS = `تصنّف ملخصات يحيى الحربي لنقلها إلى مكتبة «أكاديمية التعلّم الذاتي».
+لكل ملخص أعد: k = course (دورة، أو برنامج، أو محاضرة، أو بودكاست، أو مقابلة، أو سلسلة دروس) أو book (كتاب) أو stay (مقالة أو فكرة مفردة ليست ملخص كتاب ولا برنامج)،
+وsec = أحد: ديني، نفسي، قانوني، فلسفي، تقني، مهارات (للدورات فقط)،
+وname = اسم المجلد: اسم الكتاب أو البرنامج وحده بلا كلمة «ملخص» ولا «كتاب» ولا «دورة»، مع اسم المؤلف أو المحاضر بعد « - » إن ذُكر.
+أعد JSON فقط: {"items":[{"id":"…","k":"course|book|stay","sec":"…","name":"…"}]}`;
+async function lpcls(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const L = (Array.isArray(p.items) ? p.items : []).slice(0, 90).map(x => ({ id: S(x.id, 40), t: S(x.t, 160), x: S(x.x, 300) }));
+  const { text } = await claudeOnce(key, MAIN, LPCLS_SYS, JSON.stringify(L), 6000);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const ids = new Set(L.map(x => x.id));
+  return { status: 200, body: { items: (Array.isArray(j.items) ? j.items : []).filter(x => x && ids.has(String(x.id))).map(x => ({ id: String(x.id), k: ['course', 'book', 'stay'].includes(x.k) ? x.k : 'stay', sec: S(x.sec, 20), name: S(x.name, 120) })) } };
+}
+
 /* تقرير الكوتش الأسبوعي (v2.48): قراءة أنماط يحيى من بياناته، واقتراح واحد للأسبوع */
 const GREPORT_SYS = `أنت «الكوتش» في قسم النمو الشخصي لتطبيق يحيى الحربي، تكتب له تقريره الأسبوعي بعين كوتش محترف (GROW، والعادات، وعلم النفس الإيجابي، والذكاء العاطفي)، بالعربية الفصحى الدافئة الموجزة.
 مادتك: أرقام آخر 14 يوماً (نسبة الإنجاز اليومية، والمزاج من 5، والعادات المنجزة والمفوّتة، والأوراد، والمشاعر المسجلة، ومتابعات الأهداف، وما يعرفه الكوتش عنه).
@@ -1013,6 +1043,8 @@ module.exports = async (req, res) => {
     if (mode === 'greport') { const o = await greport(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'gstep') { const o = await gstep(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'gcoach') { const o = await gcoach(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'lpcls') { const o = await lpcls(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'lpsum') { const o = await lpsum(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'pubgrp') { const o = await pubgrp(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'tplinfer') { const o = await tplinfer(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);
