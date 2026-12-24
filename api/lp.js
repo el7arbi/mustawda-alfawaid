@@ -74,12 +74,21 @@ module.exports = async (req, res) => {
       return res.status(200).json({ items: out });
     }
     if (b.op === 'ytpl') {
-      const key = process.env.YT_API_KEY; if (!key) return res.status(400).json({ error: 'NO_KEY' });
+      const key = String(process.env.YT_API_KEY || '').replace(/\s+/g, ''); if (!key) return res.status(400).json({ error: 'NO_KEY' });
       const list = String(b.list || ''); if (!/^[\w-]{10,64}$/.test(list)) return res.status(400).json({ error: 'list' });
       const items = []; let tok = '';
       for (let p = 0; p < 8; p++) {
-        const t = await fetchCapped('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=' + list + '&key=' + key + (tok ? '&pageToken=' + tok : ''), 2000000, 10000);
-        const j = JSON.parse(t);
+        const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 10000); let j;
+        try {
+          const r = await fetch('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=' + encodeURIComponent(list) + '&key=' + encodeURIComponent(key) + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''), { signal: ac.signal });
+          j = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            // سبب يوتيوب نفسه، بلا قيمة المفتاح
+            const er = (j.error && j.error.errors && j.error.errors[0]) || {}, why = er.reason || (j.error && j.error.status) || '';
+            const ar = { keyInvalid: 'مفتاح يوتيوب غير صحيح: أعد لصقه في Vercel كاملاً بلا مسافات', badRequest: 'مفتاح يوتيوب غير صحيح أو ناقص', playlistNotFound: 'القائمة غير موجودة أو خاصة', forbidden: 'لا إذن بقراءة هذه القائمة (قد تكون خاصة)', quotaExceeded: 'نفدت حصة يوتيوب اليومية، جرّب غداً', accessNotConfigured: 'خدمة YouTube Data API غير مفعّلة في المشروع', ipRefererBlocked: 'قيود المفتاح تمنع الخادم', API_KEY_INVALID: 'مفتاح يوتيوب غير صحيح' };
+            return res.status(400).json({ error: ar[why] || ('يوتيوب: ' + (why || ('HTTP ' + r.status)) + (j.error && j.error.message ? ' — ' + String(j.error.message).replace(key, '…').slice(0, 160) : '')) });
+          }
+        } finally { clearTimeout(tm); }
         (j.items || []).forEach(x => { const s = x.snippet || {}; const id = s.resourceId && s.resourceId.videoId; if (id) items.push({ id, t: String(s.title || '').slice(0, 200) }); });
         tok = j.nextPageToken || ''; if (!tok) break;
       }
