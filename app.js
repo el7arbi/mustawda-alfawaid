@@ -2615,7 +2615,7 @@ const SET_SECS=[
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
 const APP_VER='2.50';
 const CHLOG=[
-['2.50','24 ديسمبر 2026','قسم أسري وقسم أحمد سالم في الأكاديمية',['تخصص جديد «أسري» في «الدورات والمحاضرات» يجمع الأسري والزواجي والتربوي والجنسي والعلاقات','قسم مستقل «أحمد سالم» يجمع كل دوراته وبرامجه أياً كان موضوعها','كل مجلد تحمله فائدة في الأكاديمية يظهر في شجرة المجلدات تلقائياً','نقل ملخصاتك القديمة إلى الأكاديمية بالتصنيف الذي اعتمدته']],
+['2.50','24 ديسمبر 2026','قسم أسري وقسم أحمد سالم في الأكاديمية',['تخصص جديد «أسري» في «الدورات والمحاضرات» يجمع الأسري والزواجي والتربوي والجنسي والعلاقات','قسم مستقل «أحمد سالم» يجمع كل دوراته وبرامجه أياً كان موضوعها','كل مجلد تحمله فائدة في الأكاديمية يظهر في شجرة المجلدات تلقائياً','نقل ملخصاتك القديمة إلى الأكاديمية بالتصنيف الذي اعتمدته','ترتيب الحلقات: تلقائياً برقم الحلقة عند الجلب، وبأزرار «حسب رقم الحلقة» و«حسب تاريخ النشر» و«اعكس الترتيب»، ويتبع التقدمُ والنقاطُ كلَّ حلقة إذا تغيّر ترتيبها','جلب قوائم يوتيوب بالمفتاح، مع سبب واضح عند الخطأ']],
 ['2.49','24 ديسمبر 2026','أكاديمية التعلّم الذاتي و«برامجي التعليمية»',['مكتبة جديدة «أكاديمية التعلّم الذاتي» برفّين: «الدورات والمحاضرات» بمجلد لكل تخصص (ديني، ونفسي، وقانوني، وفلسفي، وتقني، ومهارات) وداخله مجلد لكل برنامج ولكل حلقة، و«الكتب والملخصات» بمجلد لكل كتاب','«برامجي التعليمية» في التعلّم الذاتي واجهةً لها: الدورات المسجلة وسلاسل البودكاست والبرامج الحية، وأين توقفت في كل منها، و«تابع من حيث توقفت» في الرئيسية','البرنامج يُسجَّل بطبيعته: مسجّل بعدد محاضراته أو بلصق عناوينها، أو تُجلب حلقاته من رابط البودكاست، أو حيّ بأيامه وساعته وإشعار قبله بربع ساعة','صفحة المحاضرة: مشغّل يوتيوب أو صوت البودكاست داخل التطبيق يبدأ من موضع التوقف، و«أتممتها» و«توقفت هنا» بالدقيقة تلقائياً، وملاحظة قصيرة','أهم النقاط: كل نقطة فائدة في مجلد الحلقة بالمكتبة، موثقة بالبرنامج والمحاضرة والدقيقة، وتُشغَّل المحاضرة من دقيقتها بنقرة','لوحة تقدّم لكل برنامج: النسبة، والمنجز والباقي، ووقت التعلّم والمتبقي، والإيقاع الأسبوعي، والموعد المتوقع للإتمام، وأعمدة آخر ثمانية أسابيع','الذكاء: تلخيص النقاط، أو نص مفرّغ تلصقه، أو ملف صوتي ترفقه، أو حلقة البودكاست من رابطها، بخيارات «المحاضرات» الثلاثة: ملخص الأفكار والفوائد، والملخص الشامل، والتفريغ الكامل فقط. ويُحفظ النص المفرّغ والملخص والفوائد في مجلد الحلقة','«↗ فوائد مستقلة»: تختار نقاطاً من ملخص الحلقة أو فوائدها أو نقاطك، فتُصنَّف وتُحفظ كل واحدة في مكتبتها ورفّها بتخصصها، موثّقة بالبرنامج والحلقة ومربوطة بأصلها، ويبقى الأصل في مجلد الحلقة','نقل الملخصات القديمة من «مكتبتي الخاصة ← الملخصات» إلى الأكاديمية باقتراح يُراجع قبل النقل، مع التراجع']],
 ['2.48','24 ديسمبر 2026','النمو الشخصي رفيقاً يتذكّر ويبادر',['الكوتش يقترح ما يتذكّره عنك بعد كل جلسة، ولا يحفظ شيئاً إلا بموافقتك: اعتمد، أو عدّل، أو تجاهل','إن كتبت للكوتش أنك متعب أو مثقل حاورك بلطف، دون أهداف ولا أزرار ولا ختم للجلسة','تنبيه رحيم واحد في اليوم مبني على بياناتك داخل التطبيق فقط، فلا تظهر حالتك على شاشة القفل','تقرير الكوتش الأسبوعي: ما أحسنت فيه، وما تقوله أرقامك، واقتراح واحد للأسبوع القادم','رحلة البداية في ربع ساعة: ثلاث قيم، وهدف للموسم، وعادة صغيرة، وخطة «إذا… فسأفعل»','موسم الأسابيع الاثني عشر: ثلاثة أهداف على الأكثر، والباقي في قائمة الانتظار، ومراجعة واحتفال في آخره','«أهم ثلاثة اليوم» في رأس الصفحة من خطوات أهدافك وعاداتك، ولوحة مبسّطة لمن يريد القليل','الخطة إلى التقويم بضغطة، و«أسبوعي بالأدوار»: خطوة لكل دور كل أسبوع','مقياس الرفاه الشهري WHO-5 ليظهر أثر النمو على حياتك، ورفيق المحاسبة: شارك خلاصة أسبوعك','اختيار ما يُرسل إلى الكوتش يُطبَّق على البيانات من مصدرها، مع معاينة لما سيُرسل، والمشاعر وملامح الشخصية مطفأة ابتداءً','بعد المراجعة المستقلة: مزامنة تدمج ولا تستبدل، فلا يضيع ما سجّلته بلا اتصال أو على جهاز آخر','حساب الإنجاز أدق: العادة لا تُحسب قبل إنشائها، واليوم غير المسجّل «بلا بيانات»، والصلوات تُسجَّل في بطاقتها خارج النسبة','لوحة مبسّطة في الأسبوعين الأولين بدعوة واحدة إلى البداية، ولا مراجعة ولا تقرير قبل أسبوع من البيانات','تصحيح الصياغات العلمية: لا شارة للـ66 يوماً، وWHO-5 بلا فئات غير موثّقة، وملامح الشخصية مرآة للتأمل لا حكم','تسجيل الخروج يمسح بيانات النمو من الجهاز، وسجل الإنجازات بالمواظبة لا بالسلاسل']],
 ['2.47','24 ديسمبر 2026','النمو الشخصي منصة كوتش على نموذج GROW',['الصفحة الرئيسية للنمو الشخصي لوحة نتائج: رسالتك، ومسار تقدّمك (الأسبوع، وآخر أربعة أسابيع، والعادات والأوراد في 30 يوماً)، وبطاقات الأقسام بأرقامها','استوديو الأهداف: بناء الهدف في سبع خطوات على GROW (الهدف، فالواقع، فالخيارات والعوائق، فالالتزام)، مع WOOP وخطط «إذا… فسأفعل»، ومقياس جودة لكل هدف','الكوتش الذكي في كل خطوة: اقتراحات تنقرها، ومكان لإضافتك، ومراجعة للهدف كله، بأقوى نموذج متاح','جلسات الكوتش: هدف جديد، ومتابعة أسبوعية، وهدف متعثر، ومن عجلة الحياة، ومن تمرين «أفضل نسخة مني»، وصياغة الرؤية والرسالة والقيم','صفحة جديدة: الرؤية والرسالة والقيم والأدوار، وهرم النمو من الرؤية إلى العادات','منظومة العادات: عادة من هدف، وربط كل عادة بهدفها، واقتراحات الكوتش للمرسى والنسخة الصغيرة','المتابعة الأسبوعية لكل هدف بسؤال «هل بذلتُ أفضل ما عندي؟»، وتظهر في المراجعة الأسبوعية','صفحة «اعرف نفسك»: نقاط قوتك من التصنيف الرباعي والعشرين، وملامح شخصيتك بمقياس العوامل الخمسة القصير مع نصيحة انضباط تناسبك، وميزان مشاعرك، وخطوات «عند التعثّر»','سبعة مبادئ مبنية على الأبحاث بأدلتها، وتأصيل شرعي خفيف في مواضعه']],
@@ -9282,7 +9282,7 @@ function lpSumCard(R){if(R.busy)return `<div class="card lpsum"><small class="mu
  return `<div class="card lpsum"><b>✨ الملخص</b>${r.sum?`<p>${esc(r.sum)}</p>`:''}${(r.pts||[]).length?`<ul>${r.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${(r.terms||[]).length?`<small class="mesg">المصطلحات</small>${r.terms.map(x=>`<div class="kv"><span>${esc(x.t)}</span><span>${esc(x.d)}</span></div>`).join('')}`:''}${(r.q||[]).length?`<small class="mesg">أسئلة مراجعة</small><ul>${r.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
   <button class="btn w" data-act="lp_sumsave">💾 احفظ الملخص فائدةً في المكتبة</button></div>`}
 /* ——— تسجيل البرنامج وتعديله ——— */
-function sheetLpNew(id){lpEnsure();const p=id?lpGet(id):null,L=p?p.lp:{kind:'rec',live:{wd:[],hm:'',rem:true}},sh=p?lpSecOf(p):(S.lpSh||'نفسي');S.lpF={sh,kind:L.kind||'rec',wd:((L.live||{}).wd||[]).slice()};
+function sheetLpNew(id){lpEnsure();S.lpEdit=id||null;const p=id?lpGet(id):null,L=p?p.lp:{kind:'rec',live:{wd:[],hm:'',rem:true}},sh=p?lpSecOf(p):(S.lpSh||'نفسي');S.lpF={sh,kind:L.kind||'rec',wd:((L.live||{}).wd||[]).slice()};
  openSheet(`<div class="hd"><h2>${p?'✏️ عدّل البرنامج':'＋ برنامج تعليمي'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <label class="l">اسم البرنامج</label><input id="lp_t" class="f" value="${esc(p?p.title:'')}" placeholder="مثل: العلاج المعرفي السلوكي">
  <label class="l">التخصص</label><div class="lpchips" id="lp_shs">${LP_SH.map(([n,e])=>`<button type="button" class="chip ${sh===n?'on':''}" data-act="lp_fsh" data-v="${n}">${e} ${n}</button>`).join('')}</div>
@@ -9291,6 +9291,7 @@ function sheetLpNew(id){lpEnsure();const p=id?lpGet(id):null,L=p?p.lp:{kind:'rec
  <div id="lp_recw" style="${S.lpF.kind==='live'?'display:none':''}">
   <label class="l">المحاضرات</label><div class="row" style="gap:6px"><input id="lp_n" class="f" type="number" min="0" inputmode="numeric" placeholder="العدد" style="width:90px" value="${p?lpEps(p).length||'':''}"><button type="button" class="btn g" style="flex:1" data-act="lp_fetch">⤓ اجلب الحلقات من الرابط</button></div>
   <textarea id="lp_ts" class="f" rows="5" placeholder="أو الصق العناوين، عنواناً في كل سطر. ويمكن أن يتبع العنوانَ رابطُه بعد علامة |">${p?lpEps(p).map(e=>(e.t||'')+(e.u?' | '+e.u:'')).join('\n'):''}</textarea>
+  <div class="row lpsort"><button type="button" class="chip" data-act="lp_sortn">١←٩ رتّب حسب رقم الحلقة</button><button type="button" class="chip" data-act="lp_sortd">📅 حسب تاريخ النشر</button><button type="button" class="chip" data-act="lp_rev">⇅ اعكس الترتيب</button></div>
   <small class="muted" id="lp_fmsg"></small></div>
  <div id="lp_livew" style="${S.lpF.kind==='live'?'':'display:none'}">
   <label class="l">أيامه</label><div class="lpchips" id="lp_wds">${LP_WD.map((d,i)=>`<button type="button" class="chip ${S.lpF.wd.includes(i)?'on':''}" data-act="lp_fwd" data-v="${i}">${d}</button>`).join('')}</div>
@@ -9300,11 +9301,26 @@ function sheetLpNew(id){lpEnsure();const p=id?lpGet(id):null,L=p?p.lp:{kind:'rec
  <button class="btn w" data-act="lp_save" data-id="${id||''}">✓ احفظ</button>
  ${p?`<button type="button" class="lnk" data-act="lp_del" data-id="${p.id}" style="color:var(--danger)">احذف البرنامج (تبقى نقاطه فوائد في المكتبة)</button>`:''}`);
  if(S.lpFetched)S.lpFetched=null}
-function lpReadEps(old){const ts=($('#lp_ts')||{}).value||'',n=+(($('#lp_n')||{}).value||0);let L=ts.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const [t,u]=x.split('|').map(y=>(y||'').trim());return {t,u:u||''}});
- if(S.lpFetched&&S.lpFetched.length){const F=S.lpFetched;L=F.map(x=>({t:x.t,u:x.u||'',au:x.au||'',g:x.g||'',d:x.d||0}))}
+/* v2.50: ترتيب الحلقات برقمها (طلب يحيى). يُقرأ الرقم من «الحلقة 37» أو «حلقة 37» أو «Ep 37» أو «#37»، وما لا رقم له يتبع ما قبله.
+   وتُطابَق الحلقات القديمة برابطها ثم بعنوانها، فينتقل تقدّمك ونقاطك مع الحلقة إذا تغيّر ترتيبها. */
+const lpDig=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+function lpEpNum(t){const x=lpDig(t);const m=x.match(/(?:الحلقة|حلقة|الحلقه|الدرس|درس|المحاضرة|محاضرة|المجلس|مجلس|episode|ep\.?|e)\s*(?:رقم\s*)?#?\s*(\d{1,4})/i)||x.match(/#\s*(\d{1,4})(?!\d)/)||x.match(/^\s*(\d{1,4})\s*[-.:)–—]/);return m?+m[1]:null}
+function lpPartNum(t){const x=lpDig(t);const m=x.match(/(?:جزء|الجزء|part|pt\.?)\s*(\d{1,2})/i);if(m)return +m[1];const W={'الأول':1,'الاول':1,'الثاني':2,'الثالث':3,'الرابع':4,'الخامس':5,'السادس':6};const w=x.match(/الجزء\s*(الأول|الاول|الثاني|الثالث|الرابع|الخامس|السادس)/);return w?W[w[1]]:0}
+function lpSortByNum(L){const K=[];let last=null,k=0;L.forEach((x,i)=>{const n=lpEpNum(x.t);if(n!=null)last=n;K.push({x,i,a:n!=null?n:(last!=null?last:-1),b:n!=null?lpPartNum(x.t):lpPartNum(x.t)||50,c:i})});
+ K.sort((p,q)=>p.a-q.a||p.b-q.b||p.c-q.c);return K.map(o=>o.x)}
+function lpAutoOrder(L){const N=L.map(x=>lpEpNum(x.t));let up=0,dn=0,prev=null;N.forEach(n=>{if(n==null)return;if(prev!=null){if(n>prev)up++;else if(n<prev)dn++}prev=n});
+ const cnt=N.filter(n=>n!=null).length;if(cnt>=2){const R=dn>up?L.slice().reverse():L.slice();const S2=lpSortByNum(R);const ch=S2.some((x,i)=>x!==L[i]);return {L:S2,ch,how:'num'}}
+ const D=L.map(x=>{const v=Date.parse(x.pd||'');return isNaN(v)?null:v});if(D.filter(v=>v!=null).length>=2){let last=-Infinity;const K=L.map((x,i)=>({x,i,v:D[i]!=null?(last=D[i]):last}));K.sort((a,b)=>a.v-b.v||a.i-b.i);const S2=K.map(o=>o.x);return {L:S2,ch:S2.some((x,i)=>x!==L[i]),how:'date'}}
+ return {L,ch:false,how:''}}
+function lpTsLines(){const ts=($('#lp_ts')||{}).value||'';return ts.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const k=x.lastIndexOf('|');const t=k>=0?x.slice(0,k).trim():x,u=k>=0?x.slice(k+1).trim():'';return {t,u}})}
+function lpTsWrite(L){const el=$('#lp_ts');if(el)el.value=L.map(x=>x.t+(x.u?' | '+x.u:'')).join('\n');const n=$('#lp_n');if(n&&L.length)n.value=L.length}
+function lpReadEps(old){const n=+(($('#lp_n')||{}).value||0),F=S.lpFetched||[];let L=lpTsLines();
+ L=L.map(x=>{const f=F.find(y=>(x.u&&y.u===x.u)||(!x.u&&y.t===x.t))||{};return {t:x.t,u:x.u||f.u||'',au:f.au||'',g:f.g||'',d:f.d||0,pd:f.pd||''}});
  if(!L.length&&n>0)L=Array.from({length:Math.min(n,500)},()=>({t:'',u:''}));
  if(n>L.length)for(let k=L.length;k<Math.min(n,500);k++)L.push({t:'',u:''});
- return L.map((x,k)=>{const o=(old||[])[k]||{};return Object.assign({},o,{n:k+1,t:x.t||o.t||'',u:x.u||o.u||'',au:x.au||o.au||'',g:x.g||o.g||'',d:x.d||o.d||0})})}
+ const O=(old||[]).slice(),used=new Set();
+ const pick=(x,k)=>{let j=-1;if(x.u)j=O.findIndex((o,q)=>!used.has(q)&&o.u&&o.u===x.u);if(j<0&&x.t)j=O.findIndex((o,q)=>!used.has(q)&&o.t&&o.t===x.t);if(j<0&&!x.u&&!x.t&&O[k]&&!used.has(k))j=k;if(j>=0)used.add(j);return j>=0?O[j]:{}};
+ return L.map((x,k)=>{const o=pick(x,k);return Object.assign({},o,{_o:o.n||0,n:k+1,t:x.t||o.t||'',u:x.u||o.u||'',au:x.au||o.au||'',g:x.g||o.g||'',d:x.d||o.d||0,pd:x.pd||o.pd||''})})}
 /* ——— الأفعال ——— */
 Object.assign(A,{
  lp_sh:d=>{S.lpSh=d.v||'';render()},
@@ -9314,11 +9330,17 @@ Object.assign(A,{
  lp_fsh:d=>{S.lpF.sh=d.v;document.querySelectorAll('#lp_shs .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v))},
  lp_fk:d=>{S.lpF.kind=d.v;document.querySelectorAll('#lp_kd .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));$('#lp_recw').style.display=d.v==='live'?'none':'';$('#lp_livew').style.display=d.v==='live'?'':'none'},
  lp_fwd:d=>{const v=+d.v,W=S.lpF.wd,i=W.indexOf(v);if(i<0)W.push(v);else W.splice(i,1);W.sort();document.querySelectorAll('#lp_wds .chip').forEach(b=>b.classList.toggle('on',W.includes(+b.dataset.v)))},
+ lp_sortn:()=>{const L=lpTsLines(),m=$('#lp_fmsg');if(L.length<2)return;const R=lpSortByNum(L),c=L.filter(x=>lpEpNum(x.t)!=null).length;lpTsWrite(R);m.textContent=c?'✓ رُتّبت '+R.length+' حلقة حسب رقمها ('+c+' منها مرقّمة)':'لم أجد أرقام حلقات في العناوين. جرّب «اعكس الترتيب».'},
+ lp_sortd:()=>{const L=lpTsLines(),m=$('#lp_fmsg');if(L.length<2)return;const P=S.lpEdit?lpGet(S.lpEdit):null,src=(S.lpFetched||[]).concat(P?lpEps(P):[]);
+  const dt=x=>{const f=src.find(y=>(x.u&&y.u===x.u)||(y.t&&y.t===x.t));const v=f&&f.pd?Date.parse(f.pd):NaN;return isNaN(v)?null:v};
+  const K=L.map((x,i)=>({x,i,v:dt(x)})),c=K.filter(o=>o.v!=null).length;if(!c){m.textContent='لا أعرف تواريخ نشر هذه الحلقات. اجلبها من الرابط أولاً ثم رتّب.';return}
+  let last=-Infinity;K.forEach(o=>{if(o.v==null)o.v=last;else last=o.v});K.sort((a,b)=>a.v-b.v||a.i-b.i);lpTsWrite(K.map(o=>o.x));m.textContent='✓ رُتّبت من الأقدم نشراً إلى الأحدث'+(c<L.length?' ('+c+' منها بتاريخ معروف)':'')},
+ lp_rev:()=>{const L=lpTsLines(),m=$('#lp_fmsg');if(L.length<2)return;lpTsWrite(L.reverse());m.textContent='✓ عُكس ترتيب '+L.length+' حلقة'},
  lp_fetch:async()=>{const u=$('#lp_url').value.trim(),m=$('#lp_fmsg');if(!u){toast('ضع الرابط أولاً');return}m.textContent='يجلب…';
-  try{let F=[];if(lpIsFeed(u)||lpSrcOf(u)==='web'){const j=await lpApi('rss',{url:u});F=(j.items||[]).map(x=>({t:x.t,au:x.au,g:x.g,d:x.d}));if(!$('#lp_t').value.trim()&&j.title)$('#lp_t').value=j.title}
-   else if(lpYtList(u)){const j=await lpApi('ytpl',{list:lpYtList(u)});F=(j.items||[]).map(x=>({t:x.t,u:'https://youtu.be/'+x.id}))}
+  try{let F=[];if(lpIsFeed(u)||lpSrcOf(u)==='web'){const j=await lpApi('rss',{url:u});F=(j.items||[]).map(x=>({t:x.t,au:x.au,g:x.g,d:x.d,pd:x.pd||''}));if(!$('#lp_t').value.trim()&&j.title)$('#lp_t').value=j.title}
+   else if(lpYtList(u)){const j=await lpApi('ytpl',{list:lpYtList(u)});F=(j.items||[]).map(x=>({t:x.t,u:'https://youtu.be/'+x.id,pd:x.pd||''}))}
    else if(lpYtId(u)){const j=await lpApi('yt',{ids:[lpYtId(u)]});F=(j.items||[]).map(x=>({t:x.t,u}));if(!$('#lp_t').value.trim()&&F[0])$('#lp_t').value=F[0].t}
-   S.lpFetched=F;$('#lp_ts').value=F.map(x=>x.t+(x.u?' | '+x.u:'')).join('\n');$('#lp_n').value=F.length;m.textContent=F.length?'✓ جُلبت '+F.length+' حلقة':'لم أجد حلقات في الرابط'}catch(e){m.textContent='تعذّر الجلب: '+(e.message||e)}},
+   const O=lpAutoOrder(F);F=O.L;S.lpFetched=F;lpTsWrite(F);$('#lp_n').value=F.length;m.textContent=F.length?'✓ جُلبت '+F.length+' حلقة'+(O.ch?(O.how==='date'?'، ورُتّبت من الأقدم نشراً':'، ورُتّبت حسب رقم الحلقة'):''):'لم أجد حلقات في الرابط'}catch(e){m.textContent='تعذّر الجلب: '+(e.message||e)}},
  lp_save:d=>{const t=$('#lp_t').value.trim();if(!t){toast('اكتب اسم البرنامج');return}lpEnsure();const F=S.lpF,u=$('#lp_url').value.trim(),ds=$('#lp_ds').value.trim();
   let p=d.id?lpGet(d.id):null;const src=lpSrcOf(u),feed=src==='pod'||(S.lpFetched||[]).some(x=>x.au)?u:'';
   const live=F.kind==='live'?{wd:F.wd.slice(),hm:$('#lp_hm').value||'',rem:$('#lp_rem').checked}:null;
@@ -9326,8 +9348,13 @@ Object.assign(A,{
   if(!p){p=fix({title:t,text:ds||('برنامج تعليمي: '+t),type:'أخرى',degree:'تأليفي',field:LP_LIB,notebook:LP_CRS,topic:tp,icon:F.kind==='live'?'🔴':src==='pod'?'🎧':'🎓',source:u,lp:{k:'prog',sec:F.sh,kind:F.kind,src:feed?'pod':src,url:u,feed,eps:[],live,ct:Date.now()}});S.items.unshift(p)}
   else{p.title=t;p.text=ds||('برنامج تعليمي: '+t);p.notebook=LP_CRS;p.topic=tp;p.source=u;p.lp=Object.assign({},p.lp,{sec:F.sh,kind:F.kind,src:feed?'pod':src,url:u,feed:feed||p.lp.feed||'',live});
    lpNotes(p.id).forEach(x=>{x.source=t+(String(x.source||'').includes(' — ')?' — '+String(x.source).split(' — ').slice(1).join(' — '):'')})}
-  if(F.kind!=='live')p.lp.eps=lpReadEps(p.lp.eps);
-  lpRetopic(p);let ch=lpSub(F.sh)|lpSub(tp);if(lpSeries(p))lpEps(p).forEach(e=>{ch=lpSub(lpNoteTopic(p,e))|ch});if(ch)prefsSave();
+  if(F.kind!=='live'){const NE=lpReadEps(p.lp.eps),M={};NE.forEach(e=>{if(e._o)M[e._o]=e.n;delete e._o});
+   lpNotes(p.id).forEach(x=>{if(x.lp&&x.lp.ep!=null&&M[x.lp.ep]!=null)x.lp.ep=M[x.lp.ep]});if(p.lp.last&&M[p.lp.last.n]!=null)p.lp.last.n=M[p.lp.last.n];p.lp.eps=NE}
+  lpRetopic(p);let ch=lpSub(F.sh)|lpSub(tp);if(lpSeries(p))lpEps(p).forEach(e=>{ch=lpSub(lpNoteTopic(p,e))|ch});
+  {/* مجلدات حلقات بأسماء قديمة لا فائدة فيها تُزال من الشجرة */const k=LP_LIB+'|'+LP_CRS,SL=PREFS.subs[k]||[],keep=new Set(lpEps(p).map(e=>lpNoteTopic(p,e))),pre=tp+' > ';
+   const busy=new Set(S.items.filter(i=>i.field===LP_LIB&&i.notebook===LP_CRS).map(i=>i.topic||''));
+   const nx=SL.filter(x=>!(x.startsWith(pre)&&!keep.has(x)&&![...busy].some(b=>b===x||b.startsWith(x+' > '))));if(nx.length!==SL.length){PREFS.subs[k]=nx;ch=true;try{applyPrefs()}catch(e){}}}
+  if(ch)prefsSave();
   S.lpFetched=null;save();closeSheet();S.tab='learn';S.lnSec='prog';S.lpId=p.id;render();toast('✓ حُفظ في «'+LP_LIB+' ← '+F.sh+'»')},
  lp_del:d=>{const p=lpGet(d.id);if(!p)return;if(!confirm('حذف بطاقة البرنامج «'+p.title+'»؟ تبقى نقاطه فوائد في مجلده بالمكتبة.'))return;lpNotes(p.id).forEach(x=>{x.lp=null});S.items=S.items.filter(x=>x.id!==p.id);save();closeSheet();S.lpId=null;render()},
  lp_today:d=>{const p=lpGet(d.id);if(!p)return;const E=lpEps(p),td=ymd(Date.now());let e=E.find(x=>x.dt&&ymd(x.dt)===td&&x.live);if(!e){e={n:E.length+1,t:'حلقة '+ymdAr(new Date()),u:'',dt:Date.now(),live:1,st:''};E.push(e);p.lp.last={n:e.n,at:0,t:Date.now()};if(lpSub(lpNoteTopic(p,e)))prefsSave();save()}render();sheetLpEp(p.id,e.n)},

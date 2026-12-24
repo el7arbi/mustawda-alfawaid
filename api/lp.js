@@ -80,7 +80,7 @@ module.exports = async (req, res) => {
       for (let p = 0; p < 8; p++) {
         const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 10000); let j;
         try {
-          const r = await fetch('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=' + encodeURIComponent(list) + '&key=' + encodeURIComponent(key) + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''), { signal: ac.signal });
+          const r = await fetch('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=' + encodeURIComponent(list) + '&key=' + encodeURIComponent(key) + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''), { signal: ac.signal });
           j = await r.json().catch(() => ({}));
           if (!r.ok) {
             // سبب يوتيوب نفسه، بلا قيمة المفتاح
@@ -89,7 +89,7 @@ module.exports = async (req, res) => {
             return res.status(400).json({ error: ar[why] || ('يوتيوب: ' + (why || ('HTTP ' + r.status)) + (j.error && j.error.message ? ' — ' + String(j.error.message).replace(key, '…').slice(0, 160) : '')) });
           }
         } finally { clearTimeout(tm); }
-        (j.items || []).forEach(x => { const s = x.snippet || {}; const id = s.resourceId && s.resourceId.videoId; if (id) items.push({ id, t: String(s.title || '').slice(0, 200) }); });
+        (j.items || []).forEach(x => { const s = x.snippet || {}, c = x.contentDetails || {}; const id = s.resourceId && s.resourceId.videoId; if (id) items.push({ id, t: String(s.title || '').slice(0, 200), pd: String(c.videoPublishedAt || s.publishedAt || '').slice(0, 40) }); });
         tok = j.nextPageToken || ''; if (!tok) break;
       }
       return res.status(200).json({ items });
