@@ -1870,15 +1870,15 @@ async function loadUsage(force){
  if(!cloud||!user)return;
  if(!force&&USAGE&&Date.now()-USAGE.t<6*3600e3)return;
  try{const {data,error}=await sb.rpc('usage_stats');if(error)return;
-  USAGE={...data,t:Date.now()};localStorage.setItem('usage',JSON.stringify(USAGE));if(S.tab==='home')render()}catch(e){}
+  USAGE={...data,t:Date.now()};try{const {data:wk}=await sb.from('app_inbox').select('body,created,src').eq('key','usage_check').limit(1);if(wk&&wk[0])USAGE.wk=wk[0]}catch(e){}localStorage.setItem('usage',JSON.stringify(USAGE));if(S.tab==='home')render()}catch(e){}
 }
 const fmtMB=b=>b>=1024**3?(b/1024**3).toFixed(2)+' غيغابايت':(b/1024**2).toFixed(b<10*1024**2?1:0)+' ميغابايت';
 const usePct=()=>USAGE?{db:USAGE.db_bytes/LIM.db*100,media:USAGE.media_bytes/LIM.media*100}:null;
 function usageWarn(){
  const p=usePct();if(!p)return '';
- const w=[];if(p.db>=80)w.push('قاعدة البيانات '+Math.round(p.db)+'%');if(p.media>=80)w.push('مخزن الوسائط '+Math.round(p.media)+'%');
+ const w=[];if(p.db>=70)w.push('قاعدة البيانات '+Math.round(p.db)+'%');if(p.media>=70)w.push('مخزن الوسائط '+Math.round(p.media)+'%');
  if(!w.length)return '';
- const full=p.db>=95||p.media>=95;
+ const full=p.db>=90||p.media>=90;
  return `<div class="card uwarn${full?' full':''}" data-act="settings"><b>${full?'⚠️ اقتربت من نهاية الخطة المجانية':'تنبيه: اقتربت من حد الخطة المجانية'}</b><div>${w.join(' · ')} — ${full?'حان وقت الترقية إلى الخطة المدفوعة (من 25 دولاراً شهرياً) أو تخفيف الوسائط.':'يُستحسن التفكير في الترقية أو الاعتماد على روابط يوتيوب للمقاطع.'}</div></div>`;
 }
 function usageCard(){
@@ -1886,7 +1886,7 @@ function usageCard(){
  if(!USAGE)return `<div class="card"><b>استهلاك الخطة المجانية</b><div style="color:var(--muted);font-size:14px;margin-top:4px">لم يُقَس بعد.</div><div class="row" style="margin-top:10px"><button class="btn" data-act="u_refresh">قياس الآن</button></div></div>`;
  const p=usePct(),bar=(n,v,used,lim)=>`<div class="ubar"><div class="ul"><span>${n}</span><span>${fmtMB(used)} من ${fmtMB(lim)}</span></div><div class="ut"><i style="width:${Math.min(100,Math.max(1,v))}%" class="${v>=95?'r':v>=80?'y':''}"></i></div></div>`;
  return `<div class="card"><b>استهلاك الخطة المجانية</b>${bar('قاعدة البيانات',p.db,USAGE.db_bytes,LIM.db)}${bar('الصور والفيديو',p.media,USAGE.media_bytes,LIM.media)}
- <div style="color:var(--muted);font-size:13px;margin-top:8px;line-height:1.8">${USAGE.notes} فائدة · ${USAGE.media_count} ملف وسائط · آخر قياس: ${new Date(USAGE.t).toLocaleString('ar')}<br>يظهر تنبيه في الرئيسية عند بلوغ 80% من أي حد.</div>
+ <div style="color:var(--muted);font-size:13px;margin-top:8px;line-height:1.8">${USAGE.notes} فائدة · ${USAGE.media_count} ملف وسائط · آخر قياس: ${new Date(USAGE.t).toLocaleString('ar')}<br>يظهر تنبيه في الرئيسية عند بلوغ 70% من أي حد.${USAGE.wk?`<br>🗓 آخر فحص أسبوعي (كل أحد صباحاً، ويصلك إشعار عند 70%): ${new Date(USAGE.wk.created).toLocaleDateString('ar-AE',{day:'numeric',month:'long'})}`:''}</div>
  <div class="row" style="margin-top:10px"><button class="btn" data-act="u_refresh">تحديث القياس</button></div></div>`;
 }
 /* ---------- النشر المباشر (إنستغرام وإكس) وقناة واتساب ---------- */
@@ -2581,9 +2581,10 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.38';
+const APP_VER='2.39';
 const CHLOG=[
-['2.38','23 ديسمبر 2026','اختيار تصميم المنشور بحسب المجال',['🎨 في صفحة النشر فوق صورة المنشور: «تصميم المنشور» بستة مجالات (شرعي، وقانوني، ونفسي واجتماعي، وأسري، وفكري، ومهاري). التلقائي من مكتبة الفائدة، وما تختاره يتغير فوراً ويُحفظ لتلك الفائدة، ويستعمله النشر الأسبوعي أيضاً','«↺ العودة إلى التلقائي» يرجع تصميم المكتبة','زر «🔄 حدّث المنشور» يطبّق الملاحظة داخل البطاقة والتصميم المختار']],
+['2.39','24 ديسمبر 2026','صيانة النسخ، والفحص الأسبوعي لحدود الخطة',['🛠 إصلاح تكرار النسخ المؤرخة في درايف: يحفظ التطبيق معرّف كل نسخة ويحدّث الملف نفسه، ولا تُحفظ نسختان في وقت واحد، وتعرض قائمة الاسترجاع أحدث نسخة من كل اسم','📊 فحص أسبوعي لحدود الخطة المجانية كل أحد صباحاً من الخادم، ويصلك إشعار إذا بلغت قاعدة البيانات أو المرفقات 70%. والتنبيه في الرئيسية صار عند 70% بعد أن كان 80%','🧹 حُذفت ثلاثة جداول احتياطية مؤقتة من 22 ديسمبر بإذنك، بعد التأكد أن كل ما فيها موجود في المكتبة']],
+ ['2.38','23 ديسمبر 2026','اختيار تصميم المنشور بحسب المجال',['🎨 في صفحة النشر فوق صورة المنشور: «تصميم المنشور» بستة مجالات (شرعي، وقانوني، ونفسي واجتماعي، وأسري، وفكري، ومهاري). التلقائي من مكتبة الفائدة، وما تختاره يتغير فوراً ويُحفظ لتلك الفائدة، ويستعمله النشر الأسبوعي أيضاً','«↺ العودة إلى التلقائي» يرجع تصميم المكتبة','زر «🔄 حدّث المنشور» يطبّق الملاحظة داخل البطاقة والتصميم المختار']],
  ['2.37','23 ديسمبر 2026','البطاقة الرئيسة ورقة عتيقة',['📜 في الكُنّاشة صارت البطاقة الرئيسة ورقة عتيقة: حوافها بنية ذهبية تصفو حتى المنتصف، بملمس حبيبات الورق وبقعتين باهتتين، وإطار ذهبي مزدوج رفيع','أشرطة الألوان الصغيرة (مثل «صندوق الأفكار») صارت ذهبية، وأُزيل خط أزرق داكن كان حول البطاقة']],
  ['2.36','23 ديسمبر 2026','الكُنّاشة بهوية المخطوط',['📜 تصميم الكُنّاشة بروح المخطوط: ورق عاجي، وحبر بني، وعناوين بالأحمر المغري، وزخرفة وإطارات بالذهبي، وأزرار بلازوردي هادئ','✒️ خط شهرزاد للعناوين والنصوص، بأحجام أكبر قليلاً لوضوح القراءة','🖼 البطاقة الرئيسة ورقة بإطار ذهبي مزدوج ونقش النجمة الثمانية، والساعة وصندوق الوارد بالإطار نفسه','🖋 الأيقونات كلها بلون الحبر، والتبويب المفتوح بالأحمر','الشعار والعنوان في الشريط العلوي أكبر، والشعار بلون البني','الزر الرئيسي متدرج بحلقة ذهبية وظل','التعديل خاص بالكُنّاشة، ولا يمسّ التصاميم الأخرى']],
  ['2.35','23 ديسمبر 2026','بطاقة واحدة لحماية بياناتك',['🛡 «حماية بياناتك» في الإعدادات ← البيانات: بطاقة واحدة فيها شقّان مميّزان، 📄 نسخة البيانات (ما كتبته) بالأزرق، و🖼 نسخة المرفقات (ما أرفقته) بالأخضر، ولكلٍّ حالته وزره','«ما الفرق بينهما؟» شرح قصير مطوي يُفتح عند الحاجة','زر المرفقات صار يحفظ نسخة البيانات أولاً ثم ينسخ المرفقات: المرة الأولى كلها، وبعدها الجديد فقط. ويبقى زر «احفظ نسخة البيانات الآن» للبيانات وحدها','في «⏪ استرجاع واستيراد» زرّان بأيقونتي التطبيقين: «من أوسم نوت» و«من إيفرنوت»، يتحقق كل منهما أن الملف من تطبيقه. ورابط «ملف آخر» لنسخ معين المعرفة وGoogle Keep وMarkdown وTXT وHTML','وأُزيلت بطاقة «استيراد نسخة aNote» المكررة من الإعدادات']],
@@ -7850,7 +7851,7 @@ function fbPaint(){const c=$('#fbcard');if(c)c.outerHTML=fbCard()}
 /* زر المرفقات يحفظ نسخة البيانات أولاً (v2.35): ضغطة واحدة تحمي الشقّين */
 async function fbBoth(){if(FB.run)return;try{await dAuth()}catch(e){toast('تعذّر الربط بدرايف: '+(e.message||e));return}
  FB.msg='📄 يحفظ نسخة البيانات أولاً…';FB.run=true;fbPaint();
- try{await driveBackup(false);await snapSave()}catch(e){console.error(e);toast('تعذّرت نسخة البيانات، وتُنسخ المرفقات')}
+ try{await driveBackup(false);if(Date.now()-(+localStorage.getItem('snap_last')||0)>120e3)await snapSave()}catch(e){console.error(e);toast('تعذّرت نسخة البيانات، وتُنسخ المرفقات')}
  FB.run=false;FB.msg='';try{const e=$('#drvst');if(e)e.textContent=driveStatus()}catch(e){}fbPaint();return fbRun(false)}
 Object.assign(A,{fb_go:()=>fbBoth(),fb_stop:()=>{FB.stop=true;FB.msg='يوقف بعد الملفات الجارية…';fbPaint()}});
 /* يكمل تلقائياً متى كان درايف مربوطاً في الجلسة: حتى 60 ملفاً في كل مرة */
@@ -7888,13 +7889,20 @@ function snapBuild(){const items=(VAULT.open?S.items:S.items.filter(i=>!isVault(
 async function snapBlob(o){const t=JSON.stringify(o);if(!snapGz())return {b:new Blob([t],{type:'application/json'}),ext:'.json'};
  return {b:await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).blob(),ext:'.json.gz'}}
 async function snapDir(){if(RS.dir)return RS.dir;RS.dir=await dMkdir(SNAP_DIR,await dFolder());return RS.dir}
-async function snapPut(name,blob){const dir=await snapDir(),q=name.replace(/'/g,"\\'");const ex=await dFind(`name='${q}' and '${dir}' in parents and trashed=false`);
- if(ex.length){const r=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+ex[0].id+'?uploadType=media',{method:'PATCH',headers:{...dh(),'content-type':'application/octet-stream'},body:blob});if(!r.ok)throw new Error('تعذّر تحديث النسخة ('+r.status+')');return ex[0].id}
- const j=await dUpload(new Blob([blob],{type:'application/octet-stream'}),name,dir);return j.id}
-async function snapSave(kind){const o=snapBuild(),{b,ext}=await snapBlob(o),d=new Date();
+/* درايف لا يُظهر الملف الجديد في البحث فوراً، فيُحفظ معرّف كل نسخة على الجهاز ويُحدَّث الملف نفسه (v2.39) */
+const snapIds=()=>{try{return JSON.parse(localStorage.getItem('snap_ids')||'{}')}catch(e){return {}}};
+const snapIdSet=(n,id)=>{const m=snapIds();if(id)m[n]=id;else delete m[n];try{localStorage.setItem('snap_ids',JSON.stringify(m))}catch(e){}};
+async function snapPatch(id,blob){const r=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{...dh(),'content-type':'application/octet-stream'},body:blob});if(r.status===404)return false;if(!r.ok)throw new Error('تعذّر تحديث النسخة ('+r.status+')');return true}
+async function snapFindId(name){const c=snapIds()[name];if(c)return c;const dir=await snapDir(),q=name.replace(/'/g,"\\'");const ex=await dFind(`name='${q}' and '${dir}' in parents and trashed=false`);if(ex.length){snapIdSet(name,ex[0].id);return ex[0].id}return ''}
+async function snapPut(name,blob){let id=await snapFindId(name);
+ if(id){if(await snapPatch(id,blob))return id;snapIdSet(name,'');id=''}
+ const j=await dUpload(new Blob([blob],{type:'application/octet-stream'}),name,await snapDir());if(j&&j.id)snapIdSet(name,j.id);return j&&j.id}
+let SNAP_RUN=null;
+function snapSave(kind){if(SNAP_RUN)return SNAP_RUN;SNAP_RUN=snapSave1(kind).finally(()=>{SNAP_RUN=null});return SNAP_RUN}
+async function snapSave1(kind){const o=snapBuild(),{b,ext}=await snapBlob(o),d=new Date();
  if(kind==='pre'){const hm=String(d.getHours()).padStart(2,'0')+'-'+String(d.getMinutes()).padStart(2,'0');return snapPut('قبل الاسترجاع '+ymd(d)+' '+hm+ext,b)}
  await snapPut('يومي '+String(d.getDate()).padStart(2,'0')+ext,b);
- const mo=ymd(d).slice(0,7),mn='شهري '+mo+ext,dir=await snapDir();if(!(await dFind(`name='${mn}' and '${dir}' in parents and trashed=false`)).length)await snapPut(mn,b);
+ const mo=ymd(d).slice(0,7),mn='شهري '+mo+ext;if(!(await snapFindId(mn)))await snapPut(mn,b);
  localStorage.setItem('snap_last',String(Date.now()));try{const e=$('#snaplt');if(e)e.textContent=snapLastTxt()}catch(e){}}
 /* النسخة المؤرخة مع النسخ الاحتياطي المعتاد، مرة كل نصف ساعة على الأكثر */
 {const _db=driveBackup;driveBackup=async function(manual){await _db(manual);try{if(manual||Date.now()-(+localStorage.getItem('snap_last')||0)>30*60e3)await snapSave()}catch(e){console.error(e);if(manual)toast('حُفظت النسخة، وتعذّرت النسخة المؤرخة: '+(e.message||e))}}}
@@ -7918,7 +7926,7 @@ const rsKind=n=>/^شهري/.test(n)?'🗓 شهرية':/^قبل الاسترجا�
 async function rsList(){const dir=await snapDir(),top=await dFolder();
  const q=encodeURIComponent(`('${dir}' in parents or ('${top}' in parents and name='فوائد.json')) and trashed=false and mimeType!='application/vnd.google-apps.folder'`);
  const r=await fetch('https://www.googleapis.com/drive/v3/files?pageSize=100&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime,size)&q='+q,{headers:dh()});if(!r.ok)throw new Error('تعذّر جلب قائمة النسخ ('+r.status+')');
- RS.files=((await r.json()).files||[])}
+ const seen=new Set();RS.files=((await r.json()).files||[]).filter(f=>{if(seen.has(f.name))return false;seen.add(f.name);return true})}
 function sheetRestore(){const F=RS.files,sn=RS.snap;
  if(sn){const D=snapDiff(sn),none=!D.add.length&&!D.chg.length&&!D.del.length&&!D.pr;
   openSheet(`<div class="hd"><button class="ib" data-act="rs_back" aria-label="رجوع">${ic('chev')}</button><h2>⏪ ${esc(rsKind(RS.name))}</h2><button class="ib" data-act="close">${ic('x')}</button></div>

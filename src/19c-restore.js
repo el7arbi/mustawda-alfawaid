@@ -12,13 +12,20 @@ function snapBuild(){const items=(VAULT.open?S.items:S.items.filter(i=>!isVault(
 async function snapBlob(o){const t=JSON.stringify(o);if(!snapGz())return {b:new Blob([t],{type:'application/json'}),ext:'.json'};
  return {b:await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).blob(),ext:'.json.gz'}}
 async function snapDir(){if(RS.dir)return RS.dir;RS.dir=await dMkdir(SNAP_DIR,await dFolder());return RS.dir}
-async function snapPut(name,blob){const dir=await snapDir(),q=name.replace(/'/g,"\\'");const ex=await dFind(`name='${q}' and '${dir}' in parents and trashed=false`);
- if(ex.length){const r=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+ex[0].id+'?uploadType=media',{method:'PATCH',headers:{...dh(),'content-type':'application/octet-stream'},body:blob});if(!r.ok)throw new Error('تعذّر تحديث النسخة ('+r.status+')');return ex[0].id}
- const j=await dUpload(new Blob([blob],{type:'application/octet-stream'}),name,dir);return j.id}
-async function snapSave(kind){const o=snapBuild(),{b,ext}=await snapBlob(o),d=new Date();
+/* درايف لا يُظهر الملف الجديد في البحث فوراً، فيُحفظ معرّف كل نسخة على الجهاز ويُحدَّث الملف نفسه (v2.39) */
+const snapIds=()=>{try{return JSON.parse(localStorage.getItem('snap_ids')||'{}')}catch(e){return {}}};
+const snapIdSet=(n,id)=>{const m=snapIds();if(id)m[n]=id;else delete m[n];try{localStorage.setItem('snap_ids',JSON.stringify(m))}catch(e){}};
+async function snapPatch(id,blob){const r=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{...dh(),'content-type':'application/octet-stream'},body:blob});if(r.status===404)return false;if(!r.ok)throw new Error('تعذّر تحديث النسخة ('+r.status+')');return true}
+async function snapFindId(name){const c=snapIds()[name];if(c)return c;const dir=await snapDir(),q=name.replace(/'/g,"\\'");const ex=await dFind(`name='${q}' and '${dir}' in parents and trashed=false`);if(ex.length){snapIdSet(name,ex[0].id);return ex[0].id}return ''}
+async function snapPut(name,blob){let id=await snapFindId(name);
+ if(id){if(await snapPatch(id,blob))return id;snapIdSet(name,'');id=''}
+ const j=await dUpload(new Blob([blob],{type:'application/octet-stream'}),name,await snapDir());if(j&&j.id)snapIdSet(name,j.id);return j&&j.id}
+let SNAP_RUN=null;
+function snapSave(kind){if(SNAP_RUN)return SNAP_RUN;SNAP_RUN=snapSave1(kind).finally(()=>{SNAP_RUN=null});return SNAP_RUN}
+async function snapSave1(kind){const o=snapBuild(),{b,ext}=await snapBlob(o),d=new Date();
  if(kind==='pre'){const hm=String(d.getHours()).padStart(2,'0')+'-'+String(d.getMinutes()).padStart(2,'0');return snapPut('قبل الاسترجاع '+ymd(d)+' '+hm+ext,b)}
  await snapPut('يومي '+String(d.getDate()).padStart(2,'0')+ext,b);
- const mo=ymd(d).slice(0,7),mn='شهري '+mo+ext,dir=await snapDir();if(!(await dFind(`name='${mn}' and '${dir}' in parents and trashed=false`)).length)await snapPut(mn,b);
+ const mo=ymd(d).slice(0,7),mn='شهري '+mo+ext;if(!(await snapFindId(mn)))await snapPut(mn,b);
  localStorage.setItem('snap_last',String(Date.now()));try{const e=$('#snaplt');if(e)e.textContent=snapLastTxt()}catch(e){}}
 /* النسخة المؤرخة مع النسخ الاحتياطي المعتاد، مرة كل نصف ساعة على الأكثر */
 {const _db=driveBackup;driveBackup=async function(manual){await _db(manual);try{if(manual||Date.now()-(+localStorage.getItem('snap_last')||0)>30*60e3)await snapSave()}catch(e){console.error(e);if(manual)toast('حُفظت النسخة، وتعذّرت النسخة المؤرخة: '+(e.message||e))}}}
@@ -42,7 +49,7 @@ const rsKind=n=>/^شهري/.test(n)?'🗓 شهرية':/^قبل الاسترجا�
 async function rsList(){const dir=await snapDir(),top=await dFolder();
  const q=encodeURIComponent(`('${dir}' in parents or ('${top}' in parents and name='فوائد.json')) and trashed=false and mimeType!='application/vnd.google-apps.folder'`);
  const r=await fetch('https://www.googleapis.com/drive/v3/files?pageSize=100&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime,size)&q='+q,{headers:dh()});if(!r.ok)throw new Error('تعذّر جلب قائمة النسخ ('+r.status+')');
- RS.files=((await r.json()).files||[])}
+ const seen=new Set();RS.files=((await r.json()).files||[]).filter(f=>{if(seen.has(f.name))return false;seen.add(f.name);return true})}
 function sheetRestore(){const F=RS.files,sn=RS.snap;
  if(sn){const D=snapDiff(sn),none=!D.add.length&&!D.chg.length&&!D.del.length&&!D.pr;
   openSheet(`<div class="hd"><button class="ib" data-act="rs_back" aria-label="رجوع">${ic('chev')}</button><h2>⏪ ${esc(rsKind(RS.name))}</h2><button class="ib" data-act="close">${ic('x')}</button></div>

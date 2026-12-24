@@ -227,15 +227,15 @@ async function loadUsage(force){
  if(!cloud||!user)return;
  if(!force&&USAGE&&Date.now()-USAGE.t<6*3600e3)return;
  try{const {data,error}=await sb.rpc('usage_stats');if(error)return;
-  USAGE={...data,t:Date.now()};localStorage.setItem('usage',JSON.stringify(USAGE));if(S.tab==='home')render()}catch(e){}
+  USAGE={...data,t:Date.now()};try{const {data:wk}=await sb.from('app_inbox').select('body,created,src').eq('key','usage_check').limit(1);if(wk&&wk[0])USAGE.wk=wk[0]}catch(e){}localStorage.setItem('usage',JSON.stringify(USAGE));if(S.tab==='home')render()}catch(e){}
 }
 const fmtMB=b=>b>=1024**3?(b/1024**3).toFixed(2)+' غيغابايت':(b/1024**2).toFixed(b<10*1024**2?1:0)+' ميغابايت';
 const usePct=()=>USAGE?{db:USAGE.db_bytes/LIM.db*100,media:USAGE.media_bytes/LIM.media*100}:null;
 function usageWarn(){
  const p=usePct();if(!p)return '';
- const w=[];if(p.db>=80)w.push('قاعدة البيانات '+Math.round(p.db)+'%');if(p.media>=80)w.push('مخزن الوسائط '+Math.round(p.media)+'%');
+ const w=[];if(p.db>=70)w.push('قاعدة البيانات '+Math.round(p.db)+'%');if(p.media>=70)w.push('مخزن الوسائط '+Math.round(p.media)+'%');
  if(!w.length)return '';
- const full=p.db>=95||p.media>=95;
+ const full=p.db>=90||p.media>=90;
  return `<div class="card uwarn${full?' full':''}" data-act="settings"><b>${full?'⚠️ اقتربت من نهاية الخطة المجانية':'تنبيه: اقتربت من حد الخطة المجانية'}</b><div>${w.join(' · ')} — ${full?'حان وقت الترقية إلى الخطة المدفوعة (من 25 دولاراً شهرياً) أو تخفيف الوسائط.':'يُستحسن التفكير في الترقية أو الاعتماد على روابط يوتيوب للمقاطع.'}</div></div>`;
 }
 function usageCard(){
@@ -243,7 +243,7 @@ function usageCard(){
  if(!USAGE)return `<div class="card"><b>استهلاك الخطة المجانية</b><div style="color:var(--muted);font-size:14px;margin-top:4px">لم يُقَس بعد.</div><div class="row" style="margin-top:10px"><button class="btn" data-act="u_refresh">قياس الآن</button></div></div>`;
  const p=usePct(),bar=(n,v,used,lim)=>`<div class="ubar"><div class="ul"><span>${n}</span><span>${fmtMB(used)} من ${fmtMB(lim)}</span></div><div class="ut"><i style="width:${Math.min(100,Math.max(1,v))}%" class="${v>=95?'r':v>=80?'y':''}"></i></div></div>`;
  return `<div class="card"><b>استهلاك الخطة المجانية</b>${bar('قاعدة البيانات',p.db,USAGE.db_bytes,LIM.db)}${bar('الصور والفيديو',p.media,USAGE.media_bytes,LIM.media)}
- <div style="color:var(--muted);font-size:13px;margin-top:8px;line-height:1.8">${USAGE.notes} فائدة · ${USAGE.media_count} ملف وسائط · آخر قياس: ${new Date(USAGE.t).toLocaleString('ar')}<br>يظهر تنبيه في الرئيسية عند بلوغ 80% من أي حد.</div>
+ <div style="color:var(--muted);font-size:13px;margin-top:8px;line-height:1.8">${USAGE.notes} فائدة · ${USAGE.media_count} ملف وسائط · آخر قياس: ${new Date(USAGE.t).toLocaleString('ar')}<br>يظهر تنبيه في الرئيسية عند بلوغ 70% من أي حد.${USAGE.wk?`<br>🗓 آخر فحص أسبوعي (كل أحد صباحاً، ويصلك إشعار عند 70%): ${new Date(USAGE.wk.created).toLocaleDateString('ar-AE',{day:'numeric',month:'long'})}`:''}</div>
  <div class="row" style="margin-top:10px"><button class="btn" data-act="u_refresh">تحديث القياس</button></div></div>`;
 }
 /* ---------- النشر المباشر (إنستغرام وإكس) وقناة واتساب ---------- */

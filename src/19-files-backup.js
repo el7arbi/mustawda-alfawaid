@@ -62,7 +62,7 @@ function fbPaint(){const c=$('#fbcard');if(c)c.outerHTML=fbCard()}
 /* زر المرفقات يحفظ نسخة البيانات أولاً (v2.35): ضغطة واحدة تحمي الشقّين */
 async function fbBoth(){if(FB.run)return;try{await dAuth()}catch(e){toast('تعذّر الربط بدرايف: '+(e.message||e));return}
  FB.msg='📄 يحفظ نسخة البيانات أولاً…';FB.run=true;fbPaint();
- try{await driveBackup(false);await snapSave()}catch(e){console.error(e);toast('تعذّرت نسخة البيانات، وتُنسخ المرفقات')}
+ try{await driveBackup(false);if(Date.now()-(+localStorage.getItem('snap_last')||0)>120e3)await snapSave()}catch(e){console.error(e);toast('تعذّرت نسخة البيانات، وتُنسخ المرفقات')}
  FB.run=false;FB.msg='';try{const e=$('#drvst');if(e)e.textContent=driveStatus()}catch(e){}fbPaint();return fbRun(false)}
 Object.assign(A,{fb_go:()=>fbBoth(),fb_stop:()=>{FB.stop=true;FB.msg='يوقف بعد الملفات الجارية…';fbPaint()}});
 /* يكمل تلقائياً متى كان درايف مربوطاً في الجلسة: حتى 60 ملفاً في كل مرة */
