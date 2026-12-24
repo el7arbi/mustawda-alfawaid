@@ -52,8 +52,8 @@ function uniAtt(){studyInit();const C=uniCourses().filter(c=>!(c.grade&&uniTermN
  return `${uniRecLine()}${stAtt()}${C.map(c=>{const ab=absInfo(c),warn=ab.max&&ab.a>=ab.max-1;return `<div class="card"><div class="uniah" data-act="crs_open" data-id="${c.id}"><b>📘 ${esc(c.name)}</b>${c.code?`<small dir="ltr">${esc(c.code)}</small>`:''}</div>
  <div class="unik"><span>حضرت <b>${ab.p}</b></span><span>غبت <b class="${warn?'neg':''}">${ab.a}</b>${ab.max?' من '+ab.max:''}</span><span>بعذر <b>${ab.e}</b></span>${c.cr?`<span><b>${c.cr}</b> ساعات</span>`:''}</div>${warn?`<div class="cfw" style="margin-top:6px">⚠️ ${ab.a>=ab.max?'تجاوزت':'اقتربت من'} حد الغياب المسموح</div>`:''}${!ab.max?`<div class="spnote" style="margin-top:4px">حدّد حد الغياب المسموح من «إعدادات المساق».</div>`:''}
  ${uniMk(c)}</div>`}).join('')}`}
-function vUni(){studyInit();const sp=uniSelP();if(sp&&sp.thesis)return uniSwitch()+vPhd(sp);const s=S.uniSec||'dash';if(S.crs){const c=(PREFS.courses||[]).find(x=>x.id===S.crs);if(c)return uniSwitch()+uniStrip()+crsView(c);S.crs=null}
- const body={dash:uniDash,tasks:uniTasks,crs:()=>lnCrs(1),att:uniAtt,rec:uniRec}[s]||uniDash;return uniSwitch()+uniStrip()+body()}
+function vUni(){studyInit();const sp=uniSelP();if(sp&&sp.thesis)return uniSwitch()+uniAskBar(sp)+vPhd(sp);const s=S.uniSec||'dash';if(S.crs){const c=(PREFS.courses||[]).find(x=>x.id===S.crs);if(c)return uniSwitch()+uniStrip()+crsView(c);S.crs=null}
+ const body={dash:uniDash,tasks:uniTasks,crs:()=>lnCrs(1),att:uniAtt,rec:uniRec}[s]||uniDash;return uniSwitch()+uniAskBar(sp)+uniStrip()+body()}
 Object.assign(A,{
  uni_go:d=>{S.uniSec=d.v||'dash';S.crs=null;if(S.tab!=='uni')A.tab({t:'uni'});else render();window.scrollTo(0,0)},
  uni_tkc:d=>{S.uniTkC=d.v;render()},

@@ -665,6 +665,48 @@ const ACAL_SYS = `تقرأ صورة تقويم أكاديمي لجامعة (عر
 - t وصف عربي قصير.
 - term معرّف الفصل من قائمة الفصول المعطاة إن عرفته من التاريخ أو العنوان، وإلا فارغ.
 أجب بـ JSON فقط: {"items":[{"d":"","e":"","k":"","t":"","term":""}]}`;
+// اسأل عن جامعتك (v2.43): بحث ويب في المواقع الرسمية للجامعة أولاً، ثم في غيرها عند الحاجة. لا يُقبل إلا رابط ظهر فعلاً في نتائج البحث
+const UNIASK_SYS = `أنت مساعد إداري وأكاديمي لطالب جامعي عربي. يسألك عن جامعته: مواعيد، أو إجراءات، أو لوائح، أو رسوم، أو نماذج، أو جهات تواصل. ابحث في الويب ثم أجب.
+قواعد صارمة:
+- اعتمد على نتائج البحث وحدها، ولا تخترع تاريخاً أو رقماً أو إجراءً. إن لم تجد الجواب في المصادر فقل ذلك صراحة، واذكر أقرب ما وجدته والجهة التي يُسأل عنها.
+- قدّم المصادر الرسمية للجامعة وكليتها على غيرها، ونبّه إن كان المصدر قديماً أو لعام أكاديمي سابق.
+- اربط الجواب بحال الطالب المذكورة (البرنامج والفصل الحالي) إن أفاد ذلك، واحسب المدد من تاريخ اليوم.
+- الجواب بالعربية الفصحى الواضحة، مختصر ومباشر: الجواب أولاً في جملة أو جملتين، ثم التفاصيل في نقاط قصيرة إن لزم.
+أعد JSON فقط بهذا الشكل:
+{"found":true|false,"answer":"الجواب","points":["تفصيل قصير"],"dates":[{"t":"وصف الموعد","d":"YYYY-MM-DD"}],"next":"خطوة عملية واحدة إن وُجدت أو فارغ","caveat":"تنبيه عن حداثة المصدر أو عدم يقينه أو فارغ","sources":[{"url":"رابط من نتائج البحث","title":"عنوان الصفحة"}]}`;
+async function uniaskRun(key, sys, content, domains) {
+  let messages = [{ role: 'user', content }]; const seen = new Map(); let final = null;
+  const tool = { type: 'web_search_20250305', name: 'web_search', max_uses: 5 };
+  if (domains && domains.length) tool.allowed_domains = domains;
+  for (let turn = 0; turn < 4; turn++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MAIN, max_tokens: 2500, system: sys, messages, tools: [tool] }) });
+    const j = await r.json();
+    if (!r.ok) { const m = (j.error && j.error.message) || 'upstream'; throw Object.assign(new Error(/web.?search/i.test(m) ? 'البحث في الويب غير مفعّل لمفتاح Claude' : m), { status: 502 }); }
+    for (const b of j.content || []) if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(x => x.url && seen.set(x.url.replace(/[#?].*$/, '').replace(/\/$/, ''), x.title || ''));
+    if (j.stop_reason === 'pause_turn') { messages = messages.concat([{ role: 'assistant', content: j.content }]); continue; }
+    final = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''); break;
+  }
+  let out = {}; try { const m = String(final || '').match(/\{[\s\S]*\}/); if (m) out = JSON.parse(m[0]); } catch (e) {}
+  const norm = u => String(u || '').replace(/[#?].*$/, '').replace(/\/$/, '');
+  out.sources = (Array.isArray(out.sources) ? out.sources : []).filter(x => x && x.url && seen.has(norm(x.url))).slice(0, 5).map(x => ({ url: x.url, title: String(x.title || seen.get(norm(x.url)) || '').slice(0, 200) }));
+  out.searched = seen.size; return out;
+}
+async function uniask(key, p) {
+  const q = String(p.q || '').trim().slice(0, 600); if (!q) return { status: 400, body: { error: 'اكتب سؤالك' } };
+  const domains = (Array.isArray(p.domains) ? p.domains : []).map(d => String(d).toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '')).filter(d => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)).slice(0, 6);
+  const who = `الجامعة: ${String(p.uni || '').slice(0, 80)} · البرنامج: ${String(p.deg || '').slice(0, 60)}${p.major ? ' في ' + String(p.major).slice(0, 80) : ''}${p.college ? ' · الكلية: ' + String(p.college).slice(0, 80) : ''}`;
+  const content = `اليوم: ${String(p.today || '').slice(0, 10)}\n${who}\nحال الطالب: ${String(p.ctx || 'غير محددة').slice(0, 1200)}\n${domains.length ? 'المواقع الرسمية: ' + domains.join('، ') + '\n' : ''}السؤال: ${q}`;
+  let o = await uniaskRun(key, UNIASK_SYS, content, domains);
+  let wide = false;
+  if (domains.length && (!o.found || !o.sources.length)) { const o2 = await uniaskRun(key, UNIASK_SYS, content + '\nلم يُعثر على الجواب في المواقع الرسمية وحدها، فابحث في غيرها من المصادر المتاحة (حسابات الجامعة الرسمية، والأخبار، والبوابات الحكومية)، ونبّه في caveat إلى أن المصدر غير رسمي إن كان كذلك.', null); if (o2.found || o2.sources.length) { o = o2; wide = true } }
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch (e) { return '' } };
+  o.sources = (o.sources || []).map(x => ({ ...x, official: domains.some(d => host(x.url) === d || host(x.url).endsWith('.' + d)) }));
+  const clean = { found: !!o.found, answer: String(o.answer || '').slice(0, 1500), points: (Array.isArray(o.points) ? o.points : []).slice(0, 8).map(x => String(x).slice(0, 300)), dates: (Array.isArray(o.dates) ? o.dates : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || ''))).slice(0, 8).map(x => ({ t: String(x.t || '').slice(0, 120), d: x.d })), next: String(o.next || '').slice(0, 300), caveat: String(o.caveat || '').slice(0, 300), sources: o.sources, wide };
+  if (!clean.answer) return { status: 502, body: { error: 'لم يصل جواب، جرّب صياغة أخرى' } };
+  return { status: 200, body: clean };
+}
 async function acal(key, p) {
   const img = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
   if (!img || img.length > 6000000) return { status: 400, body: { error: 'الصورة كبيرة أو فارغة' } };
@@ -863,6 +905,7 @@ module.exports = async (req, res) => {
     if (mode === 'sumorg') { const o = await sumorg(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'sumpro') { const o = await sumpro(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'meetx') { const o = await meetx(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'uniask') { const o = await uniask(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'acal') { const o = await acal(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'obx') { const o = await obx(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'finx') { const o = await finx(key, payload); return res.status(o.status).json(o.body); }
