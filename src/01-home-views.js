@@ -244,7 +244,7 @@ function vFollow(){const L=S.items.filter(fuOpen).sort((a,b)=>a.fu.due-b.fu.due)
  return `<div class="card fucard"><div class="row" style="justify-content:space-between;align-items:center"><span class="hlb2">🔔 أفكار للمتابعة</span><a data-act="nbgo" data-f="صندوق الأفكار" data-n="${FU_NB}">عرض الكل (${L.length})</a></div>
  ${d.length?d.slice(0,5).map(row).join(''):`<div class="muted" style="font-size:14px;margin-top:6px">لا متابعات مستحقة اليوم. أقربها: ${esc(L[0].title||autoTitle(L[0].text))} — ${fuLabel(L[0])}</div>`}</div>`}
 /* ---------- ترتيب الرئيسية: ضغطة مطولة ← ترتيب وإخفاء وتحجيم (v1.97) ---------- */
-const HB=[['hero','📅 التاريخ والتقويم والوارد'],['post','📣 منشور اليوم'],['rev','🧠 مراجعة اليوم'],['qn','📝 الملاحظة السريعة'],['fu','🔔 أفكار للمتابعة'],['cap','✍️ اكتب فائدة جديدة'],['stats','📊 الأرقام'],['cons','✨ دماغ معرفتك'],['libs','📚 المكتبات'],['recent','🕘 آخر ما أُضيف']];
+const HB=[['hero','📅 التاريخ والتقويم والوارد'],['post','📣 منشور اليوم'],['rev','🧠 مراجعة اليوم'],['qn','⚡ الالتقاط السريع'],['fu','🔔 أفكار للمتابعة'],['cap','✍️ اكتب فائدة جديدة'],['stats','📊 الأرقام'],['cons','✨ دماغ معرفتك'],['libs','📚 المكتبات'],['recent','🕘 آخر ما أُضيف']];
 let HED=false,HBDRAG=null,HBLP=null,HBSWALLOW=0;
 const hbLbl=k=>(HB.find(b=>b[0]===k)||[,k])[1];
 function hbOrder(){const o=(PREFS.homeOrder||[]).filter(k=>HB.some(b=>b[0]===k));HB.forEach((b,ix)=>{if(!o.includes(b[0]))o.splice(Math.min(ix,o.length),0,b[0])});return o}
@@ -257,7 +257,7 @@ function hbBody(k,d,sm){const wk=()=>S.items.filter(i=>i.created>Date.now()-7*86
  case 'rev':return revCard(d);
  case 'qn':return qnBox();
  case 'fu':return vFollow();
- case 'cap':return `<div class="card capture" data-act="new">${`<span class="ic">${ic('plus')}</span>`}<span>اكتب فائدة جديدة…</span></div>`;
+ case 'cap':return `<div class="card capture" data-act="new_full">${`<span class="ic">${ic('plus')}</span>`}<span>✍️ فائدة موثّقة بالمحرر الكامل…</span></div>`;
  case 'stats':return `<div class="grid3"><div class="stat"><b>${S.items.length}</b><span>فائدة</span></div><div class="stat"><b>${new Set(S.items.filter(i=>i.notebook).map(i=>i.field+'|'+i.notebook)).size}</b><span>رف</span></div><div class="stat"><b>${wk()}</b><span>هذا الأسبوع</span></div></div>`;
  case 'cons':return vCons();
  case 'libs':{const dm=DOMAINS.map(x=>({...x,n2:S.items.filter(i=>i.field===x.n).length})).filter(x=>x.n2>0);return dm.length?`<div class="sec"><span>المكتبات</span></div><div class="dom">${dm.map(x=>`<div data-act="domain" data-f="${esc(x.n)}"><i style="background:${x.c}"></i><div><b>${esc(x.n)}</b><span>${x.n2} فائدة</span></div></div>`).join('')}</div>`:''}

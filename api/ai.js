@@ -797,6 +797,52 @@ async function pubgrp(key, p) {
   return { status: 200, body: { g: o.g, why: String(o.why || '').slice(0, 120) } };
 }
 
+// الالتقاط السريع: يفهم ما كتبه يحيى أو قاله أو صوّره، ويقسمه إلى أمور بأنواعها لتُعرض عليه بطاقاتِ تأكيد (v2.40)
+const QCAP_SYS = `أنت «الالتقاط السريع» في تطبيق يحيى الحربي الشخصي «معين المعرفة». يكتب يحيى (أو يقول، أو يصوّر) ما يجول في ذهنه بسرعة وكيفما اتفق، وعليك أن تفهمه وتقسمه إلى أمور مستقلة، وتحدد نوع كل أمر وتفاصيله ليؤكدها هو قبل التنفيذ. لا تنفّذ شيئاً ولا تخاطبه، أعد JSON فقط.
+الأنواع (k):
+- task: عمل عليه إنجازه (اتصال، إرسال، شراء، مراجعة، كتابة…)، بموعد نهائي أو بلا موعد.
+- remind: طلب صريح للتذكير في وقت محدد («ذكّرني»، «نبّهني»)، أو أمر صغير مربوط بساعة بعينها.
+- event: موعد أو لقاء أو اجتماع أو جلسة أو محاضرة أو مناسبة بوقت ومكان أو أشخاص.
+- fin_ob: التزام مالي قادم أو متكرر: قسط، فاتورة، إيجار، اشتراك، شيك مؤجل، رسوم مستحقة.
+- fin_out: مصروف دُفع فعلاً («دفعت»، «اشتريت»، «صرفت»). fin_in: مبلغ استلمه («استلمت»، «وصلني»، «حُوّل لي»).
+- fw: فائدة أو معلومة أو اقتباس أو نص من مصدر (آية، حديث، قول عالم، معلومة من كتاب أو محاضرة).
+- idea: فكرة قابلة للتطوير والإنتاج (مشروع، منشور، كتاب، بحث، دورة، ميزة في التطبيق).
+- kh: خاطرة أو تأمل أو شعور شخصي.
+- sum: ملخص كتاب أو محاضرة أو درس.
+- note: ما سوى ذلك.
+القواعد:
+- افصل إلى أمور متعددة فقط إذا كانت مستقلة حقاً، وإلا فأمر واحد. لا تخترع أمراً غير مذكور.
+- body: نص الأمر بكلمات يحيى نفسها كما كتبها أو قالها، دون إعادة صياغة، مع إصلاح الأخطاء الإملائية الظاهرة فقط. ومن الصورة: انقل ما فيها مما يخص الأمر.
+- t: عنوان قصير واضح (2 إلى 8 كلمات) يصلح اسماً للمهمة أو الموعد أو الالتزام.
+- when: احسب التاريخ من «الآن» المعطى ومن جدول الأيام القادمة، بصيغة YYYY-MM-DDTHH:MM إن ذُكرت ساعة، أو YYYY-MM-DD إن ذُكر يوم فقط، أو "" إن لم يُذكر وقت. «بكرة» = الغد. «الصبح» دون ساعة = 09:00، «الظهر» = 13:00، «العصر» = 16:00، «المغرب» = 18:00، «الليل» = 21:00. لا تجعل موعداً في الماضي: اليوم الذي مضى من الأسبوع يعني القادم.
+- للتذكير والموعد بلا ساعة: when تاريخ فقط وallday true. dur مدة الموعد بالدقائق إن ذُكرت، وإلا 60. rr: DAILY أو WEEKLY أو MONTHLY إن قال «كل يوم/أسبوع/شهر»، وإلا "".
+- للمال: amt رقم موجب بلا عملة، cur رمز العملة (AED افتراضياً). freq للالتزام: monthly أو yearly أو weekly أو once. obk: bill (فاتورة)، rent (إيجار)، chq (شيك)، loan (قسط أو دين)، sub (اشتراك)، ess (مصروف أساسي)، other. when للالتزام: موعد الاستحقاق القادم (إن قال «يوم 5 كل شهر» فأقرب يوم 5 قادم).
+- why: سبب التصنيف في أقل من 10 كلمات.
+أعد: {"items":[{"k":"","t":"","body":"","when":"","allday":false,"dur":60,"rr":"","amt":0,"cur":"AED","freq":"","obk":"","why":""}]}`;
+const QK = new Set(['task', 'remind', 'event', 'fin_ob', 'fin_out', 'fin_in', 'fw', 'idea', 'kh', 'sum', 'note']);
+async function qcap(key, p) {
+  const t = String(p.text || '').trim().slice(0, 6000);
+  const head = `الآن: ${String(p.now || '').slice(0, 60)}\nالأيام القادمة: ${String(p.days || '').slice(0, 400)}`;
+  let content;
+  if (p.img) {
+    const img = String(p.img).replace(/^data:image\/\w+;base64,/, '');
+    if (img.length > 6000000) return { status: 400, body: { error: 'الصورة كبيرة' } };
+    content = [{ type: 'image', source: { type: 'base64', media_type: p.mt === 'image/png' ? 'image/png' : 'image/jpeg', data: img } }, { type: 'text', text: head + '\n\nما كتبه مع الصورة:\n' + (t || '(لا شيء، افهم الصورة نفسها)') }];
+  } else {
+    if (t.length < 2) return { status: 400, body: { error: 'لا نص' } };
+    content = head + '\n\nما كتبه:\n' + t;
+  }
+  const { text } = await claudeOnce(key, MAIN, QCAP_SYS, content, 2500);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const items = (Array.isArray(j.items) ? j.items : []).slice(0, 12).map(x => ({
+    k: QK.has(x.k) ? x.k : 'note', t: String(x.t || '').slice(0, 120), body: String(x.body || '').slice(0, 4000),
+    when: /^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(String(x.when || '')) ? String(x.when) : '', allday: !!x.allday, dur: Math.min(720, Math.max(5, +x.dur || 60)),
+    rr: ['DAILY', 'WEEKLY', 'MONTHLY'].includes(x.rr) ? x.rr : '', amt: Math.abs(+x.amt || 0), cur: String(x.cur || 'AED').slice(0, 4).toUpperCase(),
+    freq: ['monthly', 'yearly', 'weekly', 'once'].includes(x.freq) ? x.freq : '', obk: ['bill', 'rent', 'chq', 'loan', 'sub', 'ess', 'other'].includes(x.obk) ? x.obk : '', why: String(x.why || '').slice(0, 100)
+  })).filter(x => x.body || x.t);
+  return { status: 200, body: { items } };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const key = process.env.ANTHROPIC_API_KEY;
@@ -830,6 +876,7 @@ module.exports = async (req, res) => {
     if (mode === 'goldprice') { const o = await goldprice(key); return res.status(o.status).json(o.body); }
     if (mode === 'herecard') { const o = await herecard(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'shelftopics') { const o = await shelftopics(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'qcap') { const o = await qcap(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'pubgrp') { const o = await pubgrp(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'tplinfer') { const o = await tplinfer(key, payload); return res.status(o.status).json(o.body); }
     const content = userMsg(mode, payload);

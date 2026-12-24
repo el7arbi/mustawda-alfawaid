@@ -246,8 +246,8 @@ function sheetClsRules(){const st=[
 function qnList(){const q=S.items.filter(isQuick).slice().reverse();if(!q.length)return '';
  return `<div class="sec"><span>ملاحظات بانتظار الأرشفة (${q.length})</span></div>${q.slice(0,6).map(i=>`<div class="card qni">${AUD_RE.test(i.text)?'':`<div class="qnx" data-act="open" data-id="${i.id}">${esc(String(i.text).slice(0,180))}${String(i.text).length>180?'…':''}</div>`}${(i.media||[]).filter(m=>m.k==='aud').map(m=>`<div class="maud">🎙️ <audio controls preload="metadata" data-sp="${esc(m.p)}"></audio>${m.d?`<span>${fmtDur(m.d)}</span>`:''}</div>${txBtn(m.p)}`).join('')}
  <div class="qnf"><span class="qnd">← ${qnDest(i.id)}</span><span class="qna"><button class="qib" data-act="qn_cp" data-id="${i.id}" aria-label="نسخ" title="نسخ">${ic('copy')}</button><button class="qib d" data-act="qn_del" data-id="${i.id}" aria-label="حذف" title="حذف">${ic('trash')}</button><button class="btn s" data-act="qn_arch" data-id="${i.id}">${ic('spark')} أرشفة ونقل</button></span></div></div>`).join('')}${q.length>6?`<div class="spnote" style="text-align:center">و${q.length-6} أخرى في صندوق الأفكار › ${QN_NB}</div>`:''}`}
-function qnBox(){return `<div class="card qn"><textarea id="qn_t" class="qnt" rows="2" placeholder="دوّن فكرة أو ملاحظة سريعة…">${esc(S.qdraft||'')}</textarea>
- <div class="qnb"><button class="qmic ${REC?'on':''}" data-act="qn_mic" aria-label="تسجيل ملاحظة صوتية">${ic('mic')}</button><span class="qhint">${REC?'● '+fmtDur((Date.now()-REC.t0)/1000)+' — اضغط للإيقاف والحفظ':'سجّل ملاحظة صوتية أو اكتب'}</span><button class="btn s" data-act="qn_save">حفظ</button></div></div>
+function qnBox(){return `<div class="card qn qcl"><button class="qclb" data-act="qc_open"><span>⚡</span><span>اكتب ما يجول في ذهنك: فكرة، مهمة، موعد، قسط…</span></button>
+ <div class="qcls"><button class="qclx" data-act="qc_open_mic" aria-label="تكلّم">${ic('mic')}</button><button class="qclx" data-act="qc_open_cam" aria-label="صورة">📷</button></div></div>
  <div id="qnlist">${qnList()}</div>`}
 function qnRefresh(){const el=$('#qnlist');if(el){el.innerHTML=qnList();hydrate(el)}}
 function qnWire(){hydrate($('#qnlist'));const t=$('#qn_t');if(!t)return;t.oninput=()=>{S.qdraft=t.value;t.style.height='auto';t.style.height=Math.min(260,t.scrollHeight)+'px'};
@@ -267,7 +267,7 @@ async function qnRec(){if(REC){try{REC.mr.stop()}catch(e){}return}
  const chunks=[],t0=Date.now();
  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());if(REC)clearInterval(REC.tm);REC=null;qnRecUI();const dur=(Date.now()-t0)/1000;
-  if(dur<1||!chunks.length){toast('التسجيل قصير جداً');return}const type=(mr.mimeType||mt||'audio/webm').split(';')[0];await qnSaveAudio(new Blob(chunks,{type}),type,dur)};
+  if(dur<1||!chunks.length){toast('التسجيل قصير جداً');return}const type=(mr.mimeType||mt||'audio/webm').split(';')[0];const cb=REC_TO;REC_TO=null;if(cb){await cb(new Blob(chunks,{type}),type,dur);return}await qnSaveAudio(new Blob(chunks,{type}),type,dur)};
  mr.start(1000);REC={mr,t0,tm:setInterval(qnRecUI,500)};qnRecUI();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 const AUD_RE=/^ملاحظة صوتية — /;
 async function qnSaveAudio(blob,type,dur){const ext=/mp4|aac|m4a/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm';const path=`${user.id}/${uid()}.${ext}`;
