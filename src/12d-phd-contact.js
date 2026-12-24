@@ -97,7 +97,7 @@ function ntDue(){try{if(!PREFS||!PREFS.study)return [];const out=[],wk=n=>Math.f
   phdWait(d).forEach(w=>{const n=phDays(w.d);if(n>=21)out.push({k:'wait:'+w.id+':'+w.d+':'+wk(n),e:'📤',t:'لم تصل ملاحظات المشرف على '+phNodeLbl(w.node),s:'أُرسل منذ '+n+' يوماً · سجّل متابعة',p:p.id,ty:'warn'})});
   const last=phdLast(d),ld=phDays(last);if(last&&ld>phCD(d))out.push({k:'gap:'+last+':'+wk(ld),e:'👨‍🏫',t:'مضى '+ld+' يوماً على آخر تواصل مع المشرف',s:'آخر تواصل '+ymdAr(new Date(last+'T00:00')),p:p.id,ty:'warn'});
   const nx=phdNext(d);if(nx){const n=-phDays(nx);if(n<=1)out.push({k:'next:'+nx+':'+n,e:'📅',t:'التواصل المتفق عليه مع المشرف '+(n===0?'اليوم':'غداً'),s:ymdAr(new Date(nx+'T00:00')),p:p.id,ty:'info'})}});return out}catch(e){return []}}
-function ntDueHtml(L,seen){L=L||ntDue();seen=seen||new Set();if(!L.length)return '';return `<div class="card ntdue">${L.map(x=>`<button class="ntdr ${x.ty} ${seen.has(x.k)?'rd':'new'}" data-act="nt_go" data-p="${x.p}"><span>${x.e}</span><span><b>${seen.has(x.k)?'':'<i class="ntnew">جديد</i> '}${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join('')}</div>`}
+function ntDueHtml(L,seen){L=L||ntDue();seen=seen||new Set();if(!L.length)return '';return `<div class="card ntdue">${L.map(x=>`<button class="ntdr ${x.ty} ${seen.has(x.k)?'rd':'new'}" data-act="nt_go" data-p="${x.p}" data-id="${esc(x.k)}"><span>${x.e}</span><span><b>${seen.has(x.k)?'':'<i class="ntnew">جديد</i> '}${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join('')}</div>`}
 Object.assign(A,{
  ph_log:d=>sheetPhdLog(uniSelP(),d.id,{k:d.k,part:d.part}),
  ph_meet:d=>sheetPhdLog(uniSelP(),d.id),

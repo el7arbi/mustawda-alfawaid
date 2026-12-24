@@ -90,7 +90,7 @@ async function qcCal(x,remind){const w=qcWhen(x.when,remind?9:10);if(!w){toast('
  if(to==='google'||to==='icloud'){await calApi('add',{target:to,event:{...ev,start:start.getTime()}});setTimeout(()=>{try{loadCal(true);if(S.cm)S.cm={}}catch(e){}},1500);return (to==='google'?'أُضيف إلى تقويم Google':'أُضيف إلى تقويم iCloud')+' · '+nf({weekday:'long',day:'numeric',month:'long',...(all?{}:{hour:'numeric',minute:'2-digit'})}).format(start)}
  const ics=buildICS(ev);if(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document)location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);else download((ev.title.slice(0,40)||'موعد')+'.ics',new Blob([ics],{type:'text/calendar;charset=utf-8'}));return 'فُتحت نافذة الإضافة إلى التقويم'}
 async function qcExec(i){const x=qcSync(i);if(!x||x.st)return true;
- if(x.k==='fin_ob'&&!(VAULT.open&&FIN.loaded)){if(!VAULT.open){QC.pend=i;sheetVault();return false}await finLoad();if(!FIN.loaded){toast('تعذّر فتح المالية');return false}}
+ if(x.k==='fin_ob'&&!(VAULT.open&&FIN.loaded)){if(!VAULT.open){QC.pend=i;sheetVault();return false}if(!(await finReady())){toast('تعذّر فتح المالية');return false}}
  try{let msg='';
   if(QC_NOTE.has(x.k)){if(!(x.body||x.t)){toast('النص فارغ');return false}const it=qcNoteItem(x);const p=await qcImgUp().catch(()=>null);if(p&&!QC.imgUsed){it.media=[{k:'img',p,n:'صورة الالتقاط',s:QC.img.blob.size}];QC.imgUsed=1}if(it.__reuse)delete it.__reuse;else S.items.push(it);save();try{qnClassify(it.id)}catch(e){}msg='حُفظ'+(x.k==='note'?'ت':'')+' في صندوق الالتقاط'}
   else if(x.k==='task'){const w=qcWhen(x.when,23);const it=fix({text:x.body||x.t,title:x.t||autoTitle(x.body||''),field:'صندوق الأفكار',notebook:TASK_NB,nat:'task',task:{st:'todo',due:w?(w.time?w.d.getTime():new Date(w.d.getFullYear(),w.d.getMonth(),w.d.getDate()).getTime()):0,time:!!(w&&w.time)}});S.items.push(it);save();msg='أُضيفت إلى «المهام»'+(w?' · '+nf({weekday:'long',day:'numeric',month:'long'}).format(w.d):'')}
@@ -106,6 +106,8 @@ async function qcExec(i){const x=qcSync(i);if(!x||x.st)return true;
 function qcAfter(){qcPaint();const R=QC.res||[];if(R.length&&R.every(x=>x.st)){const n=R.filter(x=>x.st==='done').length;QC.text='';S.qdraft='';const t=$('#qc_x');if(t)t.value='';if(QC.img&&QC.img.url)URL.revokeObjectURL(QC.img.url);QC.img=null;const w=$('#qc_img');if(w)w.innerHTML='';
   const src=QC.src;if(src){qcShareDone(src);QC.src=null}
   setTimeout(()=>{const R2=QC.res;if(R2===R){closeSheet();QC.res=null;QC.imgPath='';QC.imgUsed=0;render();toast(n?'✓ نُفّذ '+(n===1?'أمر واحد':n+' أمور'):'تُرك كل شيء');if(src){const nx=qcShares()[0];if(nx)setTimeout(()=>sheetQC({src:nx.id}),700)}}},n?1100:300)}}
+/* انتظر تحميل المالية حتى لو بدأه جزء آخر من التطبيق قبلنا (إصلاح v2.42: كان الالتزام لا يُضاف) */
+async function finReady(){await finLoad();for(let k=0;k<60&&FIN.loading;k++)await new Promise(r=>setTimeout(r,200));if(!FIN.loaded){await finLoad();for(let k=0;k<60&&FIN.loading;k++)await new Promise(r=>setTimeout(r,200))}return !!FIN.loaded}
 /* المشاركات النصية الواردة من اختصار iOS: تمر بالالتقاط السريع عند فتح التطبيق (v2.41) */
 const qcShares=()=>{const D=new Set(PREFS.qcDone||[]);return S.items.filter(i=>i.source_app==='share'&&i.field==='صندوق الأفكار'&&i.notebook==='للفرز'&&!D.has(i.id)&&String(i.text||'').trim()).sort((a,b)=>(a.created||0)-(b.created||0))};
 function qcShareDone(id){PREFS.qcDone=(PREFS.qcDone||[]).filter(x=>x!==id).concat([id]).slice(-400);try{prefsSave()}catch(e){}}
@@ -114,7 +116,7 @@ function qcRaw(){const t=$('#qc_x');QC.text=(t?t.value:QC.text||'').trim();if(!Q
  QC.res=[{k:'note',t:QC.text?autoTitle(QC.text):'صورة',body:QC.text||'صورة من الالتقاط السريع',why:''}];qcExec(0).then(ok=>{if(ok)qcAfter()})}
 
 /* بعد فتح المالية لالتزام معلّق: تُحمَّل المالية وتعود بطاقات الالتقاط كما كانت */
-{const _vo=vaultOpen;vaultOpen=function(){const r=_vo.apply(this,arguments);if(QC.pend!=null&&QC.res){const i=QC.pend;QC.pend=null;setTimeout(async()=>{try{await finLoad()}catch(e){}sheetQC();qcWireRes();if(await qcExec(i))qcAfter();else qcPaint()},350)}return r}}
+{const _vo=vaultOpen;vaultOpen=function(){const r=_vo.apply(this,arguments);if(QC.pend!=null&&QC.res){const i=QC.pend;QC.pend=null;setTimeout(async()=>{try{await finReady()}catch(e){}sheetQC();qcWireRes();if(await qcExec(i))qcAfter();else qcPaint()},350)}return r}}
 
 /* الصوت عبر المسجّل الموحد */
 Object.assign(A,{

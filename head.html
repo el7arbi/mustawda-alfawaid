@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="معين المعرفة">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F5F3EF;--surface:#fff;--surface2:#FAF8F5;--ink:#16151A;--muted:#6B6775;--line:#E8E4DD;--primary:#4338CA;--primary-ink:#fff;--soft:#EEEDFB;--accent:#E8590C;--ok:#15803D;--danger:#B91C1C;--shadow:0 1px 2px rgba(22,21,26,.05),0 8px 24px rgba(22,21,26,.06);--r:18px;--h1:#4338CA;--h2:#6D5EF5;--h3:#8F6BFF;--glow:rgba(67,56,202,.3);--hero-ink:#fff}
 [data-theme=dark]{--bg:#0E0D12;--surface:#17161D;--surface2:#1D1B25;--ink:#F2F0F7;--muted:#A19DAD;--line:#2A2833;--primary:#8B83FF;--primary-ink:#0E0D12;--soft:#232042;--accent:#FF8A4C;--ok:#4ADE80;--danger:#F87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
@@ -1213,6 +1213,39 @@ html[data-skin=ed] .qck,html[data-skin=ed] .qcim img{border-radius:0}
 html[data-skin=ink] .qcsh{background:#F4EAD3;border-color:#C9B48A}html[data-skin=ink] .qcshg{color:#8E2A1C}html[data-skin=ed] .qcsh{border-radius:0}
 .card.pubf>.ph{cursor:pointer;user-select:none;margin-bottom:0}.card.pubf.open>.ph{margin-bottom:10px}.card.pubf:not(.open)>*:not(.ph){display:none!important}.card.pubf{padding-top:12px;padding-bottom:12px}
 .pfch{font-size:18px;line-height:1;color:var(--muted);transition:transform .2s;display:inline-block}.card.pubf.open .pfch{transform:rotate(180deg)}.card.pubf .pst{margin-inline-start:auto}
+/* «تحرير» بالأسلوب الصحفي (اختيار يحيى، v2.42): أبيض، وفواصل أفقية، وعناوين بأميري، ولون أحمر */
+html[data-skin=ed] body,html[data-skin=ed] input,html[data-skin=ed] textarea,html[data-skin=ed] select,html[data-skin=ed] button{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+html[data-skin=ed] .hero .hd,html[data-skin=ed] .hello b,html[data-skin=ed] .sheet h2,html[data-skin=ed] .sheet h3{font-family:'Noto Naskh Arabic',serif}
+html[data-skin=ed][data-pal][data-theme]{--bg:#FFFFFF;--surface:#FFFFFF;--surface2:#F5F4F1;--ink:#111111;--muted:#5A5A5A;--line:#111111;--primary:#111111;--primary-ink:#FFFFFF;--soft:#F2F1EE;--accent:#C8102E;--r:0px;--h1:#F2F1EE;--h2:#F2F1EE;--h3:#E6E4DF;--hero-ink:#111;--shadow:none}
+html[data-skin=ed] :is(.card,.stat,.dom>div,.rel,details.c){border:0;border-top:1px solid #111;border-radius:0;box-shadow:none;background:transparent}
+html[data-skin=ed] :is(.ib,.searchbar,.f,.tool button){border:1px solid #111;border-radius:0;box-shadow:none}
+html[data-skin=ed] .chip{border:1px solid #111;border-radius:0;box-shadow:none}
+html[data-skin=ed] .chip.on{background:#111;color:#fff}
+html[data-skin=ed] .btn{border:1px solid #111;border-radius:0;box-shadow:none}
+html[data-skin=ed] .btn.s{background:#111;color:#fff}
+html[data-skin=ed] .top{background:#fff;border-bottom:3px double #111}
+html[data-skin=ed] .top h1{font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:28px}
+html[data-skin=ed] .hero{border:0;border-top:4px solid #111;border-bottom:1px solid #111;box-shadow:none;border-radius:0;background:#fff}
+html[data-skin=ed] .sec{border-bottom:0;border-top:3px solid #111;padding-top:6px;font-family:'Noto Naskh Arabic',serif;font-size:20px;color:#111}
+html[data-skin=ed] .tabs{background:#fff;border-top:3px solid #111}
+html[data-skin=ed] .tab{color:#777}html[data-skin=ed] .tab.on{color:#C8102E}
+html[data-skin=ed] .fab{background:#C8102E;color:#fff;border:0;border-radius:0;box-shadow:none}
+html[data-skin=ed] .bd{border:1px solid #111;border-radius:0;background:#fff}
+html[data-skin=ed] .sheet{border:0;border-top:4px solid #111;border-radius:0}
+html[data-skin=ed] .stat b{font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:38px;letter-spacing:0}
+html[data-skin=ed] .it .ttl{font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:21px}
+html[data-skin=ed] .card.it{box-shadow:none}
+html[data-skin=ed] :is(.tb,.tbp,.shbk,.shswb,.shqb,.swr,.favbar,.srcd>summary,.swa button,.favgh,.shhd .vwseg,.fs,.ft,.fnpv,.fa,.fgt,.emp,.skl .sk){border:1px solid #111;border-radius:0}
+html[data-skin=ed] :is(.tb.ask,.tbp.ai){background:#111;color:#fff;box-shadow:none}
+html[data-skin=ed] .hclk{border:1px solid #111;border-radius:0;box-shadow:none;background:#fff}
+html[data-skin=ed] .qcbox,html[data-skin=ed] .card.qn,html[data-skin=ed] .card.qcl{border:1px solid #111}
+html[data-skin=ed] .qcc{border:1px solid #111;border-top:3px solid #111}
+html[data-skin=ed] .qmic,html[data-skin=ed] .qcam,html[data-skin=ed] .qclx{border-radius:0;border-color:#111}
+html[data-skin=ed] .card.pubf,html[data-skin=ed] .card.pub,html[data-skin=ed] .card.pubimg{border:1px solid #111}
+html[data-skin=ed] .sheet .card{border:1px solid #111}
+html[data-skin=ed] .setrow{border-radius:0}
+html[data-skin=ed] a,html[data-skin=ed] .lnk{color:#C8102E}
+.ntr .ntt{cursor:pointer;flex:1;min-width:0}.ntmore{display:block;font-size:11px;color:var(--primary,#0ea5e9);margin-top:2px}.ntone b{display:block;line-height:1.7}.ntone small{display:block;margin-top:4px}.ntone pre{white-space:pre-wrap;font-size:12px}
 </style>
 </head>
 <body>
