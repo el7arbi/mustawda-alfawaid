@@ -2594,8 +2594,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.42';
+const APP_VER='2.43';
 const CHLOG=[
+['2.43','24 ديسمبر 2026','زاد اليوم، واسأل عن جامعتك',['🌾 زاد اليوم في النمو الشخصي والرئيسية: قيمة من الأربعين النووية بفائدة سلوكية (9 ص)، ومقطع من الوابل الصيب (1 ظ)، وذكر ودعاء من الصحيحين (4 ع)، وأذكار الليل (9 م)، بإشعار في كل وقت','🔀 منوّع لا يتكرر حتى تكتمل دورته، ويوم الجمعة الصلاة على النبي ﷺ، وزر «غيره»، ورابط شرح ابن عثيمين لكل حديث، وزر «للنشر»','🔎 اسأل عن جامعتك: شريط في صفحة الدراسة يبحث في المواقع الرسمية لجامعة العين وجامعة القاهرة ويجيب بالمصادر والمواعيد']],
 ['2.42','24 ديسمبر 2026','تحرير صحفي ووضع ليلي، وتنبيهات تُدار',['📰 تصميم «تحرير» الجديد: أبيض وفواصل صحفية، وفحمي محروق بدل الأسود، وعناوين بنوتو نسخ ونص بآي بي إم بلكس','🌙 وضع ليلي في «تحرير»: زر القمر يبدّل بين النهاري والليلي مباشرة','🪶 الريشة أكبر وفحمية وتتحرك كما في كوكبة، ومربع الرئيسية برمادي قمري خفيف، والأيقونات فحمية بلمسة حمراء، والزر الرئيسي دائري','🔔 كل تنبيه يُفتح ببطاقة: اذهب إلى مكانه، أو تمّ واحذفه، أو ذكّرني لاحقاً، مع إخفاء بنود المتابعة أسبوعاً','🎨 زر القمر في الكُنّاشة وكوكبة يفتح مبدّل المظهر السريع','✍️ منشور اليوم: صورة البطاقة تتبع التعديلات، ونص البطاقة قابل للتحرير، وخيارات استبعاد المنشور أو تأجيله','🗂 بطاقات المنصات في صفحة النشر مطوية، وتُفتح المطلوبة وحدها','🛠 إصلاح: الالتزام المالي من الالتقاط السريع صار يُضاف حتى لو كانت المالية تُحمَّل']],
 ['2.41','24 ديسمبر 2026','المشاركات تمر بالالتقاط السريع',['📲 ما تشاركه من تيليجرام أو غيره بالاختصار يظهر في الرئيسية في بطاقة «وصل من المشاركة»، فتضغطها فيفهمه الذكاء ويعرض بطاقات التأكيد: موعد، مهمة، التزام، فائدة…','📝 إن حفظته ملاحظة أو فائدة نُقل المنشور نفسه إلى صندوق الالتقاط مع اقتراح مكانه، وإن جعلته موعداً أو مهمة بقي الأصل في «للفرز» ولا يُعرض عليك مرة أخرى','➡️ بعد الانتهاء من مشاركة يُفتح ما بعدها تلقائياً، و«تجاهل» يكفي لتخطيها']],
  ['2.40','24 ديسمبر 2026','⚡ الالتقاط السريع',['⚡ زر ＋ ومربع الرئيسية يفتحان «الالتقاط السريع»: اكتب أو تكلّم أو صوّر ما يجول في ذهنك كيفما كان','✨ يفهمه الذكاء ويقسمه أموراً: مهمة، تذكير، موعد، التزام مالي، مصروف، دخل، فائدة، فكرة، خاطرة، ملخص، ملاحظة، ولكل أمر بطاقة تأكيد تعدّل فيها النوع والعنوان والتاريخ والمبلغ ثم تضغط «نفّذ» أو «نفّذ الكل»','📅 التذكير والموعد إلى تقويمك بتنبيه، والمهمة إلى «المهام»، والالتزام إلى المالية بعد فتح قفلها، والمصروف والدخل إلى «حركات للمراجعة»، وما سوى ذلك إلى صندوق الالتقاط مع اقتراح مكانه في المكتبة','🎙 الكلام يُفرَّغ نصاً ثم يُفهم، ولا يُحتفظ بالتسجيل المؤقت. والصورة تُقرأ وتُرفق بالملاحظة إن حُفظت ملاحظة','✍️ المحرر الكامل باقٍ برابط داخل الالتقاط، وفي المالية يبقى زر ＋ لإضافتها الخاصة']],
@@ -7921,7 +7922,7 @@ function growPush2(out,now){try{const G=grSt(),C=G.cfg,at=(t,hm)=>{const [h,m]=S
   G.habits.filter(h=>!h.arch&&h.at&&grDue(h,t)&&!(L.h||{})[h.id]).forEach(h=>{const a=at(t,h.at);if(a<now-600e3)return;out.push({k:'c:gr:hb:'+h.id+':'+d,cat:'imp',at:a,exp:pushAt(t,23,59),t:(h.ic||'🔁')+' '+h.t,b:h.tiny?'ابدأ بالنسخة الصغيرة: '+h.tiny:'حان وقت عادتك',u:'/?go=grow'})})}
 }catch(e){}}
 {const _gp=growPush;growPush=function(out,now){_gp(out,now);growPush2(out,now)}}
-/* ورد اليوم (v2.43): أربعة أوقات في اليوم من النمو الشخصي.
+/* زاد اليوم (v2.43): أربعة أوقات في اليوم من النمو الشخصي.
    9 ص قيمة سلوكية من الأربعين النووية، 1 ظ مقطع من «الوابل الصيب» بالترتيب، 4 ع ذكر أو دعاء من الصحيحين، 9 م ذكر المساء والنوم.
    النصوص في data/wird.json، منقولة من المكتبة الشاملة ومطابقة لها، والفوائد السلوكية من صياغة التطبيق. */
 const WIRD={d:null,p:null};
@@ -7958,21 +7959,21 @@ function wirdNow(t){t=t||Date.now();const d=new Date(t),mins=d.getHours()*60+d.g
 function wirdBody(it,full){const long=!full&&it.x.length>520;
  return `${it.ty==='q'?`<div class="wdh ${!full&&it.x.length>420?'wdx cut':''}">${esc(it.x)}</div>${!full&&it.x.length>420?`<button type="button" class="lnk wdmore" data-act="wd_open" data-k="${it.k}">اقرأ الحديث كاملاً ›</button>`:''}<small class="wdr">${esc(it.r)}</small><div class="wdv"><b>🌿 الفائدة</b><p>${esc(it.v)}</p><b>✅ تطبيق اليوم</b><p>${esc(it.a)}</p></div>${it.u?`<a class="wdlk" href="${esc(it.u)}" target="_blank" rel="noopener">📖 اقرأ شرح ابن عثيمين لهذا الحديث ›</a>`:''}`
   :`<div class="wdx ${long?'cut':''}">${esc(it.x)}</div>${long?`<button type="button" class="lnk wdmore" data-act="wd_open" data-k="${it.k}">اقرأ المقطع كاملاً ›</button>`:''}<small class="wdr">${esc(it.r)}</small>`}`}
-function wirdCard(){const W=wirdCfg();if(!W.on)return '';wirdLoad();if(!WIRD.d){wirdLoad().then(d=>{if(d&&(S.tab==='grow'||S.tab==='home'))render()});return `<div class="card wird"><b>🕯 ورد اليوم</b><small class="muted">يُحمَّل…</small></div>`}
+function wirdCard(){const W=wirdCfg();if(!W.on)return '';wirdLoad();if(!WIRD.d){wirdLoad().then(d=>{if(d&&(S.tab==='grow'||S.tab==='home'))render()});return `<div class="card wird"><b>🌾 زاد اليوم</b><small class="muted">يُحمَّل…</small></div>`}
  S.wdAlt=S.wdAlt||{};const k=S.wdK&&WIRD_SL.some(s=>s[0]===S.wdK)?S.wdK:wirdNow(),it=wirdItem(k,Date.now(),S.wdAlt[k]),rd=(W.read[ymd(Date.now())]||{});
- return `<div class="card wird"><div class="wdhd"><b>🕯 ورد اليوم</b><button class="ib" data-act="wd_cfg" aria-label="إعدادات الورد">${ic('gear')}</button></div>
+ return `<div class="card wird"><div class="wdhd"><b>🌾 زاد اليوم</b><button class="ib" data-act="wd_cfg" aria-label="إعدادات زاد اليوم">${ic('gear')}</button></div>
  <div class="chips wdsl">${WIRD_SL.map(s=>`<button type="button" class="chip ${s[0]===k?'on':''}" data-act="wd_k" data-k="${s[0]}">${s[2]} ${esc(s[3])}${rd[s[0]]?' ✓':''}<small>${esc(wirdT(s[0]))}</small></button>`).join('')}</div>
  <b class="wdt">${esc(it.t)}</b>${wirdBody(it,false)}
  <div class="row wdac"><button class="btn s" data-act="wd_read" data-k="${k}">${rd[k]?'✓ قرأته':'قرأته'}</button><button class="btn g" data-act="wd_pub" data-k="${k}">📣 للنشر</button><button class="btn g" data-act="wd_alt" data-k="${k}" aria-label="غيره">🔀</button><button class="btn g" data-act="wd_cp" data-k="${k}">📋</button></div></div>`}
 function wirdHome(sm){const W=wirdCfg();if(!W.on)return '';wirdLoad();if(!WIRD.d)return '';const k=wirdNow(),it=wirdItem(k,Date.now()),s=WIRD_SL.find(x=>x[0]===k);
  const sn=(it.ty==='q'?it.v:it.x).replace(/\s+/g,' ');return `<button class="card wdhome" data-act="wd_open" data-k="${k}"><span class="wdhi">${s[2]}</span><span class="wdhb"><small>${esc(s[3])} · ${esc(wirdT(k))}</small><b>${esc(it.t)}</b>${sm?'':`<span>${esc(sn.slice(0,140))}${sn.length>140?'…':''}</span>`}</span><span class="sech">${ic('chev')}</span></button>`}
-function sheetWird(k){wirdLoad().then(()=>{if(!WIRD.d){toast('تعذّر تحميل الورد');return}k=WIRD_SL.some(s=>s[0]===k)?k:wirdNow();S.wdAlt=S.wdAlt||{};const it=wirdItem(k,Date.now(),S.wdAlt[k]),s=WIRD_SL.find(x=>x[0]===k),rd=(wirdCfg().read[ymd(Date.now())]||{});
+function sheetWird(k){wirdLoad().then(()=>{if(!WIRD.d){toast('تعذّر تحميل زاد اليوم');return}k=WIRD_SL.some(s=>s[0]===k)?k:wirdNow();S.wdAlt=S.wdAlt||{};const it=wirdItem(k,Date.now(),S.wdAlt[k]),s=WIRD_SL.find(x=>x[0]===k),rd=(wirdCfg().read[ymd(Date.now())]||{});
  openSheet(`<div class="hd"><h2>${s[2]} ${esc(s[3])}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card wird"><b class="wdt">${esc(it.t)}</b>${wirdBody(it,true)}<small class="muted" style="display:block;margin-top:8px">${esc(it.src||'')}${it.more?'<br>'+esc(it.more):''}</small></div>
  <div class="row wdac"><button class="btn s" data-act="wd_read" data-k="${k}">${rd[k]?'✓ قرأته':'قرأته'}</button><button class="btn g" data-act="wd_pub" data-k="${k}">📣 أضفه للنشر</button><button class="btn g" data-act="wd_alt" data-k="${k}" data-sh="1">🔀 غيره</button><button class="btn g" data-act="wd_cp" data-k="${k}">📋 انسخ</button></div>`)})}
 function sheetWirdCfg(){const W=wirdCfg();
- openSheet(`<div class="hd"><h2>🕯 إعدادات الورد</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card"><label class="pchk"><input type="checkbox" id="wd_on" ${W.on?'checked':''}> اعرض ورد اليوم في النمو الشخصي والرئيسية</label>
+ openSheet(`<div class="hd"><h2>🌾 إعدادات زاد اليوم</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><label class="pchk"><input type="checkbox" id="wd_on" ${W.on?'checked':''}> اعرض زاد اليوم في النمو الشخصي والرئيسية</label>
  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="wd_push" ${W.push?'checked':''}> أرسل إشعاراً في كل وقت</label></div>
  <div class="card"><b>الأوقات</b>${WIRD_SL.map(s=>`<label class="l">${s[2]} ${esc(s[3])}</label><input id="wd_t_${s[0]}" type="time" class="f" value="${esc(wirdT(s[0]))}">`).join('')}</div>
  <p class="spnote">القيمة من «الأربعين النووية» مع فائدة سلوكية من صياغة التطبيق، والمقطع من «الوابل الصيب» لابن القيم، والأذكار من الصحيحين. تأتي منوّعة لا بالترتيب، ولا يتكرر شيء حتى تمر المجموعة كلها، ويوم الجمعة يكون ذكر العصر الصلاة على النبي ﷺ. و«🔀 غيره» يعرض غيره في الحال. كلها منقولة من المكتبة الشاملة ومطابقة لنصها.</p>
@@ -7983,11 +7984,11 @@ Object.assign(A,{
  wd_alt:d=>{S.wdAlt=S.wdAlt||{};S.wdAlt[d.k]=(S.wdAlt[d.k]||0)+1;if(d.sh)sheetWird(d.k);else{S.wdK=d.k;render()}},
  wd_open:d=>sheetWird(d.k),
  wd_cfg:()=>sheetWirdCfg(),
- wd_cfgok:()=>{const W=wirdCfg();W.on=$('#wd_on').checked;W.push=$('#wd_push').checked;WIRD_SL.forEach(s=>{const v=($('#wd_t_'+s[0])||{}).value;if(v)W.t[s[0]]=v});prefsSave();closeSheet();render();try{pushSync()}catch(e){}toast('✓ حُفظت إعدادات الورد')},
+ wd_cfgok:()=>{const W=wirdCfg();W.on=$('#wd_on').checked;W.push=$('#wd_push').checked;WIRD_SL.forEach(s=>{const v=($('#wd_t_'+s[0])||{}).value;if(v)W.t[s[0]]=v});prefsSave();closeSheet();render();try{pushSync()}catch(e){}toast('✓ حُفظت إعدادات زاد اليوم')},
  wd_read:d=>{const W=wirdCfg(),k=ymd(Date.now());W.read[k]=W.read[k]||{};W.read[k][d.k]=W.read[k][d.k]?0:1;const ks=Object.keys(W.read).sort();while(ks.length>60)delete W.read[ks.shift()];prefsSave();if($('#sheet.on'))sheetWird(d.k);render()},
  wd_cp:async d=>{const it=wirdItem(d.k,Date.now(),(S.wdAlt||{})[d.k]);if(!it)return;try{await navigator.clipboard.writeText(wirdTxt(it));toast('✓ نُسخ')}catch(e){toast('تعذّر النسخ')}},
  wd_pub:d=>{const it=wirdItem(d.k,Date.now(),(S.wdAlt||{})[d.k]);if(!it)return;const text=it.ty==='q'?`${it.x}\n${it.r}\n\n${it.v}`:`${it.x}\n${it.r}`;
-  const ttl=it.ty==='q'?it.v.split(/[،:.]/)[0].slice(0,80):it.t.replace(/\s*\(\d+\)$/,'');let x=S.items.find(i=>i.source_app==='wird'&&i.text===text);if(!x){x=fix({title:ttl,text,field:'الشريعة الإسلامية',notebook:'الورد اليومي',topic:it.ty==='w'?'الوابل الصيب':it.ty==='q'?'الأربعون النووية':'الأذكار والأدعية',source_app:'wird',source:it.ty==='w'?'الوابل الصيب':it.ty==='q'?'الأربعون النووية':'',author:it.ty==='w'?'ابن قيم الجوزية':it.ty==='q'?'النووي':''});S.items.push(x);save()}
+  const ttl=it.ty==='q'?it.v.split(/[،:.]/)[0].slice(0,80):it.t.replace(/\s*\(\d+\)$/,'');let x=S.items.find(i=>i.source_app==='wird'&&i.text===text);if(!x){x=fix({title:ttl,text,field:'الشريعة الإسلامية',notebook:'الزاد اليومي',topic:it.ty==='w'?'الوابل الصيب':it.ty==='q'?'الأربعون النووية':'الأذكار والأدعية',source_app:'wird',source:it.ty==='w'?'الوابل الصيب':it.ty==='q'?'الأربعون النووية':'',author:it.ty==='w'?'ابن قيم الجوزية':it.ty==='q'?'النووي':''});S.items.push(x);save()}
   closeSheet();setTimeout(()=>sheetPub(x.id),250)}});
 /* الإشعارات: أربعة في اليوم لثلاثة أيام قادمة (فئة «المهم فقط») */
 function wirdPush(out,now){try{const W=wirdCfg();if(!W.on||!W.push||!WIRD.d)return;
@@ -7996,7 +7997,7 @@ function wirdPush(out,now){try{const W=wirdCfg();if(!W.on||!W.push||!WIRD.d)retu
 {const _gp=growPush;growPush=function(out,now){_gp(out,now);wirdPush(out,now)}}
 {const _pg=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(/^wird/.test(g)){S.grSec='';A.tab({t:'grow'});setTimeout(()=>sheetWird(g.slice(4)),450);return}return _pg(u)}}
 /* بطاقة في الرئيسية وفي لوحة النمو الشخصي */
-HB.splice(2,0,['wird','🕯 ورد اليوم']);
+HB.splice(2,0,['wird','🌾 زاد اليوم']);
 {const _hb=hbBody;hbBody=function(k,d,sm){return k==='wird'?wirdHome(sm):_hb(k,d,sm)}}
 {const _gd=grDash;grDash=function(){const h=_gd();const i=h.indexOf('</div>',h.indexOf('class="card grhero"'));if(i<0)return h;let j=h.indexOf('<div class="card',i);if(j<0)j=i;return h.slice(0,j)+wirdCard()+h.slice(j)}}
 setTimeout(()=>{wirdLoad()},1500);
