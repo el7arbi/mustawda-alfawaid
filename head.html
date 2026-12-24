@@ -1245,9 +1245,11 @@ html[data-skin=ed] .card.pubf,html[data-skin=ed] .card.pub,html[data-skin=ed] .c
 html[data-skin=ed] .sheet .card{border:1px solid #111}
 html[data-skin=ed] .setrow{border-radius:0}
 html[data-skin=ed] a,html[data-skin=ed] .lnk{color:#C8102E}
-html[data-skin=ed] h1.brand.bh .qlogo{width:58px!important;height:46px!important}
-html[data-skin=ed] #top h1.brand.lng{font-size:clamp(17px,4.8vw,21px)!important;font-family:'Noto Naskh Arabic',serif;font-weight:700}
-html[data-skin=ed] .qlogo .qimg{animation:none!important;filter:brightness(0) invert(.12)!important}
+html[data-skin=ed] h1.brand.bh .qlogo{width:66px!important;height:52px!important}
+html[data-skin=ed] #top h1.brand.lng{font-size:clamp(16px,4.4vw,19px)!important;font-family:'Noto Naskh Arabic',serif;font-weight:700}
+html[data-skin=ed] .qlogo .qimg{animation:qglowEd 5.5s ease-in-out infinite!important;filter:brightness(0) invert(.12) drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+@keyframes qglowEd{0%,100%{filter:brightness(0) invert(.12) drop-shadow(0 1px 1px rgba(0,0,0,.18));transform:translateY(0) rotate(0)}35%{filter:brightness(0) invert(.12) drop-shadow(0 2px 5px rgba(0,0,0,.28));transform:translateY(-1.5px) rotate(-2deg)}70%{filter:brightness(0) invert(.12) drop-shadow(0 1px 3px rgba(200,16,46,.22));transform:translateY(.5px) rotate(1deg)}}
+@media (prefers-reduced-motion:reduce){html[data-skin=ed] .qlogo .qimg{animation:none!important}}
 html[data-skin=ed] .hero{background:linear-gradient(160deg,#F7F7F5 0%,#ECECE9 100%)}
 html[data-skin=ed] .hero .hclk{background:#fff}
 html[data-skin=ed] .setver,html[data-skin=ed] .setrow,html[data-skin=ed] .sheet .card{border-radius:0!important}
