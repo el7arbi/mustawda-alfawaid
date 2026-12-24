@@ -172,6 +172,7 @@ const IC={wallet:'<path d="M4 7a2 2 0 0 1 2-2h11a1 1 0 0 1 1 1v2"/><path d="M4 7
  md:'<path d="M4 17V7l4 5 4-5v10M17 7v10M14.5 14.5 17 17l2.5-2.5"/>',
  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
  cloud:'<path d="M7 18a4 4 0 0 1-.6-7.9A5.5 5.5 0 0 1 17 9.5a4.2 4.2 0 0 1 .5 8.5z"/>',
+ sun:'<circle cx="12" cy="12" r="4.6"/><rect x="19.20" y="10.00" width="2" height="4" rx="1" transform="rotate(90 20.20 12.00)"/><rect x="16.80" y="15.80" width="2" height="4" rx="1" transform="rotate(135 17.80 17.80)"/><rect x="11.00" y="18.20" width="2" height="4" rx="1" transform="rotate(180 12.00 20.20)"/><rect x="5.20" y="15.80" width="2" height="4" rx="1" transform="rotate(225 6.20 17.80)"/><rect x="2.80" y="10.00" width="2" height="4" rx="1" transform="rotate(270 3.80 12.00)"/><rect x="5.20" y="4.20" width="2" height="4" rx="1" transform="rotate(315 6.20 6.20)"/><rect x="11.00" y="1.80" width="2" height="4" rx="1" transform="rotate(360 12.00 3.80)"/><rect x="16.80" y="4.20" width="2" height="4" rx="1" transform="rotate(405 17.80 6.20)"/>',
  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
@@ -202,7 +203,7 @@ let _pt=null,IDB_OK=false;
 function persistLocal(arr){const a=(arr||S.items).filter(i=>!isVault(i));clearTimeout(_pt);_pt=setTimeout(async()=>{try{await IDBK.set(KEY,JSON.parse(JSON.stringify(a)));IDB_OK=true;try{localStorage.removeItem(KEY)}catch(e){}}catch(e){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(x){}}},350)}
 async function loadIDB(){try{const d=await IDBK.get(KEY);if(Array.isArray(d)&&d.length){IDB_OK=true;const all=d.map(fix);VAULT.items=VAULT.items.concat(all.filter(isVault));S.items=all.filter(i=>!isVault(i))}else if(S.items.length)persistLocal()}catch(e){}}
 loadLocal();
-document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';
+document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';if(localStorage.getItem('edDark')==='1')document.documentElement.dataset.edn='1';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
 document.documentElement.dataset.theme=S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'');
 /* ---------- time-of-day looks for cosmos: day / dusk / night ---------- */
@@ -447,3 +448,7 @@ function matches(i){
  if(S.topicF&&!(i.topic===S.topicF||i.topic.startsWith(S.topicF+' >')||i.topic.startsWith(S.topicF+'>')))return false;
  if(S.q){const n=norm([i.text,i.source,i.author,i.topic,i.tags,i.subj,i.form,i.field,i.notebook,i.type].join(' '));return norm(S.q).split(/\s+/).every(w=>n.includes(w))}
  return true}
+
+/* الوضع الليلي في «تحرير صحفي» (v2.42) */
+const edDark=()=>document.documentElement.dataset.edn==='1';
+function edDarkSet(on){const h=document.documentElement;if(on)h.dataset.edn='1';else delete h.dataset.edn;try{localStorage.setItem('edDark',on?'1':'0')}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m&&h.dataset.skin==='ed')m.content=on?'#121212':'#FFFFFF';const b=document.querySelector('#top [data-act=theme]');if(b){b.innerHTML=ic(on?'sun':'moon');b.setAttribute('aria-label',on?'الوضع النهاري':'الوضع الليلي')}}
