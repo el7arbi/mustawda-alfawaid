@@ -76,7 +76,7 @@ function sheetLpEp(pid,n){const p=lpGet(pid);if(!p)return;const e=lpEps(p).find(
  <input id="lp_nt" class="f" placeholder="ملاحظة قصيرة عن موضع التوقف (اختيارية)" value="${esc(e.nt||'')}">
  <div class="card lpnotes"><div class="grct"><b>📝 أهم النقاط</b><small class="muted">كل نقطة فائدة في مجلد البرنامج بالمكتبة</small></div>
   ${N.map(x=>`<div class="lpnote">${x.lp.at!=null?`<button class="lptm" data-act="lp_seek" data-s="${x.lp.at}"><bdi dir="ltr">${lpT(x.lp.at)}</bdi></button>`:''}<span>${esc(x.text)}</span><button class="ib" data-act="lp_ndel" data-id="${x.id}" data-p="${pid}" data-n="${n}" aria-label="احذف">${ic('x')}</button></div>`).join('')||'<small class="muted">لم تدوّن نقطة بعد.</small>'}
-  <textarea id="lp_pt" class="f" rows="2" placeholder="اكتب نقطة… وتُحفظ فائدةً موثّقة بالبرنامج والمحاضرة والدقيقة"></textarea>
+  ${N.length?`<button type="button" class="lnk lpxgo" data-act="lp_x" data-id="${pid}" data-n="${n}">↗ اجعل بعضها فوائد مستقلة في تخصصاتها</button>`:''}<textarea id="lp_pt" class="f" rows="2" placeholder="اكتب نقطة… وتُحفظ فائدةً موثّقة بالبرنامج والمحاضرة والدقيقة"></textarea>
   <div class="row" style="gap:6px"><button class="btn g" data-act="lp_tm">⏱ الوقت الحالي</button><span style="flex:1"></span><button class="btn" data-act="lp_padd" data-id="${pid}" data-n="${n}">＋ احفظ النقطة</button></div></div>
  <div class="card"><b>✨ الذكاء</b><div class="row lpai"><button class="btn g" data-act="lp_sum" data-id="${pid}" data-n="${n}">لخّص نقاطي</button><button class="btn g" data-act="lp_txo">لخّص من نص مفرّغ</button>${e.au&&L.feed?`<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="feed">🎙 فرّغ الحلقة ولخّصها</button>`:''}<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="file">🎧 أرفق ملفاً صوتياً</button>${lpTxOf(pid,n)?`<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="saved">📄 من النص المفرّغ المحفوظ</button>`:''}</div>
   ${S.lpPick&&S.lpPick.pid===pid&&+S.lpPick.n===+n?`<div class="lpmodes"><small class="muted">${S.lpPick.w==='saved'?'ماذا تريد من النص المحفوظ؟':'اختر نوع الناتج قبل التفريغ، كما في «المحاضرات»'}</small>${Object.entries(LC_MODE).filter(([k])=>S.lpPick.w!=='saved'||k!=='raw').map(([k,v])=>`<button class="lpmode" data-act="lp_mgo" data-id="${pid}" data-n="${n}" data-m="${k}"><span>${v[0]}</span><span><b>${esc(v[1])}</b><small>${esc(v[2])}</small></span></button>`).join('')}</div>`:''}<input type="file" id="lp_af" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.mp4" style="display:none">
@@ -171,14 +171,14 @@ Object.assign(A,{
   const add=o=>{const x=fix(Object.assign({type:'محاضرة',field:LP_LIB,notebook:LP_CRS,topic:tp,source:src},o));S.items.unshift(x)};
   add({text:String(R.lec.summary||''),title:LC_MODE[R.mode][1]+': '+et,degree:'مولّدة بالذكاء',icon:LC_MODE[R.mode][0],lp:{k:'note',pid:p.id,ep:e.n,at:null,sum:1}});
   (R.lec.fawaid||[]).forEach(f=>add({text:String(f.x||''),title:String(f.t||'').replace(/^📌\s*/,''),degree:'مولّدة بالذكاء',icon:f.mk?'📌':'💡',lp:{k:'note',pid:p.id,ep:e.n,at:null,fw:1}}));
-  save();S.lpSum=null;toast('✓ حُفظ في مجلد «'+lpEpLbl(p,e)+'»');sheetLpEp(p.id,e.n)},
+  save();S.lpSum=null;toast('✓ حُفظ في مجلد «'+lpEpLbl(p,e)+'». ويمكنك جعل بعض فوائده مستقلة في تخصصاتها');S.lpX=null;sheetLpX(p.id,e.n)},
  lp_aud:d=>{const f=$('#lp_af');if(!f)return;f.onchange=()=>{const x=f.files&&f.files[0];if(x)lpAudio(d.id,d.n,x)};f.click()},
  lp_psum:async d=>{const p=lpGet(d.id);if(!p)return;const pts=lpNotes(p.id).map(x=>(x.lp.ep?'['+x.lp.ep+'] ':'')+x.text);if(!pts.length){toast('لا نقاط مدوّنة في هذا البرنامج بعد');return}S.lpSum={pid:p.id,ep:null,busy:1};render();
   try{const r=await aiJ('lpsum',{prog:p.title,sh:lpSecOf(p),pts});S.lpSum={pid:p.id,ep:null,r}}catch(x){S.lpSum=null;toast('تعذّر التلخيص: '+(x.message||x))}render()},
  lp_sumsave:()=>{const R=S.lpSum;if(!R||!R.r)return;const p=lpGet(R.pid);if(!p)return;const e=R.ep!=null?lpEps(p).find(x=>+x.n===+R.ep):null,r=R.r;
   const txt=[r.sum,(r.pts||[]).map(x=>'• '+x).join('\n'),(r.terms||[]).length?'المصطلحات:\n'+r.terms.map(x=>'• '+x.t+': '+x.d).join('\n'):''].filter(Boolean).join('\n\n');
   const x=fix({text:txt,title:'ملخص: '+(e?(e.t||('المحاضرة '+e.n)):p.title),type:'محاضرة',degree:'مولّدة بالذكاء',field:LP_LIB,notebook:LP_CRS,topic:e?lpNoteTopic(p,e):p.topic,source:p.title+(e?' — '+(e.t||('المحاضرة '+e.n)):''),icon:'✨',lp:{k:'note',pid:p.id,ep:e?e.n:0,at:null,sum:1}});
-  S.items.unshift(x);save();S.lpSum=null;toast('✓ حُفظ الملخص في المكتبة');if(e&&$('#lp_pt'))sheetLpEp(p.id,e.n);else render()},
+  S.items.unshift(x);save();S.lpSum=null;toast('✓ حُفظ الملخص في المكتبة');if(e&&$('#lp_pt')){S.lpX=null;sheetLpX(p.id,e.n)}else render()},
  lp_lib:d=>{const p=lpGet(d.id);if(!p)return;if(typeof libFrom==="function")libFrom();S.tab='lib';S.fieldF=LP_LIB;S.nbF=LP_CRS;S.topicF=p.topic;render();window.scrollTo(0,0)},
  lp_go:d=>{closeSheet();S.tab='learn';S.lnSec='prog';S.lpId=d.id;render();window.scrollTo(0,0)}});
 /* ——— الإدراج في التعلّم والقائمة والرئيسية والمكتبة والإشعارات ——— */
@@ -275,3 +275,28 @@ function lpDash(p){const S2=lpStats(p),L=p.lp,live=L.kind==='live',mx=Math.max(1
 {const _pg=lpPage;lpPage=function(p){let h=_pg(p);const a=h.indexOf('<div class="card">');const b=a>=0?h.indexOf('<div class="card lpeps">',a):-1;if(a<0||b<0)return lpDash(p)+h;
  const top=h.slice(a,b),btn=(top.match(/<button class="btn w"[\s\S]*?<\/button>/)||[''])[0],path=(top.match(/<small class="muted">[\s\S]*?<\/small>/)||[''])[0];
  return h.slice(0,a)+`<div class="lppath">${path}</div>`+lpDash(p)+(btn?`<div class="lpgo2">${btn}</div>`:'')+h.slice(b)}}
+/* ——— فوائد مستقلة من ملخص المحاضرة ونقاطها (v2.49، طلب يحيى) ———
+   تختار نقاطاً من ملخص الحلقة أو فوائدها أو نقاطك، فتُصنَّف كل واحدة بميزان التصنيف نفسه في المكتبة وتُحفظ فائدةً مستقلة في مكتبتها ورفّها،
+   موثّقة بالبرنامج والحلقة ومربوطة بأصلها، ويبقى الأصل في مجلد الحلقة كما هو. */
+function lpXCands(pid,n){const C=[];lpNotes(pid,n).forEach(x=>{if(x.lp.tx)return;if(x.lp.sum){String(x.text||'').split('\n').map(l=>l.trim()).filter(l=>/^([-•*]|\d+[.)])\s+/.test(l)).forEach((l,k)=>{const t=l.replace(/^([-•*]|\d+[.)])\s+/,'').replace(/\*\*/g,'').trim();if(t.length>12)C.push({k:x.id+':'+k,o:x.id,t:'',x:t,from:'الملخص'})})}
+ else C.push({k:x.id,o:x.id,t:x.lp.fw?String(x.title||''):'',x:String(x.text||''),from:x.lp.fw?'فائدة مستخرجة':'نقطتك'})});return C}
+function sheetLpX(pid,n){const p=lpGet(pid),e=p&&lpEps(p).find(x=>+x.n===+n);if(!e)return;const X=S.lpX&&S.lpX.pid===pid&&+S.lpX.n===+n?S.lpX:(S.lpX={pid,n:+n,sel:{},res:{},busy:0});const C=lpXCands(pid,n);
+ const pl=r=>{const L=[r].concat(r.alts||[]).filter(a=>a&&a.field);return `<select class="f lpxp" data-k="">${L.map((a,i)=>`<option value="${i}">${esc(a.field+(a.notebook?' › '+a.notebook:'')+(a.topic?' › '+a.topic:''))}</option>`).join('')}<option value="keep">↩ أبقها في مجلد الحلقة فقط</option></select>${r.why?`<small class="muted">${esc(r.why)}${r.conf&&r.conf!=='high'?' · ⚠️ يحتاج قرارك':''}</small>`:''}`};
+ openSheet(`<div class="hd"><h2>↗ فوائد مستقلة</h2><button class="ib" data-act="lp_xback" data-id="${pid}" data-n="${n}">${ic('x')}</button></div>
+ <small class="muted">اختر ما يستحق أن يكون فائدة مستقلة في تخصصه. تُصنَّف كل واحدة وتُحفظ في مكتبتها ورفّها، موثّقة بـ«${esc(p.title)} — ${esc(e.t||('المحاضرة '+e.n))}»، ويبقى الأصل في مجلد الحلقة.</small>
+ ${C.length?`<div class="lpxl">${C.map(c=>{const r=X.res[c.k];return `<div class="lpxr ${X.sel[c.k]?'on':''}"><label class="lpxc"><input type="checkbox" data-k="${esc(c.k)}" class="lpxs" ${X.sel[c.k]?'checked':''}><span>${c.t?'<b>'+esc(c.t)+'</b><br>':''}${esc(c.x.slice(0,400))}<small class="muted"> · ${esc(c.from)}</small></span></label>${r?`<div class="lpxd" data-k="${esc(c.k)}">${pl(r).replace('data-k=""','data-k="'+esc(c.k)+'"')}</div>`:''}</div>`}).join('')}</div>
+ ${X.busy?`<small class="muted">✨ يصنّف ${X.busy}…</small>`:Object.keys(X.res).length?`<button class="btn w" data-act="lp_xsave" data-id="${pid}" data-n="${n}">✓ احفظها في أماكنها</button><button type="button" class="lnk" data-act="lp_xcls" data-id="${pid}" data-n="${n}">✨ أعد التصنيف للمحدد</button>`:`<button class="btn w" data-act="lp_xcls" data-id="${pid}" data-n="${n}">✨ صنّف المحدد</button>`}`:'<small class="muted">لا نقاط ولا ملخص في هذه الحلقة بعد.</small>'}`);
+ document.querySelectorAll('#sheet .lpxs').forEach(c=>c.addEventListener('change',()=>{X.sel[c.dataset.k]=c.checked;c.closest('.lpxr').classList.toggle('on',c.checked)}));
+ document.querySelectorAll('#sheet .lpxp').forEach(s=>s.addEventListener('change',()=>{const r=X.res[s.dataset.k];if(r)r.pick=s.value}))}
+Object.assign(A,{
+ lp_x:d=>{S.lpX=null;sheetLpX(d.id,d.n)},
+ lp_xback:d=>{S.lpX=null;sheetLpEp(d.id,d.n)},
+ lp_xcls:async d=>{const X=S.lpX;if(!X)return;const C=lpXCands(d.id,d.n).filter(c=>X.sel[c.k]);if(!C.length){toast('اختر نقطة واحدة على الأقل');return}
+  for(const c of C){X.busy=C.length-C.indexOf(c);sheetLpX(d.id,d.n);let r=null;try{r=await clsDecide(fix({text:c.x,title:c.t||autoTitle(c.x)}))}catch(e){}
+   X.res[c.k]=r&&r.field?Object.assign(r,{pick:'0'}):{field:'صندوق الأفكار',notebook:'للفرز',topic:'',why:S.aiOn?'لم يتضح مكانها؛ تذهب إلى «للفرز»':'الذكاء غير متاح؛ تذهب إلى «للفرز»',conf:'low',alts:[],pick:'0'}}
+  X.busy=0;sheetLpX(d.id,d.n)},
+ lp_xsave:d=>{const X=S.lpX,p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n);if(!X||!e)return;const et=e.t||((p.lp.kind==='live'?'حلقة ':'المحاضرة ')+e.n);let n=0;
+  lpXCands(d.id,d.n).filter(c=>X.sel[c.k]&&X.res[c.k]).forEach(c=>{const r=X.res[c.k];if(r.pick==='keep')return;const L=[r].concat(r.alts||[]),to=L[+r.pick||0]||r;
+   const x=fix({text:c.x,title:c.t||autoTitle(c.x),type:'محاضرة',degree:'تلخيص',field:to.field,notebook:to.notebook||'',topic:to.topic||'',source:p.title+' — '+et,icon:'💡',links:[c.o]});
+   S.items.unshift(x);const o=S.items.find(y=>y.id===c.o);if(o){o.links=[...new Set((o.links||[]).concat([x.id]))]}try{logMove(x,{f:LP_LIB,nb:LP_CRS,tp:lpNoteTopic(p,e)},{f:x.field,nb:x.notebook,tp:x.topic},'فائدة مستقلة من «'+p.title+'»')}catch(z){}n++});
+  if(!n){toast('لم يُحفظ شيء');return}save();S.lpX=null;toast('✓ حُفظت '+n+' فائدة مستقلة في أماكنها');sheetLpEp(d.id,d.n)}});
