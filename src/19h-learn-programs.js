@@ -6,11 +6,16 @@
    - البرنامج نفسه بطاقة في المكتبة (صف في fawaid)، وبياناته في العمود lp: {k:'prog', kind:'rec'|'live', url, feed, eps:[{n,t,u,au,g,d,st,at,nt,dt}], live:{wd:[],hm,rem}, last:{n,at,t}}.
    - كل نقطة من محاضرة فائدة في مجلد البرنامج: lp={k:'note', pid, ep, at}، فيجدها البحث و«اسأل مكتبتك» والمراجعة والنسخ الاحتياطي. */
 const LP_LIB='أكاديمية التعلّم الذاتي',LP_CRS='الدورات والمحاضرات',LP_BKS='الكتب والملخصات';
-const LP_SH=[['ديني','🕌'],['نفسي','🧠'],['قانوني','⚖️'],['فلسفي','🏛'],['تقني','💻'],['مهارات','🛠']];
+const LP_SH=[['ديني','🕌'],['نفسي','🧠'],['أسري','👪'],['قانوني','⚖️'],['فلسفي','🏛'],['تقني','💻'],['مهارات','🛠'],['أحمد سالم','🎓']];
 const LP_WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function lpEnsure(){let ch=false;PREFS.libs=PREFS.libs||[];if(!PREFS.libs.some(L=>L.n===LP_LIB)&&!SHELVES.some(d=>d.n===LP_LIB)){PREFS.libs.push({n:LP_LIB,e:'🎓',c:'#0EA5E9'});ch=true}
  PREFS.shelves=PREFS.shelves||{};const cur=PREFS.shelves[LP_LIB]||[];const need=[LP_CRS,LP_BKS].filter(n=>!cur.includes(n));if(need.length){PREFS.shelves[LP_LIB]=cur.concat(need);ch=true}
  PREFS.subs=PREFS.subs||{};const k=LP_LIB+'|'+LP_CRS,SL=PREFS.subs[k]=PREFS.subs[k]||[];LP_SH.forEach(([n])=>{if(!SL.includes(n)){SL.push(n);ch=true}});
+ /* v2.50: كل مجلد في الأكاديمية تحمله فائدة يُسجَّل في شجرة المجلدات، ولو نُقلت الفوائد من خارج التطبيق */
+ const KB=LP_LIB+'|'+LP_BKS,BL=PREFS.subs[KB]=PREFS.subs[KB]||[];
+ (S.items||[]).forEach(i=>{if(i.field!==LP_LIB||!i.topic)return;const seg=String(i.topic).split('>').map(x=>x.trim()).filter(Boolean);if(!seg.length)return;
+  if(i.notebook===LP_CRS){for(let j=1;j<=Math.min(2,seg.length);j++){const pth=seg.slice(0,j).join(' > ');if(!SL.includes(pth)){SL.push(pth);ch=true}}}
+  else if(i.notebook===LP_BKS){if(!BL.includes(seg[0])){BL.push(seg[0]);ch=true}}});
  if(ch){applyPrefs();prefsSave()}}
 try{SHELF_E[LP_CRS]=SHELF_E[LP_CRS]||'🎓';SHELF_E[LP_BKS]=SHELF_E[LP_BKS]||'📘'}catch(x){}
 const lpSecOf=p=>(p.lp&&p.lp.sec)||String(p.topic||'').split('>')[0].trim();
