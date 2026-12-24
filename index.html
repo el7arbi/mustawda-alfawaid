@@ -916,7 +916,7 @@ html[data-tod=night] .em,html[data-tod=dusk] .em{color:color-mix(in srgb,var(--e
 .drwgt small{font-size:11px!important;opacity:.5!important;font-weight:500!important;min-width:18px;text-align:center}
 html[data-skin=ed] .drwgt .drwgi{border-radius:0;border:1.5px solid currentColor;background:none}
 .drwgw .drwgl{padding-inline-start:10px}
-.fnmi.on{background:var(--primary);color:#fff;border-color:transparent}.fnmi.on .em{color:#fff}html[data-skin=ed] .fnmi.on{background:#2E2C2A}
+.fnmi.on{background:var(--primary);color:var(--primary-ink,#fff);border-color:transparent}.fnmi.on .em{color:var(--primary-ink,#fff)}html[data-skin=ed] .fnmi.on{background:#2E2C2A}
 .fnmi i{font-style:normal;background:#EF4444;color:#fff;font-size:11px;border-radius:9px;padding:0 6px;margin-inline-start:2px}
 .unit .unith,.unife .unith{display:flex;align-items:center;gap:12px}.unith>span:nth-child(2){flex:1}.unith b{display:block;font-size:16px}.unith small{color:var(--muted);font-size:13px}.unie{font-size:26px;line-height:0}
 .unibar{height:7px;border-radius:9px;background:color-mix(in srgb,currentColor 10%,transparent);margin:12px 0 4px;overflow:hidden}.unibar i{display:block;height:100%;background:var(--primary);border-radius:9px}
@@ -6914,7 +6914,9 @@ async function uniLogoTrimOld(){try{const P=uniProgs().filter(p=>p.logo&&!p.logo
   if(x1-x0+1<t.width-4||y1-y0+1<t.height-4){const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(t,x0,y0,c.width,c.height,0,0,c.width,c.height);p.logo=c.toDataURL('image/png')}ch=1}
  if(ch){prefsSave();render()}}catch(e){}}
 /* اسأل عن جامعتك (v2.43): شريط بحث بالذكاء في صفحة الجامعة، يبحث في المواقع الرسمية للجامعة أولاً ثم في غيرها، ويجيب بالمصادر */
-const UNI_SITES=[[/العين|al ?ain/i,['aau.ac.ae']],[/القاهرة|cairo/i,['cu.edu.eg']]];
+/* مواقع الجامعة، ثم الجهات الرسمية المنظمة للتعليم العالي في دولتها (v2.44) */
+const UNI_GOV={ae:['mohesr.gov.ae','caa.ae','adek.gov.ae','moe.gov.ae','u.ae'],eg:['mohesr.gov.eg','scu.eg','egypt.gov.eg']};
+const UNI_SITES=[[/العين|al ?ain/i,['aau.ac.ae',...UNI_GOV.ae]],[/القاهرة|cairo/i,['cu.edu.eg',...UNI_GOV.eg]]];
 function uaDomains(p){const L=[];String((p&&p.site)||'').split(/[\s,،]+/).filter(Boolean).forEach(x=>L.push(x));const n=String((p&&p.uni)||'');UNI_SITES.forEach(([re,d])=>{if(re.test(n))L.push(...d)});return [...new Set(L)]}
 function uaCtx(p){try{if(p.thesis){const d=phdOf(p);return ['طالب دكتوراه، مرحلة إعداد الرسالة',d.title?'عنوان الرسالة: '+d.title:'',d.reg?'تاريخ التسجيل: '+d.reg:'',d.sup?'المشرف: '+d.sup:''].filter(Boolean).join(' · ')}
  const tn=uniTermNow(),C=(PREFS.courses||[]).filter(c=>!c.done&&(!c.prog||c.prog===p.id)&&(!tn||!c.term||c.term===tn.t.id));

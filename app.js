@@ -5520,7 +5520,9 @@ async function uniLogoTrimOld(){try{const P=uniProgs().filter(p=>p.logo&&!p.logo
   if(x1-x0+1<t.width-4||y1-y0+1<t.height-4){const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(t,x0,y0,c.width,c.height,0,0,c.width,c.height);p.logo=c.toDataURL('image/png')}ch=1}
  if(ch){prefsSave();render()}}catch(e){}}
 /* اسأل عن جامعتك (v2.43): شريط بحث بالذكاء في صفحة الجامعة، يبحث في المواقع الرسمية للجامعة أولاً ثم في غيرها، ويجيب بالمصادر */
-const UNI_SITES=[[/العين|al ?ain/i,['aau.ac.ae']],[/القاهرة|cairo/i,['cu.edu.eg']]];
+/* مواقع الجامعة، ثم الجهات الرسمية المنظمة للتعليم العالي في دولتها (v2.44) */
+const UNI_GOV={ae:['mohesr.gov.ae','caa.ae','adek.gov.ae','moe.gov.ae','u.ae'],eg:['mohesr.gov.eg','scu.eg','egypt.gov.eg']};
+const UNI_SITES=[[/العين|al ?ain/i,['aau.ac.ae',...UNI_GOV.ae]],[/القاهرة|cairo/i,['cu.edu.eg',...UNI_GOV.eg]]];
 function uaDomains(p){const L=[];String((p&&p.site)||'').split(/[\s,،]+/).filter(Boolean).forEach(x=>L.push(x));const n=String((p&&p.uni)||'');UNI_SITES.forEach(([re,d])=>{if(re.test(n))L.push(...d)});return [...new Set(L)]}
 function uaCtx(p){try{if(p.thesis){const d=phdOf(p);return ['طالب دكتوراه، مرحلة إعداد الرسالة',d.title?'عنوان الرسالة: '+d.title:'',d.reg?'تاريخ التسجيل: '+d.reg:'',d.sup?'المشرف: '+d.sup:''].filter(Boolean).join(' · ')}
  const tn=uniTermNow(),C=(PREFS.courses||[]).filter(c=>!c.done&&(!c.prog||c.prog===p.id)&&(!tn||!c.term||c.term===tn.t.id));

@@ -669,7 +669,7 @@ const ACAL_SYS = `تقرأ صورة تقويم أكاديمي لجامعة (عر
 const UNIASK_SYS = `أنت مساعد إداري وأكاديمي لطالب جامعي عربي. يسألك عن جامعته: مواعيد، أو إجراءات، أو لوائح، أو رسوم، أو نماذج، أو جهات تواصل. ابحث في الويب ثم أجب.
 قواعد صارمة:
 - اعتمد على نتائج البحث وحدها، ولا تخترع تاريخاً أو رقماً أو إجراءً. إن لم تجد الجواب في المصادر فقل ذلك صراحة، واذكر أقرب ما وجدته والجهة التي يُسأل عنها.
-- قدّم المصادر الرسمية للجامعة وكليتها على غيرها، ونبّه إن كان المصدر قديماً أو لعام أكاديمي سابق.
+- قدّم المصادر الرسمية على غيرها: موقع الجامعة وكليتها لما يخص الجامعة، ومواقع وزارة التعليم العالي وهيئات الاعتماد والجهات الحكومية في الدولة لما يخص أنظمة التعليم العالي ومعادلة الشهادات والاعتماد. ونبّه إن كان المصدر قديماً أو لعام أكاديمي سابق.
 - اربط الجواب بحال الطالب المذكورة (البرنامج والفصل الحالي) إن أفاد ذلك، واحسب المدد من تاريخ اليوم.
 - الجواب بالعربية الفصحى الواضحة، مختصر ومباشر: الجواب أولاً في جملة أو جملتين، ثم التفاصيل في نقاط قصيرة إن لزم.
 أعد JSON فقط بهذا الشكل:
@@ -695,9 +695,9 @@ async function uniaskRun(key, sys, content, domains) {
 }
 async function uniask(key, p) {
   const q = String(p.q || '').trim().slice(0, 600); if (!q) return { status: 400, body: { error: 'اكتب سؤالك' } };
-  const domains = (Array.isArray(p.domains) ? p.domains : []).map(d => String(d).toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '')).filter(d => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)).slice(0, 6);
+  const domains = (Array.isArray(p.domains) ? p.domains : []).map(d => String(d).toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '')).filter(d => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)).slice(0, 10);
   const who = `الجامعة: ${String(p.uni || '').slice(0, 80)} · البرنامج: ${String(p.deg || '').slice(0, 60)}${p.major ? ' في ' + String(p.major).slice(0, 80) : ''}${p.college ? ' · الكلية: ' + String(p.college).slice(0, 80) : ''}`;
-  const content = `اليوم: ${String(p.today || '').slice(0, 10)}\n${who}\nحال الطالب: ${String(p.ctx || 'غير محددة').slice(0, 1200)}\n${domains.length ? 'المواقع الرسمية: ' + domains.join('، ') + '\n' : ''}السؤال: ${q}`;
+  const content = `اليوم: ${String(p.today || '').slice(0, 10)}\n${who}\nحال الطالب: ${String(p.ctx || 'غير محددة').slice(0, 1200)}\n${domains.length ? 'المواقع الرسمية (الجامعة ثم الجهات الحكومية للتعليم العالي في دولتها): ' + domains.join('، ') + '\n' : ''}السؤال: ${q}`;
   let o = await uniaskRun(key, UNIASK_SYS, content, domains);
   let wide = false;
   if (domains.length && (!o.found || !o.sources.length)) { const o2 = await uniaskRun(key, UNIASK_SYS, content + '\nلم يُعثر على الجواب في المواقع الرسمية وحدها، فابحث في غيرها من المصادر المتاحة (حسابات الجامعة الرسمية، والأخبار، والبوابات الحكومية)، ونبّه في caveat إلى أن المصدر غير رسمي إن كان كذلك.', null); if (o2.found || o2.sources.length) { o = o2; wide = true } }
