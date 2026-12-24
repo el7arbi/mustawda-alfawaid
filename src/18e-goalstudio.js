@@ -146,14 +146,14 @@ function gcCtx(kind,gid){const G=gsG(),A1=G.goals.filter(g=>g.st!=='done'&&g.st!
  if(kind==='bps'&&G.bps[0])L.push('نص «أفضل نسخة مني»:\n'+G.bps[0].t.slice(0,2500));
  return L.join('\n')}
 function gcSess(){const G=gsG();return G.coach}
-/* وضع العناية: كلمات خطر صريحة تُكتشف على الجهاز قبل الإرسال (v2.48) */
+/* وضع العناية (v2.48): إن ظهر ضيق في الكلام حاور الكوتش بلطف دون أهداف ولا أزرار ولا ختم. أُخفيت بطاقة الأرقام وتعليق التنبيهات بقرار يحيى (استعمال شخصي)، وبقيت الدوال للنسخة العامة إن بُنيت. */
 const GC_RISK=/(انتحار|انتحر|أنتحر|انتحِر|اقتل نفسي|أقتل نفسي|أؤذي نفسي|اؤذي نفسي|إيذاء نفسي|ايذاء نفسي|أجرح نفسي|لا أريد أن أعيش|لا اريد ان اعيش|ما ابي اعيش|ما أبي أعيش|أتمنى الموت|اتمنى الموت|أريد أن أموت|اريد ان اموت|أنهي حياتي|انهي حياتي|لا فائدة من حياتي|الموت أرحم|الموت ارحم)/;
 function gcRiskIn(C){const u=(C.msgs||[]).filter(m=>m.r==='u').slice(-1)[0];return !!(u&&GC_RISK.test(String(u.t||'')))}
 function gcCareOn(){const G=grSt();G.careUntil=Date.now()+3*DAY;grSave()}
 function gcSafeCard(){const n=(t,h)=>`<a class="gcsn" dir="ltr" href="tel:${h}">${t}</a>`;return `<div class="card gcsafe"><b>🤍 لست وحدك</b><p>إن كنت في خطر الآن فاتصل بالطوارئ: ${n('999','999')}</p><div class="gcsl"><span>الخط الوطني للدعم النفسي · اتصال أو واتساب</span>${n('800 4673','8004673')}</div><div class="gcsl"><span>سكينة · أبوظبي · على مدار الساعة</span>${n('800 725462','800725462')}</div><small class="muted">الأرقام داخل الإمارات. وتحدّث الآن مع إنسان تثق به: أهلك أو صديق قريب. طلب العون قوة لا ضعف.</small></div>`}
-async function gcAsk(finish){const C=gcSess();if(!C||C.busy)return;C.busy=true;if(gcRiskIn(C)){C.care=true;gcCareOn()}sheetGc();
+async function gcAsk(finish){const C=gcSess();if(!C||C.busy)return;C.busy=true;if(gcRiskIn(C))C.care=true;sheetGc();
  try{const r=await aiJ('gcoach',{kind:C.kind,gid:C.gid||'',msgs:C.msgs,ctx:gcCtx(C.kind,C.gid),today:ymd(Date.now()),finish:!!finish&&!C.care,care:!!C.care});C.busy=false;
-  if(r.care){C.care=true;gcCareOn();C.msgs.push({r:'c',t:r.say||'',say:r.say||'',q:'',opts:[],care:1});C.at=Date.now();grSave();sheetGc();return}
+  if(r.care){C.care=true;C.msgs.push({r:'c',t:r.say||'',say:r.say||'',q:'',opts:[],care:1});C.at=Date.now();grSave();sheetGc();return}
   C.stage=r.stage||C.stage||'G';C.msgs.push({r:'c',t:(r.say?r.say+'\n':'')+(r.q||''),say:r.say||'',q:r.q||'',opts:r.opts||[]});if(r.done){C.done=true;C.res={goal:r.goal||null,review:r.review||null,vis:r.vis||null,say:r.say||'',learn:r.learn||[]}}
   C.at=Date.now();grSave();sheetGc()}catch(e){C.busy=false;sheetGc();toast('تعذّر الاتصال بالكوتش: '+(e.message||e))}}
 function gcStart(kind,gid){const G=gsG();G.coach={kind,gid:gid||'',msgs:[],stage:'G',done:false,at:Date.now()};grSave();gcAsk(false)}
@@ -165,7 +165,7 @@ function sheetGc(){const C=gcSess();if(!C)return;const K=GC_K[C.kind]||GC_K.buil
   const V=C.res.vis;if(V)res=`<div class="card gcres"><b>📋 كما صاغها الكوتش</b>${V.vision?`<div class="kv"><span>الرؤية</span><span>${esc(V.vision)}</span></div>`:''}${V.mission?`<div class="kv"><span>الرسالة</span><span>${esc(V.mission)}</span></div>`:''}${(V.values||[]).map(x=>`<div class="kv"><span>${esc(x.v)}</span><span>${esc(x.b||'')}</span></div>`).join('')}${(V.roles||[]).length?`<div class="kv"><span>الأدوار</span><span>${V.roles.map(esc).join('، ')}</span></div>`:''}<button class="btn w" data-act="vs_acceptc">✓ اعتمدها في صفحة الرؤية</button></div>`;
   if(R&&R.length)res=`<div class="card gcres"><b>📋 خلاصة المتابعة</b>${R.map(r=>{const gg=grSt().goals.find(x=>x.id===r.id);return gg?`<div class="kv"><span>${esc(gg.t)}</span><span>${r.p}% · بذل ${r.best}/10${r.next?'<br>التالي: '+esc(r.next):''}</span></div>`:''}).join('')}<button class="btn w" data-act="gc_saverev">✓ احفظها في متابعة أهدافي</button></div>`}
  openSheet(`<div class="hd"><h2>🧑‍🏫 الكوتش · ${K[0]} ${K[1]}</h2><button class="ib" data-act="close">${ic('x')}</button></div>${gsGrowPills(C.stage||'G')}
- <div class="gcw" id="gc_w">${bub}${C.busy?'<div class="gcb c gcwait"><p>…</p></div>':''}</div>${C.care?gcSafeCard():''}${res}${C.done&&typeof cmPendCard==='function'?cmPendCard():''}
+ <div class="gcw" id="gc_w">${bub}${C.busy?'<div class="gcb c gcwait"><p>…</p></div>':''}</div>${res}${C.done&&typeof cmPendCard==='function'?cmPendCard():''}
  ${!C.done&&last&&!C.busy?`${(last.opts||[]).length&&!C.care?`<div class="gcopts">${last.opts.map((o,i)=>`<button type="button" class="chip" data-act="gc_opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`:''}
  <div class="gcin"><textarea id="gc_t" class="f" placeholder="اكتب جوابك…"></textarea><button class="btn" data-act="gc_send" aria-label="أرسل">${ic('chev')}</button></div>
  <div class="row gcft">${C.care?'<button type="button" class="lnk" data-act="close">أغلق الجلسة الآن</button>':'<button type="button" class="lnk" data-act="gc_fin">اختم الآن وصُغ النتيجة</button>'}<button type="button" class="lnk" data-act="gc_new" data-k="${C.kind}">↺ ابدأ من جديد</button></div>`:''}
