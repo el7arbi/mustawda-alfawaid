@@ -1553,6 +1553,20 @@ html[data-skin=ed] button.lnk{color:#C8102E}html[data-skin=ed][data-edn] button.
 .lpban{margin:0 0 12px;border-radius:18px;overflow:hidden;aspect-ratio:16/9;max-height:230px;background:var(--soft,rgba(127,127,127,.12))}.lpban img{width:100%;height:100%;object-fit:cover;display:block}
 .lpcovf{gap:8px;align-items:center;margin:2px 0 4px}.lpcovp{width:96px;height:54px;flex:0 0 96px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--soft,rgba(127,127,127,.12));font-size:22px}.lpcovp img{width:100%;height:100%;object-fit:cover;display:block}.lpcovp i{font-style:normal;opacity:.6}
 .lpx1{font-weight:700;font-size:16px}.lpfw{font-size:11px;opacity:.85;white-space:nowrap}.lppn{gap:6px;flex-wrap:wrap;margin:6px 0}.lppn .btn{flex:1}
+.lptree{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+details.lpt{border-radius:14px;background:var(--card,rgba(127,127,127,.06));border:1px solid var(--line,rgba(127,127,127,.18))}
+details.lpt>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+details.lpt>summary::-webkit-details-marker{display:none}
+details.lpt>summary::after{content:'‹';margin-inline-start:auto;font-size:18px;opacity:.55;transition:transform .2s;transform:rotate(0deg)}
+details.lpt[open]>summary::after{transform:rotate(-90deg)}
+details.lpt>summary .lptn{font-size:15px;line-height:1.35;flex:1;min-width:0}details.lpt>summary small{opacity:.65;font-size:12px;white-space:nowrap}
+.lpte{width:28px;flex:0 0 28px;text-align:center;font-size:18px}
+.lptc{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
+details.lpt.d1,details.lpt.d2,details.lpt.d3{background:transparent;border-radius:12px}
+details.lpt.d1>summary .lptn{font-size:14px}details.lpt.d2>summary .lptn,details.lpt.d3>summary .lptn{font-size:13.5px;font-weight:600}
+.lptc .lptc{padding-inline-start:8px;border-inline-start:2px solid var(--line,rgba(127,127,127,.18));margin-inline-start:12px}
+.lptl{display:flex;flex-direction:column;gap:6px}.lpt0{padding:4px 8px}
+.lptroot{background:none;border:0}.lptroot>.lptc{padding:0}
 </style>
 </head>
 <body>

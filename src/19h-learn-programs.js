@@ -373,3 +373,27 @@ Object.assign(A,{
    const x=fix({text:c.x,title:c.t||autoTitle(c.x),type:'محاضرة',degree:'تلخيص',field:to.field,notebook:to.notebook||'',topic:to.topic||'',source:p.title+' — '+et,icon:'💡',links:[c.o]});
    S.items.unshift(x);const o=S.items.find(y=>y.id===c.o);if(o){o.links=[...new Set((o.links||[]).concat([x.id]))];if(c.pi&&o.lp&&o.lp[c.pi[0]]&&o.lp[c.pi[0]][c.pi[1]])o.lp[c.pi[0]][c.pi[1]].fw=x.id}try{logMove(x,{f:LP_LIB,nb:LP_CRS,tp:lpNoteTopic(p,e)},{f:x.field,nb:x.notebook,tp:x.topic},'فائدة مستقلة من «'+p.title+'»')}catch(z){}n++});
   if(!n){toast('لم يُحفظ شيء');return}save();S.lpX=null;toast('✓ حُفظت '+n+' فائدة مستقلة في أماكنها');sheetLpEp(d.id,d.n)}});
+/* ——— v2.50: مكتبة «أكاديمية التعلّم الذاتي» شجرةً قابلة للطي (طلب يحيى) ———
+   الرفوف ثم المجلدات ثم مجلداتها الفرعية ثم البطاقات، وكلها مطوية في الأساس، ويُذكر ما فتحته أثناء الجلسة. */
+const lpTreeOn=()=>S.tab==='lib'&&S.fieldF===LP_LIB&&!S.q&&!S.inbox&&!S.sciShow&&!S.favV&&!S.topicF&&!S.formF&&!S.stF;
+S.lpTO=S.lpTO||{};
+const lpArN=(n,a1,a2,a3,a4)=>n===1?'1 '+a1:n===2?a2:n<=10?n+' '+a3:n+' '+a4;
+function lpTreeNode(nb,path,name,items,depth){const k=nb+'|'+path,kids={},here=[];
+ items.forEach(i=>{const seg=String(i.topic||'').split(/\s*>\s*/).filter(Boolean),base=path?path.split(' > ').length:0;
+  if(seg.length>base)(kids[seg[base]]=kids[seg[base]]||[]).push(i);else here.push(i)});
+ ((PREFS.subs||{})[LP_LIB+'|'+nb]||[]).forEach(s=>{const seg=String(s).split(/\s*>\s*/).filter(Boolean),base=path?path.split(' > ').length:0;if(seg.length>base&&seg.slice(0,base).join(' > ')===path&&!kids[seg[base]])kids[seg[base]]=[]});
+ const order=(PREFS.tpOrder||{})[LP_LIB+'|'+nb]||[],names=Object.keys(kids).sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);if(!path&&(ia>=0||ib>=0))return (ia<0?1e4:ia)-(ib<0?1e4:ib);const na=lpEpNum(a),nb2=lpEpNum(b),ma=(a.match(/^(\d+)\./)||[])[1],mb=(b.match(/^(\d+)\./)||[])[1];if(ma&&mb)return +ma-+mb;return a.localeCompare(b,'ar')});
+ const sh=LP_SH.find(x=>x[0]===name);
+ const inner=names.map(n=>lpTreeNode(nb,path?path+' > '+n:n,n,kids[n],depth+1)).join('')+(here.length?`<div class="lptl">${here.slice().sort((a,b)=>(a.created||0)-(b.created||0)).map(i=>itemRow(i)).join('')}</div>`:'');
+ const cnt=items.length;
+ return `<details class="lpt d${Math.min(depth,3)}" data-k="${esc(k)}" ${S.lpTO[k]?'open':''}><summary><span class="lpte">${depth===0?shelfIc(LP_LIB,nb):sh?sh[1]:'📁'}</span><b class="lptn">${esc(name)}</b><small>${[names.length?lpArN(names.length,'مجلد','مجلدان','مجلدات','مجلداً'):'',cnt?lpArN(cnt,'بطاقة','بطاقتان','بطاقات','بطاقة'):''].filter(Boolean).join(' · ')}</small></summary><div class="lptc">${inner||'<small class="muted lpt0">فارغ</small>'}</div></details>`}
+function lpTreeHTML(){const I=S.items.filter(i=>i.field===LP_LIB&&(!S.nbF||i.notebook===S.nbF));
+ const nbs=S.nbF?[S.nbF]:ordE(Object.entries(((SHELVES.find(d=>d.n===LP_LIB)||{nb:[]}).nb||[]).concat([...new Set(I.map(i=>i.notebook||''))]).reduce((o,n)=>(o[n]=1,o),{})),(PREFS.nbOrder||{})[LP_LIB]).map(([n])=>n);
+ const body=S.nbF?(()=>{const t=lpTreeNode(S.nbF,'',S.nbF,I,0);return t.replace(/^<details class="lpt d0"[^>]*>/,'<div class="lpt d0 lptroot">').replace(/<summary>[\s\S]*?<\/summary>/,'').replace(/<\/details>$/,'</div>')})():nbs.map(n=>lpTreeNode(n,'',n||'بلا رف',I.filter(i=>(i.notebook||'')===n),0)).join('');
+ return `<div class="boxhd"><b>${S.nbF?'المجلدات':'الرفوف والمجلدات'}</b><span class="vwbr"><a class="lnk" data-act="lpt_all" data-v="1">افتح الكل</a> · <a class="lnk" data-act="lpt_all" data-v="0">اطوِ الكل</a></span></div><div class="lptree">${body}</div>`}
+{const _b=boxesHTML;boxesHTML=function(){if(lpTreeOn())return lpTreeHTML();return _b()}}
+{const _v=shView;shView=function(l){let h=_v(l);if(!lpTreeOn())return h;
+ // البطاقات تظهر داخل مجلداتها في الشجرة، فلا تُكرَّر قائمةً مسطحة تحتها
+ const a=h.lastIndexOf('<div id="list"');if(a>=0){h=h.slice(0,a)}h=h.replace(/<button class="btn g w more"[\s\S]*?<\/button>\s*$/,'');return h}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details.lpt'))S.lpTO[d.dataset.k]=d.open},true);
+Object.assign(A,{lpt_all:d=>{const on=d.v==='1';document.querySelectorAll('details.lpt').forEach(x=>{x.open=on;S.lpTO[x.dataset.k]=on});if(!on)S.lpTO={}}});
