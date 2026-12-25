@@ -1657,6 +1657,8 @@ html[data-skin=ink] .card.wird{background:color-mix(in srgb,#2F6B4F 10%,#F6EEDA)
 .fattw{position:relative;margin-bottom:12px}.fattw>.fatt{margin:0;position:relative;z-index:1;transition:transform .2s;cursor:pointer;touch-action:pan-y}.fatta{position:absolute;inset:0 auto 0 0;width:160px;display:flex;flex-direction:column;gap:6px;justify-content:center;padding:6px}.fatta button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:14px;background:color-mix(in srgb,var(--primary) 18%,var(--surface));color:inherit;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.fatta button:last-child{background:color-mix(in srgb,#c0392b 22%,var(--surface))}.fatta button span{font-size:12px}
 .fatt .fnrh small{display:block;margin-top:2px}.fattl .fhr,.fattsh .fhr{border-bottom:1px dashed color-mix(in srgb,#c0392b 30%,var(--line))}.fattl .fhr:last-child,.fattsh .fhr:last-child{border-bottom:0}.fattl .fhr button,.fattsh .fhr button{border-color:var(--line);background:var(--surface)}.fattsh{padding:6px 14px}
 .fatta{visibility:hidden}.fattw.open .fatta,.fattw.drag .fatta{visibility:visible}
+.fatt{padding:11px 14px}.fatth{display:flex;align-items:center;gap:8px;min-width:0}.fatth>span{font-size:17px;flex:none}.fatth>b{flex:none;color:#b03a2e;font-size:14.5px}.fatth>small{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13px}.fatth>i{flex:none;display:flex;opacity:.6}.fatth>i svg{width:15px;height:15px;transform:rotate(-90deg);transition:transform .2s}.fatt.op .fatth>i svg{transform:rotate(90deg)}.fatt.op .fatth>small{display:none}.fatt.op .fatth{margin-bottom:6px}
+html[data-skin=ink] .fatth>b{color:#8E2A1C}.fattall{width:100%;margin-top:8px}.fatthint{display:block;text-align:center;margin-top:6px;font-size:12px}
 </style>
 </head>
 <body>
@@ -9044,9 +9046,10 @@ function finAttRows(){let h='';try{h=_finHeroOrig()}catch(e){return []}const a=h
  const L=t.content.querySelector('.fhlist');return L?[...L.querySelectorAll(':scope>.fhr')].map(r=>({t:(r.querySelector('b')||r).textContent.trim(),k:(r.querySelector('b')||r).textContent.replace(/[\d٠-٩.,]+/g,'#').trim().slice(0,120),h:r.outerHTML,bill:r.classList.contains('fbl')})):[]}
 function finAttSt(){try{return JSON.parse(localStorage.getItem('finAtt')||'{}')}catch(e){return {}}}
 function finAttSet(o){try{localStorage.setItem('finAtt',JSON.stringify(o))}catch(e){}}
-function finAttCard(){const R=finAttRows();if(!R.length)return '';const st=finAttSt(),now=Date.now();if(st.until&&now<st.until)return '';const D=new Set(st.gone||[]),L=R.filter(r=>!D.has(r.k));if(!L.length)return '';
+function finAttCard(){const R=finAttRows();if(!R.length)return '';const st=finAttSt(),now=Date.now();if(st.until&&now<st.until)return '';const D=new Set(st.gone||[]),L=R.filter(r=>!D.has(r.k));if(!L.length)return '';const op=!!S.fattOpen;
  return `<div class="fattw"><div class="fatta"><button type="button" data-act="fatt_snooze">⏰<span>إخفاء حتى الغد</span></button><button type="button" data-act="fatt_gone">🗑<span>احذف هذه الرسالة</span></button></div>
- <div class="card fbill fatt" data-act="fatt_open"><div class="fnrh"><b>⚠️ يحتاج انتباهك${R.length>1?' ('+R.length+')':''}</b><small>اسحب لليمين لإخفائها، أو اضغط لعرض التفاصيل</small></div><div class="fattl">${L.slice(0,3).map(r=>r.h).join('')}</div>${L.length>3?`<small class="muted">و${L.length-3} غيرها ›</small>`:''}</div></div>`}
+ <div class="card fbill fatt ${op?'op':''}" data-act="fatt_tg"><div class="fatth"><span>⚠️</span><b>يحتاج انتباهك${L.length>1?' ('+L.length+')':''}</b><small>${esc(L[0].t)}</small><i>${ic('chev')}</i></div>
+ ${op?`<div class="fattl">${L.slice(0,3).map(r=>r.h).join('')}</div>${L.length>3?`<small class="muted">و${L.length-3} غيرها</small>`:''}<button type="button" class="btn g w fattall" data-act="fatt_open">🔔 كل التنبيهات المالية المهمة ›</button><small class="muted fatthint">اسحب البطاقة لليمين لإخفائها</small>`:''}</div></div>`}
 function sheetFinAtt(){const R=finAttRows(),AL=finAlerts(),T=new Set(AL.map(x=>String(x.t||'').trim()));const rows=R.filter(r=>!r.bill&&!T.has(r.t));
  const bill=finBillHTML(),al=AL.filter(x=>x.k!=='b');
  openSheet(`<div class="hd"><h2>🔔 يحتاج انتباهك</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -9065,6 +9068,7 @@ finHero=function(){if(finCycOn())return typeof sdTipCard==='function'?sdTipCard(
  document.addEventListener('click',e=>{if(mv&&e.target.closest&&e.target.closest('.fatt')){e.stopPropagation();e.preventDefault();mv=false}},true)})();
 Object.assign(A,{
  fatt_open:()=>sheetFinAtt(),
+ fatt_tg:()=>{S.fattOpen=!S.fattOpen;render()},
  fatt_snooze:()=>{const st=finAttSt(),t=new Date();t.setDate(t.getDate()+1);t.setHours(6,0,0,0);st.until=t.getTime();finAttSet(st);render();toast('أُخفيت حتى الغد')},
  fatt_gone:()=>{const st=finAttSt();st.gone=[...new Set([...(st.gone||[]),...finAttRows().map(r=>r.k)])].slice(-60);delete st.until;finAttSet(st);render();toast('حُذفت الرسالة، وتعود إن جدّ تنبيه آخر')}});
 A.fb_open=()=>{FIN.sec='dash';sheetFinAtt()};
