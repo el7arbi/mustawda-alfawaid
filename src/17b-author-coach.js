@@ -37,7 +37,10 @@ function auLogSum(from,to){const W=auW();let w=0,m=0,n=0;Object.entries(W.log).f
 function auStreak(){const W=auW();let c=0;for(let i=0;i<60;i++){const d=ymd(Date.now()-i*DAY),x=W.log[d];if(x&&(x.w||x.m)){c++}else if(i>0)break}return c}
 function auBal(from,to){let eps=0;try{lpProgs().forEach(p=>lpEps(p).forEach(e=>{if(e.st==='done'&&e.dt>=from&&e.dt<to)eps++}))}catch(e){}
  const fw=S.items.filter(i=>i.field!==AUTH_LIB&&!isVault(i)&&+i.created>=from&&+i.created<to).length,notes=S.items.filter(i=>i.field===AUTH_LIB&&+i.created>=from&&+i.created<to).length,L=auLogSum(from,to);return {eps,fw,words:L.w,notes,sess:L.n}}
-function auCurPr(){const W=auW(),P=auProjects();return P.find(p=>p.k===W.cur)||P[0]||null}
+function auCurPr(){const W=auW(),P=auProjects();return P.find(p=>p.k===W.cur)||P.find(p=>/رسالة الدكتوراه/.test(p.p))||P[0]||null}
+function auCurSel(pr){const P=auProjects();if(P.length<2)return pr?`<small class="muted">المشروع: ${esc(pr.p)}</small>`:'';const by={};P.forEach(p=>(by[p.sh]=by[p.sh]||[]).push(p));
+ return `<label class="aucurw"><span class="muted">المشروع الحالي</span><select id="auc_curs" class="f" aria-label="اختر المشروع الحالي">${Object.entries(by).map(([sh,L])=>`<optgroup label="${esc(sh)}">${L.map(p=>`<option value="${esc(p.k)}" ${pr&&p.k===pr.k?'selected':''}>${esc(p.p)}</option>`).join('')}</optgroup>`).join('')}</select></label>`}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='auc_curs'){auW().cur=e.target.value;prefsSave();render();toast('✓ المشروع الحالي: '+((auCurPr()||{}).p||''))}});
 /* زاد الكاتب اليومي */
 function auDaily(){const W=auW(),d=ymd(Date.now()),n=auDOY(),tip=AU_TIPS[n%AU_TIPS.length],sk=AU_SKILLS[(n*5)%AU_SKILLS.length];const D=W.daily&&W.daily.d===d?W.daily:null;
  let idea=D&&D.idea&&D.idea.t?D.idea:null;if(!idea){const R=auPool().filter(i=>+i.created>Date.now()-30*DAY).slice(-60);const f=R.length?R[n%R.length]:null;idea=f?{t:'اكتب فقرة من 150 كلمة تشرح فيها «'+(f.title||autoTitle(f.text)).slice(0,90)+'» لقارئ غير متخصص، بمثال من عملك.',from:(f.title||autoTitle(f.text)).slice(0,90),local:1}:{t:'اكتب صفحة واحدة عن أكثر فكرة شغلتك هذا الأسبوع، بلا تحرير.',from:'',local:1}}
@@ -52,7 +55,7 @@ function auDailyCard(){const D=auDaily();return `<div class="card audaily"><div 
 /* لوحة الكوتش */
 function auCoachCard(){const W=auW(),pr=auCurPr(),P=auProjects(),w0=auWk0(),wk=auLogSum(w0,w0+7*DAY),pc=Math.min(100,Math.round(wk.w*100/W.tgt)),st=auStreak(),today=W.log[ymd(Date.now())];const R=W.rep;
  return `<div class="card aucoach"><div class="grct"><b>🧑‍🏫 كوتش التأليف</b><button class="grlnk" data-act="auc_set">⚙ الإعداد</button></div>
- ${P.length>1?`<div class="lpchips aucur">${P.map(p=>`<button class="chip ${pr&&p.k===pr.k?'on':''}" data-act="auc_cur" data-k="${esc(p.k)}">${esc(p.p)}</button>`).join('')}</div>`:pr?`<small class="muted">المشروع: ${esc(pr.p)}</small>`:''}
+ ${auCurSel(pr)}
  <div class="auwk"><div><small>كلمات هذا الأسبوع</small><b><bdi dir="ltr">${wk.w.toLocaleString('en-US')} / ${W.tgt.toLocaleString('en-US')}</bdi></b></div><div><small>جلسات</small><b>${wk.n}</b></div><div><small>أيام متتالية</small><b>${st}</b></div></div><i class="grtb"><i style="width:${pc}%"></i></i>
  <small class="muted">${W.on?'⏰ جلستك اليومية '+esc(W.hm)+(W.ifthen?' · '+esc(W.ifthen):''):'التذكير اليومي مطفأ'}${today&&today.w?' · كتبت اليوم '+today.w+' كلمة ✓':''}</small>
  <button class="btn w augo" data-act="auc_sess">✍️ ابدأ جلسة ${W.mins} دقيقة</button>
