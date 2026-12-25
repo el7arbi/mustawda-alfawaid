@@ -13,7 +13,7 @@ function auPace(){const w0=auWk0();let w=0,n=0;for(let i=1;i<=4;i++){const L=auL
 function auToolsHTML(pr){const n=auTLNext(pr),td=ymd(Date.now());
  return `${n?`<button type="button" class="autln ${n.d<td?'late':''}" data-act="auc_t" data-k="tl"><small>🗓 المحطة القادمة · حتى ${esc(auDt(n.d))}${n.d<td?' · متأخرة':''}</small><b>${esc(n.t)}</b>${n.words?`<small><bdi dir="ltr">${n.words.toLocaleString('en-US')}</bdi> كلمة</small>`:''}</button>`:''}
  <div class="autools">${[['rev','📝','راجع مسودتي'],['out','🗺️','ابنِ المخطط'],['tl','🗓','خطة الإنجاز'],['stk','🆘','أنا عالق']].map(([k,e,t])=>`<button type="button" data-act="auc_t" data-k="${k}"><span>${e}</span>${t}</button>`).join('')}</div>`}
-{const _c=auCoachCard;auCoachCard=function(){const h=_c.apply(this,arguments),i=h.indexOf('<div class="row" style="gap:6px;margin-top:6px">');return i<0?h:h.slice(0,i)+auToolsHTML(auCurPr())+h.slice(i)}}
+{const _c=auCoachCard;auCoachCard=function(){let h=_c.apply(this,arguments);try{const W=auW(),w0=auWk0(),wk=auLogSum(w0,w0+7*DAY);h=h.replace('<div class="card aucoach">',`<div class="card aucoach" data-sdfk="au:coach" data-sdfd="0" data-sdfs="${wk.w.toLocaleString('en-US')} / ${W.tgt.toLocaleString('en-US')} كلمة هذا الأسبوع">`)}catch(e){}const i=h.indexOf('<div class="row" style="gap:6px;margin-top:6px">');return i<0?h:h.slice(0,i)+auToolsHTML(auCurPr())+h.slice(i)}}
 
 /* أ) مراجعة المسودة */
 auReviewSheet=function(pr){if(!pr)return;if(!S.aiOn){toast('فعّل الذكاء الاصطناعي من الإعدادات');return}auGo(pr);S.auFc='';

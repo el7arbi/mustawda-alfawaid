@@ -82,18 +82,18 @@ async function sdTipAI(s){if(!S.aiOn||SD_BUSY[s]||SD_FAIL[s]===ymd(Date.now())+'
  try{const j=await aiJ('sectip',{sec:SD_NAME[s],t:T.tip.t,x:T.tip.x,src:T.tip.src,ctx:SD_PRIV[s]?'':sdCtx(s)});if(j&&j.a){PREFS.sdTip=PREFS.sdTip||{};PREFS.sdTip[s]={d:ymd(Date.now()),i:T.i,a:j.a,sk:j.sk||''};await prefsSave();if(document.querySelector('.sdtip[data-s="'+s+'"]'))render()}else SD_FAIL[s]=ymd(Date.now())+':'+((S.sdAlt||{})[s]||0)}catch(e){SD_FAIL[s]=ymd(Date.now())+':'+((S.sdAlt||{})[s]||0)}SD_BUSY[s]=0}
 function sdTipCard(s){const T=sdTip(s);if(!T)return '';const x=T.tip,a=T.ap?T.ap.a:'',saved=S.items.some(i=>i.source_app==='sdtip'&&i.title===x.t);
  if(!T.ap&&S.aiOn)setTimeout(()=>sdTipAI(s),700);
- return `<div class="card sdtip" data-s="${s}"><div class="sdth"><b>💡 نصيحة اليوم</b><button type="button" class="lnk" data-act="sd_tnext" data-s="${s}">غيرها ↻</button></div>
+ return `<div class="card sdtip" data-s="${s}" data-sdfk="${s}:tip" data-sdfd="1" data-sdfs="${esc(x.t)}"><div class="sdth"><b>💡 نصيحة اليوم</b></div>
  <h3>${esc(x.t)}</h3><p>${esc(x.x)}</p>
  <div class="sdtap"><small>${a?'تطبيقك اليوم':'جرّب اليوم'}</small><p>${esc(a||x.a||'طبّقها في موقف واحد من يومك، ثم سجّل ما لاحظت.')}</p>${T.ap&&T.ap.sk?`<small class="muted">المهارة: ${esc(T.ap.sk)}</small>`:''}${!a&&S.aiOn&&x.a?'<small class="muted">… يصوغ الكوتش تطبيقها على حالك</small>':''}</div>
  <small class="sdsrc">📚 ${esc(x.src)}</small>
- <button type="button" class="btn g w sdsv" data-act="sd_tsave" data-s="${s}" ${saved?'disabled':''}>${saved?'✓ محفوظة في مكتبتك':'⭐ احفظها فائدة'}</button></div>`}
+ <div class="sdtb"><button type="button" class="btn g sdsv" data-act="sd_tsave" data-s="${s}" ${saved?'disabled':''}>${saved?'✓ محفوظة في مكتبتك':'⭐ احفظها فائدة'}</button><button type="button" class="btn g" data-act="sd_tnext" data-s="${s}">↻ غيرها</button></div></div>`}
 function sdIns(h,c){let k=-1,p=-1;for(let n=0;n<2;n++){p=h.indexOf('class="card',p+1);if(p<0)break;k=p}if(p<0||k<0)return h+c;const s=h.lastIndexOf('<',k);return s<0?h+c:h.slice(0,s)+c+h.slice(s)}
 const sdN=n=>'<bdi dir="ltr">'+(+n||0).toLocaleString('en-US')+'</bdi>';
 /* أجزاء اللوحة */
 function sdHero(s,sub,T){return `<div class="card sdhero"><div class="sdhh"><span class="sdic">${MENU_IC[SD_NAME[s]]||'📊'}</span><div><b>لوحة ${SD_NAME[s]}</b>${sub?`<small>${sub}</small>`:''}</div></div>
  <div class="sdtiles">${T.map(([n,l,act,ex])=>`<button type="button" class="sdtl" ${act?`data-act="${act}"${ex||''}`:'disabled'}><b>${typeof n==='number'?sdN(n):n}</b><small>${l}</small></button>`).join('')}</div></div>`}
-function sdAtt(L){return `<div class="card sdatt"><div class="sdsec">🔔 يحتاج انتباهك</div>${L.length?L.map(([e,t,act,ex])=>`<button type="button" class="sdar" data-act="${act}"${ex||''}><span>${e}</span><b>${t}</b><i>${ic('chev')}</i></button>`).join(''):'<div class="sdok">✓ لا شيء ينتظرك الآن</div>'}</div>`}
-function sdRecent(ttl,L){return L.length?`<div class="card sdrec"><div class="sdsec">🕘 ${ttl}</div>${L.map(([t,sub,act,ex])=>`<button type="button" class="sdrr" ${act?`data-act="${act}"${ex||''}`:'disabled'}><b>${esc(t)}</b><small>${esc(sub)}</small></button>`).join('')}</div>`:''}
+function sdAtt(L,s){return `<div class="card sdatt" data-sdfk="${s}:att" data-sdfd="1" data-sdfs="${L.length?L.length+(L.length===1?' أمر':' أمور'):'لا شيء الآن'}"><div class="sdsec">🔔 يحتاج انتباهك</div>${L.length?L.map(([e,t,act,ex])=>`<button type="button" class="sdar" data-act="${act}"${ex||''}><span>${e}</span><b>${t}</b><i>${ic('chev')}</i></button>`).join(''):'<div class="sdok">✓ لا شيء ينتظرك الآن</div>'}</div>`}
+function sdRecent(ttl,L,s){return L.length?`<div class="card sdrec" data-sdfk="${s}:rec" data-sdfd="0" data-sdfs="${L.length}"><div class="sdsec">🕘 ${ttl}</div>${L.map(([t,sub,act,ex])=>`<button type="button" class="sdrr" ${act?`data-act="${act}"${ex||''}`:'disabled'}><b>${esc(t)}</b><small>${esc(sub)}</small></button>`).join('')}</div>`:''}
 function sdDoors(ttl){return `<div class="sec sdds"><span>${ttl||'الفروع'}</span></div>`}
 const sdRel=t=>{try{return relT(t)}catch(e){return ''}};
 
@@ -103,7 +103,7 @@ function vLibD(){const now=Date.now(),L=S.items.filter(i=>!isVault(i)),wk=L.filt
  const att=[];if(srt)att.push(['🗂',sdN(srt)+' فائدة في «للفرز» تنتظر التصنيف','sd_srt']);if(fu)att.push(['🔔',sdN(fu)+' فكرة للمتابعة','drw_go',' data-k="fu" data-v=""']);if(ib)att.push(['📥',sdN(ib)+' في الوارد','drw_go',' data-k="nav" data-v="inbox"']);
  const R=L.filter(i=>i.field!=='صندوق الأفكار').sort((a,b)=>(+b.created||0)-(+a.created||0)).slice(0,5).map(i=>[i.title||autoTitle(i.text),i.field+(i.notebook?' › '+i.notebook:'')+' · '+sdRel(+i.created),'open',` data-id="${i.id}"`]);
  const doors=[['nav','lib','📝','فوائدي','كل الفوائد بالبحث والتصفية'],['act','fav_open','⭐','المفضلة',sdN(fav)+' فائدة'],['nav','map','🗂','المكتبات',sdN(libs)+' مكتبة ورفوفها'],['box','','💡','صندوق الأفكار',sdN(box)+' فكرة'],['act','lab_open_list','🧪','مختبر الأفكار','تقييم الأفكار وربطها وتحويلها'],['fu','','🔔','أفكار للمتابعة',sdN(fu)+' فكرة']];
- return sdHero('lib','مكتبتك بنظرة واحدة',[[L.length,'فائدة','tab',' data-t="lib"'],[wk,'هذا الأسبوع'],[mo,'هذا الشهر'],[libs,'مكتبة','tab',' data-t="map"']])+sdAtt(att)+sdTipCard('lib')+sdRecent('آخر ما قيّدته',R)
+ return sdHero('lib','مكتبتك بنظرة واحدة',[[L.length,'فائدة','tab',' data-t="lib"'],[wk,'هذا الأسبوع'],[mo,'هذا الشهر'],[libs,'مكتبة','tab',' data-t="map"']])+sdAtt(att,'lib')+sdTipCard('lib')+sdRecent('آخر ما قيّدته',R,'lib')
  +sdDoors()+`<div class="${navCls('sd')}">${doors.map(([k,v,e,t,sub])=>`<button class="setrow" data-act="drw_go" data-k="${k}" data-v="${v}"><span class="sei">${e}</span><span class="set"><b>${t}</b><small>${sub}</small></span><span class="sech">${ic('chev')}</span></button>`).join('')}</div>`}
 
 /* التعلّم الذاتي */
@@ -112,7 +112,7 @@ function sdLearn(){let q={total:0},due=0,mem=0,inc=[],progs=[],weps=0,rec=[],lec
  try{progs=lpProgs();progs.forEach(p=>lpEps(p).forEach(e=>{if(e.st==='done'&&e.dt){if(e.dt>now-7*DAY)weps++;rec.push([e.t||e.title||'حلقة',(p.title||'')+' · '+sdRel(e.dt),'sd_lp',` data-id="${p.id}"`,e.dt])}}))}catch(e){}
  rec=rec.sort((a,b)=>b[4]-a[4]).slice(0,4).map(x=>x.slice(0,4));
  const att=[];if(q.total)att.push(['🔁',sdN(q.total)+' مراجعة مستحقة اليوم','tab',' data-t="review"']);if(mem)att.push(['📖',sdN(mem)+' نصاً للتسميع اليوم','ln_sec',' data-p="memo"']);if(inc.length)att.push(['▶️',sdN(inc.length)+' برنامجاً لم تكمله منذ مدة','ln_sec',' data-p="prog"']);if(lect)att.push(['🎧',sdN(lect)+' محاضرة تنتظر مراجعتك','ln_sec',' data-p="lect"']);
- return sdHero('learn','مراجعاتك وبرامجك وتقدّمك',[[q.total,'مراجعة اليوم','tab',' data-t="review"'],[due,'بطاقة مستحقة','ln_sec',' data-p="cards"'],[weps,'حلقة هذا الأسبوع','ln_sec',' data-p="prog"'],[progs.length,'برنامجاً','ln_sec',' data-p="prog"']])+sdAtt(att)+sdTipCard('learn')+sdRecent('آخر ما أتممته',rec)}
+ return sdHero('learn','مراجعاتك وبرامجك وتقدّمك',[[q.total,'مراجعة اليوم','tab',' data-t="review"'],[due,'بطاقة مستحقة','ln_sec',' data-p="cards"'],[weps,'حلقة هذا الأسبوع','ln_sec',' data-p="prog"'],[progs.length,'برنامجاً','ln_sec',' data-p="prog"']])+sdAtt(att,'learn')+sdTipCard('learn')+sdRecent('آخر ما أتممته',rec,'learn')}
 {const _v=vLearn;vLearn=function(){const h=_v.apply(this,arguments);if(S.lnSec&&S.lnSec!=='rev')return h;return sdLearn()+h}}
 
 /* المحتوى والنشر */
@@ -121,7 +121,7 @@ vCont=function(){const pq=S.items.filter(i=>i.lab&&i.lab.pubq&&i.lab.st==='post'
  const att=[];if(!w)att.push(['✍️','منشورات الأسبوع لم تُجهّز بعد','pw_open']);if(n('draft'))att.push(['✓',sdN(n('draft'))+' منشور بانتظار اعتمادك','pw_open']);if(n('err'))att.push(['↻',sdN(n('err'))+' تعثّر تجهيزه','pw_open']);if(pq)att.push(['💡',sdN(pq)+' فكرة قررت نشرها','lab_list',' data-s="post"']);
  const R=w?w.slots.filter(s=>s.st==='done').sort((a,b)=>(+b.pat||0)-(+a.pat||0)).slice(0,4).map(s=>{const i=S.items.find(x=>x.id===s.id);return i?[i.title||autoTitle(i.text),'نُشر'+(s.pat?' · '+sdRel(s.pat):''),'open',` data-id="${i.id}"`]:null}).filter(Boolean):[];
  return sdHero('cont',w?'منشورات الأسبوع من السبت '+nf({day:'numeric',month:'long'}).format(pwDate(w,0)):'منشورات الأسبوع، والمنصات، والإحصاءات',[[w?w.slots.filter(s=>s.id&&s.st!=='skip'&&s.st!=='empty').length:0,'منشور هذا الأسبوع','pw_open'],[n('draft'),'بانتظار اعتمادك','pw_open'],[n('ok'),'معتمد','pw_open'],[n('done'),'نُشر','pw_open']])
- +pwTodayCard()+(w?'':pwStudioCard())+sdAtt(att)+sdTipCard('cont')+sdRecent('آخر ما نُشر',R)
+ +pwTodayCard().replace('<div class="card pwtd','<div data-sdfk="cont:today" data-sdfd="0" data-sdfs="منشور اليوم" class="card pwtd')+(w?'':pwStudioCard())+sdAtt(att,'cont')+sdTipCard('cont')+sdRecent('آخر ما نُشر',R,'cont')
  +`${vwBar('المنصات','nav','cont',VW_NAV,'list')}<div class="${navCls('cont')}">${PLATS.map(p=>row('st_sec',brandIc(p.k),p.t,plCount(p.k)||p.sub,` data-p="pl_${p.k}"`)).join('')}</div>
  <div class="sec"><span>الأدوات</span></div><div class="${navCls('cont')}">${row('pw_open','✍️','منشورات الأسبوع','7 منشورات من فوائدك بنسب المحاور، ومراجعتها واعتمادها')}${row('st_sec','✨','التوليد بالذكاء','كابشن، كاروسيل، نص ريل، مقال، مخطط محاضرة من الفوائد المحددة',' data-p="gen"')}
  ${row('st_sec','📤','النشر المباشر وسجل ما نُشر','من أي فائدة إلى المنصات مباشرة',' data-p="pub"')}
@@ -138,7 +138,7 @@ function sdMake(){let P=[],wk={w:0,n:0},st=0,nx=null,pr=null;try{P=auProjects();
  try{const B=auBal(auWk0(),auWk0()+7*DAY);if(B.eps+B.fw>=5&&B.words<300)att.push(['⚖️','الميزان مائل إلى التعلّم هذا الأسبوع','st_sec',' data-p="auth"'])}catch(e){}
  const R=S.items.filter(i=>i.field===AUTH_LIB).sort((a,b)=>(+b.created||0)-(+a.created||0)).slice(0,4).map(i=>[i.title||autoTitle(i.text),String(i.topic||'').split('>')[0].trim()+' · '+sdRel(+i.created),'open',` data-id="${i.id}"`]);
  return sdHero('make',pr?'المشروع الحالي: '+esc(pr.p):'التأليف وأدوات الإنتاج',[[wk.w,'كلمة هذا الأسبوع','st_sec',' data-p="auth"'],[wk.n,'جلسة كتابة','st_sec',' data-p="auth"'],[act,'مشروعاً قيد العمل','st_sec',' data-p="auth"'],[ready,'جاهز','st_sec',' data-p="auth"']])
- +sdAtt(att)+sdTipCard('make')+sdRecent('آخر ما كتبته في مشاريعك',R)}
+ +sdAtt(att,'make')+sdTipCard('make')+sdRecent('آخر ما كتبته في مشاريعك',R,'make')}
 {const _v=vStudio;vStudio=function(){if(S.stSec)return _v.apply(this,arguments);const c=contHubCard;contHubCard=()=>'';let h='';try{h=_v.apply(this,arguments)}finally{contHubCard=c}return sdMake()+h}}
 
 /* النصيحة في اللوحات القائمة: المالية والدراسة والنمو */
@@ -157,3 +157,11 @@ Object.assign(A,{
  sd_srt:()=>{const y=window.scrollY;S.fieldF='صندوق الأفكار';S.nbF='للفرز';S.q='';A.tab({t:'lib'});S.from={t:'libd',y};render()}});
 {const _t=A.tab;A.tab=function(d){if(d&&d.t==='cont'){S.stSec='cont';return _t.call(this,Object.assign({},d,{t:'studio'}))}if(d&&d.t==='studio'&&sdIsCont()&&tabsSel().includes('cont'))S.stSec='';return _t.apply(this,arguments)}}
 {const _g=A.drw_go;A.drw_go=function(d){if(d&&d.k==='nav'&&d.v==='studio')S.stSec='';if(d&&d.k==='nav'&&d.v==='learn')S.lnSec='';return _g.apply(this,arguments)}}
+
+/* طيّ البطاقات الكبيرة (اختيار يحيى أ): العدادات ثابتة، و«يحتاج انتباهك» والنصيحة مفتوحتان أول مرة، و«آخر ما أُنجز» والبطاقات الكبيرة مطوية أول مرة، وتتذكّر كل بطاقة حالها */
+function sdfGet(){try{return JSON.parse(localStorage.getItem('sdFold')||'{}')}catch(e){return {}}}
+function sdFoldApply(){const F=sdfGet();document.querySelectorAll('.card[data-sdfk]').forEach(c=>{if(c.dataset.sdfp)return;c.dataset.sdfp='1';c.dataset.gf='1';const k=c.dataset.sdfk,open=k in F?!!F[k]:c.dataset.sdfd!=='0',h=c.firstElementChild;
+ if(h){const m=document.createElement('small');m.className='sdfsum';m.textContent=c.dataset.sdfs||'';h.appendChild(m)}
+ const b=document.createElement('button');b.type='button';b.className='sdfbt';b.dataset.act='sd_fold';b.dataset.k=k;b.innerHTML=ic('chev');b.setAttribute('aria-label','اطوِ البطاقة أو افتحها');b.setAttribute('aria-expanded',open?'true':'false');c.appendChild(b);c.classList.toggle('sdfold',!open)})}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{sdFoldApply()}catch(e){}return x}}
+Object.assign(A,{sd_fold:(d,el)=>{const c=el.closest('.card');if(!c)return;const open=c.classList.contains('sdfold');c.classList.toggle('sdfold',!open);el.setAttribute('aria-expanded',open?'true':'false');const F=sdfGet();F[d.k]=open?1:0;try{localStorage.setItem('sdFold',JSON.stringify(F))}catch(e){}}});
