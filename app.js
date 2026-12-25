@@ -7559,6 +7559,15 @@ Object.assign(A,{
  fpay_open:()=>sheetFinPay(),
  fpay_ok:async d=>{const b=document.querySelector(`[data-act=fpay_ok][data-id="${d.id}"]`);if(b){b.disabled=true;b.textContent='…'}const r=await A.fn_ob_paid({id:d.id,q:1});if(r){toast('✓ سُجّل الدفع');sheetFinPay()}else if(b){b.disabled=false;b.textContent='✓ دفعت'}},
  fxin_open:()=>sheetFinXin()});
+
+/* 2.62: «نزل الراتب» قبل موعده بأسبوع أو أقل يُعدّ راتب الشهر القادم ويبدأ دورته (خطأ ظهر عند يحيى في 25 ديسمبر:
+   سُجّل راتب ديسمبر المبكر في دورة نوفمبر، فقُسم على 3 أيام ولم تُخصم أقساط 28 ديسمبر). وتصحيح لمرة واحدة لما سُجّل قبل الإصلاح، باختيار يحيى «أ». */
+finSalTarget=function(){const now=Date.now(),k=finMoKey(now),nk=finMoShift(k,1);if(finSalGot(k))return nk;return finCycStart(nk)-now<=7*DAY?nk:k};
+function finSalRepair(){const F=PREFS.fin||{},sl=F.sal;if(!sl||!(sl.net>0)||sl.rep262||!finCycOn())return false;sl.rep262=1;
+ const k=finMoKey(Date.now()),nk=finMoShift(k,1),a=finCycStart(k),b=finCycStart(nk);sl.got=sl.got||{};if(sl.got[nk])return true;
+ const L=FIN.tx.filter(x=>x.src==='sal'&&x.kind==='in'&&(x.ent||'me')==='me'&&x.ts>=a&&x.ts<b);if(L.length!==1)return true;const x=L[0];
+ if(b-x.ts>7*DAY||x.ts-a<20*DAY)return true;sl.got[nk]=x.ts-1000;sl.ok=nk;x.note='راتب '+finMoN(nk);finPut('fin_tx',x);FIN.mo=finMoKey(Date.now());return true}
+{const _l=finAfterLoad;finAfterLoad=function(){_l();try{if(finSalRepair()){prefsSave();if(S.tab==='fin')render()}}catch(e){}}}
 /* 2.60: الالتزام الكامل (اختار يحيى «أ» في 25 ديسمبر 2026): يبقى في مكانه، ويُكمَّل النموذج نفسه.
    - السبب، والمدة (عدد الدفعات الباقية أو تاريخ آخر دفعة)، وتكرار كل 3 أشهر وكل 6 أشهر.
    - حسبة إجمالية حية وأنت تكتب، ويُغلق الالتزام وحده بعد آخر دفعة.
