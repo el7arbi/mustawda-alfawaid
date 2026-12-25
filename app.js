@@ -2618,8 +2618,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.59';
+const APP_VER='2.60';
 const CHLOG=[
+['2.60','25 ديسمبر 2026','الراتب ودفعاته، والدخل الإضافي، و«يحتاج انتباهك» في سطر',['«⚠️ يحتاج انتباهك» صارت بطاقة واحدة أعلى المالية في سطر واحد، تتوسع بالضغط وفيها زر «كل التنبيهات المالية المهمة»، وتُخفى بالسحب لليمين حتى الغد أو تُحذف رسالتها، ولا تظهر إلا حين يوجد ما يستحق.','لكل التزام طريقة دفع: «🏦 يُستقطع تلقائياً» (الأقساط والاشتراكات والشيكات افتراضياً) أو «✋ أدفعه بنفسي». التلقائي لا يُسأل عنه «هل سدّدت؟» ولا يُذكَّر به، ويمضي موعده وحده ويُطابَق مع خصم البنك.','«🔋 نزل الراتب» يبدأ الدورة من لحظته، ومعه «✋ دفعات الراتب»: ما تدفعه بنفسك من هذا الراتب بزر «✓ دفعت» لكل بند، وتذكير بما بقي حتى تُنهيه.','إن جاء يوم الراتب ولم تضغط، تبدأ الدورة وحدها بالمبلغ المتوقَّع مؤقتاً، ويصلك إشعار لتأكيده.','«＋ دخل إضافي» للمكافأة والعمل الإضافي والورث والهدية، و«أخرى» تكتب مصدرها بنفسك، ولا يدخل في حسبة دورة الراتب.','تعديل مبلغ الراتب ويومه انتقل إلى نافذة «نزل الراتب» وإلى إعداد المالية.']],
 ['2.59','25 ديسمبر 2026','دورة الراتب وإضافة عدة مصروفات معاً',['بطاقة واحدة «🔋 دورة الراتب» أصغر وقابلة للطيّ: موعد الراتب، والبطارية، وبقي ويكفي في اليوم وصرفت، وزر «➕ أضف مصروفات»، وأكثر أربعة بنود تستعملها. و«نزل الراتب الآن» يظهر في الأسبوع الأخير من الدورة فقط','صفحة «أضف مصروفات» بثلاث طرق تصبّ في قائمة مراجعة واحدة: ✍️ اكتب (مثل: بقالة 45، وقود 120) ويُفرَّق على جهازك بلا ذكاء، و🔘 اختر البند، و📷 صوّر الفواتير صورة بعد صورة أو عدة صور معاً، وتُحفظ كل فاتورة في أرشيف الفواتير مع مصروفها','شبكة البنود انتقلت من لوحة المالية إلى صفحة الإضافة، فقصرت اللوحة','نصيحة واحدة في المالية: النصيحة العلمية، وتحتها نصيحتك المالية الخاصة من بياناتك، مع «اسأل المستشار المالي»','إصلاح: مربع «مصروف لا تعرف بنده؟» كان يجعل صفحة المالية أعرض من الشاشة في تصميم «تحرير» بوضعيه']],
 ['2.58','25 ديسمبر 2026','إصلاح وظائف متشابهة الأسماء',['زر «المصروف ›» في لوحة المالية يفتح «حاسبة المصروف» كما صُمّم، بعد أن كان يفتح اختيار بند مصروف جديد','«مشاركة الفائدة بطاقةً» تعمل من جديد، وكانت لا تفعل شيئاً لأن وظيفة أخرى في الإعدادات تحمل اسمها','فُصل اسم «مراجعة المشرف» القديم عن مراجعة الأسبوع في كوتش التأليف','تنظيف: حُذفت صور قديمة غير مستعملة ونسخة أولى من لوحة الدكتوراه، وأُغلقت سبع وظائف لضبط الربط وحالته أمام غير المسجّلين، وتبقى وظائف الاستقبال بالرمز السري كما هي']],
 ['2.57','25 ديسمبر 2026','لوحة لكل قسم رئيسي ونصيحة يومية',['قاعدة واحدة في التطبيق: أول فرع في كل قسم رئيسي «اللوحة»، فيها عدادات التقدم، وما يحتاج انتباهك، وآخر ما أُنجز، وأبواب الفروع','لوحات جديدة: «لوحة المكتبة»، و«لوحة التعلّم الذاتي»، و«لوحة المحتوى والنشر»، و«لوحة صناعة المعرفة». وتبقى صفحات الفروع كما هي بكل تفاصيلها','«💡 نصيحة اليوم» في لوحة كل قسم، ومعها لوحات المالية والدراسة والنمو: نصيحة علمية من بنك موثّق المصادر، والكوتش يصوغ «تطبيقك اليوم» على حالك، وزر «⭐ احفظها فائدة»، و«غيرها»','عنوان أعلى الصفحة يتبع القسم: صفحات المحتوى والنشر بعنوان «المحتوى والنشر»، وأدوات التأليف وPDF والصوتيات بعنوان «صناعة المعرفة»، والنمو الشخصي بعنوانه','فُصلت صفحة «الاستوديو»: لم تعد بطاقة المحتوى والنشر فيها، فصارت لوحة صناعة المعرفة وحدها','«المحتوى» و«المكتبة» صارتا خيارين في تخصيص الشريط السفلي','طيّ البطاقات الكبيرة بزر ⌄ في رأسها: العدادات ثابتة، و«يحتاج انتباهك» والنصيحة مفتوحتان أول مرة، و«آخر ما أُنجز» وبطاقة منشور اليوم وبطاقة كوتش التأليف مطوية أول مرة، مع خلاصة في سطر، وتتذكّر كل بطاقة حالها']],
@@ -6513,7 +6514,7 @@ function finActs3(){Object.assign(A,{
  ob_tpl:(d,el)=>{const [n,k,c,f]=FIN_OBT[+d.i];const t=$('#ob_t');if(t&&!t.value.trim())t.value=n;else if(t)t.value=n+' '+t.value.replace(new RegExp('^'+n+'\\s*'),'');$('#ob_k').value=k;$('#ob_c').value=c;const fb=document.querySelector(`[data-act=chs][data-t=ob_f][data-v=${f}]`);fb&&A.chs({t:'ob_f',v:f},fb);
   el.parentNode.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b===el));const mo=$('.obmore');if(mo&&k==='loan')mo.open=true;const a=$('#ob_a');a&&a.focus()},
  ob_save:async d=>{const t=$('#ob_t').value.trim(),a=parseFloat(finDigits($('#ob_a').value).replace(/,/g,'')),dt=$('#ob_d').value;if(!t){toast('اكتب اسم الالتزام');$('#ob_t').focus();return}if(!(a>=0)){toast('اكتب المبلغ');$('#ob_a').focus();return}if(!dt){toast('حدد الموعد');return}
-  const old=d.id?FIN.ob.find(o=>o.id===d.id):null;const meta={...((old&&old.meta)||{})};const ac=$('#ob_acc');if(ac)meta.acc=ac.value||undefined;const bal=parseFloat(finDigits($('#ob_bal').value).replace(/,/g,'')),rate=parseFloat(finDigits($('#ob_rate').value).replace(/,/g,''));
+  const old=d.id?FIN.ob.find(o=>o.id===d.id):null;const meta={...((old&&old.meta)||{})};{const pp=$('#ob_p');if(pp&&pp.value)meta.pay=pp.value}const ac=$('#ob_acc');if(ac)meta.acc=ac.value||undefined;const bal=parseFloat(finDigits($('#ob_bal').value).replace(/,/g,'')),rate=parseFloat(finDigits($('#ob_rate').value).replace(/,/g,''));
   if(bal>0)meta.bal=bal;else delete meta.bal;if(rate>=0&&$('#ob_rate').value.trim())meta.rate=rate;else delete meta.rate;
   const due=new Date(dt+'T09:00').getTime();if(old&&old.due!==due&&meta.cal&&meta.cal!=='file')toast('تذكير: عدّل الموعد في التقويم أيضاً');
   const r={id:d.id||finUid(),title:t,amount:a||0,cur:finSet().cur,kind:$('#ob_k').value,freq:$('#ob_f').value,due,remind:+$('#ob_r').value,ent:$('#ob_e').value,cat:$('#ob_c').value,active:true,meta,created:(old&&old.created)||Date.now()};
@@ -7350,16 +7351,18 @@ function finTopCats(n){const c={},cut=Date.now()-90*864e5;(FIN.tx||[]).forEach(x
  return finOutFor(FIN.ent).map((x,i)=>[x,i]).filter(([x])=>x[0]!=='أخرى').sort((a,b)=>(c[b[0][0]]||0)-(c[a[0][0]]||0)||a[1]-b[1]).slice(0,n).map(([x])=>x)}
 finSalCard=function(){const F=finSet(),sl=F.sal;
  if(!sl||!(sl.net>0))return `<button class="card fsal fsal0" data-act="fsal_set"><b>💼 أضف راتبك ويوم نزوله</b><small>فتبدأ حسبة الميزانية والمصروف من لحظة نزول الراتب، ويذكّرك التطبيق قبله.</small></button>`;
- const now=Date.now(),k=finMoKey(now),nk=finMoShift(k,1),ns=finCycStart(nk),dl=Math.max(0,Math.ceil((ns-now)/DAY)),S0=finSafeV(),got=finSalGot(k),pct=S0.inc?S0.v*100/S0.inc:0,near=dl<=7;
- const sub=got?'الراتب القادم '+finDaysAr(dl)+' · '+finDM(ns):'موعده '+finDM(finCycStart(k))+' · المتوقَّع '+finFmt(sl.net);
- const sum=got?'بقي '+finFmt(S0.v)+' · الراتب '+finDaysAr(dl):'لم يُسجَّل راتب هذه الدورة';
- const T=finTopCats(4);
- return `<div class="card fsal fsalc" data-sdfk="fin:sal" data-sdfd="1" data-sdfs="${esc(sum)}"><div class="fsalh"><b>🔋 ${got?'دورة راتب '+esc(finMoN(k)):'راتب '+esc(finMoN(k))}</b><small>${esc(sub)}</small></div>
- ${finBat(got?pct:0,got?'':'chg')}
- ${got?`<div class="fsalt"><div><small>بقي</small><b class="${S0.v<0?'neg':''}">${finFmt(S0.v)}</b></div><div><small>يكفي في اليوم</small><b>${S0.v>0?finFmt(S0.day):'—'}</b></div><div><small>صرفت</small><b>${finFmt(S0.out)}</b></div></div>`:''}
+ const now=Date.now(),k=finMoKey(now),nk=finMoShift(k,1),ns=finCycStart(nk),dl=Math.max(0,Math.ceil((ns-now)/DAY)),S0=finSafeV(),got=finSalGot(k),virt=!got&&finSalVirt(),on=got||virt,pct=S0.inc?S0.v*100/S0.inc:0,near=dl<=7;
+ const sub=on?'الراتب القادم '+finDaysAr(dl)+' · '+finDM(ns):'موعده '+finDM(finCycStart(k))+' · المتوقَّع '+finFmt(sl.net);
+ const sum=on?'بقي '+finFmt(S0.v)+' · الراتب '+finDaysAr(dl):'لم يُسجَّل راتب هذه الدورة';
+ const T=finTopCats(4),P=finPayL(),pn=P.me.length,pt=pn+P.done.length;
+ return `<div class="card fsal fsalc" data-sdfk="fin:sal" data-sdfd="1" data-sdfs="${esc(sum)}"><div class="fsalh"><b>🔋 ${on?'دورة راتب '+esc(finMoN(k)):'راتب '+esc(finMoN(k))}</b><small>${esc(sub)}</small></div>
+ ${finBat(on?pct:0,on?'':'chg')}
+ ${virt?`<button type="button" class="fsvirt" data-act="fsal_early">⏳ لم تؤكّد نزول الراتب بعد، فحُسب المتوقَّع ${finFmt(sl.net)} مؤقتاً <b>أكّده ›</b></button>`:''}
+ ${on?`<div class="fsalt"><div><small>بقي</small><b class="${S0.v<0?'neg':''}">${finFmt(S0.v)}</b></div><div><small>يكفي في اليوم</small><b>${S0.v>0?finFmt(S0.day):'—'}</b></div><div><small>صرفت</small><b>${finFmt(S0.out)}</b></div></div>`:''}
  <button class="btn w fsadd" data-act="fbx_open">➕ أضف مصروفات</button>
  ${T.length?`<div class="fstop">${T.map(([n,e])=>`<button type="button" class="chip" data-act="fbx_open" data-c="${esc(n)}">${e} ${esc(n.split(' و')[0])}</button>`).join('')}</div>`:''}
- <div class="fslinks">${!got||near?`<button type="button" class="lnk fsgo" data-act="fsal_early">🔋 نزل الراتب الآن</button>`:''}<button type="button" class="lnk" data-act="fn_add" data-c="راتب" data-k="in">💼 دخل</button><button type="button" class="lnk" data-act="fsal_set">✏️ الراتب</button></div></div>`};
+ ${S0.ex>0?`<small class="muted fsex">💰 دخل إضافي في هذه الدورة ${finFmt(S0.ex)} · خارج الحسبة</small>`:''}
+ <div class="fslinks">${!got&&!virt||near?`<button type="button" class="lnk fsgo" data-act="fsal_early">🔋 نزل الراتب</button>`:''}${pt?`<button type="button" class="lnk ${pn?'fspay':''}" data-act="fpay_open">✋ دفعات الراتب ${pn?'('+pn+')':'✓'}</button>`:''}<button type="button" class="lnk" data-act="fxin_open">＋ دخل إضافي</button></div></div>`};
 /* لوحة المالية: بلا شبكة البنود، وتبقى المصروفات العارضة والمتكررة */
 function finDashGrid(){const Q=finFreq();return `${finOccRow()}${Q.length?`<div class="scroll fnrep">${Q.map(x=>`<button type="button" class="chip" data-act="fn_again" data-id="${x.id}">${finCatE(x.cat)} ${esc(x.note)} <b><bdi dir="ltr">${x.amount}</bdi></b></button>`).join('')}</div>`:''}`}
 /* نصيحة واحدة: تُحذف نصيحة المالية من بطاقة «يحتاج انتباهك» وتصير «من بياناتك» تحت النصيحة العلمية */
@@ -7464,6 +7467,90 @@ Object.assign(A,{
  fbx_cam:()=>{if(FBX.busy)return;docScan({title:'صوّر الفاتورة'}).then(f=>{if(f)fbxPhotos([f]);else sheetFbx()})},
  fbx_pics:()=>{const f=$('#fbx_f');if(f)f.click()},
  fbx_save:()=>fbxSave()});
+/* 2.60: الراتب ودفعاته (طلب يحيى في 25 ديسمبر 2026).
+   - لكل التزام طريقة دفع: «🏦 يُستقطع تلقائياً» (الأقساط والاشتراكات والشيكات افتراضياً) أو «✋ أدفعه بنفسي».
+   - التلقائي لا يُسأل عنه «هل سدّدت؟» ولا يُذكَّر به. يمضي موعده وحده، ويُطابَق مع خصم البنك إن ظهر.
+   - عند نزول الراتب (بالزر، أو يوم موعده إن لم يُضغط) تبدأ «دفعات هذا الراتب» لما يدفعه بنفسه، مع تذكير حتى يُنهيها.
+   - إن جاء موعد الراتب ولم يُسجَّل، تبدأ الدورة وحدها بالمبلغ المتوقَّع مؤقتاً، ويصله إشعار لتأكيده.
+   - الدخل الإضافي (مكافأة، عمل إضافي، ورث، هدية، وأخرى يُكتب مصدرها) خارج حسبة الدورة دائماً. */
+const FIN_AUTOK=['loan','sub','chq'];
+const FIN_EXTRA=['مكافأة','عمل إضافي','ورث','هدية','دخل إضافي'];
+FIN_IN.splice(1,0,['مكافأة','🎁','مكافأة حافز بونص'],['عمل إضافي','🛠','عمل إضافي محاضرة استشارة تدريب دورة'],['ورث','📜','ورث ميراث تركة'],['هدية','🎀','هدية عيدية']);
+function finObAuto(o){const m=o&&o.meta;return m&&m.pay?m.pay==='auto':FIN_AUTOK.includes(o&&o.kind)}
+const finIsSal=x=>x.kind==='in'&&(x.src==='sal'||/راتب/.test(x.cat||''));
+function finSalVirt(){const sl=(PREFS.fin||{}).sal;return !!(finCycOn()&&sl&&sl.net>0&&!finSalGot(finMoKey(Date.now())))}
+
+/* «هل سدّدت؟» لما يدفعه بنفسه فقط */
+{const _d=finDueNow;finDueNow=function(){return _d().filter(o=>!finObAuto(o))}}
+
+/* متاح الدورة: الراتب (أو المتوقَّع منه حتى يُؤكَّد) وبقية الدخل العادي، بلا الدخل الإضافي */
+finSafeV=function(){const now=new Date(),end=finCycEnd(),left=Math.max(1,Math.ceil((end-now)/864e5)),k=finMoKey(Date.now()),{M,out}=finMoStats(k);
+ let inc=0,ex=0;M.filter(x=>x.kind==='in').forEach(x=>{if(FIN_EXTRA.includes(x.cat)||x.src==='xin')ex+=x.amount;else inc+=x.amount});
+ const virt=finSalVirt()&&(!FIN.ent||FIN.ent==='me');if(virt)inc+=+finSet().sal.net;
+ const due=finScope(FIN.ob).filter(o=>finDated(o)&&o.due<=end).reduce((a,o)=>a+o.amount,0);return {v:inc-out-due,day:(inc-out-due)/left,inc,out,due,left,ex,virt}};
+
+/* دفعات هذا الراتب */
+function finPayL(){const k=finMoKey(Date.now()),a=finCycStart(k),b=finCycStart(finMoShift(k,1));
+ const L=FIN.ob.filter(o=>finDated(o)&&o.due<b).sort((x,y)=>x.due-y.due),me=L.filter(o=>!finObAuto(o)),au=L.filter(finObAuto);
+ const done=FIN.tx.filter(x=>x.kind==='out'&&x.src==='ob'&&x.meta&&x.meta.ob&&!x.meta.autob&&x.ts>=a&&x.ts<b).filter(x=>{const o=FIN.ob.find(z=>z.id===x.meta.ob);return !o||!finObAuto(o)});
+ return {k,a,b,me,au,done}}
+function sheetFinPay(){const P=finPayL(),F=finSet(),C=F.cur,amt=o=>o.cur&&o.cur!==C?0:o.amount,left=P.me.reduce((s,o)=>s+amt(o),0),n=P.me.length+P.done.length,pc=n?Math.round(P.done.length*100/n):100;
+ const ent=id=>(F.ents.find(e=>e.id===id)||{e:'📌'}).e,t0=new Date().setHours(0,0,0,0);
+ const row=o=>{const d=Math.floor((t0-new Date(o.due).setHours(0,0,0,0))/DAY);return `<div class="fpr"><span class="fpri">${ent(o.ent)}</span><span class="fprt" data-act="fn_ob_ed" data-id="${o.id}"><b>${esc(o.title)}</b><small class="${d>0?'neg':''}">${finFmt(o.amount,o.cur)} · ${d>0?'متأخرة '+(d===1?'يوماً':d+' أيام'):d===0?'اليوم':esc(finDay(o.due))}</small></span><button type="button" class="btn s fpok" data-act="fpay_ok" data-id="${o.id}">✓ دفعت</button></div>`};
+ openSheet(`<div class="hd"><h2>✋ دفعات راتب ${esc(finMoN(P.k))}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="spnote" style="margin-bottom:10px">ما تدفعه بنفسك من هذا الراتب. «✓ دفعت» يسجّله مصروفاً وينقل موعده إلى الدورة القادمة، ويذكّرك التطبيق بما بقي.</div>
+ ${n?`<div class="fpp"><div><b>دفعت ${P.done.length} من ${n}</b><span>${left?'بقي '+finFmt(left):'أنهيتها كلها 🎉'}</span></div><i><em style="width:${pc}%"></em></i></div>`:''}
+ ${P.me.length?`<div class="card fpl">${P.me.map(row).join('')}</div>`:`<div class="emp"><div class="emi">✅</div><b>${n?'لا دفعات باقية من هذا الراتب':'لا دفعات تدفعها بنفسك في هذه الدورة'}</b></div>`}
+ ${P.done.length?`<details class="srcd fpdn"><summary>✓ دفعتها (${P.done.length})</summary>${P.done.map(x=>`<div class="kv"><span>${ent(x.ent)} ${esc(x.note||x.cat)}</span><b>${finFmt(x.amount,x.cur)}</b></div>`).join('')}</details>`:''}
+ ${P.au.length?`<div class="sec"><span>🏦 تُستقطع وحدها في هذه الدورة</span></div><div class="card fpau">${P.au.map(o=>`<div class="kv" data-act="fn_ob_ed" data-id="${o.id}"><span>${ent(o.ent)} ${esc(o.title)} <small class="muted">${esc(finDay(o.due))}</small></span><b>${finFmt(o.amount,o.cur)}</b></div>`).join('')}<small class="muted">لا يذكّرك بها التطبيق، ويطابقها مع خصم البنك حين يظهر.</small></div>`:''}
+ <button class="btn g w" style="margin-top:12px" data-act="fn_ob_new">＋ دفعة أو التزام آخر</button>`)}
+
+/* الالتزام التلقائي: يمضي موعده وحده، ويُربط بخصم البنك إن وُجد، وتُحذف الحركة المؤقتة إن ظهر الخصم الحقيقي بعدها */
+async function finAutoRun(){if(FIN.autoRun)return;FIN.autoRun=1;const t0=new Date().setHours(0,0,0,0),now=Date.now();let ch=0;
+ const near=(y,v,t,w)=>y.kind==='out'&&y.src!=='ob'&&!(y.meta&&y.meta.ob)&&Math.abs(y.amount-v)<=Math.max(1,v*.01)&&Math.abs(y.ts-t)<=w;
+ try{for(const t of FIN.tx.filter(x=>x.meta&&x.meta.autob&&now-x.ts<25*DAY)){const m=FIN.tx.find(y=>near(y,t.amount,t.ts,7*DAY));if(!m)continue;
+   if(await finDel('fin_tx',t.id)){FIN.tx=FIN.tx.filter(x=>x!==t);m.meta={...(m.meta||{}),ob:t.meta.ob};await finPut('fin_tx',m);ch++}}
+  for(const o of FIN.ob.filter(o=>finDated(o)&&finObAuto(o)&&o.due<t0)){let g=0;
+   while(o.active&&o.due<t0&&g++<12){const m=FIN.tx.find(y=>near(y,o.amount,o.due,5*DAY));
+    if(m){m.meta={...(m.meta||{}),ob:o.id};await finPut('fin_tx',m)}
+    else if(now-o.due<40*DAY){const tx={id:finUid(),ts:o.due,amount:o.amount,cur:o.cur,kind:'out',cat:o.cat,ent:o.ent,note:o.title,src:'ob',meta:{ob:o.id,autob:1,...(o.meta&&o.meta.acc?{acc:o.meta.acc}:{})},created:now};if(!(await finPut('fin_tx',tx)))break;FIN.tx.unshift(tx);if(o.kind==='loan'&&o.meta&&o.meta.bal)o.meta.bal=Math.max(0,o.meta.bal-o.amount)}
+    const nx=finAdv(o),r={...o,due:nx||o.due,active:!!nx};if(!(await finPut('fin_ob',r)))break;Object.assign(o,r);ch++}}}catch(e){console.warn('finAutoRun',e)}
+ if(ch&&S.tab==='fin')render()}
+{const _l=finAfterLoad;finAfterLoad=function(){_l();finAutoRun()}}
+
+/* نموذج الالتزام: طريقة الدفع */
+{const _o=sheetFinOb;sheetFinOb=function(id,pre){_o(id,pre);const r=$('#ob_r');if(!r)return;const o=id?FIN.ob.find(t=>t.id===id):null,set=!!(o&&o.meta&&o.meta.pay);
+ const v=o?(finObAuto(o)?'auto':'me'):'me';
+ r.insertAdjacentHTML('afterend',`<div class="sec"><span>طريقة الدفع</span></div><div class="chips obpay">${[['auto','🏦 يُستقطع تلقائياً'],['me','✋ أدفعه بنفسي']].map(([k,n])=>`<button type="button" class="chip ${v===k?'on':''}" data-act="chs" data-t="ob_p" data-v="${k}">${n}</button>`).join('')}</div><input type="hidden" id="ob_p" value="${set?v:''}" data-def="${v}"><small class="muted obpn">التلقائي لا يُسأل عنه «هل سدّدت؟» ولا يُذكَّر به.</small>`);
+ const k=$('#ob_k');if(k&&!set)k.addEventListener('change',()=>{const p=$('#ob_p');if(!p||p.dataset.t)return;const d=FIN_AUTOK.includes(k.value)?'auto':'me';document.querySelectorAll('.obpay .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===d));p.dataset.def=d});
+ document.querySelectorAll('.obpay .chip').forEach(b=>b.addEventListener('click',()=>{const p=$('#ob_p');if(p)p.dataset.t='1'}))}}
+{const _s=A.ob_save;A.ob_save=async d=>{const p=$('#ob_p');if(p&&!p.value)p.value=p.dataset.def||'';return _s(d)}}
+
+/* نافذة نزول الراتب: رابط تعديل الراتب، ثم فتح الدفعات بعد التسجيل */
+{const _e=sheetFinSalEarly;sheetFinSalEarly=function(){_e();const b=document.querySelector('#sheet [data-act=fsal_early_ok]');if(b)b.insertAdjacentHTML('afterend',`<button type="button" class="lnk fsedit" data-act="fsal_set">✏️ غيّر مبلغ الراتب المعتاد أو يوم نزوله</button>`)}}
+{const _k=A.fsal_early_ok;A.fsal_early_ok=async d=>{await _k(d);if(finSalGot(finMoKey(Date.now()))&&finPayL().me.length)setTimeout(sheetFinPay,380)}}
+/* إعداد المالية: باب الراتب */
+{const _f=sheetFinSet;sheetFinSet=function(){_f();const b=document.querySelector('#sheet [data-act=fn_mem]');if(b)b.insertAdjacentHTML('beforebegin',`<button class="btn g w" style="margin-top:10px" data-act="fsal_set">💼 الراتب ويوم نزوله</button>`)}}
+
+/* الدخل الإضافي: بلا «راتب»، وخارج الحسبة */
+function sheetFinXin(){sheetFinAdd('مكافأة','in');if(FIN.add)FIN.add.src='xin';const c=document.querySelector('#sheet .fqin');if(!c)return;c.querySelectorAll('[data-c="راتب"]').forEach(b=>b.remove());
+ const o=c.querySelector('[data-c="أخرى"]');if(o)o.textContent='✍️ أخرى';c.insertAdjacentHTML('afterend','<small class="muted fxinn">💰 الدخل الإضافي يُسجَّل في حساباتك ولا يدخل في حسبة دورة الراتب.</small>');
+ c.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const oth=b.dataset.c==='أخرى',n=$('#fa_n'),k=n&&n.parentNode.querySelector('.fqk');if(!n)return;if(k)k.textContent=oth?'المصدر':'ملاحظة';n.placeholder=oth?'اكتب مورد الدخل: بيع، إيجار، تعويض…':'اختياري';n.parentNode.classList.toggle('fxreq',oth);if(oth)setTimeout(()=>n.focus(),50)})}
+{const _s=A.fa_save;A.fa_save=async()=>{const ad=FIN.add;if(ad&&ad.src==='xin'&&ad.cat==='أخرى'&&!(($('#fa_n')||{}).value||'').trim()){toast('اكتب مصدر هذا الدخل');const n=$('#fa_n');n&&n.focus();return}return _s()}}
+
+/* الإشعارات: لا تذكير بالتلقائي (عدا تنبيه رصيد الشيك)، وتأكيد الراتب، وتذكير الدفعات من نزول الراتب حتى تُنهى */
+{const _p=pushFin;pushFin=function(out,C,now){const n0=out.length;_p(out,C,now);
+ for(let i=out.length-1;i>=n0;i--){const m=/^c:ob0?:([^:]+):/.exec(out[i].k||'');if(!m)continue;const o=FIN.ob.find(z=>String(z.id)===m[1]);if(o&&finObAuto(o)&&o.kind!=='chq')out.splice(i,1)}
+ try{const sl=finSet().sal,det=!!C.det;if(!(sl&&sl.net>0&&finCycOn()))return;const k=finMoKey(now),a=finCycStart(k),P=finPayL(),got=finSalGot(k);
+  if(!got){const at=pushAt(a,9);if(now-at<3*DAY)out.push({k:'c:salask:'+k,cat:'fin',at:Math.max(at,now),exp:a+4*DAY,t:'🔋 هل نزل راتب '+finMoN(k)+'؟',b:'بدأت الدورة بالمبلغ المتوقَّع. أكّده أو عدّله بنقرة',u:'/?go=fin'})}
+  if(!P.me.length)return;const st=got?((FIN.tx.find(x=>finIsSal(x)&&(x.ent||'me')==='me'&&x.ts>=a&&x.ts<P.b)||{}).ts||a):pushAt(a,9),left=P.me.reduce((s,o)=>s+(o.cur&&o.cur!==finSet().cur?0:o.amount),0);
+  for(let i=0;i<6;i++){const at=i?pushAt(st+i*2*DAY,20):st+3*60e3;if(at>=P.b||at<now-3600e3)continue;
+   out.push({k:'c:salpay:'+k+':'+i,cat:'fin',at:Math.max(at,now),exp:P.b,t:i?'✋ بقيت دفعات من راتب '+finMoN(k):'✋ نزل الراتب: دفعاتك هذا الشهر',b:det?P.me.length+' دفعات تدفعها بنفسك بمبلغ '+finFmt(left):'لديك دفعات تدفعها بنفسك من هذا الراتب',u:'/?go=fin'})}}catch(e){}}}
+
+Object.assign(A,{
+ fpay_open:()=>sheetFinPay(),
+ fpay_ok:async d=>{const b=document.querySelector(`[data-act=fpay_ok][data-id="${d.id}"]`);if(b){b.disabled=true;b.textContent='…'}const r=await A.fn_ob_paid({id:d.id,q:1});if(r){toast('✓ سُجّل الدفع');sheetFinPay()}else if(b){b.disabled=false;b.textContent='✓ دفعت'}},
+ fxin_open:()=>sheetFinXin()});
 /* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
 let LED=null,LEDLP=null;
 function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}
