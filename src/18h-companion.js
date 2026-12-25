@@ -77,10 +77,10 @@ function cmSeaCard(){const s=cmSeason(),G=cmG();const W=G.goals.filter(g=>cmFres
   ${W.length?`<details class="chg"><summary><span class="cht"><b>⏸ قائمة الانتظار (${W.length})</b></span></summary>${W.map(g=>`<div class="cmwait"><span>${esc(g.t)}</span>${s.goals.length<3?`<button class="btn g sm" data-act="cm_seain" data-id="${g.id}">▶ إلى الموسم</button>`:''}</div>`).join('')}</details>`:''}
   <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="lnk" data-act="cm_seatitle">✏️ اسم الموسم</button>${s.wk>12?'<button class="btn" data-act="cm_seanew">🗓 موسم جديد</button>':''}</div></div>`}
 /* ——— ب) أهم ثلاثة اليوم ——— */
-function cmTop3(now){const G=cmG(),td=grD(now),L=grLogR(td),out=[],seen=t=>out.some(x=>String(x.t).trim()===String(t).trim());const sea=G.goals.filter(g=>cmFresh(g)&&!g.wait).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+function cmTop3(now){const G=cmG(),td=grD(now),L=grLogR(td),out=[],seen=t=>out.some(x=>String(x.t).trim()===String(t).trim());const sea=G.goals.filter(g=>cmFresh(g)&&!g.wait).sort((a,b)=>((typeof plAim==='function'?!!plAim(b.area):0)-(typeof plAim==='function'?!!plAim(a.area):0))||(a.due||'9999').localeCompare(b.due||'9999'));
  (G.t3[td]||[]).forEach((x,i)=>out.push({k:'c',i,t:x.t,done:!!x.done,sub:'أضفتَه بنفسك'}));
  for(const g of sea){if(out.length>=3)break;const S2=g.steps||[];const i=S2.findIndex(x=>!x.done);const di=S2.findIndex(x=>x.done&&x.at&&grD(new Date(x.at).getTime())===td);
-  if(di>=0)out.push({k:'s',id:g.id,i:di,t:S2[di].t,done:true,sub:g.t});else if(i>=0)out.push({k:'s',id:g.id,i,t:S2[i].t,done:false,sub:g.t})}
+  const sb=g.t+(typeof plAim==='function'&&plAim(g.area)?' · من خطتك':'');if(di>=0)out.push({k:'s',id:g.id,i:di,t:S2[di].t,done:true,sub:sb});else if(i>=0)out.push({k:'s',id:g.id,i,t:S2[i].t,done:false,sub:sb})}
  for(const h of grHabOn(now)){if(out.length>=3)break;if(seen(h.tiny||h.t)||out.some(x=>x.k==='s'&&h.goal===x.id&&String(x.t).trim()===String(h.tiny||'').trim()))continue;out.push({k:'h',id:h.id,t:h.tiny||h.t,done:L.h[h.id]===1,sub:'عادة: '+h.t})}
  if(out.length<3&&grRevDue())out.push({k:'r',t:'المراجعة الأسبوعية',done:false,sub:'خمس دقائق'});
  return out.slice(0,3)}
