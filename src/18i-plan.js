@@ -1,4 +1,4 @@
-/* ——— v2.51: «خطتي الشخصية» (طلب يحيى) ———
+/* ——— v2.51: «الخطة الشخصية» (طلب يحيى) ———
    بيت الجانب المعنوي: الرؤية والرسالة والقيم والأدوار، ثم مجالات الحياة الثمانية (الصورة بعد ثلاث سنوات، وغاية هذه السنة)،
    ثم الموسم (12 أسبوعاً) وأهدافه، والعادات المرتبطة بكل مجال. الكوتش يصوغ ويحيى يعتمد.
    البيانات في PREFS.grow.plan: {start, areas:{مجال:{y3,y1,at}}, sug:{مجال:{y3,y1,why,goal,habit,at}}, upd, srv}. وربط العادة بمجال في h.area. */
@@ -9,11 +9,16 @@ const plAreaE=a=>String(a).split(' ')[0];
 function plScore(a){const W=(gsG().wheel||[])[0];return W&&W.v&&W.v[a]!=null?+W.v[a]:null}
 function plGoals(a){return grSt().goals.filter(g=>(g.area||'🌱 ذاتي')===a&&g.st!=='drop')}
 function plHabs(a){return grSt().habits.filter(h=>!h.arch&&h.area===a)}
-function plPct(){const G=plG(),V=G.vis||{},P=G.plan;let k=0,n=4+GR_AREAS.length;if(V.vision)k++;if(V.mission)k++;if((V.values||[]).length>=3)k++;if((V.roles||[]).length)k++;
- GR_AREAS.forEach(a=>{const x=P.areas[a]||{};k+=(x.y3?.5:0)+(x.y1?.5:0)});return {p:Math.round(k*100/n),miss:GR_AREAS.filter(a=>!(P.areas[a]||{}).y3||!(P.areas[a]||{}).y1)}}
+const plSkip=a=>!!((plG().plan.skip||{})[a]);
+const plActive=()=>GR_AREAS.filter(a=>!plSkip(a));
+function plPct(){const G=plG(),V=G.vis||{},P=G.plan,AC=plActive();let k=0,n=4+AC.length;if(V.vision)k++;if(V.mission)k++;if((V.values||[]).length>=3)k++;if((V.roles||[]).length)k++;
+ AC.forEach(a=>{const x=P.areas[a]||{};k+=(x.y3?.5:0)+(x.y1?.5:0)});return {p:Math.round(k*100/n),miss:AC.filter(a=>!(P.areas[a]||{}).y3||!(P.areas[a]||{}).y1),sk:GR_AREAS.length-AC.length}}
+/* السير لا الكمال: ما أنجزته في آخر سبعة أيام */
+function plWalk(){const G=grSt(),now=Date.now(),from=now-7*DAY;let st=0,hb=0;G.goals.forEach(g=>(g.steps||[]).forEach(x=>{if(x.done&&x.at&&Date.parse(x.at)>=from)st++}));for(let i=0;i<7;i++){const L=G.log[grD(now-i*DAY)];if(L&&L.h)hb+=Object.values(L.h).filter(v=>v===1).length}return {st,hb}}
 function plSeasonDue(){const s=typeof cmSeason==='function'?cmSeason():null;return s&&s.wk>12?s:null}
 /* ——— ⓘ شرح المصطلحات (طلب يحيى): ما هو، والفرق، وطريقة الصياغة، ومثال، وأخطاء شائعة، والمرجع ——— */
 const PL_INFO={
+ flex:['🚶','خطة ناقصة تسير','الخطة لا يُشترط أن تكتمل: تكتب ما تريده في المجالات التي تهمك الآن، وتترك غيرها كما هي.','الكمال في الورق غير الحركة في الواقع: خطة من مجالين تمشي فيها كل أسبوع خير من ثمانية مجالات مكتوبة لا تتحرك.','اختر مجالاً أو اثنين، واكتب غايتهما، وخطوة واحدة لهذا الأسبوع. والمجال الذي لا تريده الآن اضغط فيه «لا أريد خطة لهذا المجال الآن».','«الأسرة والعلم» هذه السنة، وبقية المجالات مؤجلة باختياري.','أن تؤجل البدء حتى تكتمل الخطة، أو أن تلوم نفسك على ما لم يُكتب.','Harkin et al. (2016): متابعة التقدّم بانتظام رفعت احتمال بلوغ الأهداف في تحليل جمع 138 دراسة، وأثرها أكبر حين تُسجَّل المتابعة.'],
  vbal:['⚖️','ميزان القيم','عرض يبيّن كم هدفاً وعادة يخدم كل قيمة من قيمك الجوهرية.','القيم تُعلَن، أما الميزان فيكشف أين يذهب جهدك فعلاً؛ وقد تتسع المسافة بين ما تقول إنه مهم وما تعمل له.','اربط كل هدف بقيمة أو اثنتين في خانة «أي قيمك يخدم؟» في استوديو الأهداف، وتُحسب العادة للقيمة التي يخدمها هدفها.','قيمة «الأسرة» بلا هدف ولا عادة، وقيمة «العلم» تحمل ثلاثة أهداف: هنا موضع المراجعة.','أن تظن التوازن تساوياً؛ المطلوب ألا تبقى قيمة مهمة بلا شيء يخدمها، لا أن تتساوى الأعداد.','Sheldon & Elliot (1999): الأهداف المتسقة مع قيم الإنسان واهتماماته يُبذل فيها جهد أدوم، ويتحقق منها أكثر.'],
  one:['🌱','عادة واحدة في كل مرة','أن تبني العادة الجديدة حتى تثبت قبل أن تضيف التي بعدها.','ليست قاعدة صارمة: العادة الصغيرة جداً قد تجاور غيرها، لكن العادات الجديدة تتنافس على انتباهك وإرادتك في أسابيعها الأولى.','ابدأ بالأهم، وصغّرها، واربطها بموقف ثابت في يومك؛ وأضف التالية حين تصير الأولى شبه تلقائية.','«ساعة كتابة بعد الفجر» أولاً، ثم «المشي بعد العصر» بعد شهر أو شهرين.','أن تبدأ خمس عادات مع أول الموسم فتسقط كلها في الأسبوع الثالث.','Lally et al. (2010): قاربت العادات أقصى تلقائيتها بعد 66 يوماً في المتوسط، بمدى من 18 إلى 254 يوماً. وحدّ الثلاثين يوماً في التنبيه اختيار من التطبيق، لا من الدراسة.'],
  plan:['📘','الخطة الشخصية','وثيقة واحدة تربط ما تريده لحياتك بما تفعله هذا الأسبوع: من الرؤية والقيم، إلى صورة كل مجال بعد ثلاث سنوات، إلى غاية هذه السنة، إلى أهداف الموسم وعاداتك اليومية.','الخطة ليست قائمة أمنيات ولا جدول مهام؛ هي السلسلة التي تجعل كل عادة صغيرة تخدم غاية، وكل غاية تخدم رؤية.','ابدأ من أعلى (الرؤية والقيم) ثم انزل مجالاً مجالاً. لا يلزم أن تكتب المجالات الثمانية في جلسة واحدة.','—','أن تملأ كل شيء بأهداف كثيرة؛ ثلاثة أهداف في الموسم أنفع من عشرة.','نظرية وضع الأهداف (Locke & Latham, 2002)، ونموذج توافق الهدف مع الذات (Sheldon & Elliot, 1999).'],
@@ -34,12 +39,12 @@ function sheetPlInfo(k){const I=PL_INFO[k];if(!I)return;const [e,t,what,diff,how
  <div class="plinf"><p>${esc(what)}</p>${diff&&diff!=='—'?`<b>الفرق</b><p>${esc(diff)}</p>`:''}${how&&how!=='—'?`<b>كيف تكتبها</b><p>${esc(how)}</p>`:''}${ex&&ex!=='—'?`<b>مثال</b><p class="plex">${esc(ex)}</p>`:''}${bad&&bad!=='—'?`<b>خطأ شائع</b><p>${esc(bad)}</p>`:''}${src&&src!=='—'?`<small class="muted">📚 ${esc(src)}</small>`:''}</div>
  ${help?`<button class="btn s w" data-act="${help[0]}" ${help[0]==='gr_sec'?`data-p="${help[1]}"`:`data-k="${help[1]}"`}>🧑‍🏫 ساعدني فيها</button>`:''}`)}
 /* ——— الصفحة ——— */
-function plAreaCard(a){const G=plG(),x=G.plan.areas[a]||{},sg=G.plan.sug[a],sc=plScore(a),gN=plGoals(a).filter(g=>g.st!=='done').length,hN=plHabs(a).length,full=x.y3||x.y1;
+function plAreaCard(a){if(plSkip(a))return `<button class="card plarea skip" data-act="pl_area" data-a="${esc(a)}"><span class="plsc skip"><b>⏸</b></span><span class="plt"><b>${plAreaE(a)} ${esc(plAreaN(a))}</b><small>ليس الآن، باختيارك · يبقى كما هو</small></span></button>`;const G=plG(),x=G.plan.areas[a]||{},sg=G.plan.sug[a],sc=plScore(a),gN=plGoals(a).filter(g=>g.st!=='done').length,hN=plHabs(a).length,full=x.y3||x.y1;
  return `<button class="card plarea ${full?'':'empty'}" data-act="pl_area" data-a="${esc(a)}"><span class="plsc" style="--p:${sc==null?0:sc*10}"><b>${sc==null?'—':sc}</b></span><span class="plt"><b>${plAreaE(a)} ${esc(plAreaN(a))}${sg&&!sg.ok?' <i class="lpnew">✨ اقتراح</i>':''}</b><small>${x.y3?'🔭 '+esc(x.y3):'لم تُكتب صورته بعد'}</small>${x.y1?`<small>🎯 هذه السنة: ${esc(x.y1)}</small>`:''}${plNextHTML(a)}</span><span class="plk">${plTrendHTML(a)}${gN?`<i>🎯 ${gN}</i>`:''}${hN?`<i>🔁 ${hN}</i>`:''}</span></button>`}
 function grPlan(){const G=plG(),V=G.vis||{},P=G.plan,pc=plPct(),s=typeof cmSeason==='function'?cmSeason():null,due=plSeasonDue(),busy=S.plBusy;
  const vals=(V.values||[]).map(x=>x.v),roles=V.roles||[];
  return `<div class="card grhero plhero"><div class="grhd"><div><b>خطة ${esc(plYears(P))} ${plI('plan')}</b><small>${P.upd?'آخر تحديث '+esc(relT(P.upd)):'لم تُعتمد بعد'}${s?' · الموسم، الأسبوع '+Math.min(s.wk,12)+' من 12':''}</small></div><div class="grring" style="--p:${pc.p}"><span>${pc.p}%</span></div></div>
-  <small class="muted">${pc.miss.length?'بقي '+pc.miss.length+' من 8 مجالات بلا صورة أو غاية':'اكتملت المجالات الثمانية'}</small>
+  ${plFlexNote(pc)}
   ${due?`<button class="card grcta" data-act="pl_allsug" data-k="season"><b>🗓 انتهى الموسم: حان تحديث خطتك</b><small>يراجع الكوتش ما بلغته في الأسابيع الاثني عشر ويقترح غايات الموسم القادم.</small></button>`:''}
   <div class="row" style="gap:6px;margin-top:10px"><button class="btn s" style="flex:1" data-act="pl_allsug" ${busy?'disabled':''}>${busy?'✨ يصوغ الكوتش…':'🧑‍🏫 حدّث خطتي مع الكوتش'}</button><button class="btn g" data-act="pl_view">📄 اعرضها كاملة</button></div></div>
  <div class="card plnl" role="button" tabindex="0" data-act="gr_sec" data-p="vis"><b>🌅 الرؤية والرسالة ${plI('vision')}</b><small class="muted">${V.vision?'«'+esc(V.vision.slice(0,140))+'»':'لم تُكتب الرؤية بعد'}</small><small class="muted">${V.mission?'📜 '+esc(V.mission.slice(0,120)):'📜 لم تُكتب الرسالة بعد'} · عدّل ›</small></div>
@@ -60,19 +65,21 @@ function sheetPlArea(a){const G=plG(),x=G.plan.areas[a]||{},sg=G.plan.sug[a],sc=
  <div class="card"><div class="grct"><b>🧭 الأهداف المرتبطة ${plI('goal')}</b><button class="grlnk" data-act="pl_goalnew" data-a="${esc(a)}">＋ هدف من الغاية</button></div>${plNextBox(a)}${Gs.length?Gs.map(grGoalMini).join(''):'<small class="muted">لا أهداف في هذا المجال بعد.</small>'}</div>
  <div class="card"><div class="grct"><b>🔁 العادات التي تخدمه ${plI('habit')}</b><button class="grlnk" data-act="pl_habnew" data-a="${esc(a)}">＋ عادة جديدة</button></div>${Hs.map(h=>`<div class="grrow"><span class="grt"><b>${esc(h.t)}</b><small>${grStreak(h)?'🔥 '+grStreak(h)+' يوماً':'لم تبدأ سلسلتها'}</small></span><button class="ib" data-act="pl_habun" data-id="${h.id}" data-a="${esc(a)}" aria-label="افصلها عن المجال">${ic('x')}</button></div>`).join('')||'<small class="muted">لا عادات مرتبطة بعد.</small>'}
   ${others.length?`<label class="l">اربط عادة موجودة</label><div class="grchips">${others.map(h=>`<button type="button" class="grchip" data-act="pl_hablink" data-id="${h.id}" data-a="${esc(a)}">＋ ${esc(h.t)}</button>`).join('')}</div>`:''}</div>
- <button class="btn w" data-act="pl_save" data-a="${esc(a)}">✓ احفظ المجال</button>`)}
-function plText(){const G=plG(),V=G.vis||{},P=G.plan,L=[];L.push('خطتي الشخصية '+plYears(P));if(V.vision)L.push('\n🌅 الرؤية: '+V.vision);if(V.mission)L.push('📜 الرسالة: '+V.mission);
+ <button class="btn w" data-act="pl_save" data-a="${esc(a)}">✓ احفظ المجال</button>
+ <button class="btn g w plskb" data-act="pl_skip" data-a="${esc(a)}">${plSkip(a)?'↩ أعده إلى خطتي':'⏸ لا أريد خطة لهذا المجال الآن'}</button>`)}
+function plText(){const G=plG(),V=G.vis||{},P=G.plan,L=[];L.push('الخطة الشخصية '+plYears(P));if(V.vision)L.push('\n🌅 الرؤية: '+V.vision);if(V.mission)L.push('📜 الرسالة: '+V.mission);
  if((V.values||[]).length)L.push('💎 القيم: '+V.values.map(x=>x.v+(x.b?' ('+x.b+')':'')).join('، '));if((V.roles||[]).length)L.push('👥 الأدوار: '+V.roles.join('، '));
- GR_AREAS.forEach(a=>{const x=P.areas[a]||{},Gs=plGoals(a).filter(g=>g.st!=='done'),Hs=plHabs(a);if(!x.y3&&!x.y1&&!Gs.length&&!Hs.length)return;L.push('\n'+a);if(x.y3)L.push('🔭 بعد ثلاث سنوات: '+x.y3);if(x.y1)L.push('🎯 غاية السنة: '+x.y1);Gs.forEach(g=>L.push('🧭 '+g.t));Hs.forEach(h=>L.push('🔁 '+h.t))});
+ plActive().forEach(a=>{const x=P.areas[a]||{},Gs=plGoals(a).filter(g=>g.st!=='done'),Hs=plHabs(a);if(!x.y3&&!x.y1&&!Gs.length&&!Hs.length)return;L.push('\n'+a);if(x.y3)L.push('🔭 بعد ثلاث سنوات: '+x.y3);if(x.y1)L.push('🎯 غاية السنة: '+x.y1);Gs.forEach(g=>L.push('🧭 '+g.t));Hs.forEach(h=>L.push('🔁 '+h.t))});
+ {const sk=GR_AREAS.filter(plSkip);if(sk.length)L.push('\n⏸ مجالات بلا خطة الآن باختياري: '+sk.map(plAreaN).join('، '))}
  return L.join('\n')}
 function sheetPlView(){openSheet(`<div class="hd"><h2>📄 خطتي كاملة</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="plfull">${esc(plText()).replace(/\n/g,'<br>')}</div><button class="btn g w" data-act="pl_copy">📋 انسخها</button>`)}
 /* ——— الكوتش: سياق محترم لإعدادات الخصوصية ——— */
-function plCtx(only){const G=plG(),pv=G.cfg.cprv||{},V=G.vis||{},W=(G.wheel||[])[0];const A=(only?[only]:GR_AREAS).map(a=>{const x=G.plan.areas[a]||{};return {a,score:pv.wheel&&W&&W.v?W.v[a]:null,y3:x.y3||'',y1:x.y1||'',goals:pv.goals?plGoals(a).filter(g=>g.st!=='done').map(g=>g.t).slice(0,6):[],habits:pv.habits?plHabs(a).map(h=>h.t).slice(0,6):[]}});
+function plCtx(only){const G=plG(),pv=G.cfg.cprv||{},V=G.vis||{},W=(G.wheel||[])[0];const A=(only?[only]:plActive()).map(a=>{const x=G.plan.areas[a]||{};return {a,score:pv.wheel&&W&&W.v?W.v[a]:null,y3:x.y3||'',y1:x.y1||'',goals:pv.goals?plGoals(a).filter(g=>g.st!=='done').map(g=>g.t).slice(0,6):[],habits:pv.habits?plHabs(a).map(h=>h.t).slice(0,6):[]}});
  const s=typeof cmSeason==='function'?cmSeason():null;
  return {years:plYears(G.plan),vision:pv.vis?V.vision||'':'',mission:pv.vis?V.mission||'':'',values:pv.vis?(V.values||[]).map(x=>x.v):[],roles:pv.vis?V.roles||[]:[],areas:A,
   season:s&&pv.goals?{wk:s.wk,goals:s.goals.map(g=>({t:g.t,p:(g.steps||[]).length?Math.round((g.steps.filter(x=>x.done).length)*100/g.steps.length):0}))}:null}}
 async function plSuggest(only,kind){if(S.plBusy)return;if(!S.aiOn){toast('الذكاء غير متاح الآن');return}S.plBusy=only||'all';only?sheetPlArea(only):render();
- try{const j=await aiJ('plan',Object.assign(plCtx(only),{kind:kind||'',only:only||''}));const G=plG();let n=0;(j.areas||[]).forEach(r=>{if(!GR_AREAS.includes(r.a))return;G.plan.sug[r.a]={y3:r.y3||'',y1:r.y1||'',why:r.why||'',goal:r.goal||'',habit:r.habit||'',at:Date.now()};n++});save();
+ try{const j=await aiJ('plan',Object.assign(plCtx(only),{kind:kind||'',only:only||''}));const G=plG();let n=0;(j.areas||[]).forEach(r=>{if(!GR_AREAS.includes(r.a)||(plSkip(r.a)&&r.a!==only))return;G.plan.sug[r.a]={y3:r.y3||'',y1:r.y1||'',why:r.why||'',goal:r.goal||'',habit:r.habit||'',at:Date.now()};n++});save();
   toast(n?'✨ صاغ الكوتش اقتراحاً لـ'+(n===1?'مجال واحد':n===2?'مجالين':n+' مجالات')+'. راجعها واعتمد ما يناسبك':'لم يقترح الكوتش شيئاً جديداً')}catch(e){toast('تعذّر الاقتراح: '+(e.message||e))}
  S.plBusy=null;if(only&&$('#pl_y3'))sheetPlArea(only);else render()}
 Object.assign(A,{
@@ -94,22 +101,22 @@ Object.assign(A,{
 /* العادة الجديدة من صفحة المجال تُربط به */
 {const _s=A.gr_habsave;A.gr_habsave=function(d){const n0=grSt().habits.length,a=S.plHabArea;const r=_s.apply(this,arguments);if(a){const G=grSt();if(G.habits.length>n0){G.habits[G.habits.length-1].area=a;save()}S.plHabArea=null}return r}}
 /* ——— دمجها في النمو الشخصي ——— */
-GR_SECS.unshift(['plan','📘','خطتي الشخصية',()=>{const p=plPct().p;return p?'اكتملت '+p+'%':'الرؤية والقيم ومجالات حياتك وأهدافك'}]);
-{const _vg=vGrow;vGrow=function(){if(S.grSec==='plan')return `<div class="sthd"><button class="ib" data-act="gr_sec" data-p="">${ic('chev')}</button><h2>📘 خطتي الشخصية</h2></div>${grPlan()}`;
+GR_SECS.unshift(['plan','📘','الخطة الشخصية',()=>{const p=plPct().p;return p?'اكتملت '+p+'%':'الرؤية والقيم ومجالات حياتك وأهدافك'}]);
+{const _vg=vGrow;vGrow=function(){if(S.grSec==='plan')return `<div class="sthd"><button class="ib" data-act="gr_sec" data-p="">${ic('chev')}</button><h2>📘 الخطة الشخصية</h2></div>${grPlan()}`;
  let h=_vg();if(S.grSec==='vis'||S.grSec==='goals'){h=h.replace('<button class="ib" data-act="gr_sec" data-p="">','<button class="ib" data-act="gr_sec" data-p="plan">')}
  if(S.grSec==='vis'){h=h.replace('<b>🌅 رؤيتي</b>','<b>🌅 رؤيتي '+plI('vision')+'</b>').replace('<b>📜 رسالتي</b>','<b>📜 رسالتي '+plI('mission')+'</b>').replace('<b>💎 قيمي الجوهرية</b>','<b>💎 قيمي الجوهرية '+plI('values')+'</b>').replace('<b>👥 أدواري</b>','<b>👥 أدواري '+plI('roles')+'</b>')}
  if(S.grSec==='goals'){h=h.replace('<b>🧑‍🏫 استوديو الأهداف</b>','<b>🧑‍🏫 استوديو الأهداف '+plI('goal')+'</b>')}return h}}
 {const _t=grTiles;grTiles=function(now){let h=_t(now);const pc=plPct().p;
  h=h.replace(/<button class="grtile" data-act="gr_sec" data-p="vis">[\s\S]*?<\/i><\/i><\/button>/,'').replace(/<button class="grtile" data-act="gr_sec" data-p="goals">[\s\S]*?<\/i><\/i><\/button>/,'');
- return h.replace('<div class="grtiles">',`<div class="grtiles"><button class="grtile" data-act="gr_sec" data-p="plan"><span class="grti">📘</span><small>خطتي الشخصية</small><b>${pc}%</b><em>${plPct().miss.length?'بقي '+plPct().miss.length+' مجالات':'مكتملة'}</em><i class="grtb"><i style="width:${pc}%"></i></i></button>`)}}
+ return h.replace('<div class="grtiles">',`<div class="grtiles"><button class="grtile" data-act="gr_sec" data-p="plan"><span class="grti">📘</span><small>الخطة الشخصية</small><b>${pc}%</b><em>${plPct().miss.length?'بقي '+plPct().miss.length+' مجالات':'مكتملة'}</em><i class="grtb"><i style="width:${pc}%"></i></i></button>`)}}
 {const _d=grDash;grDash=function(){return _d().replace(/data-act="gr_sec" data-p="vis"/g,'data-act="gr_sec" data-p="plan"').replace('<b>اكتب رؤيتك ورسالتك وقيمك، فعليها تُبنى أهدافك وعاداتك</b>','<b>ابدأ خطتك الشخصية: رؤيتك وقيمك، ثم مجالات حياتك، فعليها تُبنى أهدافك وعاداتك</b>')}}
 /* ——— v2.51: تنبيهات الاتساق (طلب يحيى): ما يعارض الخطة أو لا يخدمها ———
    قواعد محلية فورية، وفحص بالكوتش يقرأ المعنى (هدف يعارض قيمة أو هدفاً آخر، أو يأخذ من مجال تريد رفعه). يجري تلقائياً عند فتح الخطة إن تغيّر شيء (مرة كل ست ساعات على الأكثر)، وبزر «افحص الآن». */
 function plHash(){const G=plG(),V=G.vis||{};const j=JSON.stringify([V.vision,V.mission,(V.values||[]).map(x=>x.v),V.roles,G.plan.areas,G.goals.filter(g=>g.st!=='done'&&g.st!=='drop').map(g=>[g.t,g.area,g.due,g.vals]),G.habits.filter(h=>!h.arch).map(h=>[h.t,h.area,h.created])]);let x=5381;for(let i=0;i<j.length;i++)x=((x<<5)+x+j.charCodeAt(i))|0;return String(x)}
 function plLocal(){const G=plG(),P=G.plan,out=[],s=typeof cmSeason==='function'?cmSeason():null,A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop');
  if(s&&s.goals.length>3)out.push({k:'l:over',lvl:'overload',t:'في الموسم '+s.goals.length+' أهداف',why:'الموسم يحتمل ثلاثة أهداف على الأكثر؛ الأهداف الكثيرة تتنافس على أسبوعك فيتعثر أكثرها.',fix:'أجّل ما زاد على ثلاثة إلى الموسم القادم.',go:'goals'});
- A1.forEach(g=>{const a=g.area||'🌱 ذاتي',x=P.areas[a]||{};if(!x.y1&&!x.y3)out.push({k:'l:nogoal:'+g.id,lvl:'gap',a,t:'«'+g.t+'» لا تقابله غاية في مجاله',why:'المجال '+plAreaN(a)+' لم تُكتب صورته ولا غايته، فلا يُعرف أي غاية يخدم هذا الهدف.',fix:'اكتب غاية المجال، أو انقل الهدف إلى المجال الذي يخدمه.',area:a})});
- GR_AREAS.forEach(a=>{const x=P.areas[a]||{};if(x.y1&&!plGoals(a).filter(g=>g.st!=='done').length&&!plHabs(a).length)out.push({k:'l:empty:'+a,lvl:'gap',a,t:'غاية '+plAreaN(a)+' بلا هدف ولا عادة',why:'الغاية التي لا يحملها هدف في موسم ولا عادة في يوم تبقى أمنية.',fix:'أضف هدفاً من الغاية، أو اربط بها عادة صغيرة.',area:a})});
+ A1.forEach(g=>{const a=g.area||'🌱 ذاتي',x=P.areas[a]||{};if(plSkip(a))return;if(!x.y1&&!x.y3)out.push({k:'l:nogoal:'+g.id,lvl:'gap',a,t:'«'+g.t+'» لا تقابله غاية في مجاله',why:'المجال '+plAreaN(a)+' لم تُكتب صورته ولا غايته، فلا يُعرف أي غاية يخدم هذا الهدف.',fix:'اكتب غاية المجال، أو انقل الهدف إلى المجال الذي يخدمه.',area:a})});
+ plActive().forEach(a=>{const x=P.areas[a]||{};if(x.y1&&!plGoals(a).filter(g=>g.st!=='done').length&&!plHabs(a).length)out.push({k:'l:empty:'+a,lvl:'gap',a,t:'غاية '+plAreaN(a)+' بلا هدف ولا عادة',why:'الغاية التي لا يحملها هدف في موسم ولا عادة في يوم تبقى أمنية.',fix:'أضف هدفاً من الغاية، أو اربط بها عادة صغيرة.',area:a})});
  plValMap().filter(m=>!m.gs.length&&!m.hs.length).forEach(m=>out.push({k:'l:val:'+m.v,lvl:'gap',t:'قيمة «'+m.v+'» لا يخدمها هدف ولا عادة',why:'اخترتها من قيمك الجوهرية، لكن لا شيء في أهدافك ولا عاداتك يعمل لها الآن.',fix:'اربط بها هدفاً من استوديو الأهداف، أو راجع هل ما تزال من قيمك.',go:'goals'}));
  const nh=plNewHabs('');if(nh.length>=2)out.push({k:'l:habs:'+nh.map(h=>h.id).join(','),lvl:'overload',t:(nh.length===2?'عادتان جديدتان':nh.length+' عادات جديدة')+' بدأت في شهر واحد',why:'العادات الجديدة تتنافس على انتباهك في أسابيعها الأولى، فيسقط أكثرها: '+nh.map(h=>'«'+h.t+'»').join('، ')+'.',fix:'ثبّت واحدة أولاً، وأجّل الباقي حتى تصير شبه تلقائية.',go:'hab'});
  return out}
@@ -132,7 +139,7 @@ Object.assign(A,{
 {const _g=grPlan;grPlan=function(){const h=_g(),i=h.indexOf('<div class="pltitle">');setTimeout(()=>plCheck(false),1200);return i<0?h+plIssuesCard():h.slice(0,i)+plIssuesCard()+h.slice(i)}}
 /* تنبيه في لوحة النمو إن وُجد تعارض */
 {const _d=grDash;grDash=function(){const h=_d(),P=plG().plan,c=((P.chk&&P.chk.items)||[]).filter(x=>x.lvl==='conflict'&&!(P.chk.dis||{})[x.k]).length;if(!c)return h;const m='<div class="sec">🌱 النمو الشخصي</div>',i=h.indexOf(m);if(i<0)return h;
- return h.slice(0,i+m.length)+`<button class="card grcta plwarn" data-act="gr_sec" data-p="plan"><b>⚠️ ${c===1?'تعارض واحد':c===2?'تعارضان':c+' تعارضات'} بين أهدافك وخطتك</b><small>افتح «خطتي الشخصية» لترى ما يعارضها واقتراح الكوتش.</small></button>`+h.slice(i+m.length)}}
+ return h.slice(0,i+m.length)+`<button class="card grcta plwarn" data-act="gr_sec" data-p="plan"><b>⚠️ ${c===1?'تعارض واحد':c===2?'تعارضان':c+' تعارضات'} بين أهدافك وخطتك</b><small>افتح «الخطة الشخصية» لترى ما يعارضها واقتراح الكوتش.</small></button>`+h.slice(i+m.length)}}
 
 /* ——— 2.51: ما أخذناه من المنافسين ——— */
 /* أ) ميزان القيم (من Lifetick): كم هدفاً وعادة يخدم كل قيمة */
@@ -166,3 +173,12 @@ function plNewHabs(ex){const now=Date.now();return grSt().habits.filter(h=>!h.ar
 Object.assign(A,{
  pl_val:d=>sheetPlVal(d.v),
  pl_step:d=>{const g=grSt().goals.find(x=>x.id===d.id),s=g&&(g.steps||[])[+d.i];if(!s)return;s.done=true;s.at=new Date().toISOString();grSave();toast(grCheer());if(d.a)sheetPlArea(d.a);render()}});
+
+/* ——— 2.52: المرونة (طلب يحيى): مجالات «ليس الآن»، والتنبيه بأن الخطة ناقصة دون مطالبة بالكمال ——— */
+function plFlexNote(pc){const w=plWalk(),miss=pc.miss.length,sk=pc.sk,AC=GR_AREAS.length-sk;
+ const st=miss||sk?`<small class="muted">${miss?'الخطة غير مكتملة: '+(miss===1?'مجال واحد':miss===2?'مجالان':miss+' مجالات')+' بلا صورة أو غاية':'اكتملت مجالاتك المختارة'}${sk?' · '+(sk===1?'مجال واحد مؤجل':sk===2?'مجالان مؤجلان':sk+' مجالات مؤجلة')+' باختيارك':''}. لا بأس؛ العبرة بالسير والاستمرار لا بالكمال ${plI('flex')}</small>`:`<small class="muted">اكتملت المجالات الثمانية ${plI('flex')}</small>`;
+ return st+`<div class="plwalk"><span>🚶 سيرك في آخر 7 أيام</span><b>${w.st} ${w.st===1?'خطوة':w.st===2?'خطوتان':w.st>=3&&w.st<=10?'خطوات':'خطوة'} · ${w.hb} ${w.hb===1?'تكرار عادة':'تكرارات عادات'}</b>${!w.st&&!w.hb?'<small class="muted">ابدأ بخطوة صغيرة واحدة من أي مجال؛ هذا ما يحرّك الخطة.</small>':''}</div>`}
+Object.assign(A,{pl_skip:d=>{const P=plG().plan;P.skip=P.skip||{};if(P.skip[d.a])delete P.skip[d.a];else P.skip[d.a]=1;P.upd=Date.now();save();toast(P.skip[d.a]?'⏸ أُجّل المجال '+plAreaN(d.a)+'؛ يبقى كما هو ولا تنبيه عليه':'↩ عاد المجال '+plAreaN(d.a)+' إلى خطتك');sheetPlArea(d.a);render()}});
+/* في اللوحة المبسّطة لا تظهر البطاقات، فهذا باب ثابت إلى الخطة */
+{const _d=grDash;grDash=function(){const h=_d();if(!grSimple())return h;const m='<div class="sec">🌱 النمو الشخصي</div>',i=h.indexOf(m);if(i<0)return h;const pc=plPct();
+ return h.slice(0,i+m.length)+`<button class="card grcta plent" data-act="gr_sec" data-p="plan"><b>📘 الخطة الشخصية · ${pc.p}%</b><small>رؤيتك وقيمك ومجالات حياتك وأهدافها. اكتب ما يهمك الآن، واترك الباقي.</small></button>`+h.slice(i+m.length)}}

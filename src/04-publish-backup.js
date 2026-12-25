@@ -79,7 +79,10 @@ function sigFooter(x,W,H,PAL){const F=SIG_FONTS[SIG_F]||SIG_FONTS.a,cy=H-172,FH=
  socIco(x,'ig',px+isz/2,my,PAL.al);px+=isz+8;socIco(x,'tt',px+isz/2,my,PAL.al);px+=isz+sp;x.fillStyle='rgba(255,255,255,.92)';x.fillText(h1,px,my+9);px+=w1;
  x.fillStyle=PAL.a;x.beginPath();x.arc(px+sep/2,my,3,0,7);x.fill();px+=sep;socIco(x,'yt',px+isz/2,my,PAL.al);px+=isz+sp;x.fillStyle='rgba(255,255,255,.92)';x.fillText(h2,px,my+9);
  x.direction='rtl';x.textAlign='center'}
-async function drawCard(i,o={}){await loadF();if(o.text&&String(o.text).trim()!==cardText0(i).trim()){const L=String(o.text).trim().split('\n');const t=(L.shift()||'').trim();i=Object.assign({},i,{title:t||i.title,text:L.join('\n').trim()||i.text})}const GK0=o.grp&&CARD_PALS[o.grp]?o.grp:pubGrpOf(i);const PAL=CARD_PALS[GK0];const P=cardParts(i),ST=!!o.story,[c,x]=cvs(ST?1920:CH),W=CW,H=ST?1920:CH,T=ST?210:0,B=ST?240:0;
+/* قياسات الستوري: اعتمد يحيى «a» (إطار أوسع وخط أكبر) في 25 ديسمبر 2026؛ «old» القديمة و«b» بلا إطار للمقارنة */
+const STORY_V={old:{t:210,b:240,mx:70,hg:176,fr:268,px:130,fx:70,fn:30},a:{t:150,b:150,mx:34,hg:150,fr:236,px:80,fx:82,fn:32,lh:1.7},b:{t:150,b:150,mx:26,hg:138,fr:236,px:44,fx:86,fn:32,lh:1.68,nobox:1}};
+function storyV(){return STORY_V[S.storyPrev||PREFS.storyV||'a']||STORY_V.a}
+async function drawCard(i,o={}){await loadF();if(o.text&&String(o.text).trim()!==cardText0(i).trim()){const L=String(o.text).trim().split('\n');const t=(L.shift()||'').trim();i=Object.assign({},i,{title:t||i.title,text:L.join('\n').trim()||i.text})}const GK0=o.grp&&CARD_PALS[o.grp]?o.grp:pubGrpOf(i);const PAL=CARD_PALS[GK0];const P=cardParts(i),ST=!!o.story,[c,x]=cvs(ST?1920:CH),W=CW,H=ST?1920:CH,T=ST?storyV().t:0,B=ST?storyV().b:0,SV=ST?storyV():null;
  x.fillStyle='#141619';x.fillRect(0,0,W,H);
  const orb=(cx,cy,r,col)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)};
  orb(W*.92,H*.08,620,(PAL.orb||PAL.a)+'8c');orb(W*.05,H*.95,700,PAL.b1+'cc');orb(W*.5,H*.5,500,'rgba(255,255,255,.04)');
@@ -88,28 +91,28 @@ async function drawCard(i,o={}){await loadF();if(o.text&&String(o.text).trim()!=
  // بطاقة زجاجية
   // علامة مائية للتخصص
  const GK=GK0;if(GK==='شرعي')islamicBg(x,W,H,PAL.al,.30);x.save();x.globalAlpha=GK==='شرعي'?0:.22;x.translate(W*.80,H*.70);x.rotate(-.18);cardIcon(x,GK==='قانوني'?'ميزان2':GK,0,0,560,PAL.al,6);x.restore();
- const bx=70,by=T+176,bw=W-140,bh=H-T-B-176-268,hc=!!(P.cite||P.grade);x.fillStyle='rgba(255,255,255,.07)';x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1.5;x.beginPath();x.roundRect(bx,by,bw,bh,44);x.fill();x.stroke();
- let g=x.createLinearGradient(bx,by,bx,by+140);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.roundRect(bx,by,bw,140,44);x.fill();
+ const bx=SV?SV.mx:70,HG=SV?SV.hg:176,by=T+HG,bw=W-2*bx,bh=H-T-B-HG-(SV?SV.fr:268),hc=!!(P.cite||P.grade);if(!(SV&&SV.nobox)){x.fillStyle='rgba(255,255,255,.07)';x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1.5;x.beginPath();x.roundRect(bx,by,bw,bh,44);x.fill();x.stroke();
+ let g=x.createLinearGradient(bx,by,bx,by+140);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.roundRect(bx,by,bw,140,44);x.fill()}else{x.fillStyle=PAL.a;x.globalAlpha=.55;x.fillRect(bx+40,by,bw-80,1.5);x.fillRect(bx+40,by+bh,bw-80,1.5);x.globalAlpha=1}
  x.direction='rtl';x.textAlign='center';
  // الترويسة فوق البطاقة
  // شارة التخصص على حافة البطاقة
  {const mg=x.createLinearGradient(W/2,by-50,W/2,by+50);mg.addColorStop(0,PAL.b1);mg.addColorStop(1,'#141619');x.fillStyle=mg;x.beginPath();x.arc(W/2,by,50,0,7);x.fill();x.strokeStyle=PAL.a;x.lineWidth=2.5;x.stroke();cardIcon(x,GK,W/2,by,66,PAL.al,3.6)}
  {x.font='700 50px Amiri';x.fillStyle='#FFFFFF';x.fillText('معين المعرفة',W/2,T+88);const tw=x.measureText('معين المعرفة').width;x.fillStyle=PAL.a;[-1,1].forEach(d=>{x.fillRect(W/2+d*(tw/2+22)-(d<0?60:0),T+73,60,1.5);x.beginPath();x.arc(W/2+d*(tw/2+16),T+74,3,0,7);x.fill()})}
- x.fillStyle=PAL.al;x.font='600 26px "IBM Plex Sans Arabic"';x.fillText(P.kicker,W/2,by+92);
- let top=by+130;if(P.ttl){pill(x,W/2,top+10,P.ttl,'600 28px "IBM Plex Sans Arabic"',PAL.al,PAL.a+'2e',PAL.al+'99','center');top+=70}
- let NH=0,nL=null,nfs=25;const NF=n=>`500 ${n}px "IBM Plex Sans Arabic"`,nt=String(o.note||'').trim(),ntt=String(o.noteTitle||'').trim();
- if(nt){const calc=()=>{nL=wrapT(x,nt,NF(nfs),bw-150);NH=34+(ntt?46:0)+nL.reduce((a,l)=>a+(l?nfs*1.6:nfs*.6),0)};calc();while(NH>360&&nfs>20){nfs--;calc()}while(NH>360&&nL.length>1){nL.pop();NH=34+(ntt?46:0)+nL.reduce((a,l)=>a+(l?nfs*1.6:nfs*.6),0)}}
- const CBH=hc?150:0,bot=by+bh-48-(NH?NH+16:0),f=fitT(x,P.body,'"IBM Plex Sans Arabic"','700',bw-130,bot-top-CBH,ST?70:62,30,1.75);let y=top+(bot-top-f.h-CBH)/2+f.fs;
- x.fillStyle='#FFFFFF';x.font=`700 ${f.fs}px "IBM Plex Sans Arabic"`;f.ls.forEach(l=>{if(l)x.fillText(l,W/2,y);y+=l?f.fs*1.75:f.fs*.85});
+ const BIG=SV&&SV!==STORY_V.old;x.fillStyle=PAL.al;x.font=`600 ${BIG?32:26}px "IBM Plex Sans Arabic"`;x.fillText(P.kicker,W/2,by+(BIG?98:92));
+ let top=by+(BIG?140:130);if(P.ttl){pill(x,W/2,top+10,P.ttl,`600 ${BIG?35:28}px "IBM Plex Sans Arabic"`,PAL.al,PAL.a+'2e',PAL.al+'99','center');top+=BIG?82:70}
+ let NH=0,nL=null,nfs=SV&&SV!==STORY_V.old?33:25;const NF=n=>`500 ${n}px "IBM Plex Sans Arabic"`,nt=String(o.note||'').trim(),ntt=String(o.noteTitle||'').trim();
+ if(nt){const calc=()=>{nL=wrapT(x,nt,NF(nfs),bw-150);NH=34+(ntt?46:0)+nL.reduce((a,l)=>a+(l?nfs*1.6:nfs*.6),0)};calc();const NM=SV&&SV!==STORY_V.old?420:360;while(NH>NM&&nfs>20){nfs--;calc()}while(NH>NM&&nL.length>1){nL.pop();NH=34+(ntt?46:0)+nL.reduce((a,l)=>a+(l?nfs*1.6:nfs*.6),0)}}
+ const CBH=hc?150:0,bot=by+bh-48-(NH?NH+16:0),f=fitT(x,P.body,'"IBM Plex Sans Arabic"','700',bw-(SV?SV.px:130),bot-top-CBH,SV?SV.fx:62,SV?SV.fn:30,SV?SV.lh||1.75:1.75);let y=top+(bot-top-f.h-CBH)/2+f.fs;
+ x.fillStyle='#FFFFFF';x.font=`700 ${f.fs}px "IBM Plex Sans Arabic"`;const LH=SV&&SV.lh||1.75;f.ls.forEach(l=>{if(l)x.fillText(l,W/2,y);y+=l?f.fs*LH:f.fs*.85});
  // التوثيق داخل البطاقة في مستطيل زجاجي
- if(hc){const fy=Math.min(bot-26,y-f.fs*1.75+f.fs*.35+112),cf='500 27px "IBM Plex Sans Arabic"',gf='600 24px "IBM Plex Sans Arabic"';x.font=cf;let cw=P.cite?x.measureText(P.cite).width:0;const maxC=bw-200;if(cw>maxC){let t=P.cite;while(x.measureText(t+'…').width>maxC&&t.length>4)t=t.slice(0,-1);P.cite=t+'…';cw=x.measureText(P.cite).width}
+ if(hc){const fy=Math.min(bot-26,y-f.fs*LH+f.fs*.35+112),cf='500 27px "IBM Plex Sans Arabic"',gf='600 24px "IBM Plex Sans Arabic"';x.font=cf;let cw=P.cite?x.measureText(P.cite).width:0;const maxC=bw-200;if(cw>maxC){let t=P.cite;while(x.measureText(t+'…').width>maxC&&t.length>4)t=t.slice(0,-1);P.cite=t+'…';cw=x.measureText(P.cite).width}
   x.font=gf;const gw=P.grade?x.measureText(P.grade).width+36:0,inner=gw+(P.grade&&P.cite?18:0)+cw,BW=inner+56,BH=66,L=W/2-BW/2;
   x.fillStyle=PAL.a;[-1,1].forEach(d=>{const ex=W/2+d*(inner/2+18);x.beginPath();x.arc(ex,fy,3,0,7);x.fill();x.fillRect(d<0?ex-44:ex+8,fy-.75,36,1.5)});
   let rx=W/2+inner/2;if(P.grade){x.fillStyle=PAL.al;x.beginPath();x.roundRect(rx-gw,fy-19,gw,38,19);x.fill();x.fillStyle='#141619';x.font=gf;x.textAlign='center';x.fillText(P.grade,rx-gw/2,fy+8);rx-=gw+18}
   if(P.cite){x.textAlign='right';x.direction='rtl';x.fillStyle='rgba(255,255,255,.92)';x.font=cf;x.fillText(P.cite,rx,fy+9)}x.textAlign='center'}
  // ملاحظة الإيضاح داخل البطاقة
  if(nL){let ny=by+bh-40-NH;const lw=bw-240;x.fillStyle=PAL.a;x.globalAlpha=.7;x.fillRect(W/2-lw/2,ny,lw,1.2);x.globalAlpha=1;x.beginPath();x.arc(W/2,ny+.6,4,0,7);x.fill();ny+=34;
-  if(ntt){x.fillStyle=PAL.al;x.font='600 26px "IBM Plex Sans Arabic"';x.fillText(ntt,W/2,ny+20);ny+=46}
+  if(ntt){x.fillStyle=PAL.al;x.font=`600 ${SV&&SV!==STORY_V.old?32:26}px "IBM Plex Sans Arabic"`;x.fillText(ntt,W/2,ny+20);ny+=46}
   x.fillStyle='rgba(255,255,255,.86)';x.font=NF(nfs);nL.forEach(l=>{if(l){x.fillText(l,W/2,ny+nfs);ny+=nfs*1.6}else ny+=nfs*.6})}
  // الشعار وشريط الحسابات
  sigFooter(x,W,H-B,PAL);
