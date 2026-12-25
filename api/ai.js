@@ -1062,6 +1062,51 @@ async function planchk(key, p) {
   return { status: 200, body: { items: (Array.isArray(j.items) ? j.items : []).filter(x => x && ['conflict', 'drift', 'overload', 'gap'].includes(x.lvl) && String(x.t || '').trim()).slice(0, 8).map(x => ({ lvl: x.lvl, t: S(x.t, 160), a: S(x.a, 40), why: S(x.why, 300), fix: S(x.fix, 240) })) } };
 }
 
+/* كوتش التأليف (v2.54): متابعة يحيى في الكتابة والتأليف، وفكرة يومية ومهارة، واختيار فوائد تصلح لمنتج */
+const AUCOACH_SYS = `أنت «كوتش التأليف» في تطبيق يحيى الحربي: كوتش محترف في الكتابة والتأليف، هدفك نقله من التعلّم والاكتناز المعرفي إلى الإنتاج المنتظم. يحب أن يكون كاتباً ومؤلفاً، ويغرق أحياناً في التعلّم على حساب الكتابة.
+مادتك: مشاريعه التأليفية ومراحلها، وسجل جلسات الكتابة في آخر 14 يوماً (الدقائق والكلمات الجديدة)، وهدفه الأسبوعي من الكلمات، وميزان أسبوعه بين ما تعلّمه (حلقات ودروس وفوائد) وما أنتجه (كلمات وملاحظات تأليف).
+القواعد:
+- لا تخترع رقماً أو واقعة غير موجودة في المادة. وإن كانت البيانات قليلة فقل ذلك بلطف.
+- ابدأ بما أحسن فيه بوقائع محددة، ثم ما يقلقك بصراحة لطيفة، ثم ثلاث خطوات للأسبوع القادم صغيرة ومحددة بزمان ومكان، ومهارة واحدة يركّز عليها.
+- إذا مال الميزان إلى التعلّم فسمّه باسمه بلا لوم، واقترح أن يحوّل جزءاً من التعلّم إلى كتابة (مثل كتابة فقرة من كل درس).
+- لا تذكر اسم كتاب أو مؤلف أو دراسة إلا إن كنت متيقناً منه، وإلا فلا تذكر مرجعاً.
+- إن وصلك سؤال (q) فأجب عنه أولاً في a بأسلوب كوتش عملي في أسطر قليلة، مستفيداً من المادة.
+- اكتب بالعربية الفصحى السهلة، وخاطبه باسمه «يحيى».
+أعد JSON فقط: {"a":"…","summary":"…","wins":["…"],"concern":"…","next":["…","…","…"],"skill":"…"}`;
+async function aucoach(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const body = JSON.stringify({ q: S(p.q, 600), projects: (Array.isArray(p.projects) ? p.projects : []).slice(0, 12).map(x => ({ p: S(x.p, 120), stage: S(x.stage, 30), notes: +x.notes || 0, plan: !!x.plan, chapters: (Array.isArray(x.chapters) ? x.chapters : []).slice(0, 20).map(c => S(c, 120)) })), cur: S(p.cur, 120),
+    days: (Array.isArray(p.days) ? p.days : []).slice(0, 14).map(d => ({ d: S(d.d, 10), m: +d.m || 0, w: +d.w || 0 })), target: +p.target || 0, week: { w: +(p.week || {}).w || 0, n: +(p.week || {}).n || 0 },
+    bal: { eps: +(p.bal || {}).eps || 0, fw: +(p.bal || {}).fw || 0, words: +(p.bal || {}).words || 0, notes: +(p.bal || {}).notes || 0, prevWords: +(p.bal || {}).prevWords || 0, prevCons: +(p.bal || {}).prevCons || 0 } });
+  const { text } = await claudeOnce(key, MAIN, AUCOACH_SYS, body, 2500);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const A = v => (Array.isArray(v) ? v : []).map(x => S(x, 300)).filter(Boolean);
+  return { status: 200, body: { a: S(j.a, 1500), summary: S(j.summary, 700), wins: A(j.wins).slice(0, 4), concern: S(j.concern, 400), next: A(j.next).slice(0, 3), skill: S(j.skill, 200) } };
+}
+const AUDAILY_SYS = `أنت «كوتش التأليف» ليحيى الحربي. اقترح له لليوم أمرين قصيرين مرتبطين بمشاريعه وبما قيّده مؤخراً في مكتبته:
+- idea: فكرة كتابة واحدة محددة تصلح لفقرة أو مقال أو منشور، تنطلق من إحدى الفوائد أو من مشروع من مشاريعه، في جملتين على الأكثر، وfrom: عنوان الفائدة أو المشروع الذي انطلقت منه كما ورد حرفياً.
+- drill: تمرين عشر دقائق على المهارة المعطاة (skill) يطبّقه على مادته هو، في جملتين.
+لا تخترع مصادر، ولا تذكر أرقاماً. أعد JSON فقط: {"idea":{"t":"…","from":"…"},"drill":"…"}`;
+async function audaily(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const body = JSON.stringify({ skill: S(p.skill, 120), projects: (Array.isArray(p.projects) ? p.projects : []).slice(0, 10).map(x => S(x, 120)), recent: (Array.isArray(p.recent) ? p.recent : []).slice(0, 15).map(x => S(x, 160)) });
+  const { text } = await claudeOnce(key, LIGHT, AUDAILY_SYS, body, 700);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  return { status: 200, body: { idea: { t: S(j.idea && j.idea.t, 400), from: S(j.idea && j.idea.from, 160) }, drill: S(j.drill, 400) } };
+}
+const AUPICK_SYS = `أنت «كوتش التأليف» ليحيى الحربي. أمامك فوائد قيّدها مؤخراً في مكتبته (id وعنوان ومقتطف). اختر منها ثلاث مجموعات، كل مجموعة من فائدة إلى ثلاث فوائد مترابطة تصلح لمنتج واحد: مقال، أو منشور، أو فقرة في مشروعه الحالي (cur) إن ناسبته.
+لكل مجموعة: kind (مقال|منشور|فقرة)، وt عنوان مقترح جذاب، وangle زاوية الكتابة في جملة، وids من المعرّفات المعطاة فقط.
+أعد JSON فقط: {"pieces":[{"kind":"…","t":"…","angle":"…","ids":["…"]}]}`;
+async function aupick(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const L = (Array.isArray(p.fw) ? p.fw : []).slice(0, 40).map(x => ({ id: S(x.id, 40), t: S(x.t, 160), x: S(x.x, 220) }));
+  if (!L.length) return { status: 200, body: { pieces: [] } };
+  const ok = new Set(L.map(x => x.id));
+  const { text } = await claudeOnce(key, MAIN, AUPICK_SYS, JSON.stringify({ cur: S(p.cur, 120), fw: L }), 1500);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  return { status: 200, body: { pieces: (Array.isArray(j.pieces) ? j.pieces : []).map(x => ({ kind: ['مقال', 'منشور', 'فقرة'].includes(x && x.kind) ? x.kind : 'مقال', t: S(x && x.t, 160), angle: S(x && x.angle, 300), ids: (Array.isArray(x && x.ids) ? x.ids : []).map(String).filter(i => ok.has(i)).slice(0, 3) })).filter(x => x.t && x.ids.length).slice(0, 3) } };
+}
+
 /* تقرير الكوتش الأسبوعي (v2.48): قراءة أنماط يحيى من بياناته، واقتراح واحد للأسبوع */
 const GREPORT_SYS = `أنت «الكوتش» في قسم النمو الشخصي لتطبيق يحيى الحربي، تكتب له تقريره الأسبوعي بعين كوتش محترف (GROW، والعادات، وعلم النفس الإيجابي، والذكاء العاطفي)، بالعربية الفصحى الدافئة الموجزة.
 مادتك: أرقام آخر 14 يوماً (نسبة الإنجاز اليومية، والمزاج من 5، والعادات المنجزة والمفوّتة، والقُربات (العبادات المختارة)، والمشاعر المسجلة، ومتابعات الأهداف، وما يعرفه الكوتش عنه).
@@ -1120,6 +1165,9 @@ module.exports = async (req, res) => {
     if (mode === 'lpcur') { const o = await lpcur(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'plan') { const o = await plan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'planchk') { const o = await planchk(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'aucoach') { const o = await aucoach(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'audaily') { const o = await audaily(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'aupick') { const o = await aupick(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpcurimg') { const o = await lpcurimg(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpsum') { const o = await lpsum(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'pubgrp') { const o = await pubgrp(key, payload); return res.status(o.status).json(o.body); }
