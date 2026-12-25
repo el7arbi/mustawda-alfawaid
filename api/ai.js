@@ -1165,6 +1165,19 @@ async function austuck(key, p) {
   return { status: 200, body: { a: S(j.a || text, 900), step: S(j.step, 400) } };
 }
 
+/* نصيحة اليوم في لوحات الأقسام (v2.57): النصيحة ومصدرها من بنك موثّق في التطبيق، والنموذج يصوغ تطبيقها فقط */
+const SECTIP_SYS = `أنت كوتش خبير في مجال القسم المعطى (sec) في تطبيق يحيى الحربي: موجّه أسري في دائرة القضاء بأبوظبي، وباحث دكتوراه في المرافعات المدنية، وطالب علم نفس تطبيقي، ومؤلف. أمامك نصيحة اليوم (t وx) ومصدرها (src) وهما ثابتان موثّقان، وقد يصلك سياق قصير عن حاله (ctx).
+اكتب «تطبيقك اليوم»: خطوة عملية واحدة محددة ينفّذها اليوم في أقل من 20 دقيقة، مرتبطة بعمله أو دراسته أو مشروعه، في جملتين على الأكثر، ثم المهارة التي تبنيها في كلمات قليلة.
+القواعد: لا تضف معلومة علمية أو رقماً أو مصدراً غير ما في النصيحة، ولا تغيّر معناها. ولا تذكر بيانات شخصية لم تصلك. بالعربية الفصحى السهلة، وخاطبه «يحيى» أحياناً.
+أعد JSON فقط: {"a":"…","sk":"…"}`;
+async function sectip(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const body = JSON.stringify({ sec: S(p.sec, 40), t: S(p.t, 160), x: S(p.x, 500), src: S(p.src, 200), ctx: S(p.ctx, 300) });
+  const { text } = await claudeOnce(key, MAIN, SECTIP_SYS, body, 500);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  return { status: 200, body: { a: S(j.a, 400), sk: S(j.sk, 80) } };
+}
+
 /* تقرير الكوتش الأسبوعي (v2.48): قراءة أنماط يحيى من بياناته، واقتراح واحد للأسبوع */
 const GREPORT_SYS = `أنت «الكوتش» في قسم النمو الشخصي لتطبيق يحيى الحربي، تكتب له تقريره الأسبوعي بعين كوتش محترف (GROW، والعادات، وعلم النفس الإيجابي، والذكاء العاطفي)، بالعربية الفصحى الدافئة الموجزة.
 مادتك: أرقام آخر 14 يوماً (نسبة الإنجاز اليومية، والمزاج من 5، والعادات المنجزة والمفوّتة، والقُربات (العبادات المختارة)، والمشاعر المسجلة، ومتابعات الأهداف، وما يعرفه الكوتش عنه).
@@ -1226,6 +1239,7 @@ module.exports = async (req, res) => {
     if (mode === 'aucoach') { const o = await aucoach(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'audaily') { const o = await audaily(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'aupick') { const o = await aupick(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'sectip') { const o = await sectip(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'auplan') { const o = await auplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'austuck') { const o = await austuck(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpcurimg') { const o = await lpcurimg(key, payload); return res.status(o.status).json(o.body); }
