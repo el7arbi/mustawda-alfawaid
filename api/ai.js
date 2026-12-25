@@ -1021,6 +1021,47 @@ async function lpcurimg(key, p) {
   return { status: 200, body: { name: S(o.name, 160).trim(), au: S(o.au, 120).trim(), items } };
 }
 
+/* v2.51: «خطتي الشخصية»: الكوتش يصوغ صورة كل مجال بعد ثلاث سنوات وغاية هذه السنة، ويحيى يعتمد */
+const PLAN_SYS = `أنت «الكوتش» في قسم النمو الشخصي لتطبيق يحيى الحربي (باحث ومستشار أسري، مسلم، يكتب بالعربية الفصحى). تساعده في «خطتي الشخصية» المتدرجة: الرؤية والرسالة والقيم والأدوار ← مجالات الحياة الثمانية ← لكل مجال صورته بعد ثلاث سنوات (y3) وغاية هذه السنة (y1) ← أهداف الموسم (12 أسبوعاً) والعادات.
+القواعد:
+- ابنِ على ما كتبه هو: رؤيته ورسالته وقيمه وأدواره وأهدافه وعاداته وتقييم كل مجال. لا تخترع وقائع عن حياته، ولا تفترض ما لم يُذكر؛ وإن قلّت المادة فاجعل الصياغة عامة قابلة للتعديل، وقل ذلك في why.
+- y3: صورة بصيغة الحاضر كأنها تحققت، جملة أو جملتان، فيها ما يُرى ويُقاس.
+- y1: نتيجة واحدة محددة يُعرف تحققها، صعبة لكن ممكنة، خطوة واضحة نحو y3، بصيغة «أن… بحلول…» أو ما يقاربها.
+- اربط بقيمه ورسالته صراحة في why (سطر واحد)؛ الأهداف المتوافقة مع القيم أدوم.
+- goal: هدف واحد للموسم القادم يخدم y1 (محدد وله موعد). habit: عادة صغيرة بمرسى «بعد… سأ…» تخدم المجال.
+- إن كانت عنده صياغة في y3 أو y1 فحسّنها ولا تغيّر معناها، وإن كانت جيدة فأعدها كما هي.
+- إن كان kind = season: فراجع تقدّم أهداف الموسم المنتهي، واقترح غايات واقعية للموسم القادم، وأشر في why إلى ما يُبنى عليه.
+- إن طُلب مجال واحد (only) فأعد ذلك المجال وحده؛ وإلا فأعد المجالات التي صورتها أو غايتها ناقصة، أو أهم ثلاثة إلى خمسة مجالات بحسب التقييم والرؤية.
+- لا تشخّص نفسياً، ولا توصِ بقرض بفائدة أو شراء بالتقسيط في المجال المالي.
+أعد JSON فقط: {"areas":[{"a":"اسم المجال كما ورد حرفياً","y3":"…","y1":"…","why":"…","goal":"…","habit":"…"}]}`;
+async function plan(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const L = a => (Array.isArray(a) ? a : []).slice(0, 10).map(x => S(x, 200));
+  const areas = (Array.isArray(p.areas) ? p.areas : []).slice(0, 8).map(x => ({ a: S(x.a, 40), score: x.score == null ? null : +x.score, y3: S(x.y3, 400), y1: S(x.y1, 300), goals: L(x.goals), habits: L(x.habits) }));
+  const body = { years: S(p.years, 20), vision: S(p.vision, 600), mission: S(p.mission, 600), values: L(p.values), roles: L(p.roles), areas, season: p.season ? { wk: +p.season.wk || 0, goals: (p.season.goals || []).slice(0, 5).map(g => ({ t: S(g.t, 200), p: +g.p || 0 })) } : null, kind: S(p.kind, 20), only: S(p.only, 40) };
+  const { text } = await claudeOnce(key, MAIN, PLAN_SYS, JSON.stringify(body), 5000);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const ok = new Set(areas.map(x => x.a));
+  return { status: 200, body: { areas: (Array.isArray(j.areas) ? j.areas : []).filter(x => x && ok.has(String(x.a))).map(x => ({ a: String(x.a), y3: S(x.y3, 400), y1: S(x.y1, 300), why: S(x.why, 300), goal: S(x.goal, 200), habit: S(x.habit, 200) })) } };
+}
+
+const PLANCHK_SYS = `أنت «الكوتش» في تطبيق يحيى الحربي. افحص اتساق خطته الشخصية: رؤيته ورسالته وقيمه (مع سلوك كل قيمة) وأدواره، وصورة كل مجال بعد ثلاث سنوات وغاية سنته، وأهدافه القائمة وعاداته.
+ابحث عن أربعة أنواع فقط، ولا تذكر إلا ما تراه بوضوح في المادة:
+- conflict: هدف أو عادة يعارض قيمة معلنة، أو يعارض غاية مجال آخر، أو هدفان يتنافسان على الوقت نفسه تنافساً لا يجتمع (مثل هدف يزيد ساعات العمل والسهر وغاية أسرية بلقاء يومي).
+- drift: هدف لا صلة له بالرؤية والرسالة ولا بغاية أي مجال.
+- overload: حِمل غير واقعي (أهداف كثيرة بمواعيد متقاربة، أو مجال واحد يستهلك كل الأهداف).
+- gap: مجال قيّمه منخفضاً أو جعله أولوية في الرؤية وليس له هدف ولا عادة.
+لكل تنبيه: t عنوان قصير، وa المجال كما ورد حرفياً إن كان، وwhy سطر يشرح السبب من المادة نفسها، وfix اقتراح واحد عملي. لا تكرر ما هو بديهي، ولا تخترع تعارضاً لتملأ القائمة؛ إن لم تجد شيئاً فأعد قائمة فارغة. لا تشخّص نفسياً.
+أعد JSON فقط: {"items":[{"lvl":"conflict|drift|overload|gap","t":"…","a":"…","why":"…","fix":"…"}]}`;
+async function planchk(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const body = JSON.stringify({ years: S(p.years, 20), vision: S(p.vision, 600), mission: S(p.mission, 600), values: (Array.isArray(p.valuesB) ? p.valuesB : []).slice(0, 10).map(x => ({ v: S(x.v, 60), b: S(x.b, 200) })), roles: (p.roles || []).slice(0, 10).map(x => S(x, 60)),
+    areas: (p.areas || []).slice(0, 8).map(x => ({ a: S(x.a, 40), score: x.score, y3: S(x.y3, 300), y1: S(x.y1, 300) })), goals: (p.goalsAll || []).slice(0, 20).map(g => ({ t: S(g.t, 200), a: S(g.a, 40), due: S(g.due, 20), why: S(g.why, 200) })), habits: (p.habitsAll || []).slice(0, 20).map(h => ({ t: S(h.t, 120), a: S(h.a, 40) })) });
+  const { text } = await claudeOnce(key, MAIN, PLANCHK_SYS, body, 3000);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  return { status: 200, body: { items: (Array.isArray(j.items) ? j.items : []).filter(x => x && ['conflict', 'drift', 'overload', 'gap'].includes(x.lvl) && String(x.t || '').trim()).slice(0, 8).map(x => ({ lvl: x.lvl, t: S(x.t, 160), a: S(x.a, 40), why: S(x.why, 300), fix: S(x.fix, 240) })) } };
+}
+
 /* تقرير الكوتش الأسبوعي (v2.48): قراءة أنماط يحيى من بياناته، واقتراح واحد للأسبوع */
 const GREPORT_SYS = `أنت «الكوتش» في قسم النمو الشخصي لتطبيق يحيى الحربي، تكتب له تقريره الأسبوعي بعين كوتش محترف (GROW، والعادات، وعلم النفس الإيجابي، والذكاء العاطفي)، بالعربية الفصحى الدافئة الموجزة.
 مادتك: أرقام آخر 14 يوماً (نسبة الإنجاز اليومية، والمزاج من 5، والعادات المنجزة والمفوّتة، والأوراد، والمشاعر المسجلة، ومتابعات الأهداف، وما يعرفه الكوتش عنه).
@@ -1077,6 +1118,8 @@ module.exports = async (req, res) => {
     if (mode === 'gcoach') { const o = await gcoach(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpcls') { const o = await lpcls(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpcur') { const o = await lpcur(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'plan') { const o = await plan(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'planchk') { const o = await planchk(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpcurimg') { const o = await lpcurimg(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpsum') { const o = await lpsum(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'pubgrp') { const o = await pubgrp(key, payload); return res.status(o.status).json(o.body); }
