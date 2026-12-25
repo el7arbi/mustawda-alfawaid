@@ -74,7 +74,7 @@ function vFin(){
  const cats=FIN_OUT.map(x=>x[0]).filter(c=>byCat[c]||budOf(c));
  const ob=finScope(FIN.ob).filter(finDated).sort((a,b)=>a.due-b.due),soon=ob.filter(o=>o.due<=Date.now()+30*864e5).slice(0,5);
  const pv=FIN.pv,recent=M.slice().sort((a,b)=>b.ts-a.ts).slice(0,4);
- return head+`${isCur&&typeof finSalCard==='function'?finSalCard():''}${isCur?finHero():''}${finGrid()}
+ return head+`${isCur&&typeof finSalCard==='function'?finSalCard():''}${isCur?finHero():''}${finDashGrid()}
 ${finAskBox()}
  ${pv?`<div class="card fnpv"><div class="fnpva"><b class="${pv.kind==='in'?'in':''}">${finAmt(pv.amount,pv.kind)}</b><small>${esc(pv.note||'')}</small></div>
   <div class="two"><div><label class="l">النوع</label><select id="pv_k" class="f"><option value="out" ${pv.kind==='out'?'selected':''}>مصروف</option><option value="in" ${pv.kind==='in'?'selected':''}>دخل</option></select></div><div><label class="l">لمن</label><select id="pv_e" class="f">${F.ents.map(e=>`<option value="${e.id}" ${pv.ent===e.id?'selected':''}>${e.e} ${esc(finEntS(e))}</option>`).join('')}</select></div></div>

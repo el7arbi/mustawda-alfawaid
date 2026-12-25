@@ -81,7 +81,8 @@ const SD_BUSY={},SD_FAIL={};
 async function sdTipAI(s){if(!S.aiOn||SD_BUSY[s]||SD_FAIL[s]===ymd(Date.now())+':'+((S.sdAlt||{})[s]||0))return;const T=sdTip(s);if(!T||T.ap)return;SD_BUSY[s]=1;
  try{const j=await aiJ('sectip',{sec:SD_NAME[s],t:T.tip.t,x:T.tip.x,src:T.tip.src,ctx:SD_PRIV[s]?'':sdCtx(s)});if(j&&j.a){PREFS.sdTip=PREFS.sdTip||{};PREFS.sdTip[s]={d:ymd(Date.now()),i:T.i,a:j.a,sk:j.sk||''};await prefsSave();if(document.querySelector('.sdtip[data-s="'+s+'"]'))render()}else SD_FAIL[s]=ymd(Date.now())+':'+((S.sdAlt||{})[s]||0)}catch(e){SD_FAIL[s]=ymd(Date.now())+':'+((S.sdAlt||{})[s]||0)}SD_BUSY[s]=0}
 function sdTipCard(s){const T=sdTip(s);if(!T)return '';const x=T.tip,a=T.ap?T.ap.a:'',saved=S.items.some(i=>i.source_app==='sdtip'&&i.title===x.t);
- if(!T.ap&&S.aiOn)setTimeout(()=>sdTipAI(s),700);
+ if(!T.ap&&S.aiOn&&s!=='fin')setTimeout(()=>sdTipAI(s),700);
+ if(s==='fin'&&typeof finTipNow==='function'){let P=null;try{P=finTipNow()}catch(e){}if(P&&P.t)return `<div class="card sdtip" data-s="fin" data-sdfk="fin:tip" data-sdfd="1" data-sdfs="${esc(x.t)}"><div class="sdth"><b>💡 نصيحة اليوم</b></div><h3>${esc(x.t)}</h3><p>${esc(x.x)}</p><div class="sdtap"><small>من بياناتك اليوم · ${esc(P.h||'')}</small><p>${esc(P.t)}</p></div><small class="sdsrc">📚 ${esc(x.src)}</small><div class="sdtb"><button type="button" class="btn g sdsv" data-act="fn_adv">💬 اسأل المستشار المالي</button>${S.aiOn?`<button type="button" class="btn g" data-act="tip_new" ${FIN.tipBusy?'disabled':''}>${FIN.tipBusy?'يفكّر…':'🔄 نصيحة مالية أخرى'}</button>`:''}</div><div class="sdtb" style="margin-top:6px"><button type="button" class="btn g sdsv" data-act="sd_tsave" data-s="fin" ${saved?'disabled':''}>${saved?'✓ محفوظة في مكتبتك':'⭐ احفظها فائدة'}</button><button type="button" class="btn g" data-act="sd_tnext" data-s="fin">↻ غيرها</button></div></div>`}
  return `<div class="card sdtip" data-s="${s}" data-sdfk="${s}:tip" data-sdfd="1" data-sdfs="${esc(x.t)}"><div class="sdth"><b>💡 نصيحة اليوم</b></div>
  <h3>${esc(x.t)}</h3><p>${esc(x.x)}</p>
  <div class="sdtap"><small>${a?'تطبيقك اليوم':'جرّب اليوم'}</small><p>${esc(a||x.a||'طبّقها في موقف واحد من يومك، ثم سجّل ما لاحظت.')}</p>${T.ap&&T.ap.sk?`<small class="muted">المهارة: ${esc(T.ap.sk)}</small>`:''}${!a&&S.aiOn&&x.a?'<small class="muted">… يصوغ الكوتش تطبيقها على حالك</small>':''}</div>
@@ -143,7 +144,7 @@ function sdMake(){let P=[],wk={w:0,n:0},st=0,nx=null,pr=null;try{P=auProjects();
 
 /* النصيحة في اللوحات القائمة: المالية والدراسة والنمو */
 {const _g=vGrow;vGrow=function(){const h=_g.apply(this,arguments);return S.grSec?h:sdIns(h,sdTipCard('grow'))}}
-{const _f=vFin;vFin=function(){const h=_f.apply(this,arguments);try{if((FIN.sec||'dash')==='dash'&&VAULT.open&&FIN.loaded&&!S.favV)return sdIns(h,sdTipCard('fin'))}catch(e){}return h}}
+/* المالية: النصيحة تُلحق ببطاقة «يحتاج انتباهك» من 15e-fin-batch.js */
 {const _u=vUni;vUni=function(){const h=_u.apply(this,arguments);try{const sp=uniSelP();if((S.uniSec||'dash')==='dash'&&!S.crs&&!(sp&&sp.thesis))return sdIns(h,sdTipCard('uni'))}catch(e){}return h}}
 
 /* عنوان أعلى الصفحة يتبع القسم */
