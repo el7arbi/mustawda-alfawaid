@@ -989,6 +989,23 @@ async function lpcls(key, p) {
   return { status: 200, body: { items: (Array.isArray(j.items) ? j.items : []).filter(x => x && ids.has(String(x.id))).map(x => ({ id: String(x.id), k: ['course', 'book', 'stay'].includes(x.k) ? x.k : 'stay', sec: S(x.sec, 20), name: S(x.name, 120) })) } };
 }
 
+/* v2.50: ترتيب منهج دورة ملصوق من أي منصة (كورسيرا، تدرّب، دروب…) إلى قائمة دروس */
+const LPCUR_SYS = `تأخذ نصاً نسخه يحيى الحربي من صفحة منهج دورة على منصة تعليمية (كورسيرا، تدرّب، دروب، إدراك، رواق، يوديمي، أو غيرها)، وقد يكون مضطرباً: فيه أزرار وكلمات واجهة ومدد وعلامات إتمام وأسطر مكررة.
+استخرج الدروس الفعلية فقط بترتيبها كما في المنهج، ولا تخترع درساً غير موجود في النص، ولا تعدّل صياغة العنوان إلا بحذف الزوائد (مثل: فيديو، قراءة، مكتمل، دقيقة، Video، Reading، Completed، Locked، رقم الدرس في أوله).
+- إن كانت الدروس مقسّمة إلى وحدات أو أسابيع فضع اسم الوحدة في m لكل درس فيها.
+- d = مدة الدرس بالدقائق إن ذُكرت، وإلا 0.
+- اترك الاختبارات والتقييمات والواجبات إلا إذا لم يكن في النص غيرها؛ وإن أبقيتها فاجعل kind = quiz.
+- name = اسم الدورة إن ظهر في النص، وau = اسم المحاضر أو الجهة إن ظهر.
+أعد JSON فقط: {"name":"…","au":"…","items":[{"t":"عنوان الدرس","m":"الوحدة","d":0,"kind":"lesson|quiz"}]}`;
+async function lpcur(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const raw = S(p.text, 60000).trim(); if (raw.length < 10) return { status: 400, body: { error: 'الصق منهج الدورة أولاً' } };
+  const { text } = await claudeOnce(key, LIGHT, LPCUR_SYS, raw, 8000);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const items = (Array.isArray(j.items) ? j.items : []).filter(x => x && String(x.t || '').trim()).slice(0, 500).map(x => ({ t: S(x.t, 200).trim(), m: S(x.m, 120).trim(), d: Math.max(0, Math.min(600, Math.round(+x.d || 0))), kind: x.kind === 'quiz' ? 'quiz' : 'lesson' }));
+  return { status: 200, body: { name: S(j.name, 160).trim(), au: S(j.au, 120).trim(), items } };
+}
+
 /* تقرير الكوتش الأسبوعي (v2.48): قراءة أنماط يحيى من بياناته، واقتراح واحد للأسبوع */
 const GREPORT_SYS = `أنت «الكوتش» في قسم النمو الشخصي لتطبيق يحيى الحربي، تكتب له تقريره الأسبوعي بعين كوتش محترف (GROW، والعادات، وعلم النفس الإيجابي، والذكاء العاطفي)، بالعربية الفصحى الدافئة الموجزة.
 مادتك: أرقام آخر 14 يوماً (نسبة الإنجاز اليومية، والمزاج من 5، والعادات المنجزة والمفوّتة، والأوراد، والمشاعر المسجلة، ومتابعات الأهداف، وما يعرفه الكوتش عنه).
@@ -1044,6 +1061,7 @@ module.exports = async (req, res) => {
     if (mode === 'gstep') { const o = await gstep(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'gcoach') { const o = await gcoach(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpcls') { const o = await lpcls(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'lpcur') { const o = await lpcur(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpsum') { const o = await lpsum(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'pubgrp') { const o = await pubgrp(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'tplinfer') { const o = await tplinfer(key, payload); return res.status(o.status).json(o.body); }

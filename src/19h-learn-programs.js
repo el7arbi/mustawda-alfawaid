@@ -134,8 +134,8 @@ function sheetLpNew(id){lpEnsure();S.lpEdit=id||null;const p=id?lpGet(id):null,L
  <input type="file" id="lp_covf" accept="image/*" style="display:none"><small class="muted">تُجلب تلقائياً من قائمة يوتيوب أو البودكاست عند «اجلب الحلقات»، أو ارفع صورة من جهازك.</small>
  <div id="lp_recw" style="${S.lpF.kind==='live'?'display:none':''}">
   <label class="l">المحاضرات</label><div class="row" style="gap:6px"><input id="lp_n" class="f" type="number" min="0" inputmode="numeric" placeholder="العدد" style="width:90px" value="${p?lpEps(p).length||'':''}"><button type="button" class="btn g" style="flex:1" data-act="lp_fetch">⤓ اجلب الحلقات من الرابط</button></div>
-  <textarea id="lp_ts" class="f" rows="5" placeholder="أو الصق العناوين، عنواناً في كل سطر. ويمكن أن يتبع العنوانَ رابطُه بعد علامة |">${p?lpEps(p).map(e=>(e.t||'')+(e.u?' | '+e.u:'')).join('\n'):''}</textarea>
-  <div class="row lpsort"><button type="button" class="chip" data-act="lp_sortn">١←٩ رتّب حسب رقم الحلقة</button><button type="button" class="chip" data-act="lp_sortd">📅 حسب تاريخ النشر</button><button type="button" class="chip" data-act="lp_rev">⇅ اعكس الترتيب</button></div>
+  <textarea id="lp_ts" class="f" rows="5" placeholder="أو الصق العناوين، عنواناً في كل سطر (ويمكن أن يتبع العنوانَ رابطُه بعد علامة |). أو الصق منهج الدورة كما هو من كورسيرا أو تدرّب أو دروب، ثم اضغط «✨ رتّب منهجاً ملصوقاً».">${p?lpEps(p).map(e=>(e.t||'')+(e.u?' | '+e.u:'')).join('\n'):''}</textarea>
+  <div class="row lpsort"><button type="button" class="chip" data-act="lp_cur">✨ رتّب منهجاً ملصوقاً</button><button type="button" class="chip" data-act="lp_sortn">١←٩ رتّب حسب رقم الحلقة</button><button type="button" class="chip" data-act="lp_sortd">📅 حسب تاريخ النشر</button><button type="button" class="chip" data-act="lp_rev">⇅ اعكس الترتيب</button></div>
   <small class="muted" id="lp_fmsg"></small></div>
  <div id="lp_livew" style="${S.lpF.kind==='live'?'':'display:none'}">
   <label class="l">أيامه</label><div class="lpchips" id="lp_wds">${LP_WD.map((d,i)=>`<button type="button" class="chip ${S.lpF.wd.includes(i)?'on':''}" data-act="lp_fwd" data-v="${i}">${d}</button>`).join('')}</div>
@@ -175,6 +175,12 @@ Object.assign(A,{
  lp_fsh:d=>{S.lpF.sh=d.v;document.querySelectorAll('#lp_shs .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v))},
  lp_fk:d=>{S.lpF.kind=d.v;document.querySelectorAll('#lp_kd .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));$('#lp_recw').style.display=d.v==='live'?'none':'';$('#lp_livew').style.display=d.v==='live'?'':'none'},
  lp_fwd:d=>{const v=+d.v,W=S.lpF.wd,i=W.indexOf(v);if(i<0)W.push(v);else W.splice(i,1);W.sort();document.querySelectorAll('#lp_wds .chip').forEach(b=>b.classList.toggle('on',W.includes(+b.dataset.v)))},
+ lp_cur:async()=>{const ts=$('#lp_ts'),m=$('#lp_fmsg'),raw=(ts&&ts.value||'').trim();if(raw.length<10){m.textContent='الصق في الخانة منهج الدورة كما نسخته من صفحتها (كورسيرا، تدرّب، دروب، أو غيرها)، ثم اضغط الزر.';ts&&ts.focus();return}
+  if(!S.aiOn){m.textContent='الذكاء غير متاح الآن';return}m.textContent='✨ يرتّب المنهج…';
+  try{const j=await aiJ('lpcur',{text:raw});const I=(j.items||[]).filter(x=>x.kind!=='quiz').length?(j.items||[]).filter(x=>x.kind!=='quiz'):(j.items||[]);if(!I.length){m.textContent='لم أجد دروساً في النص الملصوق';return}
+   const ms=new Set(I.map(x=>x.m).filter(Boolean)),F=I.map(x=>({t:(ms.size>1&&x.m?x.m+' — ':'')+x.t,u:'',d:(+x.d||0)*60}));S.lpFetched=F;lpTsWrite(F);
+   const t=$('#lp_t');if(t&&!t.value.trim()&&j.name)t.value=j.name+(j.au?' - '+j.au:'');const mins=I.reduce((a,x)=>a+(+x.d||0),0);
+   const ar=(n,a1,a2,a3,a4)=>n===1?a1:n===2?a2:n<=10?n+' '+a3:n+' '+a4;m.textContent='✓ رُتّب '+ar(F.length,'درس واحد','درسان','دروس','درساً')+(ms.size>1?' في '+ar(ms.size,'وحدة','وحدتين','وحدات','وحدة'):'')+(mins?' · نحو '+lpH(mins*60):'')+'. راجعها ثم احفظ.'}catch(e){m.textContent='تعذّر الترتيب: '+(e.message||e)}},
  lp_sortn:()=>{const L=lpTsLines(),m=$('#lp_fmsg');if(L.length<2)return;const R=lpSortByNum(L),c=L.filter(x=>lpEpNum(x.t)!=null).length;lpTsWrite(R);m.textContent=c?'✓ رُتّبت '+R.length+' حلقة حسب رقمها ('+c+' منها مرقّمة)':'لم أجد أرقام حلقات في العناوين. جرّب «اعكس الترتيب».'},
  lp_sortd:()=>{const L=lpTsLines(),m=$('#lp_fmsg');if(L.length<2)return;const P=S.lpEdit?lpGet(S.lpEdit):null,src=(S.lpFetched||[]).concat(P?lpEps(P):[]);
   const dt=x=>{const f=src.find(y=>(x.u&&y.u===x.u)||(y.t&&y.t===x.t));const v=f&&f.pd?Date.parse(f.pd):NaN;return isNaN(v)?null:v};
