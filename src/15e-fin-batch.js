@@ -68,6 +68,8 @@ function fbxCat(label){const t=String(label||'').trim();if(!t)return 'أخرى';
 function fbxParse(s){const t=finDigits(String(s||'')).replace(/٫/g,'.').replace(/(\d),(\d{3})\b/g,'$1$2'),R=[],re=/([^\d\n،,;؛]*?)\s*(\d+(?:\.\d+)?)\s*(?:درهم|د\.?إ|aed)?/gi;let m;
  while((m=re.exec(t))){const lab=m[1].replace(/^[\s\-–—+،,;؛:]*(?:و\s*)?/,'').replace(/\s*(?:ب|بـ|=|:)\s*$/,'').trim(),a=parseFloat(m[2]);if(a>0)R.push({cat:fbxCat(lab),amount:a,note:lab.slice(0,80)})}
  return R}
+/* اسم الفرد في السطر (مثل «رصيد فاطمة 50») يربطه بالفرد وبيته */
+function fbxMemOf(r){const low=' '+String(r.note||'').toLowerCase()+' ';for(const m of finMems()){if(m.n&&m.n.length>1&&low.includes(' '+m.n.toLowerCase())){r.mem=m.id;r.ent=m.ent;break}}return r}
 function fbxRow(o){FBX.n++;return Object.assign({id:'r'+FBX.n,cat:'أخرى',amount:0,note:'',date:finToday(),src:'batch'},o)}
 function fbxOpen(cat){if(!FBX.keep){FBX.rows=[];FBX.ent=FIN.ent||FIN.lastEnt||finSet().ents[0].id;const PA=finPayAccs(),F=finSet(),la=FIN.lastAcc&&FIN.lastAcc[FBX.ent];FBX.acc=(la&&PA.some(a=>a.id===la)?la:'')||(F.sal&&PA.some(a=>a.id===F.sal.acc)&&FBX.ent==='me'?F.sal.acc:'')||((PA.find(a=>a.ent===FBX.ent&&!finOwe(a))||PA.find(a=>!finOwe(a))||{}).id)||''}
  FBX.keep=0;if(cat){FBX.rows.push(fbxRow({cat,src:'tap'}));FBX.tab='c';FBX.focus=FBX.rows[FBX.rows.length-1].id}sheetFbx()}
@@ -83,8 +85,9 @@ function sheetFbx(){const F=finSet(),PA=finPayAccs(),L=finOutFor(FBX.ent),{n,t}=
  <div class="sec"><span>القائمة</span><small>${FBX.rows.length}</small></div>
  <div id="fbx_l">${FBX.rows.length?FBX.rows.map(r=>`<div class="fbxr" data-id="${r.id}"><select class="f" data-f="cat" data-id="${r.id}">${L.map(([nm,e])=>`<option value="${esc(nm)}" ${nm===r.cat?'selected':''}>${e} ${esc(nm)}</option>`).join('')}</select>
   <div class="fbxa"><div class="fnamt sm"><input inputmode="decimal" data-f="amount" data-id="${r.id}" value="${r.amount||''}" placeholder="0" aria-label="المبلغ"><span>${esc(F.cur==='AED'?'د.إ':F.cur)}</span></div><input class="f" data-f="note" data-id="${r.id}" value="${esc(r.note||'')}" placeholder="ملاحظة"><button type="button" class="ib fbxx" data-act="fbx_del" data-id="${r.id}" aria-label="احذف السطر">${ic('x')}</button></div>
-  <div class="fbxm"><input class="f" type="date" data-f="date" data-id="${r.id}" value="${esc(r.date)}">${r.D?'<span class="bd">🧾 فاتورة مرفقة</span>':`<button type="button" class="lnk fbxat" data-act="fbx_att" data-id="${r.id}" ${FBX.busy?'disabled':''}>📎 أرفق الفاتورة</button>`}</div></div>`).join(''):'<div class="muted" style="font-size:14px;padding:6px 0">لا شيء بعد. أضف بإحدى الطرق الثلاث.</div>'}</div>
+  <div class="fbxm"><input class="f" type="date" data-f="date" data-id="${r.id}" value="${esc(r.date)}">${r.mem&&finMem(r.mem)?`<span class="bd fbxmb">${finRel(finMem(r.mem))[1]} ${esc(finMem(r.mem).n)}${r.ent&&r.ent!==FBX.ent?' · '+esc(finEntS(F.ents.find(e=>e.id===r.ent)||{})):''} <button type="button" class="lnk" data-act="fbx_rmem" data-id="${r.id}" aria-label="أزل الفرد">✕</button></span>`:''}${r.D?'<span class="bd">🧾 فاتورة مرفقة</span>':`<button type="button" class="lnk fbxat" data-act="fbx_att" data-id="${r.id}" ${FBX.busy?'disabled':''}>📎 أرفق الفاتورة</button>`}</div></div>`).join(''):'<div class="muted" style="font-size:14px;padding:6px 0">لا شيء بعد. أضف بإحدى الطرق الثلاث.</div>'}</div>
  <div class="sec"><span>لمن</span></div><div class="chips">${F.ents.map(e=>`<button type="button" class="chip ${FBX.ent===e.id?'on':''}" data-act="fbx_ent" data-e="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div>
+ ${(()=>{const M=finMems().filter(m=>m.ent===FBX.ent);return M.length?`<label class="l">للفرد (اختياري)</label><div class="chips fbxmem"><button type="button" class="chip ${!FBX.mem?'on':''}" data-act="fbx_mem" data-m="">🏠 ${FBX.ent==='me'?'لي':'للبيت كله'}</button>${M.map(m=>`<button type="button" class="chip ${FBX.mem===m.id?'on':''}" data-act="fbx_mem" data-m="${m.id}">${finRel(m)[1]} ${esc(m.n)}</button>`).join('')}</div>`:''})()}
  ${PA.length?`<label class="l">يُدفع من</label><select id="fbx_a" class="f"><option value="">—</option>${PA.map(a=>`<option value="${a.id}" ${a.id===FBX.acc?'selected':''}>${finAccShort(a)}</option>`).join('')}</select>`:''}
  <button class="btn w" style="margin-top:14px" id="fbx_sv" data-act="fbx_save" ${n?'':'disabled'}>${fbxBtnT()}</button>`);
  document.querySelectorAll('#fbx_l [data-f]').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='date'?'change':'input',()=>{const r=FBX.rows.find(x=>x.id===el.dataset.id);if(!r)return;const f=el.dataset.f;r[f]=f==='amount'?parseFloat(finDigits(el.value).replace(/,/g,''))||0:el.value;fbxBtn()}));
@@ -113,18 +116,20 @@ async function invStoreD(D,v){if(!D||!sb||!user)return false;const blob=D.pdf?D.
 async function fbxSave(){const L=FBX.rows.filter(r=>+r.amount>0);if(!L.length)return;const b=$('#fbx_sv');if(b){b.disabled=true;b.textContent='يُسجَّل…'}
  const F=finSet();let n=0,t=0,inv=0,last=0;
  for(const r of L){const ts=r.date&&r.date!==finToday()?new Date(r.date+'T12:00').getTime():Date.now();
-  const x={id:finUid(),ts,amount:+r.amount,cur:F.cur,kind:'out',cat:r.cat,ent:FBX.ent,note:String(r.note||'').trim(),src:r.src||'batch',meta:FBX.acc?{acc:FBX.acc}:{},created:Date.now()};
-  if(await finPut('fin_tx',x)){FIN.tx.unshift(x);n++;t+=x.amount;last=ts;if(r.D){try{if(await invStoreD(r.D,{amount:x.amount,merchant:x.note,date:r.date||finToday(),ent:FBX.ent,txId:x.id}))inv++}catch(e){}}FBX.rows=FBX.rows.filter(y=>y!==r)}}
+  const mm=r.mem||(!r.ent||r.ent===FBX.ent?FBX.mem:''),x={id:finUid(),ts,amount:+r.amount,cur:F.cur,kind:'out',cat:r.cat,ent:r.ent||FBX.ent,note:String(r.note||'').trim(),src:r.src||'batch',meta:{...(FBX.acc?{acc:FBX.acc}:{}),...(mm?{mem:mm}:{})},created:Date.now()};
+  if(await finPut('fin_tx',x)){FIN.tx.unshift(x);n++;t+=x.amount;last=ts;if(r.D){try{if(await invStoreD(r.D,{amount:x.amount,merchant:x.note,date:r.date||finToday(),ent:x.ent,txId:x.id}))inv++}catch(e){}}FBX.rows=FBX.rows.filter(y=>y!==r)}}
  FIN.lastEnt=FBX.ent;FIN.lastAcc=FIN.lastAcc||{};FIN.lastAcc[FBX.ent]=FBX.acc||'';if(inv)prefsSave();if(last)FIN.mo=finMoKey(last);
  if(FBX.rows.some(r=>+r.amount>0)){toast('تعذّر حفظ بعض السطور، أعد المحاولة');sheetFbx();render();return}
  closeSheet();render();toast('سُجّل '+(n===1?'مصروف':n+' مصروفات')+' · '+finFmt(t)+(inv?' · '+inv+' في أرشيف الفواتير':'')+' ✓');try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 Object.assign(A,{
  fbx_open:d=>fbxOpen(d&&d.c),
  fbx_tab:d=>{fbxKeepVals();FBX.tab=d.k;sheetFbx();if(d.k==='w'&&FBX.draft){const t=$('#fbx_t');if(t)t.value=FBX.draft}},
- fbx_parse:()=>{const R=fbxParse(($('#fbx_t')||{}).value||'');if(!R.length){toast('اكتب البند ثم المبلغ، مثل: بقالة 45');return}R.forEach(r=>FBX.rows.push(fbxRow(Object.assign(r,{src:'text'}))));FBX.draft='';sheetFbx();toast('أُضيف '+R.length+(R.length===1?' سطر':' سطور')+'، راجعها قبل الحفظ')},
+ fbx_parse:()=>{const R=fbxParse(($('#fbx_t')||{}).value||'').map(fbxMemOf);if(!R.length){toast('اكتب البند ثم المبلغ، مثل: بقالة 45');return}R.forEach(r=>FBX.rows.push(fbxRow(Object.assign(r,{src:'text'}))));FBX.draft='';sheetFbx();toast('أُضيف '+R.length+(R.length===1?' سطر':' سطور')+'، راجعها قبل الحفظ')},
  fbx_cat:d=>{const r=fbxRow({cat:d.c,src:'tap'});FBX.rows.push(r);FBX.focus=r.id;sheetFbx()},
  fbx_del:d=>{FBX.rows=FBX.rows.filter(r=>r.id!==d.id);sheetFbx()},
- fbx_ent:d=>{FBX.ent=d.e;sheetFbx()},
+ fbx_ent:d=>{FBX.ent=d.e;FBX.mem='';sheetFbx()},
+ fbx_mem:d=>{FBX.mem=d.m||'';sheetFbx()},
+ fbx_rmem:d=>{const r=FBX.rows.find(x=>x.id===d.id);if(r){delete r.mem;delete r.ent}sheetFbx()},
  fbx_cam:()=>{if(FBX.busy)return;docScan({title:'صوّر الفاتورة'}).then(f=>{if(f)fbxPhotos([f]);else sheetFbx()})},
  fbx_pics:()=>{const f=$('#fbx_f');if(f)f.click()},
  fbx_att:d=>{if(FBX.busy)return;FBX.attId=d.id;const f=$('#fbx_af');if(f)f.click()},

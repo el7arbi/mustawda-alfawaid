@@ -5,7 +5,7 @@ const FIN_OUT=[['طعام ومطاعم','🍽','مطعم مطاعم غداء ع�
  ['بقالة وسوبرماركت','🛒','بقالة سوبرماركت سوبر كارفور لولو تموينات خضار فواكه لحم دجاج خبز حليب مقاضي'],
  ['وقود ومواصلات','🚗','بنزين وقود ادنوك adnoc سالك تاكسي اوبر أوبر كريم careem باركينج مواقف صيانة غسيل سيارة دارب تأمين مخالفة'],
  ['كهرباء وماء','⚡','كهرباء ماء مياه طاقة taqa addc aadc أبوظبي للتوزيع العين للتوزيع تبريد مركزي تكييف'],
- ['اتصالات وإنترنت','📱','اتصالات etisalat دو du انترنت إنترنت جوال هاتف باقة شريحة واي فاي'],
+ ['اتصالات وإنترنت','📱','اتصالات etisalat دو du انترنت إنترنت جوال هاتف باقة شريحة واي فاي رصيد مكالمات شحن'],
  ['غاز','🔥','غاز اسطوانة أسطوانة'],
  ['فواتير وخدمات','💡','فاتورة خدمة خدمات بلدية رسوم'],
  ['سكن وإيجار','🏘','إيجار ايجار سكن عقار'],
@@ -478,7 +478,7 @@ function sheetFinAcc(id,bank){const F=finSet();const a=id?finAcc(id):{id:'',b:ba
  <div class="fach"><span id="ac_lg">${finLogo(a,56)}</span><div><b>${esc(a.b==='other'?(a.bn||'بنك آخر'):finBank(a.b)[1])}</b><a class="lnk" data-act="acc_img">📷 ${a.img?'غيّر الصورة':'صورة من عندك'}</a>${a.img?` · <a class="lnk" data-act="acc_imgx">الشعار الأصلي</a>`:''}</div></div>
  <input type="file" id="ac_f" accept="image/*" hidden>
  ${a.b==='other'?`<input id="ac_bn" class="f" placeholder="اسم البنك" value="${esc(a.bn||'')}">`:''}
- <div class="sec"><span>النوع</span></div><div class="chips">${Object.entries(FIN_ACT).map(([k,[n,e]])=>`<button type="button" class="chip ${a.t===k?'on':''}" data-act="chs" data-t="ac_t" data-v="${k}">${e} ${n}</button>`).join('')}</div><input type="hidden" id="ac_t" value="${a.t}">
+ <div class="sec"><span>النوع</span></div>${id?`<div class="actyv" id="ac_tv"><span class="chip on">${(FIN_ACT[a.t]||FIN_ACT.cur)[1]} ${(FIN_ACT[a.t]||FIN_ACT.cur)[0]}</span><button type="button" class="lnk" data-act="ac_tchg">تغيير النوع</button></div>`:''}<select id="ac_t" class="f" ${id?'hidden':''} onchange="const w=document.getElementById('ac_limw');if(w)w.hidden=this.value!=='cc'">${Object.entries(FIN_ACT).map(([k,[n,e]])=>`<option value="${k}" ${a.t===k?'selected':''}>${e} ${n}</option>`).join('')}</select>
  <div class="sec"><span>لمن</span></div><div class="chips">${F.ents.map(e=>`<button type="button" class="chip ${a.ent===e.id?'on':''}" data-act="chs" data-t="ac_e" data-v="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div><input type="hidden" id="ac_e" value="${a.ent}">
  <div class="two" style="margin-top:12px"><div><label class="l">آخر 4 أرقام</label><input id="ac_l4" class="f" inputmode="numeric" maxlength="4" pattern="[0-9]*" value="${esc(a.l4||'')}" placeholder="اختياري" style="text-align:center;letter-spacing:3px" dir="ltr"></div><div><label class="l">آخر 4 من البطاقة</label><input id="ac_c4" class="f" inputmode="numeric" maxlength="9" value="${esc(a.c4||'')}" placeholder="اختياري" style="text-align:center;letter-spacing:3px" dir="ltr"></div></div><div class="two" style="margin-top:8px"><div><label class="l">${finOwe(a)?'المستحق الآن':'الرصيد الآن'}</label><input id="ac_b" class="f" inputmode="decimal" value="${v==null?'':Math.round(v*100)/100}" placeholder="اختياري" dir="ltr" style="text-align:center"></div></div>
  ${a.t==='cc'||!id?`<div id="ac_limw" ${a.t==='cc'?'':'hidden'}><label class="l">حد البطاقة الائتماني</label><input id="ac_lim" class="f" inputmode="decimal" value="${a.lim||''}" placeholder="اختياري" dir="ltr" style="text-align:center"></div>`:''}
@@ -508,6 +508,7 @@ function sheetFinOb(id,pre){const F=finSet();const o=id?FIN.ob.find(t=>t.id===id
  ${id&&m.cal?`<p class="spnote" style="margin-top:8px">📅 هذا الالتزام في تقويمك${m.cal==='file'?' (أضيف بملف)':''}. إن غيّرت موعده فعدّله في التقويم أيضاً.</p>`:''}`);
  if(!id&&!o.title)setTimeout(()=>{const t=$('#ob_t');t&&t.focus()},60)}
 function finActs3(){Object.assign(A,{
+ ac_tchg:()=>{const v=$('#ac_tv'),t=$('#ac_t');if(v)v.hidden=true;if(t){t.hidden=false;t.focus()}},
  chs:(d,el)=>{const h=$('#'+d.t);if(h)h.value=d.v;if(d.t==='ac_t'){const w=$('#ac_limw');if(w)w.hidden=d.v!=='cc'}if(d.t==='ak_e'&&FIN.ask){FIN.ask.mem='';const m=$('#ak_m');if(m)m.innerHTML=finMemChips(d.v,'','ak_mem')}const box=el&&el.closest('.chips');if(box)box.querySelectorAll('[data-act=chs]').forEach(b=>b.classList.toggle('on',b===el))},
  fn_sec:d=>{FIN.sec=d.s;render();scrollTo({top:0})},
  fn_bell:()=>sheetFinAlerts(),fn_rem:()=>sheetFinRem(),

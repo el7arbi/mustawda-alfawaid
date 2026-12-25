@@ -1677,6 +1677,8 @@ html[data-skin=ink] .fatth>b{color:#8E2A1C}.fattall{width:100%;margin-top:8px}.f
 .obxf{margin:8px 0}.obvar{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:13.5px;line-height:1.6}.obvar[hidden],.obxf[hidden]{display:none}.fvh{display:block;margin-top:6px}.ftr .fta{color:var(--muted)}
 .ibx .ibn.ibu{background:#e5484d;color:#fff}.ibx .ibd.urg{background:#e5484d;box-shadow:0 0 0 4px color-mix(in srgb,#e5484d 25%,transparent)}.ibx .ibrv{opacity:.85}.ibx .ibr.ibup>span:first-child{font-weight:700}
 .ibxl{padding:4px 12px}.ibr2{cursor:pointer}.ibr2 .ibv{display:flex;align-items:center;gap:8px;flex:none}.ibr2 .ibv b{min-width:24px;text-align:center;padding:1px 7px;border-radius:10px;background:color-mix(in srgb,var(--muted) 18%,transparent);font-size:13px}.ibr2.ibup .ibv b{background:#e5484d;color:#fff}.ibr2 .ibv i{font-style:normal;opacity:.5}
+.fbxmem{margin-bottom:6px}.fbxmb{display:inline-flex;align-items:center;gap:4px}.fbxmb .lnk{font-size:12px;padding:0 2px}
+.actyv{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.actyv[hidden]{display:none}.actyv .lnk{font-size:13px}
 </style>
 </head>
 <body>
@@ -4311,8 +4313,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.63';
+const APP_VER='2.64';
 const CHLOG=[
+['2.64','26 ديسمبر 2026','الفرد في «أضف مصروفات»، ونوع الحساب',['في «أضف مصروفات» صار تحت «لمن» اختيار الفرد (اختياري): البيت كله أو أحد أفراده، مثل البنات.','إذا كتبت اسم الفرد في السطر، مثل «رصيد مكالمات مريم 50»، يُربط المصروف بها وببيتها تلقائياً، ويظهر اسمها على السطر مع زر لإزالته.','«رصيد» و«مكالمات» و«شحن» تذهب إلى بند «📱 اتصالات وإنترنت».','نوع الحساب: قائمة منسدلة عند إضافة حساب جديد، وعند التعديل يظهر نوع الحساب وحده مع «تغيير النوع».']],
 ['2.63','25 ديسمبر 2026','الوارد الموحّد',['صار «الوارد» يجمع أهم التنبيهات من كل الأقسام: المالية، والنمو الشخصي، وبرامجي التعليمية، والتأليف، والتطبيق، إلى جانب الدراسة والمكتبة والشخصي.','العاجل أولاً، والرقم على مربع الرئيسية مقسوم: «عاجل · للمراجعة» بدل مجموع واحد.','المالية مقفلة: ما دام قفلها مغلقاً يظهر سطر عام بعدد الأمور فقط، بلا مبالغ ولا أسماء.','تختار الأقسام التي تدخل الوارد من الإعدادات ← الوارد، وتُخفى في صفحته شرائح الأقسام الفارغة.']],
 ['2.62','25 ديسمبر 2026','الراتب المبكر، والتحويل بين حساباتي، والفواتير المتغيّرة',['«نزل الراتب» قبل موعده بأسبوع أو أقل يُعدّ راتب الشهر القادم، فتبدأ دورته من لحظته وتُحسب التزامات الشهر كله. وصُحّح تلقائياً ما سُجّل قبل الإصلاح.','«↔️ تحويل بين حساباتي» نوع جديد في الالتزامات: تذكير شهري، و«حوّلت» ينقل المبلغ من حساب إلى آخر، ولا يُحسب مصروفاً ولا يُنقص «بقي».','الفاتورة المتغيّرة: لفواتير طاقة ودو واتصالات وغيرها تذكير شهري، وعند الدفع تكتب القيمة أو تصوّر الفاتورة أو إيصال الدفع، فيقرأ التطبيق المبلغ ويحفظ الصورة في الأرشيف ويعرض قيم الأشهر السابقة.','قوالب جديدة: تحويل شهري بين حساباتي، وفاتورة طاقة، وفاتورة دو، وفاتورة اتصالات e&.','طريقة الدفع الافتراضية أدق: «يُستقطع تلقائياً» للاشتراكات والشيكات والأقساط الشهرية المربوطة بحساب، و«أدفعه بنفسي» لسداد البطاقات والديون الشخصية والتحويلات والفواتير المتغيّرة.']],
 ['2.61','25 ديسمبر 2026','صفحات المالية من 13 إلى 6، وشريط تختاره، وبنود الفواتير',['صارت صفحات المالية ستاً بلا حذف أي خدمة: اللوحة، والحركات (وفيها أرشيف الفواتير)، والالتزامات (المستحق والكل والاشتراكات والديون في تبويبات)، والميزانية والتقارير (ومقارنة البيوت)، والأهداف والرغبات، والأدوات.','«🏦 حساباتي» انتقلت إلى أول الأدوات ببطاقة عليها الأرصدة والمستحق، والتقرير الائتماني في الأدوات أيضاً.','الشريط العلوي تختاره من ⚙ إعداد المالية: «الرئيسية» ثابتة، وحتى 5 أزرار.','في صفحة كل حساب قسم «📄 كشوف هذا الحساب»: زر رفع الكشف، وتاريخ آخر كشف وعدد حركاته.','بنود جديدة: ⚡ كهرباء وماء، و📱 اتصالات وإنترنت، و🔥 غاز، وقالب «الغاز» في الالتزامات.','«المدفوعات حتى الراتب القادم» تُطوى، فيظهر عددها ومجموعها ورابط «كل الالتزامات».','حُذفت أزرار البنود من بطاقة الراتب، وصار لكل سطر في «أضف مصروفات» زر «📎 أرفق الفاتورة» تُحفظ صورتها في الأرشيف مع مصروفها.']],
@@ -7696,7 +7699,7 @@ const FIN_OUT=[['طعام ومطاعم','🍽','مطعم مطاعم غداء ع�
  ['بقالة وسوبرماركت','🛒','بقالة سوبرماركت سوبر كارفور لولو تموينات خضار فواكه لحم دجاج خبز حليب مقاضي'],
  ['وقود ومواصلات','🚗','بنزين وقود ادنوك adnoc سالك تاكسي اوبر أوبر كريم careem باركينج مواقف صيانة غسيل سيارة دارب تأمين مخالفة'],
  ['كهرباء وماء','⚡','كهرباء ماء مياه طاقة taqa addc aadc أبوظبي للتوزيع العين للتوزيع تبريد مركزي تكييف'],
- ['اتصالات وإنترنت','📱','اتصالات etisalat دو du انترنت إنترنت جوال هاتف باقة شريحة واي فاي'],
+ ['اتصالات وإنترنت','📱','اتصالات etisalat دو du انترنت إنترنت جوال هاتف باقة شريحة واي فاي رصيد مكالمات شحن'],
  ['غاز','🔥','غاز اسطوانة أسطوانة'],
  ['فواتير وخدمات','💡','فاتورة خدمة خدمات بلدية رسوم'],
  ['سكن وإيجار','🏘','إيجار ايجار سكن عقار'],
@@ -8169,7 +8172,7 @@ function sheetFinAcc(id,bank){const F=finSet();const a=id?finAcc(id):{id:'',b:ba
  <div class="fach"><span id="ac_lg">${finLogo(a,56)}</span><div><b>${esc(a.b==='other'?(a.bn||'بنك آخر'):finBank(a.b)[1])}</b><a class="lnk" data-act="acc_img">📷 ${a.img?'غيّر الصورة':'صورة من عندك'}</a>${a.img?` · <a class="lnk" data-act="acc_imgx">الشعار الأصلي</a>`:''}</div></div>
  <input type="file" id="ac_f" accept="image/*" hidden>
  ${a.b==='other'?`<input id="ac_bn" class="f" placeholder="اسم البنك" value="${esc(a.bn||'')}">`:''}
- <div class="sec"><span>النوع</span></div><div class="chips">${Object.entries(FIN_ACT).map(([k,[n,e]])=>`<button type="button" class="chip ${a.t===k?'on':''}" data-act="chs" data-t="ac_t" data-v="${k}">${e} ${n}</button>`).join('')}</div><input type="hidden" id="ac_t" value="${a.t}">
+ <div class="sec"><span>النوع</span></div>${id?`<div class="actyv" id="ac_tv"><span class="chip on">${(FIN_ACT[a.t]||FIN_ACT.cur)[1]} ${(FIN_ACT[a.t]||FIN_ACT.cur)[0]}</span><button type="button" class="lnk" data-act="ac_tchg">تغيير النوع</button></div>`:''}<select id="ac_t" class="f" ${id?'hidden':''} onchange="const w=document.getElementById('ac_limw');if(w)w.hidden=this.value!=='cc'">${Object.entries(FIN_ACT).map(([k,[n,e]])=>`<option value="${k}" ${a.t===k?'selected':''}>${e} ${n}</option>`).join('')}</select>
  <div class="sec"><span>لمن</span></div><div class="chips">${F.ents.map(e=>`<button type="button" class="chip ${a.ent===e.id?'on':''}" data-act="chs" data-t="ac_e" data-v="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div><input type="hidden" id="ac_e" value="${a.ent}">
  <div class="two" style="margin-top:12px"><div><label class="l">آخر 4 أرقام</label><input id="ac_l4" class="f" inputmode="numeric" maxlength="4" pattern="[0-9]*" value="${esc(a.l4||'')}" placeholder="اختياري" style="text-align:center;letter-spacing:3px" dir="ltr"></div><div><label class="l">آخر 4 من البطاقة</label><input id="ac_c4" class="f" inputmode="numeric" maxlength="9" value="${esc(a.c4||'')}" placeholder="اختياري" style="text-align:center;letter-spacing:3px" dir="ltr"></div></div><div class="two" style="margin-top:8px"><div><label class="l">${finOwe(a)?'المستحق الآن':'الرصيد الآن'}</label><input id="ac_b" class="f" inputmode="decimal" value="${v==null?'':Math.round(v*100)/100}" placeholder="اختياري" dir="ltr" style="text-align:center"></div></div>
  ${a.t==='cc'||!id?`<div id="ac_limw" ${a.t==='cc'?'':'hidden'}><label class="l">حد البطاقة الائتماني</label><input id="ac_lim" class="f" inputmode="decimal" value="${a.lim||''}" placeholder="اختياري" dir="ltr" style="text-align:center"></div>`:''}
@@ -8199,6 +8202,7 @@ function sheetFinOb(id,pre){const F=finSet();const o=id?FIN.ob.find(t=>t.id===id
  ${id&&m.cal?`<p class="spnote" style="margin-top:8px">📅 هذا الالتزام في تقويمك${m.cal==='file'?' (أضيف بملف)':''}. إن غيّرت موعده فعدّله في التقويم أيضاً.</p>`:''}`);
  if(!id&&!o.title)setTimeout(()=>{const t=$('#ob_t');t&&t.focus()},60)}
 function finActs3(){Object.assign(A,{
+ ac_tchg:()=>{const v=$('#ac_tv'),t=$('#ac_t');if(v)v.hidden=true;if(t){t.hidden=false;t.focus()}},
  chs:(d,el)=>{const h=$('#'+d.t);if(h)h.value=d.v;if(d.t==='ac_t'){const w=$('#ac_limw');if(w)w.hidden=d.v!=='cc'}if(d.t==='ak_e'&&FIN.ask){FIN.ask.mem='';const m=$('#ak_m');if(m)m.innerHTML=finMemChips(d.v,'','ak_mem')}const box=el&&el.closest('.chips');if(box)box.querySelectorAll('[data-act=chs]').forEach(b=>b.classList.toggle('on',b===el))},
  fn_sec:d=>{FIN.sec=d.s;render();scrollTo({top:0})},
  fn_bell:()=>sheetFinAlerts(),fn_rem:()=>sheetFinRem(),
@@ -9109,6 +9113,8 @@ function fbxCat(label){const t=String(label||'').trim();if(!t)return 'أخرى';
 function fbxParse(s){const t=finDigits(String(s||'')).replace(/٫/g,'.').replace(/(\d),(\d{3})\b/g,'$1$2'),R=[],re=/([^\d\n،,;؛]*?)\s*(\d+(?:\.\d+)?)\s*(?:درهم|د\.?إ|aed)?/gi;let m;
  while((m=re.exec(t))){const lab=m[1].replace(/^[\s\-–—+،,;؛:]*(?:و\s*)?/,'').replace(/\s*(?:ب|بـ|=|:)\s*$/,'').trim(),a=parseFloat(m[2]);if(a>0)R.push({cat:fbxCat(lab),amount:a,note:lab.slice(0,80)})}
  return R}
+/* اسم الفرد في السطر (مثل «رصيد فاطمة 50») يربطه بالفرد وبيته */
+function fbxMemOf(r){const low=' '+String(r.note||'').toLowerCase()+' ';for(const m of finMems()){if(m.n&&m.n.length>1&&low.includes(' '+m.n.toLowerCase())){r.mem=m.id;r.ent=m.ent;break}}return r}
 function fbxRow(o){FBX.n++;return Object.assign({id:'r'+FBX.n,cat:'أخرى',amount:0,note:'',date:finToday(),src:'batch'},o)}
 function fbxOpen(cat){if(!FBX.keep){FBX.rows=[];FBX.ent=FIN.ent||FIN.lastEnt||finSet().ents[0].id;const PA=finPayAccs(),F=finSet(),la=FIN.lastAcc&&FIN.lastAcc[FBX.ent];FBX.acc=(la&&PA.some(a=>a.id===la)?la:'')||(F.sal&&PA.some(a=>a.id===F.sal.acc)&&FBX.ent==='me'?F.sal.acc:'')||((PA.find(a=>a.ent===FBX.ent&&!finOwe(a))||PA.find(a=>!finOwe(a))||{}).id)||''}
  FBX.keep=0;if(cat){FBX.rows.push(fbxRow({cat,src:'tap'}));FBX.tab='c';FBX.focus=FBX.rows[FBX.rows.length-1].id}sheetFbx()}
@@ -9124,8 +9130,9 @@ function sheetFbx(){const F=finSet(),PA=finPayAccs(),L=finOutFor(FBX.ent),{n,t}=
  <div class="sec"><span>القائمة</span><small>${FBX.rows.length}</small></div>
  <div id="fbx_l">${FBX.rows.length?FBX.rows.map(r=>`<div class="fbxr" data-id="${r.id}"><select class="f" data-f="cat" data-id="${r.id}">${L.map(([nm,e])=>`<option value="${esc(nm)}" ${nm===r.cat?'selected':''}>${e} ${esc(nm)}</option>`).join('')}</select>
   <div class="fbxa"><div class="fnamt sm"><input inputmode="decimal" data-f="amount" data-id="${r.id}" value="${r.amount||''}" placeholder="0" aria-label="المبلغ"><span>${esc(F.cur==='AED'?'د.إ':F.cur)}</span></div><input class="f" data-f="note" data-id="${r.id}" value="${esc(r.note||'')}" placeholder="ملاحظة"><button type="button" class="ib fbxx" data-act="fbx_del" data-id="${r.id}" aria-label="احذف السطر">${ic('x')}</button></div>
-  <div class="fbxm"><input class="f" type="date" data-f="date" data-id="${r.id}" value="${esc(r.date)}">${r.D?'<span class="bd">🧾 فاتورة مرفقة</span>':`<button type="button" class="lnk fbxat" data-act="fbx_att" data-id="${r.id}" ${FBX.busy?'disabled':''}>📎 أرفق الفاتورة</button>`}</div></div>`).join(''):'<div class="muted" style="font-size:14px;padding:6px 0">لا شيء بعد. أضف بإحدى الطرق الثلاث.</div>'}</div>
+  <div class="fbxm"><input class="f" type="date" data-f="date" data-id="${r.id}" value="${esc(r.date)}">${r.mem&&finMem(r.mem)?`<span class="bd fbxmb">${finRel(finMem(r.mem))[1]} ${esc(finMem(r.mem).n)}${r.ent&&r.ent!==FBX.ent?' · '+esc(finEntS(F.ents.find(e=>e.id===r.ent)||{})):''} <button type="button" class="lnk" data-act="fbx_rmem" data-id="${r.id}" aria-label="أزل الفرد">✕</button></span>`:''}${r.D?'<span class="bd">🧾 فاتورة مرفقة</span>':`<button type="button" class="lnk fbxat" data-act="fbx_att" data-id="${r.id}" ${FBX.busy?'disabled':''}>📎 أرفق الفاتورة</button>`}</div></div>`).join(''):'<div class="muted" style="font-size:14px;padding:6px 0">لا شيء بعد. أضف بإحدى الطرق الثلاث.</div>'}</div>
  <div class="sec"><span>لمن</span></div><div class="chips">${F.ents.map(e=>`<button type="button" class="chip ${FBX.ent===e.id?'on':''}" data-act="fbx_ent" data-e="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div>
+ ${(()=>{const M=finMems().filter(m=>m.ent===FBX.ent);return M.length?`<label class="l">للفرد (اختياري)</label><div class="chips fbxmem"><button type="button" class="chip ${!FBX.mem?'on':''}" data-act="fbx_mem" data-m="">🏠 ${FBX.ent==='me'?'لي':'للبيت كله'}</button>${M.map(m=>`<button type="button" class="chip ${FBX.mem===m.id?'on':''}" data-act="fbx_mem" data-m="${m.id}">${finRel(m)[1]} ${esc(m.n)}</button>`).join('')}</div>`:''})()}
  ${PA.length?`<label class="l">يُدفع من</label><select id="fbx_a" class="f"><option value="">—</option>${PA.map(a=>`<option value="${a.id}" ${a.id===FBX.acc?'selected':''}>${finAccShort(a)}</option>`).join('')}</select>`:''}
  <button class="btn w" style="margin-top:14px" id="fbx_sv" data-act="fbx_save" ${n?'':'disabled'}>${fbxBtnT()}</button>`);
  document.querySelectorAll('#fbx_l [data-f]').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='date'?'change':'input',()=>{const r=FBX.rows.find(x=>x.id===el.dataset.id);if(!r)return;const f=el.dataset.f;r[f]=f==='amount'?parseFloat(finDigits(el.value).replace(/,/g,''))||0:el.value;fbxBtn()}));
@@ -9154,18 +9161,20 @@ async function invStoreD(D,v){if(!D||!sb||!user)return false;const blob=D.pdf?D.
 async function fbxSave(){const L=FBX.rows.filter(r=>+r.amount>0);if(!L.length)return;const b=$('#fbx_sv');if(b){b.disabled=true;b.textContent='يُسجَّل…'}
  const F=finSet();let n=0,t=0,inv=0,last=0;
  for(const r of L){const ts=r.date&&r.date!==finToday()?new Date(r.date+'T12:00').getTime():Date.now();
-  const x={id:finUid(),ts,amount:+r.amount,cur:F.cur,kind:'out',cat:r.cat,ent:FBX.ent,note:String(r.note||'').trim(),src:r.src||'batch',meta:FBX.acc?{acc:FBX.acc}:{},created:Date.now()};
-  if(await finPut('fin_tx',x)){FIN.tx.unshift(x);n++;t+=x.amount;last=ts;if(r.D){try{if(await invStoreD(r.D,{amount:x.amount,merchant:x.note,date:r.date||finToday(),ent:FBX.ent,txId:x.id}))inv++}catch(e){}}FBX.rows=FBX.rows.filter(y=>y!==r)}}
+  const mm=r.mem||(!r.ent||r.ent===FBX.ent?FBX.mem:''),x={id:finUid(),ts,amount:+r.amount,cur:F.cur,kind:'out',cat:r.cat,ent:r.ent||FBX.ent,note:String(r.note||'').trim(),src:r.src||'batch',meta:{...(FBX.acc?{acc:FBX.acc}:{}),...(mm?{mem:mm}:{})},created:Date.now()};
+  if(await finPut('fin_tx',x)){FIN.tx.unshift(x);n++;t+=x.amount;last=ts;if(r.D){try{if(await invStoreD(r.D,{amount:x.amount,merchant:x.note,date:r.date||finToday(),ent:x.ent,txId:x.id}))inv++}catch(e){}}FBX.rows=FBX.rows.filter(y=>y!==r)}}
  FIN.lastEnt=FBX.ent;FIN.lastAcc=FIN.lastAcc||{};FIN.lastAcc[FBX.ent]=FBX.acc||'';if(inv)prefsSave();if(last)FIN.mo=finMoKey(last);
  if(FBX.rows.some(r=>+r.amount>0)){toast('تعذّر حفظ بعض السطور، أعد المحاولة');sheetFbx();render();return}
  closeSheet();render();toast('سُجّل '+(n===1?'مصروف':n+' مصروفات')+' · '+finFmt(t)+(inv?' · '+inv+' في أرشيف الفواتير':'')+' ✓');try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 Object.assign(A,{
  fbx_open:d=>fbxOpen(d&&d.c),
  fbx_tab:d=>{fbxKeepVals();FBX.tab=d.k;sheetFbx();if(d.k==='w'&&FBX.draft){const t=$('#fbx_t');if(t)t.value=FBX.draft}},
- fbx_parse:()=>{const R=fbxParse(($('#fbx_t')||{}).value||'');if(!R.length){toast('اكتب البند ثم المبلغ، مثل: بقالة 45');return}R.forEach(r=>FBX.rows.push(fbxRow(Object.assign(r,{src:'text'}))));FBX.draft='';sheetFbx();toast('أُضيف '+R.length+(R.length===1?' سطر':' سطور')+'، راجعها قبل الحفظ')},
+ fbx_parse:()=>{const R=fbxParse(($('#fbx_t')||{}).value||'').map(fbxMemOf);if(!R.length){toast('اكتب البند ثم المبلغ، مثل: بقالة 45');return}R.forEach(r=>FBX.rows.push(fbxRow(Object.assign(r,{src:'text'}))));FBX.draft='';sheetFbx();toast('أُضيف '+R.length+(R.length===1?' سطر':' سطور')+'، راجعها قبل الحفظ')},
  fbx_cat:d=>{const r=fbxRow({cat:d.c,src:'tap'});FBX.rows.push(r);FBX.focus=r.id;sheetFbx()},
  fbx_del:d=>{FBX.rows=FBX.rows.filter(r=>r.id!==d.id);sheetFbx()},
- fbx_ent:d=>{FBX.ent=d.e;sheetFbx()},
+ fbx_ent:d=>{FBX.ent=d.e;FBX.mem='';sheetFbx()},
+ fbx_mem:d=>{FBX.mem=d.m||'';sheetFbx()},
+ fbx_rmem:d=>{const r=FBX.rows.find(x=>x.id===d.id);if(r){delete r.mem;delete r.ent}sheetFbx()},
  fbx_cam:()=>{if(FBX.busy)return;docScan({title:'صوّر الفاتورة'}).then(f=>{if(f)fbxPhotos([f]);else sheetFbx()})},
  fbx_pics:()=>{const f=$('#fbx_f');if(f)f.click()},
  fbx_att:d=>{if(FBX.busy)return;FBX.attId=d.id;const f=$('#fbx_af');if(f)f.click()},
