@@ -76,7 +76,7 @@ function sheetFinXin(){sheetFinAdd('مكافأة','in');if(FIN.add)FIN.add.src='
   if(!got){const at=pushAt(a,9);if(now-at<3*DAY)out.push({k:'c:salask:'+k,cat:'fin',at:Math.max(at,now),exp:a+4*DAY,t:'🔋 هل نزل راتب '+finMoN(k)+'؟',b:'بدأت الدورة بالمبلغ المتوقَّع. أكّده أو عدّله بنقرة',u:'/?go=fin'})}
   if(!P.me.length)return;const st=got?((FIN.tx.find(x=>finIsSal(x)&&(x.ent||'me')==='me'&&x.ts>=a&&x.ts<P.b)||{}).ts||a):pushAt(a,9),left=P.me.reduce((s,o)=>s+(o.cur&&o.cur!==finSet().cur?0:o.amount),0);
   for(let i=0;i<6;i++){const at=i?pushAt(st+i*2*DAY,20):st+3*60e3;if(at>=P.b||at<now-3600e3)continue;
-   out.push({k:'c:salpay:'+k+':'+i,cat:'fin',at:Math.max(at,now),exp:P.b,t:i?'✋ بقيت دفعات من راتب '+finMoN(k):'✋ نزل الراتب: دفعاتك هذا الشهر',b:det?P.me.length+' دفعات تدفعها بنفسك بمبلغ '+finFmt(left):'لديك دفعات تدفعها بنفسك من هذا الراتب',u:'/?go=fin'})}}catch(e){}}}
+   out.push({k:'c:salpay:'+k+':'+i,cat:'fin',at:Math.max(at,now),exp:P.b,t:i?'✋ بقيت دفعات من راتب '+finMoN(k):'✋ نزل الراتب: دفعاتك هذا الشهر',b:det?finNDf(P.me.length)+' تدفعها بنفسك بمبلغ '+finFmt(left):'لديك دفعات تدفعها بنفسك من هذا الراتب',u:'/?go=fin'})}}catch(e){}}}
 
 Object.assign(A,{
  fpay_open:()=>sheetFinPay(),
