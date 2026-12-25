@@ -4281,8 +4281,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.57';
+const APP_VER='2.58';
 const CHLOG=[
+['2.58','25 ديسمبر 2026','إصلاح وظائف متشابهة الأسماء',['زر «المصروف ›» في لوحة المالية يفتح «حاسبة المصروف» كما صُمّم، بعد أن كان يفتح اختيار بند مصروف جديد','«مشاركة الفائدة بطاقةً» تعمل من جديد، وكانت لا تفعل شيئاً لأن وظيفة أخرى في الإعدادات تحمل اسمها','فُصل اسم «مراجعة المشرف» القديم عن مراجعة الأسبوع في كوتش التأليف']],
 ['2.57','25 ديسمبر 2026','لوحة لكل قسم رئيسي ونصيحة يومية',['قاعدة واحدة في التطبيق: أول فرع في كل قسم رئيسي «اللوحة»، فيها عدادات التقدم، وما يحتاج انتباهك، وآخر ما أُنجز، وأبواب الفروع','لوحات جديدة: «لوحة المكتبة»، و«لوحة التعلّم الذاتي»، و«لوحة المحتوى والنشر»، و«لوحة صناعة المعرفة». وتبقى صفحات الفروع كما هي بكل تفاصيلها','«💡 نصيحة اليوم» في لوحة كل قسم، ومعها لوحات المالية والدراسة والنمو: نصيحة علمية من بنك موثّق المصادر، والكوتش يصوغ «تطبيقك اليوم» على حالك، وزر «⭐ احفظها فائدة»، و«غيرها»','عنوان أعلى الصفحة يتبع القسم: صفحات المحتوى والنشر بعنوان «المحتوى والنشر»، وأدوات التأليف وPDF والصوتيات بعنوان «صناعة المعرفة»، والنمو الشخصي بعنوانه','فُصلت صفحة «الاستوديو»: لم تعد بطاقة المحتوى والنشر فيها، فصارت لوحة صناعة المعرفة وحدها','«المحتوى» و«المكتبة» صارتا خيارين في تخصيص الشريط السفلي','طيّ البطاقات الكبيرة بزر ⌄ في رأسها: العدادات ثابتة، و«يحتاج انتباهك» والنصيحة مفتوحتان أول مرة، و«آخر ما أُنجز» وبطاقة منشور اليوم وبطاقة كوتش التأليف مطوية أول مرة، مع خلاصة في سطر، وتتذكّر كل بطاقة حالها']],
 ['2.56','25 ديسمبر 2026','كوتش التأليف وكوتش النمو بخبرة أعمق وعلى أقوى نموذج',['كوتش التأليف وأدوات ركن التأليف كلها على أقوى نموذج، بمرجعية خبرة مشتركة: مقاصد التأليف الثمانية (القاسمي عن أبي حيان)، والقارئ والوعد، وأبحاث إنتاجية الكتّاب والتخطيط الواقعي والتعثّر','أربع أدوات في بطاقة الكوتش: 📝 راجع مسودتي (من المشروع أو نص ملصق، مع اختيار ما يركّز عليه)، و🗺️ ابنِ المخطط (المقصد والقارئ والوعد والفكرة المركزية ثم الفهرس بوظيفة كل فصل)، و🗓 خطة الإنجاز بمحطات ومواعيد على سرعتك الفعلية، و🆘 أنا عالق (حوار قصير ينتهي بخطوة عشر دقائق)','«مراجعة المشرف» و«الخطة والفهرس» في صفحة المشروع هما الأداتان نفسهما بعد التحسين، فلا تكرار','كوتش النمو الشخصي والخطة الشخصية وفحص اتساقها والتقرير الأسبوعي كلها على أقوى نموذج، بمرجعية خبرة في التدريب وتغيير السلوك والعادات والرحمة بالنفس']],
 ['2.55','25 ديسمبر 2026','اختيار المشروع في كوتش التأليف',['زر «📚 قائمة المشاريع» في كوتش التأليف بدل أزرار تملأ البطاقة، يفتح المشاريع مرتبة بحسب التخصص (الشرعية، والقانونية، والنفسية، والأسرية، والاجتماعية، والفكرية، وتطوير الذات) مع مرحلة كل مشروع','الأصل «رسالة الدكتوراه» ما لم تختر غيرها']],
@@ -4475,7 +4476,7 @@ function setSecBody(k){
  if(k==='study')return setStudyBody();
  if(k==='finset')return setFinBody();
  if(k==='grow')return setGrowBody();
- if(k==='svc')return `${calCard()}${socCard()}${gCard()}${shareCard()}`;
+ if(k==='svc')return `${calCard()}${socCard()}${gCard()}${shareSetCard()}`;
  if(k==='libs')return `<div class="card"><b>🏷️ الموضوعات</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">قوائم الموضوعات لكل رف: تعديل وإضافة وحذف.</div><button class="btn g" data-act="set_sec" data-p="subj">فتح الموضوعات</button></div>
 ${srcCard()}
  <div class="card"><b>🧹 تنظيم المكتبة</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">اكشف المكررات وادمجها، ووزّع أفكار «للفرز» والفوائد التي بلا رف.</div><div class="row" style="flex-wrap:wrap"><button class="btn s" data-act="dup_open">كشف المكررات</button><button class="btn g" data-act="srt_open">فرز ما بلا رف (${S.items.filter(SORTABLE).length})</button></div></div>
@@ -5604,7 +5605,7 @@ function stageFilterRow(){const c={};S.items.forEach(i=>{const s=stageOf(i);c[s]
 // ---------- 3) الإضافة من زر المشاركة (اختصار iOS) ----------
 let SH_ON=null;
 async function shareProbe(){if(SH_ON!==null||!cloud||!user)return;try{const {data}=await sb.rpc('inbox_token_on');SH_ON=!!data;setRefresh('svc')}catch(e){SH_ON=false}}
-function shareCard(){shareProbe();return `<div class="card"><b>📲 الإضافة من زر المشاركة</b>
+function shareSetCard(){shareProbe();return `<div class="card"><b>📲 الإضافة من زر المشاركة</b>
  <div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">من أي تطبيق: مشاركة ← «إلى معين المعرفة»، فتصل الفائدة إلى «صندوق الأفكار ← للفرز» ولو كان التطبيق مغلقاً.</div>
  <div class="kv"><span>رمز المشاركة</span><span>${SH_ON?'مُفعّل ✓':SH_ON===false?'غير مُنشأ':'…'}</span></div>
  <button class="btn ${SH_ON?'g':'s'} w" style="width:100%;margin-top:8px" data-act="sh_new">${SH_ON?'إنشاء رمز جديد (يُبطل القديم)':'إنشاء رمز المشاركة وخطوات الاختصار'}</button>
@@ -8232,7 +8233,7 @@ document.addEventListener('scroll',e=>{const t=e.target;if(!t||t.id!=='fh_t')ret
 /* الحاسبات: المصروف والدخل والميزان والديون */
 function finSumTiles(out,inc,dPct,pm){const debt=finDebtTot();return `<div class="fnsum f4"><button class="fs out" data-act="fc_out"><small>المصروف ›</small><b>${finFmt(out)}</b>${dPct===null?'':`<i class="${dPct>0?'up':'dn'}">${dPct>0?'▲':'▼'} ${Math.abs(dPct)}% عن ${finMoName(pm).split(' ')[0]}</i>`}</button><button class="fs inc" data-act="fc_in"><small>الدخل ›</small><b>${finFmt(inc)}</b>${inc?`<i>ادّخرت ${Math.max(0,Math.round((inc-out)*100/inc))}%</i>`:''}</button><button class="fs bal" data-act="fc_flow"><small>المتبقي ›</small><b class="${inc-out<0?'neg':''}">${finFmt(inc-out)}</b></button><button class="fs dbt" data-act="fn_debt"><small>الديون ›</small><b>${debt?finFmt(debt):'—'}</b>${debt?'':'<i>أضف ديونك لخطة السداد</i>'}</button></div>`}
 function finBars(L,tot,cls){const mx=Math.max(...L.map(x=>x[1]),1);return `<div class="fbars">${L.map(([n,v,sub])=>`<div class="fbr"><span class="fbn">${n}</span><span class="fbv"><i class="${cls||''}" style="width:${Math.max(2,Math.round(v*100/mx))}%"></i></span><b>${finFmt(v)}</b>${tot?`<small>${Math.round(v*100/tot)}%</small>`:''}${sub?`<small class="fbs">${sub}</small>`:''}</div>`).join('')}</div>`}
-function sheetFinOut(){const mo=FIN.mo,{M,out}=finMoStats(mo),pm=finMoStats(finMoShift(mo,-1)),O=M.filter(x=>x.kind==='out');const now=new Date(),isCur=mo===finMoKey(Date.now());const dim=new Date(+mo.slice(0,4),+mo.slice(5),0).getDate(),day=isCur?now.getDate():dim;
+function sheetFinOutStats(){const mo=FIN.mo,{M,out}=finMoStats(mo),pm=finMoStats(finMoShift(mo,-1)),O=M.filter(x=>x.kind==='out');const now=new Date(),isCur=mo===finMoKey(Date.now());const dim=new Date(+mo.slice(0,4),+mo.slice(5),0).getDate(),day=isCur?now.getDate():dim;
  const avgD=out/day,proj=isCur?avgD*dim:out;const g=(f)=>{const o={};O.forEach(x=>{const k=f(x);o[k]=(o[k]||0)+x.amount});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
  const byC=g(x=>x.cat).map(([c,v])=>[finCatE(c)+' '+esc(c),v]),byE=g(x=>x.ent).map(([e,v])=>[finEnt(e).e+' '+esc(finEntS(finEnt(e))),v]),byA=g(x=>x.meta&&x.meta.acc||'').map(([a,v])=>[a&&finAcc(a)?esc(finAccName(finAcc(a))):'💵 نقداً أو غير محدد',v]),byN=g(x=>finKeyOf(x)).filter(([k])=>k).slice(0,6).map(([k,v])=>[esc(k),v]);
  openSheet(`<div class="hd"><h2>🧮 حاسبة المصروف · ${finMoName(mo)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -8256,7 +8257,7 @@ function sheetFinFlow(){const ks=[5,4,3,2,1,0].map(n=>finMoShift(FIN.mo,-n)),R=k
  <div class="fflow">${R.map(r=>`<div class="ffc"><div class="ffb"><i class="g" style="height:${Math.round(r.inc*100/mx)}%"></i><i class="r" style="height:${Math.round(r.out*100/mx)}%"></i></div><small>${finMoName(r.k).split(' ')[0]}</small><b class="${r.inc-r.out<0?'neg':''}">${r.inc||r.out?Math.round((r.inc-r.out)/100)/10+'k':'—'}</b></div>`).join('')}</div>
  <div class="ffl"><span><i class="g"></i> الدخل</span><span><i class="r"></i> المصروف</span></div>
  <div class="fkp"><div><small>متوسط ما يتبقى شهرياً</small><b class="${avgS<0?'neg':'pos'}">${sv.length?finFmt(avgS):'—'}</b></div><div><small>لو ادّخرته سنة</small><b>${sv.length&&avgS>0?finFmt(avgS*12):'—'}</b></div></div>`)}
-function finActs4(){Object.assign(A,{fc_out:()=>sheetFinOut(),fc_in:()=>sheetFinIn(),fc_flow:()=>sheetFinFlow(),fc_addin:()=>{closeSheet();sheetFinAdd('راتب','in')},tip_new:()=>finTipLoad(true)})}
+function finActs4(){Object.assign(A,{fc_out:()=>sheetFinOutStats(),fc_in:()=>sheetFinIn(),fc_flow:()=>sheetFinFlow(),fc_addin:()=>{closeSheet();sheetFinAdd('راتب','in')},tip_new:()=>finTipLoad(true)})}
 
 /* ---------- الإدارة المالية: مصروف لا أعرف بنده، والخصم المجهول، والكشوف الدورية وتقاريرها، وتقرير الاتحاد للمعلومات الائتمانية (v2.10) ---------- */
 function finAskBox(){return `<div class="fnask"><div class="searchbar"><span style="font-size:18px">❓</span><input id="fn_q" placeholder="مصروف لا تعرف بنده؟ أو «أريد شراء…»" autocomplete="off" enterkeyhint="done"></div><button class="tb ask" data-act="fn_parse" aria-label="صنّفه"><span>✓</span><small>صنّفه</small></button></div>`}
@@ -9363,7 +9364,7 @@ function auReviewSheet(pr){const D=auItems(pr).filter(i=>/المسودات/.test
  <label class="l" style="margin-top:0">المسودة</label><select class="f" id="au_dr">${D.map(i=>`<option value="${i.id}">${esc(i.title||autoTitle(i.text))}</option>`).join('')}</select>
  <div class="muted" style="font-size:13px;margin-top:8px;line-height:1.8">مراجعة بعين مشرف أكاديمي: الحجة والمنهج، والتوثيق، واللغة، مع قائمة تعديلات مرتبة بالأولوية. تستعمل أقوى نموذج، فهي أعلى كلفة من غيرها.</div>
  <button class="btn ai w" style="width:100%;margin-top:12px" data-act="au_rgo">${ic('spark')} راجِع</button>`)}
-async function auReview(){const pr=auCur();const it=S.items.find(i=>i.id===$('#au_dr').value);closeSheet();if(!it)return;AU.out='';AU.busy='يراجع: '+(it.title||'')+'…';render();
+async function auSupReview(){const pr=auCur();const it=S.items.find(i=>i.id===$('#au_dr').value);closeSheet();if(!it)return;AU.out='';AU.busy='يراجع: '+(it.title||'')+'…';render();
  try{const t=await ai('auth',{step:'review',name:pr.p,shelf:pr.sh,title:it.title,text:it.text});AU.out=t;auSave(pr,'review','مراجعة: '+(it.title||''),t);const st=auSt(pr.k);if(st.stage<5){st.stage=5;await prefsSave()}toast('حُفظت ملاحظات الإشراف ✓')}catch(e){toast('تعذّر: '+e.message)}AU.busy='';render()}
 function auWord(pr){const st=auSt(pr.k);const D=auItems(pr).filter(i=>/المسودات/.test(i.topic||'')).sort((a,b)=>{const n=x=>+((x.title||'').match(/الفصل (\d+)/)||[,999])[1];return n(a)-n(b)||a.created-b.created});
  const p=st.plan;const html=s=>esc(s).replace(/\n/g,'<br>');
@@ -9406,7 +9407,7 @@ Object.assign(A,{
  fs_trash:async d=>{const f=(FS.list||[]).find(x=>x.id===d.id);if(!confirm('نقل «'+(f?f.name:'')+'» إلى سلة درايف؟ يمكن استرجاعه من درايف خلال 30 يوماً.'))return;closeSheet();try{await dj(DF+'/'+d.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({trashed:true})});toast('نُقل إلى السلة');fsLoad()}catch(e){toast(e.message)}},
  au_open:d=>{AU.k=d.k||'';AU.out='';render();window.scrollTo(0,0)},
  au_stage:async d=>{const pr=auCur();if(!pr)return;auSt(pr.k).stage=+d.j;await prefsSave();render()},
- au_do:d=>auDo(d.k),au_copy:()=>copyText(AU.out),au_dgo:()=>auDraft(),au_rgo:()=>auReview(),
+ au_do:d=>auDo(d.k),au_copy:()=>copyText(AU.out),au_dgo:()=>auDraft(),au_rgo:()=>auSupReview(),
  au_mq:async()=>{const q=ov('au_mq');if(!q)return;const on=new Set([...document.querySelectorAll('.au_mc:checked')].map(x=>x.value));const L=await auRetrieve(q,25);const ids=[...new Set(AU.cand.concat(L.map(i=>i.id)))];AU.cand=ids;
   $('#au_ml').innerHTML=auMatRows(ids.map(id=>S.items.find(i=>i.id===id)).filter(Boolean),on)},
  au_msave:async()=>{const pr=auCur();const st=auSt(pr.k);st.mat=[...document.querySelectorAll('.au_mc:checked')].map(x=>x.value);if(st.stage<2)st.stage=2;await prefsSave();closeSheet();toast('اعتُمدت '+st.mat.length+' فائدة مادةً للمشروع ✓');render()}});

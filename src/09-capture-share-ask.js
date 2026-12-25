@@ -63,7 +63,7 @@ function stageFilterRow(){const c={};S.items.forEach(i=>{const s=stageOf(i);c[s]
 // ---------- 3) الإضافة من زر المشاركة (اختصار iOS) ----------
 let SH_ON=null;
 async function shareProbe(){if(SH_ON!==null||!cloud||!user)return;try{const {data}=await sb.rpc('inbox_token_on');SH_ON=!!data;setRefresh('svc')}catch(e){SH_ON=false}}
-function shareCard(){shareProbe();return `<div class="card"><b>📲 الإضافة من زر المشاركة</b>
+function shareSetCard(){shareProbe();return `<div class="card"><b>📲 الإضافة من زر المشاركة</b>
  <div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">من أي تطبيق: مشاركة ← «إلى معين المعرفة»، فتصل الفائدة إلى «صندوق الأفكار ← للفرز» ولو كان التطبيق مغلقاً.</div>
  <div class="kv"><span>رمز المشاركة</span><span>${SH_ON?'مُفعّل ✓':SH_ON===false?'غير مُنشأ':'…'}</span></div>
  <button class="btn ${SH_ON?'g':'s'} w" style="width:100%;margin-top:8px" data-act="sh_new">${SH_ON?'إنشاء رمز جديد (يُبطل القديم)':'إنشاء رمز المشاركة وخطوات الاختصار'}</button>

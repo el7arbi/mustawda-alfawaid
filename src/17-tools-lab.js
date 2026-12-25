@@ -264,7 +264,7 @@ function auReviewSheet(pr){const D=auItems(pr).filter(i=>/المسودات/.test
  <label class="l" style="margin-top:0">المسودة</label><select class="f" id="au_dr">${D.map(i=>`<option value="${i.id}">${esc(i.title||autoTitle(i.text))}</option>`).join('')}</select>
  <div class="muted" style="font-size:13px;margin-top:8px;line-height:1.8">مراجعة بعين مشرف أكاديمي: الحجة والمنهج، والتوثيق، واللغة، مع قائمة تعديلات مرتبة بالأولوية. تستعمل أقوى نموذج، فهي أعلى كلفة من غيرها.</div>
  <button class="btn ai w" style="width:100%;margin-top:12px" data-act="au_rgo">${ic('spark')} راجِع</button>`)}
-async function auReview(){const pr=auCur();const it=S.items.find(i=>i.id===$('#au_dr').value);closeSheet();if(!it)return;AU.out='';AU.busy='يراجع: '+(it.title||'')+'…';render();
+async function auSupReview(){const pr=auCur();const it=S.items.find(i=>i.id===$('#au_dr').value);closeSheet();if(!it)return;AU.out='';AU.busy='يراجع: '+(it.title||'')+'…';render();
  try{const t=await ai('auth',{step:'review',name:pr.p,shelf:pr.sh,title:it.title,text:it.text});AU.out=t;auSave(pr,'review','مراجعة: '+(it.title||''),t);const st=auSt(pr.k);if(st.stage<5){st.stage=5;await prefsSave()}toast('حُفظت ملاحظات الإشراف ✓')}catch(e){toast('تعذّر: '+e.message)}AU.busy='';render()}
 function auWord(pr){const st=auSt(pr.k);const D=auItems(pr).filter(i=>/المسودات/.test(i.topic||'')).sort((a,b)=>{const n=x=>+((x.title||'').match(/الفصل (\d+)/)||[,999])[1];return n(a)-n(b)||a.created-b.created});
  const p=st.plan;const html=s=>esc(s).replace(/\n/g,'<br>');
@@ -307,7 +307,7 @@ Object.assign(A,{
  fs_trash:async d=>{const f=(FS.list||[]).find(x=>x.id===d.id);if(!confirm('نقل «'+(f?f.name:'')+'» إلى سلة درايف؟ يمكن استرجاعه من درايف خلال 30 يوماً.'))return;closeSheet();try{await dj(DF+'/'+d.id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({trashed:true})});toast('نُقل إلى السلة');fsLoad()}catch(e){toast(e.message)}},
  au_open:d=>{AU.k=d.k||'';AU.out='';render();window.scrollTo(0,0)},
  au_stage:async d=>{const pr=auCur();if(!pr)return;auSt(pr.k).stage=+d.j;await prefsSave();render()},
- au_do:d=>auDo(d.k),au_copy:()=>copyText(AU.out),au_dgo:()=>auDraft(),au_rgo:()=>auReview(),
+ au_do:d=>auDo(d.k),au_copy:()=>copyText(AU.out),au_dgo:()=>auDraft(),au_rgo:()=>auSupReview(),
  au_mq:async()=>{const q=ov('au_mq');if(!q)return;const on=new Set([...document.querySelectorAll('.au_mc:checked')].map(x=>x.value));const L=await auRetrieve(q,25);const ids=[...new Set(AU.cand.concat(L.map(i=>i.id)))];AU.cand=ids;
   $('#au_ml').innerHTML=auMatRows(ids.map(id=>S.items.find(i=>i.id===id)).filter(Boolean),on)},
  au_msave:async()=>{const pr=auCur();const st=auSt(pr.k);st.mat=[...document.querySelectorAll('.au_mc:checked')].map(x=>x.value);if(st.stage<2)st.stage=2;await prefsSave();closeSheet();toast('اعتُمدت '+st.mat.length+' فائدة مادةً للمشروع ✓');render()}});
