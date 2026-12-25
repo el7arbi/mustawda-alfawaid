@@ -6074,7 +6074,7 @@ ${finAskBox()}
   <div class="two"><div><label class="l">النوع</label><select id="pv_k" class="f"><option value="out" ${pv.kind==='out'?'selected':''}>مصروف</option><option value="in" ${pv.kind==='in'?'selected':''}>دخل</option></select></div><div><label class="l">لمن</label><select id="pv_e" class="f">${F.ents.map(e=>`<option value="${e.id}" ${pv.ent===e.id?'selected':''}>${e.e} ${esc(finEntS(e))}</option>`).join('')}</select></div></div>
   <label class="l">البند</label><div class="chips fncat">${(pv.kind==='in'?FIN_IN:FIN_OUT).map(([c,e])=>`<button type="button" class="chip ${pv.cat===c?'on':''}" data-act="pv_cat" data-c="${esc(c)}">${e} ${esc(c)}</button>`).join('')}</div>
   <div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:2" data-act="pv_save">✓ احفظ</button><button class="btn g" style="flex:1" data-act="pv_x">إلغاء</button></div></div>`:''}
- ${finBillHTML()}${finRevHTML()}
+ ${finRevHTML()}
 
  ${!isCur&&AL.length?`<div class="sec"><span>🔔 تنبيهات</span>${AL.length>3?`<a data-act="fn_bell">الكل (${AL.length})</a>`:''}</div><div class="card falc">${AL.slice(0,3).map(finAlRow).join('')}</div>`:''}
  <div class="sec"><span>${finCycOn()?'📅 المدفوعات حتى الراتب القادم':'📅 المدفوعات القادمة'}</span><a data-act="fn_ob_new">＋ التزام</a></div>
@@ -7364,7 +7364,37 @@ finSalCard=function(){const F=finSet(),sl=F.sal;
 function finDashGrid(){const Q=finFreq();return `${finOccRow()}${Q.length?`<div class="scroll fnrep">${Q.map(x=>`<button type="button" class="chip" data-act="fn_again" data-id="${x.id}">${finCatE(x.cat)} ${esc(x.note)} <b><bdi dir="ltr">${x.amount}</bdi></b></button>`).join('')}</div>`:''}`}
 /* نصيحة واحدة: تُحذف نصيحة المالية من بطاقة «يحتاج انتباهك» وتصير «من بياناتك» تحت النصيحة العلمية */
 function finTipNow(){const F=finSet();return F.tip&&F.tip.d===finToday()?F.tip:finTipLocal()}
-{const _h=finHero;finHero=function(){let h=_h.apply(this,arguments);const i=h.indexOf('<div class="fhtip fhtip2">');if(i>=0)h=h.slice(0,i)+'</div>';return h+(typeof sdTipCard==='function'?sdTipCard('fin'):'')}}
+/* 2.60 (طلب يحيى): «يحتاج انتباهك» بطاقة حمراء واحدة أعلى المالية فوق دورة الراتب، تظهر حين يوجد ما يستحق فقط.
+   السحب لليمين يُظهر «إخفاء حتى الغد» و«احذف هذه الرسالة» (تعود إن جدّ تنبيه آخر). والضغط عليها يفتح صفحة كل ما يحتاج انتباهك.
+   وحُذفت القائمة من المربع الوردي، وبطاقة «مشكلة في الدفع» المنفصلة من اللوحة (صارت داخل الصفحة). */
+function finAttRows(){let h='';try{h=_finHeroOrig()}catch(e){return []}const a=h.indexOf('<div class="fhlist">');if(a<0)return [];const b=h.indexOf('<div class="fhtip',a),t=document.createElement('template');t.innerHTML=h.slice(a,b<0?undefined:b);
+ const L=t.content.querySelector('.fhlist');return L?[...L.querySelectorAll(':scope>.fhr')].map(r=>({t:(r.querySelector('b')||r).textContent.trim(),k:(r.querySelector('b')||r).textContent.replace(/[\d٠-٩.,]+/g,'#').trim().slice(0,120),h:r.outerHTML,bill:r.classList.contains('fbl')})):[]}
+function finAttSt(){try{return JSON.parse(localStorage.getItem('finAtt')||'{}')}catch(e){return {}}}
+function finAttSet(o){try{localStorage.setItem('finAtt',JSON.stringify(o))}catch(e){}}
+function finAttCard(){const R=finAttRows();if(!R.length)return '';const st=finAttSt(),now=Date.now();if(st.until&&now<st.until)return '';const D=new Set(st.gone||[]),L=R.filter(r=>!D.has(r.k));if(!L.length)return '';
+ return `<div class="fattw"><div class="fatta"><button type="button" data-act="fatt_snooze">⏰<span>إخفاء حتى الغد</span></button><button type="button" data-act="fatt_gone">🗑<span>احذف هذه الرسالة</span></button></div>
+ <div class="card fbill fatt" data-act="fatt_open"><div class="fnrh"><b>⚠️ يحتاج انتباهك${R.length>1?' ('+R.length+')':''}</b><small>اسحب لليمين لإخفائها، أو اضغط لعرض التفاصيل</small></div><div class="fattl">${L.slice(0,3).map(r=>r.h).join('')}</div>${L.length>3?`<small class="muted">و${L.length-3} غيرها ›</small>`:''}</div></div>`}
+function sheetFinAtt(){const R=finAttRows(),AL=finAlerts(),T=new Set(AL.map(x=>String(x.t||'').trim()));const rows=R.filter(r=>!r.bill&&!T.has(r.t));
+ const bill=finBillHTML(),al=AL.filter(x=>x.k!=='b');
+ openSheet(`<div class="hd"><h2>🔔 يحتاج انتباهك</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${bill}${rows.length?`<div class="card fattsh">${rows.map(r=>r.h).join('')}</div>`:''}
+ ${al.length?`<div class="sec"><span>التنبيهات</span><small>${al.length}</small></div><div class="card falc">${al.map(finAlRow).join('')}</div>`:''}
+ ${!bill&&!rows.length&&!al.length?'<div class="emp"><div class="emi">✓</div><b>لا شيء يحتاج انتباهك الآن</b></div>':''}
+ <button class="btn g w" style="margin-top:10px" data-act="fn_rem">⚙ إعداد التذكيرات</button>`)}
+let _finHeroOrig=finHero;
+finHero=function(){if(finCycOn())return typeof sdTipCard==='function'?sdTipCard('fin'):'';let h=_finHeroOrig.apply(this,arguments);const a=h.indexOf('<div class="fhlist">'),b=h.indexOf('<div class="fhtip');if(b>=0)h=h.slice(0,a>=0?a:b)+'</div>';else if(a>=0)h=h.slice(0,a)+'</div>';return h.replace(/<b class="fhti">[^<]*<\/b>/,'')+(typeof sdTipCard==='function'?sdTipCard('fin'):'')};
+{const _s=finSalCard;finSalCard=function(){return finAttCard()+_s.apply(this,arguments)}}
+/* السحب لليمين على البطاقة */
+(()=>{let w=null,x0=0,y0=0,dx=0,mv=false;
+ document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.fatt');if(!c||e.target.closest('button'))return;w=c.parentElement;if(w.classList.contains('open')){w.classList.remove('open');c.style.transform='';w=null;mv=true;return}x0=e.clientX;y0=e.clientY;dx=0;mv=false;c.style.transition='none'},{passive:true});
+ document.addEventListener('pointermove',e=>{if(!w)return;const d=e.clientX-x0,dy=Math.abs(e.clientY-y0);if(!mv&&dy>12&&dy>Math.abs(d)){w=null;return}if(Math.abs(d)>8){mv=true;w.classList.add('drag')}dx=Math.max(0,Math.min(170,d));const c=w.querySelector('.fatt');if(c)c.style.transform=`translateX(${dx}px)`},{passive:true});
+ document.addEventListener('pointerup',()=>{if(!w)return;w.classList.remove('drag');const c=w.querySelector('.fatt');if(c){c.style.transition='';if(dx>70){w.classList.add('open');c.style.transform='translateX(160px)'}else c.style.transform=''}w=null},{passive:true});
+ document.addEventListener('click',e=>{if(mv&&e.target.closest&&e.target.closest('.fatt')){e.stopPropagation();e.preventDefault();mv=false}},true)})();
+Object.assign(A,{
+ fatt_open:()=>sheetFinAtt(),
+ fatt_snooze:()=>{const st=finAttSt(),t=new Date();t.setDate(t.getDate()+1);t.setHours(6,0,0,0);st.until=t.getTime();finAttSet(st);render();toast('أُخفيت حتى الغد')},
+ fatt_gone:()=>{const st=finAttSt();st.gone=[...new Set([...(st.gone||[]),...finAttRows().map(r=>r.k)])].slice(-60);delete st.until;finAttSet(st);render();toast('حُذفت الرسالة، وتعود إن جدّ تنبيه آخر')}});
+A.fb_open=()=>{FIN.sec='dash';sheetFinAtt()};
 sheetFinOut=function(){fbxOpen()};
 
 /* صفحة «أضف مصروفات» */
