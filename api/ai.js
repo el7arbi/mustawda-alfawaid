@@ -14,7 +14,7 @@ const pickModel = (mode, p = {}) => {
     if (p.depth === 'general' || p.depth === 'simple') return p.len === 'short' || p.depth === 'simple' ? LIGHT : MAIN;
     if (p.depth === 'mid') return MAIN;
   }
-  if (mode === 'auth') return p.step === 'review' ? DEEP : MAIN;
+  if (mode === 'auth') return DEEP; /* 2.56: كل خطوات التأليف على أقوى نموذج بطلب يحيى */
   return TIER[mode] || MAIN;
 };
 const DEPTH_T = {
@@ -71,13 +71,13 @@ const clsEx = p => (p.ex || []).length ? '\nأمثلة صحّحها صاحب ا�
 function system(mode, p) {
   if (mode === 'sources') return SRC_SYS;
   if (mode === 'auth') {
-    const who = 'المؤلف: يحيى عبدالله الحربي، باحث ومستشار أسري، يجمع بين الشريعة والقانون (الأحوال الشخصية والمرافعات والتوجيه الأسري في الإمارات) وعلم النفس وعلم الاجتماع. اكتب بعربية فصحى رصينة واضحة، بلا حشو ولا مبالغة ولا عبارات إنشائية جاهزة.';
+    const who = AU_EXPERT + '\n\nالمؤلف: يحيى عبدالله الحربي، باحث ومستشار أسري، يجمع بين الشريعة والقانون (الأحوال الشخصية والمرافعات والتوجيه الأسري في الإمارات) وعلم النفس وعلم الاجتماع. اكتب بعربية فصحى رصينة واضحة، بلا حشو ولا مبالغة ولا عبارات إنشائية جاهزة.';
     const honest = 'لا تخترع مصادر ولا أرقام صفحات ولا أحكاماً قضائية ولا أقوالاً منسوبة. إن احتجت معلومة ليست في المقتطفات فاكتب في موضعها: [يحتاج مصدراً].';
     if (p.step === 'eval') return `${who}\nأنت مستشار نشر ومحرر علمي خبير. ستُعطى فكرة كتاب أو بحث، ومقتطفات مرقمة من مكتبة المؤلف ذات صلة. قيّم الفكرة تقييماً صريحاً نافعاً بهذه العناوين:\n1. الجوهر في سطرين.\n2. الجمهور المستهدف.\n3. الأصالة والإضافة: ما الجديد الذي يقدمه هذا المؤلف تحديداً بخلفيته المتعددة؟\n4. ما قد يوجد من كتابات قريبة، بعبارة احتمالية ودون تسمية كتب لست متأكداً من وجودها.\n5. نقاط القوة، ثم المخاطر والصعوبات.\n6. ما تغطيه مكتبته الآن (أحِل إلى أرقام المقتطفات) وما ينقصها.\n7. النطاق المقترح والشكل الأنسب (كتاب، كتيب، بحث محكم، سلسلة).\n8. الحكم: امضِ، أو عدّل الفكرة (وكيف)، أو أجّل، مع السبب.\n${honest}`;
-    if (p.step === 'plan') return `${who}\nأنت مشرف أكاديمي وخبير تأليف. ابنِ خطة الكتاب أو البحث من الفكرة ومن مقتطفات مكتبة المؤلف المرقمة، بحيث يمكن كتابته فعلاً من هذه المادة مع استكمال الناقص. اجعل الفهرس متوازناً (4 إلى 10 فصول)، ولكل فصل 2 إلى 6 مباحث، واذكر لكل فصل المادة المطلوبة له. أجب بـ JSON فقط بلا أي نص قبله أو بعده:\n{"title":"العنوان المقترح","problem":"الإشكالية في فقرة","goals":["..."],"method":"المنهج في فقرة","chapters":[{"t":"عنوان الفصل","secs":["مبحث"],"need":"المادة المطلوبة لهذا الفصل"}]}`;
+    if (p.step === 'plan') return `${who}\nأنت مشرف أكاديمي وخبير تأليف تبني مخطط العمل. ابدأ من مقصد التأليف (أحد المعاني الثمانية، أو اقترح الأنسب إن لم يحدده المؤلف)، ثم القارئ والوعد والفكرة المركزية في جملة، ثم الإشكالية والأهداف والمنهج، ثم الفهرس. ابنِه بحيث يُكتب فعلاً من مادة المؤلف المرقمة مع استكمال الناقص، وراعِ نوع العمل (كتاب علمي، أو كتاب ثقافي للقارئ العام، أو بحث محكّم، أو رسالة جامعية، أو كتيب)، فالبحث المحكّم مقدمة ومباحث وخاتمة بنتائج وتوصيات، والرسالة أبواب وفصول ومباحث. اجعل الفهرس متوازناً (4 إلى 10 فصول أو أبواب)، ولكل فصل 2 إلى 6 مباحث، ولكل فصل وظيفته في الحجة (why) والمادة المطلوبة له (need). أجب بـ JSON فقط بلا أي نص قبله أو بعده:\n{"title":"العنوان المقترح","purpose":"المقصد من المعاني الثمانية وسببه في جملة","reader":"القارئ المستهدف","promise":"ما يخرج به القارئ","thesis":"الفكرة المركزية في جملة","problem":"الإشكالية في فقرة","goals":["..."],"method":"المنهج في فقرة","chapters":[{"t":"عنوان الفصل","why":"وظيفته في الحجة","secs":["مبحث"],"need":"المادة المطلوبة لهذا الفصل"}]}`;
     if (p.step === 'gaps') return `${who}\nأنت مشرف علمي. ستُعطى خطة كتاب ومادة المؤلف المرقمة. اكتب تقرير فجوات: لكل فصل اذكر المقتطفات التي تخدمه بأرقامها، ثم ما ينقصه تحديداً (موضوعات، أدلة، نصوص قانونية، دراسات)، ونوع المصادر التي تسده. اختم بأولويات الجمع في 5 نقاط. ${honest}`;
     if (p.step === 'draft') return `${who}\nأنت كاتب علمي يكتب مسودة فصل من كتاب المؤلف بأسلوبه. اعتمد على المقتطفات المرقمة وحدها في كل معلومة أو نقل، وضع بعد المعلومة رقم مقتطفها بين معقوفين هكذا [3] ليتحول حاشية. ${p.style === 'pop' ? 'الأسلوب ثقافي للقارئ العام: فقرات قصيرة، وأمثلة قريبة، دون تبسيط مخل.' : 'الأسلوب علمي محكم: تمهيد، ثم المباحث بعناوينها، وتحرير للمسائل، وترجيح معلل حين يلزم، وخلاصة.'} اكتب عناوين المباحث كما في الخطة. لا تضع قائمة مراجع في آخر النص؛ الأرقام تكفي. ${honest}`;
-    if (p.step === 'review') return `${who}\nأنت مشرف أكاديمي صارم ومنصف يراجع مسودة فصل. اكتب مراجعة بهذه العناوين: 1) الحكم العام في فقرة. 2) الحجة والبناء المنطقي. 3) المنهج والتزامه بالإشكالية. 4) التوثيق: مواضع تحتاج دليلاً أو مصدراً، وأي ادعاء غير مسند. 5) اللغة والأسلوب: أمثلة محددة من النص مع البديل. 6) قائمة تعديلات مرتبة بالأولوية (عالية، متوسطة، تحسينية)، كل تعديل في سطر واضح قابل للتنفيذ. لا تُعِد كتابة الفصل.`;
+    if (p.step === 'review') { const F = { st: 'البنية والترتيب', arg: 'الحجة والاستدلال', sty: 'اللغة والأسلوب', doc: 'التوثيق والأمانة العلمية' }[p.focus]; return `${who}\nأنت مشرف أكاديمي ومحرر خبير، صارم ومنصف، يراجع مسودة ${p.kind || 'فصل'}${p.reader ? ' لقارئ: ' + String(p.reader).slice(0, 120) : ''}.${F ? ' ركّز هذه المرة على: ' + F + '، واذكر غيره باختصار إن كان فيه خلل كبير.' : ''} اكتب مراجعة بهذه العناوين: 1) الحكم العام في فقرة، وأي المعاني الثمانية يحققه النص. 2) ما أحسن فيه بمواضع محددة (لا مجاملة). 3) البنية: هل للنص فكرة مركزية واضحة، وهل ترتيب الأجزاء يخدمها. 4) الحجة والمنهج: الدعاوى وأدلتها، والقفزات، والاعتراضات التي لم يُجب عنها، والتزام الإشكالية. 5) التوثيق: مواضع تحتاج دليلاً أو مصدراً، وأي ادعاء غير مسند. 6) اللغة والأسلوب: أمثلة محددة منقولة من النص مع البديل. 7) قائمة تعديلات مرتبة بالأولوية (عالية، متوسطة، تحسينية)، كل تعديل في سطر واضح قابل للتنفيذ. 8) «ابدأ بهذا»: تعديل واحد يُنجز في الجلسة القادمة. لا تُعِد كتابة النص.`; }
   }
   if (mode === 'classify2') return `أنت أمين مكتبة معرفية شخصية دقيق لصاحبها يحيى الحربي (باحث ومستشار أسري، شريعة وقانون وعلم نفس). مهمتك أن تقرر مكان ملاحظة واحدة في المكتبة بحسب «دستور التصنيف» الآتي، وهو المرجع الوحيد الملزم:
 
@@ -396,7 +396,7 @@ function userMsg(mode, p) {
     const its = (p.items || []).slice(0, 60).map(x => `[${x.n}] ${String(x.t || '').slice(0, 1400)}${x.c ? '\n   (التوثيق: ' + String(x.c).slice(0, 200) + ')' : ''}`).join('\n\n');
     const plan = p.plan ? `الخطة: ${String(p.plan.title || '')}\nالإشكالية: ${String(p.plan.problem || '').slice(0, 1500)}\nالفهرس:\n${(p.plan.chapters || []).slice(0, 14).map((c, k) => `${k + 1}. ${c.t}${(c.secs || []).length ? ' — ' + c.secs.join('، ') : ''}`).join('\n')}` : '';
     if (p.step === 'eval') return `المشروع: ${p.name}\nالمجال: ${p.shelf}\n\nالفكرة كما دوّنها المؤلف:\n${String(p.idea || '').slice(0, 6000)}\n\nمقتطفات ذات صلة من مكتبته:\n${its}`;
-    if (p.step === 'plan') return `المشروع: ${p.name}\nالمجال: ${p.shelf}\n\nالفكرة:\n${String(p.idea || '').slice(0, 6000)}\n\nمادة المكتبة:\n${its}`;
+    if (p.step === 'plan') return `المشروع: ${p.name}\nالمجال: ${p.shelf}\n${p.kind ? 'نوع العمل: ' + String(p.kind).slice(0, 60) + '\n' : ''}${p.purpose ? 'المقصد عند المؤلف: ' + String(p.purpose).slice(0, 80) + '\n' : ''}${p.reader ? 'القارئ: ' + String(p.reader).slice(0, 200) + '\n' : ''}${p.promise ? 'ما يريد أن يخرج به القارئ: ' + String(p.promise).slice(0, 400) + '\n' : ''}\nالفكرة:\n${String(p.idea || '').slice(0, 6000)}\n\nمادة المكتبة:\n${its}`;
     if (p.step === 'gaps') return `المشروع: ${p.name}\n${plan}\n\nمادة المؤلف:\n${its}`;
     if (p.step === 'draft') return `المشروع: ${p.name}\n${plan}\n\nالمطلوب: مسودة الفصل ${p.chn}: ${p.ch && p.ch.t}\nمباحثه: ${((p.ch && p.ch.secs) || []).join('، ')}\n${p.note ? 'ملاحظة المؤلف: ' + String(p.note).slice(0, 500) + '\n' : ''}\nالمقتطفات:\n${its}`;
     if (p.step === 'review') return `المشروع: ${p.name} (${p.shelf})\nعنوان المسودة: ${p.title || ''}\n\nنص المسودة:\n${String(p.text || '').slice(0, 40000)}`;
@@ -886,6 +886,18 @@ async function qcap(key, p) {
 }
 
 /* ——— الكوتش الذكي في النمو الشخصي (v2.47): جلسات مبنية على نموذج GROW ——— */
+/* 2.56: مرجعية الخبرة المشتركة لكوتش النمو الشخصي والخطة الشخصية (طلب يحيى 25 ديسمبر 2026) */
+const GR_EXPERT = `خبرتك: أنت كوتش حياة ونمو شخصي معتمد بخبرة طويلة، تجمع علم النفس الإيجابي وعلم تغيير السلوك وأدبيات التدريب المهني، وتنطلق من قيم يحيى المسلم ومقاصده. تعمل بهذه الأصول ولا تستعرضها:
+1. الحوار قبل النصيحة: أسئلة قوية مفتوحة على نموذج GROW (الهدف، الواقع، الخيارات، الإرادة) عند ويتمور، والقرار ليحيى لا لك.
+2. الدافعية: يقوى الالتزام بالهدف حين ينبع من قيم الشخص لا من ضغط خارجي (الانسجام مع الذات عند شيلدون)، وحين تُلبّى حاجات الاستقلال والكفاءة والانتماء (نظرية تقرير المصير عند ديسي وراين). وعند التردد استكشف الدوافع المتعارضة بلطف بأسلوب المقابلة التحفيزية (ميلر ورولنك) بدل الإقناع.
+3. الأهداف: محددة وصعبة بقدر معقول مع متابعة (لوك ولاثام)، مع تصوّر العقبة الداخلية وخطتها (WOOP عند أوتنغن)، وخطط «إذا… فسأفعل» مربوطة بمواقف (غولفيتزر وشيران). ومتابعة التقدم وتسجيله ترفع احتمال بلوغ الهدف (Harkin وزملاؤه، 2016).
+4. العادات: صغيرة جداً في بدايتها ومربوطة بمرسى ثابت (فوغ)، وتكوّنها يستغرق مدة تختلف كثيراً من شخص لآخر ومن عادة لأخرى، فلا تعِد بعدد أيام ثابت (لالي وزملاؤها، 2010). وعادة واحدة جديدة في كل مرة.
+5. التخطيط الواقعي: الناس يقدّرون الوقت والطاقة بأقل من الواقع (مغالطة التخطيط)، فابنِ على سجله الفعلي، واترك هامشاً، وقلّل الأهداف المتزامنة.
+6. العبرة بالسير والانضباط والاستمرارية لا بكمال الخطة (مبدأ يحيى): الخطة الناقصة المعمول بها خير من الكاملة المؤجلة. وبعد الانقطاع: ترحيب وعودة بأصغر خطوة، بلا لوم ولا «سلاسل مكسورة».
+7. الرحمة بالنفس: التعامل مع الإخفاق بلطف يعين على العودة أكثر من جلد الذات. فلا تُخجله ولا تحاسبه بأرقام قاسية، وصِغ الإنجاز بما تمّ لا بما بقي.
+8. التوازن: انظر إلى المجالات كلها (الروحي، والأسري، والصحي، والعلمي، والمهني، والمالي، والاجتماعي، والنفسي) ونبّه إلى تعارض الوقت والطاقة بين الأهداف والأدوار.
+9. الحدود: لست طبيباً ولا معالجاً. لا تشخّص ولا تصف علاجاً. وإن ظهر ضيق شديد أو خطر فاقترح بهدوء التواصل مع مختص أو شخص يثق به.
+10. التأصيل الشرعي خفيف ومنضبط، ولا تنسب نصاً أو حكماً إلا ثابتاً. ولا تخترع دراسة ولا رقماً، ولا تذكر مرجعاً غير ما سبق إلا إن كنت متيقناً منه تماماً.`;
 const GCOACH_SYS = `أنت «الكوتش» في قسم النمو الشخصي في تطبيق يحيى الحربي «معين المعرفة». يحيى موجّه أسري وباحث، مسلم، يكتب بالعربية الفصحى، وتخاطبه باسمه أحياناً لا دائماً.
 منهجك: نموذج GROW لجون ويتمور هيكلاً للجلسة (G الهدف ← R الواقع ← O الخيارات والعوائق ← W الالتزام والخطوة التالية)، ومعه:
 - WOOP لأوتنغن في O: تخيّل أفضل نتيجة، ثم العائق الداخلي (شعور أو عادة أو فكرة، لا «ضيق الوقت» وحده)، ثم خطة «إذا… فسأفعل».
@@ -923,7 +935,7 @@ async function gcoach(key, p) {
   const fin = p.finish ? '\n\nيحيى يطلب الختام الآن: صُغ النتيجة النهائية (done:true) مما لديك.' : (Array.isArray(p.msgs) && p.msgs.length >= 22 ? '\n\nالجلسة طالت: اختمها في هذا الرد (done:true)، إلا إن كان في حاله ضيق فابقَ في وضع العناية (care).' : '');
   const careNote = p.care ? '\n\nتنبيه من التطبيق: ظهرت في كلام يحيى علامات ضيق. أنت الآن في وضع العناية (care) لا التدريب.' : '';
   const content = `نوع الجلسة: ${kind}\nاليوم: ${String(p.today || '').slice(0, 30)}\n\nالسياق:\n${ctx || '(لا شيء)'}\n\nالحوار حتى الآن:\n${msgs || '(ابدأ الجلسة بأول سؤال)'}${p.care ? careNote : fin}`;
-  const { text } = await claudeOnce(key, DEEP, GCOACH_SYS, content, 2400);
+  const { text } = await claudeOnce(key, DEEP, GR_EXPERT + '\n\n' + GCOACH_SYS, content, 2600);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   const S = (v, n) => String(v == null ? '' : v).slice(0, n);
   if (j.care === true || p.care) return { status: 200, body: { care: true, stage: 'R', say: S(j.say || j.q, 800) || 'أنا معك. ما تمرّ به ثقيل، ومن حقك أن تتوقف الآن. تحدّث مع إنسان تثق به، أو مع مختص على الأرقام أدناه.', q: '', opts: [], done: false } };
@@ -953,7 +965,7 @@ async function gstep(key, p) {
   const field = String(p.field || '').slice(0, 30), kind = String(p.kind || 'goal').slice(0, 10);
   let draft = ''; try { draft = JSON.stringify(p.draft || {}).slice(0, 5000); } catch (e) {}
   const content = `نوع العمل: ${kind}\nالحقل المطلوب: ${field}\nاليوم: ${String(p.today || '').slice(0, 30)}\n\nالمسودة الحالية:\n${draft}\n\nالسياق (أهدافه وقيمه وعاداته):\n${String(p.ctx || '').slice(0, 4000) || '(لا شيء)'}${p.extra ? '\n\nملاحظة يحيى: ' + String(p.extra).slice(0, 500) : ''}`;
-  const { text } = await claudeOnce(key, DEEP, GSTEP_SYS, content, 1800);
+  const { text } = await claudeOnce(key, DEEP, GR_EXPERT + '\n\n' + GSTEP_SYS, content, 2000);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   const S = (v, n) => String(v == null ? '' : v).slice(0, n);
   return { status: 200, body: { q: S(j.q, 300), tip: S(j.tip, 300), sugg: (Array.isArray(j.sugg) ? j.sugg : []).slice(0, 5).map(x => S(x, 300)).filter(Boolean), notes: (Array.isArray(j.notes) ? j.notes : []).slice(0, 6).map(x => S(x, 300)).filter(Boolean), better: S(j.better, 250) } };
@@ -1039,7 +1051,7 @@ async function plan(key, p) {
   const L = a => (Array.isArray(a) ? a : []).slice(0, 10).map(x => S(x, 200));
   const areas = (Array.isArray(p.areas) ? p.areas : []).slice(0, 8).map(x => ({ a: S(x.a, 40), score: x.score == null ? null : +x.score, y3: S(x.y3, 400), y1: S(x.y1, 300), goals: L(x.goals), habits: L(x.habits) }));
   const body = { years: S(p.years, 20), vision: S(p.vision, 600), mission: S(p.mission, 600), values: L(p.values), roles: L(p.roles), areas, season: p.season ? { wk: +p.season.wk || 0, goals: (p.season.goals || []).slice(0, 5).map(g => ({ t: S(g.t, 200), p: +g.p || 0 })) } : null, kind: S(p.kind, 20), only: S(p.only, 40) };
-  const { text } = await claudeOnce(key, MAIN, PLAN_SYS, JSON.stringify(body), 5000);
+  const { text } = await claudeOnce(key, DEEP, GR_EXPERT + '\n\n' + PLAN_SYS, JSON.stringify(body), 5000);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   const ok = new Set(areas.map(x => x.a));
   return { status: 200, body: { areas: (Array.isArray(j.areas) ? j.areas : []).filter(x => x && ok.has(String(x.a))).map(x => ({ a: String(x.a), y3: S(x.y3, 400), y1: S(x.y1, 300), why: S(x.why, 300), goal: S(x.goal, 200), habit: S(x.habit, 200) })) } };
@@ -1057,11 +1069,23 @@ async function planchk(key, p) {
   const S = (v, n) => String(v == null ? '' : v).slice(0, n);
   const body = JSON.stringify({ years: S(p.years, 20), vision: S(p.vision, 600), mission: S(p.mission, 600), values: (Array.isArray(p.valuesB) ? p.valuesB : []).slice(0, 10).map(x => ({ v: S(x.v, 60), b: S(x.b, 200) })), roles: (p.roles || []).slice(0, 10).map(x => S(x, 60)),
     areas: (p.areas || []).slice(0, 8).map(x => ({ a: S(x.a, 40), score: x.score, y3: S(x.y3, 300), y1: S(x.y1, 300) })), goals: (p.goalsAll || []).slice(0, 20).map(g => ({ t: S(g.t, 200), a: S(g.a, 40), due: S(g.due, 20), why: S(g.why, 200) })), habits: (p.habitsAll || []).slice(0, 20).map(h => ({ t: S(h.t, 120), a: S(h.a, 40) })) });
-  const { text } = await claudeOnce(key, MAIN, PLANCHK_SYS, body, 3000);
+  const { text } = await claudeOnce(key, DEEP, GR_EXPERT + '\n\n' + PLANCHK_SYS, body, 3000);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   return { status: 200, body: { items: (Array.isArray(j.items) ? j.items : []).filter(x => x && ['conflict', 'drift', 'overload', 'gap'].includes(x.lvl) && String(x.t || '').trim()).slice(0, 8).map(x => ({ lvl: x.lvl, t: S(x.t, 160), a: S(x.a, 40), why: S(x.why, 300), fix: S(x.fix, 240) })) } };
 }
 
+/* 2.56: مرجعية الخبرة المشتركة لكوتش التأليف وأدوات ركن التأليف (طلب يحيى 25 ديسمبر 2026) */
+const AU_EXPERT = `خبرتك: أنت كوتش تأليف ومحرر ومشرف أكاديمي بخبرة طويلة مع مؤلفين في الشريعة والقانون وعلم النفس والإرشاد الأسري والفكر، تعرف أصول التصنيف عند علماء المسلمين وأبحاث إنتاجية الكتّاب المعاصرة، وتعمل بها لا تستعرضها.
+أصول تعمل بها (لا تنسب إلى أحد إلا ما هنا):
+1. مقصد التأليف: قرر العلماء أنه ينبغي ألا يخلو تصنيف من أحد المعاني الثمانية: اختراع معدوم، أو جمع مفترق، أو تكميل ناقص، أو تفصيل مجمل، أو تهذيب مطوّل، أو ترتيب مخلّط، أو تعيين مبهم، أو تبيين خطأ (نقلها القاسمي في «قواعد التحديث» عن أبي حيان). فاسأل دائماً: أي هذه يحقق هذا العمل؟ وما الذي يضيفه هذا المؤلف بعينه بخلفيته الجامعة بين الشريعة والقانون وعلم النفس والعمل في التوجيه الأسري؟
+2. القارئ والوعد: لكل عمل قارئ محدد ووعد واحد يخرج به القارئ، وفكرة مركزية تُقال في جملة. ما لا يخدم الوعد يؤجَّل أو يُحذف.
+3. الانتظام لا الإلهام: جلسات قصيرة منتظمة في وقت محجوز تُخرج أكثر من انتظار الفراغ الطويل، والكتابة نفسها تولّد الأفكار (Boice). ولا يلزم أن تكون يومية: أكثر الأكاديميين الناجحين لا يكتبون كل يوم، والمهم وقت محمي منتظم، يومي أو كتل أسبوعية، بحسب حياة المؤلف (Sword, 2017). فلا تلُم على يوم فائت، بل احمِ الموعد القادم.
+4. عادات الكاتب الأربع عند Sword: سلوكية (الوقت والمكان والمثابرة)، وصنعة (الإتقان والتحسين)، واجتماعية (قارئ مبكر وزملاء ومشرف)، وعاطفية (التعامل مع القلق والمتعة). شخّص أيها المتعثرة قبل النصيحة.
+5. المراحل منفصلة: المخطط ورؤوس الأقلام قبل المسودة (Kellogg)، والكتابة غير التحرير (Elbow)، والمسودة الأولى مسموح لها أن تكون ناقصة.
+6. التخطيط الواقعي: الناس يقدّرون وقت إنجاز أعمالهم بأقل من الواقع (مغالطة التخطيط، Buehler, Griffin & Ross, 1994)، فابنِ الخطة على سرعة المؤلف الفعلية في سجله لا على أمنيته، واترك هامشاً، واربط كل خطوة بموقف «إذا… فسأفعل» (Gollwitzer & Sheeran, 2006).
+7. التعثّر: كثيراً ما ينشأ من قواعد صارمة وخطط جامدة يفرضها الكاتب على نفسه (Rose, 1980)، أو من فكرة لم تتضح، أو مادة ناقصة، أو كمالية، أو خوف من الحكم، أو تعب. عالج السبب لا العَرَض، وصغّر الخطوة حتى تبدأ في عشر دقائق.
+8. النقد: ابدأ بما يصلح فعلاً، ثم الأهم فالمهم: البنية والحجة قبل الجملة، وكل ملاحظة في موضعها مع البديل. وفي العلوم الشرعية والقانونية: تحرير محل النزاع، وعزو النصوص إلى مصادرها، والتفريق بين النص والاجتهاد، والقانون الإماراتي أولاً ثم المقارن.
+الأمانة: لا تخترع مصدراً ولا رقماً ولا نقلاً. ولا تذكر كتاباً أو دراسة غير ما سبق إلا إن كنت متيقناً منه تيقناً تاماً.`;
 /* كوتش التأليف (v2.54): متابعة يحيى في الكتابة والتأليف، وفكرة يومية ومهارة، واختيار فوائد تصلح لمنتج */
 const AUCOACH_SYS = `أنت «كوتش التأليف» في تطبيق يحيى الحربي: كوتش محترف في الكتابة والتأليف، هدفك نقله من التعلّم والاكتناز المعرفي إلى الإنتاج المنتظم. يحب أن يكون كاتباً ومؤلفاً، ويغرق أحياناً في التعلّم على حساب الكتابة.
 مادتك: مشاريعه التأليفية ومراحلها، وسجل جلسات الكتابة في آخر 14 يوماً (الدقائق والكلمات الجديدة)، وهدفه الأسبوعي من الكلمات، وميزان أسبوعه بين ما تعلّمه (حلقات ودروس وفوائد) وما أنتجه (كلمات وملاحظات تأليف).
@@ -1078,7 +1102,7 @@ async function aucoach(key, p) {
   const body = JSON.stringify({ q: S(p.q, 600), projects: (Array.isArray(p.projects) ? p.projects : []).slice(0, 12).map(x => ({ p: S(x.p, 120), stage: S(x.stage, 30), notes: +x.notes || 0, plan: !!x.plan, chapters: (Array.isArray(x.chapters) ? x.chapters : []).slice(0, 20).map(c => S(c, 120)) })), cur: S(p.cur, 120),
     days: (Array.isArray(p.days) ? p.days : []).slice(0, 14).map(d => ({ d: S(d.d, 10), m: +d.m || 0, w: +d.w || 0 })), target: +p.target || 0, week: { w: +(p.week || {}).w || 0, n: +(p.week || {}).n || 0 },
     bal: { eps: +(p.bal || {}).eps || 0, fw: +(p.bal || {}).fw || 0, words: +(p.bal || {}).words || 0, notes: +(p.bal || {}).notes || 0, prevWords: +(p.bal || {}).prevWords || 0, prevCons: +(p.bal || {}).prevCons || 0 } });
-  const { text } = await claudeOnce(key, MAIN, AUCOACH_SYS, body, 2500);
+  const { text } = await claudeOnce(key, DEEP, AU_EXPERT + '\n\n' + AUCOACH_SYS, body, 3500);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   const A = v => (Array.isArray(v) ? v : []).map(x => S(x, 300)).filter(Boolean);
   return { status: 200, body: { a: S(j.a, 1500), summary: S(j.summary, 700), wins: A(j.wins).slice(0, 4), concern: S(j.concern, 400), next: A(j.next).slice(0, 3), skill: S(j.skill, 200) } };
@@ -1090,7 +1114,7 @@ const AUDAILY_SYS = `أنت «كوتش التأليف» ليحيى الحربي.
 async function audaily(key, p) {
   const S = (v, n) => String(v == null ? '' : v).slice(0, n);
   const body = JSON.stringify({ skill: S(p.skill, 120), projects: (Array.isArray(p.projects) ? p.projects : []).slice(0, 10).map(x => S(x, 120)), recent: (Array.isArray(p.recent) ? p.recent : []).slice(0, 15).map(x => S(x, 160)) });
-  const { text } = await claudeOnce(key, LIGHT, AUDAILY_SYS, body, 700);
+  const { text } = await claudeOnce(key, MAIN, AU_EXPERT + '\n\n' + AUDAILY_SYS, body, 900);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   return { status: 200, body: { idea: { t: S(j.idea && j.idea.t, 400), from: S(j.idea && j.idea.from, 160) }, drill: S(j.drill, 400) } };
 }
@@ -1102,9 +1126,43 @@ async function aupick(key, p) {
   const L = (Array.isArray(p.fw) ? p.fw : []).slice(0, 40).map(x => ({ id: S(x.id, 40), t: S(x.t, 160), x: S(x.x, 220) }));
   if (!L.length) return { status: 200, body: { pieces: [] } };
   const ok = new Set(L.map(x => x.id));
-  const { text } = await claudeOnce(key, MAIN, AUPICK_SYS, JSON.stringify({ cur: S(p.cur, 120), fw: L }), 1500);
+  const { text } = await claudeOnce(key, DEEP, AU_EXPERT + '\n\n' + AUPICK_SYS, JSON.stringify({ cur: S(p.cur, 120), fw: L }), 2000);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   return { status: 200, body: { pieces: (Array.isArray(j.pieces) ? j.pieces : []).map(x => ({ kind: ['مقال', 'منشور', 'فقرة'].includes(x && x.kind) ? x.kind : 'مقال', t: S(x && x.t, 160), angle: S(x && x.angle, 300), ids: (Array.isArray(x && x.ids) ? x.ids : []).map(String).filter(i => ok.has(i)).slice(0, 3) })).filter(x => x.t && x.ids.length).slice(0, 3) } };
+}
+
+const AUPLAN_SYS = `أنت «كوتش التأليف» ليحيى الحربي. ابنِ له خطة إنجاز واقعية لمشروعه حتى موعد التسليم.
+المادة: المشروع ومرحلته وفصوله إن وُجدت، واليوم (today)، وموعد التسليم (dl)، وعدد جلساته في الأسبوع ومدة الجلسة، وسرعته الفعلية من سجله (متوسط الكلمات والجلسات أسبوعياً في آخر أربعة أسابيع)، والحجم المتوقع بالكلمات إن ذكره.
+القواعد:
+- احسب على سرعته الفعلية لا على أمنيته. فإن لم يكن له سجل فافترض سرعة متواضعة وقل ذلك. واترك هامشاً لا يقل عن 15% قبل الموعد.
+- إن كان الموعد غير واقعي فقل ذلك صراحة في warn، واقترح موعداً واقعياً (dl2) أو تقليص النطاق.
+- قسّم العمل إلى محطات من 4 إلى 16، مرتبة زمنياً، تشمل ما يلزم بحسب المرحلة: إتمام المخطط، وجمع المادة، والمسودة فصلاً فصلاً، ومراجعة المشرف أو قارئ مبكر، والتحرير، والمراجعة النهائية. لكل محطة: d تاريخ نهايتها YYYY-MM-DD بين today وdl، وt عنوانها، وwords الكلمات المطلوبة فيها (0 إن لم تكن كتابة)، وdw علامة الإنجاز الملموسة.
+- first: خطوة الجلسة القادمة في جملة، تبدأ في عشر دقائق.
+- اكتب بالعربية الفصحى السهلة.
+أعد JSON فقط: {"summary":"…","warn":"…","dl2":"","ms":[{"d":"YYYY-MM-DD","t":"…","words":0,"dw":"…"}],"first":"…"}`;
+async function auplan(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const body = JSON.stringify({ p: S(p.p, 120), stage: S(p.stage, 30), chapters: (Array.isArray(p.chapters) ? p.chapters : []).slice(0, 20).map(c => S(c, 120)), today: S(p.today, 10), dl: S(p.dl, 10), spw: +p.spw || 0, mins: +p.mins || 0, total: +p.total || 0, pace: { w: +(p.pace || {}).w || 0, n: +(p.pace || {}).n || 0 }, note: S(p.note, 500) });
+  const { text } = await claudeOnce(key, DEEP, AU_EXPERT + '\n\n' + AUPLAN_SYS, body, 4000);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const D = v => /^\d{4}-\d\d-\d\d$/.test(String(v || '')) ? String(v) : '';
+  const ms = (Array.isArray(j.ms) ? j.ms : []).map(x => ({ d: D(x && x.d), t: S(x && x.t, 160), words: Math.max(0, +(x && x.words) || 0), dw: S(x && x.dw, 240) })).filter(x => x.d && x.t).sort((a, b) => a.d < b.d ? -1 : 1).slice(0, 16);
+  return { status: 200, body: { summary: S(j.summary, 900), warn: S(j.warn, 500), dl2: D(j.dl2), ms, first: S(j.first, 300) } };
+}
+const AUSTUCK_SYS = `أنت «كوتش التأليف» ليحيى الحربي في جلسة «أنا عالق». مهمتك أن تفكّ تعثّره في دقائق، لا أن تحاضره.
+الطريقة:
+- في الردود الأولى شخّص: اسأل سؤالاً واحداً قصيراً في كل رد عن موضع التعثر (لا أعرف ماذا أقول، لا أعرف من أين أبدأ، المادة ناقصة، لا أرضى عما أكتب، متعب أو مشغول، أخاف من الحكم، فقدت الحماس). لا تسأل أكثر من ثلاثة أسئلة في الجلسة كلها.
+- حين يتضح السبب: سمّه بلطف في جملة، ثم أعطه خطوة واحدة تبدأ الآن وتنتهي في عشر دقائق، محددة بالمادة التي ذكرها (مثلاً: اكتب ثلاث جمل تبدأ بـ«ما أريد قوله هو…»، أو اكتب الفقرة لصديق في رسالة، أو اكتب رؤوس أقلام المبحث فقط). ضعها في step.
+- إن كان متعباً أو في ضيق حقيقي فاقترح أصغر خطوة ممكنة أو راحة مع موعد العودة، ولا تضغط.
+- ردودك قصيرة: ثلاثة أسطر على الأكثر. خاطبه «يحيى».
+أعد JSON فقط: {"a":"ردك","step":"الخطوة إن حان وقتها وإلا فارغ"}`;
+async function austuck(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const M = (Array.isArray(p.msgs) ? p.msgs : []).slice(-12).map(m => ({ r: m && m.r === 'c' ? 'الكوتش' : 'يحيى', t: S(m && m.t, 800) })).filter(m => m.t);
+  const body = JSON.stringify({ p: S(p.p, 120), stage: S(p.stage, 30), chapters: (Array.isArray(p.chapters) ? p.chapters : []).slice(0, 14).map(c => S(c, 120)), week: +p.week || 0, talk: M });
+  const { text } = await claudeOnce(key, DEEP, AU_EXPERT + '\n\n' + AUSTUCK_SYS, body, 900);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  return { status: 200, body: { a: S(j.a || text, 900), step: S(j.step, 400) } };
 }
 
 /* تقرير الكوتش الأسبوعي (v2.48): قراءة أنماط يحيى من بياناته، واقتراح واحد للأسبوع */
@@ -1117,7 +1175,7 @@ const GREPORT_SYS = `أنت «الكوتش» في قسم النمو الشخصي
 أعد JSON فقط: {"title":"عنوان قصير للأسبوع","wins":["…"],"patterns":["…"],"risk":"…","one":"…","q":"…"}`;
 async function greport(key, p) {
   const content = `اليوم: ${String(p.today || '').slice(0, 30)}\n\nالمادة:\n${String(p.data || '').slice(0, 9000)}\n\nما يعرفه الكوتش عنه:\n${String(p.ctx || '').slice(0, 3000)}`;
-  const { text } = await claudeOnce(key, DEEP, GREPORT_SYS, content, 2000);
+  const { text } = await claudeOnce(key, DEEP, GR_EXPERT + '\n\n' + GREPORT_SYS, content, 2200);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   const S = (v, n) => String(v == null ? '' : v).slice(0, n), L = (a, n) => (Array.isArray(a) ? a : []).slice(0, n).map(x => S(x, 300)).filter(Boolean);
   return { status: 200, body: { title: S(j.title, 120), wins: L(j.wins, 4), patterns: L(j.patterns, 4), risk: S(j.risk, 300), one: S(j.one, 300), q: S(j.q, 250) } };
@@ -1168,6 +1226,8 @@ module.exports = async (req, res) => {
     if (mode === 'aucoach') { const o = await aucoach(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'audaily') { const o = await audaily(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'aupick') { const o = await aupick(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'auplan') { const o = await auplan(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'austuck') { const o = await austuck(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpcurimg') { const o = await lpcurimg(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpsum') { const o = await lpsum(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'pubgrp') { const o = await pubgrp(key, payload); return res.status(o.status).json(o.body); }
