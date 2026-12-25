@@ -38,9 +38,12 @@ function auStreak(){const W=auW();let c=0;for(let i=0;i<60;i++){const d=ymd(Date
 function auBal(from,to){let eps=0;try{lpProgs().forEach(p=>lpEps(p).forEach(e=>{if(e.st==='done'&&e.dt>=from&&e.dt<to)eps++}))}catch(e){}
  const fw=S.items.filter(i=>i.field!==AUTH_LIB&&!isVault(i)&&+i.created>=from&&+i.created<to).length,notes=S.items.filter(i=>i.field===AUTH_LIB&&+i.created>=from&&+i.created<to).length,L=auLogSum(from,to);return {eps,fw,words:L.w,notes,sess:L.n}}
 function auCurPr(){const W=auW(),P=auProjects();return P.find(p=>p.k===W.cur)||P.find(p=>/رسالة الدكتوراه/.test(p.p))||P[0]||null}
-function auCurSel(pr){const P=auProjects();if(P.length<2)return pr?`<small class="muted">المشروع: ${esc(pr.p)}</small>`:'';const by={};P.forEach(p=>(by[p.sh]=by[p.sh]||[]).push(p));
- return `<label class="aucurw"><span class="muted">المشروع الحالي</span><select id="auc_curs" class="f" aria-label="اختر المشروع الحالي">${Object.entries(by).map(([sh,L])=>`<optgroup label="${esc(sh)}">${L.map(p=>`<option value="${esc(p.k)}" ${pr&&p.k===pr.k?'selected':''}>${esc(p.p)}</option>`).join('')}</optgroup>`).join('')}</select></label>`}
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='auc_curs'){auW().cur=e.target.value;prefsSave();render();toast('✓ المشروع الحالي: '+((auCurPr()||{}).p||''))}});
+const auSpec=sh=>String(sh||'').replace(/^(المؤلفات|مؤلفات)\s*/,'').trim()||sh;
+function auCurSel(pr){const P=auProjects();if(!P.length)return '';return `<button type="button" class="aucurb" data-act="auc_list"><span>📚 قائمة المشاريع</span><b>${pr?esc(pr.p):'اختر مشروعاً'}</b><small>${pr?esc(auSpec(pr.sh)):''} · ${P.length} ${P.length<=10?'مشاريع':'مشروعاً'} ▾</small></button>`}
+function sheetAuList(){const P=auProjects(),pr=auCurPr(),by={};P.forEach(p=>(by[p.sh]=by[p.sh]||[]).push(p));const E=Object.entries(by);
+ openSheet(`<div class="hd"><h2>📚 قائمة المشاريع</h2><button class="ib" data-act="close">${ic('x')}</button></div><small class="muted">مرتبة بحسب التخصص. اختر المشروع الذي يتابعه الكوتش وتُحفظ فيه جلساتك.</small>
+ <div class="lpchips auspc"><button type="button" class="chip ${!S.auSpec?'on':''}" data-act="auc_spec" data-v="">الكل</button>${E.map(([sh,L])=>`<button type="button" class="chip ${S.auSpec===sh?'on':''}" data-act="auc_spec" data-v="${esc(sh)}">${esc(auSpec(sh))} (${L.length})</button>`).join('')}</div>
+ ${E.filter(([sh])=>!S.auSpec||S.auSpec===sh).map(([sh,L])=>`<div class="sec"><span>${esc(auSpec(sh))}</span><small>${L.length}</small></div><div class="card aulst">${L.map(p=>`<button type="button" class="aulr ${pr&&p.k===pr.k?'on':''}" data-act="auc_cur" data-k="${esc(p.k)}"><span>${pr&&p.k===pr.k?'✓':''}</span><b>${esc(p.p)}</b><small>${AU_ST[auSt(p.k).stage]||''}</small></button>`).join('')}</div>`).join('')}`)}
 /* زاد الكاتب اليومي */
 function auDaily(){const W=auW(),d=ymd(Date.now()),n=auDOY(),tip=AU_TIPS[n%AU_TIPS.length],sk=AU_SKILLS[(n*5)%AU_SKILLS.length];const D=W.daily&&W.daily.d===d?W.daily:null;
  let idea=D&&D.idea&&D.idea.t?D.idea:null;if(!idea){const R=auPool().filter(i=>+i.created>Date.now()-30*DAY).slice(-60);const f=R.length?R[n%R.length]:null;idea=f?{t:'اكتب فقرة من 150 كلمة تشرح فيها «'+(f.title||autoTitle(f.text)).slice(0,90)+'» لقارئ غير متخصص، بمثال من عملك.',from:(f.title||autoTitle(f.text)).slice(0,90),local:1}:{t:'اكتب صفحة واحدة عن أكثر فكرة شغلتك هذا الأسبوع، بلا تحرير.',from:'',local:1}}
@@ -132,7 +135,9 @@ Object.assign(A,{
  auc_sess:d=>auSessOpen({seed:d&&d.seed,k:d&&d.k}),
  aus_min:d=>{const W=auW();W.mins=+d.m;if(AUS){AUS.min=+d.m}document.querySelectorAll('#sheet [data-act=aus_min]').forEach(b=>b.classList.toggle('on',+b.dataset.m===+d.m));prefsSave();auSessTick()},
  aus_end:()=>auSessEnd(),
- auc_cur:d=>{auW().cur=d.k;prefsSave();render()},
+ auc_cur:d=>{auW().cur=d.k;prefsSave();closeSheet();render();toast('✓ المشروع الحالي: '+((auCurPr()||{}).p||''))},
+ auc_list:()=>sheetAuList(),
+ auc_spec:d=>{S.auSpec=d.v||'';sheetAuList()},
  auc_rev:()=>auReview(''),
  auc_repv:()=>sheetAuRep(),
  auc_ask:()=>sheetAuAsk(),
