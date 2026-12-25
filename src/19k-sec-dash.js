@@ -93,7 +93,7 @@ const sdN=n=>'<bdi dir="ltr">'+(+n||0).toLocaleString('en-US')+'</bdi>';
 function sdHero(s,sub,T){return `<div class="card sdhero"><div class="sdhh"><span class="sdic">${MENU_IC[SD_NAME[s]]||'📊'}</span><div><b>لوحة ${SD_NAME[s]}</b>${sub?`<small>${sub}</small>`:''}</div></div>
  <div class="sdtiles">${T.map(([n,l,act,ex])=>`<button type="button" class="sdtl" ${act?`data-act="${act}"${ex||''}`:'disabled'}><b>${typeof n==='number'?sdN(n):n}</b><small>${l}</small></button>`).join('')}</div></div>`}
 function sdAtt(L,s){return `<div class="card sdatt" data-sdfk="${s}:att" data-sdfd="1" data-sdfs="${L.length?L.length+(L.length===1?' أمر':' أمور'):'لا شيء الآن'}"><div class="sdsec">🔔 يحتاج انتباهك</div>${L.length?L.map(([e,t,act,ex])=>`<button type="button" class="sdar" data-act="${act}"${ex||''}><span>${e}</span><b>${t}</b><i>${ic('chev')}</i></button>`).join(''):'<div class="sdok">✓ لا شيء ينتظرك الآن</div>'}</div>`}
-function sdRecent(ttl,L,s){return L.length?`<div class="card sdrec" data-sdfk="${s}:rec" data-sdfd="0" data-sdfs="${L.length}"><div class="sdsec">🕘 ${ttl}</div>${L.map(([t,sub,act,ex])=>`<button type="button" class="sdrr" ${act?`data-act="${act}"${ex||''}`:'disabled'}><b>${esc(t)}</b><small>${esc(sub)}</small></button>`).join('')}</div>`:''}
+function sdRecent(ttl,L,s){return L.length?`<div class="card sdrec" data-sdfk="${s}:rec" data-sdfd="0" data-sdfs="آخر ${L.length}"><div class="sdsec">🕘 ${ttl}</div>${L.map(([t,sub,act,ex])=>`<button type="button" class="sdrr" ${act?`data-act="${act}"${ex||''}`:'disabled'}><b>${esc(t)}</b><small>${esc(sub)}</small></button>`).join('')}</div>`:''}
 function sdDoors(ttl){return `<div class="sec sdds"><span>${ttl||'الفروع'}</span></div>`}
 const sdRel=t=>{try{return relT(t)}catch(e){return ''}};
 
