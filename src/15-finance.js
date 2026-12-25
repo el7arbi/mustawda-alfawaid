@@ -62,7 +62,7 @@ function vFin(){
  const isCur=mo===finMoKey(Date.now());const AL=finAlerts(),nb=AL.filter(x=>x.k!=='b').length;
  const head=`<div class="fnhd">${sec==='dash'||sec==='tx'?`<button class="shqb" data-act="fn_mo" data-n="1" aria-label="الشهر التالي" ${isCur?'disabled':''}>›</button><b>${typeof finCycName==='function'?finCycName(mo):finMoName(mo)}</b><button class="shqb" data-act="fn_mo" data-n="-1" aria-label="الشهر السابق">‹</button>`:`${sec==='acc'&&!finBar().includes('acc')?`<button class="shqb" data-act="fn_sec" data-s="tools" aria-label="الأدوات">›</button>`:''}<b style="text-align:right">${{acc:'حساباتي',tools:'الأدوات'}[sec]}</b>`}<span style="flex:1"></span><button class="shqb fbell" data-act="fn_bell" aria-label="التنبيهات">🔔${nb?`<i>${nb}</i>`:''}</button><button class="shqb" data-act="fn_set" aria-label="الإعداد">⚙</button><button class="shqb" data-act="vault_lock" aria-label="اقفل">🔒</button></div>
  ${finBarHTML(sec)}${finMapStrip(sec)}
- <div class="scroll fnent"><button class="chip ${!FIN.ent?'on':''}" data-act="fn_ent" data-e="">الكل</button>${F.ents.map(e=>`<button class="chip ${FIN.ent===e.id?'on':''}" data-act="fn_ent" data-e="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div>
+ ${sec==='acc'?'':`<div class="scroll fnent"><button class="chip ${!FIN.ent?'on':''}" data-act="fn_ent" data-e="">الكل</button>${F.ents.map(e=>`<button class="chip ${FIN.ent===e.id?'on':''}" data-act="fn_ent" data-e="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div>`}
  <input type="file" id="fn_rc" accept="image/*" hidden><input type="file" id="fn_obx" accept="image/*" hidden><input type="file" id="fn_st" accept=".pdf,.csv,.xlsx,.xls,image/*" hidden>`;
  if(sec==='acc')return head+finAccHTML();
  if(sec==='tools')return head+finTools()+finInsHTML();
@@ -316,8 +316,10 @@ const TOKEN = '${tok||'ضع_رمزك_هنا'}';
 const URL = '${url}';
 const PING = '${CFG.SUPABASE_URL}/rest/v1/rpc/fin_ping';
 const KEY = '${CFG.SUPABASE_ANON_KEY}';
-// عناوين البنوك التي تصلك منها رسائل الخصم (أضف غيرها إن احتجت)، ورسائل العروض مستبعدة
-const QUERY = 'from:(adib.ae OR dib.ae OR emiratesislamic.ae OR emiratesnbd.com OR fab.ae OR mashreq.com) newer_than:3d -category:promotions -label:maaliyati';
+// الإصدار 2: رسائل البنوك، وأي رسالة مالية من غيرها (شراء، دفع، إيصال، فاتورة، تحويل…)، والعروض والتواصل مستبعدة
+const BANKS = 'adib.ae OR dib.ae OR emiratesislamic.ae OR emiratesnbd.com OR fab.ae OR bankfab.com OR mashreq.com OR alhilalbank.ae OR ruya.ae OR tabby.ai OR tamara.co';
+const WORDS = 'transaction OR purchase OR payment OR paid OR receipt OR invoice OR debit OR debited OR credited OR transfer OR refund OR bill OR statement OR معاملة OR خصم OR شراء OR دفع OR سداد OR فاتورة OR إيصال OR حوالة OR تحويل OR استرداد';
+const QUERY = '(from:(' + BANKS + ') OR subject:(' + WORDS + ')) newer_than:3d -category:promotions -category:social -label:maaliyati';
 // لا تُرسل إلا الرسالة التي فيها مبلغ وحركة
 const MONEY = /(AED|د\\.?إ|درهم|USD|\\$|SAR|ر\\.?س|EUR|€|GBP|£)\\s*[0-9٠-٩]|[0-9٠-٩][0-9٠-٩.,]*\\s*(AED|د\\.?إ|درهم|USD|SAR|EUR|GBP)/i;
 function setup(){
@@ -337,7 +339,7 @@ function run(){
     th.addLabel(lab);
   });
   UrlFetchApp.fetch(PING, {method:'post', contentType:'application/json', headers:{apikey:KEY},
-    payload: JSON.stringify({p_token:TOKEN, p_kind:'mail'}), muteHttpExceptions:true});
+    payload: JSON.stringify({p_token:TOKEN, p_kind:'mail2'}), muteHttpExceptions:true});
 }`;FIN.gs=gs;
  openSheet(`<div class="hd"><h2>🔗 الربط الآلي</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${finLinkCard()}
@@ -532,7 +534,7 @@ function finActs3(){Object.assign(A,{
  acc_img:()=>{const i=$('#ac_f');if(!i)return;i.value='';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const u=await imgToJpeg(f);const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas'),s=160;c.width=c.height=s;const x=c.getContext('2d');const r=Math.min(im.width,im.height);x.drawImage(im,(im.width-r)/2,(im.height-r)/2,r,r,0,0,s,s);FIN.accImg=c.toDataURL('image/jpeg',.85);$('#ac_lg').innerHTML=`<span class="blg" style="width:56px;height:56px"><img src="${FIN.accImg}" alt=""></span>`}catch(e){toast('تعذّرت قراءة الصورة')}};i.click()},
  acc_imgx:()=>{FIN.accImg='';const b=$('[data-act=acc_save]');$('#ac_lg').innerHTML=finLogo({b:b.dataset.b},56)},
  acc_save:d=>{const F=finSet();const old=d.id?finAcc(d.id):null;const l4=finDigits($('#ac_l4').value).replace(/\D/g,'').slice(-4);const bv=$('#ac_b').value.trim();const bal=bv?parseFloat(finDigits(bv).replace(/,/g,'')):null;
-  const a={...(old||{}),id:d.id||finUid(),b:d.b,t:$('#ac_t').value,ent:$('#ac_e').value,l4,nick:$('#ac_n').value.trim(),img:FIN.accImg||undefined,lim:parseFloat(finDigits(($('#ac_lim')||{}).value||'').replace(/,/g,''))||undefined,st:+(($('#ac_st')||{}).value||0),c4:finDigits(($('#ac_c4')||{}).value||'').replace(/[^\d,]/g,'').split(',').map(x=>x.slice(-4)).filter(x=>x.length===4).join(','),cts:(old&&old.cts)||Date.now(),noPay:(($('#ac_np')||{}).value==='1')||undefined};const bn=$('#ac_bn');if(bn)a.bn=bn.value.trim();
+  const a={...(old||{}),id:d.id||finUid(),b:d.b,t:$('#ac_t').value,ent:$('#ac_e').value,l4,nick:$('#ac_n').value.trim(),img:FIN.accImg||undefined,lim:parseFloat(finDigits(($('#ac_lim')||{}).value||'').replace(/,/g,''))||undefined,st:+(($('#ac_st')||{}).value||0),c4:finDigits(($('#ac_c4')||{}).value||'').replace(/[^\d,]/g,'').split(',').map(x=>x.slice(-4)).filter(x=>x.length===4).join(','),cts:(old&&old.cts)||Date.now(),noPay:(($('#ac_np')||{}).value==='1')||undefined,net:(($('#ac_net')||{}).value)||undefined,tier:(($('#ac_tier')||{}).value)||undefined};const bn=$('#ac_bn');if(bn)a.bn=bn.value.trim();
   if(bal!=null&&!isNaN(bal)){const cur=old?finAccBal(old):null;if(cur==null||Math.abs(cur-bal)>.005){a.bal=bal;a.bts=Date.now()}}else{a.bal=null;a.bts=0}
   if(old)Object.assign(old,a);else F.acc.push(a);prefsSave();closeSheet();FIN.sec='acc';render();toast('حُفظ الحساب ✓')},
  acc_del:d=>{const F=finSet();if(!confirm('حذف هذا الحساب من القائمة؟ الحركات المسجّلة تبقى.'))return;F.acc=F.acc.filter(a=>a.id!==d.id);prefsSave();closeSheet();render()},
@@ -967,7 +969,8 @@ function finInvHealth(L){if(!L||!(L.n_inv>0))return null;const h=L.last_ping_inv
  if(!L.last_ping_inv)return {t:'فواتير البريد لم تعمل بالبرنامج الجديد بعد',s:'استبدل برنامج الفواتير بالجديد من «الأرشيف ← ربط البريد» وشغّل setup مرة'};
  if(h>30)return {t:'توقّف جلب فواتير البريد',s:'آخر فحص '+finAgo(L.last_ping_inv).split(' · ')[0]+'، شغّل setup في برنامج الفواتير'};return null}
 function finLinkCard(){const L=FIN.link;if(!L)return '';const H=finLinkHealth(L);
- return `<div class="card fnlk ${H?H.k:''}"><b>${H?(H.k==='g'?'🟢 ':H.k==='r'?'🔴 ':'🟡 ')+esc(H.t):''}</b>${H?`<p class="spnote" style="margin:2px 0 8px">${esc(H.s)}</p>`:''}
+ const old=L.last_ping&&L.last_ping_k!=='mail2';
+ return `${old?`<div class="card fnlkup"><b>⬆️ حدّث شيفرة البريد مرة واحدة</b><p class="spnote" style="margin:4px 0 0">الشيفرة التي تعمل الآن في حسابك تقرأ رسائل ستة بنوك فقط. الإصدار الجديد يقرأ أيضاً مصرف الهلال وتابي وتمارا، وأي رسالة مالية أخرى فيها مبلغ (إيصال، فاتورة، تحويل). انسخ الشيفرة من أسفل هذه الصفحة، والصقها مكان القديمة في Apps Script، واحفظ، ثم شغّل <bdi dir="ltr">setup</bdi> مرة واحدة.</p></div>`:''}<div class="card fnlk ${H?H.k:''}"><b>${H?(H.k==='g'?'🟢 ':H.k==='r'?'🔴 ':'🟡 ')+esc(H.t):''}</b>${H?`<p class="spnote" style="margin:2px 0 8px">${esc(H.s)}</p>`:''}
  <div class="fnlkr"><span>📥 آخر حركة وصلت</span><b>${esc(finAgo(L.last_tx))}${L.last_src?' ('+(L.last_src==='sms'?'رسالة نصية':'بريد')+')':''}</b></div>
  <div class="fnlkr"><span>🧾 آخر فاتورة وصلت</span><b>${esc(finAgo(L.last_inv))}</b></div>
  <div class="fnlkr"><span>🕘 آخر فحص لفواتير البريد</span><b>${esc(L.last_ping_inv?finAgo(L.last_ping_inv):'لم يُسجَّل بعد')}</b></div>
