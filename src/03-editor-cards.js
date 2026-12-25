@@ -402,22 +402,22 @@ const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-')
 const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
 let locked=false,hiddenAt=0;
 async function lockEnable(){
- if(!window.PublicKeyCredential||!navigator.credentials){toast('هذا المتصفح لا يدعم بصمة الوجه');return false}
- try{if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())){toast('بصمة الوجه غير متاحة على هذا الجهاز');return false}
+ if(!window.PublicKeyCredential||!navigator.credentials){toast('هذا المتصفح لا يدعم '+BIO_N+'');return false}
+ try{if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())){toast(''+BIO_N+' غير متاحة على هذا الجهاز');return false}
   const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'معين المعرفة',id:location.hostname},
    user:{id:new TextEncoder().encode(((user&&user.id)||'local').slice(0,60)),name:(user&&user.email)||'yahya',displayName:'يحيى الحربي'},
    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}});
-  localStorage.setItem('lockId',b64u(c.rawId));toast('فُعّلت بصمة الوجه ✓');return true}
+  localStorage.setItem('lockId',b64u(c.rawId));toast('فُعّلت '+BIO_N+' ✓');return true}
  catch(e){toast(e&&e.name==='NotAllowedError'?'أُلغي التفعيل':'تعذّر التفعيل: '+(e&&e.message||''));return false}}
 function lockShow(msg){let el=$('#lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}
  el.innerHTML=`<div class="lkin"><img src="logo-full.png" alt="يحيى الحربي" class="lklogo"><div class="lkt">معين المعرفة</div><div class="lks">ومداد العقل</div>
- <button class="lkbtn" data-act="lk_go"><svg viewBox="0 0 24 24" class="i" style="width:30px;height:30px"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.5 1 3.5 1 5 0"/></svg><span>افتح ببصمة الوجه</span></button>
+ <button class="lkbtn" data-act="lk_go"><svg viewBox="0 0 24 24" class="i" style="width:30px;height:30px"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.5 1 3.5 1 5 0"/></svg><span>افتح ب${BIO_N}</span></button>
  <div id="lk_msg" class="lkm">${msg||''}</div><a href="#" class="lkpw" data-act="lk_pw">الدخول بكلمة المرور بدلاً من ذلك</a></div>`;el.classList.add('on');locked=true}
 function unlock(){locked=false;const el=$('#lock');if(el)el.classList.remove('on')}
 async function lockVerify(){if(!LOCK.on()){unlock();return}
  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:ub64(LOCK.id()),transports:['internal','hybrid']}],userVerification:'required',timeout:60000}});unlock()}
- catch(e){const m=$('#lk_msg');if(m)m.textContent=e&&e.name==='NotAllowedError'?'اضغط الزر لفتح التطبيق ببصمة الوجه':'تعذّر التحقق، حاول مرة أخرى'}}
+ catch(e){const m=$('#lk_msg');if(m)m.textContent=e&&e.name==='NotAllowedError'?'اضغط الزر لفتح التطبيق ب'+BIO_N+'':'تعذّر التحقق، حاول مرة أخرى'}}
 function lockBoot(){let ptr=0;try{ptr=+sessionStorage.getItem('ptrOk')||0;sessionStorage.removeItem('ptrOk')}catch(e){}if(ptr&&Date.now()-ptr<20000)return;if(LOCK.on()&&cloud&&(user||cachedUser())){lockShow();setTimeout(lockVerify,250)}}
 document.addEventListener('visibilitychange',()=>{if(!LOCK.on())return;
  if(document.hidden){hiddenAt=Date.now();lockShow()}
