@@ -51,5 +51,5 @@ Object.assign(A,{
   const ord=Object.keys(FIN_BARK);F.bar=L.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));await prefsSave();const c=document.querySelector('#sheet .fbarc');if(c)c.innerHTML=finBarChips();render()}});
 
 /* «المدفوعات حتى الراتب القادم» بطاقة تُطوى: رأسها العدد والمجموع ورابط كل الالتزامات */
-function finObHead(soon,ob){const C=finSet().cur;let t=0,cv=0;soon.forEach(o=>{if(!o.cur||o.cur===C)t+=o.amount;else if(o.cur==='USD'&&C==='AED'){t+=o.amount*3.6725;cv=1}});const n=soon.length;
+function finObHead(soon,ob){const C=finSet().cur;let t=0,cv=0;soon.filter(o=>o.kind!=='xfer').forEach(o=>{if(!o.cur||o.cur===C)t+=o.amount;else if(o.cur==='USD'&&C==='AED'){t+=o.amount*3.6725;cv=1}});const n=soon.length;
  return `<div class="fnobh"><b>${finCycOn()?'📅 المدفوعات حتى الراتب القادم':'📅 المدفوعات القادمة'}</b><small>${finNDf(n)} · المجموع ${cv?'نحو ':''}${finFmt(t)}</small><span class="fnobl"><button type="button" class="lnk" data-act="fhub" data-h="ob" data-t="all">📋 كل الالتزامات (${ob.length})</button><button type="button" class="lnk" data-act="fn_ob_new">＋ التزام</button></span></div>`}

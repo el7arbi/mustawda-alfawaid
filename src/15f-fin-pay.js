@@ -18,16 +18,16 @@ function finSalVirt(){const sl=(PREFS.fin||{}).sal;return !!(finCycOn()&&sl&&sl.
 finSafeV=function(){const now=new Date(),end=finCycEnd(),left=Math.max(1,Math.ceil((end-now)/864e5)),k=finMoKey(Date.now()),{M,out}=finMoStats(k);
  let inc=0,ex=0;M.filter(x=>x.kind==='in').forEach(x=>{if(FIN_EXTRA.includes(x.cat)||x.src==='xin')ex+=x.amount;else inc+=x.amount});
  const virt=finSalVirt()&&(!FIN.ent||FIN.ent==='me');if(virt)inc+=+finSet().sal.net;
- const due=finScope(FIN.ob).filter(o=>finDated(o)&&o.due<=end).reduce((a,o)=>a+o.amount,0);return {v:inc-out-due,day:(inc-out-due)/left,inc,out,due,left,ex,virt}};
+ const due=finScope(FIN.ob).filter(o=>finDated(o)&&o.kind!=='xfer'&&o.due<=end).reduce((a,o)=>a+o.amount,0);return {v:inc-out-due,day:(inc-out-due)/left,inc,out,due,left,ex,virt}};
 
 /* دفعات هذا الراتب */
 function finPayL(){const k=finMoKey(Date.now()),a=finCycStart(k),b=finCycStart(finMoShift(k,1));
  const L=FIN.ob.filter(o=>finDated(o)&&o.due<b).sort((x,y)=>x.due-y.due),me=L.filter(o=>!finObAuto(o)),au=L.filter(finObAuto);
  const done=FIN.tx.filter(x=>x.kind==='out'&&x.src==='ob'&&x.meta&&x.meta.ob&&!x.meta.autob&&x.ts>=a&&x.ts<b).filter(x=>{const o=FIN.ob.find(z=>z.id===x.meta.ob);return !o||!finObAuto(o)});
  return {k,a,b,me,au,done}}
-function sheetFinPay(){const P=finPayL(),F=finSet(),C=F.cur,amt=o=>o.cur&&o.cur!==C?0:o.amount,left=P.me.reduce((s,o)=>s+amt(o),0),n=P.me.length+P.done.length,pc=n?Math.round(P.done.length*100/n):100;
+function sheetFinPay(){const P=finPayL(),F=finSet(),C=F.cur,amt=o=>o.cur&&o.cur!==C?0:o.amount,left=P.me.filter(o=>o.kind!=='xfer').reduce((s,o)=>s+amt(o),0),n=P.me.length+P.done.length,pc=n?Math.round(P.done.length*100/n):100;
  const ent=id=>(F.ents.find(e=>e.id===id)||{e:'📌'}).e,t0=new Date().setHours(0,0,0,0);
- const row=o=>{const d=Math.floor((t0-new Date(o.due).setHours(0,0,0,0))/DAY);return `<div class="fpr"><span class="fpri">${ent(o.ent)}</span><span class="fprt" data-act="fn_ob_ed" data-id="${o.id}"><b>${esc(o.title)}</b><small class="${d>0?'neg':''}">${finFmt(o.amount,o.cur)} · ${d>0?'متأخرة '+(d===1?'يوماً':d+' أيام'):d===0?'اليوم':esc(finDay(o.due))}</small></span><button type="button" class="btn s fpok" data-act="fpay_ok" data-id="${o.id}">✓ دفعت</button></div>`};
+ const row=o=>{const d=Math.floor((t0-new Date(o.due).setHours(0,0,0,0))/DAY);return `<div class="fpr"><span class="fpri">${ent(o.ent)}</span><span class="fprt" data-act="fn_ob_ed" data-id="${o.id}"><b>${esc(o.title)}</b><small class="${d>0?'neg':''}">${finFmt(o.amount,o.cur)} · ${d>0?'متأخرة '+(d===1?'يوماً':d+' أيام'):d===0?'اليوم':esc(finDay(o.due))}</small></span><button type="button" class="btn s fpok" data-act="fpay_ok" data-id="${o.id}">${o.kind==='xfer'?'↔️ حوّلت':o.meta&&o.meta.var?'🧾 ادفع':'✓ دفعت'}</button></div>`};
  openSheet(`<div class="hd"><h2>✋ دفعات راتب ${esc(finMoN(P.k))}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="spnote" style="margin-bottom:10px">ما تدفعه بنفسك من هذا الراتب. «✓ دفعت» يسجّله مصروفاً وينقل موعده إلى الدورة القادمة، ويذكّرك التطبيق بما بقي.</div>
  ${n?`<div class="fpp"><div><b>دفعت ${P.done.length} من ${n}</b><span>${left?'بقي '+finFmt(left):'أنهيتها كلها 🎉'}</span></div><i><em style="width:${pc}%"></em></i></div>`:''}

@@ -14,7 +14,7 @@ function finObEndOf(f,due,n){let t=due;for(let i=1;i<n&&t;i++)t=finStep(f,t);ret
 
 /* عبء الالتزامات من الراتب */
 function finBurden(skip,add){const sl=(PREFS.fin||{}).sal,inc=sl&&+sl.net||0,C=finSet().cur;
- const L=FIN.ob.filter(o=>o.active&&o!==skip&&!(o.meta&&o.meta.nodue)&&(!o.cur||o.cur===C));if(add)L.push(add);
+ const L=FIN.ob.filter(o=>o.active&&o.kind!=='xfer'&&o!==skip&&!(o.meta&&o.meta.nodue)&&(!o.cur||o.cur===C));if(add)L.push(add);
  const loans=L.filter(o=>o.kind==='loan').reduce((s,o)=>s+finObMo(o),0),all=L.reduce((s,o)=>s+finObMo(o),0);
  return {inc,loans,all,dbr:inc?Math.round(loans*100/inc):null,allp:inc?Math.round(all*100/inc):null,fr:L.filter(o=>o.meta&&o.meta.end&&o!==add).sort((a,b)=>a.meta.end-b.meta.end).slice(0,3)}}
 function finBurdenCard(){const B=finBurden();if(!B.inc)return `<div class="spnote" style="margin-bottom:10px">ما يلتزمك شهرياً تقريباً: <b>${finFmt(B.all)}</b>. أضف راتبك ليحسب التطبيق نسبة الأقساط منه.</div>`;
