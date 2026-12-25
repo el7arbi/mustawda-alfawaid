@@ -66,6 +66,18 @@ module.exports = async (req, res) => {
       if (!/<rss|<feed|<channel/i.test(xml)) return res.status(400).json({ error: 'ليس رابط خلاصة بودكاست (RSS)' });
       return res.status(200).json(parseFeed(xml));
     }
+    if (b.op === 'page') {
+      // v2.50: صفحة دورة عامة من أي منصة: نص الصفحة الظاهر للزوار وبياناتها المنظمة، ليستخرج الذكاء منها الدروس
+      const u = safeUrl(b.url); if (!u) return res.status(400).json({ error: 'رابط غير صالح' });
+      const html = await fetchCapped(u, 3000000, 15000);
+      const meta = n => ((html.match(new RegExp('<meta[^>]+(?:property|name)=["\']' + n + '["\'][^>]*content=["\']([^"\']+)["\']', 'i')) || html.match(new RegExp('<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']' + n + '["\']', 'i')) || [])[1] || '');
+      const dec = t => String(t || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (m, c) => String.fromCharCode(+c));
+      const ld = []; html.replace(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi, (m, j) => { if (ld.join('').length < 20000) ld.push(j.trim().slice(0, 20000)); return m; });
+      const txt = dec(html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ').replace(/<(br|\/p|\/div|\/li|\/h\d|\/tr|\/section|\/a)\b[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' ')).replace(/[ \t\u00a0]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+      const title = dec(meta('og:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').trim().slice(0, 200);
+      const img = dec(meta('og:image')).trim(); const cov = /^https?:\/\//.test(img) ? img.slice(0, 500) : '';
+      return res.status(200).json({ title, cov, text: (ld.length ? 'بيانات منظمة:\n' + ld.join('\n').slice(0, 20000) + '\n\nنص الصفحة:\n' : '') + txt.slice(0, 45000), n: txt.length });
+    }
     if (b.op === 'yt') {
       const ids = (Array.isArray(b.ids) ? b.ids : []).filter(x => /^[\w-]{11}$/.test(x)).slice(0, 40);
       const out = [];

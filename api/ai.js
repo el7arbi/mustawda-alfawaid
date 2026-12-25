@@ -1006,6 +1006,21 @@ async function lpcur(key, p) {
   return { status: 200, body: { name: S(j.name, 160).trim(), au: S(j.au, 120).trim(), items } };
 }
 
+async function lpcurimg(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const imgs = (Array.isArray(p.imgs) ? p.imgs : []).slice(0, 4).map(x => String(x || '').replace(/^data:image\/\w+;base64,/, '')).filter(x => x && x.length < 2500000);
+  if (!imgs.length) return { status: 400, body: { error: 'لا صور' } };
+  const content = imgs.map(d => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: d } }));
+  content.push({ type: 'text', text: 'هذه صور شاشة لمنهج دورة' + (imgs.length > 1 ? '، مرتّبة كما التُقطت (قد تتداخل أطرافها فلا تكرّر درساً ظهر في صورتين)' : '') + '. اقرأ النص الظاهر فيها واستخرج الدروس بحسب التعليمات. لا تقرأ ما لا يظهر بوضوح.' });
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MAIN, max_tokens: 6000, system: LPCUR_SYS, messages: [{ role: 'user', content }] }) });
+  const j = await r.json(); if (!r.ok) return { status: 502, body: { error: (j.error && j.error.message) || 'upstream' } };
+  const text = (j.content || []).map(c => c.text || '').join('');
+  let o = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); o = m ? JSON.parse(m[0]) : {}; } catch (e) { o = {}; }
+  const items = (Array.isArray(o.items) ? o.items : []).filter(x => x && String(x.t || '').trim()).slice(0, 500).map(x => ({ t: S(x.t, 200).trim(), m: S(x.m, 120).trim(), d: Math.max(0, Math.min(600, Math.round(+x.d || 0))), kind: x.kind === 'quiz' ? 'quiz' : 'lesson' }));
+  return { status: 200, body: { name: S(o.name, 160).trim(), au: S(o.au, 120).trim(), items } };
+}
+
 /* تقرير الكوتش الأسبوعي (v2.48): قراءة أنماط يحيى من بياناته، واقتراح واحد للأسبوع */
 const GREPORT_SYS = `أنت «الكوتش» في قسم النمو الشخصي لتطبيق يحيى الحربي، تكتب له تقريره الأسبوعي بعين كوتش محترف (GROW، والعادات، وعلم النفس الإيجابي، والذكاء العاطفي)، بالعربية الفصحى الدافئة الموجزة.
 مادتك: أرقام آخر 14 يوماً (نسبة الإنجاز اليومية، والمزاج من 5، والعادات المنجزة والمفوّتة، والأوراد، والمشاعر المسجلة، ومتابعات الأهداف، وما يعرفه الكوتش عنه).
@@ -1062,6 +1077,7 @@ module.exports = async (req, res) => {
     if (mode === 'gcoach') { const o = await gcoach(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpcls') { const o = await lpcls(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpcur') { const o = await lpcur(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'lpcurimg') { const o = await lpcurimg(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpsum') { const o = await lpsum(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'pubgrp') { const o = await pubgrp(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'tplinfer') { const o = await tplinfer(key, payload); return res.status(o.status).json(o.body); }
