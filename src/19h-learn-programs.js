@@ -6,7 +6,7 @@
    - البرنامج نفسه بطاقة في المكتبة (صف في fawaid)، وبياناته في العمود lp: {k:'prog', kind:'rec'|'live', url, feed, eps:[{n,t,u,au,g,d,st,at,nt,dt}], live:{wd:[],hm,rem}, last:{n,at,t}}.
    - كل نقطة من محاضرة فائدة في مجلد البرنامج: lp={k:'note', pid, ep, at}، فيجدها البحث و«اسأل مكتبتك» والمراجعة والنسخ الاحتياطي. */
 const LP_LIB='أكاديمية التعلّم الذاتي',LP_CRS='الدورات والمحاضرات',LP_BKS='الكتب والملخصات';
-const LP_SH=[['ديني','🕌'],['نفسي','🧠'],['أسري','👪'],['قانوني','⚖️'],['فلسفي','🏛'],['تقني','💻'],['مهارات','🛠'],['أحمد سالم','🎓']];
+const LP_SH=[['ديني','🕌'],['نفسي','🧠'],['أسري','👪'],['قانوني','⚖️'],['فلسفي','🏛'],['فكري','💭'],['اجتماعي','🤝'],['تاريخي','📜'],['سياسي','🗳'],['وثائقي','🎬'],['تقني','💻'],['مهارات','🛠'],['أحمد سالم','🎓']];
 const LP_WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function lpEnsure(){let ch=false;PREFS.libs=PREFS.libs||[];if(!PREFS.libs.some(L=>L.n===LP_LIB)&&!SHELVES.some(d=>d.n===LP_LIB)){PREFS.libs.push({n:LP_LIB,e:'🎓',c:'#0EA5E9'});ch=true}
  PREFS.shelves=PREFS.shelves||{};const cur=PREFS.shelves[LP_LIB]||[];const need=[LP_CRS,LP_BKS].filter(n=>!cur.includes(n));if(need.length){PREFS.shelves[LP_LIB]=cur.concat(need);ch=true}
