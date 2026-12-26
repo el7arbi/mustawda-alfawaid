@@ -2,11 +2,11 @@
    أزرارها في تبويب «🔘 اختر» فوق شبكة البنود، والنقر يضيف سطراً إلى القائمة بمبلغه المعتاد.
    ومربع «مصروف لا تعرف بنده؟ أو أريد شراء…» ينتقل إلى تبويب «✍️ اكتب». */
 finDashGrid=function(){const Q=finFreq();return Q.length?`<div class="scroll fnrep">${Q.map(x=>`<button type="button" class="chip" data-act="fn_again" data-id="${x.id}">${finCatE(x.cat)} ${esc(x.note)} <b><bdi dir="ltr">${x.amount}</bdi></b></button>`).join('')}</div>`:''};
-function fbxOccHTML(){const F=finSet(),all=finOccL(),L=all.filter(o=>o.ent===FBX.ent),oth=all.length-L.length;
+function fbxOccHTML(){const F=finSet(),all=finOccL(),L=all;
  return `<div class="fnocc fbxocc"><div class="fnocch"><b>📌 مصروفات عارضة</b><a data-act="fbx_occm">${all.length?'إدارة':'＋ أضف'}</a></div>
- ${L.length?`<div class="scroll fnrep">${L.map(o=>{const m=o.mem&&finMem(o.mem);return `<button type="button" class="chip" data-act="fbx_occ" data-id="${o.id}">${finCatE(o.cat)} ${esc(o.t)}${m&&!o.t.includes(m.n)?' · '+esc(m.n):''}${o.amt?` <b><bdi dir="ltr">${o.amt}</bdi></b>`:''}</button>`}).join('')}</div>`
-  :`<small class="muted">${all.length?'لا مصروفات عارضة لهذا الاختيار في «لمن».':'مثل الدروس الخصوصية والهدايا والمناسبات: احفظها مرة، وأضفها بعد ذلك بنقرة.'}</small>`}
- ${L.length&&oth?`<small class="muted">${oth===1?'ومصروف آخر لبيت آخر':oth===2?'ومصروفان لبيوت أخرى':'و'+oth+' مصروفات لبيوت أخرى'}، يظهر حين تختار البيت في «لمن».</small>`:''}</div>`}
+ ${L.length?`<div class="scroll fnrep">${L.map(o=>{const m=o.mem&&finMem(o.mem);return `<button type="button" class="chip" data-act="fbx_occ" data-id="${o.id}">${finCatE(o.cat)} ${esc(o.t)}${m&&!o.t.includes(m.n)?' · '+esc(m.n):!m&&o.ent&&o.ent!=='me'&&F.ents.find(e=>e.id===o.ent)?' · '+esc(finEntS(F.ents.find(e=>e.id===o.ent))):''}${o.amt?` <b><bdi dir="ltr">${o.amt}</bdi></b>`:''}</button>`}).join('')}</div>`
+  :`<small class="muted">مثل الدروس الخصوصية والهدايا والمناسبات: احفظها مرة، وأضفها بعد ذلك بنقرة.</small>`}
+</div>`}
 {const _s=sheetFbx;sheetFbx=function(){const r=_s.apply(this,arguments);const P=$('#sheet .fbxpane');if(P){
  if(FBX.tab==='c')P.insertAdjacentHTML('afterbegin',fbxOccHTML());
  else if(FBX.tab==='w')P.insertAdjacentHTML('beforeend',`<div class="fbxask"><small class="muted">لمصروف لا تعرف بنده، أو لشيء تنوي شراءه:</small>${finAskBox()}</div>`)}return r}}
