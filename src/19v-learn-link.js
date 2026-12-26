@@ -15,14 +15,14 @@ sdLearn=function(){let q={total:0},due=0,mem=0,inc=[],progs=[],weps=0,rec=[],lec
   R.b.filter(b=>b.t&&b.st==='done'&&b.fin).forEach(b=>rec.push(['✓ '+b.t,'أنهيته · '+sdRel(b.fin),'rd_open',` data-id="${b.id}"`,b.fin]));
   const ls={};R.s.forEach(s=>{if(!ls[s.b]||s.d>ls[s.b].d)ls[s.b]=s});Object.values(ls).forEach(s=>{const b=rdB(s.b);if(b&&b.t&&b.st!=='done')rec.push(['📖 '+b.t,'جلسة '+(s.m||0)+' د'+(s.p2?' · حتى ص '+s.p2:'')+' · '+sdRel(s.d),'rd_open',` data-id="${b.id}"`,s.d])})}catch(e){}
  rec=rec.sort((a,b)=>b[4]-a[4]).slice(0,5).map(x=>x.slice(0,4));
- const att=[];if(q.total)att.push(['🔁',sdN(q.total)+' مراجعة مستحقة اليوم','tab',' data-t="review"']);
+ const att=[];let P={n:0,fw:0,cd:0,mz:[]};try{P=rvuParts()}catch(e){}if(P.n)att.push(['📋',sdN(P.n)+' في مراجعة اليوم: '+[P.fw&&sdN(P.fw)+' فائدة',P.cd&&sdN(P.cd)+' بطاقة',P.mz.length&&sdN(P.mz.length)+' تسميع'].filter(Boolean).join('، '),'rvu_all','']);
  try{if(cur.length){const L=R.s.filter(s=>cur.some(b=>b.id===s.b)),last=L.length?Math.max(...L.map(s=>s.d)):0,b=cur[0],gap=last?Math.floor((now-last)/DAY):-1;
   if(gap<0||gap>=2)att.push(['📖',(gap<0?'لم تبدأ جلسة':'لم تقرأ منذ '+sdN(gap)+' أيام')+' في «'+String(b.t).slice(0,28)+'»','rd_ses',` data-id="${b.id}"`]);
   else if(today<dm&&new Date().getHours()>=16)att.push(['⏱','بقي '+sdN(dm-today)+' دقيقة من هدف القراءة اليوم','rd_ses',` data-id="${b.id}"`])}
-  if(rdd.d)att.push(['🃏',sdN(rdd.d)+' فائدة من كتبك مستحقة للمراجعة','rd_cardsall',''])}catch(e){}
- if(mem)att.push(['📖',sdN(mem)+' نصاً للتسميع اليوم','ln_sec',' data-p="memo"']);if(inc.length)att.push(['▶️',sdN(inc.length)+' برنامجاً لم تكمله منذ مدة','ln_sec',' data-p="prog"']);if(lect)att.push(['🎧',sdN(lect)+' محاضرة تنتظر مراجعتك','ln_sec',' data-p="lect"']);
+}catch(e){}
+if(inc.length)att.push(['▶️',sdN(inc.length)+' برنامجاً لم تكمله منذ مدة','ln_sec',' data-p="prog"']);if(lect)att.push(['🎧',sdN(lect)+' محاضرة تنتظر مراجعتك','ln_sec',' data-p="lect"']);
  let rdc='';try{rdc=`<div class="sdrd">${rdHome()}</div>`}catch(e){}
- return sdHero('learn','مراجعاتك وقراءتك وبرامجك وتقدّمك',[[q.total,'مراجعة اليوم','tab',' data-t="review"'],[today,'دقيقة قراءة اليوم','ln_sec',' data-p="read"'],[due,'بطاقة مستحقة','ln_sec',' data-p="cards"'],[weps,'حلقة هذا الأسبوع','ln_sec',' data-p="prog"']])+rdc+sdAtt(att,'learn')+sdTipCard('learn')+sdRecent('آخر ما أتممته',rec,'learn')};
+ return sdHero('learn','مراجعاتك وقراءتك وبرامجك وتقدّمك',[[P.n,'مراجعة اليوم','tab',' data-t="review"'],[today,'دقيقة قراءة اليوم','ln_sec',' data-p="read"'],[weps,'حلقة هذا الأسبوع','ln_sec',' data-p="prog"'],[(()=>{try{return srsStats().streak}catch(e){return 0}})(),'يوماً متتالياً','tab',' data-t="review"']])+rdc+sdAtt(att,'learn')+sdTipCard('learn')+sdRecent('آخر ما أتممته',rec,'learn')};
 
 /* 3) الربط بالمكتبة والفوائد */
 /* بطاقة الفائدة: «صفحة الكتاب في قراءاتي» إن كانت من كتاب مسجّل */

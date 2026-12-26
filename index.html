@@ -2073,6 +2073,17 @@ html[data-skin=ed] .rdaup{background:var(--ink)}
 .rdimph{display:flex;flex-direction:column;gap:2px;margin:12px 0 6px}.rdimi{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.7;cursor:pointer}.rdimi input{margin-top:5px;flex:none}.rdimi span{display:flex;flex-direction:column;min-width:0}.rdimi small{font-size:11px;color:var(--muted)}.rdimi i{font-style:normal;font-size:12px;color:var(--muted)}
 .rdrc2{display:flex;gap:8px}.rdrc2 .btn{flex:1;min-width:0;white-space:nowrap;padding-inline:8px}.rdgs p{margin:0 0 8px;font-size:14px;line-height:1.85}.rdgs ol{margin:0 0 10px;padding-inline-start:22px;font-size:13.5px;line-height:1.9}.rdgs li{margin-bottom:6px}
 .sdrd>.card{margin-top:0}.rdlnk{display:flex;align-items:center;gap:12px;width:100%;text-align:start}.rdlnk>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rdlnk>span>small{color:var(--muted)}.rdlnk .rdcov{flex:0 0 auto}
+.lnhub{display:flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:14px;background:var(--surface2,var(--soft));border:1px solid var(--line)}
+.lnhub>button{flex:1;min-width:0;padding:9px 6px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.lnhub>button.on{background:var(--primary);color:var(--primary-ink,#fff);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.rvu{display:flex;flex-direction:column;gap:8px}
+.rvuh{display:flex;align-items:center;justify-content:space-between;gap:10px}.rvuh>div{display:flex;flex-direction:column;gap:2px}.rvuh small{color:var(--muted)}
+.rvutot{min-width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;background:var(--primary);color:var(--primary-ink,#fff)}
+.rvur{display:flex;align-items:center;gap:10px;width:100%;padding:10px 4px;border:0;border-top:1px dashed var(--line);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.rvur.off{opacity:.55;cursor:default}.rvui{font-size:20px;width:28px;text-align:center}.rvut{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.rvut small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvun{min-width:30px;padding:2px 8px;border-radius:12px;border:1px solid var(--line);text-align:center;font-weight:700}
+.rvugo{width:100%;margin-top:4px}.rvunx{align-items:center;text-align:center}.rvunx>small{color:var(--muted)}.rvunx>.btn{width:100%}.rvunx>a{color:var(--muted);cursor:pointer;font-size:13px}
+.rvudone{align-items:center;text-align:center}.rvudone>small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -4744,8 +4755,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.78';
+const APP_VER='2.79';
 const CHLOG=[
+['2.79','26 ديسمبر 2026','دمج صفحات «التعلّم الذاتي» في سبع بلا حذف خدمة: «مراجعة اليوم» طابور واحد يجمع الفوائد والبطاقات والتسميع بزر «ابدأ مراجعة اليوم»، و«البطاقات والمحفوظات» بتبويبين، و«اختبر نفسك» للاختبار الذاتي ومختبر الحالات، والمحاضرات المسجّلة تبويب في «برامجي التعليمية»، و«تعلّم كيف تتعلّم» تبويب في «خريطة الإتقان».'],
 ['2.78','26 ديسمبر 2026','«📗 قراءاتي» في القائمة الجانبية، وصفحات «التعلّم الذاتي» مرتبة بالأهمية: مراجعة اليوم، ثم قراءاتي، ثم البرامج، ثم البطاقات والمحفوظات، ثم الاختبار والحالات والإتقان. ولوحة القسم تعرض «أقرأ الآن» ودقائق القراءة اليوم وتنبيه الانقطاع وفوائد كتبك المستحقة والكتب المنتهية. وفي بطاقة الفائدة من كتاب زر «📖 الكتاب في قراءاتي»، وفي مجلد الكتاب بالمكتبة بطاقة تفتح صفحته.'],
 ['2.77','26 ديسمبر 2026','اختيار ملف الكتاب من درايف في «قراءاتي»: «📁 اختر من درايف» يفتح نافذة الاختيار من Google، فينزل الكتاب إلى الجهاز ويُحفظ معرّفه، وعلى جهازك الآخر «⬇ نزّل الكتاب من درايف» بضغطة. والإذن كما هو: التطبيق لا يرى إلا الملف الذي تختاره.'],
 ['2.76','26 ديسمبر 2026','قارئ الكتب في «قراءاتي»: تفتح ملف PDF من جهازك فيُحفظ على الجهاز، وتقرأ صفحة صفحة بتقليب كالكتاب، وتظلّل بأربعة ألوان لكل منها معنى (وزر «!» يشرحها)، وتحدّد منطقة من الكتاب الممسوح فيقرأ الذكاء نصها، وتكتب ملاحظة على الهامش، وتضع علامة، وتبحث في نص الكتاب. وفي «دفتر الكتاب» كل تظليلك، وكل تظليل يصير فائدة موثقة بالصفحة أو بطاقة أنكي أو مادة لمشروع التأليف، و«اشرح لي». والقارئ يبدأ جلسة القراءة ويحسب صفحاتها، ويعرض الوقت الباقي على سرعتك. ومشغّل للكتاب الصوتي بالسرعة والرجوع والتقدّم وحفظ الموضع و«＋ فائدة عند هذه الدقيقة».'],
@@ -14610,14 +14622,14 @@ sdLearn=function(){let q={total:0},due=0,mem=0,inc=[],progs=[],weps=0,rec=[],lec
   R.b.filter(b=>b.t&&b.st==='done'&&b.fin).forEach(b=>rec.push(['✓ '+b.t,'أنهيته · '+sdRel(b.fin),'rd_open',` data-id="${b.id}"`,b.fin]));
   const ls={};R.s.forEach(s=>{if(!ls[s.b]||s.d>ls[s.b].d)ls[s.b]=s});Object.values(ls).forEach(s=>{const b=rdB(s.b);if(b&&b.t&&b.st!=='done')rec.push(['📖 '+b.t,'جلسة '+(s.m||0)+' د'+(s.p2?' · حتى ص '+s.p2:'')+' · '+sdRel(s.d),'rd_open',` data-id="${b.id}"`,s.d])})}catch(e){}
  rec=rec.sort((a,b)=>b[4]-a[4]).slice(0,5).map(x=>x.slice(0,4));
- const att=[];if(q.total)att.push(['🔁',sdN(q.total)+' مراجعة مستحقة اليوم','tab',' data-t="review"']);
+ const att=[];let P={n:0,fw:0,cd:0,mz:[]};try{P=rvuParts()}catch(e){}if(P.n)att.push(['📋',sdN(P.n)+' في مراجعة اليوم: '+[P.fw&&sdN(P.fw)+' فائدة',P.cd&&sdN(P.cd)+' بطاقة',P.mz.length&&sdN(P.mz.length)+' تسميع'].filter(Boolean).join('، '),'rvu_all','']);
  try{if(cur.length){const L=R.s.filter(s=>cur.some(b=>b.id===s.b)),last=L.length?Math.max(...L.map(s=>s.d)):0,b=cur[0],gap=last?Math.floor((now-last)/DAY):-1;
   if(gap<0||gap>=2)att.push(['📖',(gap<0?'لم تبدأ جلسة':'لم تقرأ منذ '+sdN(gap)+' أيام')+' في «'+String(b.t).slice(0,28)+'»','rd_ses',` data-id="${b.id}"`]);
   else if(today<dm&&new Date().getHours()>=16)att.push(['⏱','بقي '+sdN(dm-today)+' دقيقة من هدف القراءة اليوم','rd_ses',` data-id="${b.id}"`])}
-  if(rdd.d)att.push(['🃏',sdN(rdd.d)+' فائدة من كتبك مستحقة للمراجعة','rd_cardsall',''])}catch(e){}
- if(mem)att.push(['📖',sdN(mem)+' نصاً للتسميع اليوم','ln_sec',' data-p="memo"']);if(inc.length)att.push(['▶️',sdN(inc.length)+' برنامجاً لم تكمله منذ مدة','ln_sec',' data-p="prog"']);if(lect)att.push(['🎧',sdN(lect)+' محاضرة تنتظر مراجعتك','ln_sec',' data-p="lect"']);
+}catch(e){}
+if(inc.length)att.push(['▶️',sdN(inc.length)+' برنامجاً لم تكمله منذ مدة','ln_sec',' data-p="prog"']);if(lect)att.push(['🎧',sdN(lect)+' محاضرة تنتظر مراجعتك','ln_sec',' data-p="lect"']);
  let rdc='';try{rdc=`<div class="sdrd">${rdHome()}</div>`}catch(e){}
- return sdHero('learn','مراجعاتك وقراءتك وبرامجك وتقدّمك',[[q.total,'مراجعة اليوم','tab',' data-t="review"'],[today,'دقيقة قراءة اليوم','ln_sec',' data-p="read"'],[due,'بطاقة مستحقة','ln_sec',' data-p="cards"'],[weps,'حلقة هذا الأسبوع','ln_sec',' data-p="prog"']])+rdc+sdAtt(att,'learn')+sdTipCard('learn')+sdRecent('آخر ما أتممته',rec,'learn')};
+ return sdHero('learn','مراجعاتك وقراءتك وبرامجك وتقدّمك',[[P.n,'مراجعة اليوم','tab',' data-t="review"'],[today,'دقيقة قراءة اليوم','ln_sec',' data-p="read"'],[weps,'حلقة هذا الأسبوع','ln_sec',' data-p="prog"'],[(()=>{try{return srsStats().streak}catch(e){return 0}})(),'يوماً متتالياً','tab',' data-t="review"']])+rdc+sdAtt(att,'learn')+sdTipCard('learn')+sdRecent('آخر ما أتممته',rec,'learn')};
 
 /* 3) الربط بالمكتبة والفوائد */
 /* بطاقة الفائدة: «صفحة الكتاب في قراءاتي» إن كانت من كتاب مسجّل */
@@ -14625,5 +14637,54 @@ sdLearn=function(){let q={total:0},due=0,mem=0,inc=[],progs=[],weps=0,rec=[],lec
 /* مجلد الكتاب في رف «الكتب والملخصات»: بطاقة تفتح صفحته */
 {const _v=shView;shView=function(){let h=_v.apply(this,arguments);try{if(S.fieldF===LP_LIB&&S.nbF===LP_BKS&&S.topicF){const R=rdSt(),b=R.b.find(b=>{const k=b.top||rdTop(b);return S.topicF===k||String(S.topicF).startsWith(k+' >')||k.endsWith('> '+S.topicF)});
   if(b)h=`<button class="card rdlnk" data-act="rd_open" data-id="${b.id}">${rdCov(b,'sm')}<span><b>📖 ${esc(b.t)}</b><small>${esc((RD_ST.find(x=>x[0]===b.st)||[,b.st])[1]||'')}${b.pg?' · '+rdPct(b)+'%':''} · افتح صفحته في قراءاتي</small></span>${ic('chev')}</button>`+h}}catch(e){}return h}}
+/* v2.79: دمج صفحات «التعلّم الذاتي» (اختيار يحيى أ، 26 ديسمبر): سبع صفحات بدل إحدى عشرة، بلا حذف خدمة ولا مساس بالبيانات.
+   1 اللوحة · 2 مراجعة اليوم (طابور واحد: فوائد ثم بطاقات ثم تسميع) · 3 قراءاتي · 4 برامجي التعليمية (والمحاضرات المسجّلة تبويباً)
+   5 البطاقات والمحفوظات (تبويبان) · 6 اختبر نفسك (الاختبار الذاتي ومختبر الحالات) · 7 خريطة الإتقان (وتعلّم كيف تتعلّم تبويباً) */
+const LN_HUBS=[
+ {k:'prog',e:'📚',t:'برامجي التعليمية',m:[['prog','📚','البرامج'],['lect','🎧','محاضراتي المسجّلة']]},
+ {k:'cards',e:'🃏',t:'البطاقات والمحفوظات',m:[['cards','🃏','البطاقات'],['memo','📖','المحفوظات']]},
+ {k:'quiz',e:'📝',t:'اختبر نفسك',m:[['quiz','📝','الاختبار الذاتي'],['case','⚖️','مختبر الحالات']]},
+ {k:'mast',e:'📈',t:'خريطة الإتقان',m:[['mast','📈','خريطة الإتقان'],['lsci','🧠','تعلّم كيف تتعلّم']]}];
+const lnHubOf=k=>LN_HUBS.find(h=>h.m.some(x=>x[0]===k));
+
+/* طابور مراجعة اليوم الواحد */
+function rvuParts(){let fw=0,cd=0,mz=[];try{fw=srsQueue('').total}catch(e){}try{cd=Math.min(dueCards().length,30)}catch(e){}try{const n=Date.now();mz=memItems().filter(i=>(i.mem.due||0)<=n)}catch(e){}return {fw,cd,mz,n:fw+cd+mz.length}}
+function rvuNextStage(skip){const P=rvuParts();if(P.fw&&skip!=='fw')return ['fw',P.fw];if(P.cd&&skip!=='cd')return ['cd',P.cd];if(P.mz.length&&skip!=='mz')return ['mz',P.mz.length,P.mz[0].id];return null}
+const RVU_N={fw:['🔁','فوائد المكتبة'],cd:['🃏','بطاقات الأسئلة'],mz:['📖','تسميع المحفوظات']};
+function rvuCard(){const P=rvuParts(),row=(k,n,sub)=>`<button type="button" class="rvur ${n?'':'off'}" data-act="rvu_go" data-s="${k}" ${n?'':'disabled'}><span class="rvui">${RVU_N[k][0]}</span><span class="rvut"><b>${RVU_N[k][1]}</b><small>${sub}</small></span><span class="rvun">${n?sdN(n):'✓'}</span></button>`;
+ return `<div class="card rvu"><div class="rvuh"><div><b>📋 مراجعة اليوم كلها</b><small>${P.n?'طابور واحد: الفوائد، ثم البطاقات، ثم التسميع':'أنجزت كل ما يستحق اليوم'}</small></div><span class="rvutot">${sdN(P.n)}</span></div>
+ ${row('fw',P.fw,P.fw?'تستحضر الفائدة ثم تقيّم تذكّرك':'لا فوائد مستحقة')}${row('cd',P.cd,P.cd?'أسئلة وأجوبة وملء فراغ من فوائدك':'لا بطاقات مستحقة')}${row('mz',P.mz.length,P.mz.length?P.mz.slice(0,2).map(i=>(i.title||autoTitle(i.text)).slice(0,24)).join('، '):'لا تسميع اليوم')}
+ ${P.n?`<button class="btn w rvugo" data-act="rvu_all">${ic('play')} ابدأ مراجعة اليوم · ${P.n}</button>`:''}</div>`}
+function rvuNextCard(done){if(!S.rvu)return '';const nx=rvuNextStage(done);if(!nx){S.rvu=0;return `<div class="card rvu rvudone"><b>✓ أنهيت مراجعة اليوم كلها</b><small>الفوائد والبطاقات والتسميع</small><button class="btn g" data-act="tab" data-t="learn">العودة إلى التعلّم الذاتي</button></div>`}
+ return `<div class="card rvu rvunx"><small>التالي في مراجعة اليوم</small><button class="btn w" data-act="rvu_go" data-s="${nx[0]}">${RVU_N[nx[0]][0]} ${RVU_N[nx[0]][1]} · ${nx[1]} ›</button><a data-act="rvu_stop">أكتفي بهذا اليوم</a></div>`}
+Object.assign(A,{
+ rvu_all:()=>{S.rvu=1;const nx=rvuNextStage();if(nx)A.rvu_go({s:nx[0]})},
+ rvu_stop:()=>{S.rvu=0;render()},
+ rvu_go:d=>{const s=d.s;if(s==='fw'){S.deck='';if(S.tab!=='review'){S.lnSec='';A.tab({t:'review'})}A.rv_start();return}
+  if(S.tab!=='learn')A.tab({t:'learn'});if(s==='cd'){S.lnSec='cards';A.cs_start();return}
+  if(s==='mz'){const P=rvuParts();if(P.mz.length){S.lnSec='memo';A.mz_go({id:P.mz[0].id})}}}});
+/* واجهة المراجعة: البطاقة الموحّدة أعلى الصفحة، وزر «التالي» بعد كل مرحلة */
+{const _r=vReview;vReview=function(){const on=S.rvOn,h=_r.apply(this,arguments);try{if(!on)return rvuCard()+h;if(on&&!S.rvOn)return h+rvuNextCard('fw')}catch(e){}return h}}
+{const _c=csView;csView=function(){const h=_c.apply(this,arguments);try{if(!S.cs)return h+rvuNextCard('cd')}catch(e){}return h}}
+{const _m=mzView;mzView=function(){const had=!!S.mz,h=_m.apply(this,arguments);try{if(had&&!S.mz){const P=rvuParts();return h+(S.rvu?(P.mz.length?`<div class="card rvu rvunx"><small>التالي في مراجعة اليوم</small><button class="btn w" data-act="rvu_go" data-s="mz">📖 ${esc((P.mz[0].title||autoTitle(P.mz[0].text)).slice(0,30))} · ${P.mz.length} ›</button><a data-act="rvu_stop">أكتفي بهذا اليوم</a></div>`:rvuNextCard('mz')):'')}}catch(e){}return h}}
+
+/* تبويبات الصفحات المدمجة، والقائمة المختصرة في لوحة القسم */
+function lnHubBar(h){return `<div class="lnhub" role="tablist">${h.m.map(([k,e,n])=>`<button type="button" role="tab" class="${S.lnSec===k?'on':''}" data-act="ln_sec" data-p="${k}" aria-selected="${S.lnSec===k}">${e} ${n}</button>`).join('')}</div>`}
+{const _v=vLearn;vLearn=function(){
+ const k=S.lnSec;
+ if(!k){/* لوحة القسم: صف لكل صفحة من السبع */
+  const keep=LN_SECS.slice(),orig=q=>{const x=keep.find(y=>y[0]===q);try{return x?String(x[3]()):''}catch(e){return ''}},hide=new Set(['memo','lect','case','lsci']),ren={cards:'البطاقات والمحفوظات',quiz:'اختبر نفسك'};
+  const sum={rev:()=>{const P=rvuParts();return P.n?[P.fw&&P.fw+' فائدة',P.cd&&P.cd+' بطاقة',P.mz.length&&P.mz.length+' للتسميع'].filter(Boolean).join(' · '):'لا شيء مستحق اليوم'},
+   prog:()=>{const a=orig('prog'),b=orig('lect');return a+(b?' · 🎧 '+b:'')},cards:()=>{let a=0,m=0;try{a=allCards().length;m=memItems().length}catch(e){}return a+' بطاقة · '+m+' نص للحفظ'},
+   quiz:()=>'اختيار ومقالي، ومحاكاة الاختبارات، وتحليل الحالات',mast:()=>'ما ثبت عندك وما يحتاج مراجعة، ودراسات التعلّم والذاكرة'};
+  const L=keep.filter(x=>!hide.has(x[0])).map(x=>{const y=x.slice();if(ren[y[0]])y[2]=ren[y[0]];if(sum[y[0]]){const f=sum[y[0]];y[3]=()=>{try{return f()}catch(e){return ''}}}return y});
+  LN_SECS.length=0;L.forEach(x=>LN_SECS.push(x));let h;try{h=_v.apply(this,arguments)}finally{LN_SECS.length=0;keep.forEach(x=>LN_SECS.push(x))}return h}
+ let h=_v.apply(this,arguments);const hub=lnHubOf(k);
+ if(hub&&!(k==='prog'&&S.lpId)&&!S.cs&&!S.mz&&!S.qz&&!S.cz){const bar=lnHubBar(hub);
+  if(h.startsWith('<div class="sthd">')){const e=h.indexOf('</div>')+6;h=h.slice(0,e).replace(/<h2>[\s\S]*?<\/h2>/,`<h2>${hub.e} ${hub.t}</h2>`)+bar+h.slice(e)}else h=bar+h}
+ return h}}
+/* القائمة الجانبية: سبعة عناصر */
+{const g=MENU.find(x=>x[0]==='التعلّم الذاتي');if(g){const L=[['nav','learn','📊','لوحة التعلّم الذاتي'],['nav','review','🔁','مراجعة اليوم'],['ln','read','📗','قراءاتي'],['ln','prog','📚','برامجي التعليمية'],['ln','cards','🃏','البطاقات والمحفوظات'],['ln','quiz','📝','اختبر نفسك'],['ln','mast','📈','خريطة الإتقان']];g[1].length=0;L.forEach(x=>g[1].push(x))}}
+{const _o=drwOpen;drwOpen=function(){const r=_o.apply(this,arguments);try{const h=lnHubOf(S.lnSec);if(S.tab==='learn'&&h&&h.k!==S.lnSec){const b=document.querySelector(`#drw [data-act=drw_go][data-k=ln][data-v="${h.k}"]`);if(b)b.classList.add('on')}}catch(e){}return r}}
 
 </script></body></html>
