@@ -2655,8 +2655,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.79';
+const APP_VER='2.80';
 const CHLOG=[
+['2.80','26 ديسمبر 2026','«الكتاب في التطبيق» أوضح: زر واحد «📄 أضف كتاب PDF» وزر «🎧 أضف كتاباً صوتياً»، على كل منهما شعارا الجهاز وGoogle Drive، ويفتح اختيار المصدر.'],
 ['2.79','26 ديسمبر 2026','دمج صفحات «التعلّم الذاتي» في سبع بلا حذف خدمة: «مراجعة اليوم» طابور واحد يجمع الفوائد والبطاقات والتسميع بزر «ابدأ مراجعة اليوم»، و«البطاقات والمحفوظات» بتبويبين، و«اختبر نفسك» للاختبار الذاتي ومختبر الحالات، والمحاضرات المسجّلة تبويب في «برامجي التعليمية»، و«تعلّم كيف تتعلّم» تبويب في «خريطة الإتقان».'],
 ['2.78','26 ديسمبر 2026','«📗 قراءاتي» في القائمة الجانبية، وصفحات «التعلّم الذاتي» مرتبة بالأهمية: مراجعة اليوم، ثم قراءاتي، ثم البرامج، ثم البطاقات والمحفوظات، ثم الاختبار والحالات والإتقان. ولوحة القسم تعرض «أقرأ الآن» ودقائق القراءة اليوم وتنبيه الانقطاع وفوائد كتبك المستحقة والكتب المنتهية. وفي بطاقة الفائدة من كتاب زر «📖 الكتاب في قراءاتي»، وفي مجلد الكتاب بالمكتبة بطاقة تفتح صفحته.'],
 ['2.77','26 ديسمبر 2026','اختيار ملف الكتاب من درايف في «قراءاتي»: «📁 اختر من درايف» يفتح نافذة الاختيار من Google، فينزل الكتاب إلى الجهاز ويُحفظ معرّفه، وعلى جهازك الآخر «⬇ نزّل الكتاب من درايف» بضغطة. والإذن كما هو: التطبيق لا يرى إلا الملف الذي تختاره.'],
@@ -12501,9 +12502,19 @@ Object.assign(A,{
  rd_gpick:d=>rdDrivePick(d.id||S.rdB,d.k||'pdf'),
  rd_gget:d=>{const b=rdB(d.id);if(!b)return;const k=d.k||'pdf',fid=(b.src||{})[k==='pdf'?'gid':'gaid'];if(fid)rdDriveGet(b.id,k,fid,b.t,0,'')},
  rd_gsetup:()=>sheetRdGsetup()});
+/* v2.80: زر واحد لكل نوع (اقتراح يحيى): «أضف كتاب PDF» و«أضف كتاباً صوتياً»، عليه شعارا المصدرين، ويفتح اختيار المصدر */
+const RD_GDSVG='<svg class="gdl" viewBox="0 0 87.3 78" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>';
+const RD_DEVSVG='<svg class="gdl" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>';
+function rdAddBtn(b,k){const pdf=k==='pdf';return `<button class="btn g w rdadd" data-act="rd_src" data-id="${b.id}" data-k="${k}"><span class="rdaddt">${pdf?'📄 أضف كتاب PDF':'🎧 أضف كتاباً صوتياً'}</span><span class="rdaddi">${RD_DEVSVG}${RD_GDSVG}</span></button>`}
+function sheetRdSrc(id,k){const pdf=k==='pdf';openSheet(`<div class="hd"><h2>${pdf?'📄 أضف كتاب PDF':'🎧 أضف كتاباً صوتياً'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="rdsrc"><button class="card rdsrcr" data-act="rd_srcgo" data-id="${id}" data-k="${k}" data-s="dev"><span class="rdsrci">${RD_DEVSVG}</span><span><b>من جهازك</b><small>${pdf?'الملفات أو iCloud أو أي ملف محفوظ':'الملفات أو iCloud، بصيغة mp3 أو m4a أو m4b'}</small></span>${ic('chev')}</button>
+ <button class="card rdsrcr" data-act="rd_srcgo" data-id="${id}" data-k="${k}" data-s="gd"><span class="rdsrci">${RD_GDSVG}</span><span><b>من Google Drive</b><small>يرى التطبيق الملف الذي تختاره وحده، ويمكن تنزيله على جهازك الآخر بضغطة</small></span>${ic('chev')}</button></div>
+ <small class="muted">يُحفظ الملف على هذا الجهاز ولا يُرفع إلى التطبيق، وتظليلك وملاحظاتك وموضع قراءتك تظهر على كل أجهزتك.</small>`)}
+Object.assign(A,{rd_src:d=>sheetRdSrc(d.id,d.k||'pdf'),
+ rd_srcgo:d=>{const k=d.k||'pdf';closeSheet();if(d.s==='dev'){S.rdB=d.id;const f=$(k==='pdf'?'#rd_pdff':'#rd_audf');if(f)f.click();return}rdDrivePick(d.id,k)}});
 {const _c=rdReaderCard;rdReaderCard=function(b){let h=_c.apply(this,arguments);const H=rdHas()[b.id]||{},src=b.src||{};
- if(!H.pdf)h=h.replace(/(<button class="btn g w" data-act="rd_pdfadd"[^>]*>[^<]*<\/button>)/,src.gid?`<button class="btn w" data-act="rd_gget" data-id="${b.id}" data-k="pdf">⬇ نزّل الكتاب من درايف إلى هذا الجهاز</button><div class="rdrc2">$1</div>`:`<div class="rdrc2">$1<button class="btn g w" data-act="rd_gpick" data-id="${b.id}" data-k="pdf">📁 اختر من درايف</button></div>`);
- if(!H.aud)h=h.replace(/(<button class="btn g w" data-act="rd_audadd"[^>]*>[^<]*<\/button>)/,src.gaid?`<button class="btn s w" data-act="rd_gget" data-id="${b.id}" data-k="aud">⬇ نزّل الصوت من درايف</button><div class="rdrc2">$1</div>`:`<div class="rdrc2">$1<button class="btn g w" data-act="rd_gpick" data-id="${b.id}" data-k="aud">📁 من درايف</button></div>`);
+ if(!H.pdf)h=h.replace(/<button class="btn g w" data-act="rd_pdfadd"[^>]*>[^<]*<\/button>/,(src.gid?`<button class="btn w" data-act="rd_gget" data-id="${b.id}" data-k="pdf">⬇ نزّل الكتاب من درايف إلى هذا الجهاز</button>`:'')+rdAddBtn(b,'pdf'));
+ if(!H.aud)h=h.replace(/<button class="btn g w" data-act="rd_audadd"[^>]*>[^<]*<\/button>/,(src.gaid?`<button class="btn s w" data-act="rd_gget" data-id="${b.id}" data-k="aud">⬇ نزّل الصوت من درايف</button>`:'')+rdAddBtn(b,'aud'));
  return h}}
 /* v2.78: ترتيب صفحات «التعلّم الذاتي» بالأهمية، وإظهار القراءة في لوحة القسم، وربط القراءة بالمكتبة والفوائد (طلب يحيى 26 ديسمبر). */
 /* 1) الترتيب: العادة اليومية أولاً، ثم مصادر التعلّم، ثم أدوات التثبيت، ثم القياس، ثم التعلّم عن التعلّم */
