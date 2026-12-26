@@ -1109,19 +1109,39 @@ async function aucoach(key, p) {
   const A = v => (Array.isArray(v) ? v : []).map(x => S(x, 300)).filter(Boolean);
   return { status: 200, body: { a: S(j.a, 1500), summary: S(j.summary, 700), wins: A(j.wins).slice(0, 4), concern: S(j.concern, 400), next: A(j.next).slice(0, 3), skill: S(j.skill, 200) } };
 }
+const LPCOVER_SYS = `أنت مصمم أغلفة. صمّم غلافاً فنياً لبرنامج تعليمي (دورة أو سلسلة أو بودكاست) بصيغة SVG واحدة.
+الشروط:
+- العنصر الجذر: <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">.
+- رسم يوحي بموضوع البرنامج بالأسلوب المعطى في style، وبالألوان المعطاة في pal مع درجاتها. اجعله غنياً متقناً لا بدائياً: طبقات وتدرجات وتوازن في التكوين.
+- بلا أي نص ولا حروف ولا أرقام، وبلا وجوه بشرية، وبلا شعارات أو علامات تجارية أو شخصيات معروفة.
+- عناصر SVG الأساسية فقط (rect, circle, ellipse, path, polygon, line, g, defs, linearGradient, radialGradient, stop, filter بسيط). لا script ولا foreignObject ولا image ولا روابط خارجية.
+- اترك الثلث السفلي أهدأ بصرياً. وأقل من 9000 حرف.
+أعد SVG فقط بلا أي شرح.`;
+async function lpcover(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const body = JSON.stringify({ title: S(p.title, 160), sec: S(p.sec, 30), spk: S(p.spk, 120), eps: (Array.isArray(p.eps) ? p.eps : []).slice(0, 10).map(x => S(x, 120)), pal: (Array.isArray(p.pal) ? p.pal : []).slice(0, 4).map(x => S(x, 9)), style: S(p.style, 300) });
+  const { text } = await claudeOnce(key, MAIN, LPCOVER_SYS, body, 6000);
+  let svg = String(text || ''); const i = svg.indexOf('<svg'), j = svg.lastIndexOf('</svg>');
+  if (i < 0 || j < i) return { status: 502, body: { error: 'لم يصل تصميم صالح' } };
+  svg = svg.slice(i, j + 6).replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '').replace(/<image\b[^>]*>/gi, '').replace(/<text[\s\S]*?<\/text>/gi, '').replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, '').replace(/(href|xlink:href)\s*=\s*("(?!#)[^"]*"|'(?!#)[^']*')/gi, '');
+  if (svg.length > 30000) return { status: 502, body: { error: 'التصميم أطول من المسموح' } };
+  return { status: 200, body: { svg } };
+}
 const LPMETA_SYS = `أنت أمين مكتبة تعليمية شخصية ليحيى الحربي. ستُعطى رابط برنامج تعليمي (دورة أو سلسلة أو بودكاست)، وعنواناً مقترحاً إن وُجد، وعناوين حلقاته، وقائمة التخصصات المتاحة.
 - title: اسم قصير واضح للبرنامج بالعربية (من 3 إلى 9 كلمات) يصف موضوعه ومقدّمه إن ظهر في العناوين، دون رموز ولا أرقام حلقات ولا كلمة «قائمة تشغيل». إن كانت العناوين بلغة أخرى فاكتب الاسم بالعربية مع الاسم الأصلي بين قوسين إن كان علماً.
 - sec: تخصص واحد من القائمة المعطاة حرفياً، بحسب موضوع الحلقات الغالب لا بكلمة عابرة. وكل برنامج لأحمد سالم يوضع في «أحمد سالم» إن كان في القائمة. و«وثائقي» للأفلام والسلاسل الوثائقية أياً كان موضوعها.
 - why: سطر قصير يذكر سبب التخصص.
-أعد JSON فقط: {"title":"…","sec":"…","why":"…"}`;
+- spk: اسم المحاضر أو الضيف أو الدكتور أو المتحدث الرئيس كما يظهر في العناوين أو اسم القناة، وإن تعدد الضيوف فاذكر المقدّم الثابت. اتركه فارغاً إن لم يظهر بوضوح، ولا تخمّن.
+- chan: اسم البودكاست أو القناة أو قائمة التشغيل أو البرنامج كما ورد في المدخلات (ch أو title)، وإلا فارغ.
+أعد JSON فقط: {"title":"…","sec":"…","why":"…","spk":"…","chan":"…"}`;
 async function lpmeta(key, p) {
   const S = (v, n) => String(v == null ? '' : v).slice(0, n);
   const secs = (Array.isArray(p.secs) ? p.secs : []).slice(0, 20).map(x => S(x, 30));
-  const body = JSON.stringify({ url: S(p.url, 300), title: S(p.title, 200), eps: (Array.isArray(p.eps) ? p.eps : []).slice(0, 40).map(x => S(x, 160)), secs });
+  const body = JSON.stringify({ url: S(p.url, 300), title: S(p.title, 200), ch: S(p.ch, 120), eps: (Array.isArray(p.eps) ? p.eps : []).slice(0, 40).map(x => S(x, 160)), secs });
   const { text } = await claudeOnce(key, MAIN, LPMETA_SYS, body, 400);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   const sec = secs.includes(S(j.sec, 30)) ? S(j.sec, 30) : '';
-  return { status: 200, body: { title: S(j.title, 120).replace(/[<>]/g, ''), sec, why: S(j.why, 200) } };
+  return { status: 200, body: { title: S(j.title, 120).replace(/[<>]/g, ''), sec, why: S(j.why, 200), spk: S(j.spk, 120).replace(/[<>]/g, ''), chan: S(j.chan, 160).replace(/[<>]/g, '') } };
 }
 const AUDAILY_SYS = `أنت «كوتش التأليف» ليحيى الحربي. اقترح له لليوم أمرين قصيرين مرتبطين بمشاريعه وبما قيّده مؤخراً في مكتبته:
 - idea: فكرة كتابة واحدة محددة تصلح لفقرة أو مقال أو منشور، تنطلق من إحدى الفوائد أو من مشروع من مشاريعه، في جملتين على الأكثر، وfrom: عنوان الفائدة أو المشروع الذي انطلقت منه كما ورد حرفياً.
@@ -1279,6 +1299,7 @@ module.exports = async (req, res) => {
     if (mode === 'plan') { const o = await plan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'planchk') { const o = await planchk(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'aucoach') { const o = await aucoach(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'lpcover') { const o = await lpcover(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lpmeta') { const o = await lpmeta(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'audaily') { const o = await audaily(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'aupick') { const o = await aupick(key, payload); return res.status(o.status).json(o.body); }

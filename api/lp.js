@@ -90,7 +90,8 @@ module.exports = async (req, res) => {
     if (b.op === 'ytpl') {
       const key = String(process.env.YT_API_KEY || '').replace(/\s+/g, ''); if (!key) return res.status(400).json({ error: 'NO_KEY' });
       const list = String(b.list || ''); if (!/^[\w-]{10,64}$/.test(list)) return res.status(400).json({ error: 'list' });
-      const items = []; let tok = '', cov = '';
+      const items = []; let tok = '', cov = '', ch = '', title = '';
+      try { const ac0 = new AbortController(); const tm0 = setTimeout(() => ac0.abort(), 8000); const r0 = await fetch('https://www.googleapis.com/youtube/v3/playlists?part=snippet&id=' + encodeURIComponent(list) + '&key=' + encodeURIComponent(key), { signal: ac0.signal }); clearTimeout(tm0); const j0 = await r0.json().catch(() => ({})); const s0 = ((j0.items || [])[0] || {}).snippet || {}; title = String(s0.title || '').slice(0, 200); ch = String(s0.channelTitle || '').slice(0, 120); } catch (e) { }
       for (let p = 0; p < 8; p++) {
         const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 10000); let j;
         try {
@@ -103,10 +104,10 @@ module.exports = async (req, res) => {
             return res.status(400).json({ error: ar[why] || ('يوتيوب: ' + (why || ('HTTP ' + r.status)) + (j.error && j.error.message ? ' — ' + String(j.error.message).replace(key, '…').slice(0, 160) : '')) });
           }
         } finally { clearTimeout(tm); }
-        (j.items || []).forEach(x => { const s = x.snippet || {}, c = x.contentDetails || {}; const id = s.resourceId && s.resourceId.videoId; if (id) items.push({ id, t: String(s.title || '').slice(0, 200), pd: String(c.videoPublishedAt || s.publishedAt || '').slice(0, 40) }); if (!cov && id) { const th = s.thumbnails || {}; const o = th.maxres || th.standard || th.high || th.medium || th.default; if (o && o.url) cov = String(o.url).slice(0, 500) } });
+        (j.items || []).forEach(x => { const s = x.snippet || {}, c = x.contentDetails || {}; const id = s.resourceId && s.resourceId.videoId; if (id) items.push({ id, t: String(s.title || '').slice(0, 200), pd: String(c.videoPublishedAt || s.publishedAt || '').slice(0, 40) }); if (!ch && s.videoOwnerChannelTitle) ch = String(s.videoOwnerChannelTitle).slice(0, 120); if (!cov && id) { const th = s.thumbnails || {}; const o = th.maxres || th.standard || th.high || th.medium || th.default; if (o && o.url) cov = String(o.url).slice(0, 500) } });
         tok = j.nextPageToken || ''; if (!tok) break;
       }
-      return res.status(200).json({ items, cov });
+      return res.status(200).json({ items, cov, title, ch });
     }
     return res.status(400).json({ error: 'op' });
   } catch (e) {
