@@ -2655,8 +2655,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.83';
+const APP_VER='2.84';
 const CHLOG=[
+['2.84','27 ديسمبر 2026','على الآيفون والآيباد صار خيار «من Google Drive» يفتح تطبيق «الملفات» مع إرشاد إلى Google Drive فيه، لأن Safari يمنع نافذة اختيار Google. وتبقى النافذة على الأجهزة الأخرى. وتصحيح خطوات تفعيل نافذة درايف.'],
 ['2.83','26 ديسمبر 2026','حزمة الجسر بين المعرفة والنمو الشخصي: مراجعة اليوم والقراءة في الوارد الموحّد، وبطاقة «📚 تعلّمك اليوم» في لوحة النمو مع تسجيل عادتي المراجعة والتعلّم وحدهما، وربط كل برنامج تعليمي بهدف تُضاف إليه خطوة «أكملت»، ومرآة «إنجازك العلمي فعلاً» في مجال «علمي» بالخطة الشخصية، وكوتش النمو وتقريره يريان قراءتك وتعلّمك.'],
 ['2.82','26 ديسمبر 2026','«📘 الخطة الشخصية» في القائمة الجانبية لقسم النمو الشخصي، بعد «لوحة اليوم».'],
 ['2.81','26 ديسمبر 2026','صفحة «إضافة كتاب» وتعديله بالطريقة نفسها: زرّا «أضف كتاب PDF» و«أضف كتاباً صوتياً» بشعاري الجهاز وGoogle Drive، ويُحفظ الملف المختار مع الكتاب، والرابط الخارجي مطوي اختيارياً. وإصلاح: تعديل الكتاب لم يعد يمحو ربطه بدرايف.'],
@@ -12499,7 +12500,7 @@ function sheetRdGsetup(){openSheet(`<div class="hd"><h2>📁 ربط نافذة �
  <div class="card rdgs"><p>لتختار كتبك من درايف داخل التطبيق، تحتاج نافذة الاختيار من Google مفتاحاً يُنشأ مرة واحدة في مشروعك على Google Cloud.</p>
  <ol><li>افتح <b>console.cloud.google.com</b> واختر المشروع الذي فيه معرّف الدخول بجوجل للتطبيق (رقمه ${esc(String(CFG.GOOGLE_CLIENT_ID||'').split('-')[0])}).</li>
  <li>من «APIs &amp; Services ← Library» فعّل <b>Google Picker API</b>، وتأكد أن <b>Google Drive API</b> مفعّلة.</li>
- <li>من «Credentials ← Create credentials ← API key» أنشئ مفتاحاً، ثم قيّده: «Website restrictions» بالموقع <b>https://mustawda-alfawaid.vercel.app/*</b>، و«API restrictions» بـGoogle Picker API.</li>
+ <li>من «Credentials ← Create credentials ← API key» أنشئ مفتاحاً، ثم قيّده: «Website restrictions» بالموقعين <b>https://mustawda-alfawaid.vercel.app/*</b> و<b>https://docs.google.com/*</b>، و«API restrictions» بـGoogle Picker API وGoogle Drive API.</li>
  <li>في Vercel، في إعدادات المشروع ← Environment Variables، أضف المتغير <b>GOOGLE_PICKER_KEY</b> والصق فيه المفتاح بنفسك.</li>
  <li>أخبرني، فأرفع إصداراً يُفعّل المتغير الجديد.</li></ol>
  <small class="muted">المفتاح لا يُكتب في المحادثة ولا في المستودع. وإذن درايف يبقى كما هو: التطبيق لا يرى إلا الملف الذي تختاره بنفسك.</small></div>`)}
@@ -12544,6 +12545,15 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='rd_npdff
   ['gid','gaid'].forEach(k=>{if(old[k]&&!b.src[k])b.src[k]=old[k]});
   const go=async()=>{for(const k of ['pdf','aud']){const p=P[k];if(!p)continue;if(p.file)await rdAddFile(b.id,k,p.file);else if(p.gid)await rdDriveGet(b.id,k,p.gid,p.name,p.size,p.url)}};
   if(P.pdf||P.aud)go().catch(e=>toast('تعذّر حفظ الملف: '+(e.message||e)));S.rdPend={};prefsSave()}catch(e){}return r}}
+
+/* v2.84: على الآيفون والآيباد تمنع ميزة منع التتبع في Safari نافذة اختيار Google (تحتاج ملفات تعريف ارتباط لطرف ثالث)،
+   فيفتح خيار «من Google Drive» تطبيق «الملفات» مباشرة مع إرشاد إلى موقع Google Drive فيه (اختيار يحيى أ). وتبقى النافذة على الأجهزة الأخرى. */
+const RD_IOS=(()=>{try{return typeof BIO_IS_IOS!=='undefined'?!!BIO_IS_IOS:/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}catch(e){return false}})();
+const RD_IOSHINT='في نافذة الملفات: «تصفّح» ← «المواقع» ← Google Drive، ثم اختر الملف. (إن لم يظهر Google Drive: «⋯» ← «تعديل» وفعّله، ويلزم أن يكون تطبيق Google Drive مثبتاً)';
+{const _p=rdDrivePick;rdDrivePick=async function(id,kind,cb){if(!RD_IOS)return _p.apply(this,arguments);
+ const f=$(cb?(kind==='pdf'?'#rd_npdff':'#rd_naudf'):(kind==='pdf'?'#rd_pdff':'#rd_audf'));if(!cb)S.rdB=id;toast('اختر Google Drive من «المواقع» في نافذة الملفات');if(f)f.click()}}
+{const _s=sheetRdSrc;sheetRdSrc=function(id,k){const r=_s.apply(this,arguments);try{if(RD_IOS){const b=document.querySelector('#sheet .rdsrcr[data-s=gd] small');if(b)b.textContent='على الآيفون يُفتح تطبيق «الملفات»، فاختر منه Google Drive في «المواقع»'}}catch(e){}return r}}
+{const _e=rdEdSrcHTML;rdEdSrcHTML=function(){let h=_e.apply(this,arguments);if(RD_IOS)h=h.replace(/(<div class="rdsrcin" id="rd_sin_(pdf|aud)" hidden>[\s\S]*?<\/button><\/div>)/g,'$1').replace(/<div class="rdsrcin" id="rd_sin_(pdf|aud)" hidden>/g,'<div class="rdsrcin" id="rd_sin_$1" hidden data-ios="1">');return h}}
 /* v2.78: ترتيب صفحات «التعلّم الذاتي» بالأهمية، وإظهار القراءة في لوحة القسم، وربط القراءة بالمكتبة والفوائد (طلب يحيى 26 ديسمبر). */
 /* 1) الترتيب: العادة اليومية أولاً، ثم مصادر التعلّم، ثم أدوات التثبيت، ثم القياس، ثم التعلّم عن التعلّم */
 const LN_ORDER=['rev','read','prog','cards','memo','lect','quiz','case','mast','lsci'];
