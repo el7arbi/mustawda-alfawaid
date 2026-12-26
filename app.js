@@ -2655,8 +2655,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.80';
+const APP_VER='2.81';
 const CHLOG=[
+['2.81','26 ديسمبر 2026','صفحة «إضافة كتاب» وتعديله بالطريقة نفسها: زرّا «أضف كتاب PDF» و«أضف كتاباً صوتياً» بشعاري الجهاز وGoogle Drive، ويُحفظ الملف المختار مع الكتاب، والرابط الخارجي مطوي اختيارياً. وإصلاح: تعديل الكتاب لم يعد يمحو ربطه بدرايف.'],
 ['2.80','26 ديسمبر 2026','«الكتاب في التطبيق» أوضح: زر واحد «📄 أضف كتاب PDF» وزر «🎧 أضف كتاباً صوتياً»، على كل منهما شعارا الجهاز وGoogle Drive، ويفتح اختيار المصدر.'],
 ['2.79','26 ديسمبر 2026','دمج صفحات «التعلّم الذاتي» في سبع بلا حذف خدمة: «مراجعة اليوم» طابور واحد يجمع الفوائد والبطاقات والتسميع بزر «ابدأ مراجعة اليوم»، و«البطاقات والمحفوظات» بتبويبين، و«اختبر نفسك» للاختبار الذاتي ومختبر الحالات، والمحاضرات المسجّلة تبويب في «برامجي التعليمية»، و«تعلّم كيف تتعلّم» تبويب في «خريطة الإتقان».'],
 ['2.78','26 ديسمبر 2026','«📗 قراءاتي» في القائمة الجانبية، وصفحات «التعلّم الذاتي» مرتبة بالأهمية: مراجعة اليوم، ثم قراءاتي، ثم البرامج، ثم البطاقات والمحفوظات، ثم الاختبار والحالات والإتقان. ولوحة القسم تعرض «أقرأ الآن» ودقائق القراءة اليوم وتنبيه الانقطاع وفوائد كتبك المستحقة والكتب المنتهية. وفي بطاقة الفائدة من كتاب زر «📖 الكتاب في قراءاتي»، وفي مجلد الكتاب بالمكتبة بطاقة تفتح صفحته.'],
@@ -12478,11 +12479,11 @@ const RDG={cfg:null,gapi:null};
 async function rdGcfg(){if(RDG.cfg)return RDG.cfg;const j=await aiJ('gcfg',{});RDG.cfg={key:j.key||'',app:String(CFG.GOOGLE_CLIENT_ID||'').split('-')[0]};return RDG.cfg}
 function rdGapi(){return RDG.gapi||(RDG.gapi=new Promise((ok,no)=>{const go=()=>window.gapi.load('picker',{callback:ok,onerror:()=>no(new Error('picker'))});if(window.gapi)return go();const s=document.createElement('script');s.src='https://apis.google.com/js/api.js';s.onload=go;s.onerror=()=>{RDG.gapi=null;no(new Error('تعذّر تحميل نافذة درايف'))};document.head.appendChild(s)}))}
 const RD_GMIME={pdf:'application/pdf',aud:'audio/mpeg,audio/mp4,audio/x-m4a,audio/m4a,audio/aac,audio/ogg,audio/wav,audio/x-m4b'};
-async function rdDrivePick(id,kind){const b=rdB(id);if(!b)return;let c;try{c=await rdGcfg()}catch(e){toast('تعذّر: '+(e.message||e));return}if(!c.key){sheetRdGsetup();return}
+async function rdDrivePick(id,kind,cb){const b=cb?null:rdB(id);if(!cb&&!b)return;let c;try{c=await rdGcfg()}catch(e){toast('تعذّر: '+(e.message||e));return}if(!c.key){sheetRdGsetup();return}
  try{await dAuth();await rdGapi()}catch(e){toast(e.message||'لم يكتمل الربط بدرايف');return}
  const P=google.picker;const v=new P.DocsView(P.ViewId.DOCS).setMimeTypes(RD_GMIME[kind]).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(P.DocsViewMode.LIST);
  const pk=new P.PickerBuilder().addView(v).addView(new P.DocsView(P.ViewId.DOCS).setMimeTypes(RD_GMIME[kind]).setOwnedByMe(true)).setOAuthToken(DRV.tok).setDeveloperKey(c.key).setAppId(c.app).setLocale('ar').setTitle(kind==='pdf'?'اختر ملف PDF للكتاب':'اختر ملف الكتاب الصوتي')
-  .setCallback(async d=>{if(d.action!==P.Action.PICKED)return;const f=(d.docs||[])[0];if(!f)return;await rdDriveGet(id,kind,f.id,f.name,f.sizeBytes,f.url)}).build();pk.setVisible(true)}
+  .setCallback(async d=>{if(d.action!==P.Action.PICKED)return;const f=(d.docs||[])[0];if(!f)return;if(typeof cb==='function'){cb(f);return}await rdDriveGet(id,kind,f.id,f.name,f.sizeBytes,f.url)}).build();pk.setVisible(true)}
 async function rdDriveGet(id,kind,fid,name,size,url){const b=rdB(id);if(!b||!fid)return;try{await dAuth()}catch(e){toast('لم يكتمل الربط بدرايف');return}
  toast('⬇ ينزّل «'+String(name||'الكتاب').slice(0,30)+'» من درايف'+(size?' ('+rdMB(+size)+')':'')+'…');
  try{const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fid)+'?alt=media&supportsAllDrives=true',{headers:dh()});
@@ -12516,6 +12517,29 @@ Object.assign(A,{rd_src:d=>sheetRdSrc(d.id,d.k||'pdf'),
  if(!H.pdf)h=h.replace(/<button class="btn g w" data-act="rd_pdfadd"[^>]*>[^<]*<\/button>/,(src.gid?`<button class="btn w" data-act="rd_gget" data-id="${b.id}" data-k="pdf">⬇ نزّل الكتاب من درايف إلى هذا الجهاز</button>`:'')+rdAddBtn(b,'pdf'));
  if(!H.aud)h=h.replace(/<button class="btn g w" data-act="rd_audadd"[^>]*>[^<]*<\/button>/,(src.gaid?`<button class="btn s w" data-act="rd_gget" data-id="${b.id}" data-k="aud">⬇ نزّل الصوت من درايف</button>`:'')+rdAddBtn(b,'aud'));
  return h}}
+
+/* v2.81: صفحة «إضافة كتاب» وتعديله بالطريقة نفسها: زرّا «أضف كتاب PDF» و«أضف كتاباً صوتياً» بشعاري المصدرين، والاختيار يظهر تحت الزر داخل الصفحة نفسها.
+   الملف المختار يُحفظ مع حفظ الكتاب، والرابط الخارجي باقٍ مطوياً لمن يريده. وإصلاح: تعديل الكتاب كان يمحو معرّف درايف المحفوظ. */
+function rdPendChip(k){const p=(S.rdPend||{})[k];if(!p)return '';return `<div class="rdpch"><span>✓ ${esc(String(p.name||'ملف').slice(0,40))}${p.size?' · '+rdMB(+p.size):''}${p.gid?' · من درايف':' · من جهازك'}</span><button class="ib" data-act="rd_pendx" data-k="${k}">${ic('x')}</button></div>`}
+function rdEdSrcHTML(b){const H=b&&b.id?(rdHas()[b.id]||{}):{},row=k=>{const has=k==='pdf'?H.pdf:H.aud;return `<div class="rdesrc" id="rd_es_${k}">${has?`<div class="rdpch"><span>✓ ${k==='pdf'?'ملف PDF':'الكتاب الصوتي'} محفوظ على هذا الجهاز</span></div>`:`${rdAddBtnIn(k)}<div class="rdsrcin" id="rd_sin_${k}" hidden><button class="btn g" data-act="rd_pendgo" data-k="${k}" data-s="dev">${RD_DEVSVG} من جهازك</button><button class="btn g" data-act="rd_pendgo" data-k="${k}" data-s="gd">${RD_GDSVG} من Google Drive</button></div><div id="rd_pc_${k}">${rdPendChip(k)}</div>`}</div>`};
+ return `<label class="l">الكتاب في التطبيق</label>${row('pdf')}${row('aud')}<input type="file" id="rd_npdff" accept="application/pdf,.pdf" style="display:none"><input type="file" id="rd_naudf" accept="audio/*,.mp3,.m4a,.m4b" style="display:none">`}
+function rdAddBtnIn(k){const pdf=k==='pdf';return `<button type="button" class="btn g w rdadd" data-act="rd_srcin" data-k="${k}"><span class="rdaddt">${pdf?'📄 أضف كتاب PDF':'🎧 أضف كتاباً صوتياً'}</span><span class="rdaddi">${RD_DEVSVG}${RD_GDSVG}</span></button>`}
+function rdPendShow(k){const c=$('#rd_pc_'+k);if(c)c.innerHTML=rdPendChip(k);const b=$('#rd_sin_'+k);if(b)b.hidden=true}
+{const _e=sheetRdEdit;sheetRdEdit=function(id){S.rdPend={};const r=_e.apply(this,arguments);try{const pdf=$('#rd_pdf'),au=$('#rd_aul');if(pdf&&au){const b=id?rdB(id):null,has=!!(pdf.value||au.value);
+  const box=document.createElement('div');box.className='rdedx';box.innerHTML=rdEdSrcHTML(b)+`<details class="rdlnkx"${has?' open':''}><summary>رابط خارجي للكتاب (اختياري)</summary></details>`;
+  pdf.parentNode.insertBefore(box,pdf);const d=box.querySelector('details');d.appendChild(pdf);d.appendChild(au)}}catch(e){}return r}}
+Object.assign(A,{
+ rd_srcin:d=>{const b=$('#rd_sin_'+d.k);if(b)b.hidden=!b.hidden},
+ rd_pendgo:d=>{const k=d.k;if(d.s==='dev'){const f=$(k==='pdf'?'#rd_npdff':'#rd_naudf');if(f)f.click();return}
+  rdDrivePick('',k,f=>{(S.rdPend=S.rdPend||{})[k]={gid:f.id,name:f.name,size:f.sizeBytes,url:f.url};rdPendShow(k)})},
+ rd_pendx:d=>{if(S.rdPend)delete S.rdPend[d.k];rdPendShow(d.k)}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='rd_npdff'&&t.id!=='rd_naudf'))return;const f=t.files&&t.files[0];t.value='';if(!f)return;const k=t.id==='rd_npdff'?'pdf':'aud';
+ if(k==='pdf'&&!/pdf$/i.test(f.type||'')&&!/\.pdf$/i.test(f.name||'')){toast('اختر ملف PDF');return}(S.rdPend=S.rdPend||{})[k]={file:f,name:f.name,size:f.size};rdPendShow(k)});
+{const _s=rdBSave;rdBSave=function(){const R=rdSt(),F=S.rdF||{},ids=new Set(R.b.map(b=>b.id)),old=F.id?Object.assign({},(rdB(F.id)||{}).src||{}):{},P=S.rdPend||{};
+ const r=_s.apply(this,arguments);try{const b=F.id?rdB(F.id):R.b.find(x=>!ids.has(x.id));if(!b)return r;b.src=b.src||{};
+  ['gid','gaid'].forEach(k=>{if(old[k]&&!b.src[k])b.src[k]=old[k]});
+  const go=async()=>{for(const k of ['pdf','aud']){const p=P[k];if(!p)continue;if(p.file)await rdAddFile(b.id,k,p.file);else if(p.gid)await rdDriveGet(b.id,k,p.gid,p.name,p.size,p.url)}};
+  if(P.pdf||P.aud)go().catch(e=>toast('تعذّر حفظ الملف: '+(e.message||e)));S.rdPend={};prefsSave()}catch(e){}return r}}
 /* v2.78: ترتيب صفحات «التعلّم الذاتي» بالأهمية، وإظهار القراءة في لوحة القسم، وربط القراءة بالمكتبة والفوائد (طلب يحيى 26 ديسمبر). */
 /* 1) الترتيب: العادة اليومية أولاً، ثم مصادر التعلّم، ثم أدوات التثبيت، ثم القياس، ثم التعلّم عن التعلّم */
 const LN_ORDER=['rev','read','prog','cards','memo','lect','quiz','case','mast','lsci'];
