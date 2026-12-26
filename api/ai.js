@@ -766,6 +766,26 @@ const SUMORG_SYS = `أنت منسّق نصوص عربي. ستُعطى نص بط�
 - وضع الاقتباس الحرفي في سطر يبدأ بـ > .
 ممنوع منعاً باتاً: تغيير أي كلمة أو تصحيحها أو حذفها أو إضافة كلمة جديدة، أو إعادة الصياغة، أو الاختصار، أو إضافة عناوين من عندك، أو أي تعليق. كل كلمة في النص الأصلي يجب أن تبقى بحرفها مرة واحدة.
 أخرج النص المنظم بالماركداون فقط.`;
+function edpolishSys(o) {
+  const L = ['أنت محرر لغوي عربي متمكن. ستُعطى نص بطاقة في تطبيق شخصي لتقييد الفوائد والأفكار، مكتوباً بالماركداون. حافظ على مضمونه ومعناه وأفكاره كما هي: لا تضف معلومة أو مثالاً أو حكماً من عندك، ولا تحذف فكرة، ولا تعلّق عليه.', 'المطلوب:'];
+  if (o.proof) L.push('- التدقيق: صحّح الأخطاء الإملائية (الهمزات، والتاء المربوطة والهاء، والألف المقصورة والياء)، والأخطاء النحوية والصرفية، وعلامات الترقيم والمسافات.');
+  if (o.refine && !o.protect) L.push('- التنقيح: أصلح الركاكة والتكرار وضعف الربط بين الجمل، واختر اللفظ الأدق، بعبارة عربية فصيحة سلسة قريبة من أسلوب الكاتب وطول نصه. لا تحوّله إلى أسلوب إنشائي أو وعظي، ولا تطله.');
+  if (o.fmt) L.push('- التنسيق: قسّم النص إلى فقرات متصلة المعنى، واجعل المتتابع من الخطوات أو العناصر قائمة (- أو 1.)، وما هو عنوان أصلاً عنواناً فرعياً (## ). لا تضف عناوين من عندك.');
+  else L.push('أبقِ بنية الأسطر والفقرات والقوائم وعلامات الماركداون كما هي.');
+  if (o.protect) L.push('تنبيه: هذا نص منقول (آية أو حديث أو نص قانوني أو قول منسوب)، فلا تغيّر لفظاً منه ولا ترتيب كلماته. اقتصر على علامات الترقيم والمسافات والأخطاء الطباعية الظاهرة جداً.');
+  L.push('الرموز ⟦0⟧ و⟦1⟧ وأمثالها نصوص محمية: أبقِ كل رمز منها بحروفه في موضعه مرة واحدة.');
+  L.push('السطر الأخير الذي يبدأ بـ — توثيق للمصدر: أبقه كما هو.');
+  L.push('أعد JSON فقط بلا أي كلام قبله أو بعده: {"text":"النص بعد التعديل بالماركداون","changes":["وصف قصير جداً لأهم نوع من التعديلات، 5 على الأكثر"]}');
+  return L.join('\n');
+}
+async function edpolish(key, p) {
+  const text = String(p.text || '').slice(0, 20000);
+  if (text.trim().length < 3) return { status: 400, body: { error: 'النص قصير' } };
+  const o = { proof: !!p.proof && !p.lock, refine: !!p.refine && !p.lock, fmt: !!p.fmt, protect: !!p.protect || !!p.lock };
+  if (!o.proof && !o.refine && !o.fmt) return { status: 400, body: { error: 'لا خدمة مختارة' } };
+  const { text: out } = await claudeOnce(key, MAIN, edpolishSys(o), text, Math.min(14000, 1200 + Math.ceil(text.length * 1.4)));
+  return { status: 200, body: { text: String(out || '').replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim() } };
+}
 async function sumorg(key, p) {
   const text = String(p.text || '').slice(0, 40000);
   if (text.trim().length < 20) return { status: 400, body: { error: 'النص قصير' } };
@@ -1273,6 +1293,7 @@ module.exports = async (req, res) => {
     if (mode === 'studyplan') { const o = await studyplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'edpolish') { const o = await edpolish(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'sumorg') { const o = await sumorg(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'sumpro') { const o = await sumpro(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'meetx') { const o = await meetx(key, payload); return res.status(o.status).json(o.body); }

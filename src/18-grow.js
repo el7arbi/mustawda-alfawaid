@@ -27,7 +27,7 @@ function grSave(){const G=grSt();Object.keys(G.log).forEach(k=>{const L=G.log[k]
 function grHij(t){try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(new Date(t));return {d:+f.find(x=>x.type==='day').value,m:+f.find(x=>x.type==='month').value}}catch(e){return {d:0,m:0}}}
 function grHijAr(t){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long'}).format(new Date(t))}catch(e){return ''}}
 function grDue(x,t){const d=new Date(t||Date.now()),wd=d.getDay();if(x.created){const c=Date.parse(x.created);if(c&&grD(d.getTime())<grD(c))return false}if(x.archAt&&grD(d.getTime())>=x.archAt)return false;if(x.sc==='fri')return wd===5;if(x.sc==='mt')return wd===1||wd===4;if(x.sc==='bd'){const h=grHij(d);return h.d>=13&&h.d<=15}if(x.sc==='w')return (x.days||[]).includes(wd);return true}
-const grSpOn=t=>grSt().sp.filter(x=>x.on&&grDue(x,t));
+const grSpOn=t=>grSt().sp.filter(x=>x.on&&grDue(x,t)).concat(typeof msDeeds==='function'?msDeeds(t):[]);
 const grHabOn=t=>grSt().habits.filter(h=>(!h.arch||(h.archAt&&grD(t||Date.now())<h.archAt))&&grDue(h,t));
 const grSpDone=(x,L)=>x.kind==='cnt'?(+L.s[x.id]||0)>=(+x.tgt||1):!!L.s[x.id];
 /* حساب الإنجاز بأربع حالات (v2.48 بعد المراجعة): أُنجز، ولم يُنجز، وتخطٍّ مقصود، وغير مسجّل أو غير مستحق.
