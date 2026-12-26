@@ -182,3 +182,5 @@ Object.assign(A,{pl_skip:d=>{const P=plG().plan;P.skip=P.skip||{};if(P.skip[d.a]
 /* في اللوحة المبسّطة لا تظهر البطاقات، فهذا باب ثابت إلى الخطة */
 {const _d=grDash;grDash=function(){const h=_d();if(!grSimple())return h;const m='<div class="sec">🌱 النمو الشخصي</div>',i=h.indexOf(m);if(i<0)return h;const pc=plPct();
  return h.slice(0,i+m.length)+`<button class="card grcta plent" data-act="gr_sec" data-p="plan"><b>📘 الخطة الشخصية · ${pc.p}%</b><small>رؤيتك وقيمك ومجالات حياتك وأهدافها. اكتب ما يهمك الآن، واترك الباقي.</small></button>`+h.slice(i+m.length)}}
+/* v2.82: «الخطة الشخصية» في القائمة الجانبية بعد «لوحة اليوم» (اقتراح يحيى)، لأنها الوثيقة التي تجمع الرؤية والقيم والمجالات والأهداف والعادات */
+{const g=MENU.find(x=>x[0]==='النمو الشخصي');if(g&&!g[1].some(x=>x[1]==='plan'))g[1].splice(1,0,['gr','plan','📘','الخطة الشخصية'])}
