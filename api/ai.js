@@ -391,6 +391,87 @@ async function lsci(key, p) {
   return { status: 200, body: out };
 }
 
+// قراءاتي: كوتش القراءة، ونصائح القراءة المتجددة ببحث الويب
+const RD_EXPERT = `خبرتك: أنت كوتش قراءة ومشرف علمي، تعرف منهج «قراءة القراءة» لفهد الحمود (الاستكشاف قبل القراءة، وقراءة الدرس والضبط والتحصيل، والتأمل أثناء القراءة وبعد الفراغ، ومفاتيح النقد مع ألا يُقابَل الكلام بالمغاضبة ولا بالتصديق قبل البرهان، وتقديم كتب أهل الفن)، و«اقرأ وارقَ» لعلي العمران (النخل، والقراءة الناقدة، و«يوم للثقافة ويومان للتبحر»)، ومستويات أدلر الأربعة وأسئلته في القراءة التحليلية (عمّ يتحدث الكتاب كله؟ ماذا يقول بالتفصيل؟ هل هو صحيح كله أو بعضه؟ ما أهميته لي؟)، وعلوم التعلم: الاسترجاع والتوزيع (عاليا النفع)، والسؤال الذاتي، والشرح الذاتي، وقلة نفع التظليل وإعادة القراءة وحدهما.
+القارئ: يحيى، موجّه أسري وباحث في القانون والشريعة وعلم النفس. أغراض قراءته: تخصصية (الجزء الأكبر)، وشرعية، واستطلاعية، ومهارية، وتأليفية، واستكشافية. تعمل على ست مهارات: الفهم، والتذكر، والربط، والتحليل، والنقد، والتفكير.
+القواعد: خاطبه باسمه بالعربية الفصحى السهلة، بإيجاز ودفء دون مبالغة في المدح. لا تنسب إلى كتاب ما ليس في المقتطفات المعطاة، ولا تخترع اقتباساً أو رقم صفحة. إذا لم تكفِ المعطيات فقل ذلك واسأل.`;
+const RDCOACH_SYS = {
+  pre: `المهمة: قبل جلسة قراءة. اقترح تقنية واحدة تناسب غرض الكتاب وطريقته ومرحلته، ولماذا في جملة، وسؤالاً واحداً يقرأ ليجيب عنه. أجب بـ JSON فقط: {"tech":"...","why":"...","q":"..."}`,
+  post: `المهمة: بعد جلسة قراءة. اقرأ ما استرجعه القارئ من ذاكرته (إن وُجد) وقارنه بسؤاله قبل الجلسة. أعطه تعليقاً قصيراً على استرجاعه (ما أحسن فيه وما قد يكون فاته دون جزم)، ثم سؤال استرجاع واحداً، وسؤال ربط واحداً بما في فوائده الأخرى أو بعمله. أجب بـ JSON فقط: {"a":"...","rq":"...","lq":"..."}`,
+  disc: `المهمة: «ناقش الكتاب». حاور القارئ في الفكرة أو الفصل الذي يذكره، بأسئلة أدلر ومفاتيح النقد، ودعه يفكر: لا تلقِ محاضرة. ردّ في فقرة أو فقرتين ثم اختم بسؤال واحد يدفعه إلى التحليل أو النقد. أجب بـ JSON فقط: {"a":"...","q":"..."}`,
+  fin: `المهمة: القارئ أنهى الكتاب. اكتب ثلاثة أسئلة للتأمل بعد الفراغ (الخلاصة، وما أضافه له، وأين يستعمله)، ثم مسودة خلاصة للكتاب من فوائده المعطاة فقط في فقرة واحدة، ومقترحاً لما بعده (إعادة للرسوخ، أو كتاب في الفن نفسه من قائمة «أريد قراءته» إن وُجدت). أجب بـ JSON فقط: {"qs":["...","...","..."],"sum":"...","next":"..."}`,
+  week: `المهمة: المراجعة الأسبوعية للقراءة. انظر في الدقائق والصفحات والأيام وتوزيع الأغراض (نبّه برفق إن قلّت التخصصية عن النصف) والكتب المفتوحة. أجب بـ JSON فقط: {"a":"خلاصة الأسبوع في 3 جمل","wins":["..."],"care":"ما يحتاج عناية","next":["خطوة","خطوة"],"book":"الكتاب المقترح للأسبوع القادم ولماذا"}`
+};
+async function rdcoach(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const k = RDCOACH_SYS[p.k] ? p.k : 'pre';
+  const b = p.book || {};
+  const body = JSON.stringify({
+    book: { t: S(b.t, 160), aut: S(b.aut, 120), spec: S(b.spec, 60), sub: S(b.sub, 80), pur: S(b.pur, 30), meth: S(b.meth, 30), deg: S(b.deg, 20), pg: +b.pg || 0, cur: +b.cur || 0, nr: +b.nr || 1 },
+    ses: (Array.isArray(p.ses) ? p.ses : []).slice(0, 8).map(s => ({ d: S(s.d, 10), m: +s.m || 0, pp: +s.pp || 0, q: S(s.q, 300), rc: S(s.rc, 800) })),
+    fw: (Array.isArray(p.fw) ? p.fw : []).slice(0, 14).map(x => S(x, 600)),
+    q: S(p.q, 1200), rc: S(p.rc, 2000), pq: S(p.pq, 400),
+    h: (Array.isArray(p.h) ? p.h : []).slice(-8).map(x => ({ r: x.r === 'a' ? 'a' : 'u', t: S(x.t, 1200) })),
+    week: p.week ? { min: +p.week.min || 0, pages: +p.week.pages || 0, days: +p.week.days || 0, pur: p.week.pur && typeof p.week.pur === 'object' ? Object.fromEntries(Object.entries(p.week.pur).slice(0, 8).map(([a, v]) => [S(a, 20), +v || 0])) : {}, open: (Array.isArray(p.week.open) ? p.week.open : []).slice(0, 8).map(x => S(x, 140)), want: (Array.isArray(p.week.want) ? p.week.want : []).slice(0, 10).map(x => S(x, 140)) } : null,
+    want: (Array.isArray(p.want) ? p.want : []).slice(0, 10).map(x => S(x, 140))
+  });
+  const { text } = await claudeOnce(key, MAIN, RD_EXPERT + '\n\n' + RDCOACH_SYS[k], body, 1800);
+  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const A = v => (Array.isArray(v) ? v : []).map(x => S(x, 400)).filter(Boolean);
+  return { status: 200, body: { tech: S(j.tech, 200), why: S(j.why, 400), q: S(j.q, 500), a: S(j.a, 2000), rq: S(j.rq, 400), lq: S(j.lq, 400), qs: A(j.qs).slice(0, 4), sum: S(j.sum, 1500), next: Array.isArray(j.next) ? A(j.next).slice(0, 3) : S(j.next, 500), wins: A(j.wins).slice(0, 4), care: S(j.care, 400), book: S(j.book, 400) } };
+}
+const RDTIPS_SYS = `أنت باحث في القراءة وعلوم التعلم. ابحث في الويب عن نصائح عملية للقراءة النافعة: الفهم، والتذكر، والتركيز، والقراءة الناقدة، والتلخيص وتقييد الفوائد، وبناء عادة القراءة، والقراءة التخصصية. قدّم ما له أصل في دراسة محكّمة أو في كتاب معتبر أو موقع علمي أو تعليمي موثوق (جامعة، مجلة علمية، مؤسسة تعليمية). اختر من 5 إلى 7 نصائح غير موجودة في قائمة العناوين المستبعدة، ولكل نصيحة: عنوان في سطر، والنصيحة في جملتين بالعربية السهلة، ولماذا تنفع في جملة دون مبالغة، والمصدر (المؤلف أو الجهة، السنة)، ورابطه كما وجدته في البحث، ووسم من: الفهم، التذكر، التركيز، النقد، التقييد، العادة، التخصص. لا تكتب نصيحة لم تجد مصدرها فعلاً في نتائج البحث. أجب بـ JSON فقط: {"tips":[{"t":"...","tip":"...","why":"...","src":"...","url":"...","tag":"..."}]}`;
+async function rdtips(key, p) {
+  let messages = [{ role: 'user', content: 'العناوين المستبعدة (موجودة سابقاً):\n' + (p.have || []).slice(0, 80).map(x => '- ' + String(x).slice(0, 160)).join('\n') + '\n\nابحث الآن واكتب النصائح.' }];
+  const seen = new Set(); let final = '';
+  for (let turn = 0; turn < 4; turn++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MAIN, max_tokens: 3500, system: RDTIPS_SYS, messages, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 6 }] })
+    });
+    const j = await r.json();
+    if (!r.ok) return { status: 502, body: { error: (j.error && j.error.message) || 'upstream' } };
+    for (const b of j.content || []) if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(x => x.url && seen.add(x.url.replace(/[#?].*$/, '').replace(/\/$/, '')));
+    if (j.stop_reason === 'pause_turn') { messages = messages.concat([{ role: 'assistant', content: j.content }]); continue; }
+    final = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''); break;
+  }
+  let out = { tips: [] };
+  try { const m = String(final).match(/\{[\s\S]*\}/); if (m) out = JSON.parse(m[0]); } catch (e) {}
+  const nu = u => String(u || '').replace(/[#?].*$/, '').replace(/\/$/, '');
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  out.tips = (out.tips || []).filter(c => c && c.t && c.tip && c.url && seen.has(nu(c.url))).slice(0, 8).map(c => ({ t: S(c.t, 140), tip: S(c.tip, 500), why: S(c.why, 300), src: S(c.src, 200), url: S(c.url, 500), tag: S(c.tag, 20) }));
+  return { status: 200, body: out };
+}
+
+const RDABOUT_SYS = `أنت أمين مكتبة باحث. ستُعطى عنوان كتاب ومؤلفه (وقد يكون عربياً). ابحث في الويب عن الكتاب ومؤلفه في مصادر موثوقة: موقع الناشر، ومكتبات وطنية وجامعية، وقواعد بيانات الكتب (Google Books، WorldCat، Goodreads للبيانات الوصفية)، وموسوعات معتبرة، وتراجم أهل العلم المنشورة. ثم اكتب بالعربية:
+1) نبذة عن الكتاب في فقرة أو فقرتين: موضوعه، ومنهجه، وأبرز أبوابه، ولمن يُقرأ. لا تذكر إلا ما وجدته في النتائج.
+2) نبذة عن المؤلف في فقرة: اسمه، وتخصصه، وأبرز أعماله، ووفاته إن كان متوفى.
+3) قائمة المصادر التي اعتمدت عليها فعلاً، بعنوان كل صفحة ورابطها كما وجدته.
+إن لم تجد الكتاب يقيناً، أو اختلط عليك بكتاب آخر بالعنوان نفسه، فاترك الحقل فارغاً ولا تخمّن من العنوان. أجب بـ JSON فقط: {"sum":"...","aut":"...","srcs":[{"t":"...","url":"..."}],"conf":"high|low"}`;
+async function rdabout(key, p) {
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  let messages = [{ role: 'user', content: `العنوان: ${S(p.t, 200)}\nالمؤلف: ${S(p.aut, 140) || 'غير معروف'}${p.pub ? '\nالناشر: ' + S(p.pub, 120) : ''}${p.spec ? '\nالتخصص: ' + S(p.spec, 60) : ''}` }];
+  const seen = new Set(); let final = '';
+  for (let turn = 0; turn < 4; turn++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MAIN, max_tokens: 2500, system: RDABOUT_SYS, messages, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 5 }] })
+    });
+    const j = await r.json();
+    if (!r.ok) return { status: 502, body: { error: (j.error && j.error.message) || 'upstream' } };
+    for (const b of j.content || []) if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(x => x.url && seen.add(x.url.replace(/[#?].*$/, '').replace(/\/$/, '')));
+    if (j.stop_reason === 'pause_turn') { messages = messages.concat([{ role: 'assistant', content: j.content }]); continue; }
+    final = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''); break;
+  }
+  let o = {}; try { const m = String(final).match(/\{[\s\S]*\}/); if (m) o = JSON.parse(m[0]); } catch (e) {}
+  const nu = u => String(u || '').replace(/[#?].*$/, '').replace(/\/$/, '');
+  const srcs = (Array.isArray(o.srcs) ? o.srcs : []).filter(x => x && x.url && seen.has(nu(x.url))).slice(0, 6).map(x => ({ t: S(x.t, 160), url: S(x.url, 500) }));
+  if (!srcs.length) return { status: 200, body: { sum: '', aut: '', srcs: [], conf: 'none' } };
+  return { status: 200, body: { sum: S(o.sum, 2500), aut: S(o.aut, 1500), srcs, conf: o.conf === 'high' ? 'high' : 'low' } };
+}
+
 function userMsg(mode, p) {
   if (mode === 'classify' || mode === 'title' || mode === 'archive') return p.text;
   if (mode === 'ask') return `السؤال: ${String(p.q || '').slice(0, 600)}\n\nالمقتطفات:\n` + (p.items || []).slice(0, 24).map((x, k) => `[${k + 1}] ${x.h ? '(' + String(x.h).slice(0, 120) + ') ' : ''}${String(x.t || '').slice(0, 1200)}`).join('\n\n');
@@ -1124,7 +1205,8 @@ async function aucoach(key, p) {
   const body = JSON.stringify({ q: S(p.q, 600), projects: (Array.isArray(p.projects) ? p.projects : []).slice(0, 12).map(x => ({ p: S(x.p, 120), stage: S(x.stage, 30), notes: +x.notes || 0, plan: !!x.plan, chapters: (Array.isArray(x.chapters) ? x.chapters : []).slice(0, 20).map(c => S(c, 120)) })), cur: S(p.cur, 120),
     days: (Array.isArray(p.days) ? p.days : []).slice(0, 14).map(d => ({ d: S(d.d, 10), m: +d.m || 0, w: +d.w || 0 })), target: +p.target || 0, week: { w: +(p.week || {}).w || 0, n: +(p.week || {}).n || 0 },
     bal: { eps: +(p.bal || {}).eps || 0, fw: +(p.bal || {}).fw || 0, words: +(p.bal || {}).words || 0, notes: +(p.bal || {}).notes || 0, prevWords: +(p.bal || {}).prevWords || 0, prevCons: +(p.bal || {}).prevCons || 0 } });
-  const { text } = await claudeOnce(key, DEEP, AU_EXPERT + '\n\n' + AUCOACH_SYS, body, 3500);
+  const rdl = p.rd && typeof p.rd === 'object' ? '\n\nقراءته التأليفية في آخر 7 أيام (كتب مربوطة بمشاريعه): ' + JSON.stringify({ min: +p.rd.min || 0, books: (Array.isArray(p.rd.books) ? p.rd.books : []).slice(0, 8).map(x => S(x, 140)) }) + '\nاحسبها من «جمع المادة» لا من الكتابة، ونبّه برفق إن طغت على الكتابة.' : '';
+  const { text } = await claudeOnce(key, DEEP, AU_EXPERT + '\n\n' + AUCOACH_SYS, body + rdl, 3500);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   const A = v => (Array.isArray(v) ? v : []).map(x => S(x, 300)).filter(Boolean);
   return { status: 200, body: { a: S(j.a, 1500), summary: S(j.summary, 700), wins: A(j.wins).slice(0, 4), concern: S(j.concern, 400), next: A(j.next).slice(0, 3), skill: S(j.skill, 200) } };
@@ -1293,6 +1375,9 @@ module.exports = async (req, res) => {
     if (mode === 'studyplan') { const o = await studyplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'rdcoach') { const o = await rdcoach(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'rdabout') { const o = await rdabout(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'rdtips') { const o = await rdtips(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'edpolish') { const o = await edpolish(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'sumorg') { const o = await sumorg(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'sumpro') { const o = await sumpro(key, payload); return res.status(o.status).json(o.body); }

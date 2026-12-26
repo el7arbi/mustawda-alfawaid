@@ -1830,6 +1830,183 @@ html[data-skin=ed] .eap,html[data-skin=ed] .earv{border-color:var(--ink)}
 .msrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.msrow:first-child{border-top:0}.msri{font-size:20px;width:28px;text-align:center}.msrt{flex:1;display:flex;flex-direction:column;line-height:1.5}.msrt small{font-size:11.5px;color:var(--muted)}.msrd{font-weight:700;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}.msrow.dn .msrd{color:var(--muted);font-weight:400}
 .msoff{display:flex;width:max-content}
 html[data-skin=ed] .msring{background:conic-gradient(var(--ink) var(--p),var(--soft) 0)}
+/* قراءاتي v2.75 */
+.rdcfgb{margin-inline-start:auto}
+.rdhero{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 14%,var(--surface)),var(--surface));overflow:hidden;position:relative}
+.rdhero:after{content:"";position:absolute;inset-inline-start:-40px;bottom:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--primary) 18%,transparent),transparent 70%);pointer-events:none}
+.rdhtx{min-width:0;position:relative;z-index:1}.rdhtx small{color:var(--muted);font-size:12px}.rdhtx h3{margin:4px 0 6px;font-size:19px;line-height:1.5}.rdhtx p{margin:0;font-size:13px;color:var(--muted)}
+.rdrings{display:flex;gap:10px;flex:none;position:relative;z-index:1}
+.rdring{--p:0%;width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--primary) var(--p),color-mix(in srgb,var(--line) 70%,transparent) 0);display:grid;place-items:center;flex:none}
+.rdring.big{width:84px;height:84px}
+.rdring>div{width:calc(100% - 12px);height:calc(100% - 12px);border-radius:50%;background:var(--surface);display:grid;place-content:center;text-align:center;line-height:1.15}
+.rdring b{font-size:15px}.rdring small{font-size:9.5px;color:var(--muted);max-width:62px}
+.rdlive{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid color-mix(in srgb,var(--primary) 40%,var(--line));font:inherit;color:inherit;cursor:pointer}
+.rdlive b{flex:1;font-size:14px}.rdlive [data-rdclk]{font-variant-numeric:tabular-nums;font-weight:700;color:var(--primary)}
+.rdpulse{width:10px;height:10px;border-radius:50%;background:var(--primary);flex:none;animation:rdpu 1.4s infinite}
+@keyframes rdpu{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.rdnows{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px}
+.rdnow{flex:0 0 min(88%,420px);scroll-snap-align:start;display:flex;gap:14px;padding:14px;border-radius:var(--r,18px);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow,none)}
+.rdnows .rdnow:only-child{flex-basis:100%}
+.rdnowc{padding:0;border:0;background:none;cursor:pointer;flex:none}
+.rdnowt{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.rdnowt>b{font-size:16px;line-height:1.45;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rdnowt>small{color:var(--muted);font-size:12.5px}
+.rdnowb{display:flex;gap:8px;margin-top:auto;padding-top:8px}.rdnowb .btn{flex:1;padding-inline:8px;white-space:nowrap;font-size:14px}
+.rdpl{align-self:flex-start;font-size:11px;padding:2px 8px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);font-weight:600}
+.rdbar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--line) 80%,transparent);overflow:hidden;margin-top:6px}
+.rdbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--primary),color-mix(in srgb,var(--primary) 60%,var(--accent,var(--primary))))}
+.rdbar.big{height:10px;margin:0}
+.rdmeta{font-size:11.5px;color:var(--muted)}
+/* الغلاف */
+.rdcov{display:block;width:74px;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;position:relative;box-shadow:0 6px 16px -6px rgba(0,0,0,.35),inset 3px 0 0 rgba(0,0,0,.12);background:var(--soft);flex:none}
+.rdcov img{width:100%;height:100%;object-fit:cover;display:block}
+.rdcov.lg{width:92px}.rdcov.xl{width:118px}.rdcov.sm{width:46px}
+.rdcov:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.18),transparent 9%,transparent 92%,rgba(0,0,0,.08));pointer-events:none}
+.rdgc{background:linear-gradient(160deg,hsl(var(--h) 42% 40%),hsl(calc(var(--h) + 28) 46% 26%));color:#fff;padding:9px 8px 8px 10px;display:flex;flex-direction:column;gap:4px}
+.rdgc i{font-style:normal;font-size:14px;opacity:.9}.rdgc b{font-size:11.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.rdgc small{margin-top:auto;font-size:9px;opacity:.8;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rdcov.sm.rdgc b,.rdcov.sm.rdgc small{display:none}.rdcov.sm.rdgc{align-items:center;justify-content:center}
+.rdcov.xl.rdgc b{font-size:14px}
+/* البلاطات */
+.rdtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.rdtile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font:inherit;color:inherit;text-align:center}
+.rdtile>span{font-size:17px}.rdtile b{font-size:15px;font-variant-numeric:tabular-nums}.rdtile small{font-size:10.5px;color:var(--muted);line-height:1.3}
+button.rdtile[data-act]{cursor:pointer}
+/* الأسبوع */
+.rdwh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}.rdwh small{color:var(--muted);font-size:12px}
+.rdbars{height:96px;display:flex;align-items:flex-end;gap:8px;position:relative;padding-bottom:18px}
+.rdbc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.rdbc i{display:block;width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:color-mix(in srgb,var(--primary) 55%,transparent);transition:height .4s}
+.rdbc.td i{background:var(--primary)}
+.rdbc small{position:absolute;bottom:-18px;font-size:10.5px;color:var(--muted)}.rdbc.td small{color:var(--ink);font-weight:700}
+.rdgoal{position:absolute;inset-inline:0;border-top:1.5px dashed color-mix(in srgb,var(--gold,#c9a227) 70%,transparent);pointer-events:none;margin-bottom:18px}
+.rdbal{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;margin:14px 0 8px}.rdbal i{display:block;min-width:4px}
+.rdleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted)}.rdleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:4px}
+.rdwarn{margin-top:10px;padding:8px 10px;border-radius:10px;font-size:12.5px;background:color-mix(in srgb,var(--gold,#c9a227) 14%,transparent)}
+/* النصيحة */
+.rdtip{position:relative;border-inline-start:4px solid var(--gold,#c9a227)}
+.rdtiph{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px}
+.rdtag{font-size:10.5px;padding:2px 8px;border-radius:99px;background:var(--soft)}
+.rdtip>b{display:block;font-size:15.5px;margin-bottom:4px}.rdtip p{margin:0 0 6px;line-height:1.85;font-size:14px}
+.rdtipf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.rdtipf small{font-size:11.5px;color:var(--muted)}.rdtipf a{color:inherit;text-decoration:underline}
+.rdtipf>span{display:flex;gap:6px;flex:none}.rdtipf .ib{width:32px;height:32px;font-size:18px}.rdtipu{width:100%;margin-top:10px}
+/* المنظومة */
+.rdsysg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.rdsysg button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:start;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg,transparent);font:inherit;color:inherit;cursor:pointer;min-width:0}
+.rdsysg button>span{grid-row:1/3;font-size:20px}.rdsysg b{font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rdsysg small{font-size:10.5px;color:var(--muted);line-height:1.3}
+.rdcoach>div:first-child{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.rdcoach small{color:var(--muted);font-size:12px}
+/* الرفوف */
+.rdtabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft);margin-bottom:8px;overflow-x:auto}
+.rdtabs button{flex:1;white-space:nowrap;border:0;background:none;padding:7px 8px;border-radius:9px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}
+.rdtabs button.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}.rdtabs small{opacity:.7;font-size:10.5px}
+.rdspecs{margin:0 0 8px}.rdsort{display:flex;align-items:center;gap:8px;margin-bottom:10px}.rdsort small{color:var(--muted);font-size:12px;flex:none}.rdsort .f{padding:6px 10px;font-size:13px}
+.rdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:16px 12px;margin-bottom:14px}
+.rdgi{display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;min-width:0;position:relative}
+.rdgi .rdcov{width:100%}
+.rdgi>b{font-size:12.5px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.rdgi>small{font-size:11px;color:var(--muted)}
+.rdgp{position:absolute;top:calc(100% * 0);inset-inline:6px;height:4px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden;margin-top:-10px}
+.rdgi .rdgp{position:relative;inset:auto;margin:-12px 6px 6px;z-index:1}.rdgp i{display:block;height:100%;background:#fff}
+.rdempty,.rdmiss,.rdban,.rdhm0,.rdab0{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer}
+.rdempty{flex-direction:column;text-align:center;border:1.5px dashed var(--line);padding:22px}.rdempty>span{font-size:34px}.rdempty small{color:var(--muted)}
+.rdmiss>span:first-child,.rdban>span:first-child,.rdhm0>span:first-child,.rdab0>span:first-child{font-size:24px}
+.rdmiss small,.rdban small,.rdhm0 small,.rdab0 small{display:block;color:var(--muted);font-size:12px}.rdban>span:nth-child(2),.rdhm0>span:nth-child(2){flex:1}
+/* الإنجازات */
+.rdachs{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.rdbdg{flex:0 0 68px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;position:relative;opacity:.55;filter:grayscale(1)}
+.rdbdg.ok{opacity:1;filter:none}
+.rdbdg i{font-style:normal;font-size:24px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:2px solid var(--line)}
+.rdbdg.ok i{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gold,#c9a227) 35%,var(--surface)),var(--surface));border-color:var(--gold,#c9a227)}
+.rdbdg small{font-size:10.5px;line-height:1.3}
+.rdbdg em{display:block;width:44px;height:3px;border-radius:9px;background:linear-gradient(90deg,var(--primary) var(--p),var(--line) 0)}
+.rdachg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.rdbdg.big{flex:none;padding:14px 10px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.rdbdg.big b{font-size:13.5px}.rdbdg.big em{width:80%}.rdbdg.big span{font-size:11px;color:var(--muted)}.rdbdg.big.ok span{color:var(--gold,#a07d10);font-weight:700}
+/* صفحة الكتاب */
+.rdbh{position:relative;overflow:hidden;display:flex;gap:16px;align-items:flex-end;padding:18px;background:linear-gradient(160deg,hsl(var(--h) 38% 34%),hsl(calc(var(--h) + 30) 40% 18%));color:#fff;border:0}
+.rdbhbg{position:absolute;inset:-20px;filter:blur(26px) saturate(1.2);opacity:.55;pointer-events:none}.rdbhbg img{width:100%;height:100%;object-fit:cover}
+.rdbh:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.45),rgba(0,0,0,.05));pointer-events:none;z-index:0}
+.rdbh>*{position:relative;z-index:1}.rdbh>.rdbhbg{position:absolute;z-index:0}
+.card.rdbh,html[data-skin] .card.rdbh{background:linear-gradient(160deg,hsl(var(--h) 38% 34%),hsl(calc(var(--h) + 30) 40% 18%));color:#fff;border:0}.rdbh .rdbht h3,html[data-skin] .rdbh .rdbht h3{color:#fff}.rdbh .rdbht p,html[data-skin] .rdbh .rdbht p{color:rgba(255,255,255,.85)}
+.rdbht{min-width:0;flex:1}.rdbht h3{margin:6px 0 2px;font-size:20px;line-height:1.45;color:#fff}.rdbht p{margin:0 0 8px;opacity:.85;font-size:13px}
+.rdst{font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.18)}
+.rdchips{display:flex;flex-wrap:wrap;gap:6px}.rdchips>span{font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff}
+.rdchips .rdpl{background:rgba(255,255,255,.92);color:var(--c)}
+.rdprog{display:flex;flex-direction:column;gap:8px}.rdprt{display:flex;align-items:baseline;gap:10px}.rdprt b{font-size:22px}.rdprt small{flex:1;color:var(--muted);font-size:12.5px}
+.rdacts{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}.rdacts .btn{flex:1;min-width:96px;white-space:nowrap}
+.rdmt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;font:inherit;color:inherit}.rdmt>span:not(.em){font-size:24px}.rdmt p{margin:4px 0 0;font-size:13.5px;line-height:1.8}
+.rdmt.sm{margin-top:10px;padding:10px;border-radius:12px;background:var(--soft)}.rdmt.sm p{margin:0;font-size:12.5px}
+.rdex .l{margin-top:8px}
+.rdsrcs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.rdsrcs>span,.rdsrcs>a{font-size:12.5px;padding:6px 12px;border-radius:99px;background:var(--soft);color:inherit;text-decoration:none}
+.rdsrcs a{border:1px solid color-mix(in srgb,var(--primary) 35%,var(--line))}
+.rdfw{padding:4px 12px}.rdfwi{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;cursor:pointer}
+.rdfwi:last-child{border-bottom:0}.rdfwi b{font-size:13.5px}.rdfwi small{font-size:12px;color:var(--muted);line-height:1.6}
+.rdfwe{font-size:13px;line-height:1.8}
+.rdlinks{display:flex;flex-direction:column;gap:8px}.rdlk{display:flex;align-items:center;gap:10px}.rdlk>span{flex:none;font-size:13px;width:108px}.rdlk .f{flex:1;padding:7px 10px;font-size:13px}
+.rdses{padding:4px 14px}.rdsr{padding:10px 0;border-bottom:1px solid var(--line)}.rdsr:last-child{border:0}.rdsr>span{display:flex;justify-content:space-between;gap:8px}.rdsr>span b{font-size:13px}.rdsr>span small{color:var(--muted);font-size:12px}
+.rdsr p{margin:6px 0 2px;font-size:13px;line-height:1.7}
+.rdstars{display:flex;gap:4px;margin:6px 0 12px}.rdstars button{border:0;background:none;font-size:26px;line-height:1;color:var(--line);cursor:pointer;padding:2px}
+.rdstars button.on{color:var(--gold,#d4a017)}.rdstars.v button{font-size:20px}.rdstars.v button.on{color:var(--primary)}
+.rdrefl small{display:block;color:var(--muted);font-size:11.5px;margin-top:6px}.rdrefl p,.rdrevt{margin:2px 0;font-size:13.5px;line-height:1.8}
+.rdfinb{width:100%;margin-bottom:12px}.rdhist{display:block;text-align:center;margin-bottom:12px}
+.rdab{padding:0;overflow:hidden}.rdabh{display:flex;align-items:center;gap:8px;width:100%;padding:12px 14px;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.rdabh b{flex:1}.rdabh small{color:var(--muted);font-size:11.5px}.rdabh .sech{transform:rotate(-90deg)}
+.rdabb{padding:0 14px 14px}.rdabb>small{display:block;color:var(--muted);font-size:11.5px;margin-top:6px}.rdabb p,.rdabx{margin:2px 0 6px;font-size:13.5px;line-height:1.85}
+.rdabx{padding:0 14px 12px;color:var(--muted);font-size:12.5px}
+.rdabs{display:flex;flex-direction:column;gap:4px;margin-top:6px}.rdabs a{font-size:12px;color:var(--muted);text-decoration:underline;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* الجلسة */
+.rdsh .rdshb{display:flex;gap:12px;align-items:center;margin-bottom:6px}.rdsh .rdshb small{display:block;color:var(--muted);font-size:12px}
+.rdseg{display:flex;gap:6px;flex-wrap:wrap}.rdseg label{flex:1;min-width:70px;position:relative;margin:0}.rdseg input,.rdpick input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;pointer-events:none;inset:0}
+.rdseg label>span{display:block;text-align:center;padding:8px 6px;border-radius:10px;border:1px solid var(--line);font-size:13px;cursor:pointer}
+.rdseg input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--primary-ink,#fff);font-weight:700}
+.rdpick{display:flex;flex-wrap:wrap;gap:6px}.rdpick label{position:relative;margin:0}
+.rdpick label>span{display:block;padding:7px 11px;border-radius:99px;border:1px solid var(--line);font-size:12.5px;cursor:pointer;--c:var(--primary)}
+.rdpick input:checked+span{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);font-weight:700}
+.rdtimer{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 16px}
+.rdtring{--p:0%;width:210px;height:210px;border-radius:50%;background:conic-gradient(var(--primary) var(--p),color-mix(in srgb,var(--line) 80%,transparent) 0);display:grid;place-items:center;transition:background .3s}
+.rdtring.br{background:conic-gradient(var(--gold,#c9a227) var(--p),color-mix(in srgb,var(--line) 80%,transparent) 0)}
+.rdtring>div{width:184px;height:184px;border-radius:50%;background:var(--surface);display:grid;place-content:center;text-align:center;gap:4px}
+.rdtring b{font-size:44px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:1px}.rdtring small{font-size:12.5px;color:var(--muted)}
+.rdtb{display:flex;gap:8px;width:100%}.rdtb .btn{flex:1}
+.rdpq{width:100%;padding:9px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.7;margin-top:8px}
+.rdsq{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.rdsq>b{font-size:13px}
+.rdsq button{display:flex;gap:10px;align-items:center;text-align:start;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font:inherit;color:inherit;cursor:pointer}
+.rdsq button i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:12px;flex:none}
+.rdsq button.on i{background:var(--primary);color:var(--primary-ink,#fff)}.rdsq button.on b{text-decoration:line-through;opacity:.7}.rdsq small{display:block;font-size:11.5px;color:var(--muted)}
+.rdsq button:disabled{opacity:.55}
+.rdco{margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--primary) 25%,var(--line));display:flex;flex-direction:column;gap:6px}
+.rdco p{margin:0;font-size:13.5px;line-height:1.8}.rdco b{font-size:13px;line-height:1.7}.rdco small{color:var(--muted);font-size:11.5px}
+/* الإضافة */
+.rdres{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.rdri{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font:inherit;color:inherit;text-align:start;cursor:pointer}
+.rdri img,.rdri>i{width:38px;height:56px;object-fit:cover;border-radius:3px;flex:none;background:var(--soft);display:grid;place-items:center;font-style:normal}
+.rdri b{display:block;font-size:13px}.rdri small{font-size:11.5px;color:var(--muted)}
+.rdcovf{display:flex;gap:12px;align-items:center;margin:12px 0 4px}.rdcovf>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.rdcovp{width:64px;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;background:var(--soft);display:grid;place-items:center;flex:none}.rdcovp img{width:100%;height:100%;object-fit:cover}.rdcovp i{font-style:normal;font-size:26px}
+.rdmr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.rdmr small{display:block;color:var(--muted);font-size:11.5px}.rdmr>span:last-child{display:flex;gap:6px;flex:none}
+.rdmr .btn{padding:6px 10px;font-size:12px}
+.rdcele{text-align:center;font-size:40px;margin-bottom:12px}.rdcele b{display:block;font-size:17px;margin-top:4px}.rdcele small,html[data-skin] .rdcele small{display:block;font-size:12px!important;line-height:1.6!important;font-family:inherit!important;color:var(--muted)}
+.rddisc .rdmsgs{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.rdmsg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.8;white-space:pre-wrap}
+.rdmsg.u{align-self:flex-start;background:var(--primary);color:var(--primary-ink,#fff);border-end-start-radius:4px}
+.rdmsg.a{align-self:flex-end;background:var(--soft);border-end-end-radius:4px}
+.rdwrep ul{margin:4px 0 10px;padding-inline-start:20px;font-size:13.5px;line-height:1.8}.rdwrep p{font-size:13.5px;line-height:1.85}
+/* بطاقة الرئيسية */
+.rdhm{display:flex;gap:12px;align-items:center}.rdhmc{padding:0;border:0;background:none;cursor:pointer;flex:none}
+.rdhmt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rdhmt>small{font-size:11.5px;color:var(--muted)}.rdhmt>b{font-size:14.5px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rdhmb{flex:none;min-width:52px;height:44px;border-radius:14px;font-variant-numeric:tabular-nums}
+/* تحرير وكُنّاشة: هدوء أحادي */
+html[data-skin=ed] .rdhero{background:var(--surface)}html[data-skin=ed] .rdhero:after{display:none}
+html[data-skin=ed] .rdring{background:conic-gradient(var(--ink) var(--p),var(--soft) 0)}
+html[data-skin=ed] .rdbar i{background:var(--ink)}html[data-skin=ed] .rdbc i{background:color-mix(in srgb,var(--ink) 35%,transparent)}html[data-skin=ed] .rdbc.td i{background:var(--ink)}
+html[data-skin=ed] .rdtring{background:conic-gradient(var(--ink) var(--p),var(--soft) 0)}
+html[data-skin=ink] .rdhero{background:linear-gradient(135deg,color-mix(in srgb,var(--rub,var(--primary)) 10%,var(--surface)),var(--surface))}
+.rdring,.rdtring,html[data-skin] .rdring,html[data-skin] .rdtring{background:none!important;position:relative}
+.rdring:before,.rdtring:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--rc,var(--primary)) var(--p),color-mix(in srgb,var(--line) 80%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+.rdtring:before{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px));mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px))}
+.rdtring.br{--rc:var(--gold,#c9a227)}
+html[data-skin=ed] .rdring,html[data-skin=ed] .rdtring{--rc:var(--ink)}
+.rdring>div,.rdtring>div{background:none!important;position:relative}
+.rdtb .btn{white-space:nowrap;font-size:14px;padding-inline:8px}
 </style>
 </head>
 <body>
@@ -4501,8 +4678,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.74';
+const APP_VER='2.75';
 const CHLOG=[
+['2.75','26 ديسمبر 2026','«قراءاتي»: واجهة للقراءة في «التعلّم والتذكّر» بكتبك وأغراضها الستة وطرقها الست، وجلسة قراءة بمؤقّت (25/5 و50/10 ومرن) وسؤال قبل القراءة واسترجاع بعدها وخطوات SQ3R، ومؤشرات الأسبوع وميزان الأغراض وهدف السنة، ورفّ الإنجازات، ونصيحة قراءة متجددة من المصادر، ونبذة عن الكتاب ومؤلفه، وكوتش القراءة (قبل الجلسة وبعدها، وناقش الكتاب، والتأمل بعد الفراغ، ومراجعة الأسبوع). وتُربط فوائد الكتب بالمراجعة المتباعدة وبطاقات أنكي، والكتاب بمشروع تأليف وبهدف شخصي، وتسجّل الجلسة عادة القراءة.'],
 ['2.74','26 ديسمبر 2026','مواسم الخيرات، والمساعد الذكي في بطاقة الفائدة',['بطاقة «🌙 مواسم الخيرات» في الجانب الروحي: عدّاد للأيام الباقية لأقرب موسم مع دليل فضله، وفي أثناء الموسم «اليوم كذا من كذا» وطاعاته الواردة تُضاف إلى «قُرباتك اليوم» ثم تختفي بعده','سطر تحت التاريخ في الرئيسية يذكر أقرب موسم أو اليوم منه، وتنبيه قبل الموسم بثلاثة أيام وليلة دخوله','المواسم: شعبان، ورمضان، والعشر الأواخر، وعيد الفطر، وستّ شوال، وعشر ذي الحجة، ويوم عرفة، والنحر والتشريق، والمحرّم، وتاسوعاء وعاشوراء، مع الأشهر الحرم والأيام البيض. النصوص طوبقت بالمكتبة الشاملة','المولد والإسراء والمعراج وليلة النصف من شعبان تُعرض تاريخاً فقط دون عبادة مقترحة','ضبط التاريخ يوماً قبل أو بعد تقويم أم القرى إذا اختلف ثبوت الشهر','خيار «🔒 نص محمي» في المساعد الذكي: لا يغيّر المساعد أي كلمة في البطاقة، ويُحفظ مع البطاقة','زر واحد «✨ المساعد الذكي» يجمع خدمات الذكاء في المحرر: دقّق اللغة، ونقّح الصياغة، ونسّق، واقترح عنواناً، وصنّف، وشكّل، ووثّق','تختار بمربعات الاختيار ثم «نفّذ»، ويُعلَّم الأنسب مسبقاً بحسب نوع البطاقة، ويتذكر اختيارك','التدقيق والتنقيح والتنسيق في طلب واحد، ويُعرض ما تغيّر ملوّناً قبل أن تعتمده أو تبقي نصك','النص المنقول (آية، حديث، نص قانوني) لا يُنقَّح لفظه، والآيات والأحاديث والاقتباسات داخل البطاقة محمية','عصا العنوان باقية بجانب خانة العنوان، و«اكتب لي بطاقة على نمط هذا المجلد» للبطاقة الفارغة']],
 ['2.73','26 ديسمبر 2026','البرامج التعليمية: المحاضر والقناة، وغلاف يصممه الذكاء',['في إضافة برنامج «مزيد من التفاصيل» مطوي: المحاضر أو الضيف أو المتحدث، والبودكاست أو القناة أو قائمة التشغيل. يملؤهما الذكاء عند «اجلب الحلقات»، ويبقى التعديل بيدك.','قائمة البرامج: اسم البرنامج أولاً، وتحته المحاضر أو الضيف والقناة. وكذلك في رأس صفحة البرنامج.','الغلاف: إن لم يأتِ من المصدر ولم ترفع صورة، يصمّم Claude غلافاً فنياً من موضوع البرنامج بألوان تخصصه عند الحفظ. وزر «✨ صمّم غلافاً» يعيد التصميم متى شئت، بأربعة أساليب: تجريدي هندسي، وزخرفة إسلامية، ورسم خطي رمزي، وهادئ بسيط.']],
 ['2.72','26 ديسمبر 2026','ركن التأليف بسبعة أنواع للكتابة، واسم البرنامج وتخصصه بالذكاء',['أدوات المشروع كلها في صفحة المشروع: الخطة والمادة والمسودة والمراجعة، ومعها «فحص الأسلوب» و«خطة الإنجاز» و«أنا عالق». ولوحة الكوتش تدلّك على مشروعك الحالي بزر واحد.','عدّاد كتابة واحد يجمع جلسات الكوتش وجلسات الرسالة في صفحة الدكتوراه بالدقائق والكلمات، ويظهر في الكوتش وفي لوحة الدكتوراه.','لكل مشروع نوع كتابة من سبعة اعتمدتها: العلمية المحكّمة، والتعليمية التأصيلية، والوعظية، والتربوية الإرشادية، والمهارية التطبيقية، والقصصية والروائية، والمقالة، مع نوع مساعد اختياري.','تنبيهات الأسلوب على معايير النوع تظهر أثناء جلسة الكتابة وفي «فحص الأسلوب»، والفحص على جهازك لا يُرسل النص. والمراجعة الأعمق بالذكاء تراجع على معايير النوع عند طلبك.','نصائح «زاد الكاتب» صارت بحسب نوع مشروعك ومن مصادرها الموثّقة، ولكل نوع درس قصير بسماته وتنبيهاته وتمرينه.','في إضافة برنامج تعليمي: بعد «اجلب الحلقات» يختار الذكاء التخصص من عناوين الحلقات وتبقى قادراً على تغييره، وإن تركت الاسم فارغاً اختار له اسماً عند الحفظ.','خمسة تخصصات جديدة في التعلّم الذاتي: فكري، واجتماعي، وتاريخي، وسياسي، ووثائقي.']],
@@ -13653,5 +13831,397 @@ Object.assign(A,{
  ms_cfg:()=>{const C=msCfg(),a=$('#ms_home'),b=$('#ms_push');if(a)C.home=a.checked;if(b)C.push=b.checked;prefsSave();render()}
 });
 document.addEventListener('change',e=>{const id=e.target&&e.target.id;if(id==='ms_home'||id==='ms_push')A.ms_cfg()});
+/* «قراءاتي» (v2.75): واجهة القراءة الذاتية — الكتب بأغراضها وطرقها، والجلسات، والمؤشرات، والإنجازات، ونصائح متجددة،
+   مربوطة بالمراجعة المتباعدة والبطاقات والتأليف والنمو الشخصي. المرجع: مستند «أنواع القراءة في قراءاتي» المعتمد 26/12/2026 */
+const RD_PUR=[
+ ['tkh','🎓','تخصصية','تأصيل ثم تعمق ثم رسوخ في تخصصك: القانون، والإرشاد الأسري وعلم النفس، والمهني والإداري'],
+ ['shr','📿','شرعية','الفقه والعقيدة والتفسير وعلوم القرآن والقواعد الفقهية والأصولية'],
+ ['ist','🔭','استطلاعية','المعرفة والأفكار والفلسفة، ومهارات التعلم، وكتب المتعة النافعة'],
+ ['mhr','🛠','مهارية','إدارة الحياة وتنمية الذات ومهارات العرض وغيرها'],
+ ['tal','✍️','تأليفية','موضوعات أبحاثك ومشاريع تأليفك'],
+ ['kas','🔎','استكشافية','تعرف محتوى الكتاب ومستواه ومناسبته لك دون قراءته كاملاً، أو تقتنيه مرجعاً']];
+const RD_METH=[
+ ['kash','🔎','استكشافية','تصفّح العنوان والمقدمة والفهرس والخاتمة في دقائق','تصفّح العنوان والمقدمة والفهرس والخاتمة في دقائق لا تعدو الخمس، ثم أجب عن أسئلة الاستكشاف الأربعة وقرّر أي قراءة يستحق الكتاب.'],
+ ['dars','📝','درس وتحصيل','قراءة متأنية بالضبط والتلخيص والمراجعة','اقرأ متأنياً، وقيّد فوائد كل فصل، واسترجع في آخر الجلسة دون النظر في الكتاب. وجرّب الجلسة الموجّهة SQ3R.'],
+ ['ntq','🎯','انتقائية','أبواب أو فصول بعينها','حدّد المسألة أو الباب قبل أن تفتح الكتاب، وابدأ من الفهرس، ولا تُلزم نفسك بما سواه.'],
+ ['sr3','⚡','سريعة','لالتقاط النافع','التقط النافع وقيّده، ولا تقف عند كل جملة. السرعة هنا للتصفح لا للتأصيل.'],
+ ['tam','💭','تأملية ناقدة','التأمل في الأفكار ونقدها بآدابه','قف عند الفكرة واسأل: ماذا يقول؟ هل هو صحيح كله أو بعضه؟ ما أهميته لي؟ ولا تقابل الكلام بالمغاضبة ولا بالتصديق قبل البرهان.'],
+ ['nkh','✂️','النخل','تقييد كل فائدة من الكتاب','قيّد كل فائدة برقم صفحتها حين تمرّ بك، فزر «＋ فائدة» حاضر في كل جلسة.']];
+const RD_DEG=['تأصيل','تعمّق','رسوخ'];
+const RD_ST=[['now','أقرأ الآن'],['want','أريد قراءته'],['done','أنهيته'],['drop','توقفت']];
+const RD_COL={tkh:'#3a7ca5',shr:'#2f8f62',ist:'#c28a2a',mhr:'#8a5cc2',tal:'#c45a3c',kas:'#6f8199'};
+const RD_EXQ=[['fan','ما فنّه وموضوعه؟'],['fit','هل يناسبني الآن؟'],['aut','من مؤلفه وما منهجه؟'],['dsv','أي قراءة يستحق؟']];
+const rdPur=k=>RD_PUR.find(x=>x[0]===k)||['','📘','بلا غرض',''],rdMth=k=>RD_METH.find(x=>x[0]===k)||null;
+function rdSpecPur(sp){sp=String(sp||'');if(/شريع|فقه|عقيد|تفسير/.test(sp))return 'shr';if(/مهار|تنمية/.test(sp))return 'mhr';if(/فلسف|فكر|اجتماع|تاريخ|سير/.test(sp))return 'ist';return 'tkh'}
+function rdSt(){PREFS.rd=PREFS.rd||{};const R=PREFS.rd;R.b=R.b||[];R.s=R.s||[];R.tips=R.tips||[];R.cfg=R.cfg||{};const D={dmin:30,yr:{},push:true,gap:2,hab:'',ygoal:''};for(const k in D)if(!(k in R.cfg))R.cfg[k]=D[k];
+ if(!R.mig&&S.items&&S.items.length>20)rdMig(R);return R}
+const rdB=id=>rdSt().b.find(b=>b.id===id),rdSesOf=id=>rdSt().s.filter(s=>s.b===id).sort((a,b)=>b.d-a.d);
+function rdSpecs(){const L=(PREFS.subs&&PREFS.subs[LP_LIB+'|'+LP_BKS])||[];const sp=L.filter(x=>!x.includes('>'));rdSt().b.forEach(b=>{if(b.spec&&!sp.includes(b.spec))sp.push(b.spec)});return sp}
+function rdTop(b){return (b.spec||'عام')+' > '+String(b.t||'').trim()}
+function rdItems(b){const t=b.top||rdTop(b);return S.items.filter(i=>!isVault(i)&&i.field===LP_LIB&&i.notebook===LP_BKS&&(i.topic===t||String(i.topic||'').startsWith(t+' >')))}
+function rdMig(R){const G={};S.items.forEach(i=>{if(i.field!==LP_LIB||i.notebook!==LP_BKS||!i.topic)return;const seg=String(i.topic).split('>').map(x=>x.trim()).filter(Boolean);if(seg.length<2)return;const k=seg[0]+' > '+seg[1];(G[k]=G[k]||{sp:seg[0],t:seg[1],L:[]}).L.push(i)});
+ Object.entries(G).forEach(([k,g])=>{if(R.b.some(b=>b.top===k))return;const r=(g.L.find(i=>i.ref&&i.ref.author)||{}).ref||{};const m=g.L.map(i=>(i.media||[]).find(x=>x.k==='img'&&x.p)).find(Boolean);
+  R.b.push({id:uid(),t:g.t,aut:r.author||'',spec:g.sp,sub:'',pur:rdSpecPur(g.sp),deg:'',meth:'',st:'done',pg:0,cur:0,cov:m?m.p:'',src:{p:1},rate:0,val:0,rev:'',nr:1,ex:{},top:k,add:Math.min(...g.L.map(i=>+i.created||Date.now())),fin:0,imp:1})});
+ R.mig=1;setTimeout(()=>prefsSave(),50)}
+/* المؤشرات */
+const rdDay=t=>ymd(t||Date.now());
+function rdDays(){const M={};rdSt().s.forEach(s=>{const d=s.day||rdDay(s.d);M[d]=(M[d]||0)+(+s.m||0)});return M}
+function rdStreak(){const M=rdDays();let n=0;for(let i=0;i<800;i++){const d=rdDay(Date.now()-i*DAY);if(M[d])n++;else if(i===0)continue;else break}return n}
+function rdBest(){const ks=Object.keys(rdDays()).sort();let b=0,c=0,prev=null;ks.forEach(k=>{const t=Date.parse(k+'T12:00:00');c=prev&&Math.round((t-prev)/DAY)===1?c+1:1;prev=t;b=Math.max(b,c)});return b}
+function rdWeek(off){off=off||0;const R=rdSt(),from=sod()-(6+off*7)*DAY,to=sod()+DAY-off*7*DAY;const L=R.s.filter(s=>s.d>=from&&s.d<to);const pur={};let min=0,pages=0;
+ L.forEach(s=>{const b=rdB(s.b);const m=+s.m||0;min+=m;pages+=Math.max(0,(+s.p2||0)-(+s.p1||0));const k=b?b.pur||'':'';if(k)pur[k]=(pur[k]||0)+m});
+ const bars=[...Array(7)].map((_,i)=>{const t=from+i*DAY,d=rdDay(t);return {d,t,m:L.filter(s=>(s.day||rdDay(s.d))===d).reduce((a,s)=>a+(+s.m||0),0)}});
+ return {min,pages,days:new Set(L.map(s=>s.day||rdDay(s.d))).size,pur,bars,n:L.length}}
+function rdYear(y){y=y||new Date().getFullYear();return rdSt().b.filter(b=>b.st==='done'&&b.fin&&new Date(b.fin).getFullYear()===y)}
+function rdPace(b){const L=rdSesOf(b.id).filter(s=>(+s.p2||0)>(+s.p1||0));const pg=L.reduce((a,s)=>a+(s.p2-s.p1),0),m=L.reduce((a,s)=>a+(+s.m||0),0);
+ const recent=rdSt().s.filter(s=>s.b===b.id&&s.d>Date.now()-14*DAY);const days=new Set(recent.map(s=>s.day||rdDay(s.d))).size;const rp=recent.reduce((a,s)=>a+Math.max(0,(+s.p2||0)-(+s.p1||0)),0);
+ return {pph:m?Math.round(pg*60/m):0,pdy:rp?rp/14:0,days}}
+function rdEta(b){if(!b.pg||b.cur>=b.pg)return '';const p=rdPace(b);if(!p.pdy)return '';const d=Math.ceil((b.pg-b.cur)/p.pdy);return d<=1?'تنهيه غداً على وتيرتك':d<60?'تنهيه في نحو '+d+' يوماً على وتيرتك':''}
+const rdPct=b=>b.st==='done'?100:b.pg?Math.min(100,Math.round((+b.cur||0)*100/b.pg)):0;
+const rdMinStr=m=>m>=60?(Math.floor(m/60)+' س'+(m%60?' '+m%60+' د':'')):(m+' د');
+/* الأغلفة */
+function rdHue(s){let h=0;String(s||'').split('').forEach(c=>{h=(h*31+c.charCodeAt(0))%360});return h}
+function rdCov(b,cls){const c=b.cov?lpCovImg(b.cov):'';if(c)return `<span class="rdcov ${cls||''}">${c}</span>`;const h=rdHue(b.spec||b.t);
+ return `<span class="rdcov rdgc ${cls||''}" style="--h:${h}"><i>${esc(rdPur(b.pur)[1])}</i><b>${esc(String(b.t||'').slice(0,46))}</b><small>${esc(String(b.aut||'').slice(0,30))}</small></span>`}
+/* الإنجازات */
+const RD_ACH=[
+ ['b1','📘','أول كتاب','أنهيت كتاباً',()=>rdSt().b.filter(b=>b.st==='done').length,1],
+ ['b5','📚','خمسة كتب','خمسة كتب منتهية',()=>rdSt().b.filter(b=>b.st==='done').length,5],
+ ['b12','🏛','اثنا عشر كتاباً','اثنا عشر كتاباً منتهياً',()=>rdSt().b.filter(b=>b.st==='done').length,12],
+ ['st7','🔥','أسبوع متصل','سبعة أيام قراءة متتالية',()=>rdBest(),7],
+ ['st30','⚡','شهر متصل','ثلاثون يوماً متتالية',()=>rdBest(),30],
+ ['h10','⏱','عشر ساعات','عشر ساعات في جلسات القراءة',()=>Math.floor(rdSt().s.reduce((a,s)=>a+(+s.m||0),0)/60),10],
+ ['h50','🕰','خمسون ساعة','خمسون ساعة قراءة',()=>Math.floor(rdSt().s.reduce((a,s)=>a+(+s.m||0),0)/60),50],
+ ['fw50','✍️','خمسون فائدة','خمسون فائدة من كتبك',()=>rdSt().b.reduce((a,b)=>a+rdItems(b).length,0),50],
+ ['sp3','🧭','ثلاثة تخصصات','قرأت في ثلاثة تخصصات',()=>new Set(rdSt().b.filter(b=>b.st!=='want').map(b=>b.spec)).size,3],
+ ['nr2','🔁','قراءة الرسوخ','أعدت كتاباً مؤسِّساً',()=>rdSt().b.filter(b=>(b.nr||1)>1).length,1],
+ ['shr','📿','الكتاب الشرعي','أنهيت كتاباً في القراءة الشرعية',()=>rdSt().b.filter(b=>b.st==='done'&&b.pur==='shr').length,1],
+ ['tal','🖋','مادة للتأليف','ربطت كتاباً بمشروع تأليف',()=>rdSt().b.filter(b=>b.auk).length,1]];
+function rdAch(){return RD_ACH.map(([id,ic2,t,d,f,n])=>{let v=0;try{v=f()}catch(e){}return {id,ic:ic2,t,d,v:Math.min(v,n),n,ok:v>=n}})}
+/* النصائح: بذور موثقة + ما يجلبه البحث */
+const RD_SEED=[
+ {id:'s1',t:'استرجع بدل أن تعيد القراءة',tip:'إذا انتهيت من فصل فأغلق الكتاب واكتب أهم ما بقي في ذهنك، ثم ارجع لتصحح. الاسترجاع يثبّت المعلومة أكثر من إعادة القراءة.',src:'Dunlosky et al., 2013؛ Adesope et al., 2017',url:'https://consensus.app/papers/details/w:963ffed7-eead-4f23-951d-0a4b16798b03/',tag:'التذكر'},
+ {id:'s2',t:'وزّع مراجعة الكتاب على أيام',tip:'مراجعة الفوائد على فترات متباعدة أنفع من مراجعتها دفعة واحدة، ولهذا تدخل فوائد كتبك «مراجعة اليوم».',src:'Mawson et al., 2025',url:'https://consensus.app/papers/details/w:d642f7a6-59ec-493a-9809-39b10cf828d6/',tag:'التذكر'},
+ {id:'s3',t:'اقرأ لتجيب عن سؤال',tip:'اكتب قبل الجلسة سؤالاً تريد جوابه، وأجب عنه في آخرها. توليد الأسئلة أثناء القراءة يحسّن الفهم.',src:'Joseph et al., 2015',url:'https://consensus.app/papers/details/w:5475d12f-3892-41b3-8de2-093ba09ecfa1/',tag:'الفهم'},
+ {id:'s4',t:'اشرح لنفسك: لماذا؟ وبماذا يرتبط؟',tip:'حين تمرّ بفكرة مهمة، اشرحها لنفسك بكلماتك واربطها بما تعرف. الشرح الذاتي يرفع الفهم العميق.',src:'Chi et al., 1994',url:'https://consensus.app/papers/details/w:b2e0969d-4c3e-4a6b-bb3f-ba8d8cc21d3a/',tag:'الفهم'},
+ {id:'s5',t:'التظليل وحده لا يكفي',tip:'التظليل والتلخيص وإعادة القراءة قليلة النفع إذا اقتصرت عليها. ظلّل ثم حوّل المظلَّل إلى سؤال تسترجعه.',src:'Dunlosky et al., 2013',url:'https://consensus.app/papers/details/w:963ffed7-eead-4f23-951d-0a4b16798b03/',tag:'التقييد'},
+ {id:'s6',t:'استكشف الكتاب قبل أن تقرأه',tip:'تصفّح العنوان والمقدمة والفهرس والخاتمة في دقائق، ثم قرّر أي قراءة يستحق الكتاب.',src:'فهد الحمود، «قراءة القراءة»',url:'',tag:'الفهم'},
+ {id:'s7',t:'اجعل معظم قراءتك في فنّك',tip:'علاج التشتت في القراءة أن تقضي معظمها في فن واحد، فتكون متخصصاً في مادة مثقفاً في الجملة.',src:'فهد الحمود، «قراءة القراءة»',url:'',tag:'التخصص'},
+ {id:'s8',t:'أعد الكتاب المؤسِّس',tip:'قراءة كتاب واحد ثلاث مرات غالباً أنفع من قراءة ثلاثة كتب في الموضوع نفسه. هذه درجة «الرسوخ».',src:'فهد الحمود، «قراءة القراءة»',url:'',tag:'التخصص'},
+ {id:'s9',t:'قيّد الفائدة الآن',tip:'لا تؤجل تقييد الفائدة على أمل العودة إلى الكتاب، فقد لا تعود. قيّدها برقم صفحتها حين تمرّ بك.',src:'فهد الحمود، «قراءة القراءة»',url:'',tag:'التقييد'},
+ {id:'s10',t:'التأمل بعد الفراغ هو الثمرة',tip:'إذا أنهيت الكتاب فاسأل نفسك: ما خلاصته؟ وما الذي أضافه لي؟ وأين أستعمله؟',src:'فهد الحمود، «قراءة القراءة»',url:'',tag:'النقد'},
+ {id:'s11',t:'لا تغضب ولا تصدّق قبل البرهان',tip:'في القراءة الناقدة افهم قول المؤلف قبل أن تحكم عليه، ولا تقابله بالمغاضبة ولا بالتسليم قبل الدليل.',src:'فهد الحمود ناقلاً عن ابن حزم، «قراءة القراءة»',url:'',tag:'النقد'},
+ {id:'s12',t:'الورق لكتب التأصيل',tip:'الفهم على الورق أفضل قليلاً في النصوص المعلوماتية، والفرق يقلّ إذا لم تحتج إلى التمرير.',src:'Delgado et al., 2018',url:'https://consensus.app/papers/details/w:79b5b2f4-41b5-4e46-8a11-9e6ee195ddcb/',tag:'التركيز'},
+ {id:'s13',t:'خذ فواصل منتظمة',tip:'الفواصل المنتظمة في جلسة طويلة حسّنت المزاج وقلّلت التعب في دراسة، ولم تجد أخرى فرقاً في الإنجاز. جرّب ما يناسبك: 25/5 أو 50/10 أو مرن.',src:'Biwer et al., 2023؛ Smits et al., 2025',url:'https://consensus.app/papers/details/w:4e31f394-8c71-4f5a-914d-77d052d987d0/',tag:'التركيز'},
+ {id:'s14',t:'يوم للثقافة ويومان للتبحر',tip:'اجعل الجزء الأكبر من وقتك للتأصيل والتعمق في فنّك، واترك للثقافة العامة نصيباً أقل منتظماً.',src:'علي العمران، «اقرأ وارقَ» (من ملخصك)',url:'',tag:'العادة'},
+ {id:'s15',t:'أسئلة أدلر الأربعة',tip:'عمّ يتحدث الكتاب كله؟ وماذا يقول بالتفصيل؟ وهل هو صحيح كله أو بعضه؟ وما أهميته لي؟',src:'Mortimer Adler, How to Read a Book (عرض fs.blog)',url:'https://fs.blog/how-to-read-a-book/',tag:'النقد'}];
+const rdTips=()=>(rdSt().tips||[]).concat(RD_SEED);
+function rdTipIdx(){const L=rdTips();if(S.rdTip==null){const n=Math.floor((sod()+4*3600e3)/DAY);S.rdTip=n%L.length}return ((S.rdTip%L.length)+L.length)%L.length}
+/* واجهة القسم */
+function rdRing(p,big,lab,sub){p=Math.max(0,Math.min(100,Math.round(p||0)));return `<div class="rdring ${big?'big':''}" style="--p:${p}%"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div></div>`}
+function rdNowCard(b){const p=rdPct(b),eta=rdEta(b),run=rdRunFor(b.id);
+ return `<div class="rdnow" style="--h:${rdHue(b.spec||b.t)}"><button class="rdnowc" data-act="rd_open" data-id="${b.id}">${rdCov(b,'lg')}</button>
+ <div class="rdnowt"><span class="rdpl" style="--c:${RD_COL[b.pur]||'#888'}">${rdPur(b.pur)[1]} ${rdPur(b.pur)[2]}${b.deg?' · '+esc(b.deg):''}</span>
+ <b data-act="rd_open" data-id="${b.id}">${esc(b.t)}</b><small>${esc(b.aut||'')}</small>
+ <div class="rdbar"><i style="width:${p}%"></i></div><small class="rdmeta">${b.pg?`ص ${+b.cur||0} من ${b.pg} · ${p}%`:'أضف عدد الصفحات لتتبّع التقدم'}${eta?' · '+eta:''}</small>
+ <div class="rdnowb">${run?`<button class="btn s" data-act="rd_ses" data-id="${b.id}">⏱ ${rdClk()} · تابع</button>`:`<button class="btn" data-act="rd_ses" data-id="${b.id}">▶ جلسة</button>`}<button class="btn g" data-act="rd_fw" data-id="${b.id}">＋ فائدة</button></div></div></div>`}
+function rdTile(ic2,v,l,act){return `<button class="rdtile" ${act||''}><span>${ic2}</span><b>${v}</b><small>${l}</small></button>`}
+function rdView(){const R=rdSt();if(S.rdB){const b=rdB(S.rdB);if(b)return rdBookView(b);S.rdB=null}
+ const W=rdWeek(),y=new Date().getFullYear(),yg=+R.cfg.yr[y]||0,yd=rdYear(y).length,now=R.b.filter(b=>b.st==='now'),st=rdStreak(),today=(rdDays()[rdDay()]||0),dm=+R.cfg.dmin||30;
+ const tot=Object.values(W.pur).reduce((a,v)=>a+v,0),tk=(W.pur.tkh||0),warn=tot>=60&&tk*2<tot;
+ const mx=Math.max(dm,...W.bars.map(x=>x.m));
+ const tip=rdTips()[rdTipIdx()];
+ const due=rdDue(),A_=rdAch(),ok=A_.filter(a=>a.ok).length;
+ return `<div class="sthd"><button class="ib" data-act="ln_sec" data-p="">${ic('chev')}</button><h2>📖 قراءاتي</h2><button class="ib rdcfgb" data-act="rd_cfg" aria-label="إعدادات القراءة">${ic('gear')}</button></div>
+ <div class="card rdhero"><div class="rdhtx"><small>${esc(nf({weekday:'long',day:'numeric',month:'long'}).format(new Date()))}</small><h3>${today?`قرأت اليوم ${rdMinStr(today)}`:now.length?'جلستك اليوم بانتظارك':'ابدأ رحلتك بكتاب'}</h3>
+ <p>${st>1?`🔥 ${st} أيام متتالية`:st===1?'🔥 بدأت سلسلتك':'لا سلسلة بعد'} · ${now.length} ${now.length===1?'كتاب مفتوح':'كتب مفتوحة'}</p></div>
+ <div class="rdrings">${rdRing(today*100/dm,1,today+'/'+dm,'دقيقة اليوم')}${rdRing(yg?yd*100/yg:0,0,yd+(yg?'/'+yg:''),'كتب '+y)}</div></div>
+ ${S.rdT&&S.rdT.bid&&rdB(S.rdT.bid)?`<button class="card rdlive" data-act="rd_ses" data-id="${S.rdT.bid}"><span class="rdpulse"></span><b>جلسة جارية: ${esc(rdB(S.rdT.bid).t)}</b><span data-rdclk>${rdClk()}</span></button>`:''}
+ ${now.length?`<div class="sec"><span>أقرأ الآن</span><a class="lnk" data-act="rd_add">＋ كتاب</a></div><div class="rdnows">${now.map(rdNowCard).join('')}</div>`:`<button class="card rdempty" data-act="rd_add"><span>📚</span><b>أضف الكتاب الذي تقرؤه الآن</b><small>ابحث عنه بالعنوان، فيُجلب غلافه وعدد صفحاته</small></button>`}
+ <div class="rdtiles">${rdTile('⏱',rdMinStr(W.min),'آخر 7 أيام')}${rdTile('📄',W.pages,'صفحة')}${rdTile('📅',W.days+'/7','أيام القراءة')}${rdTile('🏅',ok+'/'+A_.length,'إنجاز','data-act="rd_ach"')}</div>
+ <div class="card rdweek"><div class="rdwh"><b>أسبوعك</b><small>${W.n} ${W.n===1?'جلسة':'جلسات'}</small></div><div class="rdbars">${W.bars.map(x=>`<div class="rdbc ${x.d===rdDay()?'td':''}"><i style="height:${Math.max(x.m?6:2,Math.round(x.m*100/mx))}%" title="${x.m} د"></i><small>${esc(nf({weekday:'narrow'}).format(new Date(x.t)))}</small></div>`).join('')}<span class="rdgoal" style="bottom:${Math.round(dm*100/mx)}%"></span></div>
+ ${tot?`<div class="rdbal">${RD_PUR.filter(p=>W.pur[p[0]]).map(p=>`<i style="flex:${W.pur[p[0]]};background:${RD_COL[p[0]]}" title="${p[2]}"></i>`).join('')}</div><div class="rdleg">${RD_PUR.filter(p=>W.pur[p[0]]).map(p=>`<span><i style="background:${RD_COL[p[0]]}"></i>${p[1]} ${p[2]} ${Math.round(W.pur[p[0]]*100/tot)}%</span>`).join('')}</div>`:'<small class="muted">ميزان الأغراض يظهر بعد أول جلسة.</small>'}
+ ${warn?`<div class="rdwarn">⚖️ القراءة التخصصية هذا الأسبوع أقل من النصف. «يوم للثقافة ويومان للتبحر».</div>`:''}</div>
+ ${tip?`<div class="card rdtip"><div class="rdtiph"><span>💡 نصيحة القراءة</span><span class="rdtag">${esc(tip.tag||'')}</span></div><b>${esc(tip.t)}</b><p>${esc(tip.tip)}</p>${tip.why?`<small class="muted">${esc(tip.why)}</small>`:''}
+ <div class="rdtipf"><small>${tip.url?`<a href="${esc(tip.url)}" target="_blank" rel="noopener">${esc(tip.src||'المصدر')}</a>`:esc(tip.src||'')}</small><span><button class="ib" data-act="rd_tipn" data-d="-1" aria-label="السابقة">‹</button><button class="ib" data-act="rd_tipn" data-d="1" aria-label="التالية">›</button></span></div>
+ ${S.aiOn?`<button class="btn g w rdtipu" data-act="rd_tipsu" ${S.rdTipBusy?'disabled':''}>${S.rdTipBusy?'يبحث في المصادر…':'🔄 جدّد النصائح من المصادر'}</button>`:''}</div>`:''}
+ <div class="card rdsys"><b>🔗 منظومتك</b><div class="rdsysg">
+ <button data-act="tab" data-t="review"><span>🔁</span><b>${due.n}</b><small>فائدة من كتبك في المراجعة${due.d?` · ${due.d} مستحقة`:''}</small></button>
+ <button data-act="rd_cardsall"><span>🃏</span><b>${due.qa}</b><small>بطاقة أنكي من كتبك</small></button>
+ <button data-act="rd_tal"><span>✍️</span><b>${R.b.filter(b=>b.auk).length}</b><small>كتاب مربوط بالتأليف</small></button>
+ <button data-act="rd_grow"><span>🌱</span><b>${rdHab()?esc(rdHab().t).slice(0,18):'—'}</b><small>${rdHab()?'عادة القراءة تُسجَّل تلقائياً':'اربط عادة القراءة'}</small></button></div></div>
+ ${S.aiOn?`<div class="card rdcoach"><div><b>🧭 كوتش القراءة</b><small>يعرف كتبك وجلساتك وفوائدك، ويعمل على الفهم والتذكر والربط والتحليل والنقد والتفكير</small></div><div class="row" style="gap:8px"><button class="btn ai" style="flex:1" data-act="rd_week" ${S.rdWk?'disabled':''}>${S.rdWk?'يراجع أسبوعك…':'📋 مراجعة الأسبوع'}</button>${R.wrep?`<button class="btn g" data-act="rd_wrep">آخر مراجعة</button>`:''}</div></div>`:''}
+ ${rdShelves()}
+ <div class="card rdach"><div class="rdwh"><b>🏅 رفّ الإنجازات</b><a class="lnk" data-act="rd_ach">الكل</a></div><div class="rdachs">${A_.slice().sort((a,b)=>(b.ok-a.ok)||(b.v/b.n-a.v/a.n)).slice(0,6).map(a=>`<span class="rdbdg ${a.ok?'ok':''}" title="${esc(a.d)}"><i>${a.ic}</i><small>${esc(a.t)}</small>${a.ok?'':`<em style="--p:${Math.round(a.v*100/a.n)}%"></em>`}</span>`).join('')}</div></div>`}
+function rdShelves(){const R=rdSt(),tab=S.rdTab||'all',sp=S.rdSpec||'',so=S.rdSort||'new';
+ let L=R.b.filter(b=>(tab==='all'||b.st===tab)&&(!sp||b.spec===sp));
+ const cmp={new:(a,b)=>(b.fin||b.start||b.add||0)-(a.fin||a.start||a.add||0),rate:(a,b)=>(b.rate||0)-(a.rate||0),val:(a,b)=>(b.val||0)-(a.val||0),abc:(a,b)=>String(a.t).localeCompare(String(b.t),'ar'),pur:(a,b)=>RD_PUR.findIndex(p=>p[0]===a.pur)-RD_PUR.findIndex(p=>p[0]===b.pur),meth:(a,b)=>RD_METH.findIndex(p=>p[0]===a.meth)-RD_METH.findIndex(p=>p[0]===b.meth)}[so];if(cmp)L.sort(cmp);
+ const cnt=k=>R.b.filter(b=>(k==='all'||b.st===k)&&(!sp||b.spec===sp)).length,specs=rdSpecs();
+ const miss=rdMissing();
+ return `<div class="sec"><span>رفوفي</span><a class="lnk" data-act="rd_add">＋ أضف كتاباً</a></div>
+ <div class="rdtabs">${[['all','الكل']].concat(RD_ST).map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="rd_tab" data-k="${k}">${n} <small>${cnt(k)}</small></button>`).join('')}</div>
+ <div class="scroll rdspecs"><button class="chip ${!sp?'on':''}" data-act="rd_spec" data-k="">كل التخصصات</button>${specs.map(s=>{const n=R.b.filter(b=>b.spec===s).length;return n?`<button class="chip ${sp===s?'on':''}" data-act="rd_spec" data-k="${esc(s)}">${esc(s)} ${n}</button>`:''}).join('')}</div>
+ <div class="rdsort"><small>الترتيب</small><select id="rd_sort" class="f">${[['new','الأحدث'],['rate','تقييمي'],['val','القيمة العلمية'],['abc','أبجدياً'],['pur','نوع القراءة'],['meth','الطريقة']].map(([k,n])=>`<option value="${k}" ${so===k?'selected':''}>${n}</option>`).join('')}</select></div>
+ ${L.length?`<div class="rdgrid">${L.map(b=>`<button class="rdgi" data-act="rd_open" data-id="${b.id}">${rdCov(b)}${b.st==='now'?`<span class="rdgp"><i style="width:${rdPct(b)}%"></i></span>`:''}<b>${esc(b.t)}</b><small>${rdPur(b.pur)[1]}${b.rate?' '+'★'.repeat(b.rate):''}${(b.nr||1)>1?' · 🔁'+b.nr:''}</small></button>`).join('')}</div>`:`<div class="card muted" style="text-align:center">لا كتب في هذا الرف بعد</div>`}
+ ${miss.length?`<button class="card rdmiss" data-act="rd_miss"><span>📥</span><span><b>${miss.length} ${miss.length===1?'كتاب':'كتب'} في مكتبتك لم تُسجَّل في قراءاتي</b><small>${esc(miss.slice(0,3).map(m=>m.t).join('، '))}</small></span></button>`:''}`}
+function rdMissing(){const R=rdSt(),have=new Set(R.b.map(b=>b.top)),out={};S.items.forEach(i=>{if(i.field!==LP_LIB||i.notebook!==LP_BKS||!i.topic)return;const seg=String(i.topic).split('>').map(x=>x.trim()).filter(Boolean);if(seg.length<2)return;const k=seg[0]+' > '+seg[1];if(!have.has(k)&&!out[k])out[k]={k,sp:seg[0],t:seg[1]}});return Object.values(out)}
+function rdDue(){const R=rdSt(),E=eod();let n=0,d=0,qa=0;R.b.forEach(b=>rdItems(b).forEach(i=>{n++;if(i.srs==='review'&&i.next<=E||i.srs==='learn'||i.srs==='relearn')d++;qa+=(i.qa||[]).length}));return {n,d,qa}}
+function rdHab(){const R=rdSt(),G=grSt();return (R.cfg.hab&&G.habits.find(h=>h.id===R.cfg.hab&&!h.arch))||G.habits.find(h=>!h.arch&&/قراء|مطالع/.test(h.t||''))||null}
+/* صفحة الكتاب */
+function rdBookView(b){const p=rdPct(b),L=rdSesOf(b.id),I=rdItems(b),m=rdMth(b.meth),pu=rdPur(b.pur),mins=L.reduce((a,s)=>a+(+s.m||0),0),pc=rdPace(b),run=rdRunFor(b.id);
+ const au=b.auk?auProjects().find(x=>x.k===b.auk):null,G=grSt(),gl=b.goal?G.goals.find(g=>g.id===b.goal):null,E=eod(),due=I.filter(i=>i.srs==='review'&&i.next<=E).length,qa=I.reduce((a,i)=>a+(i.qa||[]).length,0);
+ const src=b.src||{},stN=(RD_ST.find(x=>x[0]===b.st)||[,''])[1];
+ return `<div class="sthd"><button class="ib" data-act="rd_back">${ic('chev')}</button><h2>📖 ${esc(String(b.t).slice(0,40))}</h2><button class="ib" data-act="rd_edit" data-id="${b.id}" aria-label="تعديل">${ic('edit')}</button></div>
+ <div class="card rdbh" style="--h:${rdHue(b.spec||b.t)};--c:${RD_COL[b.pur]||'#888'}"><div class="rdbhbg">${b.cov?lpCovImg(b.cov):''}</div>${rdCov(b,'xl')}
+ <div class="rdbht"><span class="rdst s-${b.st}">${esc(stN)}${(b.nr||1)>1?' · القراءة '+['','الأولى','الثانية','الثالثة','الرابعة','الخامسة'][Math.min(5,b.nr)]:''}</span><h3>${esc(b.t)}</h3><p>${esc(b.aut||'')}</p>
+ <div class="rdchips"><span>${esc(b.spec||'')}${b.sub?' › '+esc(b.sub):''}</span><span style="--c:${RD_COL[b.pur]||'#888'}" class="rdpl">${pu[1]} ${pu[2]}${b.deg?' · '+esc(b.deg):''}</span>${m?`<span>${m[1]} ${m[2]}</span>`:''}${b.rate?`<span>${'★'.repeat(b.rate)}</span>`:''}</div></div></div>
+ ${b.st!=='want'?`<div class="card rdprog"><div class="rdbar big"><i style="width:${p}%"></i></div><div class="rdprt"><b>${p}%</b><small>${b.pg?`ص ${+b.cur||0} من ${b.pg}`:'بلا عدد صفحات'}${rdEta(b)?' · '+rdEta(b):''}</small>${b.st==='now'?`<button class="lnk" data-act="rd_pg" data-id="${b.id}">سجّل صفحتك</button>`:''}</div></div>`:''}
+ <div class="rdacts">${b.st==='want'?`<button class="btn" data-act="rd_start" data-id="${b.id}">📖 ابدأ القراءة</button>`:b.st==='done'?`<button class="btn" data-act="rd_again" data-id="${b.id}">🔁 قراءة ${RD_DEG[2]}</button>`:`<button class="btn" data-act="rd_ses" data-id="${b.id}">${run?'⏱ '+rdClk()+' · تابع':'▶ جلسة'}</button>`}
+ <button class="btn g" data-act="rd_fw" data-id="${b.id}">＋ فائدة</button>${S.aiOn?`<button class="btn ai" data-act="rd_disc" data-id="${b.id}">💬 ناقش</button>`:''}</div>
+ ${rdAboutCard(b)}
+ ${m?`<div class="card rdmt"><span>${m[1]}</span><div><b>طريقتك: ${m[2]}</b><p>${esc(m[4])}</p>${b.meth==='dars'?`<small class="muted">في الجلسة تجد خطوات SQ3R: مسح، سؤال، قراءة، تسميع، مراجعة.</small>`:''}</div></div>`:`<button class="card rdmt" data-act="rd_edit" data-id="${b.id}"><span>🧭</span><div><b>اختر طريقة القراءة</b><p>من ست طرق، فيظهر لك ما يناسبها في الجلسة.</p></div></button>`}
+ ${b.st==='want'||b.meth==='kash'||b.pur==='kas'||Object.keys(b.ex||{}).length?`<div class="card rdex"><b>🔎 استكشاف الكتاب</b><small class="muted">أسئلة «فحص الكتاب» عند الحمود قبل أن تقرّر قراءته</small>${RD_EXQ.map(([k,q])=>`<label class="l">${q}</label><textarea class="f rdexi" data-k="${k}" rows="2">${esc((b.ex||{})[k]||'')}</textarea>`).join('')}<button class="btn g w" style="width:100%;margin-top:8px" data-act="rd_exsave" data-id="${b.id}">حفظ الاستكشاف</button></div>`:''}
+ <div class="rdtiles">${rdTile('⏱',rdMinStr(mins),'في '+L.length+' جلسة')}${rdTile('🚀',pc.pph||'—','صفحة في الساعة')}${rdTile('✍️',I.length,'فائدة')}${rdTile('🔁',due,'مستحقة للمراجعة')}</div>
+ <div class="card rdsrc"><b>📂 مصادر الكتاب</b><div class="rdsrcs">${src.p?'<span>📕 ورقي</span>':''}${src.eb?'<span>📱 إلكتروني</span>':''}${src.pdf?`<a href="${esc(src.pdf)}" target="_blank" rel="noopener">📄 افتح من درايف</a>`:''}${src.au?`<a href="${esc(src.au)}" target="_blank" rel="noopener">🎧 الكتاب الصوتي</a>`:''}${!src.p&&!src.eb&&!src.pdf&&!src.au?'<small class="muted">لم تُحدَّد مصادر بعد</small>':''}</div><small class="muted">قارئ PDF داخل التطبيق بأدوات التظليل في المرحلة الثانية.</small></div>
+ <div class="sec"><span>فوائد الكتاب (${I.length})</span>${I.length?`<a class="lnk" data-act="rd_lib" data-id="${b.id}">في المكتبة</a>`:''}</div>
+ ${I.length?`<div class="card rdfw">${I.slice().sort((a,b2)=>(b2.created||0)-(a.created||0)).slice(0,6).map(i=>`<button class="rdfwi" data-act="open" data-id="${i.id}"><b>${esc(String(i.title||itxt(i)).replace(/^\u200f/,'').slice(0,70))}</b><small>${esc(String(itxt(i)).slice(0,110))}</small></button>`).join('')}</div>
+ <div class="rdacts"><button class="btn g" data-act="rd_cards" data-id="${b.id}">🃏 ${qa?qa+' بطاقة · ولّد المزيد':'ولّد بطاقات أنكي'}</button><button class="btn g" data-act="tab" data-t="review">🔁 مراجعة اليوم</button></div>`:`<div class="card muted rdfwe">«إذا قرأت كتاباً فقيّد فوائده الآن». كل فائدة تُقيّدها هنا تدخل المراجعة المتباعدة تلقائياً.</div>`}
+ <div class="card rdlinks"><b>🔗 الربط</b>
+ <div class="rdlk"><span>✍️ مشروع تأليف</span><select class="f" id="rd_auk" data-id="${b.id}"><option value="">— بلا ربط —</option>${auProjects().map(x=>`<option value="${esc(x.k)}" ${b.auk===x.k?'selected':''}>${esc(x.p)}</option>`).join('')}</select></div>
+ ${au?`<button class="btn g w" style="width:100%" data-act="rd_aumat" data-id="${b.id}">أضف فوائده (${I.length}) إلى مادة «${esc(au.p)}»</button>`:''}
+ <div class="rdlk"><span>🎯 هدف شخصي</span><select class="f" id="rd_goal" data-id="${b.id}"><option value="">— بلا ربط —</option>${G.goals.filter(g=>!g.arch&&!g.done).map(g=>`<option value="${g.id}" ${b.goal===g.id?'selected':''}>${esc(g.t||'')}</option>`).join('')}</select></div>
+ ${gl?`<small class="muted">إنهاء الكتاب يُسجَّل خطوة منجزة في «${esc(gl.t||'')}».</small>`:''}</div>
+ ${L.length?`<div class="sec"><span>الجلسات</span></div><div class="card rdses">${L.slice(0,6).map(s=>`<div class="rdsr"><span><b>${esc(nf({weekday:'short',day:'numeric',month:'short'}).format(new Date(s.d)))}</b><small>${rdMinStr(+s.m||0)}${s.p2>s.p1?' · ص '+s.p1+'–'+s.p2:''}${s.mode&&s.mode!=='flex'?' · '+s.mode.replace('p','')+' د':''}</small></span>${s.rc?`<p>🧠 ${esc(String(s.rc).slice(0,160))}</p>`:''}${s.pq?`<small class="muted">❓ ${esc(String(s.pq).slice(0,100))}</small>`:''}</div>`).join('')}</div>`:''}
+ ${b.st==='done'?`<div class="card rdrev"><b>⭐ تقييمي</b><div class="rdstars">${[1,2,3,4,5].map(n=>`<button data-act="rd_rate" data-id="${b.id}" data-k="rate" data-n="${n}" class="${(b.rate||0)>=n?'on':''}">★</button>`).join('')}</div>
+ <b>🎓 القيمة العلمية</b><div class="rdstars v">${[1,2,3,4,5].map(n=>`<button data-act="rd_rate" data-id="${b.id}" data-k="val" data-n="${n}" class="${(b.val||0)>=n?'on':''}">◆</button>`).join('')}</div>
+ ${b.refl&&Object.values(b.refl).some(Boolean)?`<div class="rdrefl">${RD_FINQ.map(([k,q])=>b.refl[k]?`<small>${q}</small><p>${esc(b.refl[k])}</p>`:'').join('')}</div>`:''}${b.rev?`<p class="rdrevt">${esc(b.rev)}</p>`:''}<button class="btn g w" style="width:100%" data-act="rd_fin" data-id="${b.id}">${b.refl||b.rev?'تعديل التأمل والمراجعة':'✍️ التأمل بعد الفراغ'}</button></div>`:b.st==='now'?`<button class="btn g w rdfinb" data-act="rd_fin" data-id="${b.id}">🏁 أنهيت الكتاب</button>`:''}
+ ${(b.hist||[]).length?`<small class="muted rdhist">قراءات سابقة: ${b.hist.map(h=>(h.fin?esc(ymdAr(h.fin)):'')+(h.rate?' '+'★'.repeat(h.rate):'')).join(' · ')}</small>`:''}`}
+const RD_FINQ=[['sum','ما خلاصة الكتاب في سطرين؟'],['add','ما الذي أضافه لي؟'],['use','أين سأستعمله؟']];
+function rdAboutCard(b){const a=b.about;if(!a||!(a.sum||a.aut))return `<button class="card rdab0" data-act="rd_about" data-id="${b.id}"><span>📖</span><span><b>نبذة عن الكتاب ومؤلفه</b><small>${S.aiOn?'تُجلب من المصادر على الإنترنت، أو تكتبها بنفسك':'اكتبها بنفسك'}</small></span></button>`;
+ const op=S.rdAbOpen===b.id;return `<div class="card rdab"><button class="rdabh" data-act="rd_abt" data-id="${b.id}"><b>📖 نبذة عن الكتاب ومؤلفه</b><small>${a.man?'كتبتها بنفسك':'من '+(a.srcs||[]).length+' '+((a.srcs||[]).length===1?'مصدر':'مصادر')+(a.conf==='low'?' · تحقّق منها':'')}</small><span class="sech">${ic('chev')}</span></button>
+ ${op?`<div class="rdabb">${a.sum?`<small>عن الكتاب</small><p>${esc(a.sum)}</p>`:''}${a.aut?`<small>عن المؤلف</small><p>${esc(a.aut)}</p>`:''}${(a.srcs||[]).length?`<div class="rdabs">${a.srcs.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.t||x.url)}</a>`).join('')}</div>`:''}<div class="row" style="gap:8px;margin-top:8px"><button class="btn g" style="flex:1" data-act="rd_abed" data-id="${b.id}">✏️ تعديل</button>${S.aiOn?`<button class="btn g" style="flex:1" data-act="rd_about" data-id="${b.id}">🔄 اجلب من جديد</button>`:''}</div></div>`:`<p class="rdabx">${esc(String(a.sum||a.aut).slice(0,150))}…</p>`}</div>`}
+/* «قراءاتي»: الجلسة والمؤقّت، والإضافة والتعديل، والإنهاء، والكوتش، والنبذة، والربط بالمنظومة */
+try{S.rdT=JSON.parse(localStorage.getItem('rdT')||'null')}catch(e){S.rdT=null}
+function rdTSave(){try{localStorage.setItem('rdT',JSON.stringify(S.rdT||null))}catch(e){}}
+const RD_MODES=[['p25','25/5',25,5],['p50','50/10',50,10],['flex','مرن',0,0]];
+function rdEl(){const T=S.rdT;if(!T)return 0;return (T.acc||0)+(T.run?Date.now()-T.t0:0)}
+function rdWork(ms,mode){const M=RD_MODES.find(x=>x[0]===mode)||RD_MODES[2],min=ms/60000;if(!M[2])return min;const c=M[2]+M[3],f=Math.floor(min/c),pos=min-f*c;return f*M[2]+Math.min(pos,M[2])}
+function rdPhase(){const T=S.rdT;if(!T)return null;const M=RD_MODES.find(x=>x[0]===T.mode)||RD_MODES[2];if(!M[2])return {br:false,left:0,p:0};const min=rdEl()/60000,c=M[2]+M[3],pos=min%c;
+ return pos<M[2]?{br:false,left:M[2]-pos,p:pos*100/M[2]}:{br:true,left:c-pos,p:(pos-M[2])*100/M[3]}}
+const rdMMSS=m=>{const s=Math.max(0,Math.round(m*60));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function rdClk(){return rdMMSS(rdEl()/60000)}
+const rdRunFor=id=>!!(S.rdT&&S.rdT.bid===id);
+setInterval(()=>{const T=S.rdT;if(!T||!T.run)return;document.querySelectorAll('[data-rdclk]').forEach(e=>e.textContent=rdClk());const ph=rdPhase();
+ const pe=$('#rd_ph');if(pe&&T.run)pe.textContent=T.mode==='flex'?'قراءة مرنة':ph.br?'☕ استراحة · '+rdMMSS(ph.left):'📖 قراءة · تبقّى '+rdMMSS(ph.left);
+ const rg=$('#rd_ring');if(rg){rg.style.setProperty('--p',(T.mode==='flex'?(rdEl()/60000%60)*100/60:ph.p)+'%');rg.classList.toggle('br',!!ph.br)}
+ if(T.mode!=='flex'&&T.lastBr!==ph.br){T.lastBr=ph.br;rdTSave();toast(ph.br?'☕ وقت الاستراحة، أرح عينيك':'📖 عُد إلى القراءة');try{navigator.vibrate&&navigator.vibrate([220,120,220])}catch(e){}}},1000);
+function rdEnsureSub(b){PREFS.subs=PREFS.subs||{};const k=LP_LIB+'|'+LP_BKS,L=PREFS.subs[k]=PREFS.subs[k]||[];let ch=false;if(b.spec&&!L.includes(b.spec)){L.push(b.spec);ch=true}const t=b.top||rdTop(b);if(!L.includes(t)){L.push(t);ch=true}return ch}
+function rdCap(b,text){if(rdEnsureSub(b))prefsSave();sheetCapture(null,{field:LP_LIB,notebook:LP_BKS,topic:b.top||rdTop(b),text:text||'',type:'كتاب',ref:{author:b.aut||'',title:b.t||'',page:''}})}
+function rdMarkHab(){const h=rdHab();if(!h)return;const L=grLog(grD());if(L.h[h.id]!==1){L.h[h.id]=1;grSave()}}
+function rdGoalStep(b){const G=grSt(),R=rdSt();[...new Set([b.goal,R.cfg.ygoal].filter(Boolean))].forEach(gid=>{const g=G.goals.find(x=>x.id===gid);if(!g)return;g.steps=g.steps||[];const t='📘 أنهيت: '+b.t;if(!g.steps.some(x=>x.t===t))g.steps.push({t,done:true})});grSave()}
+function rdCoachBook(b){return {t:b.t,aut:b.aut,spec:b.spec,sub:b.sub,pur:rdPur(b.pur)[2],meth:(rdMth(b.meth)||[,,''])[2],deg:b.deg,pg:b.pg,cur:b.cur,nr:b.nr||1}}
+function rdCoachSes(b){return rdSesOf(b.id).slice(0,6).map(s=>({d:rdDay(s.d),m:s.m,pp:Math.max(0,(s.p2||0)-(s.p1||0)),q:s.pq||'',rc:s.rc||''}))}
+const rdCoachFw=b=>rdItems(b).slice(-14).map(i=>itxt(i));
+/* الجلسة */
+function sheetRdSes(id){const b=rdB(id);if(!b)return;const T=S.rdT,m=rdMth(b.meth);
+ if(T&&T.bid&&T.bid!==id&&rdB(T.bid)){openSheet(`<div class="hd"><h2>⏱ جلسة جارية</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card"><p>معك جلسة جارية في «${esc(rdB(T.bid).t)}» منذ ${rdClk()}.</p><button class="btn w" style="width:100%" data-act="rd_ses" data-id="${T.bid}">افتح تلك الجلسة</button></div>`);return}
+ const SQ=[['مسح','تصفّح العناوين والمقدمة والخلاصات'],['سؤال','حوّل العنوان إلى سؤال'],['قراءة','اقرأ لتجيب عنه'],['تسميع','قل الجواب بكلماتك دون النظر'],['مراجعة','راجع ما فاتك في آخر الجلسة']];
+ const sq=b.meth==='dars'?`<div class="rdsq"><b>🔁 SQ3R</b>${SQ.map(([n,d],k)=>`<button class="${T&&(T.sq||[])[k]?'on':''}" data-act="rd_sq" data-n="${k}" ${T?'':'disabled'}><i>${k+1}</i><span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div>`:'';
+ if(!T||T.bid!==id){const md=localStorage.getItem('rdMode')||'p25';
+  openSheet(`<div class="hd"><h2>▶ جلسة قراءة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+  <div class="card rdsh"><div class="rdshb">${rdCov(b,'sm')}<span><b>${esc(b.t)}</b><small>${b.pg?'ص '+(+b.cur||0)+' من '+b.pg:esc(b.aut||'')}</small></span></div>
+  <label class="l">وضع المؤقّت</label><div class="rdseg">${RD_MODES.map(([k,n])=>`<label><input type="radio" name="rd_mode" value="${k}" ${md===k?'checked':''}><span>${n}</span></label>`).join('')}</div>
+  <label class="l">❓ سؤالي قبل القراءة</label><textarea id="rd_pq" class="f" rows="2" placeholder="ما الذي تريد أن تعرفه من هذه الجلسة؟"></textarea>
+  ${S.aiOn?`<button class="btn ai w" style="width:100%;margin-top:6px" data-act="rd_pre" data-id="${id}">🧭 اقترح الكوتش تقنية وسؤالاً</button><div id="rd_pro"></div>`:''}
+  ${m?`<div class="rdmt sm"><span>${m[1]}</span><p>${esc(m[4])}</p></div>`:''}
+  <button class="btn w" style="width:100%;margin-top:12px" data-act="rd_go" data-id="${id}">▶ ابدأ</button></div>`);return}
+ const ph0=rdPhase();
+ openSheet(`<div class="hd"><h2>⏱ ${esc(String(b.t).slice(0,30))}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card rdtimer"><div id="rd_ring" class="rdtring ${ph0&&ph0.br?'br':''}" style="--p:${T.mode==='flex'?(rdEl()/60000%60)*100/60:(ph0?ph0.p:0)}%"><div><b data-rdclk>${rdClk()}</b><small id="rd_ph">${!T.run?'⏸ متوقف مؤقتاً':T.mode==='flex'?'قراءة مرنة':ph0.br?'☕ استراحة · '+rdMMSS(ph0.left):'📖 قراءة · تبقّى '+rdMMSS(ph0.left)}</small></div></div>
+ <div class="rdtb"><button class="btn ${T.run?'g':''}" data-act="rd_pause">${T.run?'⏸ إيقاف مؤقت':'▶ تابع'}</button><button class="btn" data-act="rd_end">⏹ إنهاء الجلسة</button></div>
+ <button class="btn g w" style="width:100%" data-act="rd_fw" data-id="${id}">＋ قيّد فائدة الآن</button>
+ ${T.pq?`<div class="rdpq">❓ ${esc(T.pq)}</div>`:''}${T.tech?`<div class="rdpq">🧭 ${esc(T.tech)}</div>`:''}</div>${sq}
+ <small class="muted" style="display:block;text-align:center">المؤقّت يعمل ولو أغلقت هذه النافذة، وتجده في «قراءاتي».</small>`)}
+function sheetRdEnd(){const T=S.rdT;if(!T)return;const b=rdB(T.bid);if(!b){S.rdT=null;rdTSave();return}const m=Math.max(1,Math.round(rdWork(rdEl(),T.mode)));
+ openSheet(`<div class="hd"><h2>🏁 ختام الجلسة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><div class="two"><div><label class="l">الدقائق</label><input id="rd_m" class="f" inputmode="numeric" value="${m}"></div><div><label class="l">من صفحة</label><input id="rd_p1" class="f" inputmode="numeric" value="${+b.cur||0}"></div></div>
+ <label class="l">وصلت إلى صفحة${b.pg?' (من '+b.pg+')':''}</label><input id="rd_p2" class="f" inputmode="numeric" placeholder="${+b.cur||0}">
+ ${T.pq?`<div class="rdpq">❓ سؤالك: ${esc(T.pq)}</div>`:''}
+ <label class="l">🧠 استرجع: اكتب أهم ما بقي في ذهنك دون النظر في الكتاب</label><textarea id="rd_rc" class="f" rows="5" placeholder="${T.pq?'وأجب عن سؤالك…':'ثلاث أفكار أو أكثر بكلماتك…'}"></textarea>
+ <small class="muted">الاسترجاع بعد القراءة من أقوى طرق التثبيت. ارجع بعد كتابته إلى الكتاب لتصحح.</small>
+ ${S.aiOn?`<button class="btn ai w" style="width:100%;margin-top:8px" data-act="rd_post">🧭 تعليق الكوتش على استرجاعي</button><div id="rd_po"></div>`:''}
+ <button class="btn w" style="width:100%;margin-top:12px" data-act="rd_save">حفظ الجلسة</button>
+ <button class="btn g w" style="width:100%;margin-top:8px" data-act="rd_save" data-fw="1">حفظ واجعل الاسترجاع فائدة</button>
+ <button class="lnk" style="display:block;margin:10px auto 0" data-act="rd_discard">تجاهل هذه الجلسة</button></div>`)}
+const rdNum=v=>+String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,'')||0;
+/* الإضافة والتعديل */
+function sheetRdEdit(id,pre){const R=rdSt(),b=id?rdB(id):Object.assign({st:'now',pur:'',meth:'',src:{p:1}},pre||{});if(id&&!b)return;S.rdF={id:id||'',cov:b.cov||''};S.rdRes=[];
+ const specs=rdSpecs(),sp=b.spec||specs[0]||'';
+ openSheet(`<div class="hd"><h2>${id?'تعديل الكتاب':'＋ كتاب جديد'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card">${id?'':`<label class="l">ابحث عن الكتاب</label><div class="row" style="gap:6px"><input id="rd_q" class="f" placeholder="العنوان أو المؤلف" value="${esc(b.t||'')}" style="flex:1"><button class="btn g" data-act="rd_srch">🔍</button></div><div id="rd_res" class="rdres"></div>`}
+ <div class="rdcovf"><span id="rd_covp" class="rdcovp">${b.cov?lpCovImg(b.cov):'<i>📘</i>'}</span><div><button type="button" class="btn g" data-act="rd_covup">⬆ صورة الغلاف</button><button type="button" class="lnk" data-act="rd_covrm" id="rd_covrm" style="${b.cov?'':'display:none'}">إزالة</button><small class="muted">تُجلب من البحث تلقائياً إن وُجدت</small></div></div><input type="file" id="rd_covf" accept="image/*" style="display:none">
+ <label class="l">العنوان</label><input id="rd_t" class="f" value="${esc(b.t||'')}">
+ <div class="two"><div><label class="l">المؤلف</label><input id="rd_au" class="f" value="${esc(b.aut||'')}"></div><div><label class="l">عدد الصفحات</label><input id="rd_pgs" class="f" inputmode="numeric" value="${b.pg||''}"></div></div>
+ <div class="two"><div><label class="l">التخصص</label><select id="rd_spec" class="f">${specs.map(s=>`<option ${s===sp?'selected':''}>${esc(s)}</option>`).join('')}<option value="__new">＋ تخصص جديد…</option></select><input id="rd_specn" class="f" placeholder="اسم التخصص الجديد" style="display:none;margin-top:6px"></div>
+ <div><label class="l">التصنيف الدقيق</label><input id="rd_sub" class="f" value="${esc(b.sub||'')}" placeholder="مثل: التنفيذ، الأحوال الشخصية"></div></div>
+ <label class="l">غرض القراءة</label><div class="rdpick">${RD_PUR.map(p=>`<label title="${esc(p[3])}"><input type="radio" name="rd_pur" value="${p[0]}" ${(b.pur||rdSpecPur(sp))===p[0]?'checked':''}><span style="--c:${RD_COL[p[0]]}">${p[1]} ${p[2]}</span></label>`).join('')}</div>
+ <div id="rd_degw" style="${['tkh','shr'].includes(b.pur||rdSpecPur(sp))?'':'display:none'}"><label class="l">الدرجة</label><div class="rdseg">${RD_DEG.map(d=>`<label><input type="radio" name="rd_deg" value="${d}" ${b.deg===d?'checked':''}><span>${d}</span></label>`).join('')}</div></div>
+ <label class="l">طريقة القراءة</label><div class="rdpick">${RD_METH.map(m=>`<label title="${esc(m[3])}"><input type="radio" name="rd_meth" value="${m[0]}" ${b.meth===m[0]?'checked':''}><span>${m[1]} ${m[2]}</span></label>`).join('')}</div>
+ <label class="l">الحالة</label><select id="rd_stt" class="f">${RD_ST.map(([k,n])=>`<option value="${k}" ${b.st===k?'selected':''}>${n}</option>`).join('')}</select>
+ <label class="l">المصادر</label><div class="rdseg"><label><input type="checkbox" id="rd_sp" ${(b.src||{}).p?'checked':''}><span>📕 ورقي</span></label><label><input type="checkbox" id="rd_se" ${(b.src||{}).eb?'checked':''}><span>📱 إلكتروني</span></label></div>
+ <input id="rd_pdf" class="f" style="margin-top:6px" placeholder="📄 رابط الكتاب في درايف (PDF)" value="${esc((b.src||{}).pdf||'')}"><input id="rd_aul" class="f" style="margin-top:6px" placeholder="🎧 رابط الكتاب الصوتي (اختياري)" value="${esc((b.src||{}).au||'')}">
+ <button class="btn w" style="width:100%;margin-top:14px" data-act="rd_bsave">${id?'حفظ':'أضف إلى قراءاتي'}</button>
+ ${id?`<button class="lnk" style="display:block;margin:12px auto 0;color:var(--danger)" data-act="rd_del" data-id="${id}">حذف الكتاب من قراءاتي (تبقى فوائده في المكتبة)</button>`:''}</div>`);
+ hydrate($('#sheet'));const f=$('#rd_covf');if(f)f.addEventListener('change',async()=>{const x=f.files&&f.files[0];f.value='';if(x)await rdCovUp(x)})}
+function rdCovSet(c){if(!S.rdF)return;S.rdF.cov=c||'';const v=$('#rd_covp');if(v){v.innerHTML=lpCovImg(c)||'<i>📘</i>';hydrate(v)}const r=$('#rd_covrm');if(r)r.style.display=c?'':'none'}
+async function rdCovUp(f){if(!sb||!user){toast('سجّل الدخول أولاً');return}toast('⬆ يرفع الغلاف…');try{const b=typeof compressImg==='function'?await compressImg(f):f;const path=`${user.id}/rd/cov-${uid()}.jpg`;
+ const {error}=await sb.storage.from('media').upload(path,b,{contentType:b.type||'image/jpeg',upsert:false});if(error)throw new Error(error.message);rdCovSet(path);toast('✓ رُفع الغلاف')}catch(e){toast('تعذّر رفع الصورة: '+(e.message||e))}}
+async function rdSearch(){const q=(($('#rd_q')||{}).value||'').trim();const el=$('#rd_res');if(!q||!el)return;el.innerHTML='<small class="muted">يبحث…</small>';let L=[];
+ try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=8&q='+encodeURIComponent(q));const j=await r.json();L=(j.items||[]).map(x=>{const v=x.volumeInfo||{};return {t:v.title+(v.subtitle?': '+v.subtitle:''),aut:(v.authors||[]).join('، '),pg:v.pageCount||0,cov:((v.imageLinks||{}).thumbnail||'').replace(/^http:/,'https:').replace('&edge=curl',''),pub:v.publisher||'',yr:(v.publishedDate||'').slice(0,4),desc:v.description||''}})}catch(e){}
+ if(!L.length){try{const r=await fetch('https://openlibrary.org/search.json?limit=8&q='+encodeURIComponent(q));const j=await r.json();L=(j.docs||[]).map(d=>({t:d.title,aut:(d.author_name||[]).join('، '),pg:d.number_of_pages_median||0,cov:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`:'',pub:(d.publisher||[])[0]||'',yr:d.first_publish_year||'',desc:''}))}catch(e){}}
+ S.rdRes=L;el.innerHTML=L.length?L.map((x,k)=>`<button class="rdri" data-act="rd_pick" data-k="${k}">${x.cov?`<img src="${esc(x.cov)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<i>📘</i>'}<span><b>${esc(x.t||'')}</b><small>${esc([x.aut,x.pub,x.yr,x.pg?x.pg+' ص':''].filter(Boolean).join(' · '))}</small></span></button>`).join('')+'<small class="muted">إن لم تجد كتابك فاكتب بياناته بنفسك.</small>':'<small class="muted">لم أجد نتائج، فاكتب البيانات بنفسك.</small>'}
+function rdBSave(){const F=S.rdF||{},R=rdSt();const t=($('#rd_t').value||'').trim();if(!t){toast('اكتب عنوان الكتاب');return}
+ let spec=$('#rd_spec').value;if(spec==='__new'){spec=($('#rd_specn').value||'').trim();if(!spec){toast('اكتب اسم التخصص الجديد');return}}
+ const v=n=>{const x=document.querySelector(`input[name=${n}]:checked`);return x?x.value:''};
+ let b=F.id?rdB(F.id):null;const isNew=!b;if(!b){b={id:uid(),add:Date.now(),nr:1,ex:{},rate:0,val:0,cur:0};R.b.push(b)}
+ const oldTop=b.top;Object.assign(b,{t,aut:($('#rd_au').value||'').trim(),pg:rdNum($('#rd_pgs').value),spec,sub:($('#rd_sub').value||'').trim(),pur:v('rd_pur'),deg:['tkh','shr'].includes(v('rd_pur'))?v('rd_deg'):'',meth:v('rd_meth'),st:$('#rd_stt').value,cov:F.cov||'',
+  src:{p:$('#rd_sp').checked?1:0,eb:$('#rd_se').checked?1:0,pdf:($('#rd_pdf').value||'').trim(),au:($('#rd_aul').value||'').trim()}});
+ if(F.desc&&!b.about)b.about={sum:'',aut:'',gdesc:F.desc.slice(0,2000),srcs:[],at:Date.now()};
+ b.top=rdTop(b);if(b.st==='now'&&!b.start)b.start=Date.now();if(b.st==='done'&&!b.fin)b.fin=Date.now();
+ if(oldTop&&oldTop!==b.top){let n=0;S.items.forEach(i=>{if(i.field===LP_LIB&&i.notebook===LP_BKS&&(i.topic===oldTop||String(i.topic||'').startsWith(oldTop+' >'))){i.topic=b.top+String(i.topic).slice(oldTop.length);n++}});if(n)save()}
+ rdEnsureSub(b);prefsSave();closeSheet();S.rdB=b.id;toast(isNew?'✓ أُضيف «'+t.slice(0,30)+'» إلى قراءاتي':'✓ حُفظ');render();window.scrollTo(0,0)}
+/* الإنهاء والتأمل */
+function sheetRdFin(id){const b=rdB(id);if(!b)return;S.rdFin={rate:b.rate||0,val:b.val||0};const rf=b.refl||{};
+ openSheet(`<div class="hd"><h2>🏁 ${b.st==='done'?'التأمل والمراجعة':'أنهيت الكتاب'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card rdfinc">${b.st!=='done'?`<div class="rdcele">🎉<b>${esc(b.t)}</b><small>«التأمل بعد الفراغ من الكتاب هو الثمرة الحقيقية»</small></div>`:''}
+ <b>⭐ تقييمي</b><div class="rdstars" id="rd_fs">${[1,2,3,4,5].map(n=>`<button data-act="rd_fst" data-k="rate" data-n="${n}" class="${S.rdFin.rate>=n?'on':''}">★</button>`).join('')}</div>
+ <b>🎓 قيمته العلمية</b><div class="rdstars v" id="rd_fv">${[1,2,3,4,5].map(n=>`<button data-act="rd_fst" data-k="val" data-n="${n}" class="${S.rdFin.val>=n?'on':''}">◆</button>`).join('')}</div>
+ ${RD_FINQ.map(([k,q])=>`<label class="l">${q}</label><textarea id="rd_f_${k}" class="f" rows="2">${esc(rf[k]||'')}</textarea>`).join('')}
+ <label class="l">مراجعتي النقدية (اختياري)</label><textarea id="rd_rev" class="f" rows="3" placeholder="ما أحسن فيه المؤلف، وما أخذته عليه">${esc(b.rev||'')}</textarea>
+ ${S.aiOn?`<button class="btn ai w" style="width:100%;margin-top:8px" data-act="rd_fincoach" data-id="${id}">🧭 أسئلة الكوتش وخلاصة مقترحة من فوائدك</button><div id="rd_fco"></div>`:''}
+ <button class="btn w" style="width:100%;margin-top:12px" data-act="rd_finsave" data-id="${id}">حفظ</button>
+ <button class="btn g w" style="width:100%;margin-top:8px" data-act="rd_finsave" data-id="${id}" data-fw="1">حفظ واجعل الخلاصة فائدة</button></div>`)}
+/* الكوتش */
+async function rdCoach(k,b,extra){return await aiJ('rdcoach',Object.assign({k,book:b?rdCoachBook(b):null,ses:b?rdCoachSes(b):[],fw:b?rdCoachFw(b):[],want:rdSt().b.filter(x=>x.st==='want').map(x=>x.t)},extra||{}))}
+function sheetRdDisc(id){const b=rdB(id);if(!b)return;const H=b.disc||[];
+ openSheet(`<div class="hd"><h2>💬 ناقش الكتاب</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card rddisc"><small class="muted">حاور الكوتش في فكرة أو فصل من «${esc(b.t)}». يسألك أسئلة أدلر ومفاتيح النقد ليدفعك إلى التحليل.</small>
+ <div class="rdmsgs">${H.length?H.map(m=>`<div class="rdmsg ${m.r}">${esc(m.t)}</div>`).join(''):'<div class="rdmsg a">ما الفكرة أو الفصل الذي تريد أن نتحاور فيه؟ اكتب ما فهمته منه بكلماتك.</div>'}</div>
+ <textarea id="rd_dq" class="f" rows="3" placeholder="اكتب فكرتك أو سؤالك…"></textarea><div class="row" style="gap:8px;margin-top:8px"><button class="btn ai" style="flex:1" data-act="rd_dsend" data-id="${id}">إرسال</button>${H.length?`<button class="btn g" data-act="rd_dclr" data-id="${id}">محادثة جديدة</button>`:''}</div></div>`);
+ const ms=$('.rdmsgs');if(ms)ms.scrollTop=ms.scrollHeight}
+function sheetRdWrep(){const r=rdSt().wrep;if(!r)return;openSheet(`<div class="hd"><h2>📋 مراجعة الأسبوع</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card rdwrep"><small class="muted">${esc(ymdAr(r.at))}</small><p>${esc(r.a||'')}</p>${(r.wins||[]).length?`<b>✅ أحسنت</b><ul>${r.wins.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${r.care?`<b>⚖️ يحتاج عناية</b><p>${esc(r.care)}</p>`:''}${(r.next||[]).length?`<b>👣 الخطوات</b><ul>${(Array.isArray(r.next)?r.next:[r.next]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${r.book?`<b>📘 للأسبوع القادم</b><p>${esc(r.book)}</p>`:''}</div>`)}
+/* النبذة */
+function sheetRdAbEd(id){const b=rdB(id);if(!b)return;const a=b.about||{};openSheet(`<div class="hd"><h2>📖 نبذة عن الكتاب</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><label class="l">عن الكتاب</label><textarea id="rd_abs" class="f" rows="6">${esc(a.sum||a.gdesc||'')}</textarea><label class="l">عن المؤلف</label><textarea id="rd_aba" class="f" rows="4">${esc(a.aut||'')}</textarea>
+ <button class="btn w" style="width:100%;margin-top:12px" data-act="rd_absave" data-id="${id}">حفظ</button></div>`)}
+/* الإعدادات والإنجازات */
+function sheetRdCfg(){const R=rdSt(),G=grSt(),y=new Date().getFullYear();openSheet(`<div class="hd"><h2>⚙️ إعدادات القراءة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><div class="two"><div><label class="l">هدف اليوم (دقائق)</label><input id="rc_dm" class="f" inputmode="numeric" value="${R.cfg.dmin||30}"></div><div><label class="l">كتب ${y}</label><input id="rc_yr" class="f" inputmode="numeric" value="${R.cfg.yr[y]||''}" placeholder="مثل 24"></div></div>
+ <label class="l">🌱 عادة القراءة في النمو الشخصي</label><select id="rc_hab" class="f"><option value="">${rdHab()&&!R.cfg.hab?'تلقائياً: '+esc(rdHab().t):'— اختر عادة —'}</option>${G.habits.filter(h=>!h.arch).map(h=>`<option value="${h.id}" ${R.cfg.hab===h.id?'selected':''}>${esc(h.ic||'')} ${esc(h.t||'')}</option>`).join('')}</select><small class="muted">كل جلسة قراءة تسجّل العادة منجزة في يومها.</small>
+ <label class="l">🎯 هدف عدد الكتب في خطتك</label><select id="rc_yg" class="f"><option value="">— بلا ربط —</option>${G.goals.filter(g=>!g.arch).map(g=>`<option value="${g.id}" ${R.cfg.ygoal===g.id?'selected':''}>${esc(g.t||'')}</option>`).join('')}</select><small class="muted">كل كتاب تنهيه يُسجَّل خطوة منجزة فيه.</small>
+ <label class="chip" style="margin-top:12px"><input type="checkbox" id="rc_push" ${R.cfg.push?'checked':''}> 🔔 ذكّرني إذا مرّ يومان بلا قراءة</label>
+ <button class="btn w" style="width:100%;margin-top:14px" data-act="rd_cfgsave">حفظ</button></div>`)}
+function sheetRdAch(){const A_=rdAch();openSheet(`<div class="hd"><h2>🏅 رفّ الإنجازات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="rdachg">${A_.map(a=>`<div class="rdbdg big ${a.ok?'ok':''}"><i>${a.ic}</i><b>${esc(a.t)}</b><small>${esc(a.d)}</small>${a.ok?'<span>✓ تحقق</span>':`<em style="--p:${Math.round(a.v*100/a.n)}%"></em><span>${a.v} من ${a.n}</span>`}</div>`).join('')}</div>`)}
+function sheetRdMiss(){const M=rdMissing();openSheet(`<div class="hd"><h2>📥 كتب في مكتبتك</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card"><small class="muted">لها فوائد في «${esc(LP_BKS)}» ولم تُسجَّل في قراءاتي. اختر حالتها لتُضاف.</small>${M.map((m,k)=>`<div class="rdmr"><span><b>${esc(m.t)}</b><small>${esc(m.sp)}</small></span><span><button class="btn g" data-act="rd_missadd" data-k="${k}" data-s="done">أنهيته</button><button class="btn g" data-act="rd_missadd" data-k="${k}" data-s="now">أقرؤه</button></span></div>`).join('')}</div>`)}
+function rdConfirmStart(b){const same=rdSt().b.filter(x=>x.id!==b.id&&x.st==='now'&&x.pur===b.pur);if(!same.length)return false;
+ openSheet(`<div class="hd"><h2>📖 قبل أن تبدأ</h2><button class="ib" data-act="close">${ic('x')}</button></div><div class="card"><p>معك ${same.length===1?'كتاب مفتوح':same.length+' كتب مفتوحة'} في القراءة ${esc(rdPur(b.pur)[2])}: ${same.map(x=>'«'+esc(x.t)+'»').join('، ')}.</p><small class="muted">«إذا عزمت على كتاب فأكمله». حذّر العلماء من التنقل من كتاب إلى كتاب من غير موجب.</small>
+ <button class="btn w" style="width:100%;margin-top:12px" data-act="rd_start" data-id="${b.id}" data-f="1">ابدأ على كل حال</button><button class="btn g w" style="width:100%;margin-top:8px" data-act="rd_open" data-id="${same[0].id}">أكمل «${esc(same[0].t.slice(0,30))}»</button></div>`);return true}
+Object.assign(A,{
+ rd_go2:()=>{navPush();S.lnSec='read';S.rdB=null;A.tab({t:'learn'});window.scrollTo(0,0)},
+ rd_open:d=>{closeSheet();if(S.tab!=='learn'||S.lnSec!=='read'){navPush();S.lnSec='read';S.rdB=d.id;A.tab({t:'learn'})}else{S.rdB=d.id;render()}window.scrollTo(0,0)},
+ rd_back:()=>{S.rdB=null;render();window.scrollTo(0,0)},
+ rd_add:()=>sheetRdEdit(''),rd_edit:d=>sheetRdEdit(d.id),rd_srch:()=>rdSearch(),
+ rd_pick:d=>{const x=(S.rdRes||[])[+d.k];if(!x)return;$('#rd_t').value=x.t||'';$('#rd_au').value=x.aut||'';if(x.pg)$('#rd_pgs').value=x.pg;if(x.cov)rdCovSet(x.cov);S.rdF.desc=x.desc||'';$('#rd_res').innerHTML='<small class="muted">✓ عُبّئت البيانات، راجعها ثم أكمل.</small>'},
+ rd_covup:()=>{const f=$('#rd_covf');if(f)f.click()},rd_covrm:()=>rdCovSet(''),rd_bsave:()=>rdBSave(),
+ rd_del:d=>{const R=rdSt(),b=rdB(d.id);if(!b)return;if(!confirm('حذف «'+b.t+'» من قراءاتي؟ تبقى فوائده في المكتبة.'))return;R.b=R.b.filter(x=>x.id!==d.id);R.s=R.s.filter(s=>s.b!==d.id);if(S.rdT&&S.rdT.bid===d.id){S.rdT=null;rdTSave()}prefsSave();closeSheet();S.rdB=null;render()},
+ rd_tab:d=>{S.rdTab=d.k;render()},rd_spec:d=>{S.rdSpec=d.k;render()},
+ rd_tipn:d=>{S.rdTip=rdTipIdx()+(+d.d);render()},
+ rd_tipsu:async()=>{S.rdTipBusy=1;render();try{const j=await aiJ('rdtips',{have:rdTips().map(x=>x.t)});const R=rdSt(),N=(j.tips||[]).map(x=>Object.assign({id:'w'+uid(),at:Date.now()},x));R.tips=N.concat(R.tips||[]).slice(0,80);if(N.length)S.rdTip=0;await prefsSave();toast(N.length?'أُضيفت '+N.length+' نصائح موثّقة ✓':'لم أجد نصائح جديدة الآن')}catch(e){toast('تعذّر: '+(e.message||e))}S.rdTipBusy=0;render()},
+ rd_ses:d=>sheetRdSes(d.id),
+ rd_go:d=>{const md=(document.querySelector('input[name=rd_mode]:checked')||{}).value||'p25';try{localStorage.setItem('rdMode',md)}catch(e){}
+  S.rdT={bid:d.id,t0:Date.now(),st0:Date.now(),acc:0,run:1,mode:md,pq:(($('#rd_pq')||{}).value||'').trim(),tech:S.rdTech||'',sq:[],lastBr:false};S.rdTech='';rdTSave();const b=rdB(d.id);if(b&&b.st!=='now'){b.st='now';b.start=b.start||Date.now();prefsSave()}sheetRdSes(d.id)},
+ rd_pause:()=>{const T=S.rdT;if(!T)return;if(T.run){T.acc+=Date.now()-T.t0;T.run=0}else{T.t0=Date.now();T.run=1}rdTSave();sheetRdSes(T.bid)},
+ rd_sq:d=>{const T=S.rdT;if(!T)return;T.sq=T.sq||[];T.sq[+d.n]=!T.sq[+d.n];rdTSave();sheetRdSes(T.bid)},
+ rd_end:()=>{const T=S.rdT;if(!T)return;if(T.run){T.acc+=Date.now()-T.t0;T.run=0;rdTSave()}sheetRdEnd()},
+ rd_discard:()=>{if(!confirm('تجاهل هذه الجلسة دون حفظ؟'))return;S.rdT=null;rdTSave();closeSheet();render()},
+ rd_save:d=>{const T=S.rdT;if(!T)return;const b=rdB(T.bid);if(!b){S.rdT=null;rdTSave();closeSheet();return}const R=rdSt();
+  const m=Math.max(1,rdNum($('#rd_m').value)),p1=rdNum($('#rd_p1').value),p2r=rdNum($('#rd_p2').value),p2=p2r||p1,rc=($('#rd_rc').value||'').trim();
+  R.s.push({id:uid(),b:b.id,d:T.st0||Date.now()-m*60000,day:rdDay(T.st0||Date.now()),m,p1,p2,pq:T.pq||'',rc,mode:T.mode});if(R.s.length>3000)R.s=R.s.slice(-3000);
+  b.cur=Math.max(+b.cur||0,p2);b.st='now';b.start=b.start||Date.now();S.rdT=null;rdTSave();rdMarkHab();prefsSave();
+  toast('✓ حُفظت الجلسة: '+rdMinStr(m)+(p2>p1?' · '+(p2-p1)+' صفحة':''));
+  if(b.pg&&b.cur>=b.pg){sheetRdFin(b.id);return}
+  if(d.fw&&rc){rdCap(b,rc);return}closeSheet();render()},
+ rd_fw:d=>{const b=rdB(d.id);if(b)rdCap(b,'')},
+ rd_pg:d=>{const b=rdB(d.id);if(!b)return;const v=prompt('وصلت إلى صفحة:',b.cur||'');if(v==null)return;b.cur=rdNum(v);prefsSave();if(b.pg&&b.cur>=b.pg){sheetRdFin(b.id);return}render()},
+ rd_start:d=>{const b=rdB(d.id);if(!b)return;if(!d.f&&rdConfirmStart(b))return;b.st='now';b.start=Date.now();prefsSave();closeSheet();S.rdB=b.id;render();toast('📖 بدأت «'+b.t.slice(0,30)+'»')},
+ rd_again:d=>{const b=rdB(d.id);if(!b)return;if(!confirm('تبدأ القراءة '+(['','الأولى','الثانية','الثالثة','الرابعة','الخامسة'][Math.min(5,(b.nr||1)+1)]||'التالية')+' لهذا الكتاب؟'))return;(b.hist=b.hist||[]).push({nr:b.nr||1,fin:b.fin,rate:b.rate});b.nr=(b.nr||1)+1;b.st='now';b.cur=0;b.start=Date.now();if(b.pur==='tkh')b.deg='رسوخ';prefsSave();render();toast('🔁 بدأت قراءة الرسوخ')},
+ rd_fin:d=>sheetRdFin(d.id),
+ rd_fst:d=>{S.rdFin[d.k]=+d.n;document.querySelectorAll(`#${d.k==='rate'?'rd_fs':'rd_fv'} button`).forEach((e,k)=>e.classList.toggle('on',k<+d.n))},
+ rd_finsave:d=>{const b=rdB(d.id);if(!b)return;const was=b.st==='done';b.rate=S.rdFin.rate||0;b.val=S.rdFin.val||0;b.refl={};RD_FINQ.forEach(([k])=>{b.refl[k]=($('#rd_f_'+k).value||'').trim()});b.rev=($('#rd_rev').value||'').trim();
+  if(!was){b.st='done';b.fin=Date.now();if(b.pg)b.cur=b.pg;rdGoalStep(b)}prefsSave();
+  if(d.fw){const t=[b.refl.sum,b.refl.add?'ما أضافه لي: '+b.refl.add:'',b.refl.use?'أين أستعمله: '+b.refl.use:''].filter(Boolean).join('\n');if(t){rdCap(b,'خلاصة كتاب «'+b.t+'»:\n'+t);return}}
+  closeSheet();S.rdB=b.id;render();toast(was?'✓ حُفظ':'🎉 مبارك! أنهيت «'+b.t.slice(0,30)+'»')},
+ rd_rate:d=>{const b=rdB(d.id);if(!b)return;b[d.k]=b[d.k]===+d.n?0:+d.n;prefsSave();render()},
+ rd_exsave:d=>{const b=rdB(d.id);if(!b)return;b.ex={};document.querySelectorAll('.rdexi').forEach(e=>{const v=e.value.trim();if(v)b.ex[e.dataset.k]=v});prefsSave();toast('✓ حُفظ الاستكشاف')},
+ rd_cards:d=>{const b=rdB(d.id);if(!b)return;S.cgScope='tp:'+(b.top||rdTop(b));navPush();S.rdB=null;S.lnSec='cards';render();window.scrollTo(0,0)},
+ rd_cardsall:()=>{S.cgScope='sh:'+LP_LIB+'|'+LP_BKS;navPush();S.lnSec='cards';render();window.scrollTo(0,0)},
+ rd_lib:d=>{const b=rdB(d.id);if(!b)return;navPush();S.fieldF=LP_LIB;S.nbF=LP_BKS;S.q='';A.tab({t:'lib'})},
+ rd_tal:()=>{const L=rdSt().b.filter(b=>b.auk);if(L.length){S.rdTab='all';S.rdSpec='';render();toast('الكتب المربوطة بالتأليف: '+L.map(b=>b.t).slice(0,4).join('، '))}else toast('اربط كتاباً بمشروع تأليف من صفحته، أو اختر له غرض «تأليفية»')},
+ rd_grow:()=>{if(rdHab()){S.grSec='';A.tab({t:'grow'})}else sheetRdCfg()},
+ rd_aumat:d=>{const b=rdB(d.id);if(!b||!b.auk)return;const st=auSt(b.auk),ids=rdItems(b).map(i=>i.id);const before=(st.mat||[]).length;st.mat=[...new Set((st.mat||[]).concat(ids))];if(st.stage<2)st.stage=2;prefsSave();toast('✓ أُضيفت '+(st.mat.length-before)+' فائدة إلى مادة المشروع');render()},
+ rd_pre:async d=>{const b=rdB(d.id),o=$('#rd_pro');if(!b||!o)return;o.innerHTML='<small class="muted">يفكّر الكوتش…</small>';try{const j=await rdCoach('pre',b);S.rdTech=j.tech||'';o.innerHTML=`<div class="rdco"><b>🧭 ${esc(j.tech||'')}</b><p>${esc(j.why||'')}</p></div>`;if(j.q&&$('#rd_pq')&&!$('#rd_pq').value.trim())$('#rd_pq').value=j.q}catch(e){o.innerHTML='<small class="muted">تعذّر: '+esc(e.message||e)+'</small>'}},
+ rd_post:async()=>{const T=S.rdT,b=T&&rdB(T.bid),o=$('#rd_po');if(!b||!o)return;o.innerHTML='<small class="muted">يقرأ الكوتش استرجاعك…</small>';try{const j=await rdCoach('post',b,{rc:($('#rd_rc').value||'').trim(),pq:T.pq||''});o.innerHTML=`<div class="rdco"><p>${esc(j.a||'')}</p>${j.rq?`<b>🧠 ${esc(j.rq)}</b>`:''}${j.lq?`<b>🔗 ${esc(j.lq)}</b>`:''}</div>`}catch(e){o.innerHTML='<small class="muted">تعذّر: '+esc(e.message||e)+'</small>'}},
+ rd_fincoach:async d=>{const b=rdB(d.id),o=$('#rd_fco');if(!b||!o)return;o.innerHTML='<small class="muted">يقرأ الكوتش فوائدك…</small>';try{const j=await rdCoach('fin',b);o.innerHTML=`<div class="rdco">${(j.qs||[]).map(q=>`<b>❓ ${esc(q)}</b>`).join('')}${j.sum?`<small>خلاصة مقترحة من فوائدك</small><p>${esc(j.sum)}</p><button class="lnk" data-act="rd_usesum">ضعها في خانة الخلاصة</button>`:''}${j.next?`<small>بعده</small><p>${esc(Array.isArray(j.next)?j.next.join(' · '):j.next)}</p>`:''}</div>`;S.rdSum=j.sum||''}catch(e){o.innerHTML='<small class="muted">تعذّر: '+esc(e.message||e)+'</small>'}},
+ rd_usesum:()=>{const t=$('#rd_f_sum');if(t&&S.rdSum)t.value=S.rdSum},
+ rd_disc:d=>sheetRdDisc(d.id),
+ rd_dsend:async d=>{const b=rdB(d.id),q=(($('#rd_dq')||{}).value||'').trim();if(!b||!q)return;const H=b.disc=b.disc||[];H.push({r:'u',t:q});const el=$('[data-act=rd_dsend]');if(el){el.disabled=true;el.textContent='يفكّر…'}
+  try{const j=await rdCoach('disc',b,{q,h:H.slice(0,-1)});H.push({r:'a',t:[j.a,j.q].filter(Boolean).join('\n\n')});b.disc=H.slice(-16);prefsSave()}catch(e){H.pop();toast('تعذّر: '+(e.message||e))}sheetRdDisc(d.id)},
+ rd_dclr:d=>{const b=rdB(d.id);if(!b)return;b.disc=[];prefsSave();sheetRdDisc(d.id)},
+ rd_week:async()=>{const R=rdSt();S.rdWk=1;render();try{const W=rdWeek(),pur={};Object.entries(W.pur).forEach(([k,v])=>{pur[rdPur(k)[2]]=v});
+  const j=await rdCoach('week',null,{week:{min:W.min,pages:W.pages,days:W.days,pur,open:R.b.filter(b=>b.st==='now').map(b=>b.t+' ('+rdPur(b.pur)[2]+(b.pg?' '+rdPct(b)+'%':'')+')'),want:R.b.filter(b=>b.st==='want').map(b=>b.t+' ('+rdPur(b.pur)[2]+')')}});
+  R.wrep=Object.assign({at:Date.now()},j);await prefsSave();S.rdWk=0;render();sheetRdWrep()}catch(e){S.rdWk=0;render();toast('تعذّر: '+(e.message||e))}},
+ rd_wrep:()=>sheetRdWrep(),
+ rd_about:async d=>{const b=rdB(d.id);if(!b)return;if(!S.aiOn){sheetRdAbEd(d.id);return}toast('📖 يبحث عن الكتاب ومؤلفه في المصادر…');
+  try{const j=await aiJ('rdabout',{t:b.t,aut:b.aut,spec:b.spec});if(!j.sum&&!j.aut){toast('لم أجد مصادر موثوقة عنه، فاكتب النبذة بنفسك');sheetRdAbEd(d.id);return}
+   b.about={sum:j.sum,aut:j.aut,srcs:j.srcs||[],conf:j.conf,at:Date.now(),gdesc:(b.about||{}).gdesc||''};S.rdAbOpen=b.id;prefsSave();render();toast('✓ جُلبت النبذة من '+(j.srcs||[]).length+' مصادر')}catch(e){toast('تعذّر: '+(e.message||e));sheetRdAbEd(d.id)}},
+ rd_abt:d=>{S.rdAbOpen=S.rdAbOpen===d.id?'':d.id;render()},
+ rd_abed:d=>sheetRdAbEd(d.id),
+ rd_absave:d=>{const b=rdB(d.id);if(!b)return;const s=($('#rd_abs').value||'').trim(),a=($('#rd_aba').value||'').trim();const o=b.about||{};b.about={sum:s,aut:a,srcs:o.srcs||[],conf:o.conf||'',at:Date.now(),man:(o.srcs||[]).length&&s===o.sum&&a===o.aut?0:1,gdesc:o.gdesc||''};S.rdAbOpen=b.id;prefsSave();closeSheet();render()},
+ rd_cfg:()=>sheetRdCfg(),
+ rd_cfgsave:()=>{const R=rdSt(),y=new Date().getFullYear();R.cfg.dmin=Math.max(5,rdNum($('#rc_dm').value)||30);const yv=rdNum($('#rc_yr').value);if(yv)R.cfg.yr[y]=yv;else delete R.cfg.yr[y];R.cfg.hab=$('#rc_hab').value;R.cfg.ygoal=$('#rc_yg').value;R.cfg.push=$('#rc_push').checked;prefsSave();closeSheet();render();toast('✓ حُفظت الإعدادات')},
+ rd_ach:()=>sheetRdAch(),rd_miss:()=>sheetRdMiss(),
+ rd_missadd:d=>{const m=rdMissing()[+d.k];if(!m)return;const R=rdSt();R.b.push({id:uid(),t:m.t,aut:'',spec:m.sp,sub:'',pur:rdSpecPur(m.sp),deg:'',meth:'',st:d.s,pg:0,cur:0,cov:'',src:{p:1},rate:0,val:0,rev:'',nr:1,ex:{},top:m.k,add:Date.now(),start:d.s==='now'?Date.now():0,fin:d.s==='done'?Date.now():0});prefsSave();if(rdMissing().length)sheetRdMiss();else closeSheet();render()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t)return;
+ if(t.id==='rd_sort'){S.rdSort=t.value;render();return}
+ if(t.id==='rd_spec'){const n=$('#rd_specn');if(n)n.style.display=t.value==='__new'?'':'none';if(t.value!=='__new'){const p=rdSpecPur(t.value),r=document.querySelector(`input[name=rd_pur][value=${p}]`);if(r&&!S.rdPurMan){r.checked=true;const w=$('#rd_degw');if(w)w.style.display=['tkh','shr'].includes(p)?'':'none'}}return}
+ if(t.name==='rd_pur'){S.rdPurMan=1;const w=$('#rd_degw');if(w)w.style.display=['tkh','shr'].includes(t.value)?'':'none';return}
+ if(t.id==='rd_auk'||t.id==='rd_goal'){const b=rdB(t.dataset.id);if(!b)return;if(t.id==='rd_auk')b.auk=t.value;else b.goal=t.value;prefsSave();render()}});
+{const _o=sheetRdEdit;sheetRdEdit=function(){S.rdPurMan=0;return _o.apply(this,arguments)}}
+/* مدخل القسم في «التعلّم والتذكّر» */
+LN_SECS.splice(2,0,['read','📖','قراءاتي',()=>{const R=rdSt(),n=R.b.filter(b=>b.st==='now').length,st=rdStreak(),y=rdYear().length;return R.b.length?[n?n+' أقرؤها الآن':'',st>1?'🔥 '+st+' أيام':'',y?y+' منتهية هذا العام':''].filter(Boolean).join(' · ')||R.b.length+' كتاب':'كتبك وجلساتك وأهدافك ونصائح القراءة'}]);
+{const _v=vLearn;vLearn=function(){if(S.lnSec==='read')return rdView();return _v.apply(this,arguments)}}
+{const _a=A.ln_sec;A.ln_sec=function(d){if(d&&d.p!=='read')S.rdB=null;return _a.apply(this,arguments)}}
+/* بطاقة الرئيسية */
+HB.splice(4,0,['rd','📖 قراءاتي']);
+function rdHome(){const R=rdSt(),now=R.b.filter(b=>b.st==='now').sort((a,b)=>(Math.max(...rdSesOf(b.id).map(s=>s.d),b.start||0))-(Math.max(...rdSesOf(a.id).map(s=>s.d),a.start||0))),b=now[0],today=rdDays()[rdDay()]||0,dm=+R.cfg.dmin||30,st=rdStreak();
+ if(!b)return `<button class="card rdhm0" data-act="rd_go2"><span>📖</span><span><b>قراءاتي</b><small>${R.b.length?R.b.length+' كتاب · أضف ما تقرؤه الآن':'سجّل ما تقرؤه، وتابع جلساتك وأهدافك'}</small></span>${ic('chev')}</button>`;
+ return `<div class="card rdhm"><button class="rdhmc" data-act="rd_open" data-id="${b.id}">${rdCov(b,'sm')}</button><div class="rdhmt"><small>📖 أقرأ الآن${now.length>1?' · '+now.length+' كتب':''}</small><b data-act="rd_open" data-id="${b.id}">${esc(b.t)}</b>
+ <div class="rdbar"><i style="width:${rdPct(b)}%"></i></div><small class="rdmeta">${b.pg?rdPct(b)+'%':''}${today?' · اليوم '+today+'/'+dm+' د':''}${st>1?' · 🔥 '+st:''}</small></div>
+ <button class="btn ${rdRunFor(b.id)?'s':''} rdhmb" data-act="rd_ses" data-id="${b.id}">${rdRunFor(b.id)?'⏱ <span data-rdclk>'+rdClk()+'</span>':'▶'}</button></div>`}
+{const _h=hbBody;hbBody=function(k){if(k==='rd')return rdHome();return _h.apply(this,arguments)}}
+/* لافتة في رفّ «الكتب والملخصات» */
+{const _s=shView;shView=function(l){const h=_s.apply(this,arguments);if(S.fieldF===LP_LIB&&S.nbF===LP_BKS){const R=rdSt();return `<button class="card rdban" data-act="rd_go2"><span>📖</span><span><b>قراءاتي</b><small>${R.b.filter(b=>b.st==='now').length} أقرؤها الآن · ${R.b.filter(b=>b.st==='done').length} منتهية · الجلسات والأهداف والكوتش</small></span>${ic('chev')}</button>`+h}return h}}
+/* نطاق البطاقات لكتاب بعينه */
+{const _s=scopeSel;scopeSel=function(id,val){const h=_s.apply(this,arguments);if(val&&String(val).startsWith('tp:')&&!h.includes(`value="${esc(val)}"`)){const n=S.items.filter(i=>i.topic===val.slice(3)||String(i.topic||'').startsWith(val.slice(3)+' >')).length;return h.replace(/(<select[^>]*>)/,`$1<option value="${esc(val)}" selected>📘 ${esc(val.slice(3).split('>').pop().trim())} (${n})</option>`)}return h}}
+/* كوتش التأليف يرى القراءة التأليفية */
+{const _c=auCtx;auCtx=function(){const o=_c.apply(this,arguments);try{const R=rdSt(),L=R.b.filter(b=>b.auk||b.pur==='tal'),ids=new Set(L.map(b=>b.id)),from=Date.now()-7*DAY;const min=R.s.filter(s=>ids.has(s.b)&&s.d>=from).reduce((a,s)=>a+(+s.m||0),0);if(L.length)o.rd={min,books:L.map(b=>b.t)}}catch(e){}return o}}
+/* تذكير إذا انقطعت القراءة */
+{const _p=growPush;growPush=function(out,now){_p.apply(this,arguments);try{const R=rdSt();if(!R.cfg.push||!R.b.some(b=>b.st==='now'))return;const last=Math.max(0,...R.s.map(s=>s.d));const gap=+R.cfg.gap||2;
+ if(last&&now-last<gap*DAY)return;const at=pushAt(now,20,30);if(at<now-600e3)return;const b=R.b.filter(b=>b.st==='now')[0];
+ out.push({k:'c:rd:gap:'+rdDay(now),cat:'imp',at,exp:at+4*3600e3,t:'📖 كتابك بانتظارك',b:'«'+String(b.t).slice(0,40)+'»'+(b.pg?' · '+rdPct(b)+'%':'')+' — عشر دقائق تكفي اليوم',u:'/?go=rd'})}catch(e){}}}
+{const _g=pushGo;pushGo=function(u){if(/[?&]go=rd\b/.test(String(u||''))){try{A.rd_go2()}catch(e){}return}return _g.apply(this,arguments)}}
 
 </script></body></html>
