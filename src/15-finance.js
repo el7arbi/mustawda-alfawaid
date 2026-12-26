@@ -78,7 +78,6 @@ function vFin(){
  const ob=finScope(FIN.ob).filter(finDated).sort((a,b)=>a.due-b.due),soon=ob.filter(o=>o.due<=Date.now()+30*864e5).slice(0,5);
  const pv=FIN.pv,recent=M.slice().sort((a,b)=>b.ts-a.ts).slice(0,4);
  return head+`${isCur&&typeof finSalCard==='function'?finSalCard():''}${isCur?finHero():''}${finDashGrid()}
-${finAskBox()}
  ${pv?`<div class="card fnpv"><div class="fnpva"><b class="${pv.kind==='in'?'in':''}">${finAmt(pv.amount,pv.kind)}</b><small>${esc(pv.note||'')}</small></div>
   <div class="two"><div><label class="l">النوع</label><select id="pv_k" class="f"><option value="out" ${pv.kind==='out'?'selected':''}>مصروف</option><option value="in" ${pv.kind==='in'?'selected':''}>دخل</option></select></div><div><label class="l">لمن</label><select id="pv_e" class="f">${F.ents.map(e=>`<option value="${e.id}" ${pv.ent===e.id?'selected':''}>${e.e} ${esc(finEntS(e))}</option>`).join('')}</select></div></div>
   <label class="l">البند</label><div class="chips fncat">${(pv.kind==='in'?FIN_IN:FIN_OUT).map(([c,e])=>`<button type="button" class="chip ${pv.cat===c?'on':''}" data-act="pv_cat" data-c="${esc(c)}">${e} ${esc(c)}</button>`).join('')}</div>
@@ -901,7 +900,7 @@ const finOccL=()=>{const F=finSet();if(!Array.isArray(F.occ))F.occ=[];return F.o
 function finOccRow(){const L=finOccL().filter(o=>!FIN.ent||o.ent===FIN.ent);return `<div class="fnocc"><div class="fnocch"><b>📌 مصروفات عارضة</b><a data-act="fn_occm">${L.length?'إدارة':'أضف'}</a></div>${L.length?`<div class="scroll fnrep">${L.map(o=>`<button type="button" class="chip" data-act="fn_occ" data-id="${o.id}">${finCatE(o.cat)} ${esc(o.t)}${o.amt?` <b><bdi dir="ltr">${o.amt}</bdi></b>`:''}</button>`).join('')}</div>`:''}</div>`}
 function sheetFinOcc(){const F=finSet(),L=finOccL(),yr=new Date().getFullYear();const ent=FIN.occE||FIN.ent||'h1';
  openSheet(`<div class="hd"><h2>📌 المصروفات العارضة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <p class="spnote" style="margin:0 0 10px">مصروفات لا تتكرر بانتظام ولا يصدر بها إيصال رسمي، مثل الدروس الخصوصية والهدايا والمناسبات. تظهر أزراراً في الإدارة المالية، فتسجّلها بنقرة وتكتب المبلغ.</p>
+ <p class="spnote" style="margin:0 0 10px">مصروفات لا تتكرر بانتظام ولا يصدر بها إيصال رسمي، مثل الدروس الخصوصية والهدايا والمناسبات. تظهر أزراراً في «➕ أضف مصروفات» تحت تبويب «🔘 اختر»، فتضيفها إلى القائمة بنقرة وتكتب المبلغ.</p>
  ${L.length?`<div class="card fnob">${L.map(o=>{const T=FIN.tx.filter(x=>x.meta&&x.meta.occ===o.id),ty=T.filter(x=>new Date(x.ts).getFullYear()===yr),last=T.sort((a,b)=>b.ts-a.ts)[0];const m=o.mem&&finMem(o.mem);
   return `<div class="fo"><span class="foi">${finCatE(o.cat)}</span><span class="fot" data-act="fn_occ" data-id="${o.id}"><b>${esc(o.t)}</b><small>${esc(finEntS(finEnt(o.ent)))}${m?' · '+esc(m.n):''} · ${esc(o.cat)}</small><small>هذه السنة ${ty.length} مرة · ${finFmt(ty.reduce((a,x)=>a+x.amount,0))}${last?' · آخرها '+finDay(last.ts):''}</small></span><span class="foa"><button class="ib" data-act="fn_occ_del" data-id="${o.id}">${ic('trash')}</button></span></div>`}).join('')}</div>`:''}
  <div class="card"><b>＋ مصروف عارض جديد</b><input id="oc_t" class="f" style="margin-top:8px" placeholder="مثل: دروس خصوصية لفاطمة">
