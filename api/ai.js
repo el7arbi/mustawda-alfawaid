@@ -1391,6 +1391,7 @@ module.exports = async (req, res) => {
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'rdcoach') { const o = await rdcoach(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'gcfg') { return res.status(200).json({ key: String(process.env.GOOGLE_PICKER_KEY || '').trim() }); }
     if (mode === 'rwx') { const o = await rwx(payload); return res.status(o.status).json(o.body); }
     if (mode === 'rdabout') { const o = await rdabout(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'rdtips') { const o = await rdtips(key, payload); return res.status(o.status).json(o.body); }

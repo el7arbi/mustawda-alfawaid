@@ -2071,6 +2071,7 @@ html.shon #rdau{bottom:calc(env(safe-area-inset-bottom) + 12px)}
 .rdausp{border:1px solid var(--line);background:var(--bg);font:inherit;font-size:12.5px;padding:5px 10px;border-radius:99px;color:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
 html[data-skin=ed] .rdaup{background:var(--ink)}
 .rdimph{display:flex;flex-direction:column;gap:2px;margin:12px 0 6px}.rdimi{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.7;cursor:pointer}.rdimi input{margin-top:5px;flex:none}.rdimi span{display:flex;flex-direction:column;min-width:0}.rdimi small{font-size:11px;color:var(--muted)}.rdimi i{font-style:normal;font-size:12px;color:var(--muted)}
+.rdrc2{display:flex;gap:8px}.rdrc2 .btn{flex:1;min-width:0;white-space:nowrap;padding-inline:8px}.rdgs p{margin:0 0 8px;font-size:14px;line-height:1.85}.rdgs ol{margin:0 0 10px;padding-inline-start:22px;font-size:13.5px;line-height:1.9}.rdgs li{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -4742,8 +4743,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.76';
+const APP_VER='2.77';
 const CHLOG=[
+['2.77','26 ديسمبر 2026','اختيار ملف الكتاب من درايف في «قراءاتي»: «📁 اختر من درايف» يفتح نافذة الاختيار من Google، فينزل الكتاب إلى الجهاز ويُحفظ معرّفه، وعلى جهازك الآخر «⬇ نزّل الكتاب من درايف» بضغطة. والإذن كما هو: التطبيق لا يرى إلا الملف الذي تختاره.'],
 ['2.76','26 ديسمبر 2026','قارئ الكتب في «قراءاتي»: تفتح ملف PDF من جهازك فيُحفظ على الجهاز، وتقرأ صفحة صفحة بتقليب كالكتاب، وتظلّل بأربعة ألوان لكل منها معنى (وزر «!» يشرحها)، وتحدّد منطقة من الكتاب الممسوح فيقرأ الذكاء نصها، وتكتب ملاحظة على الهامش، وتضع علامة، وتبحث في نص الكتاب. وفي «دفتر الكتاب» كل تظليلك، وكل تظليل يصير فائدة موثقة بالصفحة أو بطاقة أنكي أو مادة لمشروع التأليف، و«اشرح لي». والقارئ يبدأ جلسة القراءة ويحسب صفحاتها، ويعرض الوقت الباقي على سرعتك. ومشغّل للكتاب الصوتي بالسرعة والرجوع والتقدّم وحفظ الموضع و«＋ فائدة عند هذه الدقيقة».'],
 ['2.75','26 ديسمبر 2026','«قراءاتي»: واجهة للقراءة في «التعلّم والتذكّر» بكتبك وأغراضها الستة وطرقها الست، وجلسة قراءة بمؤقّت (25/5 و50/10 ومرن) وسؤال قبل القراءة واسترجاع بعدها وخطوات SQ3R، ومؤشرات الأسبوع وميزان الأغراض وهدف السنة، ورفّ الإنجازات، ونصيحة قراءة متجددة من المصادر، ونبذة عن الكتاب ومؤلفه، وكوتش القراءة (قبل الجلسة وبعدها، وناقش الكتاب، والتأمل بعد الفراغ، ومراجعة الأسبوع). وتُربط فوائد الكتب بالمراجعة المتباعدة وبطاقات أنكي، والكتاب بمشروع تأليف وبهدف شخصي، وتسجّل الجلسة عادة القراءة.'],
 ['2.74','26 ديسمبر 2026','مواسم الخيرات، والمساعد الذكي في بطاقة الفائدة',['بطاقة «🌙 مواسم الخيرات» في الجانب الروحي: عدّاد للأيام الباقية لأقرب موسم مع دليل فضله، وفي أثناء الموسم «اليوم كذا من كذا» وطاعاته الواردة تُضاف إلى «قُرباتك اليوم» ثم تختفي بعده','سطر تحت التاريخ في الرئيسية يذكر أقرب موسم أو اليوم منه، وتنبيه قبل الموسم بثلاثة أيام وليلة دخوله','المواسم: شعبان، ورمضان، والعشر الأواخر، وعيد الفطر، وستّ شوال، وعشر ذي الحجة، ويوم عرفة، والنحر والتشريق، والمحرّم، وتاسوعاء وعاشوراء، مع الأشهر الحرم والأيام البيض. النصوص طوبقت بالمكتبة الشاملة','المولد والإسراء والمعراج وليلة النصف من شعبان تُعرض تاريخاً فقط دون عبادة مقترحة','ضبط التاريخ يوماً قبل أو بعد تقويم أم القرى إذا اختلف ثبوت الشهر','خيار «🔒 نص محمي» في المساعد الذكي: لا يغيّر المساعد أي كلمة في البطاقة، ويُحفظ مع البطاقة','زر واحد «✨ المساعد الذكي» يجمع خدمات الذكاء في المحرر: دقّق اللغة، ونقّح الصياغة، ونسّق، واقترح عنواناً، وصنّف، وشكّل، ووثّق','تختار بمربعات الاختيار ثم «نفّذ»، ويُعلَّم الأنسب مسبقاً بحسب نوع البطاقة، ويتذكر اختيارك','التدقيق والتنقيح والتنسيق في طلب واحد، ويُعرض ما تغيّر ملوّناً قبل أن تعتمده أو تبقي نصك','النص المنقول (آية، حديث، نص قانوني) لا يُنقَّح لفظه، والآيات والأحاديث والاقتباسات داخل البطاقة محمية','عصا العنوان باقية بجانب خانة العنوان، و«اكتب لي بطاقة على نمط هذا المجلد» للبطاقة الفارغة']],
@@ -14552,5 +14554,40 @@ Object.assign(A,{
 /* الأزرار في القارئ وفي بطاقة الكتاب */
 {const _s=A.rd_rset;A.rd_rset=function(){_s.apply(this,arguments);const p=$('#rdr_pop');if(p)p.insertAdjacentHTML('beforeend',`<label class="l">الربط بالقرّاء الآخرين</label><div class="rdpa"><button class="btn g" data-act="rd_share">📤 افتح في تطبيق آخر</button><button class="btn g" data-act="rd_pdfexp">📤 صدّر نسخة بتظليلي</button><button class="btn g" data-act="rd_pdfimp">📥 استورد تظليل الملف</button></div>`)}}
 {const _c=rdReaderCard;rdReaderCard=function(b){const h=_c.apply(this,arguments),H=rdHas()[b.id]||{};return h.replace(/<input type="file" id="rd_pdff"/,`<div class="rdrcx"><button class="lnk" data-act="rd_imp" data-id="${b.id}">📥 استورد تظليلاً من Kindle أو الكتب أو Readwise</button>${H.pdf?`<button class="lnk" data-act="rd_share" data-id="${b.id}">📤 افتح في تطبيق آخر</button>`:''}</div><input type="file" id="rd_pdff"`)}}
+/* اختيار ملف الكتاب من درايف (v2.77، الخيار «د» الذي اعتمده يحيى): نافذة الاختيار من Google (Picker) بإذن drive.file نفسه،
+   فيُنزَّل الملف إلى الجهاز، ويُحفظ معرّفه في الكتاب، فينزل على أي جهاز آخر بضغطة دون اختيار جديد.
+   مفتاح النافذة في متغير البيئة GOOGLE_PICKER_KEY في Vercel وحده، لا في المستودع العام، ومعرّف التطبيق رقم المشروع من معرّف العميل. */
+const RDG={cfg:null,gapi:null};
+async function rdGcfg(){if(RDG.cfg)return RDG.cfg;const j=await aiJ('gcfg',{});RDG.cfg={key:j.key||'',app:String(CFG.GOOGLE_CLIENT_ID||'').split('-')[0]};return RDG.cfg}
+function rdGapi(){return RDG.gapi||(RDG.gapi=new Promise((ok,no)=>{const go=()=>window.gapi.load('picker',{callback:ok,onerror:()=>no(new Error('picker'))});if(window.gapi)return go();const s=document.createElement('script');s.src='https://apis.google.com/js/api.js';s.onload=go;s.onerror=()=>{RDG.gapi=null;no(new Error('تعذّر تحميل نافذة درايف'))};document.head.appendChild(s)}))}
+const RD_GMIME={pdf:'application/pdf',aud:'audio/mpeg,audio/mp4,audio/x-m4a,audio/m4a,audio/aac,audio/ogg,audio/wav,audio/x-m4b'};
+async function rdDrivePick(id,kind){const b=rdB(id);if(!b)return;let c;try{c=await rdGcfg()}catch(e){toast('تعذّر: '+(e.message||e));return}if(!c.key){sheetRdGsetup();return}
+ try{await dAuth();await rdGapi()}catch(e){toast(e.message||'لم يكتمل الربط بدرايف');return}
+ const P=google.picker;const v=new P.DocsView(P.ViewId.DOCS).setMimeTypes(RD_GMIME[kind]).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(P.DocsViewMode.LIST);
+ const pk=new P.PickerBuilder().addView(v).addView(new P.DocsView(P.ViewId.DOCS).setMimeTypes(RD_GMIME[kind]).setOwnedByMe(true)).setOAuthToken(DRV.tok).setDeveloperKey(c.key).setAppId(c.app).setLocale('ar').setTitle(kind==='pdf'?'اختر ملف PDF للكتاب':'اختر ملف الكتاب الصوتي')
+  .setCallback(async d=>{if(d.action!==P.Action.PICKED)return;const f=(d.docs||[])[0];if(!f)return;await rdDriveGet(id,kind,f.id,f.name,f.sizeBytes,f.url)}).build();pk.setVisible(true)}
+async function rdDriveGet(id,kind,fid,name,size,url){const b=rdB(id);if(!b||!fid)return;try{await dAuth()}catch(e){toast('لم يكتمل الربط بدرايف');return}
+ toast('⬇ ينزّل «'+String(name||'الكتاب').slice(0,30)+'» من درايف'+(size?' ('+rdMB(+size)+')':'')+'…');
+ try{const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fid)+'?alt=media&supportsAllDrives=true',{headers:dh()});
+  if(r.status===401){DRV.tok=null;throw new Error('انتهت جلسة درايف، أعد المحاولة')}if(r.status===403||r.status===404)throw new Error('لا يملك التطبيق إذناً بهذا الملف، اختره من درايف مرة أخرى');if(!r.ok)throw new Error('درايف '+r.status);
+  const blob=await r.blob();if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist().catch(()=>{});
+  await rdFPut(kind+':'+id,{blob,name:name||'',size:blob.size,type:blob.type||RD_GMIME[kind].split(',')[0],at:Date.now(),gid:fid});rdHasSet(id,kind,blob.size||1);
+  b.src=b.src||{};b.src[kind==='pdf'?'gid':'gaid']=fid;if(kind==='pdf'&&url&&!b.src.pdf)b.src.pdf=url;prefsSave();toast('✓ نزل الملف إلى هذا الجهاز ('+rdMB(blob.size)+')');render()}catch(e){toast('تعذّر: '+(e.message||e))}}
+function sheetRdGsetup(){openSheet(`<div class="hd"><h2>📁 ربط نافذة درايف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card rdgs"><p>لتختار كتبك من درايف داخل التطبيق، تحتاج نافذة الاختيار من Google مفتاحاً يُنشأ مرة واحدة في مشروعك على Google Cloud.</p>
+ <ol><li>افتح <b>console.cloud.google.com</b> واختر المشروع الذي فيه معرّف الدخول بجوجل للتطبيق (رقمه ${esc(String(CFG.GOOGLE_CLIENT_ID||'').split('-')[0])}).</li>
+ <li>من «APIs &amp; Services ← Library» فعّل <b>Google Picker API</b>، وتأكد أن <b>Google Drive API</b> مفعّلة.</li>
+ <li>من «Credentials ← Create credentials ← API key» أنشئ مفتاحاً، ثم قيّده: «Website restrictions» بالموقع <b>https://mustawda-alfawaid.vercel.app/*</b>، و«API restrictions» بـGoogle Picker API.</li>
+ <li>في Vercel، في إعدادات المشروع ← Environment Variables، أضف المتغير <b>GOOGLE_PICKER_KEY</b> والصق فيه المفتاح بنفسك.</li>
+ <li>أخبرني، فأرفع إصداراً يُفعّل المتغير الجديد.</li></ol>
+ <small class="muted">المفتاح لا يُكتب في المحادثة ولا في المستودع. وإذن درايف يبقى كما هو: التطبيق لا يرى إلا الملف الذي تختاره بنفسك.</small></div>`)}
+Object.assign(A,{
+ rd_gpick:d=>rdDrivePick(d.id||S.rdB,d.k||'pdf'),
+ rd_gget:d=>{const b=rdB(d.id);if(!b)return;const k=d.k||'pdf',fid=(b.src||{})[k==='pdf'?'gid':'gaid'];if(fid)rdDriveGet(b.id,k,fid,b.t,0,'')},
+ rd_gsetup:()=>sheetRdGsetup()});
+{const _c=rdReaderCard;rdReaderCard=function(b){let h=_c.apply(this,arguments);const H=rdHas()[b.id]||{},src=b.src||{};
+ if(!H.pdf)h=h.replace(/(<button class="btn g w" data-act="rd_pdfadd"[^>]*>[^<]*<\/button>)/,src.gid?`<button class="btn w" data-act="rd_gget" data-id="${b.id}" data-k="pdf">⬇ نزّل الكتاب من درايف إلى هذا الجهاز</button><div class="rdrc2">$1</div>`:`<div class="rdrc2">$1<button class="btn g w" data-act="rd_gpick" data-id="${b.id}" data-k="pdf">📁 اختر من درايف</button></div>`);
+ if(!H.aud)h=h.replace(/(<button class="btn g w" data-act="rd_audadd"[^>]*>[^<]*<\/button>)/,src.gaid?`<button class="btn s w" data-act="rd_gget" data-id="${b.id}" data-k="aud">⬇ نزّل الصوت من درايف</button><div class="rdrc2">$1</div>`:`<div class="rdrc2">$1<button class="btn g w" data-act="rd_gpick" data-id="${b.id}" data-k="aud">📁 من درايف</button></div>`);
+ return h}}
 
 </script></body></html>
