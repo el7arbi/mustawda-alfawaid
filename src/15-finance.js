@@ -969,8 +969,7 @@ function finInvHealth(L){if(!L||!(L.n_inv>0))return null;const h=L.last_ping_inv
  if(!L.last_ping_inv)return {t:'فواتير البريد لم تعمل بالبرنامج الجديد بعد',s:'استبدل برنامج الفواتير بالجديد من «الأرشيف ← ربط البريد» وشغّل setup مرة'};
  if(h>30)return {t:'توقّف جلب فواتير البريد',s:'آخر فحص '+finAgo(L.last_ping_inv).split(' · ')[0]+'، شغّل setup في برنامج الفواتير'};return null}
 function finLinkCard(){const L=FIN.link;if(!L)return '';const H=finLinkHealth(L);
- const old=L.last_ping&&L.last_ping_k!=='mail2';
- return `${old?`<div class="card fnlkup"><b>⬆️ حدّث شيفرة البريد مرة واحدة</b><p class="spnote" style="margin:4px 0 0">الشيفرة التي تعمل الآن في حسابك تقرأ رسائل ستة بنوك فقط. الإصدار الجديد يقرأ أيضاً مصرف الهلال وتابي وتمارا، وأي رسالة مالية أخرى فيها مبلغ (إيصال، فاتورة، تحويل). انسخ الشيفرة من أسفل هذه الصفحة، والصقها مكان القديمة في Apps Script، واحفظ، ثم شغّل <bdi dir="ltr">setup</bdi> مرة واحدة.</p></div>`:''}<div class="card fnlk ${H?H.k:''}"><b>${H?(H.k==='g'?'🟢 ':H.k==='r'?'🔴 ':'🟡 ')+esc(H.t):''}</b>${H?`<p class="spnote" style="margin:2px 0 8px">${esc(H.s)}</p>`:''}
+ return `<div class="card fnlk ${H?H.k:''}"><b>${H?(H.k==='g'?'🟢 ':H.k==='r'?'🔴 ':'🟡 ')+esc(H.t):''}</b>${H?`<p class="spnote" style="margin:2px 0 8px">${esc(H.s)}</p>`:''}
  <div class="fnlkr"><span>📥 آخر حركة وصلت</span><b>${esc(finAgo(L.last_tx))}${L.last_src?' ('+(L.last_src==='sms'?'رسالة نصية':'بريد')+')':''}</b></div>
  <div class="fnlkr"><span>🧾 آخر فاتورة وصلت</span><b>${esc(finAgo(L.last_inv))}</b></div>
  <div class="fnlkr"><span>🕘 آخر فحص لفواتير البريد</span><b>${esc(L.last_ping_inv?finAgo(L.last_ping_inv):'لم يُسجَّل بعد')}</b></div>
