@@ -117,7 +117,7 @@ async function invStoreD(D,v){if(!D||!sb||!user)return false;const blob=D.pdf?D.
 async function fbxSave(){const L=FBX.rows.filter(r=>+r.amount>0);if(!L.length)return;const b=$('#fbx_sv');if(b){b.disabled=true;b.textContent='يُسجَّل…'}
  const F=finSet();let n=0,t=0,inv=0,last=0;
  for(const r of L){const ts=r.date&&r.date!==finToday()?new Date(r.date+'T12:00').getTime():Date.now();
-  const mm=r.mem||(!r.ent||r.ent===FBX.ent?FBX.mem:''),x={id:finUid(),ts,amount:+r.amount,cur:F.cur,kind:'out',cat:r.cat,ent:r.ent||FBX.ent,note:String(r.note||'').trim(),src:r.src||'batch',meta:{...(FBX.acc?{acc:FBX.acc}:{}),...(mm?{mem:mm}:{}),...(r.occ?{occ:r.occ}:{})},created:Date.now()};
+  const mm=r.mem||(!r.ent||r.ent===FBX.ent?FBX.mem:''),x={id:finUid(),ts,amount:+r.amount,cur:F.cur,kind:'out',cat:r.cat,ent:r.ent||FBX.ent,note:String(r.note||'').trim(),src:r.src||'batch',meta:{...(FBX.acc?{acc:FBX.acc}:{}),...(mm?{mem:mm}:{}),...(r.occ?{occ:r.occ}:{}),...(r.cat==='تعليم'&&r.edu&&(r.edu.p||(r.edu.ty||[]).length)?{edu:{p:r.edu.p||'',ty:[...(r.edu.ty||[])]}}:{})},created:Date.now()};
   if(await finPut('fin_tx',x)){FIN.tx.unshift(x);n++;t+=x.amount;last=ts;if(r.D){try{if(await invStoreD(r.D,{amount:x.amount,merchant:x.note,date:r.date||finToday(),ent:x.ent,txId:x.id}))inv++}catch(e){}}FBX.rows=FBX.rows.filter(y=>y!==r)}}
  FIN.lastEnt=FBX.ent;FIN.lastAcc=FIN.lastAcc||{};FIN.lastAcc[FBX.ent]=FBX.acc||'';if(inv)prefsSave();if(last)FIN.mo=finMoKey(last);
  if(FBX.rows.some(r=>+r.amount>0)){toast('تعذّر حفظ بعض السطور، أعد المحاولة');sheetFbx();render();return}

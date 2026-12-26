@@ -2620,7 +2620,7 @@ const SET_SECS=[
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
 const APP_VER='2.66';
 const CHLOG=[
-['2.66','26 ديسمبر 2026','«أضف مصروفات» أبسط، وشروط الدكتوراه',['حُذف اختيار «لمن» من «أضف مصروفات»: يُسجَّل المصروف لك، ويذهب إلى البيت إن اخترت أحد أفراده أو كتبت اسمه أو اسم البيت في السطر، مثل «بقالة أم فاطمة 200»، ويظهر البيت على السطر مع ✕ لإرجاعه إليك.','«للفرد (اختياري)» يعرض أفراد البيوت كلها.','تبويب «📷 صوّر الفواتير» يفتح الكاميرا أو الصور مباشرة، ويمكن اختيار عدة فواتير معاً، فحُذف الزران المكرران تحته.','المصروفات العارضة كلها تظهر في «اختر»، وعلى كل منها اسم بيته.','إصلاح: المبلغ الطويل في سطر المصروف لم يعد يُقص.','الدكتوراه: «📜 شروط الحصول على الدكتوراه» قائمة واحدة بحسب لائحة كلية الحقوق بجامعة القاهرة (دليل الطالب 2024–2025) بدل «الإجراءات حتى المناقشة»، فيها المستوفى مختصراً والمتبقي بحسب مرحلته، ولكل شرط نص مادته وبيانات إنجازه ومرفقاته.']],
+['2.66','26 ديسمبر 2026','«أضف مصروفات» أبسط، وشروط الدكتوراه، والمصروفات التعليمية',['حُذف اختيار «لمن» من «أضف مصروفات»: يُسجَّل المصروف لك، ويذهب إلى البيت إن اخترت أحد أفراده أو كتبت اسمه أو اسم البيت في السطر، مثل «بقالة أم فاطمة 200»، ويظهر البيت على السطر مع ✕ لإرجاعه إليك.','«للفرد (اختياري)» يعرض أفراد البيوت كلها.','تبويب «📷 صوّر الفواتير» يفتح الكاميرا أو الصور مباشرة، ويمكن اختيار عدة فواتير معاً، فحُذف الزران المكرران تحته.','المصروفات العارضة كلها تظهر في «اختر»، وعلى كل منها اسم بيته.','إصلاح: المبلغ الطويل في سطر المصروف لم يعد يُقص.','الدكتوراه: «📜 شروط الحصول على الدكتوراه» قائمة واحدة بحسب لائحة كلية الحقوق بجامعة القاهرة (دليل الطالب 2024–2025) بدل «الإجراءات حتى المناقشة»، فيها المستوفى مختصراً والمتبقي بحسب مرحلته، ولكل شرط نص مادته وبيانات إنجازه ومرفقاته. وأُضيف إليها متطلبا الجامعة: شهادة أساسيات التحول الرقمي، ودورة قواعد كتابة الرسالة.','المصروفات التعليمية: في بند «🎓 تعليم» تختار الجامعة ونوع المصروف (رسوم دراسية، كتب ومراجع، نشر، لغة، طباعة وتوثيق، أخرى)، واحداً أو أكثر.','صفحة كل جامعة فيها «💳 مدفوعات الدراسة»: ما سُدِّد يظهر منجزاً بنوعه وتاريخه فقط، والمبالغ والتفاصيل تبقى في المالية. وفي شروط الدكتوراه تجعل رسوم العام المدفوعة شرط الرسوم منجزاً، ويُذكر سداد تكاليف النشر.']],
 ['2.65','26 ديسمبر 2026','بطاقة التنبيه الجديدة، والحذف من القائمة وحذف الكل',['بطاقة التنبيه بأزرار متناسقة متساوية: «اذهب إلى مكانه» و«تمّ، احذفه» و«انسخه» في صف واحد، وأوقات «ذكّرني لاحقاً» في شبكة منتظمة.','زر 🗑 بجانب كل تنبيه في القائمة يحذفه دون فتحه، ومعه «↶ تراجع» لثوانٍ. وبنود «للمتابعة» لها زر يخفيها 30 يوماً.','أعلى قائمة التنبيهات زر «🗑 احذف الكل» يحذف ما يظهر في الشريحة المختارة، ويمكن التراجع عنه. وفي «للمتابعة» «أخفِ الكل أسبوعاً» في الأعلى.','رسالة «انقطع الاتصال لأن التطبيق خرج إلى الخلفية» لم تعد تُعدّ خطأ في الجرس، لأن التطبيق يكمل الطلب وحده حين تعود.']],
 ['2.64','26 ديسمبر 2026','الفرد والمصروفات العارضة في «أضف مصروفات»، وصفحة الحسابات',['المصروفات العارضة صارت داخل «أضف مصروفات» في تبويب «🔘 اختر» فوق البنود، والنقر عليها يضيفها إلى القائمة بمبلغها المعتاد، و«إدارة» تفتح قائمتها مع زر للعودة.','مربع «مصروف لا تعرف بنده؟ أو أريد شراء…» انتقل إلى تبويب «✍️ اكتب» في «أضف مصروفات»، فصارت لوحة المالية أخفّ.','في «أضف مصروفات» صار تحت «لمن» اختيار الفرد (اختياري): البيت كله أو أحد أفراده، مثل البنات.','إذا كتبت اسم الفرد في السطر، مثل «رصيد مكالمات مريم 50»، يُربط المصروف بها وببيتها تلقائياً، ويظهر اسمها على السطر مع زر لإزالته.','«رصيد» و«مكالمات» و«شحن» تذهب إلى بند «📱 اتصالات وإنترنت».','نوع الحساب: قائمة منسدلة عند إضافة حساب جديد، وعند التعديل يظهر نوع الحساب وحده مع «تغيير النوع».','حُذف اختيار «لمن» من صفحة الحساب: حساباتك وبطاقاتك كلها حساباتك الشخصية، والحساب الجديد يُسجَّل لك.','صفحة الحسابات: مجموعات «الحسابات البنكية» و«بطاقات الائتمان» و«التمويل والقروض»، وشرائح عرض: الكل · الحسابات · البطاقات · التمويل، وتظهر الحسابات كلها بلا سطر البيوت.','على البطاقة شبكتها (VISA أو Mastercard) ونوعها (ائتمان أو خصم مباشر) وفئتها (Gold وSignature وغيرهما)، والبطاقة المغلقة للاستعمال تظهر «❄️ مجمّدة».','شيفرة Gmail التي يعرضها «الربط الآلي» للإعداد الجديد صارت تقرأ أيضاً مصرف الهلال وتابي وتمارا وأي رسالة مالية فيها مبلغ.']],
 ['2.63','25 ديسمبر 2026','الوارد الموحّد',['صار «الوارد» يجمع أهم التنبيهات من كل الأقسام: المالية، والنمو الشخصي، وبرامجي التعليمية، والتأليف، والتطبيق، إلى جانب الدراسة والمكتبة والشخصي.','العاجل أولاً، والرقم على مربع الرئيسية مقسوم: «عاجل · للمراجعة» بدل مجموع واحد.','المالية مقفلة: ما دام قفلها مغلقاً يظهر سطر عام بعدد الأمور فقط، بلا مبالغ ولا أسماء.','تختار الأقسام التي تدخل الوارد من الإعدادات ← الوارد، وتُخفى في صفحته شرائح الأقسام الفارغة.']],
@@ -5659,6 +5659,8 @@ const PHD_CONDS=[
  {k:'minT',g:'pre',t:'مرور سنتين على اعتماد التسجيل',a:'م 46/1 · م 47/1',b:'لا تجوز المناقشة قبل مضي سنتين على الأقل من تاريخ موافقة مجلس الكلية على التسجيل.'},
  {k:'maxT',g:'pre',t:'الإنجاز خلال خمس سنوات',a:'م 43 · م 47/2',b:'يسقط التسجيل بعد خمس سنوات من تاريخه، إلا إذا مدّه مجلس الكلية بناءً على تقرير المشرف، ولا يزيد المد على سنتين.'},
  {k:'lang',g:'pre',t:'اجتياز اختبار اللغة',a:'م 46/2',b:'قبل المناقشة: اجتياز اختبار اللغة الإنجليزية (TOEFL بدرجة 500 أو IELTS بدرجة 5.5)، أو شهادة المستوى الخامس في الفرنسية.'},
+ {k:'digi',g:'pre',t:'شهادة أساسيات التحول الرقمي (FDTC)',a:'متطلب جامعي',b:'شهادة يمنحها مركز التحول الرقمي بجامعة القاهرة بعد دورة واختبار، ومعتمدة من المجلس الأعلى للجامعات، وهي من متطلبات منح شهادات الدراسات العليا بقرارات المجلس. لم ترد في دليل كلية الحقوق.'},
+ {k:'wcourse',g:'pre',t:'دورة قواعد كتابة الرسالة',a:'متطلب جامعي',b:'دورة في قواعد إعداد الرسائل العلمية وتوثيقها يطلبها الجامعة من طلاب الدراسات العليا. لم ترد في دليل كلية الحقوق، فاحفظ شهادتها هنا.'},
  {k:'plag',pk:'plag',g:'pre',t:'فحص لجنة النزاهة العلمية',a:'م 35 · م 44',b:'تفحص لجنة النزاهة العلمية الرسالة: نسبة الاقتباس، والأصالة، واحترام حقوق الملكية الفكرية، والالتزام بأخلاقيات البحث، وترفع تقريرها إلى مجلس القسم.'},
  {k:'valid',pk:'valid',g:'def',t:'تقرير صلاحية الرسالة من المشرف',a:'م 36/1',b:'يرفع المشرف تقريراً بصلاحية الرسالة للمناقشة إلى مجلس القسم قبل تشكيل لجنة الحكم.'},
  {k:'comm',pk:'comm',g:'def',t:'تشكيل لجنة الحكم واعتمادها',a:'م 45',b:'من ثلاثة أعضاء إلى خمسة، منهم المشرف أو المشرفون، ويرأسها أقدمهم. يعتمدها مجلس الكلية ثم نائب رئيس الجامعة للدراسات العليا.'},
@@ -7584,7 +7586,7 @@ async function invStoreD(D,v){if(!D||!sb||!user)return false;const blob=D.pdf?D.
 async function fbxSave(){const L=FBX.rows.filter(r=>+r.amount>0);if(!L.length)return;const b=$('#fbx_sv');if(b){b.disabled=true;b.textContent='يُسجَّل…'}
  const F=finSet();let n=0,t=0,inv=0,last=0;
  for(const r of L){const ts=r.date&&r.date!==finToday()?new Date(r.date+'T12:00').getTime():Date.now();
-  const mm=r.mem||(!r.ent||r.ent===FBX.ent?FBX.mem:''),x={id:finUid(),ts,amount:+r.amount,cur:F.cur,kind:'out',cat:r.cat,ent:r.ent||FBX.ent,note:String(r.note||'').trim(),src:r.src||'batch',meta:{...(FBX.acc?{acc:FBX.acc}:{}),...(mm?{mem:mm}:{}),...(r.occ?{occ:r.occ}:{})},created:Date.now()};
+  const mm=r.mem||(!r.ent||r.ent===FBX.ent?FBX.mem:''),x={id:finUid(),ts,amount:+r.amount,cur:F.cur,kind:'out',cat:r.cat,ent:r.ent||FBX.ent,note:String(r.note||'').trim(),src:r.src||'batch',meta:{...(FBX.acc?{acc:FBX.acc}:{}),...(mm?{mem:mm}:{}),...(r.occ?{occ:r.occ}:{}),...(r.cat==='تعليم'&&r.edu&&(r.edu.p||(r.edu.ty||[]).length)?{edu:{p:r.edu.p||'',ty:[...(r.edu.ty||[])]}}:{})},created:Date.now()};
   if(await finPut('fin_tx',x)){FIN.tx.unshift(x);n++;t+=x.amount;last=ts;if(r.D){try{if(await invStoreD(r.D,{amount:x.amount,merchant:x.note,date:r.date||finToday(),ent:x.ent,txId:x.id}))inv++}catch(e){}}FBX.rows=FBX.rows.filter(y=>y!==r)}}
  FIN.lastEnt=FBX.ent;FIN.lastAcc=FIN.lastAcc||{};FIN.lastAcc[FBX.ent]=FBX.acc||'';if(inv)prefsSave();if(last)FIN.mo=finMoKey(last);
  if(FBX.rows.some(r=>+r.amount>0)){toast('تعذّر حفظ بعض السطور، أعد المحاولة');sheetFbx();render();return}
@@ -7918,6 +7920,55 @@ Object.assign(A,{
  fbx_back:()=>{FBX.fromOcc=0;FBX.keep=1;fbxOpen()}});
 {const _occ=A.fn_occ;A.fn_occ=d=>{if(FBX.fromOcc){if(fbxOccPush(d.id)){FBX.fromOcc=0;FBX.keep=1;FBX.tab='c';fbxOpen()}return}return _occ(d)}}
 {const _p=A.fn_parse;A.fn_parse=function(){if($('#fbx_t')||$('#sheet .fbxpane')){fbxKeepVals();if(FBX.rows.length)FBX.keep=1}return _p.apply(this,arguments)}}
+/* 2.66 (طلب يحيى، اختياره «أ»): تفاصيل المصروفات التعليمية.
+   المال في المالية وحدها (meta.edu = {p: معرّف البرنامج أو 'oth', ty: [أنواع]})، والمعلومة تظهر في صفحة الجامعة وفي شروط الدكتوراه.
+   والتفاصيل خيارات يختارها يحيى (واحد أو أكثر)، لا اقتراحاً من النص. */
+const EDU_TY=[['fee','💳','رسوم دراسية'],['book','📚','كتب ومراجع'],['pub','📰','نشر'],['lang','🗣','لغة'],['print','🖨','طباعة وتوثيق'],['oth','📌','أخرى']];
+const EDU_CAT='تعليم';
+function eduProgs(){try{return uniProgs().map(p=>({id:p.id,l:(p.uni||'برنامج')+(p.deg?' · '+p.deg:'')}))}catch(e){return []}}
+const EDU_ST={};/* حالة المربع المفتوح: fa (إضافة مصروف) وtx (تعديل حركة) */
+function eduGet(eid){if(eid==='fa'||eid==='tx')return EDU_ST[eid]=EDU_ST[eid]||{p:'',ty:[]};const r=(typeof FBX!=='undefined'?FBX.rows:[]).find(x=>x.id===eid);if(!r)return {p:'',ty:[]};return r.edu=r.edu||{p:'',ty:[]}}
+function eduBox(eid,e){e=e||{p:'',ty:[]};const P=eduProgs();return `<div class="edubox" data-eid="${eid}"><small class="edul">🎓 تفاصيل التعليم <i>اختياري</i></small>
+ <div class="chips eduw">${P.map(p=>`<button type="button" class="chip ${e.p===p.id?'on':''}" data-act="edu_p" data-eid="${eid}" data-v="${p.id}">${esc(p.l)}</button>`).join('')}<button type="button" class="chip ${e.p==='oth'?'on':''}" data-act="edu_p" data-eid="${eid}" data-v="oth">جهة أخرى</button></div>
+ <div class="chips edut">${EDU_TY.map(([k,ic2,l])=>`<button type="button" class="chip ${(e.ty||[]).includes(k)?'on':''}" data-act="edu_t" data-eid="${eid}" data-v="${k}">${ic2} ${l}</button>`).join('')}</div></div>`}
+function eduClean(e){return e&&(e.p||(e.ty||[]).length)?{p:e.p||'',ty:[...(e.ty||[])]}:null}
+Object.assign(A,{
+ edu_p:(d,el)=>{const e=eduGet(d.eid);e.p=e.p===d.v?'':d.v;el.parentElement.querySelectorAll('[data-act=edu_p]').forEach(b=>b.classList.toggle('on',b.dataset.v===e.p))},
+ edu_t:(d,el)=>{const e=eduGet(d.eid);e.ty=e.ty||[];const i=e.ty.indexOf(d.v);if(i>=0)e.ty.splice(i,1);else e.ty.push(d.v);el.classList.toggle('on',i<0)}});
+/* إضافة مصروف واحد */
+{const _s=sheetFinAdd;sheetFinAdd=function(cat,kind,pre){EDU_ST.fa={p:'',ty:[]};const r=_s.apply(this,arguments);if(cat===EDU_CAT&&kind!=='in'){const b=$('#sheet .fasave');b&&b.insertAdjacentHTML('beforebegin',eduBox('fa',EDU_ST.fa))}return r}}
+let EDU_PEND=null;
+{const _f=A.fa_save;A.fa_save=async function(){const ad=FIN.add;EDU_PEND=ad&&ad.cat===EDU_CAT?eduClean(EDU_ST.fa):null;try{return await _f.apply(this,arguments)}finally{EDU_PEND=null}}}
+{const _p=finPut;finPut=function(t,x){if(EDU_PEND&&t==='fin_tx'&&x&&x.cat===EDU_CAT&&!(x.meta&&x.meta.edu)){x.meta={...(x.meta||{}),edu:EDU_PEND};EDU_PEND=null}return _p.apply(this,arguments)}}
+/* تعديل الحركة */
+{const _s=sheetFinTx;sheetFinTx=function(id){const r=_s.apply(this,arguments),x=FIN.tx.find(t=>t.id===id);EDU_ST.tx=x&&x.meta&&x.meta.edu?{p:x.meta.edu.p||'',ty:[...(x.meta.edu.ty||[])]}:{p:'',ty:[]};
+ const c=$('#tx_c'),put=()=>{const o=$('#sheet .edubox');if(c.value===EDU_CAT&&$('#tx_k').value==='out'){if(!o)c.insertAdjacentHTML('afterend',eduBox('tx',EDU_ST.tx))}else if(o)o.remove()};if(c){put();c.addEventListener('change',put);const k=$('#tx_k');k&&k.addEventListener('change',put)}return r}}
+{const _t=A.tx_save;A.tx_save=async function(d){const x=FIN.tx.find(t=>t.id===d.id);if(x){const c=$('#tx_c');x.meta={...(x.meta||{})};const e=c&&c.value===EDU_CAT?eduClean(EDU_ST.tx):null;if(e)x.meta.edu=e;else delete x.meta.edu}return _t.apply(this,arguments)}}
+/* «أضف مصروفات»: لكل سطر تعليمي */
+{const _s=sheetFbx;sheetFbx=function(){const r=_s.apply(this,arguments);
+ document.querySelectorAll('#fbx_l .fbxr').forEach(el=>{const row=FBX.rows.find(x=>x.id===el.dataset.id);if(row&&row.cat===EDU_CAT)el.insertAdjacentHTML('beforeend',eduBox(row.id,row.edu))});
+ document.querySelectorAll('#fbx_l select[data-f=cat]').forEach(s=>s.addEventListener('change',()=>{const row=FBX.rows.find(x=>x.id===s.dataset.id);if(row&&((s.value===EDU_CAT)!==!!s.closest('.fbxr').querySelector('.edubox'))){fbxKeepVals();row.cat=s.value;sheetFbx()}}));return r}}
+/* المدفوعات المرتبطة ببرنامج: تظهر في صفحة الجامعة «منجزة» فقط (النوع والتاريخ)، والمبالغ والتفاصيل تبقى في المالية (طلب يحيى).
+   يُحفظ ملخص بلا مبالغ ولا أوصاف في localStorage eduPaid ليظهر المنجز والمالية مقفلة. */
+const eduAY=t=>{const d=new Date(t),y=d.getFullYear();return d.getMonth()>=8?`${y}/${y+1}`:`${y-1}/${y}`};
+function eduPaid(pid){let C={};try{C=JSON.parse(localStorage.getItem('eduPaid')||'{}')}catch(e){}
+ if(VAULT.open&&FIN.loaded){const o={};FIN.tx.forEach(x=>{const e=x.kind==='out'&&x.meta&&x.meta.edu;if(!e||!e.p)return;(e.ty&&e.ty.length?e.ty:['oth']).forEach(k=>{((o[e.p]=o[e.p]||{})[k]=o[e.p][k]||[]).push(x.ts)})});Object.values(o).forEach(m=>Object.values(m).forEach(a=>a.sort((x,y)=>y-x)));C=o;try{localStorage.setItem('eduPaid',JSON.stringify(o))}catch(e){}}
+ else if(VAULT.open&&!FIN.loaded&&!FIN.loading){finLoad().then(()=>render()).catch(()=>{})}
+ return C[pid]||{}}
+function eduDoneRows(M,only){return EDU_TY.filter(([k])=>M[k]&&(!only||only===k)).map(([k,e,l])=>{const T=M[k],ays=k==='fee'?[...new Set(T.map(eduAY))]:null;return `<div class="edud"><span>✅</span><span><b>${e} ${l}</b><small>${k==='fee'?'سُدِّدت رسوم '+ays.join('، '):'سُدِّد'+(T.length>1?' '+T.length+' مرات':'')+' · آخرها '+ymdAr(T[0])}</small></span></div>`}).join('')}
+function eduCard(p){if(!p)return '';const M=eduPaid(p.id),has=Object.keys(M).length;
+ return `<div class="card educ"><div class="phrow"><b>💳 مدفوعات الدراسة</b>${VAULT.open?`<button type="button" class="lnk" data-act="edu_fin">التفاصيل في المالية ›</button>`:''}</div>
+ ${has?eduDoneRows(M):`<small class="muted">${VAULT.open||localStorage.getItem('eduPaid')?'لا مدفوعات مربوطة بعد. حين تسجّل مصروفاً في بند «🎓 تعليم» اختر هذه الجامعة ونوعه، فيظهر هنا منجزاً.':'افتح الإدارة المالية مرة ليظهر هنا ما سُدِّد.'}</small>`}</div>`}
+Object.assign(A,{edu_fin:()=>{closeSheet();FIN.sec='tx';A.tab({t:'fin'})}});
+/* في الصفحات: لوحة البكالوريوس، وصفحة شروط الدكتوراه */
+{const _v=vUni;vUni=function(){const h=_v.apply(this,arguments);try{const sp=uniSelP();if(!sp)return h;if(sp.thesis)return (S.phSec==='pproc')?h+eduCard(sp):h;if((S.uniSec||'dash')==='dash'&&!S.crs)return h+eduCard(sp)}catch(e){}return h}}
+/* في شروط الدكتوراه: الرسوم المدفوعة لهذا العام تجعل الشرط منجزاً، والنشر والطباعة واللغة يُذكر سدادها */
+const PHC_EDU={fee:'fee',pubs:'pub',lang:'lang',print:'print'};
+{const _st=phcState;phcState=function(p,d,c){const X=_st.apply(this,arguments),ty=PHC_EDU[c.k];if(!ty)return X;const T=(eduPaid(p&&p.id)[ty])||[];if(!T.length)return X;
+ if(c.k==='fee'){const ay=phAcadYear();if(T.some(t=>eduAY(t)===ay)){X.st='done';X.s='سُدِّدت رسوم '+ay}}
+ else X.s=(X.s?X.s+' · ':'')+(c.k==='pubs'?'سُدِّدت تكاليف النشر':'سُدِّدت رسومه');return X}}
+{const _s=sheetPhc;sheetPhc=function(k){const r=_s.apply(this,arguments),ty=PHC_EDU[k];if(!ty)return r;const p=uniSelP(),M=eduPaid(p&&p.id),b=$('#sheet [data-act=phc_save]');if(!b)return r;
+ b.insertAdjacentHTML('beforebegin',`<div class="card educ"><div class="phrow"><b>💳 السداد</b>${VAULT.open?`<button type="button" class="lnk" data-act="edu_fin">التفاصيل في المالية ›</button>`:''}</div>${M[ty]?eduDoneRows(M,ty):`<small class="muted">لم يُربط به مصروف بعد. سجّله في المالية في بند «🎓 تعليم» واختر هذه الجامعة و«${(EDU_TY.find(t=>t[0]===ty)||[])[2]}».</small>`}</div>`);return r}}
 /* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
 let LED=null,LEDLP=null;
 function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}
