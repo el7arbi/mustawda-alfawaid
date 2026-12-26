@@ -1731,6 +1731,29 @@ details.obg>summary{list-style:none;cursor:pointer}details.obg>summary::-webkit-
 .obr.late .obn small{color:#e5484d}.oba{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:6px}.obauto{font-size:11.5px;color:var(--muted)}
 .obp{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,#10B981 45%,var(--line));background:color-mix(in srgb,#10B981 9%,transparent);color:#0E9F6E;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.obp:disabled{opacity:.6}
 html[data-skin=ed] .obg,html[data-skin=ed] .obp{border-radius:4px}
+
+/* 2.68 البريد المالي */
+.fmsum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px;position:relative;padding-top:18px}.fmwk{position:absolute;top:0;inset-inline-start:2px;font-size:11.5px;color:var(--muted)}.fmsum>div{border:1px solid var(--line);border-radius:12px;padding:8px 6px;display:flex;align-items:baseline;justify-content:center;gap:6px;background:var(--surface);white-space:nowrap}.fmsum b{font-size:19px;font-variant-numeric:tabular-nums}.fmsum small{color:var(--muted);font-size:12.5px}.fmsum>div.hot{border-color:var(--primary)}.fmsum>div.hot b{color:var(--primary)}
+.fml{padding:2px 12px}.fmr{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;font:inherit;color:inherit;background:none;border:0;border-bottom:1px dashed var(--line);padding:10px 0;cursor:pointer}.fmr:last-child{border-bottom:0}.fmi{font-size:17px;line-height:1.5}.fmt{flex:1;min-width:0}.fmt b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmt small{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmt .fms{white-space:normal;color:inherit;opacity:.75;margin-top:2px}
+.fmr.review .fms{color:var(--primary);opacity:1}.fmpre{white-space:pre-wrap;font-size:12.5px;line-height:1.7;max-height:320px;overflow:auto;margin:8px 0 0}.fmbtn{margin-top:10px}
+html[data-skin=ed] .fmsum>div{border-radius:4px}
+
+/* 2.68 صيغ التعظيم والترضي */
+.hon{font-family:'Noto Naskh Arabic','Scheherazade New',serif!important;font-weight:400;font-style:normal;font-size:1.32em;line-height:.8;letter-spacing:0;display:inline;vertical-align:-.06em;color:inherit;unicode-bidi:isolate;white-space:nowrap}
+
+/* 2.68 زاد اليوم: المقروء يتغير لون أيقونته وتظهر عليه علامة الإنجاز */
+.wdi{position:relative;display:inline-flex;line-height:1}
+.wdok{position:absolute;bottom:-5px;inset-inline-end:-11px;width:13px;height:13px;border-radius:50%;background:#1F9D63;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--surface,#fff);font-style:normal}
+.wdok svg{width:9px;height:9px;stroke:currentColor;stroke-width:3.4;fill:none}
+.wdsl .chip.done .wdi .em,.wdhome.done .wdi .em{color:#1F9D63!important;--ec:#1F9D63}
+.wdsl .chip.done:not(.on){border-color:color-mix(in srgb,#1F9D63 45%,var(--line))}
+.wdsl .chip.done small{color:#1F9D63;opacity:1;font-weight:600}
+.wdsl .chip.done.on small{color:inherit}
+html[data-tod=night] .wdsl .chip.done .wdi .em,html[data-tod=dusk] .wdsl .chip.done .wdi .em{color:#3DD68C!important}
+html[data-tod=night] .wdsl .chip.done small,html[data-tod=dusk] .wdsl .chip.done small{color:#3DD68C}
+html[data-tod=night] .wdok,html[data-tod=dusk] .wdok{background:#2FBF7A}
+.wdhome.done .wdhi .wdok{width:16px;height:16px;bottom:-4px;inset-inline-end:-8px}
+.wdsl .chip.done .wdi{margin-inline-end:6px}
 </style>
 </head>
 <body>
@@ -1755,7 +1778,7 @@ const SHELVES=[
  {n:'الآداب والرقائق والحكمة',c:'#2DD4BF',nb:['المصطلحات والمفاهيم','الزهد والرقائق','الآداب والفضائل','الحِكم والأمثال','الشعر والأدب']},
  {n:'القانون',c:'#60A5FA',nb:['المصطلحات والمفاهيم','المدخل لدراسة القانون','المرافعات المدنية','التنفيذ','الأحوال الشخصية','الإثبات','القانون المدني','القانون العام والجنائي','الوساطة والصلح','الصياغة والمهارات القانونية','أحكام قضائية مختارة','فوائد قانونية عامة']},
  {n:'علم النفس',c:'#A78BFA',nb:['المصطلحات والمفاهيم','علم النفس العام','الصحة النفسية','الإرشاد والعلاج النفسي','العلاج الواقعي ونظرية الاختيار','علم نفس النمو']},
- {n:'الأسرة',c:'#FB7185',nb:['المصطلحات والمفاهيم','التوجيه الأسري','الإرشاد الزواجي والعلاقات','مبادئ جوتمان','تربية الأبناء','قضايا الأسرة والمجتمع','إشراقات أسرية في القرآن']},
+ {n:'الأسرة',c:'#FB7185',nb:['المصطلحات والمفاهيم','التوجيه الأسري','الإرشاد الزواجي والعلاقات','مبادئ جوتمان','تربية الأبناء','قضايا الأسرة والمجتمع','الإشراقات الأسرية في القرآن والسنة']},
  {n:'علم الاجتماع',c:'#22D3EE',nb:['المصطلحات والمفاهيم','علم الاجتماع العام','الظواهر الاجتماعية','دراسات وإحصائيات']},
  {n:'الفلسفة والفكر',c:'#818CF8',nb:['المصطلحات والمفاهيم','الفلسفة','الفكر والإصلاح','الإعصار الفكري','المعرفة والتفكير']},
  {n:'اللغة والبلاغة',c:'#FBBF24',nb:['المصطلحات والمفاهيم','النحو والصرف','البلاغة','المعاجم والفروق اللغوية']},
@@ -1770,7 +1793,7 @@ const LIB_E={'الشريعة الإسلامية':'🕌','القانون':'⚖️
 const SHELF_E={'الفقه وأصوله':'📗','الحديث النبوي':'📿','آثار الصحابة والسلف':'🕯️','التفسير والتدبر':'📖','الفتاوى':'🗣️','العقيدة والتوحيد':'✨','الأديان والتيارات الفكرية':'🧭','الأدعية والأذكار':'🤲','الزهد والرقائق':'🌙','الآداب والفضائل':'🌿','الحِكم والأمثال':'💎','الشعر والأدب':'🎼','السيرة النبوية':'🕋','الصحابة والتابعون':'🕯️','التاريخ الإسلامي':'🏺','التاريخ العام والحضارات':'🏛️','تراجم الأعلام والشخصيات':'👤','النحو والصرف':'🔤','البلاغة':'🖋️','المعاجم والفروق اللغوية':'📚',
 'المدخل لدراسة القانون':'📘','المرافعات المدنية':'🏛️','التنفيذ':'🔨','الأحوال الشخصية':'💍','الإثبات':'🔍','القانون المدني':'📜','القانون العام والجنائي':'🛡️','الوساطة والصلح':'🤝','الصياغة والمهارات القانونية':'✍️','أحكام قضائية مختارة':'🧑‍⚖️','فوائد قانونية عامة':'📌',
 'علم النفس العام':'🧠','الصحة النفسية':'💚','الإرشاد والعلاج النفسي':'🛋️','العلاج الواقعي ونظرية الاختيار':'🎯','علم نفس النمو':'🌿',
-'التوجيه الأسري':'🧭','الإرشاد الزواجي والعلاقات':'💞','مبادئ جوتمان':'🔗','تربية الأبناء':'👨‍👧','قضايا الأسرة والمجتمع':'🏘️','إشراقات أسرية في القرآن':'🌅',
+'التوجيه الأسري':'🧭','الإرشاد الزواجي والعلاقات':'💞','مبادئ جوتمان':'🔗','تربية الأبناء':'👨‍👧','قضايا الأسرة والمجتمع':'🏘️','الإشراقات الأسرية في القرآن والسنة':'🌅',
 'علم الاجتماع العام':'🌍','الظواهر الاجتماعية':'👥','دراسات وإحصائيات':'📊','الفلسفة':'🦉','الفكر والإصلاح':'🕊️','الإعصار الفكري':'🌪️','المعرفة والتفكير':'🧠',
 'النحو واللغة':'🔤','الأدب':'📚','الشعر':'🎼','الحِكم':'💎','الأمثال الشعبية':'🗨️','تطوير الذات':'🚀','مهارات الحياة':'🧰','القيادة والتخطيط':'🗺️','التدريب والكوتشنج':'🎓','تمارين وتطبيقات':'🏋️',
 'الإدارة':'🗃️','ريادة الأعمال':'💼','الاقتصاد والمال':'💰','الملخصات':'📝','كتاباتي ومقالاتي':'✒️','مؤلفاتي وأبحاثي':'📕','تغريداتي':'🐦','منشوراتي في إنستغرام':'📸','أرشيف المنشورات':'📣','مقالاتي في سبستيك':'📰','الهوية والرؤية والمنهج':'🧬','برنامج البيت السعيد':'📻','مجتمعاتي ومبادراتي':'🤲','موشكا والعطور':'🌸','الدراسة الجامعية':'🎓','الذكاء الاصطناعي':'🤖','الكتب والرغبات المعرفية':'📚','روابط وبرامج':'🔗','ثقافة عامة':'🌐','شخصيات وأعلام':'👤','مقالات مفيدة':'📄','المصطلحات والمفاهيم':'🏷️',
@@ -1789,7 +1812,7 @@ function autoTitle(text){let t=String(text||'').replace(/https?:\/\/\S+/g,'').tr
 const ICON_SETS=[['القانون والقضاء','⚖️🏛️🧑‍⚖️📜📘🔨🔍🛡️🤝✍️📌🗂️🔏📑🧾'],['الشريعة والقرآن','🕌📖📿🤲🌙🕋✨🕯️📗🌅☪️'],['الأسرة والعلاقات','🏡💍💞👨‍👩‍👧👨‍👧👶🧒🤱💔🫂🏘️🧭'],['النفس والمشاعر','🧠💚🛋️🎯🌿😌😟😢😡🫶🧘❤️‍🩹'],['الفكر والتعلم','🦉🔬📚🎓🧩🗝️💎🌍🕊️🌪️🧬🔤🎼'],['الكتابة والنشر','✒️📝📰📸🐦📻🎙️🎬📣🖋️📄🏷️'],['العمل والتطوير','🚀🧰🗺️💼📈💰📊🏋️⏱️🗃️🤖🔗'],['مؤشرات','💡❓⭐❗✅⚠️🔥📌🔖🟢🟡🔴']];
 
 // دفاتر Evernote ← [المكتبة، الرف، الدفتر الفرعي]
-const EN_MAP={'فوائد شرعية وفقهية':['الشريعة الإسلامية','الفقه وأصوله'],'آحاديث نبوية':['الشريعة الإسلامية','الحديث النبوي'],'آثار الصحابة وأقوال السلف':['الشريعة الإسلامية','آثار الصحابة والسلف'],'تأملات ووقفات مع كلام الله':['الشريعة الإسلامية','التفسير والتدبر'],'أشراقات أسرية في كلام رب البرية':['الأسرة','إشراقات أسرية في القرآن'],'فتاوى شرعية':['الشريعة الإسلامية','الفتاوى'],'فوائد في العقيدة والأديان والتيارات الفكرية':['الشريعة الإسلامية','','*'],'آداب وفضائل ورقائق':['الآداب والرقائق والحكمة','','*'],'أدعية وأوراد':['الشريعة الإسلامية','الأدعية والأذكار'],
+const EN_MAP={'فوائد شرعية وفقهية':['الشريعة الإسلامية','الفقه وأصوله'],'آحاديث نبوية':['الشريعة الإسلامية','الحديث النبوي'],'آثار الصحابة وأقوال السلف':['الشريعة الإسلامية','آثار الصحابة والسلف'],'تأملات ووقفات مع كلام الله':['الشريعة الإسلامية','التفسير والتدبر'],'أشراقات أسرية في كلام رب البرية':['الأسرة','الإشراقات الأسرية في القرآن والسنة'],'فتاوى شرعية':['الشريعة الإسلامية','الفتاوى'],'فوائد في العقيدة والأديان والتيارات الفكرية':['الشريعة الإسلامية','','*'],'آداب وفضائل ورقائق':['الآداب والرقائق والحكمة','','*'],'أدعية وأوراد':['الشريعة الإسلامية','الأدعية والأذكار'],
  'فوائد قانونية':['القانون','','*'],
  'فوائد في علم النفس':['علم النفس','علم النفس العام'],'فوائد في الصحة النفسية والجنسية':['علم النفس','الصحة النفسية'],'العلاج الواقعي ونظرية الاختيار':['علم النفس','العلاج الواقعي ونظرية الاختيار'],'التوجيه الأسري':['الأسرة','التوجيه الأسري'],'فوائد في العلاقات والإرشاد الزواجي':['الأسرة','الإرشاد الزواجي والعلاقات'],'مبادئ جوتمان Gottman للخلافات الأسرية':['الأسرة','مبادئ جوتمان'],'فوائد في تربية الأبناء':['الأسرة','تربية الأبناء'],
  'فوائد في علم الاجتماع':['علم الاجتماع','علم الاجتماع العام'],'قصص وقضايا المجتمع والأسرة':['الأسرة','قضايا الأسرة والمجتمع'],'دراسات واحصائيات':['علم الاجتماع','دراسات وإحصائيات'],
@@ -1961,7 +1984,7 @@ let S={deck:(()=>{try{return localStorage.getItem('deck')||''}catch(e){return ''
 function loadLocal(){let d=[];try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!d){for(const k of OLD){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.length){d=o;break}}catch(e){}}}
  S.items=(d||[]).map(fix);VAULT.items=S.items.filter(isVault);S.items=S.items.filter(i=>!isVault(i));if(VAULT.items.length){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}}}
-const fix=i=>{if(i&&(i.degree==='خاطرتي'||i.degree==='خاطرة وفكرة'))i.degree='فكرة | خاطرة';if(i&&i.field==='صندوق الأفكار'&&i.notebook==='ملاحظات سريعة')i.notebook='الأفكار السريعة';const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'فكرة | خاطرة',source:'',author:'',volume:'',topic:'',tags:'',subj:'',form:'',links:[],sources:[],src_state:'',bio:null,ref:null,fu:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
+const fix=i=>{if(i&&i.field==='الأسرة'&&i.notebook==='إشراقات أسرية في القرآن')i.notebook='الإشراقات الأسرية في القرآن والسنة';if(i&&(i.degree==='خاطرتي'||i.degree==='خاطرة وفكرة'))i.degree='فكرة | خاطرة';if(i&&i.field==='صندوق الأفكار'&&i.notebook==='ملاحظات سريعة')i.notebook='الأفكار السريعة';const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'فكرة | خاطرة',source:'',author:'',volume:'',topic:'',tags:'',subj:'',form:'',links:[],sources:[],src_state:'',bio:null,ref:null,fu:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
 
 /* ---------- تخزين محلي في IndexedDB ---------- */
 const IDBK={db:null,open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('moeen',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
@@ -2234,6 +2257,41 @@ function emText(n){EMRX.lastIndex=0;if(!n.parentNode||!EMRX.test(n.data)||!emOk(
 (function(){let Q=new Set(),pend=false;const run=()=>{pend=false;const L=[...Q];Q.clear();L.forEach(x=>{if(x.isConnected)emojify(x)})};
  const mo=new MutationObserver(R=>{for(const r of R){if(r.type==='characterData')Q.add(r.target);else r.addedNodes.forEach(x=>Q.add(x))}if(!pend&&Q.size){pend=true;queueMicrotask(run)}});
  const go=()=>{emojify(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true})};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+/* 2.68: صيغ التعظيم والترضي بالشكل الصحيح في كل مواضع العرض (طلب يحيى).
+   العرض فقط: النص المحفوظ لا يتغير، والبحث والنسخ والتحرير تبقى على النص كما كُتب.
+   الحروف من كتلة «Arabic Presentation Forms-A» في يونيكود (U+FD40–FD4F أُضيفت في يونيكود 14، وU+FDFA–FDFF)،
+   وتُرسم بخط Noto Naskh Arabic لأنه يحويها كلها، فلا تظهر مربعات فارغة في خطوط الواجهة التي لا تحويها. */
+const HON_FORMS=[
+ ['صلى الله عليه وسلم','\uFDFA'],['عليه الصلاة والسلام','\uFD4A'],
+ ['رضي الله عنهما','\uFD44'],['رضي الله عنهم','\uFD43'],['رضي الله عنهن','\uFD45'],['رضي الله عنها','\uFD42'],['رضي الله عنه','\uFD41'],
+ ['رحمهم الله','\uFD4F'],['رحمه الله','\uFD40'],
+ ['عليهما السلام','\uFD49'],['عليهم السلام','\uFD48'],['عليها السلام','\uFD4D'],['عليه السلام','\uFD47'],
+ ['سبحانه وتعالى','\uFDFE'],['تبارك وتعالى','\uFD4E'],['عز وجل','\uFDFF'],['جل جلاله','\uFDFB']];
+const HON_NAME=Object.fromEntries(HON_FORMS.map(([p,g])=>[g,p]));
+/* يقبل التشكيل والتطويل بين الحروف، والأقواس حول الصيغة: (رضي الله عنه) */
+const honPat=p=>p.split('').map(c=>c===' '?'\\s+':(c==='ي'||c==='ى'?'[يى]':c==='ة'||c==='ه'&&false?c:c)+'[\\u064B-\\u0652\\u0670\\u0640]*').join('');
+/* «فردّ عليه السلام» و«ألقى عليه السلام» ليسا دعاءً، فلا يُحوَّلان */
+const HON_RX=new RegExp('(^|[^\\u0621-\\u064A\\u0671-\\u06D3])([(﴿\\[]\\s*)?('+HON_FORMS.map(([p])=>honPat(p)).join('|')+')(\\s*[)﴾\\]])?(?![\\u0621-\\u064A])','g');
+const HON_NOT=/(?:^|\s)(?:ف?ردّ?|يرد|ألقى|وألقى|سلّ?م)\s*$/;
+const HON_GL=/[\uFD40-\uFD4F\uFDFA-\uFDFF]/;
+const HON_SKIP=new Set(['TEXTAREA','INPUT','SELECT','OPTION','SCRIPT','STYLE','TITLE','NOSCRIPT','SVG','CANVAS','PRE','CODE']);
+function honOk(n){for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode){if(HON_SKIP.has(p.nodeName.toUpperCase())||p.isContentEditable||(p.classList&&(p.classList.contains('hon')||p.classList.contains('nohon'))))return false}return true}
+const honN=s=>String(s).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/\s+/g,' ').replace(/ى/g,'ي');
+const honKey=s=>{const k=honN(s);const f=HON_FORMS.find(([p])=>honN(p)===k);return f?f[1]:''};
+const honSpan=g=>`<span class="hon" title="${HON_NAME[g]||''}" aria-label="${HON_NAME[g]||''}">${g}</span>`;
+function honHTML(t){let s=t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ s=s.replace(HON_RX,(m,pre,o,ph,c,off,all)=>{const g=honKey(ph);if(!g)return m;if(g==='\uFD47'||g==='\uFD48'||g==='\uFD49'||g==='\uFD4D'){if(HON_NOT.test(all.slice(0,off)+pre))return m}return pre+honSpan(g)});
+ s=s.replace(/([\uFD40-\uFD4F\uFDFA-\uFDFF])(?![^<]*<\/span>)/g,(g)=>honSpan(g));
+ /* لا ينفصل الدعاء عن الاسم في آخر السطر: مسافة ضيقة لا تنكسر */
+ return s.replace(/[ \t\u00A0]*(<span class="hon")/g,'\u202F$1')}
+function honText(n){if(!n.parentNode)return;const d=n.data;HON_RX.lastIndex=0;if(!(HON_GL.test(d)||HON_RX.test(d))||!honOk(n))return;HON_RX.lastIndex=0;const h=honHTML(d);if(h===d.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])))return;const t=document.createElement('template');t.innerHTML=h;n.parentNode.replaceChild(t.content,n)}
+function honify(root){if(!root)return;if(root.nodeType===3){honText(root);return}if(root.nodeType!==1||HON_SKIP.has(root.nodeName.toUpperCase()))return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const d=n.data;if(d.length<1)return NodeFilter.FILTER_REJECT;HON_RX.lastIndex=0;return HON_GL.test(d)||(d.indexOf('الله')>=0||d.indexOf('السلام')>=0||d.indexOf('وجل')>=0||d.indexOf('وتعالى')>=0||d.indexOf('جلاله')>=0)&&HON_RX.test(d)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}}),L=[];let n;while(n=w.nextNode())L.push(n);L.forEach(honText)}
+(function(){let Q=new Set(),pend=false;const run=()=>{pend=false;const L=[...Q];Q.clear();L.forEach(x=>{if(x.isConnected)honify(x)})};
+ const mo=new MutationObserver(R=>{for(const r of R){if(r.type==='characterData')Q.add(r.target);else r.addedNodes.forEach(x=>Q.add(x))}if(!pend&&Q.size){pend=true;queueMicrotask(run)}});
+ const go=()=>{honify(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true})};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+/* النسخ من الشاشة يعيد الصيغة كاملة بالحروف، فتُلصق في أي مكان دون مربعات */
+document.addEventListener('copy',e=>{const sel=getSelection();if(!sel||sel.isCollapsed)return;const d=document.createElement('div');d.appendChild(sel.getRangeAt(0).cloneContents());if(!d.querySelector('.hon'))return;d.querySelectorAll('.hon').forEach(x=>x.replaceWith(HON_NAME[x.textContent]||x.textContent));e.clipboardData.setData('text/plain',d.textContent.replace(/\u202F/g,' '));e.preventDefault()});
 /* ---------- views ---------- */
 function itemCard(i,term){
  const sel=S.sel.has(i.id);
@@ -3828,9 +3886,9 @@ const shelfList=()=>SHELVES.map(d=>({n:d.n,nb:[...new Set([...d.nb,...S.items.fi
 /* ---------- دستور التصنيف: تعريف كل مكتبة ورف وحدوده (قابل للتعديل من الإعدادات) ---------- */
 const CLS_DEF={
 'الشريعة الإسلامية':{_:'العلوم الشرعية: القرآن والسنة والفقه والعقيدة وأقوال السلف.',
- 'التفسير والتدبر':['آية أو آيات مع تفسيرها أو تدبرها أو وقفات عندها.','الآية المستشهد بها في شأن أسري ← الأسرة › إشراقات أسرية في القرآن. الدعاء القرآني ← الأدعية والأذكار.'],
- 'الحديث النبوي':['نص حديث نبوي أو شرحه أو قصة من السنة.','قول صحابي أو تابعي ← آثار الصحابة والسلف.'],
- 'آثار الصحابة والسلف':['أقوال الصحابة والتابعين وأئمة العلماء المتقدمين ومواقفهم، منسوبة إليهم.','قول معاصر أو حكمة بلا قائل سلفي ← الآداب والرقائق › الحِكم والأمثال. موعظة قلبية بلا نسبة ← الزهد والرقائق.'],
+ 'التفسير والتدبر':['آية أو آيات مع تفسيرها أو تدبرها أو وقفات عندها.','الآية المستشهد بها في شأن أسري ← الأسرة › الإشراقات الأسرية في القرآن والسنة. الدعاء القرآني ← الأدعية والأذكار.'],
+ 'الحديث النبوي':['نص حديث نبوي أو شرحه أو قصة من السنة.','قول صحابي أو تابعي ← آثار الصحابة والسلف. الحديث في شأن أسري ← الأسرة › الإشراقات الأسرية في القرآن والسنة.'],
+ 'آثار الصحابة والسلف':['أقوال الصحابة والتابعين وأئمة العلماء المتقدمين ومواقفهم، منسوبة إليهم.','قول معاصر أو حكمة بلا قائل سلفي ← الآداب والرقائق › الحِكم والأمثال. موعظة قلبية بلا نسبة ← الزهد والرقائق. القول في شأن أسري ← الأسرة › الإشراقات الأسرية في القرآن والسنة › آثار وأقوال السلف في الأسرة.'],
  'الفقه وأصوله':['الأحكام الفقهية والقواعد الفقهية والأصولية والمقاصد.','حكم الأحوال الشخصية في القانون والقضاء الإماراتي ← القانون › الأحوال الشخصية. فتوى لسائل محدد ← الفتاوى.'],
  'الفتاوى':['سؤال وجوابه من مفتٍ أو عالم.',''],
  'العقيدة والتوحيد':['الإيمان والتوحيد والغيبيات والقدر والعين والسحر والمس.',''],
@@ -3849,7 +3907,7 @@ const CLS_DEF={
  'مبادئ جوتمان':['كل ما يُنقل عن جون وجولي جوتمان ونظريتهما وأبحاثهما.',''],
  'تربية الأبناء':['تربية الأطفال والمراهقين والعلاقة الوالدية وأساليبها.','نظريات النمو النفسي ← علم النفس › علم نفس النمو.'],
  'قضايا الأسرة والمجتمع':['قضايا الرجل والمرأة والفروق بينهما، والأسرة الممتدة، والظواهر الأسرية العامة.','أرقام ونتائج دراسات ← علم الاجتماع › دراسات وإحصائيات.'],
- 'إشراقات أسرية في القرآن':['آية قرآنية في سياق أسري مع تأمل أسري فيها.',''],
+ 'الإشراقات الأسرية في القرآن والسنة':['آية قرآنية أو حديث نبوي أو أثر وقول عن الصحابة والسلف في سياق أسري (الزواج، والزوجين، والأبناء، والوالدين، والبيت) مع تأمل أسري فيه. مجلداته: إشراقات قرآنية، وإشراقات نبوية، وآثار وأقوال السلف في الأسرة.','الحديث النبوي أو قول السلف في غير شأن الأسرة ← الشريعة الإسلامية › الحديث النبوي، أو آثار الصحابة والسلف.'],
  'التوجيه الأسري':['عمل لجان التوجيه الأسري في المحاكم: إجراءاته، وحالاته، وإشكالاته العملية، ومهارات الموجه.','النص القانوني المجرد ← القانون.'],
  'الأسرة':['رف عام قديم؛ لا يُصنَّف إليه، واختر رفاً محدداً.',''],
  'المصطلحات والمفاهيم':['تعريف مفهوم أسري أو تربوي أو الفرق بين مفهومين.','']},
@@ -4365,8 +4423,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.67';
+const APP_VER='2.68';
 const CHLOG=[
+['2.68','26 ديسمبر 2026','ربط Gmail الموثوق، وصيغ الترضي، وعلامة المقروء في زاد اليوم',['صيغ الترضي والتعظيم تظهر بشكلها الصحيح في كل مواضع العرض: ﵁ ﵂ ﵃ ﵄ ﵀ ﵇ ﷺ ﷿، سواء كتبتها حروفاً أو أدخلت رمزها، ولا تنفصل عن الاسم في آخر السطر. والنص المحفوظ لا يتغير، والنسخ يعيدها كلمات.','رف «إشراقات أسرية في القرآن» صار «الإشراقات الأسرية في القرآن والسنة»، بفوائده كلها، وفيه ثلاثة مجلدات: «إشراقات قرآنية» و«إشراقات نبوية» و«آثار وأقوال السلف في الأسرة»، ويقترحه التطبيق للآية والحديث وقول السلف في شأن الأسرة.','الضغط المطوّل على رف في خريطة المكتبات يفتح تعديل رفوف تلك المكتبة، وعلى مجلد يفتح تعديل مجلدات رفه، بعد أن كان يفتح تعديل المكتبات دائماً.','في زاد اليوم: ما قرأته يتغير لون أيقونته إلى الأخضر وتظهر عليه علامة ✓، مع «قرأته» تحت اسمه، وكذلك بطاقته في الرئيسية.','كل رسالة تصل من Gmail أو من الرسائل النصية تُحفظ بحالتها في «📨 البريد المالي»، ولا يُحذف شيء بصمت: حُفظت حركة، أو مطابقة لحركة مسجلة، أو للمراجعة، أو ليست مالية، أو مشكلة في الدفع.','الرسالة المطابقة لدفعة سجّلتها بـ«✓ دفعت» تُربط بها تأكيداً من البنك بدل أن تُستبعد.','التاجر المعروف مع بطاقة معروفة يُحفظ وحده، والجديد يذهب إلى المراجعة.','في «📨 البريد المالي» عدد ما وصل هذا الأسبوع وما حُفظ وما ينتظر، ونص كل رسالة وما قرأه التطبيق منها، مع «اجعلها حركة» و«أعد قراءتها» و«تجاهلها».','يستطيع الخادم قراءة الرسائل كل ساعة حين تستدعيه شيفرة Gmail، فتجهز قبل فتح التطبيق.']],
 ['2.67','26 ديسمبر 2026','الالتزامات بمجموعات، و«✓ سدّدت»، وزر البيت',['«كل الالتزامات» صارت مجموعات: الأقساط والفواتير والإيجار، ودفعات التقسيط ولمرة واحدة، والاشتراكات، والمصروفات الأساسية الشهرية، وديون بلا موعد، والموقوفة والمنتهية مطوية. ولكل مجموعة عددها ومجموعها.','لكل التزام بموعد زر «✓ سدّدت» في الصفحة نفسها، وللدين بلا موعد «✎ سدّدت جزءاً»، ويظهر «⚙ يُخصم تلقائياً» لما يُخصم وحده، والمتأخر بالأحمر.','زر البيت في النوافذ يعود إلى رئيسية القسم (المالية أو الدراسة)، والضغطة التالية إلى رئيسية التطبيق.']],
 ['2.66','26 ديسمبر 2026','«أضف مصروفات» أبسط، وشروط الدكتوراه، والمصروفات التعليمية',['حُذف اختيار «لمن» من «أضف مصروفات»: يُسجَّل المصروف لك، ويذهب إلى البيت إن اخترت أحد أفراده أو كتبت اسمه أو اسم البيت في السطر، مثل «بقالة أم فاطمة 200»، ويظهر البيت على السطر مع ✕ لإرجاعه إليك.','«للفرد (اختياري)» يعرض أفراد البيوت كلها.','تبويب «📷 صوّر الفواتير» يفتح الكاميرا أو الصور مباشرة، ويمكن اختيار عدة فواتير معاً، فحُذف الزران المكرران تحته.','المصروفات العارضة كلها تظهر في «اختر»، وعلى كل منها اسم بيته.','إصلاح: المبلغ الطويل في سطر المصروف لم يعد يُقص.','الدكتوراه: «📜 شروط الحصول على الدكتوراه» قائمة واحدة بحسب لائحة كلية الحقوق بجامعة القاهرة (دليل الطالب 2024–2025) بدل «الإجراءات حتى المناقشة»، فيها المستوفى مختصراً والمتبقي بحسب مرحلته، ولكل شرط نص مادته وبيانات إنجازه ومرفقاته. وأُضيف إليها متطلبا الجامعة: شهادة أساسيات التحول الرقمي، ودورة قواعد كتابة الرسالة.','المصروفات التعليمية: في بند «🎓 تعليم» تختار أولاً «لمن»: «👤 لي» فتظهر الجامعة وأنواع مصروفاتك (رسوم دراسية، كتب ومراجع، نشر، لغة، طباعة وتوثيق)، أو أحد الأبناء فتظهر أنواع تعليمهم (رسوم مدرسية، درس خصوصي، مستلزمات وأدوات، اشتراكات ومنصات، رحلات وأنشطة، زي مدرسي). و«فرد آخر» يفتح بقية الأسرة. واختيار الفرد يربط المصروف به وببيته.','صفحة كل جامعة فيها «💳 مدفوعات الدراسة»: ما سُدِّد يظهر منجزاً بنوعه وتاريخه فقط، والمبالغ والتفاصيل تبقى في المالية. وفي شروط الدكتوراه تجعل رسوم العام المدفوعة شرط الرسوم منجزاً، ويُذكر سداد تكاليف النشر.']],
 ['2.65','26 ديسمبر 2026','بطاقة التنبيه الجديدة، والحذف من القائمة وحذف الكل',['بطاقة التنبيه بأزرار متناسقة متساوية: «اذهب إلى مكانه» و«تمّ، احذفه» و«انسخه» في صف واحد، وأوقات «ذكّرني لاحقاً» في شبكة منتظمة.','زر 🗑 بجانب كل تنبيه في القائمة يحذفه دون فتحه، ومعه «↶ تراجع» لثوانٍ. وبنود «للمتابعة» لها زر يخفيها 30 يوماً.','أعلى قائمة التنبيهات زر «🗑 احذف الكل» يحذف ما يظهر في الشريحة المختارة، ويمكن التراجع عنه. وفي «للمتابعة» «أخفِ الكل أسبوعاً» في الأعلى.','رسالة «انقطع الاتصال لأن التطبيق خرج إلى الخلفية» لم تعد تُعدّ خطأ في الجرس، لأن التطبيق يكمل الطلب وحده حين تعود.']],
@@ -9755,6 +9814,70 @@ Object.assign(A,{obl_paid:async d=>{const b=document.querySelector(`#sheet [data
  if(S.tab==='uni'&&(sh||(S.uniSec&&S.uniSec!=='dash')||S.crs||(S.phSec&&S.phSec!=='pdash'))){closeSheet();S.uniSec='dash';S.crs=null;S.phSec='pdash';render();window.scrollTo({top:0,behavior:'smooth'});return}
  if(sh&&S.tab&&S.tab!=='home'){closeSheet();window.scrollTo({top:0,behavior:'smooth'});return}
  return _h.apply(this,arguments)}}
+/* 2.68 (الحزمة 1 من مراجعة المالية، اختيار يحيى «د»): ربط Gmail الموثوق.
+   كل رسالة تصل تُحفظ في fin_mail بحالتها، ولا يُحذف شيء بصمت:
+   new (لم تُقرأ) → parsed (قرأها الخادم أو التطبيق) → saved (حُفظت حركة) | dup (مطابقة لحركة مسجلة) | review (للمراجعة) | notfin (ليست مالية) | bill (مشكلة دفع) | ignored | error.
+   ويقرأ الخادم الرسائل كل ساعة حين تستدعيه شيفرة Gmail؛ وإن لم يفعل قرأها التطبيق عند فتح المالية. */
+const FM_ST={new:['⏳','لم تُقرأ بعد'],parsed:['📖','قُرئت'],saved:['✅','حُفظت حركة'],dup:['🔗','مطابقة لحركة مسجلة'],review:['📥','للمراجعة'],notfin:['📭','ليست حركة مالية'],bill:['⚠️','مشكلة في الدفع'],ignored:['🙈','تجاهلتها'],error:['❌','تعذّرت قراءتها']};
+const FM={rows:[],busy:0};
+const fmUpd=(id,p)=>sb.from('fin_mail').update(Object.assign({handled:new Date().toISOString()},p)).eq('id',id).then(()=>{const r=FM.rows.find(x=>x.id===id);if(r)Object.assign(r,p)}).catch(()=>{});
+function fmTxMatch(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.filter(x=>x.kind===it.kind&&Math.abs(x.amount-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5&&!(x.meta&&x.meta.mail)).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0]||null}
+function fmKnown(nm){const F=finSet(),k=finKeyOf({note:nm});if(!k)return '';const lr=(F.learn||{})[k];if(lr)return lr;const x=FIN.tx.find(t=>t.kind==='out'&&finKeyOf(t)===k&&t.cat!=='أخرى');return x?x.cat:''}
+async function fmHandle(row){const items=(row.items||[]).filter(it=>+it.amount>0);if(!items.length){await fmUpd(row.id,{status:'notfin'});return {nf:1}}
+ const F=finSet();let sv=0,dp=0,rv=0;const txIds=[];
+ for(const it of items){const m=fmTxMatch(it);
+  if(m){m.meta={...(m.meta||{}),mail:row.id,bank:1};await finPut('fin_tx',m);dp++;continue}
+  const nm=it.merchant||it.note||'',kc=it.kind==='out'?fmKnown(nm):'',ac=finAccMatch(it.card4);
+  if(kc&&ac&&!it.unclear){const tx={id:finUid(),ts:new Date(it.date+'T12:00').getTime(),amount:+it.amount,cur:F.cur,kind:it.kind,cat:kc,ent:ac.ent||'me',note:nm,src:'mail',meta:{acc:ac.id,card4:it.card4,mail:row.id},created:Date.now()};if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);txIds.push(tx.id);sv++;continue}}
+  const n0=FIN.rev.length;finRevAdd([it],'mail');for(let i=n0;i<FIN.rev.length;i++){FIN.rev[i].mid=row.id;if(FIN.rev[i].dup){FIN.rev[i].dup=false;FIN.rev[i].on=true}}rv++}
+ finRevKeep();await fmUpd(row.id,{status:rv?'review':sv?'saved':'dup',tx:txIds.length?txIds:null,note:[sv?'حُفظت '+sv:'',dp?'مطابقة '+dp:'',rv?'للمراجعة '+rv:''].filter(Boolean).join(' · ')});return {sv,dp,rv}}
+/* يحل محل القراءة القديمة من fin_inbox */
+finBillPull=async function(){};
+finInboxPull=async function(){if(!VAULT.open||!cloud||!user||FM.busy)return;FM.busy=1;try{
+ const {data,error}=await sb.from('fin_mail').select('*').in('status',['new','parsed']).order('id').limit(80);if(error)throw error;const L=data||[];
+ const cur=Array.isArray(PREFS.finBill)?PREFS.finBill:[];let bill=0;
+ for(const r of L.filter(r=>FIN_BILL.test(r.text||''))){const b=finBillParse(r),k=b.name.toLowerCase(),o=cur.find(x=>x.name.toLowerCase()===k);if(o){if(b.date>o.date){o.date=b.date;o.amt=b.amt||o.amt}o.done=0}else cur.unshift(b);await fmUpd(r.id,{status:'bill'});r.status='bill';bill++}
+ if(bill){PREFS.finBill=cur.slice(0,30);prefsSave()}
+ let read=0;for(const r of L.filter(r=>r.status==='new')){if(r.src!=='sms'&&r.src!=='quick'&&!FIN_MONEY.test(r.text||'')){await fmUpd(r.id,{status:'notfin'});r.status='notfin';continue}
+  if(!S.aiOn||read>=10)continue;read++;try{const o=await aiJ('finx',{kind:'sms',text:r.text,cats:FIN_OUT.map(c=>c[0]),today:String(r.created||'').slice(0,10)||new Date().toISOString().slice(0,10)});r.items=o.items||[];r.status=r.items.length?'parsed':'notfin';await fmUpd(r.id,{items:r.items,status:r.status})}catch(e){}}
+ let sv=0,rv=0,dp=0;for(const r of L.filter(r=>r.status==='parsed')){const o=await fmHandle(r);sv+=o.sv||0;rv+=o.rv||0;dp+=o.dp||0}
+ const {count}=await sb.from('fin_mail').select('id',{count:'exact',head:true}).eq('status','new');FIN.inboxN=count||0;
+ if(sv||rv)toast('📨 من بريدك: '+[sv?'حُفظت '+sv+' حركة':'',rv?rv+' للمراجعة':'',dp?dp+' مطابقة لحركات مسجلة':''].filter(Boolean).join('، '));
+ if(S.tab==='fin')render()}catch(e){console.warn('fin mail',e)}FM.busy=0};
+/* الحفظ والتجاهل في المراجعة يحدّثان حالة الرسالة */
+{const _s=A.rv_save;A.rv_save=async function(){const L=FIN.rev.filter(r=>r.on&&r.mid).map(r=>r.mid);const r=await _s.apply(this,arguments);[...new Set(L)].forEach(id=>{if(!FIN.rev.some(x=>x.mid===id))fmUpd(id,{status:'saved'})});return r}}
+{const _c=A.rv_clear;A.rv_clear=function(){const L=[...new Set(FIN.rev.filter(r=>r.mid).map(r=>r.mid))];const n=FIN.rev.length;_c.apply(this,arguments);if(!FIN.rev.length&&n)L.forEach(id=>fmUpd(id,{status:'ignored'}))}}
+/* صفحة «البريد المالي»: كل ما وصل، بحالته وسببه */
+async function sheetFinMail(f){if(f===undefined)f=FM.f||'';FM.f=f;
+ if(!FM.loadedAt||Date.now()-FM.loadedAt>15000){const {data}=await sb.from('fin_mail').select('id,created,src,text,status,note,items').order('id',{ascending:false}).limit(120);FM.rows=data||[];FM.loadedAt=Date.now()}
+ const R=FM.rows,cnt=k=>R.filter(r=>r.status===k).length,wk=Date.now()-7*864e5,W=R.filter(r=>new Date(r.created).getTime()>=wk);
+ const G=[['','الكل',R.length],['review','📥 للمراجعة',cnt('review')],['saved','✅ حُفظت',cnt('saved')],['dup','🔗 مطابقة',cnt('dup')],['notfin','📭 ليست مالية',cnt('notfin')],['new','⏳ لم تُقرأ',cnt('new')+cnt('parsed')]].filter(g=>g[0]===''||g[2]);
+ const L=R.filter(r=>!f||r.status===f||(f==='new'&&r.status==='parsed'));
+ const line=t=>{const a=String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);const fr=(a.find(s=>/^من:/.test(s))||'').replace(/^من:\s*/,'').replace(/<.*?>/g,'').trim();const sub=(a.find(s=>/^(الموضوع|Subject):/i.test(s))||'').replace(/^(الموضوع|Subject):\s*/i,'');const body=a.filter(s=>!/^(من|التاريخ|الموضوع|Subject|Date|From):/i.test(s)).join(' ');return [fr||'رسالة',(sub||body).slice(0,90)]};
+ openSheet(`<div class="hd"><h2>📨 البريد المالي</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="fmsum" aria-label="هذا الأسبوع"><div><b>${W.length}</b><small>وصلت</small></div><div><b>${W.filter(r=>r.status==='saved'||r.status==='dup').length}</b><small>سُجّلت</small></div><div class="${W.some(r=>r.status==='review')?'hot':''}"><b>${W.filter(r=>r.status==='review').length}</b><small>تنتظرك</small></div><span class="fmwk">آخر 7 أيام</span></div>
+ <div class="chips">${G.map(([k,l,n])=>`<button type="button" class="chip ${f===k?'on':''}" data-act="fm_f" data-f="${k}">${l} ${n}</button>`).join('')}</div>
+ ${L.length?`<div class="card fml">${L.map(r=>{const [a,b]=line(r.text),st=FM_ST[r.status]||FM_ST.new;return `<button type="button" class="fmr ${r.status}" data-act="fm_one" data-id="${r.id}"><span class="fmi">${st[0]}</span><span class="fmt"><b>${esc(a)}</b><small>${esc(b)}</small><small class="fms">${st[1]}${r.note?' · '+esc(r.note):''} · ${ntAgo(new Date(r.created).getTime())}</small></span></button>`}).join('')}</div>`:'<div class="emp" style="padding:24px 10px"><div class="emi">📨</div><b>لا رسائل هنا</b></div>'}
+ <p class="spnote">تصل الرسائل من شيفرة Gmail في حسابك ومن اختصار الرسائل النصية، وتبقى هنا بحالتها حتى تعرف ما جرى لكل واحدة. والرسالة المطابقة لحركة سجلتها تُربط بها تأكيداً من البنك ولا تُكرَّر.</p>`)}
+function sheetFinMailOne(id){const r=FM.rows.find(x=>x.id===id);if(!r)return;const st=FM_ST[r.status]||FM_ST.new,it=(r.items||[]).filter(x=>+x.amount>0);
+ openSheet(`<div class="hd"><button class="ib" data-act="fm_back" aria-label="رجوع">${ic('chev')}</button><h2>${st[0]} ${st[1]}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${it.length?`<div class="card"><b>ما قرأه التطبيق</b>${it.map(x=>`<div class="kv"><span>${esc(x.merchant||x.note||x.cat||'حركة')} <small class="muted">${esc(x.date||'')}${x.card4?' · ••'+esc(x.card4):''}</small></span><b>${finAmt(+x.amount,x.kind)}</b></div>`).join('')}</div>`:''}
+ <div class="card"><b>نص الرسالة</b><pre class="fmpre" dir="auto">${esc(String(r.text||'').slice(0,2500))}</pre></div>
+ ${ntActs([{k:'pr',a:'fm_mk',d:`data-id="${id}"`,i:ic('plus'),l:'اجعلها حركة'},{a:'fm_re',d:`data-id="${id}"`,i:ic('spark'),l:'أعد قراءتها'},{a:'fm_ig',d:`data-id="${id}"`,i:ic('x'),l:'تجاهلها'}])}`)}
+let FM_PEND=0;
+Object.assign(A,{
+ fm_open:()=>{FM.loadedAt=0;sheetFinMail('')},
+ fm_f:d=>sheetFinMail(d.f||''),
+ fm_one:d=>sheetFinMailOne(+d.id),
+ fm_back:()=>sheetFinMail(),
+ fm_ig:async d=>{await fmUpd(+d.id,{status:'ignored'});sheetFinMail()},
+ fm_re:async d=>{await fmUpd(+d.id,{status:'new',items:null,note:null});FM.loadedAt=0;closeSheet();toast('تُقرأ الآن…');await finInboxPull();sheetFinMail()},
+ fm_mk:d=>{const r=FM.rows.find(x=>x.id===+d.id),it=r&&(r.items||[]).find(x=>+x.amount>0);FM_PEND=+d.id;sheetFinAdd(it&&it.kind!=='in'?(fmKnown(it.merchant||'')||it.cat||'أخرى'):it?'دخل إضافي':'أخرى',it&&it.kind==='in'?'in':'out',it?{amount:it.amount,note:it.merchant||it.note||'',date:it.date}:{})}});
+{const _f=A.fa_save;A.fa_save=async function(){const id=FM_PEND;FM_PEND=0;const n=FIN.tx.length,r=await _f.apply(this,arguments);if(id&&FIN.tx.length>n)fmUpd(id,{status:'saved',tx:[FIN.tx[0].id]});return r}}
+{const _c=closeSheet;closeSheet=function(){FM_PEND=0;return _c.apply(this,arguments)}}
+/* المداخل: بطاقة الربط الآلي، وبطاقة المراجعة */
+{const _l=finLinkCard;finLinkCard=function(){const h=_l.apply(this,arguments);if(!h)return h;return h.replace(/<\/div>\s*$/,`<button type="button" class="btn g w fmbtn" data-act="fm_open">📨 ما وصل من البريد</button></div>`)}}
+{const _r=finRevHTML;finRevHTML=function(){const h=_r.apply(this,arguments);if(!h)return h;return h.replace('<small>من رسائلك أو بريدك أو الكشف. المكرر يُستبعد تلقائياً.</small>','<small>من رسائلك أو بريدك أو الكشف. <a data-act="fm_open">📨 كل ما وصل من البريد</a></small>')}}
 /* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
 let LED=null,LEDLP=null;
 function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}
@@ -9764,9 +9887,13 @@ function ledHTML(){Object.assign(ED,LED);const L=edList(),t={lib:'المكتبا
  return `<div class="hedbar"><div><b>تعديل ${t}</b><small>اسحب ≡ للترتيب · «تعديل» للاسم والرمز${LED.k==='lib'?' واللون':''} · ⊖ للحذف</small></div>${LED.k==='lib'?'<button class="btn g" data-act="lo_def">الافتراضي</button>':''}<button class="btn s" data-act="led_done">تم</button></div>
  <div class="edl ljig">${L.map(n=>{const c=edCount(LED.k,LED.f,LED.nb,n),pr=edProt(LED.k,LED.f,n);return `<div class="edr" data-n="${esc(n)}"><button class="edx" data-act="ed_del" data-n="${esc(n)}" ${pr?'disabled title="قسم أساسي لا يُحذف"':''} aria-label="حذف">−</button><span class="ede">${edIc(LED.k,LED.f,n)}</span><span class="edt"><b>${esc(n)}</b><small>${c?fawaidN(c):'فارغ'}</small></span><button class="edb" data-act="ed_item" data-n="${esc(n)}">تعديل</button><span class="dh" aria-label="اسحب لتغيير الترتيب">≡</span></div>`}).join('')||'<div class="empty">لا شيء هنا بعد.</div>'}</div>`}
 function ledEnter(){const c=ledCtx();if(!c)return;LED=c;Object.assign(ED,c);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}HBSWALLOW=Date.now();render();const b=$('.hedbar');if(b)b.scrollIntoView({block:'start',behavior:'smooth'})}
-const LED_SEL='#app .libboxes .box,#app .card.lib>.n.lh,#app .shl .nbk,#app .boxes .box';
-document.addEventListener('pointerdown',e=>{if(LED||HED||!ledCtx())return;const b=e.target.closest(LED_SEL);if(!b||b.closest('#sheet'))return;
- const x0=e.clientX,y0=e.clientY;clearTimeout(LEDLP&&LEDLP.t);LEDLP={x0,y0,t:setTimeout(()=>{LEDLP=null;ledEnter()},550)}});
+const LED_SEL='#app .libboxes .box,#app .card.lib>.n.lh,#app .shl .nbk,#app .shl .n[data-act=topic],#app .boxes .box';
+/* 2.68: الضغط المطوّل يفتح تعديل ما ضُغط عليه نفسه: المكتبة، أو الرف، أو المجلد — لا تعديل المكتبات دائماً (بلاغ يحيى) */
+function ledTarget(b){if(b.matches('.shl .nbk')){const l=b.querySelector('.nbl');const f=l&&l.dataset.f,n=l&&l.dataset.n;return f&&n!==''&&f!==VAULT_LIB?{k:'nb',f}:null}
+ if(b.matches('.shl .n[data-act=topic]')){let li=b.closest('li');while(li&&!(li.firstElementChild&&li.firstElementChild.classList.contains('nbk')))li=li.parentElement&&li.parentElement.closest('li');const l=li&&li.querySelector(':scope>.nbk .nbl');return l&&l.dataset.n&&l.dataset.f!==VAULT_LIB?{k:'tp',f:l.dataset.f,nb:l.dataset.n}:null}
+ return {k:''}}
+document.addEventListener('pointerdown',e=>{if(LED||HED||!ledCtx())return;const b=e.target.closest(LED_SEL);if(!b||b.closest('#sheet'))return;const tg=ledTarget(b);if(!tg)return;
+ const x0=e.clientX,y0=e.clientY;clearTimeout(LEDLP&&LEDLP.t);LEDLP={x0,y0,t:setTimeout(()=>{LEDLP=null;if(!tg.k){ledEnter();return}try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}HBSWALLOW=Date.now();sheetEd(tg.k,tg.f,tg.nb)},550)}});
 document.addEventListener('pointermove',e=>{if(LEDLP&&Math.hypot(e.clientX-LEDLP.x0,e.clientY-LEDLP.y0)>9){clearTimeout(LEDLP.t);LEDLP=null}});
 ['pointerup','pointercancel','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(LEDLP){clearTimeout(LEDLP.t);LEDLP=null}},true));
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest(LED_SEL))e.preventDefault()});
@@ -10749,11 +10876,11 @@ function wirdBody(it,full){const long=!full&&it.x.length>520;
 function wirdCard(){const W=wirdCfg();if(!W.on)return '';wirdLoad();if(!WIRD.d){wirdLoad().then(d=>{if(d&&(S.tab==='grow'||S.tab==='home'))render()});return `<div class="card wird"><b>🌾 زاد اليوم</b><small class="muted">يُحمَّل…</small></div>`}
  S.wdAlt=S.wdAlt||{};const k=S.wdK&&WIRD_SL.some(s=>s[0]===S.wdK)?S.wdK:wirdNow(),it=wirdItem(k,Date.now(),S.wdAlt[k]),rd=(W.read[ymd(Date.now())]||{});
  return `<div class="card wird"><div class="wdhd"><b>🌾 زاد اليوم</b><button class="ib" data-act="wd_cfg" aria-label="إعدادات زاد اليوم">${ic('gear')}</button></div>
- <div class="chips wdsl">${WIRD_SL.map(s=>`<button type="button" class="chip ${s[0]===k?'on':''}" data-act="wd_k" data-k="${s[0]}">${s[2]} ${esc(s[3])}${rd[s[0]]?' ✓':''}<small>${esc(wirdT(s[0]))}</small></button>`).join('')}</div>
+ <div class="chips wdsl">${WIRD_SL.map(s=>`<button type="button" class="chip ${s[0]===k?'on':''} ${rd[s[0]]?'done':''}" data-act="wd_k" data-k="${s[0]}" ${rd[s[0]]?'aria-label="'+esc(s[3])+'، قرأته"':''}><span class="wdi">${s[2]}${rd[s[0]]?`<i class="wdok" aria-hidden="true">${ic('check')}</i>`:''}</span>${esc(s[3])}<small>${rd[s[0]]?'قرأته · ':''}${esc(wirdT(s[0]))}</small></button>`).join('')}</div>
  <b class="wdt">${esc(it.t)}</b>${wirdBody(it,false)}${wirdTsRow(it)}
  <div class="row wdac"><button class="btn s" data-act="wd_read" data-k="${k}">${rd[k]?'✓ قرأته':'قرأته'}</button><button class="btn g" data-act="wd_pub" data-k="${k}">📣 للنشر</button><button class="btn g" data-act="wd_alt" data-k="${k}" aria-label="غيره">🔀</button><button class="btn g" data-act="wd_cp" data-k="${k}">📋</button></div></div>`}
 function wirdHome(sm){const W=wirdCfg();if(!W.on)return '';wirdLoad();if(!WIRD.d)return '';const k=wirdNow(),it=wirdItem(k,Date.now()),s=WIRD_SL.find(x=>x[0]===k);
- const sn=(it.ty==='q'?it.v:it.x).replace(/\s+/g,' ');return `<button class="card wdhome" data-act="wd_open" data-k="${k}"><span class="wdhi">${s[2]}</span><span class="wdhb"><small>${esc(s[3])} · ${esc(wirdT(k))}</small><b>${esc(it.t)}</b>${sm?'':`<span>${esc(sn.slice(0,140))}${sn.length>140?'…':''}</span>`}</span><span class="sech">${ic('chev')}</span></button>`}
+ const sn=(it.ty==='q'?it.v:it.x).replace(/\s+/g,' '),dn=!!(W.read&&(W.read[ymd(Date.now())]||{})[k]);return `<button class="card wdhome ${dn?'done':''}" data-act="wd_open" data-k="${k}"><span class="wdhi wdi">${s[2]}${dn?`<i class="wdok" aria-hidden="true">${ic('check')}</i>`:''}</span><span class="wdhb"><small>${esc(s[3])} · ${esc(wirdT(k))}</small><b>${esc(it.t)}</b>${sm?'':`<span>${esc(sn.slice(0,140))}${sn.length>140?'…':''}</span>`}</span><span class="sech">${ic('chev')}</span></button>`}
 function sheetWird(k){wirdLoad().then(()=>{if(!WIRD.d){toast('تعذّر تحميل زاد اليوم');return}k=WIRD_SL.some(s=>s[0]===k)?k:wirdNow();S.wdAlt=S.wdAlt||{};const it=wirdItem(k,Date.now(),S.wdAlt[k]),s=WIRD_SL.find(x=>x[0]===k),rd=(wirdCfg().read[ymd(Date.now())]||{});
  openSheet(`<div class="hd"><h2>${s[2]} ${esc(s[3])}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card wird"><b class="wdt">${esc(it.t)}</b>${wirdBody(it,true)}<small class="muted" style="display:block;margin-top:8px">${esc(it.src||'')}${it.more?'<br>'+esc(it.more):''}</small>${wirdTsRow(it)}</div>

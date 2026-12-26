@@ -7,9 +7,13 @@ function ledHTML(){Object.assign(ED,LED);const L=edList(),t={lib:'المكتبا
  return `<div class="hedbar"><div><b>تعديل ${t}</b><small>اسحب ≡ للترتيب · «تعديل» للاسم والرمز${LED.k==='lib'?' واللون':''} · ⊖ للحذف</small></div>${LED.k==='lib'?'<button class="btn g" data-act="lo_def">الافتراضي</button>':''}<button class="btn s" data-act="led_done">تم</button></div>
  <div class="edl ljig">${L.map(n=>{const c=edCount(LED.k,LED.f,LED.nb,n),pr=edProt(LED.k,LED.f,n);return `<div class="edr" data-n="${esc(n)}"><button class="edx" data-act="ed_del" data-n="${esc(n)}" ${pr?'disabled title="قسم أساسي لا يُحذف"':''} aria-label="حذف">−</button><span class="ede">${edIc(LED.k,LED.f,n)}</span><span class="edt"><b>${esc(n)}</b><small>${c?fawaidN(c):'فارغ'}</small></span><button class="edb" data-act="ed_item" data-n="${esc(n)}">تعديل</button><span class="dh" aria-label="اسحب لتغيير الترتيب">≡</span></div>`}).join('')||'<div class="empty">لا شيء هنا بعد.</div>'}</div>`}
 function ledEnter(){const c=ledCtx();if(!c)return;LED=c;Object.assign(ED,c);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}HBSWALLOW=Date.now();render();const b=$('.hedbar');if(b)b.scrollIntoView({block:'start',behavior:'smooth'})}
-const LED_SEL='#app .libboxes .box,#app .card.lib>.n.lh,#app .shl .nbk,#app .boxes .box';
-document.addEventListener('pointerdown',e=>{if(LED||HED||!ledCtx())return;const b=e.target.closest(LED_SEL);if(!b||b.closest('#sheet'))return;
- const x0=e.clientX,y0=e.clientY;clearTimeout(LEDLP&&LEDLP.t);LEDLP={x0,y0,t:setTimeout(()=>{LEDLP=null;ledEnter()},550)}});
+const LED_SEL='#app .libboxes .box,#app .card.lib>.n.lh,#app .shl .nbk,#app .shl .n[data-act=topic],#app .boxes .box';
+/* 2.68: الضغط المطوّل يفتح تعديل ما ضُغط عليه نفسه: المكتبة، أو الرف، أو المجلد — لا تعديل المكتبات دائماً (بلاغ يحيى) */
+function ledTarget(b){if(b.matches('.shl .nbk')){const l=b.querySelector('.nbl');const f=l&&l.dataset.f,n=l&&l.dataset.n;return f&&n!==''&&f!==VAULT_LIB?{k:'nb',f}:null}
+ if(b.matches('.shl .n[data-act=topic]')){let li=b.closest('li');while(li&&!(li.firstElementChild&&li.firstElementChild.classList.contains('nbk')))li=li.parentElement&&li.parentElement.closest('li');const l=li&&li.querySelector(':scope>.nbk .nbl');return l&&l.dataset.n&&l.dataset.f!==VAULT_LIB?{k:'tp',f:l.dataset.f,nb:l.dataset.n}:null}
+ return {k:''}}
+document.addEventListener('pointerdown',e=>{if(LED||HED||!ledCtx())return;const b=e.target.closest(LED_SEL);if(!b||b.closest('#sheet'))return;const tg=ledTarget(b);if(!tg)return;
+ const x0=e.clientX,y0=e.clientY;clearTimeout(LEDLP&&LEDLP.t);LEDLP={x0,y0,t:setTimeout(()=>{LEDLP=null;if(!tg.k){ledEnter();return}try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}HBSWALLOW=Date.now();sheetEd(tg.k,tg.f,tg.nb)},550)}});
 document.addEventListener('pointermove',e=>{if(LEDLP&&Math.hypot(e.clientX-LEDLP.x0,e.clientY-LEDLP.y0)>9){clearTimeout(LEDLP.t);LEDLP=null}});
 ['pointerup','pointercancel','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(LEDLP){clearTimeout(LEDLP.t);LEDLP=null}},true));
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest(LED_SEL))e.preventDefault()});

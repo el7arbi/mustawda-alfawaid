@@ -1731,6 +1731,29 @@ details.obg>summary{list-style:none;cursor:pointer}details.obg>summary::-webkit-
 .obr.late .obn small{color:#e5484d}.oba{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:6px}.obauto{font-size:11.5px;color:var(--muted)}
 .obp{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,#10B981 45%,var(--line));background:color-mix(in srgb,#10B981 9%,transparent);color:#0E9F6E;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.obp:disabled{opacity:.6}
 html[data-skin=ed] .obg,html[data-skin=ed] .obp{border-radius:4px}
+
+/* 2.68 البريد المالي */
+.fmsum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px;position:relative;padding-top:18px}.fmwk{position:absolute;top:0;inset-inline-start:2px;font-size:11.5px;color:var(--muted)}.fmsum>div{border:1px solid var(--line);border-radius:12px;padding:8px 6px;display:flex;align-items:baseline;justify-content:center;gap:6px;background:var(--surface);white-space:nowrap}.fmsum b{font-size:19px;font-variant-numeric:tabular-nums}.fmsum small{color:var(--muted);font-size:12.5px}.fmsum>div.hot{border-color:var(--primary)}.fmsum>div.hot b{color:var(--primary)}
+.fml{padding:2px 12px}.fmr{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;font:inherit;color:inherit;background:none;border:0;border-bottom:1px dashed var(--line);padding:10px 0;cursor:pointer}.fmr:last-child{border-bottom:0}.fmi{font-size:17px;line-height:1.5}.fmt{flex:1;min-width:0}.fmt b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmt small{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmt .fms{white-space:normal;color:inherit;opacity:.75;margin-top:2px}
+.fmr.review .fms{color:var(--primary);opacity:1}.fmpre{white-space:pre-wrap;font-size:12.5px;line-height:1.7;max-height:320px;overflow:auto;margin:8px 0 0}.fmbtn{margin-top:10px}
+html[data-skin=ed] .fmsum>div{border-radius:4px}
+
+/* 2.68 صيغ التعظيم والترضي */
+.hon{font-family:'Noto Naskh Arabic','Scheherazade New',serif!important;font-weight:400;font-style:normal;font-size:1.32em;line-height:.8;letter-spacing:0;display:inline;vertical-align:-.06em;color:inherit;unicode-bidi:isolate;white-space:nowrap}
+
+/* 2.68 زاد اليوم: المقروء يتغير لون أيقونته وتظهر عليه علامة الإنجاز */
+.wdi{position:relative;display:inline-flex;line-height:1}
+.wdok{position:absolute;bottom:-5px;inset-inline-end:-11px;width:13px;height:13px;border-radius:50%;background:#1F9D63;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--surface,#fff);font-style:normal}
+.wdok svg{width:9px;height:9px;stroke:currentColor;stroke-width:3.4;fill:none}
+.wdsl .chip.done .wdi .em,.wdhome.done .wdi .em{color:#1F9D63!important;--ec:#1F9D63}
+.wdsl .chip.done:not(.on){border-color:color-mix(in srgb,#1F9D63 45%,var(--line))}
+.wdsl .chip.done small{color:#1F9D63;opacity:1;font-weight:600}
+.wdsl .chip.done.on small{color:inherit}
+html[data-tod=night] .wdsl .chip.done .wdi .em,html[data-tod=dusk] .wdsl .chip.done .wdi .em{color:#3DD68C!important}
+html[data-tod=night] .wdsl .chip.done small,html[data-tod=dusk] .wdsl .chip.done small{color:#3DD68C}
+html[data-tod=night] .wdok,html[data-tod=dusk] .wdok{background:#2FBF7A}
+.wdhome.done .wdhi .wdok{width:16px;height:16px;bottom:-4px;inset-inline-end:-8px}
+.wdsl .chip.done .wdi{margin-inline-end:6px}
 </style>
 </head>
 <body>

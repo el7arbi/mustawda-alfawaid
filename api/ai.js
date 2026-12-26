@@ -1194,6 +1194,30 @@ async function greport(key, p) {
   return { status: 200, body: { title: S(j.title, 120), wins: L(j.wins, 4), patterns: L(j.patterns, 4), risk: S(j.risk, 300), one: S(j.one, 300), q: S(j.q, 250) } };
 }
 
+/* 2.68: قراءة البريد المالي في الخادم كل ساعة برمز الربط نفسه (تستدعيها شيفرة Gmail بعد إرسال الرسائل)، فتجهز الحركات قبل فتح التطبيق.
+   لا يُحفظ شيء هنا غير نتيجة القراءة في fin_mail؛ والحفظ والمطابقة والمراجعة في التطبيق. */
+const FIN_CATS = ["طعام ومطاعم","بقالة وسوبرماركت","وقود ومواصلات","كهرباء وماء","اتصالات وإنترنت","غاز","فواتير وخدمات","سكن وإيجار","تعليم","صحة","ملابس وتسوق","أبناء وأسرة","اشتراكات","صدقات وزكاة","سفر","صيانة وإصلاحات","عمالة منزلية","أخرى"];
+const FIN_MONEY_RE = /(AED|د\.?إ|درهم|USD|\$|SAR|ر\.?س|EUR|€|GBP|£)\s*[0-9٠-٩]|[0-9٠-٩][0-9٠-٩.,]*\s*(AED|د\.?إ|درهم|USD|SAR|EUR|GBP|دولار|ريال)/i;
+async function finRpc(name, args) {
+  const r = await fetch(owner.SU + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: owner.SK, Authorization: 'Bearer ' + owner.SK, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const t = await r.text(); if (!r.ok) throw new Error(t.slice(0, 200)); try { return JSON.parse(t); } catch (e) { return t; }
+}
+async function finmail(key, token) {
+  token = String(token || '').trim(); if (token.length < 24 || token.length > 128) return { status: 400, body: { error: 'token' } };
+  let rows; try { rows = await finRpc('fin_mail_pending', { p_token: token }); } catch (e) { return { status: 401, body: { error: 'bad token' } }; }
+  if (!Array.isArray(rows) || !rows.length) return { status: 200, body: { n: 0 } };
+  const today = new Date().toISOString().slice(0, 10); let ok = 0, nf = 0, er = 0;
+  const one = async (row) => {
+    const txt = String(row.text || '');
+    if (row.src !== 'sms' && row.src !== 'quick' && !FIN_MONEY_RE.test(txt)) { await finRpc('fin_mail_parsed', { p_token: token, p_id: row.id, p_items: [], p_status: 'notfin' }); nf++; return; }
+    try { const o = await finx(key, { kind: 'sms', text: txt, cats: FIN_CATS, today: String(row.created || today).slice(0, 10) });
+      const items = (o.body && o.body.items) || []; await finRpc('fin_mail_parsed', { p_token: token, p_id: row.id, p_items: items, p_status: items.length ? 'parsed' : 'notfin' }); items.length ? ok++ : nf++;
+    } catch (e) { er++; }
+  };
+  for (let i = 0; i < rows.length; i += 4) await Promise.all(rows.slice(i, i + 4).map(one));
+  return { status: 200, body: { n: rows.length, parsed: ok, notfin: nf, error: er } };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const key = process.env.ANTHROPIC_API_KEY;
@@ -1201,10 +1225,12 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   if (!key) return res.status(503).json({ error: 'AI not configured' });
   try {
+    const body0 = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+    if (body0 && body0.mode === 'finmail') { const o = await finmail(key, body0.token); return res.status(o.status).json(o.body); }
     const who = await owner(req);
     if (who.error) return res.status(who.status).json({ error: who.error });
 
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+    const body = body0;
     const { mode, payload = {} } = body;
     if (mode === 'ocr') { const o = await ocr(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'imgsci') { const o = await imgsci(key, payload); return res.status(o.status).json(o.body); }
