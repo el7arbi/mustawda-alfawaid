@@ -400,6 +400,7 @@ const RDCOACH_SYS = {
   post: `المهمة: بعد جلسة قراءة. اقرأ ما استرجعه القارئ من ذاكرته (إن وُجد) وقارنه بسؤاله قبل الجلسة. أعطه تعليقاً قصيراً على استرجاعه (ما أحسن فيه وما قد يكون فاته دون جزم)، ثم سؤال استرجاع واحداً، وسؤال ربط واحداً بما في فوائده الأخرى أو بعمله. أجب بـ JSON فقط: {"a":"...","rq":"...","lq":"..."}`,
   disc: `المهمة: «ناقش الكتاب». حاور القارئ في الفكرة أو الفصل الذي يذكره، بأسئلة أدلر ومفاتيح النقد، ودعه يفكر: لا تلقِ محاضرة. ردّ في فقرة أو فقرتين ثم اختم بسؤال واحد يدفعه إلى التحليل أو النقد. أجب بـ JSON فقط: {"a":"...","q":"..."}`,
   fin: `المهمة: القارئ أنهى الكتاب. اكتب ثلاثة أسئلة للتأمل بعد الفراغ (الخلاصة، وما أضافه له، وأين يستعمله)، ثم مسودة خلاصة للكتاب من فوائده المعطاة فقط في فقرة واحدة، ومقترحاً لما بعده (إعادة للرسوخ، أو كتاب في الفن نفسه من قائمة «أريد قراءته» إن وُجدت). أجب بـ JSON فقط: {"qs":["...","...","..."],"sum":"...","next":"..."}`,
+  exp: `المهمة: القارئ حدّد فقرة من الكتاب (في حقل q، ورقم صفحتها في pq) وطلب «اشرح لي». اشرحها بالعربية السهلة في فقرة أو فقرتين: المعنى، والمصطلحات إن وُجدت، وصلتها بتخصص الكتاب. لا تزد على ما في الفقرة ولا تنسب إلى المؤلف ما لم يقله. ثم سؤال استرجاع واحد عنها. أجب بـ JSON فقط: {"a":"...","q":"..."}`,
   week: `المهمة: المراجعة الأسبوعية للقراءة. انظر في الدقائق والصفحات والأيام وتوزيع الأغراض (نبّه برفق إن قلّت التخصصية عن النصف) والكتب المفتوحة. أجب بـ JSON فقط: {"a":"خلاصة الأسبوع في 3 جمل","wins":["..."],"care":"ما يحتاج عناية","next":["خطوة","خطوة"],"book":"الكتاب المقترح للأسبوع القادم ولماذا"}`
 };
 async function rdcoach(key, p) {
@@ -470,6 +471,20 @@ async function rdabout(key, p) {
   const srcs = (Array.isArray(o.srcs) ? o.srcs : []).filter(x => x && x.url && seen.has(nu(x.url))).slice(0, 6).map(x => ({ t: S(x.t, 160), url: S(x.url, 500) }));
   if (!srcs.length) return { status: 200, body: { sum: '', aut: '', srcs: [], conf: 'none' } };
   return { status: 200, body: { sum: S(o.sum, 2500), aut: S(o.aut, 1500), srcs, conf: o.conf === 'high' ? 'high' : 'low' } };
+}
+
+// Readwise: وسيط لا يحفظ الرمز؛ يأتي مع كل طلب من جهاز يحيى
+async function rwx(p) {
+  const tok = String(p.tok || '').trim();
+  if (!/^[A-Za-z0-9]{20,80}$/.test(tok)) return { status: 400, body: { error: 'bad token' } };
+  const H = { Authorization: 'Token ' + tok };
+  if (p.op === 'auth') { const r = await fetch('https://readwise.io/api/v2/auth/', { headers: H }); return { status: 200, body: { ok: r.status === 204 } }; }
+  const q = new URLSearchParams(); if (p.cursor) q.set('pageCursor', String(p.cursor).slice(0, 200)); if (p.after) q.set('updatedAfter', String(p.after).slice(0, 40));
+  const r = await fetch('https://readwise.io/api/v2/export/?' + q.toString(), { headers: H });
+  if (r.status === 429) return { status: 429, body: { error: 'Readwise: انتظر قليلاً ثم أعد المحاولة' } };
+  if (!r.ok) return { status: 502, body: { error: 'Readwise ' + r.status } };
+  const j = await r.json(); const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  return { status: 200, body: { next: j.nextPageCursor || '', results: (j.results || []).slice(0, 400).map(b => ({ title: S(b.readable_title || b.title, 200), author: S(b.author, 140), cover_image_url: S(b.cover_image_url, 400), highlights: (b.highlights || []).slice(0, 2000).map(h => ({ id: h.id, text: S(h.text, 2000), note: S(h.note, 1500), location: h.location, location_type: S(h.location_type, 20), color: S(h.color, 20), is_deleted: !!h.is_deleted })) })) } };
 }
 
 function userMsg(mode, p) {
@@ -1376,6 +1391,7 @@ module.exports = async (req, res) => {
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'rdcoach') { const o = await rdcoach(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'rwx') { const o = await rwx(payload); return res.status(o.status).json(o.body); }
     if (mode === 'rdabout') { const o = await rdabout(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'rdtips') { const o = await rdtips(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'edpolish') { const o = await edpolish(key, payload); return res.status(o.status).json(o.body); }
