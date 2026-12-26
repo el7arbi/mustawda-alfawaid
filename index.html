@@ -1685,6 +1685,21 @@ html[data-skin=ink] .fatth>b{color:#8E2A1C}.fattall{width:100%;margin-top:8px}.f
 .fnetl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--muted)}.ffrzb{color:#3d8fd1}
 .fnlkup{border:1.5px solid color-mix(in srgb,#d9931a 55%,transparent);background:color-mix(in srgb,#d9931a 8%,transparent);margin-bottom:10px}
 .fbxocc{margin:0 0 10px}.fbxocc>small{display:block;font-size:12.5px;margin:2px 2px 0}.fbxask{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,rgba(0,0,0,.12))}.fbxask>small{display:block;margin:0 2px 6px}.fbxask .fnask{margin:0}.fbxback{display:block;margin:0 0 10px;font-size:14px}
+
+/* 2.65 بطاقة التنبيه */
+.ntone2{display:flex;flex-direction:column;gap:6px}.ntone2>b{font-size:16.5px;line-height:1.7}.ntpill{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--primary)}.ntone2.err .ntpill{background:color-mix(in srgb,#EF4444 14%,transparent);color:#EF4444}.ntone2.warn .ntpill{background:color-mix(in srgb,#F59E0B 16%,transparent);color:#B45309}.ntone2 details summary{cursor:pointer;color:var(--muted);font-size:13px}
+.ntact{display:grid;gap:8px;margin:0 0 12px}.ntact.n3{grid-template-columns:1.25fr 1fr 1fr}.ntact.n2{grid-template-columns:1fr 1fr}.ntact.n1{grid-template-columns:1fr}
+.ntab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:74px;padding:10px 6px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink,inherit);font:inherit;font-size:13.5px;font-weight:600;line-height:1.3;text-align:center;cursor:pointer;transition:transform .12s,background .15s}.ntab:active{transform:scale(.97)}.ntab small{display:block;font-size:11px;font-weight:500;opacity:.8;margin-top:1px}.ntabi{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--soft)}.ntabi svg{width:18px;height:18px}
+.ntab.pr{background:var(--primary);border-color:var(--primary);color:var(--primary-ink,#fff)}.ntab.pr .ntabi{background:color-mix(in srgb,var(--primary-ink,#fff) 18%,transparent)}.ntab.pr .ntabi svg{stroke:currentColor;color:inherit}
+.ntab.ok{color:#10B981;border-color:color-mix(in srgb,#10B981 40%,var(--line))}.ntab.ok .ntabi{background:color-mix(in srgb,#10B981 14%,transparent)}.ntab.ok .ntabi svg{stroke:#10B981}
+.ntlbox{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--surface)}.ntlh b{display:block;font-size:14.5px}.ntlh small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.ntlg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.ntlc{min-height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.ntlc:active{background:var(--soft)}
+.ntr .ntdel,.ntdw .ntdel{flex:none;width:36px;height:36px;opacity:.7}.ntr .ntdel svg,.ntdw .ntdel svg{width:17px;height:17px}.ntr .ntdel:active,.ntdw .ntdel:active{opacity:1;color:#EF4444}
+.ntdw{display:flex;align-items:center;gap:6px}.ntdw .ntdr{flex:1;min-width:0}.ntdw:last-child .ntdr{border-bottom:0}
+.ntgone{opacity:0;transform:translateX(-30px);transition:opacity .18s,transform .18s}
+.ntundo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:13.5px}.ntundo button{border:0;background:none;color:var(--primary);font:inherit;font-weight:700;cursor:pointer}
+html[data-skin=ed] .ntab,html[data-skin=ed] .ntlbox,html[data-skin=ed] .ntlc{border-radius:4px}html[data-skin=ed] .ntabi{border-radius:3px}
+.nttop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px 6px}.nttop small{color:var(--muted);font-size:13px}.nttopb{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,#EF4444 35%,var(--line));background:color-mix(in srgb,#EF4444 7%,transparent);color:#EF4444;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.nttopb svg{width:15px;height:15px;stroke:#EF4444}html[data-skin=ed] .nttopb{border-radius:4px}
 </style>
 </head>
 <body>
@@ -4319,8 +4334,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.64';
+const APP_VER='2.65';
 const CHLOG=[
+['2.65','26 ديسمبر 2026','بطاقة التنبيه الجديدة، والحذف من القائمة وحذف الكل',['بطاقة التنبيه بأزرار متناسقة متساوية: «اذهب إلى مكانه» و«تمّ، احذفه» و«انسخه» في صف واحد، وأوقات «ذكّرني لاحقاً» في شبكة منتظمة.','زر 🗑 بجانب كل تنبيه في القائمة يحذفه دون فتحه، ومعه «↶ تراجع» لثوانٍ. وبنود «للمتابعة» لها زر يخفيها 30 يوماً.','أعلى قائمة التنبيهات زر «🗑 احذف الكل» يحذف ما يظهر في الشريحة المختارة، ويمكن التراجع عنه. وفي «للمتابعة» «أخفِ الكل أسبوعاً» في الأعلى.','رسالة «انقطع الاتصال لأن التطبيق خرج إلى الخلفية» لم تعد تُعدّ خطأ في الجرس، لأن التطبيق يكمل الطلب وحده حين تعود.']],
 ['2.64','26 ديسمبر 2026','الفرد والمصروفات العارضة في «أضف مصروفات»، وصفحة الحسابات',['المصروفات العارضة صارت داخل «أضف مصروفات» في تبويب «🔘 اختر» فوق البنود، والنقر عليها يضيفها إلى القائمة بمبلغها المعتاد، و«إدارة» تفتح قائمتها مع زر للعودة.','مربع «مصروف لا تعرف بنده؟ أو أريد شراء…» انتقل إلى تبويب «✍️ اكتب» في «أضف مصروفات»، فصارت لوحة المالية أخفّ.','في «أضف مصروفات» صار تحت «لمن» اختيار الفرد (اختياري): البيت كله أو أحد أفراده، مثل البنات.','إذا كتبت اسم الفرد في السطر، مثل «رصيد مكالمات مريم 50»، يُربط المصروف بها وببيتها تلقائياً، ويظهر اسمها على السطر مع زر لإزالته.','«رصيد» و«مكالمات» و«شحن» تذهب إلى بند «📱 اتصالات وإنترنت».','نوع الحساب: قائمة منسدلة عند إضافة حساب جديد، وعند التعديل يظهر نوع الحساب وحده مع «تغيير النوع».','حُذف اختيار «لمن» من صفحة الحساب: حساباتك وبطاقاتك كلها حساباتك الشخصية، والحساب الجديد يُسجَّل لك.','صفحة الحسابات: مجموعات «الحسابات البنكية» و«بطاقات الائتمان» و«التمويل والقروض»، وشرائح عرض: الكل · الحسابات · البطاقات · التمويل، وتظهر الحسابات كلها بلا سطر البيوت.','على البطاقة شبكتها (VISA أو Mastercard) ونوعها (ائتمان أو خصم مباشر) وفئتها (Gold وSignature وغيرهما)، والبطاقة المغلقة للاستعمال تظهر «❄️ مجمّدة».','شيفرة Gmail التي يعرضها «الربط الآلي» للإعداد الجديد صارت تقرأ أيضاً مصرف الهلال وتابي وتمارا وأي رسالة مالية فيها مبلغ.']],
 ['2.63','25 ديسمبر 2026','الوارد الموحّد',['صار «الوارد» يجمع أهم التنبيهات من كل الأقسام: المالية، والنمو الشخصي، وبرامجي التعليمية، والتأليف، والتطبيق، إلى جانب الدراسة والمكتبة والشخصي.','العاجل أولاً، والرقم على مربع الرئيسية مقسوم: «عاجل · للمراجعة» بدل مجموع واحد.','المالية مقفلة: ما دام قفلها مغلقاً يظهر سطر عام بعدد الأمور فقط، بلا مبالغ ولا أسماء.','تختار الأقسام التي تدخل الوارد من الإعدادات ← الوارد، وتُخفى في صفحته شرائح الأقسام الفارغة.']],
 ['2.62','25 ديسمبر 2026','الراتب المبكر، والتحويل بين حساباتي، والفواتير المتغيّرة',['«نزل الراتب» قبل موعده بأسبوع أو أقل يُعدّ راتب الشهر القادم، فتبدأ دورته من لحظته وتُحسب التزامات الشهر كله. وصُحّح تلقائياً ما سُجّل قبل الإصلاح.','«↔️ تحويل بين حساباتي» نوع جديد في الالتزامات: تذكير شهري، و«حوّلت» ينقل المبلغ من حساب إلى آخر، ولا يُحسب مصروفاً ولا يُنقص «بقي».','الفاتورة المتغيّرة: لفواتير طاقة ودو واتصالات وغيرها تذكير شهري، وعند الدفع تكتب القيمة أو تصوّر الفاتورة أو إيصال الدفع، فيقرأ التطبيق المبلغ ويحفظ الصورة في الأرشيف ويعرض قيم الأشهر السابقة.','قوالب جديدة: تحويل شهري بين حساباتي، وفاتورة طاقة، وفاتورة دو، وفاتورة اتصالات e&.','طريقة الدفع الافتراضية أدق: «يُستقطع تلقائياً» للاشتراكات والشيكات والأقساط الشهرية المربوطة بحساب، و«أدفعه بنفسي» لسداد البطاقات والديون الشخصية والتحويلات والفواتير المتغيّرة.']],
@@ -4925,6 +4941,43 @@ Object.assign(A,{
  nt_dsnz:d=>{const Z=ntDzGet();Z[d.id]=+d.t;ntDzSet(Z);ntBadge();_ntToast('⏰ سأذكّرك '+ntAgoF(+d.t));sheetNt('fu')},
  nt_dhide:()=>{const Z=ntDzGet(),t=Date.now()+7*864e5;ntDueAll().forEach(x=>Z[x.k]=t);ntDzSet(Z);ntBadge();_ntToast('🙈 أُخفيت بنود المتابعة أسبوعاً');sheetNt('')}});
 function ntAgoF(t){const d=new Date(t),tod=new Date().toDateString()===d.toDateString();return (tod?'اليوم ':d.toLocaleDateString('ar-AE',{weekday:'long'})+' ')+d.toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'})}
+/* 2.65 (طلب يحيى): بطاقة التنبيه بأزرار متناسقة عصرية، وحذف التنبيه من القائمة قبل فتحه.
+   - رسالة «انقطع الاتصال لأن التطبيق خرج إلى الخلفية، سأكمل حين تعود» ليست خطأً: التطبيق يعيد الطلب وحده، فتُسجَّل معلومةً مقروءة. */
+{const _ty=ntType;ntType=function(m){return /سأكمل حين تعود|خرج إلى الخلفية/.test(String(m||''))?'info':_ty(m)}}
+try{const L=ntGet();let ch=0;L.forEach(x=>{if(x.ty==='err'&&/سأكمل حين تعود|خرج إلى الخلفية/.test(x.m||'')){x.ty='info';x.r=1;ch=1}});if(ch)ntSet(L)}catch(e){}
+function ntActs(B){return `<div class="ntact n${B.length}">${B.map(b=>`<button type="button" class="ntab ${b.k||''}" data-act="${b.a}" ${b.d||''}><span class="ntabi">${b.i}</span><span>${b.l}</span></button>`).join('')}</div>`}
+function ntLaterBox(act,key){return `<div class="ntlbox"><div class="ntlh"><b>⏰ ذكّرني لاحقاً</b><small>يختفي الآن ويعود في الوقت الذي تختاره</small></div><div class="ntlg">${ntLater().map(([t,l])=>`<button type="button" class="ntlc" data-act="${act}" data-id="${esc(key)}" data-t="${t}">${l}</button>`).join('')}</div></div>`}
+sheetNtOne=function(id){const x=ntGet().find(y=>y.id===id);if(!x){sheetNt(S.ntF||'');return}const T=NT_TY[x.ty]||NT_TY.info;
+ const B=[];if(x.go&&x.go.tab)B.push({k:'pr',a:'nt_goto',d:`data-id="${x.id}"`,i:ic('share'),l:'اذهب إلى مكانه'+(NT_TAB[x.go.tab]?`<small>${NT_TAB[x.go.tab]}</small>`:'')});
+ B.push({k:'ok',a:'nt_done',d:`data-id="${x.id}"`,i:ic('check'),l:'تمّ، احذفه'},{a:'nt_cp',d:`data-id="${x.id}"`,i:ic('copy'),l:'انسخه'});
+ openSheet(`<div class="hd"><button class="ib" data-act="nt_back" aria-label="رجوع">${ic('chev')}</button><h2>${T[0]} ${T[1]}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card ntone ntone2 ${x.ty}"><b>${esc(x.m)}${x.n>1?` <small>×${x.n}</small>`:''}</b><small class="muted">${ntAgo(x.t)}${x.w?' · '+esc(x.w):''}</small>${x.d?`<details><summary>التفاصيل والمسار</summary><pre dir="auto">${esc(x.d)}</pre></details>`:''}</div>
+ ${ntActs(B)}${ntLaterBox('nt_snz',x.id)}`)};
+sheetNtDk=function(k){const x=(typeof ntDue==='function'?ntDue():[]).find(y=>y.k===k);if(!x){sheetNt('fu');return}
+ openSheet(`<div class="hd"><button class="ib" data-act="nt_back" aria-label="رجوع">${ic('chev')}</button><h2>📌 للمتابعة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ <div class="card ntone ntone2"><b>${x.e} ${esc(x.t)}</b><small class="muted">${esc(x.s||'')}</small></div>
+ ${ntActs([{k:'pr',a:'nt_go',d:`data-p="${esc(x.p||'')}"`,i:ic('share'),l:'افتح مكانه'},{k:'ok',a:'nt_dok',d:`data-id="${esc(k)}"`,i:ic('check'),l:'اطّلعت، أخفِه'}])}
+ ${ntLaterBox('nt_dsnz',k)}<p class="spnote">يعود البند وحده إن بقي قائماً حتى الموعد الذي تختاره أو تغيّرت حالته.</p>`)};
+/* الحذف من الخارج: زر في كل سطر، مع «تراجع» لثوانٍ */
+let NT_UNDO=null;
+{const _s=sheetNt;sheetNt=function(){const r=_s.apply(this,arguments);
+ document.querySelectorAll('#sheet .ntr [data-act=nt_cp]').forEach(b=>{b.dataset.act='nt_del';b.classList.add('ntdel');b.setAttribute('aria-label','احذف التنبيه');b.innerHTML=ic('trash')});
+ document.querySelectorAll('#sheet .ntdue .ntdr').forEach(b=>{const w=document.createElement('div');w.className='ntdw';b.replaceWith(w);w.appendChild(b);w.insertAdjacentHTML('beforeend',`<button type="button" class="ib ntdel" data-act="nt_dhd" data-id="${esc(b.dataset.id||'')}" aria-label="أخفِ البند">${ic('trash')}</button>`)});
+ {const f=S.ntF,l=$('#sheet .ntl'),dd=$('#sheet .ntdue');
+  if(f!=='fu'&&l){const n=l.querySelectorAll('.ntr').length;l.insertAdjacentHTML('beforebegin',`<div class="nttop"><small>${n} ${n===1?'تنبيه':n===2?'تنبيهان':n<=10?'تنبيهات':'تنبيهاً'}</small><button type="button" class="nttopb" data-act="nt_clrv">${ic('trash')} احذف الكل</button></div>`);const c=$('#sheet [data-act=nt_clr]');if(c){const p=c.parentElement;c.remove();const k=p&&p.querySelector('[data-act=nt_cpall]');if(k)k.style.flex='1'}}
+  if(f==='fu'&&dd){dd.insertAdjacentHTML('beforebegin',`<div class="nttop"><small>للمتابعة</small><button type="button" class="nttopb" data-act="nt_dhide">${ic('trash')} أخفِ الكل أسبوعاً</button></div>`);const c=$('#sheet .btn[data-act=nt_dhide]');c&&c.remove()}}
+ if(NT_UNDO&&Date.now()-NT_UNDO.t<6000){const h=$('#sheet .chips');h&&h.insertAdjacentHTML('afterend',`<div class="ntundo"><span>${NT_UNDO.lab}</span><button type="button" data-act="nt_undo">↶ تراجع</button></div>`)}
+ return r}}
+function ntRowOut(el,fn){const r=el&&el.closest('.ntr,.ntdw');if(!r){fn();return}r.classList.add('ntgone');setTimeout(fn,180)}
+Object.assign(A,{
+ nt_del:(d,el)=>{const L=ntGet(),i=L.findIndex(y=>y.id===d.id);if(i<0)return;const x=L[i];NT_UNDO={t:Date.now(),k:'l',x,i,lab:'حُذف التنبيه'};ntSet(L.filter(y=>y.id!==d.id));ntBadge();
+  ntRowOut(el||document.querySelector(`#sheet [data-act=nt_del][data-id="${d.id}"]`),()=>{sheetNt(S.ntF||'');setTimeout(()=>{if(NT_UNDO&&Date.now()-NT_UNDO.t>=5900){const u=$('#sheet .ntundo');u&&u.remove()}},6000)})},
+ nt_dhd:(d,el)=>{const Z=ntDzGet(),old=Z[d.id];Z[d.id]=Date.now()+30*864e5;ntDzSet(Z);NT_UNDO={t:Date.now(),k:'d',id:d.id,old,lab:'أُخفي البند 30 يوماً'};ntBadge();
+  ntRowOut(el||document.querySelector(`#sheet [data-act=nt_dhd][data-id="${d.id}"]`),()=>sheetNt('fu'))},
+ nt_clrv:()=>{const f=S.ntF||'',now=Date.now(),L=ntGet(),del=x=>!(x.snz>now)&&(f==='err'?x.ty==='err':f==='ops'?x.ty!=='err':true);const n=L.filter(del).length;if(!n)return;
+  NT_UNDO={t:now,k:'all',L,lab:'حُذف '+(n===1?'تنبيه واحد':n===2?'تنبيهان':n+' تنبيهات')};ntSet(L.filter(x=>!del(x)));ntBadge();document.querySelectorAll('#sheet .ntr').forEach(r=>r.classList.add('ntgone'));setTimeout(()=>sheetNt(f),180)},
+ nt_dhide:()=>{const Z=ntDzGet(),old=Object.assign({},Z),t=Date.now()+7*864e5;ntDueAll().forEach(x=>Z[x.k]=t);ntDzSet(Z);NT_UNDO={t:Date.now(),k:'dz',old,lab:'أُخفيت بنود المتابعة أسبوعاً'};ntBadge();sheetNt('fu')},
+ nt_undo:()=>{const u=NT_UNDO;NT_UNDO=null;if(!u)return;if(u.k==='all'){ntSet(u.L);ntBadge();sheetNt(S.ntF||'');return}if(u.k==='dz'){ntDzSet(u.old);ntBadge();sheetNt('fu');return}if(u.k==='l'){const L=ntGet();L.splice(Math.min(u.i,L.length),0,u.x);ntSet(L)}else{const Z=ntDzGet();if(u.old)Z[u.id]=u.old;else delete Z[u.id];ntDzSet(Z)}ntBadge();sheetNt(u.k==='d'?'fu':(S.ntF||''))}});
 /* إشعارات الهاتف (v2.30): تصل إلى شاشة الهاتف والتطبيق مغلق، عبر Web Push وخادم Supabase.
    التطبيق يحسب مواعيد التنبيه ويضعها في طابور push_queue، ودالة push-send ترسل ما حان منها كل 10 دقائق.
    المفتاح الخاص يُولَّد على جهاز يحيى ويضيفه بنفسه في أسرار الدوال، ولا يُخزَّن في قاعدة البيانات. */
