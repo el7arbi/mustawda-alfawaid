@@ -221,3 +221,5 @@ function rdHome(){const R=rdSt(),now=R.b.filter(b=>b.st==='now').sort((a,b)=>(Ma
  if(last&&now-last<gap*DAY)return;const at=pushAt(now,20,30);if(at<now-600e3)return;const b=R.b.filter(b=>b.st==='now')[0];
  out.push({k:'c:rd:gap:'+rdDay(now),cat:'imp',at,exp:at+4*3600e3,t:'📖 كتابك بانتظارك',b:'«'+String(b.t).slice(0,40)+'»'+(b.pg?' · '+rdPct(b)+'%':'')+' — عشر دقائق تكفي اليوم',u:'/?go=rd'})}catch(e){}}}
 {const _g=pushGo;pushGo=function(u){if(/[?&]go=rd\b/.test(String(u||''))){try{A.rd_go2()}catch(e){}return}return _g.apply(this,arguments)}}
+/* v2.78: «قراءاتي» في القائمة الجانبية تحت «التعلّم الذاتي» بعد «برامجي التعليمية» (ملاحظة يحيى: لم يجدها في القائمة) */
+{const g=MENU.find(x=>x[0]==='التعلّم الذاتي');if(g&&!g[1].some(x=>x[1]==='read')){const i=g[1].findIndex(x=>x[1]==='prog');g[1].splice(i<0?2:i+1,0,['ln','read','📗','قراءاتي'])}}

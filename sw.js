@@ -1,4 +1,4 @@
-const C='mustawda-v185';
+const C='mustawda-v186';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(['./','index.html','manifest.json','icon-192.png','quill-sm.png','quill.png','logo-full.png','name-ar.png','img/cu-law.png','img/ic-anote.png','img/ic-evernote.png','data/wird.json'].map(u=>c.add(u).catch(()=>0)))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
