@@ -1758,6 +1758,24 @@ html[data-tod=night] .wdok,html[data-tod=dusk] .wdok{background:#2FBF7A}
 /* 2.70 شعار الريشة في كوكبة النهارية */
 html[data-skin=cosmos][data-tod=day] h1.brand.bh .qlogo{background:#1D4ED8;-webkit-mask:var(--qsrc) no-repeat center/contain;mask:var(--qsrc) no-repeat center/contain;filter:none}
 html[data-skin=cosmos][data-tod=day] h1.brand.bh .qlogo .qimg{opacity:0}
+
+/* 2.71 ملاحظات بانتظار قرارك: بطاقة تُطوى */
+.qnfold{padding:0;overflow:hidden}
+.qnfh{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;background:none;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.qnfi{font-size:20px;line-height:1}
+.qnft{flex:1;min-width:0}.qnft b{display:block;font-size:15px}.qnft small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.qnfn{min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--primary);color:var(--primary-ink,#fff);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.qnfc{display:flex;transition:transform .2s;transform:rotate(-90deg)}.qnfc.op{transform:rotate(90deg)}.qnfc svg{width:18px;height:18px}
+.qnfb{padding:0 10px 10px;border-top:1px solid var(--line)}
+.qnfb .card.qni{margin:10px 0 0}
+html[data-skin=ed] .qnfn{border-radius:2px}
+
+/* 2.71 المكتبات في الرئيسية */
+.sec.hlbh{display:flex;align-items:center;justify-content:space-between}
+.hlbt{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;background:none;border:0;cursor:pointer;color:var(--primary);font:inherit;font-size:13.5px}
+.hlbt{white-space:nowrap;text-decoration:none}.hlbt .qnfc{display:inline-flex;align-items:center}.hlbt .qnfc svg{width:15px;height:15px}
+.hlbx{display:block;width:100%;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+html[data-skin=ed] .hlbx,html[data-skin=ink] .hlbx{border-radius:4px}
 </style>
 </head>
 <body>
@@ -4429,8 +4447,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.70';
+const APP_VER='2.71';
 const CHLOG=[
+['2.71','26 ديسمبر 2026','الرئيسية أقصر: الملاحظات والمكتبات تُطوى',['«ملاحظات بانتظار الأرشفة» في الرئيسية صارت بطاقة واحدة مطوية: عددها وأحدث ملاحظة في سطر، والضغط يفتح القائمة كاملة بأزرارها (أرشفة ونقل، ونسخ، وحذف). فلا تطول الصفحة، ويظهر ما بعدها مثل «دماغ معرفتك» دون نزول طويل. ويتذكر التطبيق إن تركتها مفتوحة.','«المكتبات» في الرئيسية مطوية على أحدث مكتبتين نشاطاً، بحسب آخر فائدة أُضيفت فيهما أو عُدّلت، و«عرض الكل» يفتح البقية مرتبة بالطريقة نفسها.']],
 ['2.70','26 ديسمبر 2026','شعار بارز في كوكبة النهارية',['شعار الريشة أعلى الصفحة صار بالأزرق الملكي في كوكبة النهارية بدل اللون الفاتح الباهت (اختيارك أ)، وتبقى الأوقات الأخرى والتصاميم الأخرى كما هي.','إصلاح في عامل الخدمة: كان يطلب صوراً قديمة حُذفت في 2.58، فيتعثر تثبيت نسخه الجديدة على الجهاز. صار يتجاوز أي ملف مفقود.']],
 ['2.69','26 ديسمبر 2026','إصلاح لوحة الدكتوراه',['بطاقة «التواصل مع المشرف» عادت إلى شكلها: كانت أجزاؤها تصطف أفقياً وتخرج الصفحة عن عرض الشاشة، لأن اسم تنسيق شروط الدكتوراه في 2.66 طابق اسمها. صار تنسيق الشروط خاصاً بأسطرها وحدها.']],
 ['2.68','26 ديسمبر 2026','ربط Gmail الموثوق، وصيغ الترضي، وعلامة المقروء في زاد اليوم',['صيغ الترضي والتعظيم تظهر بشكلها الصحيح في كل مواضع العرض: ﵁ ﵂ ﵃ ﵄ ﵀ ﵇ ﷺ ﷿، سواء كتبتها حروفاً أو أدخلت رمزها، ولا تنفصل عن الاسم في آخر السطر. والنص المحفوظ لا يتغير، والنسخ يعيدها كلمات.','رف «إشراقات أسرية في القرآن» صار «الإشراقات الأسرية في القرآن والسنة»، بفوائده كلها، وفيه ثلاثة مجلدات: «إشراقات قرآنية» و«إشراقات نبوية» و«آثار وأقوال السلف في الأسرة»، ويقترحه التطبيق للآية والحديث وقول السلف في شأن الأسرة.','الضغط المطوّل على رف في خريطة المكتبات يفتح تعديل رفوف تلك المكتبة، وعلى مجلد يفتح تعديل مجلدات رفه، بعد أن كان يفتح تعديل المكتبات دائماً.','في زاد اليوم: ما قرأته يتغير لون أيقونته إلى الأخضر وتظهر عليه علامة ✓، مع «قرأته» تحت اسمه، وكذلك بطاقته في الرئيسية.','كل رسالة تصل من Gmail أو من الرسائل النصية تُحفظ بحالتها في «📨 البريد المالي»، ولا يُحذف شيء بصمت: حُفظت حركة، أو مطابقة لحركة مسجلة، أو للمراجعة، أو ليست مالية، أو مشكلة في الدفع.','الرسالة المطابقة لدفعة سجّلتها بـ«✓ دفعت» تُربط بها تأكيداً من البنك بدل أن تُستبعد.','التاجر المعروف مع بطاقة معروفة يُحفظ وحده، والجديد يذهب إلى المراجعة.','في «📨 البريد المالي» عدد ما وصل هذا الأسبوع وما حُفظ وما ينتظر، ونص كل رسالة وما قرأه التطبيق منها، مع «اجعلها حركة» و«أعد قراءتها» و«تجاهلها».','يستطيع الخادم قراءة الرسائل كل ساعة حين تستدعيه شيفرة Gmail، فتجهز قبل فتح التطبيق.']],
@@ -13087,5 +13106,25 @@ Object.assign(A,{
  ibx_fpay:()=>{A.tab({t:'fin'});setTimeout(()=>{try{if(FIN.loaded)sheetFinPay()}catch(e){}},400)},
  ibx_set:d=>sheetSettings(d.k||''),
  ibx_cat_tg:async d=>{const s=new Set(ibxOff());if(s.has(d.k))s.delete(d.k);else s.add(d.k);PREFS.ibxOff=[...s];await prefsSave();setRefresh('ibxset');render()}});
+/* 2.71: «ملاحظات بانتظار الأرشفة» في الرئيسية بطاقة واحدة تُطوى وتُفتح (طلب يحيى)، فلا تطول الصفحة ويبقى ما بعدها ظاهراً.
+   مطوية افتراضياً: العدد وأحدث ملاحظة في سطر، والضغط يفتح القائمة كما كانت. الحالة محفوظة على الجهاز. */
+const qnOpen=()=>{try{return localStorage.getItem('qnOpen')==='1'}catch(e){return false}};
+{const _l=qnList;qnList=function(){const q=S.items.filter(isQuick);if(!q.length)return '';
+ const n=q.length,last=q.slice().reverse()[0],op=qnOpen();
+ const snip=AUD_RE.test(last.text||'')||!String(last.text||'').trim()?'🎙️ ملاحظة صوتية':String(last.text).replace(/\s+/g,' ').slice(0,90);
+ const head=`<button type="button" class="qnfh" data-act="qn_fold" aria-expanded="${op}"><span class="qnfi">📝</span><span class="qnft"><b>ملاحظات بانتظار قرارك</b><small>${op?'اختر لكل ملاحظة: أرشفة ونقل، أو حذف':esc(snip)}</small></span><span class="qnfn">${n}</span><span class="qnfc ${op?'op':''}">${ic('chev')}</span></button>`;
+ if(!op)return `<div class="card qnfold">${head}</div>`;
+ return `<div class="card qnfold op">${head}<div class="qnfb">${_l.apply(this,arguments).replace(/^<div class="sec"><span>[^<]*<\/span><\/div>/,'')}</div></div>`}}
+A.qn_fold=()=>{try{localStorage.setItem('qnOpen',qnOpen()?'0':'1')}catch(e){}qnRefresh()};
+/* 2.71: «المكتبات» في الرئيسية مطوية على أحدث مكتبتين نشاطاً (آخر فائدة أُضيفت أو عُدّلت فيها)، و«عرض الكل» يفتح البقية بالترتيب نفسه (طلب يحيى) */
+const libsOpen=()=>{try{return localStorage.getItem('libsOpen')==='1'}catch(e){return false}};
+function homeLibs(){const act={},cnt={};S.items.forEach(i=>{if(!i.field)return;cnt[i.field]=(cnt[i.field]||0)+1;const t=Math.max(+i.updated||0,+i.created||0);if(t>(act[i.field]||0))act[i.field]=t});
+ const dm=DOMAINS.filter(x=>cnt[x.n]>0).map(x=>({...x,n2:cnt[x.n],t:act[x.n]||0})).sort((a,b)=>b.t-a.t);if(!dm.length)return '';
+ const op=libsOpen(),L=op?dm:dm.slice(0,2),more=dm.length-2;
+ return `<div class="sec hlbh"><span>المكتبات</span>${more>0?`<button type="button" class="hlbt" data-act="libs_fold" aria-expanded="${op}">${op?'اطوِ':'عرض الكل ('+dm.length+')'} <span class="qnfc ${op?'op':''}">${ic('chev')}</span></button>`:''}</div>
+ <div class="dom">${L.map(x=>`<div data-act="domain" data-f="${esc(x.n)}"><i style="background:${x.c}"></i><div><b>${esc(x.n)}</b><span>${x.n2} فائدة</span></div></div>`).join('')}</div>
+ ${!op&&more>0?`<button type="button" class="hlbx" data-act="libs_fold">＋ ${more===1?'مكتبة أخرى':more===2?'مكتبتان أخريان':more<=10?more+' مكتبات أخرى':more+' مكتبة أخرى'}</button>`:''}`}
+{const _h=hbBody;hbBody=function(k){if(k==='libs')return homeLibs();return _h.apply(this,arguments)}}
+A.libs_fold=()=>{try{localStorage.setItem('libsOpen',libsOpen()?'0':'1')}catch(e){}render()};
 
 </script></body></html>

@@ -1758,6 +1758,24 @@ html[data-tod=night] .wdok,html[data-tod=dusk] .wdok{background:#2FBF7A}
 /* 2.70 شعار الريشة في كوكبة النهارية */
 html[data-skin=cosmos][data-tod=day] h1.brand.bh .qlogo{background:#1D4ED8;-webkit-mask:var(--qsrc) no-repeat center/contain;mask:var(--qsrc) no-repeat center/contain;filter:none}
 html[data-skin=cosmos][data-tod=day] h1.brand.bh .qlogo .qimg{opacity:0}
+
+/* 2.71 ملاحظات بانتظار قرارك: بطاقة تُطوى */
+.qnfold{padding:0;overflow:hidden}
+.qnfh{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;background:none;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.qnfi{font-size:20px;line-height:1}
+.qnft{flex:1;min-width:0}.qnft b{display:block;font-size:15px}.qnft small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.qnfn{min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--primary);color:var(--primary-ink,#fff);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.qnfc{display:flex;transition:transform .2s;transform:rotate(-90deg)}.qnfc.op{transform:rotate(90deg)}.qnfc svg{width:18px;height:18px}
+.qnfb{padding:0 10px 10px;border-top:1px solid var(--line)}
+.qnfb .card.qni{margin:10px 0 0}
+html[data-skin=ed] .qnfn{border-radius:2px}
+
+/* 2.71 المكتبات في الرئيسية */
+.sec.hlbh{display:flex;align-items:center;justify-content:space-between}
+.hlbt{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;background:none;border:0;cursor:pointer;color:var(--primary);font:inherit;font-size:13.5px}
+.hlbt{white-space:nowrap;text-decoration:none}.hlbt .qnfc{display:inline-flex;align-items:center}.hlbt .qnfc svg{width:15px;height:15px}
+.hlbx{display:block;width:100%;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+html[data-skin=ed] .hlbx,html[data-skin=ink] .hlbx{border-radius:4px}
 </style>
 </head>
 <body>
