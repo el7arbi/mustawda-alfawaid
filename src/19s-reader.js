@@ -41,7 +41,7 @@ const RDR={b:null,pdf:null,p:1,n:0,zoom:1,mode:'',busy:false,txt:{},pend:null,sc
 function rdTheme(){return localStorage.getItem('rdTheme')||'l'}
 async function rdOpen(id){const b=rdB(id);if(!b)return;let f=null;try{f=await rdFGet('pdf:'+id)}catch(e){}
  if(!f){rdHasSet(id,'pdf',0);toast('لا توجد نسخة على هذا الجهاز، أضف الملف');render();return}
- closeSheet();RDR.b=b;RDR.zoom=+localStorage.getItem('rdZoom')||1;RDR.mode='';RDR.txt={};
+ closeSheet();RDR.b=b;RDR.ar=null;RDR.arE='';RDR.zoom=+localStorage.getItem('rdZoom')||1;RDR.mode='';RDR.txt={};
  let el=$('#rdr');if(!el){el=document.createElement('div');el.id='rdr';document.body.appendChild(el)}
  document.documentElement.classList.add('rdon');el.className='rdr th-'+rdTheme();
  el.innerHTML=`<div class="rdrtop"><button class="ib" data-act="rd_rclose" aria-label="إغلاق">${ic('x')}</button><div class="rdrtt"><b>${esc(b.t)}</b><small id="rdr_meta">يفتح الكتاب…</small></div>
@@ -64,25 +64,45 @@ async function rdRender(){const b=RDR.b;if(!b||!RDR.pdf)return;const p=RDR.p;RDR
  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
  const tl=$('#rdr_tl');tl.innerHTML='';tl.style.setProperty('--scale-factor',scale);
  try{const tc=await pg.getTextContent();RDR.txt[p]=rdTcText(tc);if(tc.items.length){const P=window.pdfjsLib;await P.renderTextLayer({textContentSource:tc,container:tl,viewport:vp,textDivs:[]}).promise}}catch(e){}
- rdDrawHl();rdMeta();RDR.busy=false;
+ rdDrawHl();rdMeta();rdArDraw();RDR.busy=false;
  if(S.rdT&&S.rdT.bid===b.id){S.rdT.p2=Math.max(+S.rdT.p2||0,p);rdTSave()}b.rpos=p;if(p>(+b.cur||0)&&b.st==='now')b.cur=p;clearTimeout(RDR.svT);RDR.svT=setTimeout(()=>prefsSave(),4000)}
 function rdMeta(){const b=RDR.b;if(!b)return;const p=RDR.p,n=RDR.n,pc=rdPace(b);$('#rdr_pn').textContent='ص '+p+' من '+n;
  const left=pc.pph&&n>p?Math.round((n-p)*60/pc.pph):0;$('#rdr_left').textContent=left?'تبقّى نحو '+rdMinStr(left)+' على سرعتك':'';
  const m=$('#rdr_meta');if(m)m.textContent=Math.round(p*100/n)+'%'+(rdAnn(b.id).filter(a=>a.p===p).length?' · في هذه الصفحة '+rdAnn(b.id).filter(a=>a.p===p).length+' تظليل':'');
  const bk=$('#rdr_bmk');if(bk)bk.classList.toggle('on',rdBm(b.id).some(x=>x.p===p))}
 function rdDrawHl(){const b=RDR.b,el=$('#rdr_hl');if(!b||!el)return;const W=parseFloat($('#rdr_pw').style.width),H=parseFloat($('#rdr_pw').style.height);
- el.innerHTML=rdAnn(b.id).filter(a=>a.p===RDR.p&&(a.r||[]).length).map(a=>a.r.map(([x,y,w,h])=>`<i data-act="rd_hlopen" data-id="${a.id}" class="${a.area?'ar':''} ${a.n?'nt':''}" style="left:${x*W}px;top:${y*H}px;width:${w*W}px;height:${h*H}px;--c:${rdHlC(a.c)[3]}"></i>`).join('')).join('')}
-async function rdGo(p){p=Math.max(1,Math.min(RDR.n,p));if(p===RDR.p||RDR.busy)return;RDR.p=p;rdPopClose();await rdRender();const g=$('#rdr_pg');if(g)g.scrollTop=0}
+ el.innerHTML=rdAnn(b.id).filter(a=>a.p===RDR.p&&(a.r||[]).length&&a.id!==RDR.arE).map(a=>a.r.map(([x,y,w,h])=>`<i data-act="rd_hlopen" data-id="${a.id}" class="${a.area?'ar':''} ${a.n?'nt':''}" style="left:${x*W}px;top:${y*H}px;width:${w*W}px;height:${h*H}px;--c:${rdHlC(a.c)[3]}"></i>`).join('')).join('')}
+async function rdGo(p){p=Math.max(1,Math.min(RDR.n,p));if(p===RDR.p||RDR.busy)return;RDR.p=p;if(RDR.ar)rdArSet(null);rdPopClose();await rdRender();const g=$('#rdr_pg');if(g)g.scrollTop=0}
 function rdBindGestures(){const g=$('#rdr_pg');if(!g||g._b)return;g._b=1;let sx=0,sy=0,t0=0;
  g.addEventListener('touchstart',e=>{if(RDR.mode==='area'||e.touches.length>1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;t0=Date.now()},{passive:true});
  g.addEventListener('touchend',e=>{if(RDR.mode==='area'||!t0)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;t0=0;const sel=String(window.getSelection()||'');if(sel.trim())return;
   if(Math.abs(dx)>70&&Math.abs(dy)<60&&RDR.zoom<=1){const rtl=(RDR.b.rdir||'rtl')==='rtl';rdGo(RDR.p+((dx>0)===rtl?1:-1))}},{passive:true});
- const ar=$('#rdr_ar');let a0=null,box=null;
- ar.addEventListener('pointerdown',e=>{if(RDR.mode!=='area')return;e.preventDefault();const r=$('#rdr_pw').getBoundingClientRect();a0={x:e.clientX-r.left,y:e.clientY-r.top,r};box=document.createElement('b');ar.appendChild(box);ar.setPointerCapture(e.pointerId)});
- ar.addEventListener('pointermove',e=>{if(!a0)return;const x=e.clientX-a0.r.left,y=e.clientY-a0.r.top;Object.assign(box.style,{left:Math.min(x,a0.x)+'px',top:Math.min(y,a0.y)+'px',width:Math.abs(x-a0.x)+'px',height:Math.abs(y-a0.y)+'px'})});
- ar.addEventListener('pointerup',e=>{if(!a0)return;const x=e.clientX-a0.r.left,y=e.clientY-a0.r.top,W=a0.r.width,H=a0.r.height;const R=[Math.min(x,a0.x)/W,Math.min(y,a0.y)/H,Math.abs(x-a0.x)/W,Math.abs(y-a0.y)/H];a0=null;if(box)box.remove();
-  if(R[2]<0.04||R[3]<0.015)return;rdAreaPick(R)});
+ rdArBind($('#rdr_ar'));
  document.addEventListener('selectionchange',rdSelChange)}
+/* مربع «تحديد منطقة» (2.93، طلب يحيى 27 ديسمبر): يبقى بعد رسمه، وتُضبط حدوده من الزوايا والأضلاع ويُنقل من وسطه، ثم يُعتمد. RDR.ar بنسب الصفحة، وRDR.arE معرّف تظليل محفوظ تُعدَّل حدوده */
+const RD_ARH=['nw','n','ne','e','se','s','sw','w'];
+function rdArMode(on){RDR.mode=on?'area':'';const a=$('#rdr_ar'),b=$('#rdr_area');if(a)a.classList.toggle('on',on);if(b)b.classList.toggle('on',on)}
+function rdArSet(R,id){const was=RDR.arE;RDR.ar=R;RDR.arE=R?id||'':'';if(R&&RDR.mode!=='area')rdArMode(true);if(was!==RDR.arE)rdDrawHl();rdArDraw()}
+function rdArDraw(){const ar=$('#rdr_ar'),R=RDR.ar;if(!ar)return;let b=ar.querySelector('b');ar.classList.toggle('has',!!R);
+ if(!R){if(b)b.remove();rdArBar(false);return}
+ if(!b){b=document.createElement('b');b.innerHTML=RD_ARH.map(h=>`<i data-h="${h}"></i>`).join('');ar.appendChild(b)}
+ Object.assign(b.style,{left:R[0]*100+'%',top:R[1]*100+'%',width:R[2]*100+'%',height:R[3]*100+'%'});
+ b.classList.toggle('tl',R[3]*ar.clientHeight>=96);b.classList.toggle('wd',R[2]*ar.clientWidth>=120)}
+function rdArBar(on){const t=$('#rdr .rdrtools');if(!t)return;let x=t.querySelector('.rdarb');if(!on){if(x)x.remove();t.classList.remove('arx');t.style.minHeight='';return}
+ if(x)x.remove();else t.style.minHeight=t.offsetHeight+'px';t.classList.add('arx');const ed=!!RDR.arE;
+ t.insertAdjacentHTML('beforeend',`<div class="rdarb"><small>اسحب الزوايا أو الأضلاع لضبط الحدود، واسحب الوسط لنقل المربع.</small><div><button class="btn" data-act="rd_arok">${ed?'✓ احفظ الحدود':'✓ اعتمد المنطقة'}</button>${ed?'':'<button class="btn g" data-act="rd_arnew">↺ ارسم من جديد</button>'}<button class="btn g" data-act="rd_arx">إلغاء</button></div></div>`)}
+function rdArMove(h,R0,dx,dy){const ar=$('#rdr_ar'),mw=Math.min(R0[2],28/ar.clientWidth),mh=Math.min(R0[3],16/ar.clientHeight),cl=(v,a,b)=>Math.max(a,Math.min(b,v));let l=R0[0],t=R0[1],r=l+R0[2],b=t+R0[3];
+ if(h==='mv'){l=cl(l+dx,0,1-R0[2]);t=cl(t+dy,0,1-R0[3]);return [l,t,R0[2],R0[3]]}
+ if(h.includes('w'))l=cl(l+dx,0,r-mw);if(h.includes('e'))r=cl(r+dx,l+mw,1);if(h.includes('n'))t=cl(t+dy,0,b-mh);if(h.includes('s'))b=cl(b+dy,t+mh,1);return [l,t,r-l,b-t]}
+function rdArBind(ar){let D=null,raf=0;const pt=()=>{const r=ar.getBoundingClientRect();return [(D.cx-r.left)/r.width,(D.cy-r.top)/r.height]};
+ const upd=()=>{const [x,y]=pt(),c=v=>Math.max(0,Math.min(1,v));if(D.h==='new'){const a=c(x),b=c(y);RDR.ar=[Math.min(a,D.x),Math.min(b,D.y),Math.abs(a-D.x),Math.abs(b-D.y)]}else RDR.ar=rdArMove(D.h,D.R,x-D.x,y-D.y);rdArDraw()};
+ /* حين يبلغ الإصبع حافة الشاشة تتحرك الصفحة، ليمتد المربع إلى ما وراء الظاهر منها */
+ const edge=()=>{raf=0;if(!D)return;const g=$('#rdr_pg');if(!g)return;const q=g.getBoundingClientRect(),m=34,sp=(v,a,b)=>v<a+m?-7:v>b-m?7:0,sx=g.scrollLeft,sy=g.scrollTop;
+  g.scrollTop+=sp(D.cy,q.top,q.bottom);if(g.scrollWidth>g.clientWidth+16)g.scrollLeft+=sp(D.cx,q.left,q.right);if(g.scrollTop!==sy||g.scrollLeft!==sx){upd();raf=requestAnimationFrame(edge)}};
+ ar.addEventListener('pointerdown',e=>{if(RDR.mode!=='area'||D)return;const hd=e.target.closest('[data-h]'),bx=e.target.closest('b');if(RDR.ar&&!bx)return;e.preventDefault();D={id:e.pointerId,cx:e.clientX,cy:e.clientY};const [x,y]=pt();D.x=x;D.y=y;D.h=hd?hd.dataset.h:bx?'mv':'new';D.R=RDR.ar&&RDR.ar.slice();try{ar.setPointerCapture(e.pointerId)}catch(x){}});
+ ar.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;D.cx=e.clientX;D.cy=e.clientY;upd();if(!raf)raf=requestAnimationFrame(edge)});
+ const end=e=>{if(!D||e.pointerId!==D.id)return;const h=D.h;D=null;if(h==='new'){const R=RDR.ar;if(!R||R[2]<0.04||R[3]<0.012){RDR.ar=null;rdArDraw();toast('اسحب إصبعك لترسم المستطيل');return}rdArBar(true)}};
+ ar.addEventListener('pointerup',end);ar.addEventListener('pointercancel',end)}
 function rdSelChange(){const s=$('#rdr_sel');if(!s||!RDR.b)return;const sel=window.getSelection();const t=String(sel||'').trim();const tl=$('#rdr_tl');
  if(!t||!sel.rangeCount||!tl||!tl.contains(sel.anchorNode)){s.hidden=true;return}const r=sel.getRangeAt(0).getBoundingClientRect();s.hidden=false;s.style.top=Math.max(60,r.top-52)+'px'}
 function rdSelRects(){const sel=window.getSelection();if(!sel.rangeCount)return [];const pr=$('#rdr_pw').getBoundingClientRect();const L=[...sel.getRangeAt(0).getClientRects()].filter(r=>r.width>1&&r.height>1);
@@ -91,12 +111,12 @@ function rdAddAnn(o){const b=RDR.b;const a=Object.assign({id:uid(),p:RDR.p,at:Da
 async function rdAreaPick(R){const cv=$('#rdr_cv');const sx=cv.width,sy=cv.height;const c=document.createElement('canvas');const w=Math.max(1,Math.floor(R[2]*sx)),h=Math.max(1,Math.floor(R[3]*sy));c.width=w;c.height=h;
  c.getContext('2d').drawImage(cv,Math.floor(R[0]*sx),Math.floor(R[1]*sy),w,h,0,0,w,h);const img=c.toDataURL('image/jpeg',0.88);
  rdPop(`<b>▭ المنطقة المحددة · ص ${RDR.p}</b><img class="rdarimg" src="${img}" alt=""><label class="l">نصها${S.aiOn?' (يقرؤه الذكاء)':''}</label><textarea id="rdp_t" class="f" rows="4" placeholder="${S.aiOn?'يقرأ النص…':'اكتب النص المهم هنا'}"></textarea>
- <div class="rdpc">${RD_HL.map(([k,e,n,col])=>`<button data-act="rd_arsave" data-k="${k}" style="--c:${col}"><i></i>${e} ${n}</button>`).join('')}</div><button class="lnk" data-act="rd_popx">إلغاء</button>`);
- RDR.pend={r:[R],img};if(S.aiOn){try{const o=parseJSON(await ai('ocr',{img,how:'crop',mt:'image/jpeg'}))||{};const t=$('#rdp_t');if(t&&!t.value.trim())t.value=String(o.text||'').trim();if(t&&!t.value)t.placeholder='لم يُقرأ نص، اكتبه بنفسك'}catch(e){const t=$('#rdp_t');if(t)t.placeholder='تعذّرت القراءة، اكتب النص بنفسك'}}}
+ <div class="rdpc">${RD_HL.map(([k,e,n,col])=>`<button data-act="rd_arsave" data-k="${k}" style="--c:${col}"><i></i>${e} ${n}</button>`).join('')}</div><div class="rdpf"><button class="lnk" data-act="rd_arre">↔ عدّل الحدود</button><button class="lnk" data-act="rd_popx">إلغاء</button></div>`);
+ const P=RDR.pend={r:[R],img};if(S.aiOn){try{const o=parseJSON(await ai('ocr',{img,how:'crop',mt:'image/jpeg'}))||{};const t=RDR.pend===P&&$('#rdp_t');if(t&&!t.value.trim())t.value=String(o.text||'').trim();if(t&&!t.value)t.placeholder='لم يُقرأ نص، اكتبه بنفسك'}catch(e){const t=RDR.pend===P&&$('#rdp_t');if(t)t.placeholder='تعذّرت القراءة، اكتب النص بنفسك'}}}
 function rdPop(h){const p=$('#rdr_pop');if(!p)return;p.innerHTML=h;p.hidden=false}
 function rdPopClose(){const p=$('#rdr_pop');if(p){p.hidden=true;p.innerHTML=''}const s=$('#rdr_sel');if(s)s.hidden=true}
 function rdAnnPop(a){const b=RDR.b||rdB(S.rdNb),fw=a.fw&&S.items.find(i=>i.id===a.fw),au=b&&b.auk;const C=rdHlC(a.c);
- return `<div class="rdph"><span class="rdpdot" style="--c:${C[3]}"></span><b>${C[1]} ${C[2]} · ص ${a.p}</b></div>${a.pn?'':`<textarea id="rdp_tt" class="f rdpt" rows="3" placeholder="نص التظليل">${esc(a.t||'')}</textarea>${a.r&&a.r.length&&RDR.b&&RDR.p===a.p?`<button class="lnk" data-act="rd_hlocr" data-id="${a.id}">🔤 النص غير سليم؟ اقرأه من الصورة${S.aiOn?'':' (يحتاج الذكاء)'}</button>`:''}`}
+ return `<div class="rdph"><span class="rdpdot" style="--c:${C[3]}"></span><b>${C[1]} ${C[2]} · ص ${a.p}</b></div>${a.pn?'':`<textarea id="rdp_tt" class="f rdpt" rows="3" placeholder="نص التظليل">${esc(a.t||'')}</textarea>${a.r&&a.r.length&&RDR.b&&RDR.p===a.p?`<button class="lnk" data-act="rd_hlocr" data-id="${a.id}">🔤 النص غير سليم؟ اقرأه من الصورة${S.aiOn?'':' (يحتاج الذكاء)'}</button>`:''}${a.area&&a.r&&a.r.length&&RDR.b&&RDR.p===a.p?`<button class="lnk" data-act="rd_ared" data-id="${a.id}">↔ عدّل حدود المنطقة</button>`:''}`}
  <div class="rdpc sm">${RD_HL.map(([k,e,n,col])=>`<button data-act="rd_hlc" data-id="${a.id}" data-k="${k}" style="--c:${col}" class="${a.c===k?'on':''}" title="${n}"><i></i></button>`).join('')}</div>
  <label class="l">ملاحظتك</label><textarea id="rdp_n" class="f" rows="2" placeholder="لماذا ظللته؟ وبماذا يرتبط عندك؟">${esc(a.n||'')}</textarea>
  <div class="rdpa">${fw?`<button class="btn g" data-act="open" data-id="${fw.id}">✓ فائدة · افتحها</button>`:`<button class="btn" data-act="rd_hlfw" data-id="${a.id}">💡 اجعله فائدة</button>`}
@@ -111,7 +131,7 @@ function rdNotesHTML(b,filt){const A=rdAnn(b.id).slice().sort((x,y)=>(x.p||1e6)-
  ${bm.length?`<div class="rdnbm">${bm.map(x=>`<button data-act="rd_nbgo" data-p="${x.p}">🔖 ص ${x.p}${x.n?' · '+esc(x.n):''}</button>`).join('')}</div>`:''}
  ${A.length?A.map(a=>`<div class="rdnbi" style="--c:${rdHlC(a.c)[3]}"><button data-act="rd_nbgo" data-p="${a.p}" data-id="${a.id}"><small>${a.p?'ص '+a.p:a.loc?'موقع '+a.loc:'بلا صفحة'} · ${rdHlC(a.c)[2]}${a.src==='pdf'?' · من الملف':a.src==='rw'?' · Readwise':a.src==='imp'?' · مستورد':''}${a.area?' · منطقة':''}${a.fw?' · ✓ فائدة':''}</small><b>${esc((a.t||'').slice(0,240))||'<i>ملاحظة على الصفحة</i>'}</b>${a.n?`<span>✎ ${esc(a.n.slice(0,200))}</span>`:''}</button></div>`).join(''):'<small class="muted">لا تظليل بعد. ظلّل النص، أو اضغط «▭ تحديد منطقة» في الكتاب الممسوح.</small>'}`}
 function rdLegendHTML(){return `<div class="rdleg2"><b>معاني ألوان التظليل</b>${RD_HL.map(([k,e,n,c])=>`<div><i style="--c:${c}"></i><span><b>${e} ${n}</b><small>${{y:'ما تريد تقييده وتذكّره',g:'تعريف تحتاج الرجوع إليه، ويُحفظ فائدةً من نوع «مفهوم ومصطلح»',b:'آية أو حديث أو نص قانوني أو قول تنقله كما هو، ويُحفظ «نصاً منقولاً»',r:'ما أشكل عليك أو تنتقده، ويحمل علامة ⭐ كما عند العمران'}[k]}</small></span></div>`).join('')}
- <small class="muted">ظلّل بتحديد النص ثم اختر اللون. وفي الكتاب الممسوح اضغط «▭ تحديد منطقة» وارسم مستطيلاً، فيقرأ الذكاء نصه.</small></div>`}
+ <small class="muted">ظلّل بتحديد النص ثم اختر اللون. وفي الكتاب الممسوح اضغط «▭ تحديد منطقة» وارسم مستطيلاً، واضبط حدوده من زواياه ثم اعتمده، فيقرأ الذكاء نصه.</small></div>`}
 /* المشغّل الصوتي */
 const RDA={b:null,el:null,url:'',sv:0};
 async function rdListen(id){const b=rdB(id);if(!b)return;let src='';try{const f=await rdFGet('aud:'+id);if(f)src=URL.createObjectURL(f.blob)}catch(e){}
@@ -139,7 +159,12 @@ Object.assign(A,{
  rd_rend:()=>{A.rd_rkeep();A.rd_end()},
  rd_pgn:d=>rdGo(RDR.p+(+d.d)),
  rd_pgj:()=>{const v=prompt('اذهب إلى صفحة (1–'+RDR.n+'):',RDR.p);if(v==null)return;const n=rdNum(v);if(n)rdGo(n)},
- rd_tool:d=>{RDR.mode=RDR.mode===d.k?'':d.k;const a=$('#rdr_ar');if(a)a.classList.toggle('on',RDR.mode==='area');const b=$('#rdr_area');if(b)b.classList.toggle('on',RDR.mode==='area');if(RDR.mode==='area')toast('ارسم مستطيلاً حول النص المهم')},
+ rd_tool:d=>{const on=RDR.mode!==d.k;if(RDR.ar)rdArSet(null);rdArMode(on);if(on)toast('ارسم مستطيلاً حول النص، ثم اضبط حدوده من زواياه')},
+ rd_arok:()=>{const R=RDR.ar,id=RDR.arE;if(!R)return;rdArSet(null);if(!id){rdAreaPick(R);return}rdArMode(false);const [a]=rdFindAnn(id);if(!a)return;a.r=[R];prefsSave();rdDrawHl();rdPop(rdAnnPop(a));toast('✓ حُفظت الحدود. وإن تغيّر النص فاضغط «اقرأه من الصورة»')},
+ rd_arnew:()=>rdArSet(null),
+ rd_arx:()=>{rdArSet(null);rdArMode(false)},
+ rd_arre:()=>{const P=RDR.pend;if(!P)return;RDR.pend=null;rdPopClose();rdArSet(P.r[0].slice());rdArBar(true)},
+ rd_ared:d=>{const [a]=rdFindAnn(d.id);if(!a||a.p!==RDR.p||!(a.r||[]).length)return;const tt=$('#rdp_tt'),n=$('#rdp_n');if(tt)a.t=tt.value.trim();if(n)a.n=n.value.trim();prefsSave();rdPopClose();rdArSet(a.r[0].slice(),a.id);rdArBar(true)},
  rd_bmk:()=>{const b=RDR.b;if(!b)return;const L=rdBm(b.id),i=L.findIndex(x=>x.p===RDR.p);if(i>=0)L.splice(i,1);else L.push({p:RDR.p,at:Date.now(),n:''});prefsSave();rdMeta();toast(i>=0?'أُزيلت العلامة':'🔖 وُضعت علامة على ص '+RDR.p)},
  rd_pnote:()=>{const a=rdAddAnn({c:'y',t:'',r:[[0.9,0.012,0.07,0.035]],pn:1});rdPop(rdAnnPop(a));setTimeout(()=>{const t=$('#rdp_n');if(t)t.focus()},100)},
  rd_hlsel:d=>{const t=(rdSelText()||'').trim();const r=rdSelRects();if(!t||!r.length)return;const a=rdAddAnn({c:d.k,t:t.slice(0,2000),r});try{window.getSelection().removeAllRanges()}catch(e){}$('#rdr_sel').hidden=true;rdPop(rdAnnPop(a))},
