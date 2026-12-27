@@ -1,0 +1,35 @@
+/* v2.91: ربط الفوائد والكتب بمشاريع التأليف (طلب يحيى 27 ديسمبر، اختياره أ: شريط «🔗 المشاريع» أسفل البطاقة).
+   الفائدة والكتاب يبقيان في مكانهما، والربط بلا نسخ: الفائدة في authp[k].mat كما كانت، والكتاب في b.auks.
+   وفوائد الكتاب المربوط تدخل مادة المشروع وحدها، الحالية والقادمة. */
+const prjBookKeys=b=>[...new Set([...(b&&b.auks||[]),...(b&&b.auk?[b.auk]:[])])];
+const prjBooks=k=>rdSt().b.filter(b=>prjBookKeys(b).includes(k));
+function prjOfItem(i){const P=auProjects(),out=[];let bk=null;try{bk=rdBookOf(i)}catch(e){}const bks=bk?prjBookKeys(bk):[];
+ P.forEach(p=>{const dir=(auSt(p.k).mat||[]).includes(i.id),via=bks.includes(p.k);if(dir||via)out.push({p,dir,via,bk:via?bk:null})});return out}
+{const m=auMat;auMat=function(pr){const a=m.apply(this,arguments),ids=new Set(a.map(i=>i.id));try{const B=prjBooks(pr.k);if(B.length){const T=new Set(B.map(b=>b.t));const add=i=>{if(i&&!ids.has(i.id)&&!isVault(i)){ids.add(i.id);a.push(i)}};B.forEach(b=>rdItems(b).forEach(add));S.items.forEach(i=>{if(i.ref&&i.ref.title&&T.has(i.ref.title))add(i)})}}catch(e){}return a}}
+function prjRowHTML(kind,id){let L=[];if(kind==='i'){const i=S.items.find(x=>x.id===id);if(!i)return '';L=prjOfItem(i)}else{const b=rdB(id);if(!b)return '';const ks=prjBookKeys(b);L=auProjects().filter(p=>ks.includes(p.k)).map(p=>({p,dir:true}))}
+ return `<div class="prjrow" id="prj_${kind}_${id}"><div class="prjh"><b>🔗 المشاريع</b>${L.length?'':'<small class="muted">غير مرتبطة بمشروع</small>'}</div><div class="prjchips">${L.map(x=>`<span class="prjc${x.dir?'':' prjcv'}"><button type="button" class="prjn" data-act="prj_open" data-k="${esc(x.p.k)}">✍️ ${esc(x.p.p)}</button>${x.dir?`<button type="button" class="prjx" data-act="prj_un" data-kind="${kind}" data-id="${id}" data-k="${esc(x.p.k)}" aria-label="فكّ الربط" title="فكّ الربط">✕</button>`:(x.bk?`<button type="button" class="prjv" data-act="rd_open" data-id="${esc(x.bk.id)}" title="مرتبطة لأن كتابها مربوط بالمشروع · افتح صفحة الكتاب">📖 عبر كتاب: ${esc(x.bk.t||'')}</button>`:`<small class="prjv">📖 عبر كتاب</small>`)}</span>`).join('')}<button type="button" class="btn g sm prjadd" data-act="prj_pick" data-kind="${kind}" data-id="${id}">＋ اربط بمشروع</button></div>${S.prjOpen===kind+":"+id?`<div class="prjpk" id="prjpk_${kind}_${id}">${prjPickHTML(kind,id)}</div>`:`<div class="prjpk" id="prjpk_${kind}_${id}" hidden></div>`}</div>`}
+function prjPickHTML(kind,id){const P=auProjects(),by={};P.forEach(p=>(by[p.sh]=by[p.sh]||[]).push(p));
+ let on=new Set();if(kind==='i'){const i=S.items.find(x=>x.id===id);on=new Set(prjOfItem(i).filter(x=>x.dir).map(x=>x.p.k))}else on=new Set(prjBookKeys(rdB(id)));
+ const shs=(SHELVES.find(d=>d.n===AUTH_LIB)||{nb:[]}).nb;
+ return `${P.length?Object.entries(by).map(([sh,L])=>`<div class="prjg"><small>${esc(sh)}</small>${L.map(p=>`<label class="prjo"><input type="checkbox" class="prj_cb" value="${esc(p.k)}" ${on.has(p.k)?'checked':''}><span>${esc(p.p)}</span></label>`).join('')}</div>`).join(''):'<small class="muted">لا مشاريع بعد في «'+AUTH_LIB+'».</small>'}
+ <details class="prjnew"><summary>＋ مشروع جديد</summary><input class="f" id="prj_nn" placeholder="اسم المشروع، مثل: كتاب غراس المربي"><select class="f" id="prj_ns">${shs.map(s=>`<option>${esc(s)}</option>`).join('')}</select></details>
+ ${kind==='b'?'<small class="muted">فوائد الكتاب كلها، الحالية والقادمة، تدخل مادة المشروع.</small>':''}<div class="prjbtns"><button type="button" class="btn sm" data-act="prj_save" data-kind="${kind}" data-id="${id}">حفظ</button><button type="button" class="lnk" data-act="prj_cancel" data-kind="${kind}" data-id="${id}">إلغاء</button></div>`}
+function prjRepaint(kind,id){const el=$('#prj_'+kind+'_'+id);if(el)el.outerHTML=prjRowHTML(kind,id)}
+function prjNew(){const n=(($('#prj_nn')||{}).value||'').trim(),sh=($('#prj_ns')||{}).value;if(!n||!sh)return '';const key=AUTH_LIB+'|'+sh;PREFS.subs=PREFS.subs||{};PREFS.subs[key]=PREFS.subs[key]||[];if(!PREFS.subs[key].includes(n))PREFS.subs[key].push(n);return auKey(sh,n)}
+Object.assign(A,{
+ prj_pick:d=>{const pk=$('#prjpk_'+d.kind+'_'+d.id);if(!pk)return;const now=Date.now();if(now-(A._prjT||0)<400)return;A._prjT=now;if(!pk.hidden){pk.hidden=true;S.prjOpen='';return}S.prjOpen=d.kind+':'+d.id;pk.innerHTML=prjPickHTML(d.kind,d.id);pk.hidden=false},
+ prj_cancel:d=>{S.prjOpen='';const pk=$('#prjpk_'+d.kind+'_'+d.id);if(pk)pk.hidden=true},
+ prj_save:d=>{const pk=$('#prjpk_'+d.kind+'_'+d.id);S.prjOpen='';if(!pk)return;const sel=new Set([...pk.querySelectorAll('.prj_cb:checked')].map(x=>x.value));const nk=prjNew();if(nk)sel.add(nk);
+  if(d.kind==='i'){auProjects().forEach(p=>{const st=auSt(p.k);st.mat=st.mat||[];const has=st.mat.includes(d.id),want=sel.has(p.k);if(want&&!has){st.mat.push(d.id);if((st.stage||0)<2)st.stage=2}else if(!want&&has)st.mat=st.mat.filter(x=>x!==d.id)})}
+  else{const b=rdB(d.id);if(!b)return;b.auks=[...sel];if(b.auk&&!sel.has(b.auk))delete b.auk}
+  prefsSave();prjRepaint(d.kind,d.id);toast(sel.size?'✓ رُبطت '+(sel.size===1?'بمشروع واحد':sel.size===2?'بمشروعين':'بـ'+sel.size+' مشاريع'):'✓ فُكّ الربط')},
+ prj_un:d=>{if(d.kind==='i'){const st=auSt(d.k);st.mat=(st.mat||[]).filter(x=>x!==d.id)}else{const b=rdB(d.id);if(!b)return;b.auks=(b.auks||[]).filter(x=>x!==d.k);if(b.auk===d.k)delete b.auk}prefsSave();prjRepaint(d.kind,d.id)},
+ prj_open:d=>{closeSheet();AU.k=d.k;AU.out='';S.tab='studio';S.stSec='auth';S.rdB=null;render();window.scrollTo(0,0)}});
+/* أسفل بطاقة الفائدة */
+{const _s=sheetItem;sheetItem=function(id){const r=_s.apply(this,arguments);try{const i=S.items.find(x=>x.id===id);if(i&&!isVault(i)&&i.field!==AUTH_LIB&&!$('#sheet .prjrow')){const sh=$('#sheet');if(sh)sh.insertAdjacentHTML('beforeend',`<div class="card prjcard">${prjRowHTML('i',id)}</div>`)}}catch(e){}return r}}
+/* صفحة الكتاب */
+{const bv=rdBookView;rdBookView=function(b0){let h=bv.apply(this,arguments);try{const b=b0||rdB(S.rdB);if(!b)return h;const row=`<div class="card prjcard">${prjRowHTML('b',b.id)}</div>`;const i=h.indexOf('<div class="card rdrc');if(i>=0)h=h.slice(0,i)+row+h.slice(i);else h+=row}catch(e){}return h}}
+/* صفحة المشروع: كتبه */
+{const v=vAuth;vAuth=function(){let h=v.apply(this,arguments);try{if(!AU.k)return h;const B=prjBooks(AU.k);const L=B.map(b=>{const n=rdItems(b).length;return `<button type="button" class="srow" data-act="rd_open" data-id="${b.id}"><div class="stx"><b>📖 ${esc(b.t)}</b><small>${esc(b.aut||'')}${n?' · '+n+' فائدة':''}</small></div></button>`}).join('');
+  h+=`<div class="card prjbk"><div class="sec"><span>📚 كتب المشروع (${B.length})</span></div>${B.length?L:'<small class="muted">اربط كتاباً من صفحته في «قراءاتي» بزر «🔗 المشاريع ← ＋ اربط بمشروع»، فتدخل فوائده كلها مادة المشروع.</small>'}</div>`}catch(e){}return h}}
+try{HLP.rdbook.v=5;HLP.rdbook.steps.push(['ربطه بمشروع','في «🔗 المشاريع» اضغط «＋ اربط بمشروع» واختر مشروع التأليف، أو أنشئ مشروعاً جديداً. يبقى الكتاب في مكانه، وتدخل فوائده كلها مادة المشروع، الحالية والقادمة، ويظهر في صفحة المشروع.']);HLP.rdbook.hidden.push('على بطاقة كل فائدة من كتاب مربوط سطر «📖 عبر كتاب: عنوانه» تحت اسم المشروع، والنقر عليه يفتح صفحة الكتاب. ويُفك ربطها من صفحة الكتاب لا من البطاقة.')}catch(e){}

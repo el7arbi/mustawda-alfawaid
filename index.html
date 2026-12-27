@@ -2150,6 +2150,12 @@ html[data-skin=ink] .btn.rdfwb{border-color:#B08D3C!important;color:#7A4E12!impo
 .rpbr{display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}.rpbr:active{background:color-mix(in srgb,var(--primary) 8%,transparent)}
 .rpbi{font-size:20px;line-height:1.2}.rpbt{display:flex;flex-direction:column;gap:2px;min-width:0}.rpbt b{font-size:14.5px;line-height:1.5}.rpbt small{color:var(--muted);font-size:12px}.rpbe{padding:14px 4px;color:var(--muted);line-height:1.7}
 .hd+.rpb{border:0;padding:0;background:transparent}.hd+.rpb>.rpbh{display:none}
+.prjcard{margin-top:10px}.prjrow{display:flex;flex-direction:column;gap:8px}.prjh{display:flex;align-items:center;gap:8px}.prjchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prjc{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px}.prjn{border:0;background:transparent;color:var(--primary);font:inherit;font-size:13.5px;cursor:pointer;padding:4px 2px}
+.prjx{border:0;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;width:24px;height:24px;border-radius:50%}.prjc.prjcv{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px;border-radius:16px;padding:8px 10px;max-width:100%}.prjv{display:block;max-width:100%;text-align:start;font:inherit;font-size:13px;font-weight:600;line-height:1.5;color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,transparent);border:1px dashed color-mix(in srgb,var(--primary) 45%,transparent);border-radius:10px;padding:4px 10px;cursor:pointer}
+.prjpk{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px}.prjpk[hidden]{display:none}.prjg{display:flex;flex-direction:column;gap:2px}.prjg>small{color:var(--muted)}
+.prjo{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer}.prjo input{width:18px;height:18px}.prjnew>summary{cursor:pointer;color:var(--primary);padding:4px 0}.prjnew .f{margin-top:6px}.prjbtns{display:flex;gap:12px;align-items:center}
+.prjbk .srow{width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
 </style>
 </head>
 <body>
@@ -4825,8 +4831,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.90';
+const APP_VER='2.91';
 const CHLOG=[
+['2.91','27 ديسمبر 2026','«🔗 المشاريع» أسفل بطاقة الفائدة وفي صفحة الكتاب: تربط الفائدة أو الكتاب بمشروع تأليف (أو تنشئ مشروعاً جديداً) وتبقى في مكانها بلا نسخ. وفوائد الكتاب المربوط تدخل مادة المشروع كلها، ويظهر على كل واحدة منها «📖 عبر كتاب: …» يفتح صفحة الكتاب، وصفحة المشروع تعرض كتبه.'],
 ['2.90','27 ديسمبر 2026','«📥 وارد الكتب» داخل «مستودع كتب PDF»: تضع فيه الكتب الجديدة، فتظهر في تبويب «الجديد»، وحين تختار الكتاب ينقله التطبيق إلى قسمه باسم «العنوان - المؤلف»، فيبقى الوارد فارغاً. و«للحذف» للنسخ القديمة وحدها.'],
 ['2.89','27 ديسمبر 2026','«مستودع كتب PDF» صار مقسوماً بأقسام «مكتبة يحيى الحربي الإلكترونية»: 000 المراجع، و001 الشريعة، و002 الأخلاق والتزكية والسير، و003 الفلسفة، و004 علم النفس، و005 علم الاجتماع، و006 الإرشاد الأسري والزواجي، و007 التنمية البشرية، و008 القانون، و009 الإنتاج الشخصي. وكل كتاب يُرفع إلى قسمه بحسب تخصصه. والكتاب الذي تضعه في أصل المستودع ثم تختاره في التطبيق ينقله التطبيق إلى قسمه ويسمّيه «العنوان - المؤلف». وصار إذن درايف كاملاً (اختيار يحيى ب): «من Google Drive» يعرض كتب المستودع داخل التطبيق على كل الأجهزة والآيفون منها، فلا تكرار، والنسخ القديمة تُنقل إلى مجلد «للحذف» داخل المستودع.'],
 ['2.88','27 ديسمبر 2026','مجلد التطبيق في درايف صار «تطبيق معين المعرفة»، وفيه «مستودع كتب PDF» و«ملفات المشروع» والنسخ الاحتياطية. «أضف كتاب PDF ← من Google Drive» يفتح المستودع مباشرة، وكل PDF تضيفه من جهازك تُرفع نسخته إليه لتظهر على أجهزتك الأخرى. وزر «احفظ نسخته في المستودع» للكتب التي على الجهاز وحده.'],
@@ -15265,5 +15272,40 @@ try{HLP.rdadd.v=5;HLP.rdadd.steps[2]=['الملف','ضع كتبك في دراي�
  if(p.ok)toast(sec===root?'✓ سُمّي «'+nm.replace(/\.pdf$/,'').slice(0,40)+'»، وبقي في أصل المستودع لأن تخصصه بلا قسم':'📁 نُقل إلى قسم '+rdRepoSec(b)+' باسم «'+nm.replace(/\.pdf$/,'').slice(0,40)+'»')}catch(e){}}}
 try{HLP.rdadd.v=6;HLP.rdadd.steps[2]=['الملف','ضع كتبك في درايف داخل «'+DRV_ROOT_N+' ← '+DRV_BOOKS_N+' ← '+DRV_IN_N+'». ثم «📄 أضف كتاب PDF ← من Google Drive» يعرضها في تبويب «الجديد» داخل التطبيق، فاختر الكتاب، فينقله التطبيق إلى قسمه ويسمّيه «العنوان - المؤلف»، ويبقى «وارد الكتب» فارغاً. أو أضف الملف من جهازك فتُرفع نسخته إلى قسمه.'];
  HLP.reading.v=4;HLP.reading.hidden=HLP.reading.hidden.map(x=>x.replace('والمستودع مقسوم بأقسام مكتبتك','وفي المستودع «'+DRV_IN_N+'» للكتب الجديدة، وهو مقسوم بأقسام مكتبتك'))}catch(e){}
+/* v2.91: ربط الفوائد والكتب بمشاريع التأليف (طلب يحيى 27 ديسمبر، اختياره أ: شريط «🔗 المشاريع» أسفل البطاقة).
+   الفائدة والكتاب يبقيان في مكانهما، والربط بلا نسخ: الفائدة في authp[k].mat كما كانت، والكتاب في b.auks.
+   وفوائد الكتاب المربوط تدخل مادة المشروع وحدها، الحالية والقادمة. */
+const prjBookKeys=b=>[...new Set([...(b&&b.auks||[]),...(b&&b.auk?[b.auk]:[])])];
+const prjBooks=k=>rdSt().b.filter(b=>prjBookKeys(b).includes(k));
+function prjOfItem(i){const P=auProjects(),out=[];let bk=null;try{bk=rdBookOf(i)}catch(e){}const bks=bk?prjBookKeys(bk):[];
+ P.forEach(p=>{const dir=(auSt(p.k).mat||[]).includes(i.id),via=bks.includes(p.k);if(dir||via)out.push({p,dir,via,bk:via?bk:null})});return out}
+{const m=auMat;auMat=function(pr){const a=m.apply(this,arguments),ids=new Set(a.map(i=>i.id));try{const B=prjBooks(pr.k);if(B.length){const T=new Set(B.map(b=>b.t));const add=i=>{if(i&&!ids.has(i.id)&&!isVault(i)){ids.add(i.id);a.push(i)}};B.forEach(b=>rdItems(b).forEach(add));S.items.forEach(i=>{if(i.ref&&i.ref.title&&T.has(i.ref.title))add(i)})}}catch(e){}return a}}
+function prjRowHTML(kind,id){let L=[];if(kind==='i'){const i=S.items.find(x=>x.id===id);if(!i)return '';L=prjOfItem(i)}else{const b=rdB(id);if(!b)return '';const ks=prjBookKeys(b);L=auProjects().filter(p=>ks.includes(p.k)).map(p=>({p,dir:true}))}
+ return `<div class="prjrow" id="prj_${kind}_${id}"><div class="prjh"><b>🔗 المشاريع</b>${L.length?'':'<small class="muted">غير مرتبطة بمشروع</small>'}</div><div class="prjchips">${L.map(x=>`<span class="prjc${x.dir?'':' prjcv'}"><button type="button" class="prjn" data-act="prj_open" data-k="${esc(x.p.k)}">✍️ ${esc(x.p.p)}</button>${x.dir?`<button type="button" class="prjx" data-act="prj_un" data-kind="${kind}" data-id="${id}" data-k="${esc(x.p.k)}" aria-label="فكّ الربط" title="فكّ الربط">✕</button>`:(x.bk?`<button type="button" class="prjv" data-act="rd_open" data-id="${esc(x.bk.id)}" title="مرتبطة لأن كتابها مربوط بالمشروع · افتح صفحة الكتاب">📖 عبر كتاب: ${esc(x.bk.t||'')}</button>`:`<small class="prjv">📖 عبر كتاب</small>`)}</span>`).join('')}<button type="button" class="btn g sm prjadd" data-act="prj_pick" data-kind="${kind}" data-id="${id}">＋ اربط بمشروع</button></div>${S.prjOpen===kind+":"+id?`<div class="prjpk" id="prjpk_${kind}_${id}">${prjPickHTML(kind,id)}</div>`:`<div class="prjpk" id="prjpk_${kind}_${id}" hidden></div>`}</div>`}
+function prjPickHTML(kind,id){const P=auProjects(),by={};P.forEach(p=>(by[p.sh]=by[p.sh]||[]).push(p));
+ let on=new Set();if(kind==='i'){const i=S.items.find(x=>x.id===id);on=new Set(prjOfItem(i).filter(x=>x.dir).map(x=>x.p.k))}else on=new Set(prjBookKeys(rdB(id)));
+ const shs=(SHELVES.find(d=>d.n===AUTH_LIB)||{nb:[]}).nb;
+ return `${P.length?Object.entries(by).map(([sh,L])=>`<div class="prjg"><small>${esc(sh)}</small>${L.map(p=>`<label class="prjo"><input type="checkbox" class="prj_cb" value="${esc(p.k)}" ${on.has(p.k)?'checked':''}><span>${esc(p.p)}</span></label>`).join('')}</div>`).join(''):'<small class="muted">لا مشاريع بعد في «'+AUTH_LIB+'».</small>'}
+ <details class="prjnew"><summary>＋ مشروع جديد</summary><input class="f" id="prj_nn" placeholder="اسم المشروع، مثل: كتاب غراس المربي"><select class="f" id="prj_ns">${shs.map(s=>`<option>${esc(s)}</option>`).join('')}</select></details>
+ ${kind==='b'?'<small class="muted">فوائد الكتاب كلها، الحالية والقادمة، تدخل مادة المشروع.</small>':''}<div class="prjbtns"><button type="button" class="btn sm" data-act="prj_save" data-kind="${kind}" data-id="${id}">حفظ</button><button type="button" class="lnk" data-act="prj_cancel" data-kind="${kind}" data-id="${id}">إلغاء</button></div>`}
+function prjRepaint(kind,id){const el=$('#prj_'+kind+'_'+id);if(el)el.outerHTML=prjRowHTML(kind,id)}
+function prjNew(){const n=(($('#prj_nn')||{}).value||'').trim(),sh=($('#prj_ns')||{}).value;if(!n||!sh)return '';const key=AUTH_LIB+'|'+sh;PREFS.subs=PREFS.subs||{};PREFS.subs[key]=PREFS.subs[key]||[];if(!PREFS.subs[key].includes(n))PREFS.subs[key].push(n);return auKey(sh,n)}
+Object.assign(A,{
+ prj_pick:d=>{const pk=$('#prjpk_'+d.kind+'_'+d.id);if(!pk)return;const now=Date.now();if(now-(A._prjT||0)<400)return;A._prjT=now;if(!pk.hidden){pk.hidden=true;S.prjOpen='';return}S.prjOpen=d.kind+':'+d.id;pk.innerHTML=prjPickHTML(d.kind,d.id);pk.hidden=false},
+ prj_cancel:d=>{S.prjOpen='';const pk=$('#prjpk_'+d.kind+'_'+d.id);if(pk)pk.hidden=true},
+ prj_save:d=>{const pk=$('#prjpk_'+d.kind+'_'+d.id);S.prjOpen='';if(!pk)return;const sel=new Set([...pk.querySelectorAll('.prj_cb:checked')].map(x=>x.value));const nk=prjNew();if(nk)sel.add(nk);
+  if(d.kind==='i'){auProjects().forEach(p=>{const st=auSt(p.k);st.mat=st.mat||[];const has=st.mat.includes(d.id),want=sel.has(p.k);if(want&&!has){st.mat.push(d.id);if((st.stage||0)<2)st.stage=2}else if(!want&&has)st.mat=st.mat.filter(x=>x!==d.id)})}
+  else{const b=rdB(d.id);if(!b)return;b.auks=[...sel];if(b.auk&&!sel.has(b.auk))delete b.auk}
+  prefsSave();prjRepaint(d.kind,d.id);toast(sel.size?'✓ رُبطت '+(sel.size===1?'بمشروع واحد':sel.size===2?'بمشروعين':'بـ'+sel.size+' مشاريع'):'✓ فُكّ الربط')},
+ prj_un:d=>{if(d.kind==='i'){const st=auSt(d.k);st.mat=(st.mat||[]).filter(x=>x!==d.id)}else{const b=rdB(d.id);if(!b)return;b.auks=(b.auks||[]).filter(x=>x!==d.k);if(b.auk===d.k)delete b.auk}prefsSave();prjRepaint(d.kind,d.id)},
+ prj_open:d=>{closeSheet();AU.k=d.k;AU.out='';S.tab='studio';S.stSec='auth';S.rdB=null;render();window.scrollTo(0,0)}});
+/* أسفل بطاقة الفائدة */
+{const _s=sheetItem;sheetItem=function(id){const r=_s.apply(this,arguments);try{const i=S.items.find(x=>x.id===id);if(i&&!isVault(i)&&i.field!==AUTH_LIB&&!$('#sheet .prjrow')){const sh=$('#sheet');if(sh)sh.insertAdjacentHTML('beforeend',`<div class="card prjcard">${prjRowHTML('i',id)}</div>`)}}catch(e){}return r}}
+/* صفحة الكتاب */
+{const bv=rdBookView;rdBookView=function(b0){let h=bv.apply(this,arguments);try{const b=b0||rdB(S.rdB);if(!b)return h;const row=`<div class="card prjcard">${prjRowHTML('b',b.id)}</div>`;const i=h.indexOf('<div class="card rdrc');if(i>=0)h=h.slice(0,i)+row+h.slice(i);else h+=row}catch(e){}return h}}
+/* صفحة المشروع: كتبه */
+{const v=vAuth;vAuth=function(){let h=v.apply(this,arguments);try{if(!AU.k)return h;const B=prjBooks(AU.k);const L=B.map(b=>{const n=rdItems(b).length;return `<button type="button" class="srow" data-act="rd_open" data-id="${b.id}"><div class="stx"><b>📖 ${esc(b.t)}</b><small>${esc(b.aut||'')}${n?' · '+n+' فائدة':''}</small></div></button>`}).join('');
+  h+=`<div class="card prjbk"><div class="sec"><span>📚 كتب المشروع (${B.length})</span></div>${B.length?L:'<small class="muted">اربط كتاباً من صفحته في «قراءاتي» بزر «🔗 المشاريع ← ＋ اربط بمشروع»، فتدخل فوائده كلها مادة المشروع.</small>'}</div>`}catch(e){}return h}}
+try{HLP.rdbook.v=5;HLP.rdbook.steps.push(['ربطه بمشروع','في «🔗 المشاريع» اضغط «＋ اربط بمشروع» واختر مشروع التأليف، أو أنشئ مشروعاً جديداً. يبقى الكتاب في مكانه، وتدخل فوائده كلها مادة المشروع، الحالية والقادمة، ويظهر في صفحة المشروع.']);HLP.rdbook.hidden.push('على بطاقة كل فائدة من كتاب مربوط سطر «📖 عبر كتاب: عنوانه» تحت اسم المشروع، والنقر عليه يفتح صفحة الكتاب. ويُفك ربطها من صفحة الكتاب لا من البطاقة.')}catch(e){}
 
 </script></body></html>
