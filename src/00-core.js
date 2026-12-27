@@ -423,6 +423,7 @@ function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clea
 const topics=()=>{const t=mostCommon(S.items.map(i=>i.topic).filter(Boolean));Object.values(PREFS.subs||{}).forEach(a=>(a||[]).forEach(n=>{if(!t.includes(n))t.push(n)}));return t};
 const srcLine=i=>[i.author,i.source,i.volume].filter(Boolean).join('، ');
 /* ---------- حقول التوثيق بحسب نوع الفائدة ---------- */
+const edTxt=e=>{e=String(e).replace(/^(ط|الطبعة)\s*/,'').trim();return /^[0-9٠-٩]/.test(e)?'ط'+e:'الطبعة '+e};
 const REF_F={
  'كتاب':[['author','المؤلف'],['title','عنوان الكتاب'],['editor','المحقق / المترجم'],['edition','الطبعة'],['publisher','الناشر'],['place','مكان النشر'],['year','سنة النشر'],['vol','الجزء'],['page','الصفحة']],
  'بحث/مقال':[['author','الباحث / الكاتب'],['title','عنوان البحث أو المقال'],['journal','المجلة / الموقع'],['vol','المجلد'],['issue','العدد'],['year','السنة'],['pages','الصفحات'],['url','الرابط']],
@@ -441,7 +442,7 @@ function hadCite(g){const src=hadSrc(g('src')),no=g('no')?`رقم (${g('no')})`:
 const refHas=r=>!!r&&Object.values(r).some(v=>String(v||'').trim());
 function refLegacy(t,r){const g=k=>String((r||{})[k]||'').trim(),J=(...a)=>a.filter(Boolean).join('، ');
  switch(REF_F[t]?t:'_'){
-  case 'كتاب':return{author:g('author'),source:J(g('title'),g('editor')?'تحقيق: '+g('editor'):'',g('edition')?'ط'+g('edition').replace(/^ط\s*/,''):'',g('publisher'),g('place'),g('year')),volume:J(g('vol')?'ج'+g('vol').replace(/^ج\s*/,''):'',g('page')?'ص '+g('page').replace(/^ص\s*/,''):'')};
+  case 'كتاب':return{author:g('author'),source:J(g('title'),g('editor')?'تحقيق: '+g('editor'):'',g('edition')?edTxt(g('edition')):'',g('publisher'),g('place'),g('year')),volume:J(g('vol')?'ج'+g('vol').replace(/^ج\s*/,''):'',g('page')?'ص '+g('page').replace(/^ص\s*/,''):'')};
   case 'بحث/مقال':return{author:g('author'),source:J(g('title'),g('journal')),volume:J(g('vol')?'مج '+g('vol'):'',g('issue')?'ع '+g('issue'):'',g('year'),g('pages')?'ص '+g('pages'):'',g('url'))};
   case 'آية':return{author:'',source:g('sura')?'سورة '+g('sura').replace(/^سورة\s*/,''):'',volume:g('aya')?'الآية '+g('aya'):''};
   case 'حديث':{const sh=isSahih(g('src'));return{author:'',source:J(hadSrc(g('src')),!sh&&g('editor')?'تحقيق: '+g('editor'):''),volume:J(g('no')?`رقم (${g('no')})`:'',sh?'':g('grade'))}}

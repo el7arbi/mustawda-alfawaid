@@ -423,6 +423,7 @@ function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clea
 const topics=()=>{const t=mostCommon(S.items.map(i=>i.topic).filter(Boolean));Object.values(PREFS.subs||{}).forEach(a=>(a||[]).forEach(n=>{if(!t.includes(n))t.push(n)}));return t};
 const srcLine=i=>[i.author,i.source,i.volume].filter(Boolean).join('، ');
 /* ---------- حقول التوثيق بحسب نوع الفائدة ---------- */
+const edTxt=e=>{e=String(e).replace(/^(ط|الطبعة)\s*/,'').trim();return /^[0-9٠-٩]/.test(e)?'ط'+e:'الطبعة '+e};
 const REF_F={
  'كتاب':[['author','المؤلف'],['title','عنوان الكتاب'],['editor','المحقق / المترجم'],['edition','الطبعة'],['publisher','الناشر'],['place','مكان النشر'],['year','سنة النشر'],['vol','الجزء'],['page','الصفحة']],
  'بحث/مقال':[['author','الباحث / الكاتب'],['title','عنوان البحث أو المقال'],['journal','المجلة / الموقع'],['vol','المجلد'],['issue','العدد'],['year','السنة'],['pages','الصفحات'],['url','الرابط']],
@@ -441,7 +442,7 @@ function hadCite(g){const src=hadSrc(g('src')),no=g('no')?`رقم (${g('no')})`:
 const refHas=r=>!!r&&Object.values(r).some(v=>String(v||'').trim());
 function refLegacy(t,r){const g=k=>String((r||{})[k]||'').trim(),J=(...a)=>a.filter(Boolean).join('، ');
  switch(REF_F[t]?t:'_'){
-  case 'كتاب':return{author:g('author'),source:J(g('title'),g('editor')?'تحقيق: '+g('editor'):'',g('edition')?'ط'+g('edition').replace(/^ط\s*/,''):'',g('publisher'),g('place'),g('year')),volume:J(g('vol')?'ج'+g('vol').replace(/^ج\s*/,''):'',g('page')?'ص '+g('page').replace(/^ص\s*/,''):'')};
+  case 'كتاب':return{author:g('author'),source:J(g('title'),g('editor')?'تحقيق: '+g('editor'):'',g('edition')?edTxt(g('edition')):'',g('publisher'),g('place'),g('year')),volume:J(g('vol')?'ج'+g('vol').replace(/^ج\s*/,''):'',g('page')?'ص '+g('page').replace(/^ص\s*/,''):'')};
   case 'بحث/مقال':return{author:g('author'),source:J(g('title'),g('journal')),volume:J(g('vol')?'مج '+g('vol'):'',g('issue')?'ع '+g('issue'):'',g('year'),g('pages')?'ص '+g('pages'):'',g('url'))};
   case 'آية':return{author:'',source:g('sura')?'سورة '+g('sura').replace(/^سورة\s*/,''):'',volume:g('aya')?'الآية '+g('aya'):''};
   case 'حديث':{const sh=isSahih(g('src'));return{author:'',source:J(hadSrc(g('src')),!sh&&g('editor')?'تحقيق: '+g('editor'):''),volume:J(g('no')?`رقم (${g('no')})`:'',sh?'':g('grade'))}}
@@ -2655,8 +2656,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.84';
+const APP_VER='2.85';
 const CHLOG=[
+['2.85','27 ديسمبر 2026','في صفحة الكتاب وإضافته: «النسخ التي عندك» اختيار متعدد بعلامة ✓ مع «🎧 صوتي»، ويُختار المصدر وحده عند إضافة ملفه. وزر «!» بجانب الغرض والدرجة والطريقة يشرح معانيها. وبطاقة «＋ أضف كتاباً» واضحة في «قراءاتي» بعد أن تبدأ كتبك، وزر «＋ فائدة» في صفحة الكتاب بلون واضح. والكتب متعددة الأجزاء: «عدد الأجزاء» في صفحة الكتاب، ولكل جزء صفحاته وملفه وتظليله وموضعه، وتُوثّق الفائدة بالجزء والصفحة. وعدد الصفحات يُقرأ من ملف PDF وحده إن تُرك فارغاً. وبيانات الطبعة (الطبعة، الناشر، المكان، السنة، المحقق، ISBN) في قسم مطوي، يملؤه الذكاء من صفحة الحقوق في الملف. وزر «صورة الغلاف» واحد بخيارين: صوّر الغلاف وصفحة الحقوق فيُضاف الغلاف مقصوصاً ويُملأ العنوان والمؤلف وبيانات الطبعة، وتنتقل إلى توثيق كل فائدة من الكتاب.'],
 ['2.84','27 ديسمبر 2026','على الآيفون والآيباد صار خيار «من Google Drive» يفتح تطبيق «الملفات» مع إرشاد إلى Google Drive فيه، لأن Safari يمنع نافذة اختيار Google. وتبقى النافذة على الأجهزة الأخرى. وتصحيح خطوات تفعيل نافذة درايف.'],
 ['2.83','26 ديسمبر 2026','حزمة الجسر بين المعرفة والنمو الشخصي: مراجعة اليوم والقراءة في الوارد الموحّد، وبطاقة «📚 تعلّمك اليوم» في لوحة النمو مع تسجيل عادتي المراجعة والتعلّم وحدهما، وربط كل برنامج تعليمي بهدف تُضاف إليه خطوة «أكملت»، ومرآة «إنجازك العلمي فعلاً» في مجال «علمي» بالخطة الشخصية، وكوتش النمو وتقريره يريان قراءتك وتعلّمك.'],
 ['2.82','26 ديسمبر 2026','«📘 الخطة الشخصية» في القائمة الجانبية لقسم النمو الشخصي، بعد «لوحة اليوم».'],
@@ -12691,3 +12693,175 @@ function lhCtx(){const L=[];try{const R=rdSt(),cur=R.b.filter(b=>b.st==='now'),w
   L.push('الكتابة: '+m.wd+' كلمة في 30 يوماً')}catch(e){}return L.length?'\nالتعلّم الذاتي والقراءة:\n'+L.join('\n'):''}
 {const _c=gcCtx;gcCtx=function(){const h=_c.apply(this,arguments);try{return h+lhCtx()}catch(e){return h}}}
 {const _d=cmData;cmData=function(){const h=_d.apply(this,arguments);try{return typeof h==='string'?h+lhCtx():h}catch(e){return h}}}
+/* v2.85: طلبات يحيى على صفحة الكتاب وإضافته (27 ديسمبر):
+   1) «النسخ التي عندك» اختيار متعدد واضح بعلامة ✓، و«🎧 صوتي»، ويُختار المصدر وحده عند إضافة ملفه.
+   2) زر «!» صغير بجانب الغرض والدرجة والطريقة يفتح بطاقة تشرح معانيها، داخل الصفحة نفسها.
+   4) زر «＋ فائدة» في صفحة الكتاب بلون واضح، لأنه كان يبدو غير مفعّل.
+   3) زر «＋ أضف كتاباً» واضح في الواجهة بعد وجود كتب، بدل الرابط الصغير. */
+const RD_DEGX=[['تأصيل','كتب الأصول والمداخل التي يُبنى عليها الفن، لضبط المصطلحات والقواعد والتقسيمات الكبرى. تناسبها طريقة «درس وتحصيل».'],
+ ['تعمّق','ما بعد الأساس: الشروح الموسّعة والكتب المتخصصة في مسألة والدراسات المقارنة. هي «القراءة الاستيعابية» عند الحمود، للاتساع في الفروع والخلاف والأدلة.'],
+ ['رسوخ','إعادة قراءة الكتب المؤسِّسة بعد مدة، لا كتب جديدة. قال الحمود: «إن قراءة كتاب واحد ثلاث مرات غالباً أنفع من قراءة ثلاث كتب في الموضوع نفسه»، ويعدّ التطبيق القراءات لكل كتاب.']];
+function rdInfHTML(k){const row=(e,n,t)=>`<div class="rdinr"><b>${e?e+' ':''}${esc(n)}</b><span>${esc(t)}</span></div>`;
+ if(k==='deg')return `<small class="rdinh">الدرجة مرحلة الكتاب في بنائك داخل تخصصك، وهي متتابعة، وخاصة بالتخصصية والشرعية:</small>`+RD_DEGX.map(([n,t],i)=>row(['١','٢','٣'][i],n,t)).join('')+`<small class="rdinh">قد ينتقل الكتاب الواحد بينها: تقرؤه تأصيلاً، ثم تعود إليه بعد سنوات قراءةَ رسوخ.</small>`;
+ if(k==='pur')return `<small class="rdinh">الغرض: لماذا تقرأ هذا الكتاب؟ ويُحكم على الكتاب بغرض قراءته لا بموضوعه.</small>`+RD_PUR.map(p=>row(p[1],p[2],p[3])).join('');
+ return `<small class="rdinh">الطريقة: كيف تقرأ هذا الكتاب؟ وقد تختلف داخل الكتاب الواحد من فصل إلى فصل.</small>`+RD_METH.map(m=>row(m[1],m[2],m[4]||m[3])).join('')}
+function rdInfBtn(k){return `<button type="button" class="rdinb" data-act="rd_inf" data-k="${k}" aria-label="ما معناها؟">!</button>`}
+A.rd_inf=d=>{const k=d.k,box=$('#rd_inf_'+k);if(box){box.hidden=!box.hidden;return}};
+{const _e=sheetRdEdit;sheetRdEdit=function(id){const r=_e.apply(this,arguments);try{const S1=$('#sheet');if(!S1)return r;
+  const lab=t=>[...S1.querySelectorAll('label.l')].find(l=>l.textContent.trim()===t);
+  [['غرض القراءة','pur'],['الدرجة','deg'],['طريقة القراءة','meth']].forEach(([t,k])=>{const l=lab(t);if(!l||l.querySelector('.rdinb'))return;l.classList.add('rdlh');l.insertAdjacentHTML('beforeend',rdInfBtn(k));l.insertAdjacentHTML('afterend',`<div class="card rdinf" id="rd_inf_${k}" hidden>${rdInfHTML(k)}</div>`)});
+  const ls=lab('المصادر');if(ls){const b=id?rdB(id):null,seg=ls.nextElementSibling;ls.innerHTML='النسخ التي عندك <small class="muted">(يمكن اختيار أكثر من واحدة)</small>';
+   if(seg&&seg.classList.contains('rdseg')){seg.classList.add('rdmulti');if(!$('#rd_sa'))seg.insertAdjacentHTML('beforeend',`<label><input type="checkbox" id="rd_sa" ${b&&(b.src||{}).ab?'checked':''}><span>🎧 صوتي</span></label>`)}}}catch(e){}return r}}
+/* المصدر الصوتي يُحفظ، ويُختار المصدر وحده مع ملفه */
+{const _s=rdBSave;rdBSave=function(){const sa=$('#rd_sa'),ab=sa?sa.checked:null,F=S.rdF||{},R=rdSt(),ids=new Set(R.b.map(b=>b.id)),P=S.rdPend||{},pd=!!P.pdf,pa=!!P.aud;
+ const r=_s.apply(this,arguments);try{const b=F.id?rdB(F.id):R.b.find(x=>!ids.has(x.id));if(b){b.src=b.src||{};if(ab!==null)b.src.ab=ab?1:0;if(pd)b.src.eb=1;if(pa)b.src.ab=1;prefsSave()}}catch(e){}return r}}
+{const _h=rdHasSet;rdHasSet=function(id,k,v){const r=_h.apply(this,arguments);try{if(v){const b=rdB(id);if(b){b.src=b.src||{};const f=k==='pdf'?'eb':'ab';if(!b.src[f]){b.src[f]=1;prefsSave()}}}}catch(e){}return r}}
+/* صفحة الكتاب: «🎧 صوتي» بين مصادره */
+{const _b=rdBookView;rdBookView=function(b0){let h=_b.apply(this,arguments);try{h=h.replace(/class="btn g" data-act="rd_fw"/g,'class="btn g rdfwb" data-act="rd_fw"')}catch(e){}try{const b=b0||rdB(S.rdB);if(b&&(b.src||{}).ab&&!/<span>🎧 صوتي<\/span>/.test(h))h=h.replace(/(<div class="rdsrcs">(?:<span>📕 ورقي<\/span>)?(?:<span>📱 إلكتروني<\/span>)?)/,'$1<span>🎧 صوتي</span>')}catch(e){}return h}}
+/* زر الإضافة الواضح */
+{const _r=rdView;rdView=function(){let h=_r.apply(this,arguments);try{
+  h=h.replace('<a class="lnk" data-act="rd_add">＋ كتاب</a></div><div class="rdnows">','</div><div class="rdnows">');
+  h=h.replace('<a class="lnk" data-act="rd_add">＋ أضف كتاباً</a>','<button type="button" class="btn g sm rdaddb" data-act="rd_add">＋ أضف كتاباً</button>');
+  if(!/rdempty/.test(h)){const i=h.indexOf('<div class="rdnows">');if(i>=0){const e=rdDivEnd(h,i);if(e>0)h=h.slice(0,e)+`<button type="button" class="card rdaddc" data-act="rd_add"><span>＋</span><b>أضف كتاباً</b><small>ابحث بالعنوان، فيُجلب غلافه وعدد صفحاته</small></button>`+h.slice(e)}}}catch(e){}return h}}
+function rdDivEnd(h,i){const re=/<div\b|<\/div>/g;re.lastIndex=i;let d=0,m;while((m=re.exec(h))){if(m[0]==='</div>'){d--;if(d===0)return re.lastIndex}else d++}return -1}
+/* v2.85: الكتب متعددة الأجزاء (اختيار يحيى أ، 27 ديسمبر) وعدد الصفحات من الملف نفسه.
+   b.vols=[{t,pg,cur,st:''|'now'|'done',rpos,aud}] و b.vk الجزء الحالي. b.pg و b.cur للكتاب مجموع الأجزاء، فتبقى الإحصاءات كما هي.
+   الملفات والتظليل والعلامات لكل جزء بمفتاح id~vN، والقارئ والمشغّل يعملان على الجزء بتبديل حقوله مؤقتاً (RDV.full) ثم إعادتها. */
+const RDV={id:'',n:0,full:false};
+const rdVols=b=>b&&Array.isArray(b.vols)&&b.vols.length>1?b.vols:null;
+const rdVk=id=>(RDV.id===id&&RDV.n)?id+'~v'+RDV.n:id;
+function rdVolAgg(b){const V=rdVols(b);if(!V)return;b.pg=V.every(v=>+v.pg)?V.reduce((s,v)=>s+(+v.pg||0),0):(V.reduce((s,v)=>s+(+v.pg||0),0)||b.pg||0);
+ b.cur=V.reduce((s,v)=>s+(v.st==='done'?(+v.pg||+v.cur||0):(+v.cur||0)),0);delete b.rpos;b.aud=null;if(!b.vk||b.vk>V.length)b.vk=1}
+function rdVolOff(){if(!RDV.id)return;const b=rdB(RDV.id),V=rdVols(b);if(RDV.full&&V){const v=V[RDV.n-1];if(v){v.rpos=b.rpos||v.rpos||null;v.cur=Math.max(+v.cur||0,+b.cur||0);if(+b.pg)v.pg=+b.pg;v.aud=b.aud||v.aud||null;if(v.cur&&v.st!=='done')v.st='now'}}
+ const full=RDV.full;RDV.id='';RDV.n=0;RDV.full=false;if(full&&V){rdVolAgg(b);prefsSave()}}
+function rdVolKey(b,n){if(RDV.full&&RDV.id===b.id&&RDV.n===n)return;if(RDV.full)rdVolOff();RDV.id=b.id;RDV.n=n;RDV.full=false}
+function rdVolOn(b,n){const V=rdVols(b);if(!V)return;n=Math.min(Math.max(1,+n||b.vk||1),V.length);if(RDV.full&&RDV.id===b.id&&RDV.n===n)return;rdVolOff();const v=V[n-1];
+ RDV.id=b.id;RDV.n=n;RDV.full=true;b.vk=n;b.rpos=v.rpos||null;b.cur=+v.cur||0;b.pg=+v.pg||0;b.aud=v.aud||null}
+const rdVolName=(b,n)=>{const v=(rdVols(b)||[])[n-1]||{};return 'الجزء '+n+(v.t?': '+v.t:'')};
+/* مفاتيح التخزين على الجهاز */
+const rdVkKey=k=>{const m=/^(pdf|aud):(.+)$/.exec(k||'');return m&&RDV.n&&m[2]===RDV.id?m[1]+':'+rdVk(m[2]):k};
+{const g=rdFGet,p=rdFPut,d=rdFDel;rdFGet=function(k){return g.call(this,rdVkKey(k))};rdFPut=function(k,v){const kk=rdVkKey(k);const r=p.call(this,kk,v);try{if(/^pdf:/.test(kk)&&v&&v.blob)rdPgFromBlob(kk,v.blob)}catch(e){}return r};rdFDel=function(k){return d.call(this,rdVkKey(k))}}
+const rdHasRaw=()=>{try{return JSON.parse(localStorage.getItem('rdHas')||'{}')}catch(e){return {}}};
+rdHas=function(){const H=rdHasRaw();if(RDV.id&&RDV.n){const x=H[rdVk(RDV.id)];if(x)H[RDV.id]=x;else delete H[RDV.id]}return H};
+rdHasSet=function(id,k,v){const rid=rdVk(id),H=rdHasRaw();H[rid]=H[rid]||{};if(v)H[rid][k]=v;else delete H[rid][k];if(!Object.keys(H[rid]).length)delete H[rid];try{localStorage.setItem('rdHas',JSON.stringify(H))}catch(e){}
+ try{if(v){const b=rdB(id);if(b){b.src=b.src||{};const f=k==='pdf'?'eb':'ab';if(!b.src[f]){b.src[f]=1;prefsSave()}}}}catch(e){}};
+{const a=rdAnn,m=rdBm;rdAnn=function(id){return a.call(this,rdVk(id))};rdBm=function(id){return m.call(this,rdVk(id))}}
+
+/* عدد الصفحات من ملف PDF نفسه، بلا ذكاء ولا كتابة يدوية */
+async function rdPgFromBlob(key,blob){try{const m=/^pdf:(.+?)(?:~v(\d+))?$/.exec(key);if(!m)return;const P=await pdfJs(),doc=await P.getDocument({data:await blob.arrayBuffer(),disableFontFace:true}).promise,n=doc.numPages;try{doc.destroy()}catch(e){}
+ const b=rdB(m[1]);if(!b||!n)return;if(m[2]){const V=rdVols(b),v=V&&V[+m[2]-1];if(!v||+v.pg)return;v.pg=n;if(RDV.full&&RDV.id===b.id&&RDV.n===+m[2])b.pg=n;else rdVolAgg(b)}else{if(+b.pg)return;b.pg=n}
+ prefsSave();toast('✓ عدد الصفحات من الملف: '+n);if(S.tab==='learn'&&!document.querySelector('#rdr'))render()}catch(e){}}
+
+/* القارئ والمشغّل والجلسات والفوائد على الجزء */
+{const r=A.rd_read,l=A.rd_listen,pg=A.rd_pg,ses=A.rd_ses,sv=A.rd_save;
+ A.rd_read=function(d){const b=rdB(d.id);if(rdVols(b))rdVolOn(b,d.v||b.vk);return r.apply(this,arguments)};
+ A.rd_listen=function(d){const b=rdB(d.id);if(rdVols(b))rdVolOn(b,d.v||b.vk);return l.apply(this,arguments)};
+ A.rd_pg=function(d){const b=rdB(d.id);if(!rdVols(b))return pg.apply(this,arguments);rdVolOn(b,b.vk);const x=pg.apply(this,arguments);if(RDV.full&&!document.querySelector('#sheet .rdfin'))rdVolOff();render();return x};
+ A.rd_ses=function(d){const b=rdB(d.id);const x=ses.apply(this,arguments);try{if(rdVols(b)&&S.rdT&&S.rdT.bid===b.id&&!S.rdT.v){S.rdT.v=b.vk||1;rdTSave()}}catch(e){}return x};
+ A.rd_save=function(d){const T=S.rdT,b=T&&rdB(T.bid),v=T&&T.v;if(b&&v&&rdVols(b))rdVolOn(b,v);const n0=rdSt().s.length;const x=sv.apply(this,arguments);try{if(v){const L=rdSt().s;if(L.length>n0)L[L.length-1].v=v}}catch(e){}
+  if(RDV.full&&!(b&&b.pg&&b.cur>=b.pg))rdVolOff();return x}}
+{const o=rdOpen;rdOpen=async function(id){const r=await o.apply(this,arguments);try{if(RDV.full&&RDV.id===id&&S.rdT&&S.rdT.bid===id){S.rdT.v=RDV.n;rdTSave()}}catch(e){}return r}}
+{const L=rdListen;rdListen=function(id){const r=L.apply(this,arguments);try{if(RDV.full&&RDV.id===id&&S.rdT&&S.rdT.bid===id){S.rdT.v=RDV.n;rdTSave()}}catch(e){}return r}}
+{const f=sheetRdFin;sheetRdFin=function(id){const b=rdB(id),V=rdVols(b);if(!V)return f.apply(this,arguments);const n=RDV.full&&RDV.id===id?RDV.n:(b.vk||1),v=V[n-1];
+ if(v){v.st='done';if(+v.pg)v.cur=+v.pg}if(RDV.full)rdVolOff();const nx=V.findIndex(x=>x.st!=='done');if(nx>=0){b.vk=nx+1;rdVolAgg(b);prefsSave();toast('✓ أنهيت '+rdVolName(b,n)+'، والتالي '+rdVolName(b,nx+1));render();return}
+ rdVolAgg(b);prefsSave();return f.apply(this,arguments)}}
+{const fw=rdAnnFw;rdAnnFw=function(a,bid){const had=!!a.fw,it=fw.apply(this,arguments);try{if(it&&!had&&RDV.id===bid&&RDV.n){it.ref=it.ref||{};it.ref.vol=String(RDV.n);save()}}catch(e){}return it}}
+{const c=rdCap;rdCap=function(b,text){const V=rdVols(b);if(!V)return c.apply(this,arguments);if(rdEnsureSub(b))prefsSave();const v=V[(b.vk||1)-1]||{};
+ sheetCapture(null,{field:LP_LIB,notebook:LP_BKS,topic:b.top||rdTop(b),text:text||'',type:'كتاب',ref:{author:b.aut||'',title:b.t||'',vol:String(b.vk||1),page:v.cur?String(v.cur):''}})}}
+
+/* صفحة الكتاب: شريط الأجزاء، والقارئ على الجزء المختار */
+function rdVolStrip(b){const V=rdVols(b);if(!V)return '';const k=b.vk||1,v=V[k-1]||{};
+ return `<div class="card rdvols"><div class="rdvh"><b>📚 ${V.length} أجزاء</b><small>${esc(rdVolName(b,k))}${v.pg?' · ص '+(+v.cur||0)+' من '+v.pg:''}</small></div><div class="rdvc">${V.map((x,i)=>`<button type="button" class="rdvb ${i+1===k?'on':''} ${x.st||''}" data-act="rd_vsel" data-id="${b.id}" data-n="${i+1}"><b>ج${i+1}</b><small>${x.st==='done'?'✓':x.cur?(x.pg?Math.round(x.cur*100/x.pg)+'%':'◐'):x.pg?x.pg+' ص':'—'}</small></button>`).join('')}</div></div>`}
+A.rd_vsel=d=>{const b=rdB(d.id);if(!b)return;b.vk=+d.n||1;prefsSave();render()};
+{const v=rdView;rdView=function(){try{if(RDV.full&&!document.querySelector('#rdr')&&!document.querySelector('#rdau'))rdVolOff();const b=S.rdB&&rdB(S.rdB);if(b&&rdVols(b)){if(!RDV.full)rdVolKey(b,b.vk||1)}else if(!RDV.full){RDV.id='';RDV.n=0}}catch(e){}return v.apply(this,arguments)}}
+{const bv=rdBookView;rdBookView=function(b0){let h=bv.apply(this,arguments);try{const b=b0||rdB(S.rdB);if(!b)return h;
+  if(rdVols(b)){const s=rdVolStrip(b),i=h.indexOf('<div class="card rdrc');if(i>=0)h=h.slice(0,i)+s+h.slice(i);else h=s+h;h=h.replace('الكتاب في التطبيق</b>','الكتاب في التطبيق · '+esc(rdVolName(b,b.vk||1))+'</b>')}
+  const H=rdHasRaw()[rdVk(b.id)];if(H&&H.pdf&&!(rdVols(b)?+(rdVols(b)[(b.vk||1)-1]||{}).pg:+b.pg)){S.rdPgChk=S.rdPgChk||{};const key='pdf:'+rdVk(b.id);if(!S.rdPgChk[key]){S.rdPgChk[key]=1;rdFGet('pdf:'+b.id).then(f=>{if(f&&f.blob)rdPgFromBlob(key,f.blob)}).catch(()=>{})}}}catch(e){}return h}}
+
+/* صفحة الإضافة والتعديل: «عدد الأجزاء» وأسطرها */
+function rdVolRows(n,V){let h='';for(let i=0;i<n;i++){const v=(V||[])[i]||{};h+=`<div class="rdvr"><b>ج${i+1}</b><input class="f rdv_t" placeholder="عنوان الجزء (اختياري)" value="${esc(v.t||'')}"><input class="f rdv_p" inputmode="numeric" placeholder="الصفحات" value="${v.pg||''}"></div>`}return h}
+{const e=sheetRdEdit;sheetRdEdit=function(id){const r=e.apply(this,arguments);try{const pg=$('#rd_pgs');if(!pg)return r;const b=id?rdB(id):null,V=rdVols(b),n=V?V.length:1,row=pg.parentNode&&pg.parentNode.parentNode;
+  const box=document.createElement('div');box.className='rdvedit';box.innerHTML=`<label class="l rdlh">عدد الأجزاء <small class="muted">(للكتب في مجلدات)</small></label><input id="rd_nv" class="f" inputmode="numeric" value="${n}"><div id="rd_vrows">${n>1?`<small class="muted">إن تركت صفحات جزء فارغة تُحسب من ملفه حين تضيفه</small>`+rdVolRows(n,V):''}</div>`;
+  if(row&&row.parentNode)row.parentNode.insertBefore(box,row.nextSibling);else pg.insertAdjacentElement('afterend',box);if(V){pg.value=b.pg||'';pg.readOnly=true;pg.title='مجموع صفحات الأجزاء'}}catch(x){}return r}}
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='rd_nv')return;const n=Math.min(60,Math.max(1,parseInt(String(t.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))||1)),box=$('#rd_vrows');if(!box)return;
+ const cur=[...box.querySelectorAll('.rdvr')].map(r=>({t:r.querySelector('.rdv_t').value,pg:r.querySelector('.rdv_p').value}));box.innerHTML=n>1?`<small class="muted">إن تركت صفحات جزء فارغة تُحسب من ملفه حين تضيفه</small>`+rdVolRows(n,cur):'';const pg=$('#rd_pgs');if(pg){pg.readOnly=n>1}});
+{const s=rdBSave;rdBSave=function(){const nv=$('#rd_nv'),rows=[...document.querySelectorAll('#rd_vrows .rdvr')].map(r=>({t:r.querySelector('.rdv_t').value.trim(),pg:rdNum(r.querySelector('.rdv_p').value)})),F=S.rdF||{},R=rdSt(),ids=new Set(R.b.map(b=>b.id));
+ if(RDV.full)rdVolOff();const x=s.apply(this,arguments);try{const b=F.id?rdB(F.id):R.b.find(y=>!ids.has(y.id));if(!b||!nv)return x;const n=rows.length;
+  if(n>1){const old=b.vols||[];b.vols=rows.map((r,i)=>Object.assign({cur:0,st:''},old[i]||{},{t:r.t,pg:r.pg||(old[i]||{}).pg||0}));if(!old.length&&+b.cur){b.vols[0].cur=+b.cur;b.vols[0].st='now'}rdVolAgg(b)}
+  else if(b.vols){const v0=b.vols[0]||{};delete b.vols;delete b.vk;b.pg=+v0.pg||b.pg;b.cur=+v0.cur||b.cur}prefsSave()}catch(e){}return x}}
+/* v2.85: بيانات الطبعة للتوثيق (طلب يحيى 27 ديسمبر): قسم مطوي في صفحة الكتاب، يملؤه الذكاء من صفحة العنوان وصفحة الحقوق في الملف نفسه أو من صورتها، ثم يراجعه يحيى.
+   b.ed={editor,edition,publisher,place,year,isbn,ai} وتنتقل تلقائياً إلى توثيق كل فائدة من الكتاب (REF_F في 00-core). */
+const RD_EDF=[['edition','الطبعة','الثانية'],['publisher','الناشر','دار ابن حزم'],['place','مكان النشر','بيروت'],['year','سنة الطبعة','1431هـ - 2010م'],['editor','المحقق / المترجم','تحقيق: …'],['isbn','ISBN','']];
+const rdEdHas=b=>!!(b&&b.ed&&RD_EDF.some(([k])=>b.ed[k]));
+const rdEdLine=e=>[e.edition?edTxt(e.edition):'',e.publisher,e.place,e.year].filter(Boolean).join('، ');
+function rdEdBox(b){const e=(b&&b.ed)||{},n=RD_EDF.filter(([k])=>e[k]).length;
+ return `<details class="rdedx" id="rd_edx"${e.ai?' open':''}><summary><span>📑 بيانات الطبعة</span><small class="rdeds ${n>=4?'ok':''}">${n?(n>=4?'✓ ':'')+n+' من '+RD_EDF.length:'للتوثيق'}</small></summary>
+ <div class="rdedg">${RD_EDF.map(([k,l,ph])=>`<label class="rded1"><small>${l}</small><input id="rded_${k}" class="f${e.ai&&e[k]?' rdedai':''}" value="${esc(e[k]||'')}" placeholder="${esc(ph)}"></label>`).join('')}</div>
+ <div class="rdedb"><button type="button" class="btn g sm" data-act="rd_edai">✨ من صفحة الحقوق في الملف</button><label class="btn g sm rdedcam">📷 صوّر صفحة الحقوق<input type="file" id="rded_cam" accept="image/*" multiple hidden></label></div>
+ <small class="muted rdedn" id="rd_edn">${e.ai?'✨ عبّأها الذكاء من صفحات الكتاب. راجعها ثم احفظ.':'يقرأ الذكاء صفحة العنوان وصفحة الحقوق، ويكتب ما طُبع فيهما فقط. وللكتاب الورقي صوّر صفحة الحقوق.'}</small></details>`}
+{const e=sheetRdEdit;sheetRdEdit=function(id){const r=e.apply(this,arguments);try{if($('#rd_edx'))return r;const b=id?rdB(id):null,anchor=$('.rdvedit')||($('#rd_pgs')&&$('#rd_pgs').parentNode&&$('#rd_pgs').parentNode.parentNode);if(!anchor)return r;
+  anchor.insertAdjacentHTML('afterend',rdEdBox(b));rdCovMenuMount();}catch(x){}return r}}
+const rdEdRead=()=>{const o={};RD_EDF.forEach(([k])=>{const el=$('#rded_'+k);if(el&&el.value.trim())o[k]=el.value.trim()});return o};
+{const s=rdBSave;rdBSave=function(){const box=$('#rd_edx'),o=box?rdEdRead():null,F=S.rdF||{},R=rdSt(),ids=new Set(R.b.map(b=>b.id)),tt=($('#rd_t')||{}).value;const x=s.apply(this,arguments);
+ try{if(o){const b=F.id?rdB(F.id):(R.b.find(y=>!ids.has(y.id))||R.b.find(y=>y.t===tt));if(b){if(Object.keys(o).length)b.ed=o;else delete b.ed;prefsSave()}}}catch(e){}return x}}
+{const p=A.rd_pick;A.rd_pick=function(d){const r=p.apply(this,arguments);try{const x=(S.rdRes||[])[+d.k]||{};[['publisher',x.pub],['year',x.yr]].forEach(([k,v])=>{const el=$('#rded_'+k);if(el&&v&&!el.value.trim())el.value=v})}catch(e){}return r}}
+
+/* صور الصفحات: الأولى ست والأخيرة، من ملف PDF */
+async function rdEdPages(blob){const P=await pdfJs(),doc=await P.getDocument({data:await blob.arrayBuffer(),disableFontFace:true}).promise,N=doc.numPages,L=[];for(let i=1;i<=Math.min(6,N);i++)L.push(i);if(N>8)L.push(N);
+ const out=[];for(const n of L){try{const pg=await doc.getPage(n),v0=pg.getViewport({scale:1}),sc=Math.min(2,1000/v0.width),v=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=v.width|0;c.height=v.height|0;
+  await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;out.push(c.toDataURL('image/jpeg',.72));c.width=c.height=0}catch(e){}}try{doc.destroy()}catch(e){}return out}
+async function rdEdImg(file,box){const u=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});let sx=0,sy=0,sw=im.width,sh=im.height;
+ if(box&&box.length===4){const [a,b,c,d]=box.map(Number),w=c-a,h=d-b;if(w*h>=2000&&w*h<=9600&&a>=0&&b>=0&&c<=100&&d<=100){const m=2;sx=Math.max(0,(a-m)/100*im.width);sy=Math.max(0,(b-m)/100*im.height);sw=Math.min(im.width-sx,(w+2*m)/100*im.width);sh=Math.min(im.height-sy,(h+2*m)/100*im.height)}}
+ const L=box?1200:1500,sc=Math.min(1,L/Math.max(sw,sh)),c=document.createElement('canvas');c.width=sw*sc|0;c.height=sh*sc|0;c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',box?.86:.8)}finally{URL.revokeObjectURL(u)}}
+const rdDataBlob=d=>{const [h,b]=d.split(','),bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'image/jpeg'})};
+const RD_ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'];
+const rdEdNum=v=>{const m=/^(الطبعة\s*)?(ال[أا]ولى|الثانية|الثالثة|الرابعة|الخامسة|السادسة|السابعة|الثامنة|التاسعة|العاشرة)(.*)$/.exec(String(v).trim());if(!m)return v;const n=RD_ORD.indexOf(m[2].replace('الاولى','الأولى'))+1;return n?String(n)+(m[3].trim()?' '+m[3].trim().replace(/^[،,-]\s*/,''):''):v};
+async function rdEdAsk(imgs){const o=parseJSON(await ai('rdedn',{imgs}))||{};if(o.edition)o.edition=rdEdNum(o.edition);const e={};RD_EDF.forEach(([k])=>{const v=String(o[k]||'').trim();if(v)e[k]=v});return {e,vols:parseInt(o.vols)||0,pages:o.pages||[],note:String(o.note||''),title:String(o.title||'').trim(),author:String(o.author||'').trim(),cover:parseInt(o.cover)||0,box:Array.isArray(o.box)?o.box:[]}}
+function rdEdFill(res){let n=0;const diff=[];RD_EDF.forEach(([k,l])=>{const el=$('#rded_'+k),v=res.e[k];if(!el||!v)return;if(!el.value.trim()){el.value=v;el.classList.add('rdedai');n++}else if(el.value.trim()!==v)diff.push(l+': '+v)});
+ const nv=$('#rd_nv');if(nv&&res.vols>1&&(+nv.value||1)<=1){nv.value=res.vols;nv.dispatchEvent(new Event('input',{bubbles:true}));n++}
+ const msg=$('#rd_edn');if(msg)msg.textContent=(n?'✨ عُبّئ '+n+' من صفحات الكتاب'+(res.pages&&res.pages.length?' (الصفحة '+res.pages.join('، ')+')':'')+'. راجعها ثم احفظ.':'لم يظهر في الصفحات جديد غير ما كتبته.')+(diff.length?' وفي الصفحات: '+diff.join('؛ '):'')+(res.note?' · '+res.note:'');
+ const bx=$('#rd_edx');if(bx)bx.open=true;return n}
+async function rdEdAnyPdf(id){const b=rdB(id),K=['pdf:'+id].concat((rdVols(b)||[]).map((v,i)=>'pdf:'+id+'~v'+(i+1)));for(const k of K){const f=await rdFGet(k).catch(()=>null);if(f&&f.blob)return f.blob}return null}
+const rdEdHasPdf=id=>{const H=rdHasRaw(),b=rdB(id);return !!((H[id]||{}).pdf||(rdVols(b)||[]).some((v,i)=>(H[id+'~v'+(i+1)]||{}).pdf))};
+async function rdEdBlob(){const P=(S.rdPend||{}).pdf;if(P&&P.file)return P.file;const id=(S.rdF||{}).id;return id?rdEdAnyPdf(id):null}
+A.rd_edai=async(d,el)=>{const blob=await rdEdBlob();if(!blob){toast((S.rdPend||{}).pdf?'احفظ الكتاب أولاً حتى يُنزَّل الملف من Drive، ثم أعد المحاولة':'لا يوجد ملف PDF لهذا الكتاب على الجهاز. صوّر صفحة الحقوق بدلاً منه');return}
+ const t=el&&el.textContent;if(el){el.disabled=true;el.textContent='… يقرأ صفحات الكتاب'}try{const imgs=await rdEdPages(blob);if(!imgs.length)throw new Error('تعذّر فتح صفحات الملف');rdEdFill(await rdEdAsk(imgs))}catch(e){toast('تعذّر: '+(e.message||e))}finally{if(el){el.disabled=false;el.textContent=t}}};
+/* زر «صورة الغلاف» واحد بخيارين (طلب يحيى): تصوير الغلاف وصفحة الحقوق فيملأ الذكاء البيانات، أو رفع صورة الغلاف وحدها */
+function rdCovMenuMount(){const btn=$('#sheet [data-act=rd_covup]');if(!btn||$('#rd_covx'))return;const box=(btn.parentNode&&btn.parentNode.parentNode)||btn.parentNode;
+ const hint=btn.parentNode&&btn.parentNode.querySelector('small.muted');if(hint)hint.textContent='أو تُجلب من البحث تلقائياً إن وُجدت';
+ box.insertAdjacentHTML('afterend',`<div id="rd_covx"><div class="rdcovm" id="rd_covm" hidden><label class="rdcovo"><span class="rdcovi">📷</span><span class="rdcovt"><b>صوّر الغلاف وصفحة الحقوق</b><small>يُضاف الغلاف، ويملأ الذكاء العنوان والمؤلف وبيانات الطبعة. صورة أو أكثر، ويمكن إضافة الثانية بعد الأولى</small></span><input type="file" id="rd_papf" accept="image/*" multiple hidden></label><button type="button" class="rdcovo" data-act="rd_covfile"><span class="rdcovi">🖼</span><span class="rdcovt"><b>ارفع صورة الغلاف فقط</b><small>من الصور أو الملفات</small></span></button></div><small class="muted" id="rd_papn"></small></div>`)}
+A.rd_covup=()=>{rdCovMenuMount();const m=$('#rd_covm');if(m)m.hidden=!m.hidden;else{const f=$('#rd_covf');if(f)f.click()}};
+A.rd_covfile=()=>{const m=$('#rd_covm');if(m)m.hidden=true;const f=$('#rd_covf');if(f)f.click()};
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='rd_papf'){const m=$('#rd_covm');if(m)m.hidden=true}},true);
+/* كتاب ورقي: صورة الغلاف وصفحة الحقوق معاً أو واحدة بعد الأخرى. الغلاف يصير غلاف الكتاب، والبيانات تملأ الحقول الفارغة */
+async function rdPaperPhotos(files){files=[...files].filter(f=>/^image\//.test(f.type||'image/')).slice(0,4);if(!files.length)return;const msg=$('#rd_papn')||$('#rd_edn');const say=t=>{[$('#rd_papn'),$('#rd_edn')].forEach(m=>{if(m)m.textContent=t})};say('… يقرأ '+(files.length>1?files.length+' صور':'الصورة'));
+ try{const imgs=[];for(const f of files)imgs.push(await rdEdImg(f));const res=await rdEdAsk(imgs);const done=[];
+  const set=(id,v)=>{const el=$(id);if(el&&v&&!el.value.trim()){el.value=v;el.classList.add('rdedai');return 1}return 0};
+  if(set('#rd_t',res.title))done.push('العنوان');if(set('#rd_au',res.author))done.push('المؤلف');
+  const sp=$('#rd_sp');if(sp&&!sp.checked){sp.checked=true}
+  const ci=res.cover>=1&&res.cover<=files.length?res.cover-1:-1;
+  if(ci>=0&&S.rdF&&!S.rdF.cov){const d=res.box&&res.box.length===4?await rdEdImg(files[ci],res.box):await rdEdImg(files[ci]);const f=new File([rdDataBlob(d)],'cover.jpg',{type:'image/jpeg'});await rdCovUp(f);done.push('الغلاف')}
+  const n=rdEdFill(res);if(n)done.push('بيانات الطبعة');
+  say(done.length?'✓ أُضيف: '+done.join('، ')+'. راجعها ثم احفظ.'+(ci<0&&!(S.rdF||{}).cov?' ولم تظهر صورة غلاف، فصوّره إن أردت.':'')+(res.note?' · '+res.note:''):'لم يظهر في الصور جديد غير ما كتبته.')}
+ catch(x){toast('تعذّر: '+(x.message||x));say('')}}
+document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='rded_cam'&&t.id!=='rd_papf')||!t.files||!t.files.length)return;const F=[...t.files];t.value='';rdPaperPhotos(F)});
+/* تلقائياً: حين يُضاف ملف PDF لكتاب بلا بيانات طبعة، تُستخرج وتُعلَّم «راجعها» */
+async function rdEdAuto(key,blob){try{const m=/^pdf:(.+?)(?:~v\d+)?$/.exec(key);if(!m)return;const b=rdB(m[1]);if(!b||rdEdHas(b))return;S.rdEdTried=S.rdEdTried||{};if(S.rdEdTried[b.id])return;S.rdEdTried[b.id]=1;
+ const imgs=await rdEdPages(blob);if(!imgs.length)return;const res=await rdEdAsk(imgs),b2=rdB(m[1]);if(!b2||rdEdHas(b2)||!Object.keys(res.e).length)return;b2.ed=Object.assign(res.e,{ai:1});prefsSave();toast('✨ بيانات الطبعة من صفحة الحقوق: '+rdEdLine(res.e));if(S.tab==='learn'&&!document.querySelector('#rdr')&&!document.documentElement.classList.contains('shon'))render()}catch(e){}}
+{const p=rdFPut;rdFPut=function(k,v){const r=p.apply(this,arguments);try{if(/^pdf:/.test(k)&&v&&v.blob){const kk=rdVkKey(k);setTimeout(()=>rdEdAuto(kk,v.blob),1500)}}catch(e){}return r}}
+A.rd_edopen=d=>{S.rdEdOpen=1;sheetRdEdit(d.id)};
+A.rd_edrun=async(d,el)=>{const b=rdB(d.id);if(!b)return;const blob=await rdEdAnyPdf(b.id);if(!blob){A.rd_edopen(d);return}if(el){el.disabled=true;el.textContent='… يقرأ صفحة الحقوق'}
+ try{const res=await rdEdAsk(await rdEdPages(blob));if(!Object.keys(res.e).length){toast('لم تظهر بيانات طبعة في الصفحات الأولى. أضفها يدوياً');A.rd_edopen(d);return}b.ed=Object.assign({},b.ed||{},res.e,{ai:1});prefsSave();toast('✓ '+rdEdLine(res.e));render()}catch(e){toast('تعذّر: '+(e.message||e));if(el){el.disabled=false;el.textContent='✨ استخرجها من الملف'}}};
+
+/* صفحة الكتاب: سطر الطبعة */
+{const bv=rdBookView;rdBookView=function(b0){let h=bv.apply(this,arguments);try{const b=b0||rdB(S.rdB);if(!b)return h;const hasPdf=rdEdHasPdf(b.id);
+  const line=rdEdHas(b)?`<div class="rdedl"><span>📑 ${esc(rdEdLine(b.ed)||'')}${b.ed.editor?' · '+esc(b.ed.editor):''}</span>${b.ed.ai?'<small class="rdedrv">✨ من صفحة الحقوق · راجعها</small>':''}<button type="button" class="lnk" data-act="rd_edopen" data-id="${b.id}">تعديل</button></div>`
+   :`<div class="rdedl none"><span>📑 بيانات الطبعة غير مسجّلة</span>${hasPdf?`<button type="button" class="lnk" data-act="rd_edrun" data-id="${b.id}">✨ استخرجها من الملف</button>`:''}<button type="button" class="lnk" data-act="rd_edopen" data-id="${b.id}">أضفها</button></div>`;
+  const i=h.indexOf('<div class="card rdvols');const j=i>=0?i:h.indexOf('<div class="card rdrc');if(j>=0)h=h.slice(0,j)+line+h.slice(j);else h+=line}catch(e){}return h}}
+/* بعد حفظ التعديل تزول علامة «راجعها» */
+{const s=rdBSave;rdBSave=function(){const F=S.rdF||{},had=!!$('#rd_edx');const x=s.apply(this,arguments);try{if(had&&F.id){const b=rdB(F.id);if(b&&b.ed){delete b.ed.ai;prefsSave()}}}catch(e){}return x}}
+
+/* التوثيق: كل فائدة من الكتاب تأخذ بيانات طبعته */
+function rdEdMerge(ref){try{if(!ref||!ref.title)return ref;const b=rdSt().b.find(y=>y.t===ref.title&&rdEdHas(y));if(!b)return ref;['editor','edition','publisher','place','year'].forEach(k=>{if(b.ed[k]&&!ref[k])ref[k]=b.ed[k]})}catch(e){}return ref}
+{const c=sheetCapture;sheetCapture=function(x,o){try{if(o&&o.type==='كتاب'&&o.ref)rdEdMerge(o.ref)}catch(e){}return c.apply(this,arguments)}}
+{const fw=rdAnnFw;rdAnnFw=function(a,bid){const it=fw.apply(this,arguments);try{if(it&&it.ref){const r0=JSON.stringify(it.ref);rdEdMerge(it.ref);if(JSON.stringify(it.ref)!==r0)save()}}catch(e){}return it}}

@@ -348,6 +348,39 @@ async function studyplan(key, p) {
   return { status: 200, body: { text: (j.content || []).map(c => c.text || '').join('') } };
 }
 
+// بيانات الطبعة من صفحات الكتاب نفسه (صفحة العنوان وصفحة الحقوق)، بلا تخمين من الذاكرة
+async function rdedn(key, p) {
+  const imgs = (Array.isArray(p.imgs) ? p.imgs : []).slice(0, 8).map(x => String(x || '').replace(/^data:image\/\w+;base64,/, '')).filter(x => x && x.length < 1500000);
+  const txt = String(p.text || '').slice(0, 12000);
+  if (!imgs.length && !txt) return { status: 400, body: { error: 'no pages' } };
+  const sys = `أنت مفهرس كتب عربي دقيق. ستُعطى صور الصفحات الأولى (وربما الأخيرة) من كتاب، أو صوراً فوتوغرافية لكتاب ورقي (الغلاف وصفحة الحقوق)، أو نصها. مهمتك استخراج بيانات النشر المطبوعة فيها فقط: صفحة العنوان وصفحة الحقوق (الطبعة، حقوق الطبع محفوظة، الناشر، رقم الإيداع، ISBN) وكلمة الغلاف.
+القاعدة الأولى: اكتب ما تراه مطبوعاً بنصه، ولا تستنتج ولا تكمل من معرفتك. ما لا يظهر في الصفحات اتركه فارغاً "".
+- edition: رقم الطبعة أو وصفها كما طُبع (مثل: الثانية، 2، الأولى مزيدة ومنقحة). لا تكتب «ط».
+- publisher: اسم دار النشر كما طُبع.
+- place: مدينة النشر إن طُبعت.
+- year: سنة الطبعة كما طُبعت، هجرية أو ميلادية أو كلتاهما (مثل: 1431هـ - 2010م). سنة الطبعة لا سنة التأليف ولا سنة الإيداع إلا إن لم يظهر غيرها، وحينها اذكرها في note.
+- editor: المحقق أو المترجم أو المراجع، مع صفته كما طُبعت إن أمكن (مثل: تحقيق: شعيب الأرناؤوط).
+- isbn: الرقم الدولي إن ظهر.
+- vols: عدد الأجزاء إن طُبع.
+- title و author: كما في صفحة العنوان.
+- pages: أرقام الصفحات (بترتيب الصور المعطاة، تبدأ من 1) التي وجدت فيها البيانات.
+- note: ملاحظة قصيرة إن كان شيء ملتبساً، وإلا "".
+- cover: رقم الصورة التي هي الغلاف الأمامي للكتاب (صورة فوتوغرافية أو صفحة الغلاف في الملف)، و0 إن لم تكن بينها صورة غلاف.
+- box: إن كانت صورة الغلاف صورة فوتوغرافية فيها خلفية حول الكتاب، فحدود الغلاف فيها بنسب مئوية من عرض الصورة وارتفاعها [يسار، أعلى، يمين، أسفل]، وإلا [].
+- kinds: نوع كل صورة بترتيبها: cover أو title أو rights أو other.
+أجب بـ JSON فقط: {"title":"","author":"","editor":"","edition":"","publisher":"","place":"","year":"","isbn":"","vols":"","pages":[],"note":"","cover":0,"box":[],"kinds":[]}`;
+  const content = imgs.map(d => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: d } }));
+  content.push({ type: 'text', text: (txt ? 'نص الصفحات:\n' + txt + '\n\n' : '') + 'استخرج بيانات الطبعة بحسب التعليمات.' });
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MAIN, max_tokens: 1200, system: sys, messages: [{ role: 'user', content }] })
+  });
+  const j = await r.json();
+  if (!r.ok) return { status: 502, body: { error: (j.error && j.error.message) || 'upstream' } };
+  return { status: 200, body: { text: (j.content || []).map(c => c.text || '').join('') } };
+}
+
 async function bookcov(key, p) {
   const img = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
   if (!img || img.length > 6000000) return { status: 400, body: { error: 'bad image' } };
@@ -1389,6 +1422,7 @@ module.exports = async (req, res) => {
     if (mode === 'imgsci') { const o = await imgsci(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'studyplan') { const o = await studyplan(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'bookcov') { const o = await bookcov(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'rdedn') { const o = await rdedn(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'lsci') { const o = await lsci(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'rdcoach') { const o = await rdcoach(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'gcfg') { return res.status(200).json({ key: String(process.env.GOOGLE_PICKER_KEY || '').trim() }); }
