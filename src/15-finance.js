@@ -418,7 +418,9 @@ const finAccShort=a=>esc(finAccName(a).replace(/\s*\((?:مغلقة للاستع�
 function finLogo(a,sz){const b=finBank(a.b||a),s=sz||40,ini=b[4]||(a.bn||b[1]).replace(/^(بنك|مصرف|البنك)\s+/,'').trim().slice(0,2);
  return `<span class="blg" style="width:${s}px;height:${s}px;background:${b[3]};font-size:${Math.round(s*(ini.length>3?.26:ini.length>2?.3:.36))}px"><i>${b[0]==='cash'?'💵':esc(ini)}</i>${a.img?`<img src="${a.img}" alt="">`:b[2]?`<img src="https://www.google.com/s2/favicons?domain=${b[2]}&sz=128" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`}
 function finAccBal(a){if(a.bal==null||a.bal==='')return null;let v=+a.bal;const s=finOwe(a)?-1:1;FIN.tx.forEach(x=>{if(x.meta&&x.meta.acc===a.id&&x.ts>(a.bts||0))v+=s*(x.kind==='in'?x.amount:-x.amount)});return v}
-function finAccMatch(card4){if(!card4)return null;return finAccs().find(a=>a.l4&&a.l4===card4)||finAccs().find(a=>a.c4&&String(a.c4).split(/[\s,،]+/).includes(card4))||null}
+function finAccMatch(card4){if(!card4)return null;const x=finAccs().find(a=>a.l4&&a.l4===card4)||finAccs().find(a=>a.c4&&String(a.c4).split(/[\s,،]+/).includes(card4));if(x)return x;
+ /* 2.92: بعض البنوك تعرض آخر ثلاثة أرقام فقط (*183)، فتُطابق إن كانت لحساب واحد لا غير */
+ if(String(card4).length!==3)return null;const L=finAccs().filter(a=>[a.l4].concat(String(a.c4||'').split(/[\s,،]+/)).some(n=>n&&String(n).length===4&&String(n).endsWith(card4)));return L.length===1?L[0]:null}
 /* التنبيهات */
 function finAlerts(){const F=finSet(),now=Date.now(),L=[],mo=finMoKey(now);
  finScope(FIN.ob).filter(finDated).forEach(o=>{const d=Math.ceil((o.due-now)/864e5);const k=(FIN_OBK[o.kind]||FIN_OBK.other);

@@ -26,11 +26,13 @@ function invWarp(c,cn){const W=c.width,H=c.height,P=cn.map(([u,v])=>[u*W,v*H]),d
 function invEnhance(c){const x=c.getContext('2d'),im=x.getImageData(0,0,c.width,c.height),d=im.data,hist=new Uint32Array(256);for(let i=0;i<d.length;i+=4)hist[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;const N=d.length/4;let lo=0,hi=255,a=0;while(lo<254&&(a+=hist[lo])<N*.01)lo++;a=0;while(hi>1&&(a+=hist[hi])<N*.03)hi--;if(hi-lo<40)return c;const lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++){const t=Math.min(1,Math.max(0,(v-lo)/(hi-lo)));lut[v]=255*Math.pow(t,.92)}for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}x.putImageData(im,0,0);return c}
 const invBlob=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q||.92));
 const invB64=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
-async function invProcess(f){const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');const kinds=INV_K.map(k=>k[0]+'='+k[1]);
- if(isPdf){if(f.size>20*1024*1024)throw new Error('الملف أكبر من 20 ميجابايت');let ai=null;if(S.aiOn){if(f.size<=3*1024*1024){try{ai=await aiJ('invx',{pdf:await invB64(f),kinds,today:finToday()})}catch(e){ai={err:e.message||'تعذّرت القراءة'}}}else ai={err:'الملف كبير على القراءة الآلية، أكمل البيانات بنفسك'}}
+async function invProcess(f,mx){const mo=mx?{multi:1,cats:mx}:{};const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');const kinds=INV_K.map(k=>k[0]+'='+k[1]);
+ if(isPdf){if(f.size>20*1024*1024)throw new Error('الملف أكبر من 20 ميجابايت');let ai=null;if(S.aiOn){if(f.size<=3*1024*1024){try{ai=await aiJ('invx',{pdf:await invB64(f),kinds,today:finToday(),...mo})}catch(e){ai={err:e.message||'تعذّرت القراءة'}}}else ai={err:'الملف كبير على القراءة الآلية، أكمل البيانات بنفسك'}}
+  if(mx&&ai&&ai.doc==='txs')return {txs:ai.txs||[],ai};
   return {pdf:true,blob:f,name:(f.name||'فاتورة.pdf').slice(0,80),ai}}
  const src=await invLoadImg(f),full=invCanvas(src,3000),blur=invBlur(full);let ai=null;
- if(S.aiOn){try{ai=await aiJ('invx',{img:invCanvas(full,1600).toDataURL('image/jpeg',.85),kinds,today:finToday()})}catch(e){ai={err:e.message||'تعذّرت القراءة'}}}
+ if(S.aiOn){try{ai=await aiJ('invx',{img:invCanvas(full,mx&&full.height>full.width*1.8?2200:1600).toDataURL('image/jpeg',.85),kinds,today:finToday(),...mo})}catch(e){ai={err:e.message||'تعذّرت القراءة'}}}
+ if(mx&&ai&&ai.doc==='txs')return {txs:ai.txs||[],ai};
  const warped=ai&&ai.corners&&invQuadOk(ai.corners)?invWarp(full,ai.corners):null;
  const orig=await invBlob(invCanvas(full,2400),.9),enh=await invBlob(invEnhance(warped||invCanvas(full,2400)),.92);
  return {pdf:false,orig,enh,warped:!!warped,blur,name:(f.name||'فاتورة.jpg').slice(0,80),ai,use:'enh'}}

@@ -921,6 +921,21 @@ async function sumorg(key, p) {
   const { text: out } = await claudeOnce(key, MAIN, SUMORG_SYS, text, Math.min(14000, 1500 + Math.ceil(text.length * 1.2)));
   return { status: 200, body: { text: String(out || '').replace(/^```(?:markdown|md)?\s*/i, '').replace(/```\s*$/, '').trim() } };
 }
+// 2.92: «أضف مصروفات» تقبل لقطات إشعارات البنك (حركات كثيرة في صورة) إلى جانب الفواتير
+const INVM_SYS = INVX_SYS + `
+
+قبل الاستخراج حدّد نوع المستند في الحقل doc:
+- "invoice": فاتورة أو إيصال أو تأكيد عملية واحدة. املأ الحقول السابقة، واجعل txs قائمة فارغة.
+- "txs": لقطة شاشة أو صفحة فيها حركات مالية لا فاتورة، مثل إشعارات تطبيق البنك أو رسائله أو قائمة العمليات، ولو ظهرت فيها حركة واحدة. اجعل amount صفراً وcorners فارغاً (null)، واستخرج كل حركة في txs.
+أضف إلى JSON: "doc":"invoice|txs","txs":[{"date":"YYYY-MM-DD","time":"HH:MM","amount":0,"kind":"out|in","merchant":"","cat":"","tail":"","dated":true}]
+قواعد txs:
+- كل إشعار حركة مستقلة، ولو تكرر المتجر أو المبلغ. رتّبها كما تظهر، ولا تترك حركة ظاهرة، ولا تكمل إشعاراً مقصوصاً لا يظهر مبلغه.
+- amount مبلغ الحركة نفسها. الرصيد المتاح (Avl Bal أو available balance) ليس حركة فتجاهله.
+- kind: out للخصم والشراء والسحب والتحويل الصادر والرسوم، وin للإيداع والراتب والاسترداد. وتجاهل رموز التحقق والعمليات المرفوضة والإعلانات.
+- date من عنوان اليوم الذي تقع الحركة تحته. وإن لم يظهر لها يوم فاستعمل تاريخ اليوم واجعل dated=false. وtime بصيغة 24 ساعة إن ظهر، وإلا فارغ. ساعة الهاتف أعلى الشاشة ليست وقت حركة.
+- merchant: اسم المتجر وحده، بلا رقم هاتف ولا مدينة ولا رمز دولة، وصحّح المسافات التي يكسرها البنك (مثل RESTAURAAB U DHABI: RESTAURANT ثم ABU DHABI). وإن لم يظهر متجر فاتركه فارغاً.
+- cat: من البنود المعطاة حرفياً بحسب نشاط المتجر، وإن لم يتضح فـ«أخرى».
+- tail: ما يظهر من آخر رقم الحساب أو البطاقة (ثلاثة أرقام أو أربعة)، بلا نجوم.`;
 async function invx(key, p) {
   const kinds = (Array.isArray(p.kinds) ? p.kinds : []).slice(0, 20).map(k => String(k).slice(0, 60)).join('، ');
   let content;
@@ -933,11 +948,15 @@ async function invx(key, p) {
     if (!img || img.length > 6000000) return { status: 400, body: { error: 'الصورة كبيرة أو فارغة' } };
     content = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } }, { type: 'text', text: 'المفاتيح المتاحة لـ kind: ' + kinds + '\nاليوم: ' + String(p.today || '').slice(0, 10) }];
   }
-  const { text } = await claudeOnce(key, MAIN, INVX_SYS, content, 1200);
+  const multi = !!p.multi, mcats = (Array.isArray(p.cats) ? p.cats : []).slice(0, 40).map(c => String(c).slice(0, 40));
+  if (multi) content[1].text += '\nالبنود المتاحة لـ cat: ' + mcats.join('، ');
+  const { text } = await claudeOnce(key, MAIN, multi ? INVM_SYS : INVX_SYS, content, multi ? 6000 : 1200);
   let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { return { status: 502, body: { error: 'تعذّرت قراءة الفاتورة' } }; }
+  const today = /^\d{4}-\d{2}-\d{2}$/.test(p.today || '') ? p.today : new Date().toISOString().slice(0, 10);
+  const txs = multi && j.doc === 'txs' && Array.isArray(j.txs) ? j.txs.map(x => { const d = /^\d{4}-\d{2}-\d{2}$/.test(x.date || ''); return { date: d ? x.date : today, dated: d && x.dated !== false, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time || '') ? x.time : '', amount: Math.abs(+String(x.amount || 0).replace(/,/g, '') || 0), kind: x.kind === 'in' ? 'in' : 'out', merchant: String(x.merchant || '').replace(/\d{5,}/g, '').replace(/\s+/g, ' ').trim().slice(0, 80), cat: mcats.includes(x.cat) ? x.cat : 'أخرى', tail: String(x.tail || '').replace(/\D/g, '').slice(-4) }; }).filter(x => x.amount > 0).slice(0, 80) : [];
   let corners = null;
   if (Array.isArray(j.corners) && j.corners.length === 4 && j.corners.every(c => Array.isArray(c) && c.length === 2 && c.every(v => typeof v === 'number' && v >= -0.05 && v <= 1.05))) corners = j.corners.map(c => c.map(v => Math.min(1, Math.max(0, v))));
-  return { status: 200, body: { merchant: String(j.merchant || '').slice(0, 80), date: /^\d{4}-\d{2}-\d{2}$/.test(j.date || '') ? j.date : '', amount: Math.abs(+j.amount || 0), cur: String(j.cur || 'AED').slice(0, 5), vat: Math.abs(+j.vat || 0), inv_no: String(j.inv_no || '').slice(0, 40), kind: String(j.kind || '').slice(0, 20), items: String(j.items || '').slice(0, 200), pay: String(j.pay || '').replace(/\d{5,}/g, m => '••' + m.slice(-4)).slice(0, 60), readable: j.readable !== false, issues: String(j.issues || '').slice(0, 160), corners } };
+  return { status: 200, body: { merchant: String(j.merchant || '').slice(0, 80), date: /^\d{4}-\d{2}-\d{2}$/.test(j.date || '') ? j.date : '', amount: Math.abs(+j.amount || 0), cur: String(j.cur || 'AED').slice(0, 5), vat: Math.abs(+j.vat || 0), inv_no: String(j.inv_no || '').slice(0, 40), kind: String(j.kind || '').slice(0, 20), items: String(j.items || '').slice(0, 200), pay: String(j.pay || '').replace(/\d{5,}/g, m => '••' + m.slice(-4)).slice(0, 60), readable: j.readable !== false, issues: String(j.issues || '').slice(0, 160), corners, ...(multi ? { doc: j.doc === 'txs' ? 'txs' : 'invoice', txs } : {}) } };
 }
 async function tplinfer(key, p) {
   if (!Array.isArray(p.samples) || p.samples.length < 2) return { status: 400, body: { error: 'يحتاج المجلد بطاقتين على الأقل' } };
