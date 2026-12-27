@@ -137,8 +137,8 @@ const FS_SUBS=['PDF','صوتيات','فيديو','صور','مستندات','ال
 const DF='https://www.googleapis.com/drive/v3/files';
 function dReady(){return DRV.tok&&Date.now()<DRV.exp}
 function dAuth(){return new Promise(async(ok,no)=>{if(dReady())return ok(true);if(!CFG.GOOGLE_CLIENT_ID)return no(new Error('لم يُضبط معرّف Google'));await driveLoad();
- const c=google.accounts.oauth2.initTokenClient({client_id:CFG.GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error)return no(new Error('لم يكتمل الربط بدرايف'));DRV.tok=r.access_token;DRV.exp=Date.now()+(r.expires_in-60)*1000;localStorage.setItem('drive_ok','1');ok(true)}});
- c.requestAccessToken({prompt:localStorage.getItem('drive_ok')?'':'consent'})})}
+ const c=google.accounts.oauth2.initTokenClient({client_id:CFG.GOOGLE_CLIENT_ID,scope:DRV_SCOPE,callback:r=>{if(r.error)return no(new Error('لم يكتمل الربط بدرايف'));DRV.tok=r.access_token;drvGot(r);DRV.exp=Date.now()+(r.expires_in-60)*1000;localStorage.setItem('drive_ok','1');ok(true)}});
+ c.requestAccessToken({prompt:localStorage.getItem('drive_ok2')?'':'consent'})})}
 async function dj(url,opt){const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({},dh(),(opt||{}).headers||{})}));if(r.status===401){DRV.tok=null;throw new Error('انتهت جلسة درايف؛ اضغط «ربط درايف»')}if(!r.ok)throw new Error('درايف '+r.status);return r.status===204?{}:r.json()}
 async function dMkdir(name,parent){const ex=await dFind(`name='${name.replace(/'/g,"\\'")}' and '${parent}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`);if(ex.length)return ex[0].id;
  return (await dj(DF,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})})).id}

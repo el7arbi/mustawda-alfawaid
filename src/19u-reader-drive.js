@@ -25,7 +25,7 @@ function sheetRdGsetup(){openSheet(`<div class="hd"><h2>📁 ربط نافذة �
  <li>من «Credentials ← Create credentials ← API key» أنشئ مفتاحاً، ثم قيّده: «Website restrictions» بالموقعين <b>https://mustawda-alfawaid.vercel.app/*</b> و<b>https://docs.google.com/*</b>، و«API restrictions» بـGoogle Picker API وGoogle Drive API.</li>
  <li>في Vercel، في إعدادات المشروع ← Environment Variables، أضف المتغير <b>GOOGLE_PICKER_KEY</b> والصق فيه المفتاح بنفسك.</li>
  <li>أخبرني، فأرفع إصداراً يُفعّل المتغير الجديد.</li></ol>
- <small class="muted">المفتاح لا يُكتب في المحادثة ولا في المستودع. وإذن درايف يبقى كما هو: التطبيق لا يرى إلا الملف الذي تختاره بنفسك.</small></div>`)}
+ <small class="muted">المفتاح لا يُكتب في المحادثة ولا في المستودع. وإذن درايف كامل، ليدير التطبيق «مستودع كتب PDF» بنفسه.</small></div>`)}
 Object.assign(A,{
  rd_gpick:d=>rdDrivePick(d.id||S.rdB,d.k||'pdf'),
  rd_gget:d=>{const b=rdB(d.id);if(!b)return;const k=d.k||'pdf',fid=(b.src||{})[k==='pdf'?'gid':'gaid'];if(fid)rdDriveGet(b.id,k,fid,b.t,0,'')},

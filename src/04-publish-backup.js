@@ -193,13 +193,16 @@ function sheetCopy(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=c
   <button class="cpo" data-act="cp_do" data-id="${id}" data-m="ref" ${c.txt?'':'disabled'}><b>المرجع فقط</b><small>للصقه في حاشية البحث</small></button></div>`)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('نُسخ ✓')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('نُسخ ✓')}catch(_){toast('تعذّر النسخ')}ta.remove()}}
 /* ---------- Google Drive backup ---------- */
-const DRV={tok:null,exp:0,client:null};
+const DRV={tok:null,exp:0,client:null,full:false};
+/* v2.89: إذن درايف كاملاً باختيار يحيى (ب)، ليدير التطبيق «مستودع كتب PDF» بنفسه على كل الأجهزة. وإن لم يُمنح الإذن الكامل يعمل كما كان بإذن drive.file */
+const DRV_SCOPE='https://www.googleapis.com/auth/drive';
+const drvGot=r=>{try{DRV.full=!!(google.accounts.oauth2.hasGrantedAllScopes&&google.accounts.oauth2.hasGrantedAllScopes(r,DRV_SCOPE));if(DRV.full)localStorage.setItem('drive_ok2','1')}catch(e){DRV.full=false}};
 function driveLoad(){return new Promise(r=>{if(window.google&&google.accounts)return r();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=r;document.head.appendChild(s)})}
 async function driveConnect(){
  if(!CFG.GOOGLE_CLIENT_ID){toast('لم يُضبط معرّف Google في config.js');return}
  await driveLoad();
- DRV.client=google.accounts.oauth2.initTokenClient({client_id:CFG.GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',callback:async r=>{if(r.error){toast('تعذّر الربط بدرايف');return}DRV.tok=r.access_token;DRV.exp=Date.now()+(r.expires_in-60)*1000;localStorage.setItem('drive_ok','1');await driveBackup(true)}});
- DRV.client.requestAccessToken({prompt:localStorage.getItem('drive_ok')?'':'consent'})}
+ DRV.client=google.accounts.oauth2.initTokenClient({client_id:CFG.GOOGLE_CLIENT_ID,scope:DRV_SCOPE,callback:async r=>{if(r.error){toast('تعذّر الربط بدرايف');return}DRV.tok=r.access_token;drvGot(r);DRV.exp=Date.now()+(r.expires_in-60)*1000;localStorage.setItem('drive_ok','1');await driveBackup(true)}});
+ DRV.client.requestAccessToken({prompt:localStorage.getItem('drive_ok2')?'':'consent'})}
 const dh=()=>({Authorization:'Bearer '+DRV.tok});
 async function dFind(q){const r=await fetch('https://www.googleapis.com/drive/v3/files?fields=files(id,name)&q='+encodeURIComponent(q),{headers:dh()});const j=await r.json();return j.files||[]}
 async function dFolder(){
