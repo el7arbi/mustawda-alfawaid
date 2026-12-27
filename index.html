@@ -2144,6 +2144,7 @@ html[data-skin=ink] .btn.rdfwb{border-color:#B08D3C!important;color:#7A4E12!impo
 .hlpnew{font-style:normal;font-size:11px;padding:2px 7px;border-radius:9px;background:var(--primary);color:var(--primary-ink,#fff)}
 .rdrtools{display:grid;grid-template-columns:1fr 1fr;overflow-x:visible}.rdrtools>button{flex:initial;text-align:center;white-space:nowrap}.rdrtools>.rdrclk{grid-column:1/-1;justify-self:center}
 .rdrtools>button[data-act=rd_myfw]{border-color:color-mix(in srgb,var(--primary) 55%,var(--line));color:var(--primary);font-weight:600}
+.rdrepo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 12px;margin:8px 0;border-radius:12px;border:1px dashed var(--line);font-size:13.5px}.rdrepo>span{flex:1 1 60%;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -4816,8 +4817,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.87';
+const APP_VER='2.88';
 const CHLOG=[
+['2.88','27 ديسمبر 2026','مجلد التطبيق في درايف صار «تطبيق معين المعرفة»، وفيه «مستودع كتب PDF» و«ملفات المشروع» والنسخ الاحتياطية. «أضف كتاب PDF ← من Google Drive» يفتح المستودع مباشرة، وكل PDF تضيفه من جهازك تُرفع نسخته إليه لتظهر على أجهزتك الأخرى. وزر «احفظ نسخته في المستودع» للكتب التي على الجهاز وحده.'],
 ['2.87','27 ديسمبر 2026','«طريقة الاستخدام»: زر «؟» صغير بجانب عنوان الصفحات التي تحتاج بياناً، يفتح الخطوات والتنبيهات والمزايا الخفية، ونقطة حمراء حين يتجدد الشرح. الدفعة الأولى: القارئ، وصفحة الكتاب، وقراءاتي، وإضافة كتاب، ومراجعة اليوم، والالتقاط السريع، والمالية. و«📘 دليل الاستخدام» في الإعدادات يجمعها مع البحث. وفي القارئ زر «💡 فائدة من عندي» يفتح المحرر موثّقاً بالكتاب والصفحة.'],
 ['2.86','27 ديسمبر 2026','زر «صورة الغلاف»: الخيار الأول «صوّر أو ارفع الغلاف وصفحة الحقوق» يقبل الكاميرا والصور والملفات، والثاني «صورة الغلاف وحدها» بلا قراءة البيانات. وفي بيانات الطبعة «صوّر أو ارفع صفحة الحقوق».'],
 ['2.85','27 ديسمبر 2026','في صفحة الكتاب وإضافته: «النسخ التي عندك» اختيار متعدد بعلامة ✓ مع «🎧 صوتي»، ويُختار المصدر وحده عند إضافة ملفه. وزر «!» بجانب الغرض والدرجة والطريقة يشرح معانيها. وبطاقة «＋ أضف كتاباً» واضحة في «قراءاتي» بعد أن تبدأ كتبك، وزر «＋ فائدة» في صفحة الكتاب بلون واضح. والكتب متعددة الأجزاء: «عدد الأجزاء» في صفحة الكتاب، ولكل جزء صفحاته وملفه وتظليله وموضعه، وتُوثّق الفائدة بالجزء والصفحة. وعدد الصفحات يُقرأ من ملف PDF وحده إن تُرك فارغاً. وبيانات الطبعة (الطبعة، الناشر، المكان، السنة، المحقق، ISBN) في قسم مطوي، يملؤه الذكاء من صفحة الحقوق في الملف. وزر «صورة الغلاف» واحد بخيارين: صوّر الغلاف وصفحة الحقوق فيُضاف الغلاف مقصوصاً ويُملأ العنوان والمؤلف وبيانات الطبعة، وتنتقل إلى توثيق كل فائدة من الكتاب.'],
@@ -14650,8 +14652,9 @@ function rdGapi(){return RDG.gapi||(RDG.gapi=new Promise((ok,no)=>{const go=()=>
 const RD_GMIME={pdf:'application/pdf',aud:'audio/mpeg,audio/mp4,audio/x-m4a,audio/m4a,audio/aac,audio/ogg,audio/wav,audio/x-m4b'};
 async function rdDrivePick(id,kind,cb){const b=cb?null:rdB(id);if(!cb&&!b)return;let c;try{c=await rdGcfg()}catch(e){toast('تعذّر: '+(e.message||e));return}if(!c.key){sheetRdGsetup();return}
  try{await dAuth();await rdGapi()}catch(e){toast(e.message||'لم يكتمل الربط بدرايف');return}
- const P=google.picker;const v=new P.DocsView(P.ViewId.DOCS).setMimeTypes(RD_GMIME[kind]).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(P.DocsViewMode.LIST);
- const pk=new P.PickerBuilder().addView(v).addView(new P.DocsView(P.ViewId.DOCS).setMimeTypes(RD_GMIME[kind]).setOwnedByMe(true)).setOAuthToken(DRV.tok).setDeveloperKey(c.key).setAppId(c.app).setLocale('ar').setTitle(kind==='pdf'?'اختر ملف PDF للكتاب':'اختر ملف الكتاب الصوتي')
+ let par='';if(kind==='pdf'){try{par=await dBooks()}catch(e){}}
+ const P=google.picker;const v=new P.DocsView(P.ViewId.DOCS).setMimeTypes(RD_GMIME[kind]).setIncludeFolders(true).setSelectFolderEnabled(false).setMode(P.DocsViewMode.LIST);if(par){try{v.setParent(par)}catch(e){}}
+ const pk=new P.PickerBuilder().addView(v).addView(new P.DocsView(P.ViewId.DOCS).setMimeTypes(RD_GMIME[kind]).setOwnedByMe(true)).setOAuthToken(DRV.tok).setDeveloperKey(c.key).setAppId(c.app).setLocale('ar').setTitle(kind==='pdf'?(par?'مستودع كتب PDF · اختر الكتاب':'اختر ملف PDF للكتاب'):'اختر ملف الكتاب الصوتي')
   .setCallback(async d=>{if(d.action!==P.Action.PICKED)return;const f=(d.docs||[])[0];if(!f)return;if(typeof cb==='function'){cb(f);return}await rdDriveGet(id,kind,f.id,f.name,f.sizeBytes,f.url)}).build();pk.setVisible(true)}
 async function rdDriveGet(id,kind,fid,name,size,url){const b=rdB(id);if(!b||!fid)return;try{await dAuth()}catch(e){toast('لم يكتمل الربط بدرايف');return}
  toast('⬇ ينزّل «'+String(name||'الكتاب').slice(0,30)+'» من درايف'+(size?' ('+rdMB(+size)+')':'')+'…');
@@ -15135,5 +15138,41 @@ function hlpInSheet(k){const x=$('#sheet .hd [data-act=close]');if(x&&!$('#sheet
  return `<div class="card"><div class="searchbar">${ic('search')}<input id="hlp_q" type="search" placeholder="ابحث في الدليل، مثل: تظليل، غلاف، راتب"></div><small class="muted" style="display:block;margin-top:8px">في كل صفحة لها شرح زر «؟» صغير بجانب العنوان. والنقطة عليه تعني أن في الشرح جديداً.</small></div>`+
  Object.keys(G).map(s=>`<div class="card hlpg"><b class="hlpgt">${esc(s)}</b>${G[s].map(x=>`<button type="button" class="hlprow" data-act="hlp" data-k="${x}" data-s="${esc((HLP[x].t+' '+JSON.stringify([HLP[x].steps,HLP[x].warn,HLP[x].hidden])).replace(/"/g,''))}"><span>${esc(HLP[x].t)}</span>${hlpNew(x)?'<i class="hlpnew">جديد</i>':''}<small>${HLP[x].steps.length} خطوات ›</small></button>`).join('')}</div>`).join('')}}
 document.addEventListener('input',e=>{if(!e.target||e.target.id!=='hlp_q')return;const q=e.target.value.trim();document.querySelectorAll('.hlprow').forEach(r=>{r.hidden=!!q&&!(r.dataset.s||'').includes(q)});document.querySelectorAll('.hlpg').forEach(g=>{g.hidden=![...g.querySelectorAll('.hlprow')].some(r=>!r.hidden)})});
+/* v2.88: مجلد «تطبيق معين المعرفة» في درايف و«مستودع كتب PDF» (طلب يحيى 27 ديسمبر، اختياره أ: مجلد واحد، والنسخ إلى المستودع تلقائي).
+   مجلد التطبيق القديم «معين المعرفة» يُعاد تسميته مرة واحدة (التطبيق وحده يملك ذلك بإذن drive.file)، وينشئ التطبيق المستودع داخله.
+   نافذة درايف لملفات PDF تفتح على المستودع (setParent في 19u)، وكل PDF يُضاف من الجهاز تُرفع نسخته إليه، فيظهر على الأجهزة الأخرى. */
+const DRV_ROOT_N='تطبيق معين المعرفة',DRV_BOOKS_N='مستودع كتب PDF';
+{const f=dFolder;dFolder=async function(){if(!localStorage.getItem('drive_folder')){try{const x=await dFind(`name='${DRV_ROOT_N}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);if(x.length)localStorage.setItem('drive_folder',x[0].id)}catch(e){}}
+ const id=await f.apply(this,arguments);try{if(id&&localStorage.getItem('drive_named')!==id){const r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?fields=name',{headers:dh()});const j=r.ok?await r.json():{};
+  if(j.name&&j.name!==DRV_ROOT_N){const p=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id,name',{method:'PATCH',headers:{...dh(),'content-type':'application/json'},body:JSON.stringify({name:DRV_ROOT_N})});if(p.ok)localStorage.setItem('drive_named',id)}else if(j.name===DRV_ROOT_N)localStorage.setItem('drive_named',id)}}catch(e){}return id}}
+async function dBooks(){let id=localStorage.getItem('drive_books')||(PREFS.drv&&PREFS.drv.books)||'';
+ if(id){try{const r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id,trashed',{headers:dh()});if(r.ok){const j=await r.json();if(!j.trashed){localStorage.setItem('drive_books',id);return id}}}catch(e){}}
+ const root=await dFolder();id=await dMkdir(DRV_BOOKS_N,root);localStorage.setItem('drive_books',id);PREFS.drv=Object.assign({},PREFS.drv||{},{books:id});prefsSave();return id}
+const rdRepoName=(b,n)=>String((b.t||'كتاب')+(n?' - الجزء '+n:'')).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,120)+'.pdf';
+const rdRepoQ=()=>{try{return JSON.parse(localStorage.getItem('rdRepoQ')||'[]')}catch(e){return []}};
+const rdRepoQSet=L=>{try{localStorage.setItem('rdRepoQ',JSON.stringify(L.slice(-40)))}catch(e){}};
+function rdRepoHas(b,n){if(n){const v=(rdVols(b)||[])[n-1];return !!(v&&v.gid)}return !!(b.src&&b.src.gid)}
+async function rdRepoUp(id,n,blob,quiet){const b=rdB(id);if(!b||!blob||rdRepoHas(b,n))return;
+ if(!dReady()){const L=rdRepoQ();if(!L.some(x=>x.id===id&&x.n===(n||0))){L.push({id,n:n||0});rdRepoQSet(L)}if(!quiet)toast('☁️ تُحفظ نسخته في «'+DRV_BOOKS_N+'» حين تربط درايف');return}
+ try{const fld=await dBooks();if(!quiet)toast('☁️ يرفع نسخة إلى «'+DRV_BOOKS_N+'»…');const o=await dUpload(blob.type?blob:new Blob([blob],{type:'application/pdf'}),rdRepoName(b,n),fld);const b2=rdB(id);if(!b2||!o.id)return;
+  if(n){const v=(rdVols(b2)||[])[n-1];if(v)v.gid=o.id}else{b2.src=b2.src||{};b2.src.gid=o.id}prefsSave();rdRepoQSet(rdRepoQ().filter(x=>!(x.id===id&&x.n===(n||0))));toast('✓ حُفظت نسخة الكتاب في «'+DRV_BOOKS_N+'»')}
+ catch(e){const L=rdRepoQ();if(!L.some(x=>x.id===id&&x.n===(n||0))){L.push({id,n:n||0});rdRepoQSet(L)}if(!quiet)toast('تعذّر رفع النسخة الآن، وستُرفع لاحقاً: '+(e.message||e))}}
+async function rdRepoFlush(){const L=rdRepoQ();if(!L.length||!dReady())return;for(const x of L){try{const k='pdf:'+x.id+(x.n?'~v'+x.n:'');const f=await rdFGet(k).catch(()=>null);if(f&&f.blob)await rdRepoUp(x.id,x.n,f.blob,true);else rdRepoQSet(rdRepoQ().filter(y=>!(y.id===x.id&&y.n===x.n)))}catch(e){}}}
+/* كل PDF يُضاف من الجهاز */
+{const a=rdAddFile;rdAddFile=async function(id,kind,f){const n=(RDV.id===id&&RDV.n)?RDV.n:0;const r=await a.apply(this,arguments);try{if(kind==='pdf'&&f&&PREFS.rdRepo!==false){const H=rdHasRaw()[n?id+'~v'+n:id];if(H&&H.pdf)rdRepoUp(id,n,f)}}catch(e){}return r}}
+/* بعد كل ربط بدرايف تُرفع النسخ المؤجلة */
+{const d=dAuth;dAuth=function(){return d.apply(this,arguments).then(v=>{setTimeout(()=>{rdRepoFlush().catch(()=>{})},800);return v})}}
+/* صفحة الكتاب: زر للكتب التي على الجهاز وليست في المستودع */
+A.rd_repoup=async(d,el)=>{const b=rdB(d.id);if(!b)return;const n=+d.n||0;const f=await rdFGet('pdf:'+b.id+(n?'~v'+n:'')).catch(()=>null);if(!f||!f.blob){toast('لا يوجد ملف هذا الكتاب على الجهاز');return}
+ if(el){el.disabled=true;el.textContent='… يرفع'}try{await dAuth()}catch(e){toast('لم يكتمل الربط بدرايف');if(el){el.disabled=false;el.textContent='☁️ احفظ نسخته في مستودع الكتب'}return}await rdRepoUp(b.id,n,f.blob);render()};
+{const bv=rdBookView;rdBookView=function(b0){let h=bv.apply(this,arguments);try{const b=b0||rdB(S.rdB);if(!b)return h;const n=rdVols(b)?(b.vk||1):0,H=rdHasRaw()[n?b.id+'~v'+n:b.id]||{};
+  if(H.pdf&&!rdRepoHas(b,n)){const q=rdRepoQ().some(x=>x.id===b.id&&x.n===n);const line=`<div class="rdrepo"><span>${q?'☁️ تنتظر نسخته الرفع إلى «'+DRV_BOOKS_N+'»':'☁️ ملف الكتاب على هذا الجهاز وحده'}</span><button type="button" class="lnk" data-act="rd_repoup" data-id="${b.id}" data-n="${n}">احفظ نسخته في المستودع</button></div>`;
+   const i=h.indexOf('<div class="card rdrc');if(i>=0)h=h.slice(0,i)+line+h.slice(i);else h+=line}}catch(e){}return h}}
+/* شرح الصفحات: المستودع */
+try{HLP.rdbook.v=2;HLP.rdbook.hidden.unshift('كل كتاب PDF تضيفه من جهازك تُحفظ نسخته في درايف في «تطبيق معين المعرفة ← مستودع كتب PDF»، فتنزّله على أجهزتك الأخرى بزر «⬇ نزّل الكتاب من درايف».');
+ HLP.rdbook.warn.push('إن لم يكن درايف مربوطاً حين تضيف الكتاب، تنتظر نسخته وتُرفع عند أول ربط. وزر «احفظ نسخته في المستودع» يرفعها فوراً.');
+ HLP.rdadd.v=2;HLP.rdadd.steps[2]=['الملف','«📄 أضف كتاب PDF ← من Google Drive» يفتح «مستودع كتب PDF» مباشرة، فضع كتبك فيه من درايف. أو أضف الملف من جهازك فتُرفع نسخته إلى المستودع وحدها.'];
+ HLP.rdadd.warn.push('على الآيفون يفتح «الملفات» بدل نافذة Google: اختر Google Drive من «المواقع» ثم «تطبيق معين المعرفة ← مستودع كتب PDF». ويتذكّر «الملفات» آخر مجلد فتحته.');
+ HLP.reading.v=2;HLP.reading.hidden.unshift('مجلد التطبيق في درايف اسمه «تطبيق معين المعرفة»، وفيه «مستودع كتب PDF» لكتبك، و«ملفات المشروع»، والنسخ الاحتياطية.')}catch(e){}
 
 </script></body></html>
