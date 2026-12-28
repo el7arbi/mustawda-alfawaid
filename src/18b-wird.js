@@ -14,19 +14,21 @@ function wirdPhase(t){t=t||Date.now();const T=wirdPT(t),d=new Date(t),mn=d.getHo
 /* ما بعد منتصف الليل وقبل الفجر يُحسب لليلة التي قبله */
 function wdDK(k,t){t=t||Date.now();return ymd((k==='n'||k==='pm')&&t<wirdPT(t).fajr?t-DAY:t)}
 function wdSet(k){return ((WIRD.d||{}).sets||{})[k]||[]}
-function wdAr(k,t){const W=wirdCfg();return (W.ar||{})[wdDK(k,t)+':'+k]||{}}
+/* 3.04: «الإخلاص والمعوذتان» صارت ثلاث بطاقات (h76a وb وc). وما سُجّل بالمعرّف القديم يُحسب للثلاث */
+function wdOld(R,k){const o=k+':h76',v=R[o];if(v&&wdSet(k).some(x=>x.id===o+'a')){['a','b','c'].forEach(s=>{if(R[o+s]==null)R[o+s]=v});delete R[o]}return R}
+function wdAr(k,t){const W=wirdCfg();return wdOld((W.ar||{})[wdDK(k,t)+':'+k]||{},k)}
 function wdDone(k,t){const dk=wdDK(k,t),r=wirdCfg().read[dk]||{};if(r[k])return true;return (k==='am'||k==='pm')&&!!(grLogR(dk).s||{})[k]}
 function wdSetDone(k,on){const W=wirdCfg(),dk=wdDK(k);W.read[dk]=W.read[dk]||{};W.read[dk][k]=on?1:0;if(k==='am'||k==='pm'){const L=grLog(dk);if(on)L.s[k]=1;else delete L.s[k]}}
 /* حال الذكر في W.ar: 1 قُرئ، 2 تُجووز. وتكتمل المجموعة حين لا يبقى منها شيء وقُرئ منها ذكر على الأقل */
 function wdN(k){const L=wdSet(k),R=wdAr(k);return {n:L.length,r:L.filter(x=>R[x.id]===1).length,s:L.filter(x=>R[x.id]===2).length,l:L.filter(x=>!R[x.id]).length}}
-function wdMark(k,ids,v){const W=wirdCfg(),key=wdDK(k)+':'+k;W.ar=W.ar||{};const R=W.ar[key]=W.ar[key]||{},was=wdDone(k);[].concat(ids).forEach(id=>{if(v)R[id]=v;else delete R[id]});const ks=Object.keys(W.ar).sort();while(ks.length>9)delete W.ar[ks.shift()];
+function wdMark(k,ids,v){const W=wirdCfg(),key=wdDK(k)+':'+k;W.ar=W.ar||{};const R=wdOld(W.ar[key]=W.ar[key]||{},k),was=wdDone(k);[].concat(ids).forEach(id=>{if(v)R[id]=v;else delete R[id]});const ks=Object.keys(W.ar).sort();while(ks.length>9)delete W.ar[ks.shift()];
  const c=wdN(k),all=c.n&&!c.l&&c.r>0;if(all&&!was){wdSetDone(k,true);toast('✓ '+wdDW(k)+' '+wirdS(k)[3]+'، تقبّل الله منك')}else if(!all&&was&&!v)wdSetDone(k,false);prefsSave();return all}
 function wdIx(k){const L=wdSet(k),R=wdAr(k),x=(S.wdIx||{})[k];if(x!=null&&L[x])return x;const i=L.findIndex(q=>!R[q.id]);return i<0?0:i}
 function wdSetIx(k,i){S.wdIx=S.wdIx||{};if(i==null)delete S.wdIx[k];else S.wdIx[k]=i}
 function wirdCfg(){const G=grSt();G.wird=G.wird||{};const W=G.wird;if(W.on===undefined)W.on=true;if(W.push===undefined)W.push=true;if(!W.start){W.start=ymd(Date.now());try{prefsSave()}catch(e){}}W.t=W.t||{};W.read=W.read||{};return W}
 const wirdT=k=>{const W=wirdCfg(),s=wirdS(k);if(k==='am'||k==='pm'){const d=new Date(wirdPT()[k==='am'?'fajr':'asr']);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}return W.t[k]||(s&&s[1])||'09:00'};
 function wirdLoad(){if(WIRD.d)return Promise.resolve(WIRD.d);if(WIRD.p)return WIRD.p;
- try{const c=JSON.parse(localStorage.getItem('wirdD')||'null');if(c&&c.v===4&&c.wabil&&c.sets&&c.kt){WIRD.d=c}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem('wirdD')||'null');if(c&&c.v===5&&c.wabil&&c.sets&&c.kt){WIRD.d=c}}catch(e){}
  WIRD.p=fetch('data/wird.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.wabil){WIRD.d=j;try{localStorage.setItem('wirdD',JSON.stringify(j))}catch(e){}}WIRD.p=null;return WIRD.d}).catch(()=>{WIRD.p=null;return WIRD.d});
  return WIRD.d?Promise.resolve(WIRD.d):WIRD.p}
 function wirdDay(t){const W=wirdCfg(),a=new Date(W.start+'T00:00').getTime(),d=new Date(t);d.setHours(0,0,0,0);return Math.max(0,Math.round((d.getTime()-a)/DAY))}
@@ -67,10 +69,20 @@ function wdSetBody(k){const s=wirdS(k),c=wdN(k),op=`data-act="wd_open" data-k="$
  <div class="wdst">${wdBar(k)}<small>${wdSum(k)}</small></div>
  <div class="row wdac wdac2"><button class="btn" ${op}>📖 افتحها كلها (${c.n})</button><button class="btn g" data-act="wd_rd1" data-k="${k}" data-id="${esc(it.id)}" data-v="1">✓ قرأته</button></div>`}
 /* صفحة الأذكار: بطاقة لكل ذكر، وما قُرئ أو تُجووز ينطوي في سطر، والضغط عليه يعيده */
+/* 3.04 (اختيار يحيى ب): ما عدده من 2 إلى 32 يُعدّ بلمس أي مكان في بطاقته، ويُحفظ العدد في W.tc لليوم نفسه. وما زاد يفتح المسبحة */
+const wdSm=x=>x.c>1&&x.c<33;
+function wdTc(k){const W=wirdCfg(),key=wdDK(k)+':'+k;W.tc=W.tc||{};if(!W.tc[key]){W.tc[key]={};const ks=Object.keys(W.tc).sort();while(ks.length>4)delete W.tc[ks.shift()]}return W.tc[key]}
+const wdTn=(k,id)=>+(((wirdCfg().tc||{})[wdDK(k)+':'+k]||{})[id]||0);
+/* الهزّ: نقرة خفيفة لكل عدّة، وهزّة عند كل 33، وهزّة أطول عند الاكتمال. ولا تتيحه تطبيقات الويب على الآيفون */
+const VB={t:12,h:[80,50,80],e:[110,60,110,60,220]};
+function vb(p){try{navigator.vibrate&&navigator.vibrate(VB[p])}catch(e){}}
+function wdRing(n,c){return `<button type="button" class="wdrg" data-act="wd_tap1" aria-label="عدّ مرة، العدد ${n} من ${c}" style="--p:${Math.min(100,n*100/c)}%"><span><b>${n>=c?ic('check'):n}</b><small>من ${c}</small></span></button>`}
+function wdNxt(k,i,op){const L=wdSet(k),R=wdAr(k);let j=L.findIndex((x,q)=>q>i&&!R[x.id]);if(j<0)j=L.findIndex(x=>!R[x.id]);S.wdGd=Date.now()+(op?900:600);setTimeout(()=>{const e=j<0?$('#wd_foot'):$('#wdi_'+j);if(e&&$('#sheet .wdlist'))e.scrollIntoView({block:j<0?'center':'start',behavior:op||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},op?340:60);return j}
 function wdItHTML(k,i){const x=wdSet(k)[i],v=wdAr(k)[x.id],d=`data-k="${k}" data-id="${esc(x.id)}"`;
  if(v)return `<button type="button" class="wdrow ${v===2?'sk':''}" id="wdi_${i}" data-act="wd_rd1" ${d} data-sh="1" data-v="0"><span class="wdrk" aria-hidden="true">${v===1?ic('check'):'–'}</span><b>${esc(x.t)}</b><small>${v===1?'قرأته':'تجاوزته'} · تراجع</small></button>`;
- return `<div class="card wird wdit" id="wdi_${i}"><div class="wdsr"><b class="wdt">${i+1}. ${esc(x.t)}</b>${wdCnt(x.c)?`<span class="wdcn">${wdCnt(x.c)}</span>`:''}</div><div class="wdx">${esc(x.z)}</div>${x.f?`<p class="wdf">${esc(x.f)}</p>`:''}${x.w?'<span class="wdwk">ضعّف الألباني حديثه</span>':''}<small class="wdr">${esc(x.r)}</small>${x.c>=33?wirdTsRow({k,ty:'a',set:1,i,c:x.c,id:x.id,x:x.z}):''}
- <div class="row wdbt"><button type="button" class="btn" data-act="wd_rd1" ${d} data-sh="1" data-v="1">✓ تمت قراءته</button><button type="button" class="btn g" data-act="wd_rd1" ${d} data-sh="1" data-v="2">تجاوز</button><button type="button" class="ib" data-act="wd_cp" ${d} aria-label="انسخ">📋</button><button type="button" class="ib" data-act="wd_pub" ${d} aria-label="أضفه للنشر">📣</button></div></div>`}
+ const sm=wdSm(x),n=sm?wdTn(k,x.id):0;
+ return `<div class="card wird wdit ${sm?'wdtp':''}" id="wdi_${i}" ${sm?`data-act="wd_tap" ${d} data-i="${i}"`:x.c>=33?`data-act="ts_open" data-k="${k}" data-i="${i}"`:''}><div class="wdsr"><b class="wdt">${i+1}. ${esc(x.t)}</b>${wdCnt(x.c)?`<span class="wdcn">${wdCnt(x.c)}</span>`:''}</div><div class="wdx">${esc(x.z)}</div>${x.f?`<p class="wdf">${esc(x.f)}</p>`:''}${x.w?'<span class="wdwk">ضعّف الألباني حديثه</span>':''}<small class="wdr">${esc(x.r)}</small>${x.c>=33?wirdTsRow({k,ty:'a',set:1,i,c:x.c,id:x.id,x:x.z}):''}${sm?`<div class="wdct">${wdRing(n,x.c)}<span class="wdch">المس أي مكان في البطاقة لتعدّ</span><button type="button" class="btn g wdmn" data-act="wd_tdec" ${d} data-i="${i}" ${n?'':'hidden'}>نقص ١</button></div>`:''}
+ <div class="row wdbt"><button type="button" class="btn" data-act="wd_rd1" ${d} data-sh="1" data-v="1" aria-label="تمت قراءته">✓ تم</button><button type="button" class="btn g" data-act="wd_rd1" ${d} data-sh="1" data-v="2">تجاوز</button><button type="button" class="ib" data-act="wd_cp" ${d} aria-label="انسخ">📋</button><button type="button" class="ib" data-act="wd_pub" ${d} aria-label="أضفه للنشر">📣</button></div></div>`}
 function wdFoot(k){const c=wdN(k);return wdDone(k)?`<div class="wddone"><span aria-hidden="true">${ic('check')}</span><b>${wdDW(k)} ${esc(wirdS(k)[3])}</b><small>${c.r?wdSum(k)+'. ':''}سُجّلت ${k==='n'?'لهذه الليلة':'في محاسبة اليوم'}.</small></div>${c.r+c.s?`<button type="button" class="lnk wdmore wdall" data-act="wd_again" data-k="${k}">↺ ابدأ من جديد</button>`:''}`:`<div class="row wdac wdac2">${c.r?`<button class="btn" data-act="wd_rdall" data-k="${k}" data-v="2">✓ اكتفيت بما قرأت</button>`:''}<button class="btn g" data-act="wd_rdall" data-k="${k}" data-v="1">✓ قرأتها كلها</button></div>`}
 function sheetWirdSet(k){const s=wirdS(k),L=wdSet(k);if(!L.length){toast('لم تُحمَّل الأذكار بعد، اتصل بالشبكة وأعد المحاولة');return}
  openSheet(`<div class="hd"><h2>${s[2]} ${esc(s[3])}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -104,9 +116,16 @@ function sheetWirdCfg(){const W=wirdCfg();
 function wirdTxt(it){return [it.t,'',it.x,it.ty==='q'?'\nالفائدة: '+it.v+'\nتطبيق اليوم: '+it.a:'','',it.r].filter((x,i)=>x!==''||i===1).join('\n').replace(/\n{3,}/g,'\n\n')}
 Object.assign(A,{
  wd_k:d=>{S.wdK=d.k;render()},
- wd_rd1:d=>{const L=wdSet(d.k),i=L.findIndex(x=>x.id===d.id);if(i<0)return;const was=wdDone(d.k);wdMark(d.k,d.id,+d.v);if(d.sh){const e=$('#wdi_'+i);if(e)e.outerHTML=wdItHTML(d.k,i);const m=$('#wd_sum');if(m)m.innerHTML=wdBar(d.k)+`<small>${wdSum(d.k)}</small>`;const f=$('#wd_foot');if(f)f.innerHTML=wdFoot(d.k);const ph=document.querySelector('.wdph .chip.on');if(ph&&was!==wdDone(d.k))ph.innerHTML=ph.innerHTML.replace(/\s*✓$/,'')+(wdDone(d.k)?' ✓':'')}else S.wdK=d.k;render()},
+ wd_tap1:(d,el)=>{const c=el&&el.closest('.wdtp');if(c)A.wd_tap(c.dataset)},
+ wd_tap:d=>{if(Date.now()<(S.wdGd||0))return;const s=window.getSelection&&String(window.getSelection());if(s&&s.trim())return;const i=+d.i,x=wdSet(d.k)[i],e=$('#wdi_'+i);if(!x||!e||wdAr(d.k)[x.id])return;
+  const T=wdTc(d.k),n=T[x.id]=Math.min(x.c,(+T[x.id]||0)+1),g=e.querySelector('.wdrg');if(g)g.outerHTML=wdRing(n,x.c);const m=e.querySelector('.wdmn');if(m)m.hidden=false;const r=e.querySelector('.wdrg');if(r)r.classList.add('pulse');
+  if(n<x.c){vb('t');tsClick();S.wdGd=Date.now()+220;clearTimeout(S.wdSv);S.wdSv=setTimeout(()=>prefsSave(),1200);return}
+  /* اكتمل: هزّة، ثم تنطوي البطاقة وينتقل إلى التالي */
+  vb('e');tsClick(1);e.classList.add('wdfl');S.wdGd=Date.now()+1200;setTimeout(()=>{if($('#wdi_'+i)&&!wdAr(d.k)[x.id])A.wd_rd1({k:d.k,id:x.id,v:'1',sh:'1'})},520)},
+ wd_tdec:d=>{const T=wdTc(d.k),i=+d.i;T[d.id]=Math.max(0,(+T[d.id]||0)-1);const e=$('#wdi_'+i);if(e)e.outerHTML=wdItHTML(d.k,i);prefsSave()},
+ wd_rd1:d=>{const L=wdSet(d.k),i=L.findIndex(x=>x.id===d.id);if(i<0)return;const was=wdDone(d.k);if(!+d.v)delete wdTc(d.k)[d.id];wdMark(d.k,d.id,+d.v);if(d.sh){const e=$('#wdi_'+i);if(e)e.outerHTML=wdItHTML(d.k,i);const m=$('#wd_sum');if(m)m.innerHTML=wdBar(d.k)+`<small>${wdSum(d.k)}</small>`;const f=$('#wd_foot');if(f)f.innerHTML=wdFoot(d.k);const ph=document.querySelector('.wdph .chip.on');if(ph&&was!==wdDone(d.k))ph.innerHTML=ph.innerHTML.replace(/\s*✓$/,'')+(wdDone(d.k)?' ✓':'');if(+d.v)wdNxt(d.k,i)}else S.wdK=d.k;render()},
  wd_rdall:d=>{const R=wdAr(d.k);wdMark(d.k,wdSet(d.k).filter(x=>!R[x.id]).map(x=>x.id),+d.v);closeSheet();render()},
- wd_again:d=>{wdMark(d.k,wdSet(d.k).map(x=>x.id),0);sheetWirdSet(d.k);render()},
+ wd_again:d=>{const W=wirdCfg();if(W.tc)delete W.tc[wdDK(d.k)+':'+d.k];wdMark(d.k,wdSet(d.k).map(x=>x.id),0);sheetWirdSet(d.k);render()},
  wd_alt:d=>{S.wdAlt=S.wdAlt||{};S.wdAlt[d.k]=(S.wdAlt[d.k]||0)+1;if(d.sh)sheetWird(d.k);else{S.wdK=d.k;render()}},
  wd_open:d=>sheetWird(d.k),
  wd_cfg:()=>sheetWirdCfg(),

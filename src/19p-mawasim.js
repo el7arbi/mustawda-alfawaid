@@ -104,12 +104,12 @@ function mmLoad(){if(MM.d)return Promise.resolve(MM.d);if(MM.p)return MM.p;try{c
 /* الشهر الحالي ثم القادم، مما له مادة */
 function mmMs(){const m=msH(Date.now()).m;return [m,m%12+1].filter(x=>MM_HAS.includes(x))}
 function mmBtns(){const M=mmMs();return M.length?`<div class="row mmbt"><button type="button" class="btn g" data-act="mm_open" data-v="do">🤲 أعمال وقربات</button><button type="button" class="btn g" data-act="mm_open" data-v="ab">📖 عن شهر ${esc(mmG(M[0]))}</button></div>`:''}
-const mmIt=(x,k)=>`<div class="mmit ${k||''}">${x.t?`<b>${esc(x.t)}</b>`:''}${x.g?`<span class="mmg ${/ضعيف|مقال|مختلف|موضوع|لا يصح/.test(x.g)?'w':''}">${esc(x.g)}</span>`:''}<p>${esc(x.x)}</p><small>📚 ${esc(x.s)}</small></div>`;
+const mmIt=(x,k,m)=>`<div class="mmit ${k||''}">${x.t?`<b>${esc(x.t)}</b>`:''}${x.g?`<span class="mmg ${/ضعيف|مقال|مختلف|موضوع|لا يصح/.test(x.g)?'w':''}">${esc(x.g)}</span>`:''}<p>${esc(x.x)}</p><small>📚 ${esc(x.s)}</small>${m?myBtn('m'+m+':'+x.t,x.t,x.x,x.s):''}</div>`;
 async function sheetMm(v,m){const D=await mmLoad(),M=mmMs();m=+m||M[0];if(!M.includes(m))M.unshift(m);const o=D&&D.m[m];if(!o){toast('لم تُحمَّل المادة بعد، اتصل بالشبكة وأعد المحاولة');return}
  const now=msH(Date.now()).m,fold=(t,L,op,k)=>`<details class="c mmd" ${op?'open':''}><summary>${t}</summary>${L.map(x=>mmIt(x,k)).join('')}</details>`;
  openSheet(`<div class="hd"><h2>${o.ic} ${v==='do'?'أعمال وقربات':v==='tp'?'ممارسات '+esc(mmG(m)):'عن شهر '+esc(mmG(m))}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${M.length>1?`<div class="chips wdph">${M.map(x=>`<button type="button" class="chip ${x===m?'on':''}" data-act="mm_open" data-v="${v}" data-m="${x}">${esc(MS_MN[x])}${x===now?' · الآن':x===now%12+1?' · القادم':''}</button>`).join('')}</div>`:''}
- ${v==='tp'?`<p class="spnote">خطوات صغيرة تناسب الشهر، يظهر لك منها واحدة كل يوم.</p>${(o.tp||[]).map(x=>mmIt(x.a?Object.assign({},x,{g:mmTpDays(x)}):x,'tp')).join('')}`:v==='do'?`<h3 class="mmh">أعمال هذا الشهر</h3>${o.do.map(x=>mmIt(x,'ok')).join('')}<h3 class="mmh w">تنبيهات وما لم يثبت تخصيصه</h3>${o.no.map(x=>mmIt(x,'no')).join('')}`
+ ${v==='tp'?`<p class="spnote">خطوات صغيرة تناسب الشهر، يظهر لك منها واحدة كل يوم.</p>${(o.tp||[]).map(x=>mmIt(x.a?Object.assign({},x,{g:mmTpDays(x)}):x,'tp',m)).join('')}`:v==='do'?`<h3 class="mmh">أعمال هذا الشهر</h3>${o.do.map(x=>mmIt(x,'ok',m)).join('')}<h3 class="mmh w">تنبيهات وما لم يثبت تخصيصه</h3>${o.no.map(x=>mmIt(x,'no')).join('')}`
  :fold('🏷️ سبب التسمية',o.name,1)+fold('✨ مكانته وفضله',o.fadl,1)+fold(`📜 الأحاديث الواردة (${o.hd.length})`,o.hd)+fold(`🗓 أهم الأحداث (${o.ev.length})`,[...o.ev,...(o.evn?[o.evn]:[])],0,'ev')}
  <div class="row mmft">${[['do','🤲 أعمال وقربات'],['ab','📖 عن الشهر'],['tp','🌱 ممارسات']].filter(q=>q[0]!==v).map(q=>`<button type="button" class="btn g" data-act="mm_open" data-v="${q[0]}" data-m="${m}">${q[1]}</button>`).join('')}</div>
  <p class="spnote">${v==='tp'?'الخطوة العملية من صياغة التطبيق، والمصدر المذكور لأصلها الشرعي.':'الشرح بصياغة التطبيق ملخصاً من المصادر المذكورة، ونصوص الأحاديث بين علامتي التنصيص.'} طوبقت بالمكتبة الشاملة في 28 ديسمبر 2026.</p>`);const e=$('#sheet');if(e)e.scrollTop=0}
@@ -121,7 +121,7 @@ function mmTip(){if(!MM.d){mmLoad().then(d=>{if(d&&S.tab==='spr')render()});if(!
  return {x:L[(b+(S.mpAlt||0))%L.length],n:L.length,m:h.m,o}}
 function mmTpLog(){const C=msCfg();return C.tpd=C.tpd||{}}
 function mmTipCard(){const r=mmTip();if(!r)return '';const k=grD(),D=mmTpLog(),dn=D[k]===r.x.t,h=msH(Date.now()),c=Object.keys(D).filter(q=>{const t=new Date(q+'T12:00').getTime();return t<=Date.now()+DAY&&t>=msDay0()-(h.d-1)*DAY}).length;
- return `<div class="card mmtp ${dn?'dn':''}"><div class="grct"><b>🌱 ممارسة اليوم · ${esc(r.o.n)}</b><button class="grlnk" data-act="mm_open" data-v="tp" data-m="${r.m}">كلها</button></div>
+ return `<div class="card mmtp ${dn?'dn':''}"><div class="grct"><b>🌱 عمل اليوم · ${esc(r.o.n)}</b><button class="grlnk" data-act="mm_open" data-v="tp" data-m="${r.m}">كلها</button></div>
  <h3>${esc(r.x.t)}</h3><p>${esc(r.x.x)}</p><small>📚 ${esc(r.x.s)}</small>
  <div class="row mmtb"><button type="button" class="btn ${dn?'g':''}" data-act="mm_tpd">${dn?'↺ لم أفعلها':'✓ فعلتها'}</button><button type="button" class="btn g" data-act="mm_tpn">↻ غيرها</button>${c?`<span>${c===1?'ممارسة واحدة':c===2?'ممارستان':c<=10?c+' ممارسات':c+' ممارسة'} هذا الشهر</span>`:''}</div></div>`}
 /* كل أشهر السنة */

@@ -1275,7 +1275,7 @@ let SHLOCK=null;function bgLock(){if(SHLOCK===null)SHLOCK=window.scrollY||0}
 function bgUnlock(){if(SHLOCK===null)return;const y=SHLOCK;SHLOCK=null;if(Math.abs((window.scrollY||0)-y)>1)window.scrollTo(0,y);setTimeout(()=>{if(typeof vpFix==='function'&&!document.documentElement.classList.contains('shon'))vpFix()},330)}
 function openSheet(html){document.documentElement.classList.add('shon');bgLock();$('#sheet').innerHTML='<div class="grab"></div>'+html;{const x=$('#sheet .hd [data-act=close]');if(x&&!x.previousElementSibling?.classList?.contains('hb')){const b=document.createElement('button');b.className='ib hb';b.dataset.act='go_home';b.setAttribute('aria-label','الرئيسية');b.title='الرئيسية';b.innerHTML=ic('home');x.parentNode.insertBefore(b,x);const w=document.createElement('span');w.className='hdb';x.parentNode.insertBefore(w,b);w.appendChild(b);w.appendChild(x)}}$('#ov').classList.add('on');requestAnimationFrame(()=>$('#sheet').classList.add('on'))}
 function closeSheet(){document.documentElement.classList.remove('shon');bgUnlock();if(S.pendR){S.pendR=false;setTimeout(()=>{if(!$('#sheet').classList.contains('on'))render()},350)}if(capNew.length&&sb){sb.storage.from('media').remove(capNew);capMedia=capMedia.filter(m=>!capNew.includes(m.p));capNew=[]}$('#sheet').classList.remove('on');$('#ov').classList.remove('on')}
-$('#ov').onclick=closeSheet;
+$('#ov').onclick=()=>closeSheet();
 /* ---------- المحرّر المنسّق (v1.88): تنسيق تلقائي + شريط أدوات، ويُحفظ نصاً نظيفاً ---------- */
 const MD_C={red:'#DC2626',blue:'#2563EB',green:'#16A34A',orange:'#EA580C',purple:'#7C3AED',gold:'#B8860B'};
 const MD_HL={y:'#FEF08A',g:'#BBF7D0',p:'#FBCFE8',b:'#BFDBFE'};
@@ -2665,8 +2665,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.03';
+const APP_VER='3.04';
 const CHLOG=[
+['3.04','28 ديسمبر 2026','«من أعمالي» في الروحانية، وعدّ الأذكار بلمس البطاقة مع الهزّ',['«🌱 من أعمالي»: زر على كل ممارسة شهر وكل عمل من أعماله وكل عمل في «قليلٌ دائم». تختار كم مرة: مرة أو كل أسبوع أو كل يوم، وإلى متى: دائم أو 3 أشهر أو شهر. وتكتب عملاً من عندك.','ما تفعله من أعمالك يُحسب من أعمال اليوم، ولا تنقص نسبتك إن لم تفعله. ومثله «عمل اليوم» وعمل الأسبوع.','الأذكار التي لها عدد: المس أي مكان في البطاقة لتعدّ. وعند الاكتمال يهتز الهاتف، وتنطوي البطاقة، وتنتقل إلى الذكر التالي.','عبارة تشجيع ونصيحة قصيرة عند إتمام أي عمل في كل الأقسام، ومصدرها تحتها إن كانت من دراسة أو حديث. وتُطفأ من الإعدادات.','«قُرباتي اليوم» تحت بطاقة الصلاة، و«ممارسة اليوم» صار اسمها «عمل اليوم»، وبطاقة الأذان تُطوى وتُخفى.','«📦 وزّع كتبك على أقسام المكتبة»: ينقل كتبك المتفرقة في درايف إلى أقسامها بعد أن تراجع القائمة، ويمكنك التراجع.','لسان «الأقسام» فوق الشريط السفلي في كل الصفحات: نقرة أو سحبة للأعلى تفتح أقسام التطبيق.','نسخة واحدة لكل كتاب PDF، مكانها قسمه في مكتبتك الإلكترونية باسم «العنوان - المؤلف». ويكشف التطبيق النسخ المكررة في درايف لتحذفها بموافقتك.','كتاب أضفته من جهاز آخر: زر «🔎 ابحث عنه في درايف» في صفحته، وبحث في درايف كله من داخل التطبيق.','إصلاح: زر ✕ في المسبحة يعيدك إلى صفحة الأذكار، وكان يغلقها كلها.','المسبحة تهتز عند كل 33، وعند اكتمال العدد. وفي أذكار الصباح والمساء والنوم تعود بك إلى الذكر التالي وحدها. والهزّ على هواتف أندرويد، ولا يتيحه الآيفون لتطبيقات الويب.','الإخلاص والفلق والناس صارت ثلاث بطاقات، تُتمّ كل سورة أو تتجاوزها وحدها.','زر «تمت قراءته» صار «✓ تم».','ما سجّلته اليوم قبل التحديث يبقى محسوباً.']],
 ['3.03','28 ديسمبر 2026','«قليلٌ دائم» في الروحانية، و«برامج أتممتها»، وبحث واحد لكل مكتبة',['«🌿 قليلٌ دائم» داخل الروحانية: 49 عملاً يسيراً بأدلتها. تحيي عملاً واحداً كل أسبوع حتى تثبت عليه، ثم تنتقل إلى غيره.','بطاقة الأذان: تظهر في الرئيسية والروحانية مع دخول الوقت بثلاثة أعمال يسيرة، ثم تختفي وحدها.','مع آخر حلقة تظهر بطاقة الإتمام: المدة وعدد نقاطك، وتقييمك، وأهم ما خرجت به، وخلاصة البرنامج.','قسم «🏅 برامج أتممتها» في آخر صفحة البرامج، مطوي ويظهر منه العدد وآخر برنامج. وتبقى في القائمة البرامج الجارية وحدها.','تذكير واحد في «مراجعة اليوم» بعد شهر من الإتمام، تلغيه إن شئت.','يعود البرنامج إلى الجارية بزر من صفحته، أو وحده إن نزلت فيه حلقة جديدة. والبرنامج الحي تُنهيه أنت من آخر صفحته.','المكتبات: المجلد الذي تحته مجلدات صار مطوياً، وبجانبه عددها وسهم لفتحه. وفي أعلى كل مكتبة بحث واحد يشمل رفوفها ومجلداتها وفوائدها كلها.','إصلاح: كان ملخص النص الطويل يُحفظ أحياناً بعنوانه وحده. صار التلخيص يتسع للنص الطويل، ولا يُحفظ ملخص فارغ، ويبقى النص الذي لصقته محفوظاً في الحلقة.']],
 ['3.02','28 ديسمبر 2026','شكل جديد للفولد مفتوحاً والآيباد عرضياً',['عمودان من البطاقات في كل الأقسام، بدل عمود واحد في الوسط.','الشريط السفلي ينتقل إلى الجانب الأيمن، فيأخذ المحتوى ارتفاع الشاشة كله.','ملخص يوتيوب يعيد المحاولة وحده عند ازدحام Gemini وينتقل إلى نموذج آخر، والمقطع الطويل يُلخَّص أجزاءً من نصف ساعة، وما وصل منها لا يضيع.','الشكل يتبع مقاس الشاشة: يتبدّل وحده عند فتح الفولد وإغلاقه، ويبقى الهاتف كما هو.']],
 ['3.01','28 ديسمبر 2026','«تلخيص ذكي» في برامج التعلم من صور دفترك وملفاتك، ورفّ «تزكية القلب» مطوي بأسماء العلماء',['في صفحة البرنامج وعلى بطاقته وفي نافذة الحلقة: صوّر دفترك أو أرفق ملفاً أو صوتاً أو نصاً، فيُنقل نصه ويُرتَّب في محاور ونقاط تراجعها قبل الحفظ.','مقاطع يوتيوب: ملخص مباشر بمفتاح Gemini، أو «يوتيوب عبر تطبيق Gemini» بطلب جاهز للتفريغ أو التلخيص.','«📎 مواد البرنامج»: مرجع كل برنامج في صفحته وفي مجلده بالمكتبة، ومعه الصور الأصلية والنص كما كُتب.','قاعدة الطي: كل بطاقة وقسم في الصفحات صار قابلاً للطي بالسهم، ويبقى ظاهراً جزؤه الأساسي، ويحفظ التطبيق حاله. وفي أعلى كل صفحة «اطوِ الكل» و«افتح الكل».','كتب كل عالم مطوية تحت اسمه، ومعه سنة وفاته وعدد كتبه ومقاطعه.','ظلّل أي جزء من نص المقطع، فيظهر شريط «💡 فائدة» و«📣 للنشر».','في مقطع اليوم زرّا الفائدة والنشر، وفي صفحة كل كتاب «قيّد فائدة من عندك» و«فوائدي من هذا الكتاب».','بطاقة تبيّن مكان الفوائد في مكتبتك وتفتحها: الشريعة الإسلامية ← الزاد اليومي ← تزكية القلب.']],
@@ -2942,7 +2943,7 @@ ${setSecBody(cur[0])}`);
 const A={
  qsearch:()=>goSearch(),sci_clr:()=>{S.sciShow=null;render()},lib_back:()=>{if(S.favV){if(S.fieldF){S.fieldF='';render();scrollTo(0,0)}else{S.favV=false;S.tab='map';render();scrollTo(0,0)}return}const F=S.from;if(S.inbox){S.inbox=null;if(F){S.from=null;S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0))}else render();return}if(S.sciShow){S.sciShow=null;render();return}if(S.nbF&&S.topicF&&!(F&&F.tp===S.topicF)){S.topicF='';window.scrollTo(0,0);render();return}if(F){S.from=null;S.fieldF='';S.nbF='';S.topicF='';S.tab=F.t;render();requestAnimationFrame(()=>window.scrollTo(0,F.y||0));return}if(S.nbF&&S.topicF)S.topicF='';else if(S.nbF)S.nbF='';else{S.fieldF='';S.topicF=''}window.scrollTo(0,0);render()},tab:d=>{if(d.t==='inbox'&&S.tab!=='inbox'&&typeof navPush==='function'&&(NAV.length===0||NAV[NAV.length-1].tab!==S.tab))navPush();S.from=null;S.sciShow=null;S.inbox=null;S.tab=d.t;if(d.t!=='lib'){S.selMode=S.tab==='studio'?S.selMode:false}closeSheet();window.scrollTo(0,0);render()},
  new:()=>{if(S.tab==='fin'&&VAULT.open&&FIN.loaded){sheetFinQuick();return}const c=S.tab==='lib'&&hereCtx();sheetQC({ctx:c||null})},new_here:()=>sheetCapture(null,hereCtx()),vw_set:d=>{vwSet(d.k,d.v,d.c);if(d.c&&d.c.startsWith('lab'))sheetLabList();else render()},
- close:closeSheet,
+ close:()=>closeSheet(),/* كان يمسك النسخة الأولى فيتخطى ما أُضيف إليها، فلا يعود من المسبحة إلى الأذكار */
  theme:()=>{const sk=document.documentElement.dataset.skin||'cosmos';if(sk==='ed'){edDarkSet(!edDark());return}if(sk!=='classic'){sheetLook();return}const t=document.documentElement.dataset.theme==='dark'?'':'dark';document.documentElement.dataset.theme=t;S.theme=t||'light';localStorage.setItem('theme',S.theme)},
  st_sec:d=>{S.stSec=d.p||'';render();window.scrollTo(0,0)},
  settings:()=>sheetSettings(''),set_go:d=>{SET_RET=d.s;if(d.p){SET_UP=S.uniP;S.uniP=d.p}const f=A[d.a];if(f)f(d)},set_ret:()=>{const r=SET_RET;SET_RET='';if(SET_UP!==null){S.uniP=SET_UP;SET_UP=null}sheetSettings(r||'')},tabs_open:()=>sheetTabs(),set_sec:d=>sheetSettings(d.p),set_back:()=>sheetSettings(SETSEC==='subj'?'libs':''),
@@ -9344,19 +9345,21 @@ function wirdPhase(t){t=t||Date.now();const T=wirdPT(t),d=new Date(t),mn=d.getHo
 /* ما بعد منتصف الليل وقبل الفجر يُحسب لليلة التي قبله */
 function wdDK(k,t){t=t||Date.now();return ymd((k==='n'||k==='pm')&&t<wirdPT(t).fajr?t-DAY:t)}
 function wdSet(k){return ((WIRD.d||{}).sets||{})[k]||[]}
-function wdAr(k,t){const W=wirdCfg();return (W.ar||{})[wdDK(k,t)+':'+k]||{}}
+/* 3.04: «الإخلاص والمعوذتان» صارت ثلاث بطاقات (h76a وb وc). وما سُجّل بالمعرّف القديم يُحسب للثلاث */
+function wdOld(R,k){const o=k+':h76',v=R[o];if(v&&wdSet(k).some(x=>x.id===o+'a')){['a','b','c'].forEach(s=>{if(R[o+s]==null)R[o+s]=v});delete R[o]}return R}
+function wdAr(k,t){const W=wirdCfg();return wdOld((W.ar||{})[wdDK(k,t)+':'+k]||{},k)}
 function wdDone(k,t){const dk=wdDK(k,t),r=wirdCfg().read[dk]||{};if(r[k])return true;return (k==='am'||k==='pm')&&!!(grLogR(dk).s||{})[k]}
 function wdSetDone(k,on){const W=wirdCfg(),dk=wdDK(k);W.read[dk]=W.read[dk]||{};W.read[dk][k]=on?1:0;if(k==='am'||k==='pm'){const L=grLog(dk);if(on)L.s[k]=1;else delete L.s[k]}}
 /* حال الذكر في W.ar: 1 قُرئ، 2 تُجووز. وتكتمل المجموعة حين لا يبقى منها شيء وقُرئ منها ذكر على الأقل */
 function wdN(k){const L=wdSet(k),R=wdAr(k);return {n:L.length,r:L.filter(x=>R[x.id]===1).length,s:L.filter(x=>R[x.id]===2).length,l:L.filter(x=>!R[x.id]).length}}
-function wdMark(k,ids,v){const W=wirdCfg(),key=wdDK(k)+':'+k;W.ar=W.ar||{};const R=W.ar[key]=W.ar[key]||{},was=wdDone(k);[].concat(ids).forEach(id=>{if(v)R[id]=v;else delete R[id]});const ks=Object.keys(W.ar).sort();while(ks.length>9)delete W.ar[ks.shift()];
+function wdMark(k,ids,v){const W=wirdCfg(),key=wdDK(k)+':'+k;W.ar=W.ar||{};const R=wdOld(W.ar[key]=W.ar[key]||{},k),was=wdDone(k);[].concat(ids).forEach(id=>{if(v)R[id]=v;else delete R[id]});const ks=Object.keys(W.ar).sort();while(ks.length>9)delete W.ar[ks.shift()];
  const c=wdN(k),all=c.n&&!c.l&&c.r>0;if(all&&!was){wdSetDone(k,true);toast('✓ '+wdDW(k)+' '+wirdS(k)[3]+'، تقبّل الله منك')}else if(!all&&was&&!v)wdSetDone(k,false);prefsSave();return all}
 function wdIx(k){const L=wdSet(k),R=wdAr(k),x=(S.wdIx||{})[k];if(x!=null&&L[x])return x;const i=L.findIndex(q=>!R[q.id]);return i<0?0:i}
 function wdSetIx(k,i){S.wdIx=S.wdIx||{};if(i==null)delete S.wdIx[k];else S.wdIx[k]=i}
 function wirdCfg(){const G=grSt();G.wird=G.wird||{};const W=G.wird;if(W.on===undefined)W.on=true;if(W.push===undefined)W.push=true;if(!W.start){W.start=ymd(Date.now());try{prefsSave()}catch(e){}}W.t=W.t||{};W.read=W.read||{};return W}
 const wirdT=k=>{const W=wirdCfg(),s=wirdS(k);if(k==='am'||k==='pm'){const d=new Date(wirdPT()[k==='am'?'fajr':'asr']);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}return W.t[k]||(s&&s[1])||'09:00'};
 function wirdLoad(){if(WIRD.d)return Promise.resolve(WIRD.d);if(WIRD.p)return WIRD.p;
- try{const c=JSON.parse(localStorage.getItem('wirdD')||'null');if(c&&c.v===4&&c.wabil&&c.sets&&c.kt){WIRD.d=c}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem('wirdD')||'null');if(c&&c.v===5&&c.wabil&&c.sets&&c.kt){WIRD.d=c}}catch(e){}
  WIRD.p=fetch('data/wird.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.wabil){WIRD.d=j;try{localStorage.setItem('wirdD',JSON.stringify(j))}catch(e){}}WIRD.p=null;return WIRD.d}).catch(()=>{WIRD.p=null;return WIRD.d});
  return WIRD.d?Promise.resolve(WIRD.d):WIRD.p}
 function wirdDay(t){const W=wirdCfg(),a=new Date(W.start+'T00:00').getTime(),d=new Date(t);d.setHours(0,0,0,0);return Math.max(0,Math.round((d.getTime()-a)/DAY))}
@@ -9397,10 +9400,20 @@ function wdSetBody(k){const s=wirdS(k),c=wdN(k),op=`data-act="wd_open" data-k="$
  <div class="wdst">${wdBar(k)}<small>${wdSum(k)}</small></div>
  <div class="row wdac wdac2"><button class="btn" ${op}>📖 افتحها كلها (${c.n})</button><button class="btn g" data-act="wd_rd1" data-k="${k}" data-id="${esc(it.id)}" data-v="1">✓ قرأته</button></div>`}
 /* صفحة الأذكار: بطاقة لكل ذكر، وما قُرئ أو تُجووز ينطوي في سطر، والضغط عليه يعيده */
+/* 3.04 (اختيار يحيى ب): ما عدده من 2 إلى 32 يُعدّ بلمس أي مكان في بطاقته، ويُحفظ العدد في W.tc لليوم نفسه. وما زاد يفتح المسبحة */
+const wdSm=x=>x.c>1&&x.c<33;
+function wdTc(k){const W=wirdCfg(),key=wdDK(k)+':'+k;W.tc=W.tc||{};if(!W.tc[key]){W.tc[key]={};const ks=Object.keys(W.tc).sort();while(ks.length>4)delete W.tc[ks.shift()]}return W.tc[key]}
+const wdTn=(k,id)=>+(((wirdCfg().tc||{})[wdDK(k)+':'+k]||{})[id]||0);
+/* الهزّ: نقرة خفيفة لكل عدّة، وهزّة عند كل 33، وهزّة أطول عند الاكتمال. ولا تتيحه تطبيقات الويب على الآيفون */
+const VB={t:12,h:[80,50,80],e:[110,60,110,60,220]};
+function vb(p){try{navigator.vibrate&&navigator.vibrate(VB[p])}catch(e){}}
+function wdRing(n,c){return `<button type="button" class="wdrg" data-act="wd_tap1" aria-label="عدّ مرة، العدد ${n} من ${c}" style="--p:${Math.min(100,n*100/c)}%"><span><b>${n>=c?ic('check'):n}</b><small>من ${c}</small></span></button>`}
+function wdNxt(k,i,op){const L=wdSet(k),R=wdAr(k);let j=L.findIndex((x,q)=>q>i&&!R[x.id]);if(j<0)j=L.findIndex(x=>!R[x.id]);S.wdGd=Date.now()+(op?900:600);setTimeout(()=>{const e=j<0?$('#wd_foot'):$('#wdi_'+j);if(e&&$('#sheet .wdlist'))e.scrollIntoView({block:j<0?'center':'start',behavior:op||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},op?340:60);return j}
 function wdItHTML(k,i){const x=wdSet(k)[i],v=wdAr(k)[x.id],d=`data-k="${k}" data-id="${esc(x.id)}"`;
  if(v)return `<button type="button" class="wdrow ${v===2?'sk':''}" id="wdi_${i}" data-act="wd_rd1" ${d} data-sh="1" data-v="0"><span class="wdrk" aria-hidden="true">${v===1?ic('check'):'–'}</span><b>${esc(x.t)}</b><small>${v===1?'قرأته':'تجاوزته'} · تراجع</small></button>`;
- return `<div class="card wird wdit" id="wdi_${i}"><div class="wdsr"><b class="wdt">${i+1}. ${esc(x.t)}</b>${wdCnt(x.c)?`<span class="wdcn">${wdCnt(x.c)}</span>`:''}</div><div class="wdx">${esc(x.z)}</div>${x.f?`<p class="wdf">${esc(x.f)}</p>`:''}${x.w?'<span class="wdwk">ضعّف الألباني حديثه</span>':''}<small class="wdr">${esc(x.r)}</small>${x.c>=33?wirdTsRow({k,ty:'a',set:1,i,c:x.c,id:x.id,x:x.z}):''}
- <div class="row wdbt"><button type="button" class="btn" data-act="wd_rd1" ${d} data-sh="1" data-v="1">✓ تمت قراءته</button><button type="button" class="btn g" data-act="wd_rd1" ${d} data-sh="1" data-v="2">تجاوز</button><button type="button" class="ib" data-act="wd_cp" ${d} aria-label="انسخ">📋</button><button type="button" class="ib" data-act="wd_pub" ${d} aria-label="أضفه للنشر">📣</button></div></div>`}
+ const sm=wdSm(x),n=sm?wdTn(k,x.id):0;
+ return `<div class="card wird wdit ${sm?'wdtp':''}" id="wdi_${i}" ${sm?`data-act="wd_tap" ${d} data-i="${i}"`:x.c>=33?`data-act="ts_open" data-k="${k}" data-i="${i}"`:''}><div class="wdsr"><b class="wdt">${i+1}. ${esc(x.t)}</b>${wdCnt(x.c)?`<span class="wdcn">${wdCnt(x.c)}</span>`:''}</div><div class="wdx">${esc(x.z)}</div>${x.f?`<p class="wdf">${esc(x.f)}</p>`:''}${x.w?'<span class="wdwk">ضعّف الألباني حديثه</span>':''}<small class="wdr">${esc(x.r)}</small>${x.c>=33?wirdTsRow({k,ty:'a',set:1,i,c:x.c,id:x.id,x:x.z}):''}${sm?`<div class="wdct">${wdRing(n,x.c)}<span class="wdch">المس أي مكان في البطاقة لتعدّ</span><button type="button" class="btn g wdmn" data-act="wd_tdec" ${d} data-i="${i}" ${n?'':'hidden'}>نقص ١</button></div>`:''}
+ <div class="row wdbt"><button type="button" class="btn" data-act="wd_rd1" ${d} data-sh="1" data-v="1" aria-label="تمت قراءته">✓ تم</button><button type="button" class="btn g" data-act="wd_rd1" ${d} data-sh="1" data-v="2">تجاوز</button><button type="button" class="ib" data-act="wd_cp" ${d} aria-label="انسخ">📋</button><button type="button" class="ib" data-act="wd_pub" ${d} aria-label="أضفه للنشر">📣</button></div></div>`}
 function wdFoot(k){const c=wdN(k);return wdDone(k)?`<div class="wddone"><span aria-hidden="true">${ic('check')}</span><b>${wdDW(k)} ${esc(wirdS(k)[3])}</b><small>${c.r?wdSum(k)+'. ':''}سُجّلت ${k==='n'?'لهذه الليلة':'في محاسبة اليوم'}.</small></div>${c.r+c.s?`<button type="button" class="lnk wdmore wdall" data-act="wd_again" data-k="${k}">↺ ابدأ من جديد</button>`:''}`:`<div class="row wdac wdac2">${c.r?`<button class="btn" data-act="wd_rdall" data-k="${k}" data-v="2">✓ اكتفيت بما قرأت</button>`:''}<button class="btn g" data-act="wd_rdall" data-k="${k}" data-v="1">✓ قرأتها كلها</button></div>`}
 function sheetWirdSet(k){const s=wirdS(k),L=wdSet(k);if(!L.length){toast('لم تُحمَّل الأذكار بعد، اتصل بالشبكة وأعد المحاولة');return}
  openSheet(`<div class="hd"><h2>${s[2]} ${esc(s[3])}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -9434,9 +9447,16 @@ function sheetWirdCfg(){const W=wirdCfg();
 function wirdTxt(it){return [it.t,'',it.x,it.ty==='q'?'\nالفائدة: '+it.v+'\nتطبيق اليوم: '+it.a:'','',it.r].filter((x,i)=>x!==''||i===1).join('\n').replace(/\n{3,}/g,'\n\n')}
 Object.assign(A,{
  wd_k:d=>{S.wdK=d.k;render()},
- wd_rd1:d=>{const L=wdSet(d.k),i=L.findIndex(x=>x.id===d.id);if(i<0)return;const was=wdDone(d.k);wdMark(d.k,d.id,+d.v);if(d.sh){const e=$('#wdi_'+i);if(e)e.outerHTML=wdItHTML(d.k,i);const m=$('#wd_sum');if(m)m.innerHTML=wdBar(d.k)+`<small>${wdSum(d.k)}</small>`;const f=$('#wd_foot');if(f)f.innerHTML=wdFoot(d.k);const ph=document.querySelector('.wdph .chip.on');if(ph&&was!==wdDone(d.k))ph.innerHTML=ph.innerHTML.replace(/\s*✓$/,'')+(wdDone(d.k)?' ✓':'')}else S.wdK=d.k;render()},
+ wd_tap1:(d,el)=>{const c=el&&el.closest('.wdtp');if(c)A.wd_tap(c.dataset)},
+ wd_tap:d=>{if(Date.now()<(S.wdGd||0))return;const s=window.getSelection&&String(window.getSelection());if(s&&s.trim())return;const i=+d.i,x=wdSet(d.k)[i],e=$('#wdi_'+i);if(!x||!e||wdAr(d.k)[x.id])return;
+  const T=wdTc(d.k),n=T[x.id]=Math.min(x.c,(+T[x.id]||0)+1),g=e.querySelector('.wdrg');if(g)g.outerHTML=wdRing(n,x.c);const m=e.querySelector('.wdmn');if(m)m.hidden=false;const r=e.querySelector('.wdrg');if(r)r.classList.add('pulse');
+  if(n<x.c){vb('t');tsClick();S.wdGd=Date.now()+220;clearTimeout(S.wdSv);S.wdSv=setTimeout(()=>prefsSave(),1200);return}
+  /* اكتمل: هزّة، ثم تنطوي البطاقة وينتقل إلى التالي */
+  vb('e');tsClick(1);e.classList.add('wdfl');S.wdGd=Date.now()+1200;setTimeout(()=>{if($('#wdi_'+i)&&!wdAr(d.k)[x.id])A.wd_rd1({k:d.k,id:x.id,v:'1',sh:'1'})},520)},
+ wd_tdec:d=>{const T=wdTc(d.k),i=+d.i;T[d.id]=Math.max(0,(+T[d.id]||0)-1);const e=$('#wdi_'+i);if(e)e.outerHTML=wdItHTML(d.k,i);prefsSave()},
+ wd_rd1:d=>{const L=wdSet(d.k),i=L.findIndex(x=>x.id===d.id);if(i<0)return;const was=wdDone(d.k);if(!+d.v)delete wdTc(d.k)[d.id];wdMark(d.k,d.id,+d.v);if(d.sh){const e=$('#wdi_'+i);if(e)e.outerHTML=wdItHTML(d.k,i);const m=$('#wd_sum');if(m)m.innerHTML=wdBar(d.k)+`<small>${wdSum(d.k)}</small>`;const f=$('#wd_foot');if(f)f.innerHTML=wdFoot(d.k);const ph=document.querySelector('.wdph .chip.on');if(ph&&was!==wdDone(d.k))ph.innerHTML=ph.innerHTML.replace(/\s*✓$/,'')+(wdDone(d.k)?' ✓':'');if(+d.v)wdNxt(d.k,i)}else S.wdK=d.k;render()},
  wd_rdall:d=>{const R=wdAr(d.k);wdMark(d.k,wdSet(d.k).filter(x=>!R[x.id]).map(x=>x.id),+d.v);closeSheet();render()},
- wd_again:d=>{wdMark(d.k,wdSet(d.k).map(x=>x.id),0);sheetWirdSet(d.k);render()},
+ wd_again:d=>{const W=wirdCfg();if(W.tc)delete W.tc[wdDK(d.k)+':'+d.k];wdMark(d.k,wdSet(d.k).map(x=>x.id),0);sheetWirdSet(d.k);render()},
  wd_alt:d=>{S.wdAlt=S.wdAlt||{};S.wdAlt[d.k]=(S.wdAlt[d.k]||0)+1;if(d.sh)sheetWird(d.k);else{S.wdK=d.k;render()}},
  wd_open:d=>sheetWird(d.k),
  wd_cfg:()=>sheetWirdCfg(),
@@ -9541,10 +9561,10 @@ function sheetTs(k){wirdLoad().then(()=>{if(!WIRD.d)return;S.wdAlt=S.wdAlt||{};c
 function tsPaint(){const it=TS_CUR;if(!it)return;const c=tsCount(it),g=tsGoal(it).n,n=$('#ts_n');if(!n)return;n.textContent=c;
  const R=$('#sheet .tsring');if(R)R.outerHTML=tsRing(c,g);const b=$('#ts_tap');if(b)b.setAttribute('aria-label','سبّح، العدد '+c);
  $('#ts_g').textContent=g?'من '+g:'عدّ حرّ'}
-function tsClick(){try{if(!tsSt().snd)return;TS_AC=TS_AC||new (window.AudioContext||window.webkitAudioContext)();const o=TS_AC.createOscillator(),v=TS_AC.createGain();o.type='sine';o.frequency.value=880;v.gain.setValueAtTime(.08,TS_AC.currentTime);v.gain.exponentialRampToValueAtTime(.0001,TS_AC.currentTime+.06);o.connect(v);v.connect(TS_AC.destination);o.start();o.stop(TS_AC.currentTime+.07)}catch(e){}}
+function tsClick(end){try{if(!tsSt().snd)return;TS_AC=TS_AC||new (window.AudioContext||window.webkitAudioContext)();const o=TS_AC.createOscillator(),v=TS_AC.createGain();o.type='sine';o.frequency.value=end?1175:880;v.gain.setValueAtTime(end?.12:.08,TS_AC.currentTime);v.gain.exponentialRampToValueAtTime(.0001,TS_AC.currentTime+(end?.35:.06));o.connect(v);v.connect(TS_AC.destination);o.start();o.stop(TS_AC.currentTime+(end?.37:.07))}catch(e){}}
 function tsInc(d){const it=TS_CUR;if(!it)return;const D=tsDay(),was=tsDone(it);let c=Math.max(0,(+D[it.id]||0)+d);D[it.id]=c;tsPaint();
- if(d>0){tsClick();const b=$('#ts_tap');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
- const now=tsDone(it);if(now&&!was&&c){const live=$('#ts_live');if(live)live.textContent='✓ أتممت، تقبّل الله. ولك أن تزيد';const W=wirdCfg(),k=ymd(Date.now());W.read[k]=W.read[k]||{};if(it.set){W.ar=W.ar||{};wdMark(it.k,it.id,1)}else W.read[k][it.k]=1;toast('✓ أتممت '+(tsGoal(it).n||33)+' — سُجّل في محاسبة اليوم')}
+ const now=tsDone(it),fin=now&&!was&&c>0;if(d>0){const h=c%33===0;tsClick(h||fin);const b=$('#ts_tap');if(b){b.classList.remove('pulse','big');void b.offsetWidth;b.classList.add('pulse');if(h||fin)b.classList.add('big')}vb(fin?'e':h?'h':'t')}
+ if(now&&!was&&c){const live=$('#ts_live');if(live)live.textContent='✓ أتممت، تقبّل الله. ولك أن تزيد';const W=wirdCfg(),k=ymd(Date.now());W.read[k]=W.read[k]||{};if(it.set){W.ar=W.ar||{};wdMark(it.k,it.id,1);/* ينتقل وحده إلى الذكر التالي */setTimeout(()=>{const s=$('#sheet');if(TS_CUR===it&&s&&s.classList.contains('tssh')&&s.classList.contains('on')&&tsDone(it))closeSheet()},1500)}else W.read[k][it.k]=1;toast('✓ أتممت '+(tsGoal(it).n||33)+' — سُجّل في محاسبة اليوم')}
  if(!now&&was){const live=$('#ts_live');if(live)live.textContent='انقر في الدائرة أو في أي مكان حولها للعدّ'}
  clearTimeout(TS_SV);TS_SV=setTimeout(()=>prefsSave(),1200)}
 Object.assign(A,{
@@ -9554,7 +9574,7 @@ Object.assign(A,{
  ts_goal:d=>{const it=TS_CUR;if(!it)return;tsSt().g[it.id]=+d.v;prefsSave();sheetTs(it.k)},
  ts_snd:()=>{const T=tsSt();T.snd=!T.snd;prefsSave();if(TS_CUR)sheetTs(TS_CUR.k)}});
 /* عند إغلاق وضع التسبيح تُحدَّث البطاقة والنسبة */
-{const _cs=closeSheet;closeSheet=function(){const was=!!TS_CUR&&$('#sheet')&&$('#sheet').classList.contains('tssh');try{$('#sheet').classList.remove('tssh')}catch(e){}const r=_cs.apply(this,arguments);if(was){const bk=TS_CUR.set?TS_CUR.k:'';if(bk){const i=TS_CUR.i;wdSetIx(bk,null);setTimeout(()=>{sheetWirdSet(bk);const e=$('#wdi_'+i);if(e)e.scrollIntoView({block:'center'})},90)}TS_CUR=null;clearTimeout(TS_SV);prefsSave();setTimeout(()=>{if((S.tab==='grow'||S.tab==='spr')||S.tab==='home')render()},60)}return r}}
+{const _cs=closeSheet;closeSheet=function(){const was=!!TS_CUR&&$('#sheet')&&$('#sheet').classList.contains('tssh');try{$('#sheet').classList.remove('tssh')}catch(e){}const r=_cs.apply(this,arguments);if(was){const bk=TS_CUR.set?TS_CUR.k:'';if(bk){const i=TS_CUR.i;wdSetIx(bk,null);setTimeout(()=>{sheetWirdSet(bk);if(wdAr(bk)[(wdSet(bk)[i]||{}).id]){wdNxt(bk,i,1);return}S.wdGd=Date.now()+600;const e=$('#wdi_'+i);if(e)e.scrollIntoView({block:'center'})},90)}TS_CUR=null;clearTimeout(TS_SV);prefsSave();setTimeout(()=>{if((S.tab==='grow'||S.tab==='spr')||S.tab==='home')render()},60)}return r}}
 /* بلوغ عدد ذكر واحد في اليوم بند من بنود محاسبة اليوم، ابتداءً من يوم تفعيل العداد */
 {const _dp=grDayPct;grDayPct=function(t){const r=_dp(t),d=grD(t),T=tsSt(),st=Object.keys(T.c||{}).sort()[0];if(!st||d<st||(!r&&d<grD()))return r;const C=T.c[d]||{};
  const ok=Object.keys(C).some(id=>{const i=+id.slice(1),g=TS_C[i]||(/:100$/.test(id)?100:0)||+(T.g[id]||0);return g?C[id]>=g:C[id]>=33})?1:0;const k=(r?r.k:0)+ok,n=(r?r.n:0)+1;return {k,n,p:n?Math.round(k*100/n):100}}}
@@ -10345,8 +10365,8 @@ function tsbPaint(){const x=TSB_CUR;if(!x)return;const c=tsbCount(x),g=tsbGoal(x
  const b=$('#ts_tap');if(b)b.setAttribute('aria-label','سبّح، العدد '+c)}
 function tsbSync(x){if(!x.sp)return;const L=grLog();L.s[x.sp]=tsbCount(x);grSave()}
 function tsbInc(d){const x=TSB_CUR;if(!x)return;const D=tsbDay(),g=tsbGoal(x),was=g&&tsbCount(x)>=g,p0=tsbPhase(x,tsbCount(x));D[x.id]=Math.max(0,(+D[x.id]||0)+d);tsbPaint();
- if(d>0){tsClick();const b=$('#ts_tap');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
-  const p1=tsbPhase(x,tsbCount(x));if(p0&&p1&&p1.i!==p0.i){try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}const l=$('#ts_live');if(l)l.textContent='انتقل إلى: '+p1.z}}
+ if(d>0){const c=tsbCount(x),p1=tsbPhase(x,c),fin=g&&c>=g&&!was,sw=p0&&p1&&p1.i!==p0.i,h=c%33===0||sw;tsClick(h||fin);const b=$('#ts_tap');if(b){b.classList.remove('pulse','big');void b.offsetWidth;b.classList.add('pulse');if(h||fin)b.classList.add('big')}vb(fin?'e':h?'h':'t');
+  if(sw){const l=$('#ts_live');if(l)l.textContent='انتقل إلى: '+p1.z}}
  const now=g&&tsbCount(x)>=g;if(now&&!was){const l=$('#ts_live');if(l)l.textContent='✓ أتممت، تقبّل الله. ولك أن تزيد';toast('✓ أتممت '+x.t+(x.sp?' — سُجّل في قُرباتك':''))}
  tsbSync(x);clearTimeout(TSB_SV);TSB_SV=setTimeout(()=>prefsSave(),1200)}
 function tsbCard(){const T=tsbSt(),D=tsbDay(),x=tsbGet(T.last),done=Object.keys(D).filter(k=>D[k]>0).length;
@@ -11920,12 +11940,12 @@ function mmLoad(){if(MM.d)return Promise.resolve(MM.d);if(MM.p)return MM.p;try{c
 /* الشهر الحالي ثم القادم، مما له مادة */
 function mmMs(){const m=msH(Date.now()).m;return [m,m%12+1].filter(x=>MM_HAS.includes(x))}
 function mmBtns(){const M=mmMs();return M.length?`<div class="row mmbt"><button type="button" class="btn g" data-act="mm_open" data-v="do">🤲 أعمال وقربات</button><button type="button" class="btn g" data-act="mm_open" data-v="ab">📖 عن شهر ${esc(mmG(M[0]))}</button></div>`:''}
-const mmIt=(x,k)=>`<div class="mmit ${k||''}">${x.t?`<b>${esc(x.t)}</b>`:''}${x.g?`<span class="mmg ${/ضعيف|مقال|مختلف|موضوع|لا يصح/.test(x.g)?'w':''}">${esc(x.g)}</span>`:''}<p>${esc(x.x)}</p><small>📚 ${esc(x.s)}</small></div>`;
+const mmIt=(x,k,m)=>`<div class="mmit ${k||''}">${x.t?`<b>${esc(x.t)}</b>`:''}${x.g?`<span class="mmg ${/ضعيف|مقال|مختلف|موضوع|لا يصح/.test(x.g)?'w':''}">${esc(x.g)}</span>`:''}<p>${esc(x.x)}</p><small>📚 ${esc(x.s)}</small>${m?myBtn('m'+m+':'+x.t,x.t,x.x,x.s):''}</div>`;
 async function sheetMm(v,m){const D=await mmLoad(),M=mmMs();m=+m||M[0];if(!M.includes(m))M.unshift(m);const o=D&&D.m[m];if(!o){toast('لم تُحمَّل المادة بعد، اتصل بالشبكة وأعد المحاولة');return}
  const now=msH(Date.now()).m,fold=(t,L,op,k)=>`<details class="c mmd" ${op?'open':''}><summary>${t}</summary>${L.map(x=>mmIt(x,k)).join('')}</details>`;
  openSheet(`<div class="hd"><h2>${o.ic} ${v==='do'?'أعمال وقربات':v==='tp'?'ممارسات '+esc(mmG(m)):'عن شهر '+esc(mmG(m))}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${M.length>1?`<div class="chips wdph">${M.map(x=>`<button type="button" class="chip ${x===m?'on':''}" data-act="mm_open" data-v="${v}" data-m="${x}">${esc(MS_MN[x])}${x===now?' · الآن':x===now%12+1?' · القادم':''}</button>`).join('')}</div>`:''}
- ${v==='tp'?`<p class="spnote">خطوات صغيرة تناسب الشهر، يظهر لك منها واحدة كل يوم.</p>${(o.tp||[]).map(x=>mmIt(x.a?Object.assign({},x,{g:mmTpDays(x)}):x,'tp')).join('')}`:v==='do'?`<h3 class="mmh">أعمال هذا الشهر</h3>${o.do.map(x=>mmIt(x,'ok')).join('')}<h3 class="mmh w">تنبيهات وما لم يثبت تخصيصه</h3>${o.no.map(x=>mmIt(x,'no')).join('')}`
+ ${v==='tp'?`<p class="spnote">خطوات صغيرة تناسب الشهر، يظهر لك منها واحدة كل يوم.</p>${(o.tp||[]).map(x=>mmIt(x.a?Object.assign({},x,{g:mmTpDays(x)}):x,'tp',m)).join('')}`:v==='do'?`<h3 class="mmh">أعمال هذا الشهر</h3>${o.do.map(x=>mmIt(x,'ok',m)).join('')}<h3 class="mmh w">تنبيهات وما لم يثبت تخصيصه</h3>${o.no.map(x=>mmIt(x,'no')).join('')}`
  :fold('🏷️ سبب التسمية',o.name,1)+fold('✨ مكانته وفضله',o.fadl,1)+fold(`📜 الأحاديث الواردة (${o.hd.length})`,o.hd)+fold(`🗓 أهم الأحداث (${o.ev.length})`,[...o.ev,...(o.evn?[o.evn]:[])],0,'ev')}
  <div class="row mmft">${[['do','🤲 أعمال وقربات'],['ab','📖 عن الشهر'],['tp','🌱 ممارسات']].filter(q=>q[0]!==v).map(q=>`<button type="button" class="btn g" data-act="mm_open" data-v="${q[0]}" data-m="${m}">${q[1]}</button>`).join('')}</div>
  <p class="spnote">${v==='tp'?'الخطوة العملية من صياغة التطبيق، والمصدر المذكور لأصلها الشرعي.':'الشرح بصياغة التطبيق ملخصاً من المصادر المذكورة، ونصوص الأحاديث بين علامتي التنصيص.'} طوبقت بالمكتبة الشاملة في 28 ديسمبر 2026.</p>`);const e=$('#sheet');if(e)e.scrollTop=0}
@@ -11937,7 +11957,7 @@ function mmTip(){if(!MM.d){mmLoad().then(d=>{if(d&&S.tab==='spr')render()});if(!
  return {x:L[(b+(S.mpAlt||0))%L.length],n:L.length,m:h.m,o}}
 function mmTpLog(){const C=msCfg();return C.tpd=C.tpd||{}}
 function mmTipCard(){const r=mmTip();if(!r)return '';const k=grD(),D=mmTpLog(),dn=D[k]===r.x.t,h=msH(Date.now()),c=Object.keys(D).filter(q=>{const t=new Date(q+'T12:00').getTime();return t<=Date.now()+DAY&&t>=msDay0()-(h.d-1)*DAY}).length;
- return `<div class="card mmtp ${dn?'dn':''}"><div class="grct"><b>🌱 ممارسة اليوم · ${esc(r.o.n)}</b><button class="grlnk" data-act="mm_open" data-v="tp" data-m="${r.m}">كلها</button></div>
+ return `<div class="card mmtp ${dn?'dn':''}"><div class="grct"><b>🌱 عمل اليوم · ${esc(r.o.n)}</b><button class="grlnk" data-act="mm_open" data-v="tp" data-m="${r.m}">كلها</button></div>
  <h3>${esc(r.x.t)}</h3><p>${esc(r.x.x)}</p><small>📚 ${esc(r.x.s)}</small>
  <div class="row mmtb"><button type="button" class="btn ${dn?'g':''}" data-act="mm_tpd">${dn?'↺ لم أفعلها':'✓ فعلتها'}</button><button type="button" class="btn g" data-act="mm_tpn">↻ غيرها</button>${c?`<span>${c===1?'ممارسة واحدة':c===2?'ممارستان':c<=10?c+' ممارسات':c+' ممارسة'} هذا الشهر</span>`:''}</div></div>`}
 /* كل أشهر السنة */
@@ -13248,7 +13268,7 @@ async function rpbLoad(){await dAuth();RPB.root=await dBooks();try{await dBooksS
  const nm={};Object.entries(RPB.secs).filter(([n])=>n!==DRV_IN_N).forEach(([n,i])=>nm[i]=n);RPB.files=L.map(f=>({id:f.id,name:f.name,size:+f.size||0,url:f.webViewLink||'',sec:(f.parents||[]).map(p=>nm[p]).find(Boolean)||'',isNew:(f.parents||[]).some(p=>p===RPB.root||(RPB.inbox&&p===RPB.inbox))}))}
 function rpbList(){if(!RPB.files)return `<div class="rpbe">… يقرأ المستودع</div>`;const q=RPB.q.trim();let L=RPB.files.filter(f=>RPB.tab==='new'?f.isNew:true);if(q)L=L.filter(f=>f.name.includes(q)||(f.sec||'').includes(q));
  const used=new Set(rdSt().b.map(b=>(b.src||{}).gid).filter(Boolean));
- if(!L.length)return `<div class="rpbe">${RPB.tab==='new'?'لا كتب جديدة. ضع كتبك في «'+DRV_ROOT_N+' ← '+DRV_BOOKS_N+' ← '+DRV_IN_N+'» من درايف، ثم عد هنا.':'لا نتائج'}</div>`;
+ if(!L.length)return `<div class="rpbe">${RPB.tab==='new'?'لا كتب جديدة. ضع كتبك في «'+(typeof EL!=='undefined'&&EL.lib?EL_N+' ← '+DRV_IN_N:DRV_ROOT_N+' ← '+DRV_BOOKS_N+' ← '+DRV_IN_N)+'» من درايف، ثم عد هنا.':'لا نتائج'}</div>`;
  return L.slice(0,120).map(f=>`<button type="button" class="rpbr" data-act="rpb_pick" data-f="${f.id}"><span class="rpbi">📄</span><span class="rpbt"><b>${esc(f.name.replace(/\.pdf$/i,''))}</b><small>${f.isNew?'جديد في «'+DRV_IN_N+'»':esc(f.sec||'')}${f.size?' · '+rdMB(f.size):''}${used.has(f.id)?' · في قراءاتي':''}</small></span></button>`).join('')}
 function rpbHTML(){return `<div class="rpb" id="rpb"><div class="rpbh"><b>📚 ${DRV_BOOKS_N}</b><button type="button" class="lnk" data-act="rpb_x">إغلاق</button></div>
  <div class="rpbtabs"><button type="button" class="chip ${RPB.tab==='new'?'on':''}" data-act="rpb_tab" data-k="new">الجديد ${RPB.files?'· '+RPB.files.filter(f=>f.isNew).length:''}</button><button type="button" class="chip ${RPB.tab==='all'?'on':''}" data-act="rpb_tab" data-k="all">كل المستودع ${RPB.files?'· '+RPB.files.length:''}</button><button type="button" class="lnk" data-act="rpb_re">↻ حدّث</button></div>
@@ -13375,8 +13395,8 @@ function sprTile(k){const now=Date.now(),L=grLogR(grD());try{
  if(k==='mws'){const s=msState(),a=s.act[0],u=s.up[0];return a?[a.s.sh||a.s.n,a.len>1?`اليوم ${msDayIdx(a)} من ${a.len}`:'اليوم',100]:u?[msDaysTxt(u.days),u.s.sh||u.s.n,Math.max(4,(60-u.days)*100/60)]:['—','',0]}
  const O=grSpOn(now),n=O.filter(x=>grSpDone(x,L)).length;return [O.length?n+' / '+O.length:'—','قُرباتك اليوم',O.length?n*100/O.length:0]}catch(e){return ['—','',0]}}
 function sprDash(){const now=Date.now();
- return `<div class="sec sprs"><span>💠 الروحانية</span><small>${esc(grHijAr(now))}</small></div>${prayerCard()}<div class="grtiles sprt">${SPR.filter(x=>x[0]!=='qrb').map(([k,e,n])=>{const t=sprTile(k);return `<button class="grtile" data-act="spr_sec" data-p="${k}"><span class="grti">${e}</span><small>${n}</small><b>${esc(String(t[0]))}</b><em>${esc(t[1])}</em><i class="grtb"><i style="width:${Math.round(Math.max(0,Math.min(100,t[2])))}%"></i></i></button>`}).join('')}</div>
- ${qbCard()}${mmTipCard()}${friCard()}${wirdCard()}`}
+ return `<div class="sec sprs"><span>💠 الروحانية</span><small>${esc(grHijAr(now))}</small></div>${prayerCard()}${qbCard()}<div class="grtiles sprt">${SPR.filter(x=>x[0]!=='qrb').map(([k,e,n])=>{const t=sprTile(k);return `<button class="grtile" data-act="spr_sec" data-p="${k}"><span class="grti">${e}</span><small>${n}</small><b>${esc(String(t[0]))}</b><em>${esc(t[1])}</em><i class="grtb"><i style="width:${Math.round(Math.max(0,Math.min(100,t[2])))}%"></i></i></button>`}).join('')}<!--yd--></div>
+ ${mmTipCard()}${friCard()}${wirdCard()}`}
 function vSpr(){grSt();msState();return ({adh:sprAdh,qrn:sprQrn,qlb:sprQlb,mws:sprMws,qrb:sprQrb}[S.spSec]||sprDash)()}
 /* ——— الربط: القائمة، والصفحات، والمسارات القديمة ——— */
 PAGES.spr=['spirit','الروحانية'];MENU_IC['الروحانية']='💠';
@@ -13848,7 +13868,7 @@ function ydCurCard(){const Y=ydSt(),x=ydGet(Y.cur);if(!x){const N=ydNext(3);retu
  <div class="row ydr"><button type="button" class="btn ${did?'g':''}" data-act="yd_do" data-id="${x[0]}">${did?'↺ لم أفعله اليوم':x[6]?'✓ فعلته':'✓ فعلته اليوم'}</button><button type="button" class="btn g" data-act="yd_chg">غيّره</button></div>
  ${n>=5?`<div class="ydd"><small>داومت عليه ${n} أيام من سبعة. هل ثبتَّ عليه؟</small><button type="button" class="btn w" data-act="yd_ok" data-id="${x[0]}">🌿 ثبتُّ عليه، وأنتقل إلى غيره</button></div>`:''}</div>`}
 function ydOkCard(){const O=ydSt().ok;return O.length?`<div class="card ydok" data-sdfk="yd:ok" data-sdfd="0"><div class="ydh"><b>🌿 ثبتُّ عليها (${O.length})</b></div><small class="sdfkp sdfln">آخرها: ${esc((ydGet(O[O.length-1].id)||[])[2]||'')}</small>${O.slice().reverse().map(o=>{const x=ydGet(o.id);return x?`<div class="ydl"><i class="lpfk lpfok"></i><span><b>${esc(x[2])}</b><small>منذ ${esc(ymdAr(o.t))}</small></span><button type="button" class="lnk" data-act="yd_un" data-id="${o.id}">أعده</button></div>`:''}).join('')}</div>`:''}
-function ydAll(){const Y=ydSt(),OP=S.ydO||{};return `<div class="sec sdds"><span>الباب كاملاً (${YD.length})</span></div>${YD_C.map(([k,e,n])=>{const L=YD.filter(x=>x[1]===k),o=L.filter(x=>ydIsOk(x[0])).length;return `<details class="card qlau ydg" data-yd="${k}" ${OP[k]?'open':''}><summary><span class="qltt"><b>${e} ${n}</b><small>${ydCn(L.length)}${o?' · ثبتُّ على '+o:''}</small></span></summary>${L.map(x=>{const c=Y.cur===x[0],s=ydIsOk(x[0]);return `<details class="ydi" data-yd="${x[0]}" ${OP[x[0]]?'open':''}><summary><span>${esc(x[2])}</span>${c?'<em>عمل الأسبوع</em>':s?'<i class="lpfk lpfok" aria-label="ثبتُّ عليه"></i>':ic('chev')}</summary>${ydBody(x)}${c||s?'':`<div class="row ydr"><button type="button" class="btn" data-act="yd_set" data-id="${x[0]}">اجعله عمل الأسبوع</button><button type="button" class="btn g" data-act="yd_ok" data-id="${x[0]}">أنا مداوم عليه</button></div>`}</details>`}).join('')}</details>`}).join('')}`}
+function ydAll(){const Y=ydSt(),OP=S.ydO||{};return `<div class="sec sdds"><span>الباب كاملاً (${YD.length})</span></div>${YD_C.map(([k,e,n])=>{const L=YD.filter(x=>x[1]===k),o=L.filter(x=>ydIsOk(x[0])).length;return `<details class="card qlau ydg" data-yd="${k}" ${OP[k]?'open':''}><summary><span class="qltt"><b>${e} ${n}</b><small>${ydCn(L.length)}${o?' · ثبتُّ على '+o:''}</small></span></summary>${L.map(x=>{const c=Y.cur===x[0],s=ydIsOk(x[0]);return `<details class="ydi" data-yd="${x[0]}" ${OP[x[0]]?'open':''}><summary><span>${esc(x[2])}</span>${c?'<em>عمل الأسبوع</em>':s?'<i class="lpfk lpfok" aria-label="ثبتُّ عليه"></i>':ic('chev')}</summary>${ydBody(x)}${c||s?'':`<div class="row ydr"><button type="button" class="btn" data-act="yd_set" data-id="${x[0]}">اجعله عمل الأسبوع</button><button type="button" class="btn g" data-act="yd_ok" data-id="${x[0]}">أنا مداوم عليه</button></div>`}${myBtn('yd:'+x[0],x[2],x[3],x[4])}</details>`}).join('')}</details>`}).join('')}`}
 const ydPage=()=>sprHd('🌿 قليلٌ دائم')+`<p class="ydhd">«أحبُّ الأعمال إلى الله تعالى أدومُها وإن قلّ»<small>مسلم 783، عن عائشة رضي الله عنها</small></p>`+ydCurCard()+ydOkCard()+ydAll()+'<p class="spnote">أعمال يسيرة منسية، ألفاظ أدلتها من المكتبة الشاملة، وبعضها مقتطع من حديث أطول. وهي مختارات لا إحصاء لكل ما ورد.</p>';
 /* ——— لوحة الروحانية: مربع عريض، وسطر في «قُرباتي اليوم» ——— */
 function ydTile(){const Y=ydSt(),x=ydGet(Y.cur),n=x?ydWk().filter(d=>d.ok).length:0;return `<button type="button" class="grtile ydtile" data-act="spr_sec" data-p="yds"><span class="grti">🌿</span><span class="ydtt"><b>قليلٌ دائم</b><em>${x?'عمل الأسبوع: '+esc(x[2])+' · '+n+' من 7':'أعمال يسيرة منسية، تحيي منها عملاً كل أسبوع'}</em></span>${ic('chev')}</button>`}
@@ -13857,9 +13877,9 @@ function ydLine(){const x=ydGet(ydSt().cur);if(!x)return '';const d=ydDid(x[0]);
 const YD_AD=[['ردّد خلف المؤذن','d1'],['صلِّ على النبي ﷺ، ثم سل الله له الوسيلة','d2'],['ادعُ بما شئت حتى الإقامة','d4']];
 function ydNow(){try{const T=qbT(),now=Date.now(),p=PR_NAMES.filter(q=>q[0]!=='sunrise').find(q=>{const t=+T[q[0]];return now>=t&&now<t+(q[0]==='maghrib'?10:20)*60e3});return p?{k:p[0],n:p[1],t:+T[p[0]]}:null}catch(e){return null}}
 function ydAdLog(){const Y=ydSt(),d=grD();return Y.adh&&Y.adh.d===d?Y.adh:{d}}
-function ydAdh(){const P=ydNow();S.ydK=P?P.k:'';if(!P)return '';const D=ydAdLog()[P.k]||[];if(D.length>=3)return `<div class="card ydad ok"><b>📢 أذان ${esc(P.n)}</b><small>أتممت أعمال الأذان الثلاثة. تقبّل الله منك.</small></div>`;
- return `<div class="card ydad"><div class="ydh"><b>📢 أذان ${esc(P.n)}</b><small>${esc(qbHm(P.t))}</small></div>${YD_AD.map(([t,id],i)=>`<button type="button" class="yda ${D.includes(i)?'k':''}" data-act="yd_ad" data-i="${i}" aria-pressed="${D.includes(i)}"><span>${esc(t)}${id==='d2'?`<small>${esc(ydGet('d2')[5])}</small>`:''}</span><em class="ydm ${D.includes(i)?'k':''}">${D.includes(i)?'<i class="ydck"></i>':''}</em></button>`).join('')}<small class="ydn">مسلم 384، والبخاري 614، والترمذي 212. تختفي البطاقة بعد ${P.k==='maghrib'?'عشر دقائق':'عشرين دقيقة'} من الأذان.</small></div>`}
-{const _d=sprDash;sprDash=function(){let h=_d.apply(this,arguments);try{const j=h.indexOf('<div class="card qb"'),i=h.lastIndexOf('</div>',j<0?h.length:j);if(j>0&&i>0)h=h.slice(0,i)+ydTile()+h.slice(i);const a=ydAdh();if(a){const e=h.indexOf('</div>')+6;h=h.slice(0,e)+a+h.slice(e)}}catch(e){}return h}}
+function ydAdh(){const P=ydNow();S.ydK=P?P.k:'';if(!P||(ydAdLog().x||[]).includes(P.k))return '';const D=ydAdLog()[P.k]||[];if(D.length>=3)return `<div class="card ydad ok"><b>📢 أذان ${esc(P.n)}</b><small>أتممت أعمال الأذان الثلاثة. تقبّل الله منك.</small></div>`;
+ return `<div class="card ydad" data-sdfk="yd:adh" data-sdfd="1"><div class="ydh"><b>📢 أذان ${esc(P.n)}</b><small>${esc(qbHm(P.t))}</small></div><small class="sdfkp sdfln">فعلت ${D.length} من 3: الترديد، والوسيلة، والدعاء</small>${YD_AD.map(([t,id],i)=>`<button type="button" class="yda ${D.includes(i)?'k':''}" data-act="yd_ad" data-i="${i}" aria-pressed="${D.includes(i)}"><span>${esc(t)}${id==='d2'?`<small>${esc(ydGet('d2')[5])}</small>`:''}</span><em class="ydm ${D.includes(i)?'k':''}">${D.includes(i)?'<i class="ydck"></i>':''}</em></button>`).join('')}<small class="ydn">مسلم 384، والبخاري 614، والترمذي 212. تختفي البطاقة بعد ${P.k==='maghrib'?'عشر دقائق':'عشرين دقيقة'} من الأذان.</small><button type="button" class="btn g ydhx" data-act="yd_adx">✕ أخفِها لهذا الأذان</button></div>`}
+{const _d=sprDash;sprDash=function(){let h=_d.apply(this,arguments);try{h=h.replace('<!--yd-->',()=>ydTile());const a=ydAdh();if(a){const e=h.indexOf('</div>')+6;h=h.slice(0,e)+a+h.slice(e)}}catch(e){}return h}}
 {const _q=qbCard;qbCard=function(){let h=_q.apply(this,arguments);try{const l=ydLine();if(l){const i=h.indexOf('<div class="qbwk">');h=i>0?h.slice(0,i)+l+h.slice(i):h.replace(/<\/div>\s*$/,l+'</div>')}}catch(e){}return h}}
 {const _v=vSpr;vSpr=function(){if(S.spSec==='yds'){grSt();return ydPage()}return _v.apply(this,arguments)}}
 {const _h=vHome;vHome=function(){const h=_h.apply(this,arguments);let a='';try{a=ydAdh()}catch(e){}if(!a)return h;const m='enterkeyhint="search"></div></div>',i=h.indexOf(m);return i<0?a+h:h.slice(0,i+m.length)+a+h.slice(i+m.length)}}
@@ -13868,9 +13888,268 @@ setInterval(()=>{try{if(document.hidden||!(S.tab==='home'||(S.tab==='spr'&&!S.sp
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.yd){S.ydO=S.ydO||{};S.ydO[t.dataset.yd]=t.open}},true);
 function ydSet(id){const Y=ydSt();Y.ok=Y.ok.filter(o=>o.id!==id);Y.cur=id;Y.st=grD();grSave()}
 Object.assign(A,{
+ yd_adx:()=>{const Y=ydSt(),d=grD();if(!S.ydK)return;if(!Y.adh||Y.adh.d!==d)Y.adh={d};(Y.adh.x=Y.adh.x||[]).push(S.ydK);grSave();render();toast('أُخفيت، وتعود مع الأذان القادم')},
  yd_do:d=>{const on=!ydDid(d.id);ydMark(d.id,on);if(on)toast(grCheer());grSave();render()},
  yd_set:d=>{ydSet(d.id);render();window.scrollTo(0,0);toast('🌿 عمل هذا الأسبوع: '+ydGet(d.id)[2])},
  yd_chg:()=>{const Y=ydSt();Y.cur='';grSave();render()},
  yd_ok:d=>{const Y=ydSt();if(!ydIsOk(d.id))Y.ok.push({id:d.id,t:Date.now()});if(Y.cur===d.id){Y.cur='';Y.st='';window.scrollTo(0,0)}grSave();render();toast('🌿 ثبّتك الله. صار ضمن ما تداوم عليه')},
  yd_un:d=>{const Y=ydSt();Y.ok=Y.ok.filter(o=>o.id!==d.id);if(!Y.cur){Y.cur=d.id;Y.st=grD()}grSave();render()},
  yd_ad:d=>{const P=ydNow();if(!P){render();return}const Y=ydSt(),L=ydAdLog(),i=+d.i,D=L[P.k]||[],on=!D.includes(i);L[P.k]=on?D.concat(i):D.filter(x=>x!==i);Y.adh=L;/* عمل الأسبوع يُسجَّل معها إن كان منها */if(on&&Y.cur===YD_AD[i][1])ydMark(Y.cur,1);grSave();render()}});
+/* ——— «من أعمالي» (فكرة يحيى، 28 ديسمبر 2026): ما يختاره من ممارسات الأشهر وأعمال المواسم والأعمال اليسيرة ———
+   يختار كم مرة (مرة واحدة، كل أسبوع، كل يوم) وإلى متى (دائم، 3 أشهر، شهر). يظهر في «قُرباتي اليوم»، ويُحسب من أعمال اليوم إن فعله، ولا ينقص من نسبته إن لم يفعله.
+   البيانات: PREFS.grow.mine=[{id,k:المفتاح,t,s:المصدر,x:الشرح,fq:'1'|'w'|'d',till:'YYYY-MM-DD'|'',d:'x'|'3'|'m',st}], والإنجاز في سجل اليوم نفسه log[يوم].s[id]. الأسبوع يبدأ السبت. */
+const MY_F=[['1','مرة واحدة'],['w','كل أسبوع'],['d','كل يوم']];
+const myL=()=>{const G=grSt();return G.mine=G.mine||[]};
+const myBy=k=>myL().find(x=>x.k===k);
+const myWk=t=>{const d=new Date(t);d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+1)%7);return grD(d.getTime())};
+const myDid=(x,t)=>!!((grSt().log[grD(t)]||{}).s||{})[x.id];
+const myDays=x=>Object.keys(grSt().log).filter(k=>((grSt().log[k]||{}).s||{})[x.id]).sort();
+const myEnded=(x,t)=>!!(x.till&&grD(t||Date.now())>x.till);
+/* هل يظهر اليوم؟ وما فُعل اليوم يبقى ظاهراً مقروءاً */
+function myOn(x,t){t=t||Date.now();const d=grD(t);if(myDid(x,t))return true;if(x.st>d||myEnded(x,t))return false;const D=myDays(x);if(x.fq==='1')return !D.length;if(x.fq==='w')return !D.some(k=>k>=myWk(t)&&k<=d);return true}
+const myToday=()=>myL().filter(x=>myOn(x));
+/* شهر المصدر: ممارسات الشهر القادم تبدأ بدايته، والبقية من اليوم */
+function myMon(k){const m=/^m(\d+):/.exec(k||''),c=msH(Date.now()).m,q=m?+m[1]:c;let st=Date.now();if(q!==c){let i=1;for(;i<60&&msH(st+i*DAY).m!==q;i++);if(i>=60)return {m:c,st:Date.now(),en:myMe(Date.now())};st+=i*DAY}return {m:q,st,en:myMe(st)}}
+function myMe(t){const m=msH(t).m;let i=0;while(i<32&&msH(t+(i+1)*DAY).m===m)i++;return t+i*DAY}
+const myTxt=x=>x.fq==='1'?'مرة واحدة':MY_F.find(f=>f[0]===x.fq)[1]+' · '+(x.d==='x'?'دائم':'حتى '+lpFinD(new Date(x.till+'T12:00').getTime()));
+/* الزر، واللوحة التي تنفتح تحته في مكانها */
+const MY_S={};
+function myBtn(k,t,x,s){MY_S[k]={t,x,s};return `<div class="myb" data-my="${esc(k)}">${myIn(k)}</div>`}
+function myIn(k){const m=myBy(k),P=S.myP&&S.myP.k===k?S.myP:null,a=(n,d)=>`data-act="${n}" data-k="${esc(k)}" ${d||''}`;
+ if(!P)return m?`<div class="myh"><span class="myk">✓</span><span>من أعمالي<small>${esc(myEnded(m)?'انتهت مدته':m.fq==='1'&&myDays(m).length?'أتممته':myTxt(m))}</small></span><button type="button" class="lnk" ${a('my_op')}>عدّل</button></div>`:`<button type="button" class="btn g myadd" ${a('my_op')}>＋ من أعمالي</button>`;
+ const M=myMon(k),D=[['x','دائم'],['3','3 أشهر'],['m',/^m\d+:/.test(k)?'شهر '+mmG(M.m):'هذا الشهر']];
+ return `<div class="myp"><b>كم مرة؟</b><div class="chips">${MY_F.map(([v,l])=>`<button type="button" class="chip ${P.fq===v?'on':''}" ${a('my_fq',`data-v="${v}"`)} aria-pressed="${P.fq===v}">${l}</button>`).join('')}</div>${P.fq==='1'?'':`<b>إلى متى؟</b><div class="chips">${D.map(([v,l])=>`<button type="button" class="chip ${P.d===v?'on':''}" ${a('my_d',`data-v="${v}"`)} aria-pressed="${P.d===v}">${l}</button>`).join('')}</div>`}<div class="row"><button type="button" class="btn" ${a('my_ok')}>${m?'✓ احفظ':'＋ أضفه'}</button><button type="button" class="btn g" ${a('my_x')}>إلغاء</button></div>${m?`<button type="button" class="lnk myrm" ${a('my_rm')}>أزله من أعمالي</button>`:''}</div>`}
+/* في بطاقة الإدارة: لوحة التعديل وحدها، وزرها في سطر العمل */
+const myQ=k=>S.myP&&S.myP.k===k?myIn(k):'';
+function myRe(k){document.querySelectorAll('.myb').forEach(e=>{if(e.dataset.my===k)e.innerHTML=e.classList.contains('q')?myQ(k):myIn(k)})}
+/* ——— العرض ——— */
+function myRow(x,b){const d=myDid(x,Date.now()),n=myDays(x).length;return `<div class="myr"><span class="myt"><b>${esc(x.t)}</b><small>${esc(b?myTxt(x)+(n?' · فعلته '+lpCn(n,'مرة','مرتين','مرات','مرة'):''):x.fq==='1'?'مرة واحدة':x.fq==='w'?'هذا الأسبوع':'اليوم')}</small></span>${b?`<button type="button" class="lnk" data-act="my_op" data-k="${esc(x.k)}">عدّل</button>`:''}<button type="button" class="ydm ${d?'k':''}" data-act="my_do" data-id="${x.id}" aria-pressed="${d}" aria-label="${d?'فعلته اليوم':'سجّل أنك فعلت: '+esc(x.t)}">${d?'<i class="ydck"></i>':''}</button></div>`}
+function myLine(){const L=myToday().sort((a,b)=>myDid(a,Date.now())-myDid(b,Date.now()));if(!L.length)return '';return `<div class="myl"><div class="qbh2"><small>🌱 من أعمالي</small>${L.length>4?`<button type="button" class="grlnk" data-act="spr_sec" data-p="qrb">الكل (${L.length})</button>`:''}</div>${L.slice(0,4).map(x=>myRow(x)).join('')}</div>`}
+function myCard(){const L=myL(),fin=x=>myEnded(x)||(x.fq==='1'&&myDays(x).length&&!myDid(x,Date.now())),A1=L.filter(x=>!fin(x)),F=L.filter(fin);
+ return `<div class="card mycd" data-sdfk="my:all" data-sdfd="1"><div class="ydh"><b>🌱 من أعمالي (${A1.length})</b></div><small class="sdfkp sdfln">${A1.length?'اليوم: فعلت '+myToday().filter(x=>myDid(x,Date.now())).length+' من '+myToday().length:'اختر من ممارسات الشهر والأعمال اليسيرة'}</small>
+ ${A1.length?A1.map(x=>`<div class="myi">${myRow(x,1)}${(MY_S[x.k]={t:x.t,x:x.x,s:x.s},'')}<div class="myb q" data-my="${esc(x.k)}">${myQ(x.k)}</div></div>`).join(''):'<p class="spnote">لم تختر شيئاً بعد. تجد زر «＋ من أعمالي» في ممارسات الشهر، وأعماله وقرباته، و«قليلٌ دائم».</p>'}
+ <div class="row myg"><button type="button" class="btn g" data-act="mm_open" data-v="tp">🌱 ممارسات الشهر</button><button type="button" class="btn g" data-act="spr_sec" data-p="yds">🌿 قليلٌ دائم</button></div>
+ <div class="row mynw"><input id="my_t" class="f" maxlength="120" placeholder="أو اكتب عملاً من عندك"><button type="button" class="btn g" data-act="my_new">أضفه</button></div>
+ ${F.length?`<details class="myf"><summary>أتممتها أو انتهت مدتها (${F.length})</summary>${F.map(x=>{const n=myDays(x).length;return `<div class="myr"><span class="myt"><b>${esc(x.t)}</b><small>${n?'فعلته '+lpCn(n,'مرة','مرتين','مرات','مرة'):'لم يُسجَّل'}</small></span><button type="button" class="lnk" data-act="my_re" data-id="${x.id}">جدّده</button></div>`}).join('')}</details>`:''}<small class="muted qbnt">تُحسب من أعمال اليوم إذا فعلتها، ولا تنقص من نسبتك إن لم تفعلها.</small></div>`}
+/* ——— الحساب: زيادة لا نقص. وتدخل معها ممارسة اليوم وعمل الأسبوع إن فُعلا، ولا يُحسب العمل الواحد مرتين ——— */
+function myBonus(t){const G=grSt(),d=grD(t),K=new Set(),LS=(G.log[d]||{}).s||{};myL().forEach(x=>{if(LS[x.id])K.add(x.t)});const Y=(G.yd||{}).log||{};Object.keys(Y).forEach(id=>{if(Y[id][d]){const y=ydGet(id);K.add(y?y[2]:id)}});const p=((PREFS.ms||{}).tpd||{})[d];if(p)K.add(p);return K.size}
+{const _p=grDayPct;grDayPct=function(t){const r=_p.apply(this,arguments);let b=0;try{b=myBonus(t||Date.now())}catch(e){}if(!b)return r;const k=(r?r.k:0)+b,n=(r?r.n:0)+b;return {k,n,p:Math.round(k*100/n)}}}
+/* ——— الربط بالصفحات ——— */
+{const _q=qbCard;qbCard=function(){let h=_q.apply(this,arguments);try{const l=myLine();if(l){let i=h.indexOf('<div class="ydln">');if(i<0)i=h.indexOf('<div class="qbwk">');h=i>0?h.slice(0,i)+l+h.slice(i):h.replace(/<\/div>\s*$/,l+'</div>')}const b=myBonus(Date.now());if(b)h=h.replace(/(<div class="qbh"><b>[^<]*<\/b>)(<small>)([^<]*)<\/small>/,(m,x,y,z)=>x+y+z+`<span class="qbx" dir="ltr">+${b}</span></small>`)}catch(e){}return h}}
+{const _t=grSpToday;grSpToday=function(){return _t.apply(this,arguments)+myCard()}}
+{const _m=mmTipCard;mmTipCard=function(){const h=_m.apply(this,arguments),r=h&&mmTip();return r?h.replace(/<\/div>\s*$/,myBtn('m'+r.m+':'+r.x.t,r.x.t,r.x.x,r.x.s)+'</div>'):h}}
+function myLog(id,on){const L=grLog();if(on)L.s[id]=1;else delete L.s[id]}
+Object.assign(A,{
+ my_op:d=>{const m=myBy(d.k),o=S.myP&&S.myP.k;S.myP={k:d.k,fq:m?m.fq:'w',d:m?m.d:'x'};if(o&&o!==d.k)myRe(o);myRe(d.k)},
+ my_x:d=>{S.myP=null;myRe(d.k)},
+ my_fq:d=>{if(S.myP)S.myP.fq=d.v;myRe(d.k)},
+ my_d:d=>{if(S.myP)S.myP.d=d.v;myRe(d.k)},
+ my_ok:d=>{const P=S.myP,o=MY_S[d.k];if(!P||P.k!==d.k||!o)return;const M=myMon(d.k),L=myL();let m=myBy(d.k);const nw=!m;if(!m){m={id:'my:'+uid(),k:d.k,t:o.t,x:o.x||'',s:o.s||''};L.push(m)}
+  if(nw||myEnded(m))m.st=grD(P.d==='m'||P.fq==='1'?M.st:Date.now());m.fq=P.fq;m.d=P.fq==='1'?'x':P.d;const e=new Date(m.st+'T12:00');if(m.d==='3')e.setMonth(e.getMonth()+3);m.till=m.d==='3'?grD(e.getTime()):m.d==='m'?grD(M.en):'';
+  S.myP=null;grSave();if($('#sheet.on')){myRe(d.k);S.pendR=true}else render();toast(nw?(m.st>grD()?'🌱 يبدأ مع '+MS_MN[M.m]:'🌱 أُضيف إلى أعمالك، وتجده في «قُرباتي اليوم»'):'✓ حُفظ')},
+ my_rm:d=>{const G=grSt();G.mine=myL().filter(x=>x.k!==d.k);S.myP=null;grSave();if($('#sheet.on')){myRe(d.k);S.pendR=true}else render();toast('أُزيل من أعمالك')},
+ my_do:d=>{const x=myL().find(y=>y.id===d.id);if(!x)return;const on=!myDid(x,Date.now());myLog(x.id,on);/* عمل الأسبوع في «قليلٌ دائم» يُسجَّل معه */const y=/^yd:/.test(x.k)?x.k.slice(3):'';if(y&&ydSt().cur===y)ydMark(y,on);if(on)toast(grCheer());grSave();render()},
+ my_re:d=>{const x=myL().find(y=>y.id===d.id);if(!x)return;MY_S[x.k]={t:x.t,x:x.x,s:x.s};const n=myDays(x);if(x.fq==='1'&&n.length){/* عمل جديد باسمه، ويبقى سجل الأول */const k=x.k;x.k=k+'#'+x.id;myL().push({id:'my:'+uid(),k,t:x.t,x:x.x,s:x.s,fq:'1',d:'x',till:'',st:grD()})}else{x.till='';x.d='x';x.st=grD()}grSave();render();toast('🌱 عاد إلى أعمالك')},
+ my_new:()=>{const e=$('#my_t'),t=(e&&e.value||'').trim();if(!t){toast('اكتب العمل أولاً');return}const k='own:'+uid();myL().push({id:'my:'+uid(),k,t,x:'',s:'',fq:'w',d:'x',till:'',st:grD()});S.myP={k,fq:'w',d:'x'};grSave();render()}});
+/* ممارسة اليوم وعمل الأسبوع يُسجَّلان في «من أعمالي» أيضاً إن اختيرا */
+{const _t=A.mm_tpd;A.mm_tpd=function(){const r=mmTip(),x=r&&myBy('m'+r.m+':'+r.x.t),a=_t.apply(this,arguments);if(x){myLog(x.id,mmTpLog()[grD()]===r.x.t);grSave();render()}return a}}
+{const _y=A.yd_do;A.yd_do=function(d){const x=myBy('yd:'+d.id);if(x)myLog(x.id,!ydDid(d.id));return _y.apply(this,arguments)}}
+/* زر الرئيسية يخرج من المسبحة إلى الرئيسية، ولا يعيد فتح الأذكار */
+{const _g=A.go_home;A.go_home=function(){TS_CUR=null;return _g.apply(this,arguments)}}
+/* ——— عبارات التشجيع (طلب يحيى، 28 ديسمبر 2026): عبارة ونصيحة قصيرة عند إتمام عمل في أي قسم ———
+   النصائح من صياغة التطبيق، وما بُني منها على دراسة أو حديث كُتب مصدره تحته (s). تُطفأ من الإعدادات: PREFS.cheerOff.
+   تظهر مكان رسالة «تمّ» نفسها، وتبقى ست ثوانٍ، ولا تعترض العمل. */
+const CH_S={lal:'لالي وآخرون، 2010، المجلة الأوروبية لعلم النفس الاجتماعي',gol:'غولفيتسر وشيران، 2006، تحليل بعدي',hrk:'هاركين وآخرون، 2016، Psychological Bulletin',roe:'روديغر وكاربيك، 2006، Psychological Science',cep:'سيبيدا وآخرون، 2009، Experimental Psychology'};
+const CHX={
+ spr:{n:'الروحانية',p:['تقبّل الله منك','بارك الله في وقتك','زادك الله قرباً','عملٌ صالح في ميزانك إن شاء الله','ثبّتك الله على الخير'],
+  t:[['«أحبُّ الأعمال إلى الله تعالى أدومُها وإن قلّ». فاختر قدراً تطيقه كل يوم.','مسلم 783'],['اجعل لهذا العمل وقتاً ثابتاً، كبعد صلاة بعينها، ليسهل عليك غداً.','lal'],['إن فاتك يوم فعُد في الذي يليه، ولا تترك العمل كله.','lal'],['استحضر نيتك قبل العمل القادم، ولو لحظة.'],['ادعُ أحد أهلك ليشاركك هذا العمل مرة هذا الأسبوع.'],['اقرأ معنى ذكر واحد مما تردده، فالفهم يعين على حضور القلب.']]},
+ grow:{n:'النمو الشخصي',p:['أحسنت، خطوة ثابتة','وفيتَ بما وعدتَ به نفسك','خطوة أقرب إلى هدفك','هكذا تُبنى العادة'],
+  t:[['اكتب متى وأين ستفعلها غداً: «إذا حان كذا، فعلتُ كذا».','gol'],['تفويت مرة واحدة لا يهدم العادة، والمهم أن تعود في اليوم التالي.','lal'],['سجّل تقدّمك بانتظام، فمتابعته مكتوباً تعين على بلوغ الهدف.','hrk'],['اربط العادة بشيء تفعله كل يوم، كبعد الإفطار.','lal'],['اجعل خطوتك القادمة صغيرة بحيث لا تجد عذراً لتركها.']]},
+ learn:{n:'التعلّم',p:['أحسنت، علمٌ زاد اليوم','جهدٌ في محله','تقدّمتَ خطوة في طريق العلم','بارك الله في علمك'],
+  t:[['أغلق المادة واكتب ما تذكره منها، فالاستذكار أثبت من إعادة القراءة.','roe'],['وزّع مراجعتك على أيام بدل جمعها في جلسة واحدة.','cep'],['اشرح ما تعلمته لغيرك في دقيقتين، وستعرف ما ينقصك.'],['حدّد الآن موعد جلستك القادمة ومكانها.','gol'],['قيّد فائدة واحدة قبل أن تنتقل إلى غيرها.']]},
+ read:{n:'القراءة',p:['قراءة مباركة','صفحات أضافت إليك','أحسنت، حافظت على وردك من القراءة'],
+  t:[['لخّص ما قرأته في سطرين من ذاكرتك قبل أن تغلق الكتاب.','roe'],['ضع علامة عند السؤال الذي ستبدأ به جلستك القادمة.'],['اقرأ في الموعد نفسه غداً، ولو عشر صفحات.','lal'],['قيّد فائدة واحدة بصفحتها، فهي أنفع من صفحات بلا تقييد.']]},
+ uni:{n:'الدراسة',p:['أحسنت، إنجاز في دراستك','خطوة أقرب إلى التخرّج','جهدك يثمر'],
+  t:[['ابدأ المهمة القادمة بجزء تنهيه في ربع ساعة.'],['وزّع مذاكرة المقرر على الأسبوع كله.','cep'],['اختبر نفسك في ما ذاكرته قبل أن تعيد قراءته.','roe'],['حدّد موعد المهمة التالية ومكانها الآن.','gol']]},
+ write:{n:'التأليف',p:['أحسنت، سطورك تتراكم','عملٌ أقرب إلى الاكتمال','بارك الله في قلمك'],
+  t:[['دوّن أول جملة ستبدأ بها جلستك القادمة، فالبداية أصعب ما فيها.'],['افصل بين الكتابة والتحرير، ولا تصحّح وأنت تكتب.'],['راقب عدد كلماتك أسبوعياً، فالمتابعة المكتوبة تعينك على الإتمام.','hrk'],['خصّص للكتابة وقتاً ثابتاً، ولو نصف ساعة.','lal']]},
+ pub:{n:'النشر',p:['أحسنت، علمٌ نفعتَ به غيرك','وصلت فائدتك إلى الناس','نفع الله بما نشرت'],
+  t:[['ارجع بعد يومين إلى التعليقات، ففيها أفكار منشورك القادم.'],['جهّز المنشور التالي اليوم وأنت حاضر الذهن.'],['سجّل ما لقي قبولاً، لتعرف ما ينفع جمهورك.','hrk']]},
+ fin:{n:'المالية',p:['أحسنت، التزام أدّيته','ضبطٌ حسن لمالك','بارك الله لك في رزقك'],
+  t:[['راجع مصروفاتك دقيقة واحدة كل أسبوع، فالمتابعة تعين على الهدف.','hrk'],['ادّخر أول الشهر قبل أن تصرف، لا مما بقي في آخره.'],['سجّل المصروف في وقته، فالتأجيل يُنسي.']]},
+ lib:{n:'الفوائد',p:['فائدة محفوظة، نفعك الله بها','أحسنت، قيّدتَ علماً','زادت مكتبتك فائدة'],
+  t:[['أضف سطراً بكلماتك: أين ستستعمل هذه الفائدة؟'],['اربطها بفائدة سابقة، فالعلم يثبت بالصلات.'],['راجعها بعد أيام، فالمراجعة المتباعدة أثبت.','cep']]},
+ task:{n:'المهام',p:['أُنجزت، أحسنت','مهمة أقل على قائمتك','عملٌ متقن، بارك الله فيك'],
+  t:[['اختر الآن المهمة التالية وحدها، ودع البقية.'],['حدّد متى وأين تبدأ المهمة القادمة.','gol'],['ابدأ غداً بأثقل مهمة وأنت في نشاطك.']]}};
+/* رسائل الإتمام التي يعرضها التطبيق، وقسم كل منها */
+const CH_RX=[[/^أُنجزت ✓|أُغلقت المتابعة/,'task'],[/سُجّلت مراجعة هذا الأسبوع/,'lib'],[/^حُفظت (الفائدة|فائدة).*✓$/,'lib'],[/حُفظت مراجعة الأسبوع|الانضباط الحقيقي/,'grow'],[/أتممتها|أتممت آخر حلقة|^✓ أتممت «/,'learn'],[/حُفظت الجلسة: |مبارك! أنهيت «/,'read'],[/أتممت محطات|تمت المحطة|جلسة الكتابة/,'write'],[/^نُشر(ت)?( الستوري)?( على [^ ]+)? ✓/,'pub'],[/^✓ سُجّل (السداد|الدفع)/,'fin'],[/^✓ أتممت /,'spr'],[/^أحسنت ✓$/,'grow']];
+const CH_GR=['أحسنت ✓','بارك الله فيك 🌿','خطوة ثابتة ✓','زادك الله توفيقاً 🌱','القليل الدائم خير ✓'];
+const chOn=()=>!PREFS.cheerOff;
+let CH_AC='',CH_T=0,CH_CK=0;document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-act]');CH_CK=Date.now();if(t)CH_AC=t.dataset.act},true);
+/* الدور: لا تتكرر العبارة ولا النصيحة حتى تمرّ أخواتها */
+function chPick(k){let C={};try{C=JSON.parse(localStorage.getItem('chN')||'{}')}catch(e){}const x=CHX[k],n=(C[k]==null?Math.floor(Math.random()*20):C[k]+1);C[k]=n;try{localStorage.setItem('chN',JSON.stringify(C))}catch(e){}const t=x.t[n%x.t.length];return {p:x.p[n%x.p.length],t:t[0],s:t[1]?CH_S[t[1]]||t[1]:''}}
+function cheer(k,msg){if(!CHX[k])return;if(!chOn()){if(msg)chT0(msg);return}const c=chPick(k),e=$('#toast');if(!e)return;try{if(msg&&!CH_GR.includes(msg))ntAdd(msg)}catch(x){}
+ const m=msg&&!CH_GR.includes(msg)?`<small class="chm">${esc(msg)}</small>`:'';e.innerHTML=`${m}<b>🌿 ${esc(c.p)}</b><span>${esc(c.t)}</span>${c.s?`<small class="chs">${esc(c.s)}</small>`:''}`;try{hydrate(e)}catch(x){}
+ e.setAttribute('role','status');e.classList.add('cheer','on');CH_T=Date.now();clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),6000)}
+const chSec=m=>{const s=String(m||'').trim();if(CH_GR.includes(s))return /^(gr_sp|yd_|my_|qb_|mm_|fri|wd_|ts|pr_)/.test(CH_AC)||S.tab==='spr'?'spr':'grow';const r=CH_RX.find(x=>x[0].test(s));return r?r[1]:''};
+const chT0=(_t=>function(m){const e=$('#toast');if(e)e.classList.remove('cheer');return _t(m)})(toast);
+toast=function(m){let k='';try{k=chOn()?chSec(m):''}catch(e){}if(k){cheer(k,m);return}/* رسالة جاءت وحدها (لا من نقرة) لا تقطع العبارة، بل تنتظر حتى تنتهي. والأخطاء تظهر فوراً */
+ const w=CH_T+6000-Date.now();if(w>0&&CH_CK<=CH_T&&ntType(m)!=='err'){setTimeout(()=>{if(CH_T+6000<=Date.now()+50)chT0(m)},w+200);return}CH_T=0;return chT0.apply(this,arguments)};
+/* أعمال لا رسالة لها عند إتمامها */
+const chAfter=(a,f,k)=>{const o=A[a];if(!o)return;A[a]=function(){const b=f.apply(null,arguments),r=o.apply(this,arguments);Promise.resolve(r).then(()=>{try{if(!b&&f.apply(null,arguments))cheer(k)}catch(e){}});return r}};
+chAfter('mm_tpd',()=>!!mmTpLog()[grD()],'spr');
+chAfter('yd_ad',()=>(ydAdLog()[S.ydK]||[]).length>=3,'spr');
+chAfter('pr_log',d=>!!((grLogR(grD()).pr||{})[d.k]),'spr');
+chAfter('fri_tg',()=>friDone()>=FRI.length,'spr');
+chAfter('ph_actdone',(d,el)=>!!(((phdOf(uniSelP()).meets.find(y=>y.id===d.m)||{}).acts||[]).find(z=>z.id===d.a)||{}).done,'uni');
+{const _w=wdMark;wdMark=function(k){const was=wdDone(k),r=_w.apply(this,arguments);if(!was&&wdDone(k))setTimeout(()=>cheer('spr','✓ '+wdDW(k)+' '+wirdS(k)[3]),350);return r}}
+/* انتهاء المراجعة والبطاقات والاختبار: تُحسب مرة كل نصف دقيقة، لأن الصفحة قد تُرسم أكثر من مرة */
+{let t0=0;const _m=markStudyDay;markStudyDay=function(){const r=_m.apply(this,arguments);if(Date.now()-t0>30e3){t0=Date.now();setTimeout(()=>cheer('learn'),500)}return r}}
+/* الإعدادات */
+{const i=SET_SECS.findIndex(x=>x[0]==='ntf');SET_SECS.splice(i<0?SET_SECS.length:i+1,0,['chset','🌿','عبارات التشجيع',()=>chOn()?'تظهر عند إتمام الأعمال':'متوقفة','sys'])}
+{const _b=setSecBody;setSecBody=function(k){if(k!=='chset')return _b.apply(this,arguments);return `<div class="card"><b>🌿 عبارات التشجيع</b><div class="muted" style="font-size:14px;line-height:1.8;margin:4px 0 10px">عبارة قصيرة ونصيحة تعينك على الاستمرار، كلما أتممت عملاً في أي قسم. وما كان من النصائح مبنياً على دراسة أو حديث كُتب مصدره تحته.</div><div class="chips"><button type="button" class="chip ${chOn()?'on':''}" data-act="ch_set" data-v="1">تظهر</button><button type="button" class="chip ${chOn()?'':'on'}" data-act="ch_set" data-v="0">متوقفة</button></div>${chOn()?'<button type="button" class="btn g" style="margin-top:10px" data-act="ch_try">أرني مثالاً</button>':''}</div>`}}
+Object.assign(A,{ch_set:async d=>{PREFS.cheerOff=d.v==='1'?0:1;await prefsSave();setRefresh('chset')},ch_try:()=>{const K=Object.keys(CHX);cheer(K[Math.floor(Math.random()*K.length)])}});
+/* ——— كتاب على جهاز آخر (سؤال يحيى، 28 ديسمبر 2026) ———
+   ملف PDF يُحفظ على كل جهاز وحده. فإن لم يكن للكتاب ملف على هذا الجهاز ولا ربط بدرايف، يقترح التطبيق ملفه من درايف كله بعنوانه، ومعه بحث في درايف كله. */
+const BKF={sug:[],q:'',busy:0};
+const bkfW=t=>String(t||'').split(/\s[-–—]\s/)[0].replace(/[«»"'()،:.\\]/g,' ').split(/\s+/).filter(w=>w.length>2).slice(0,4);
+async function bkfFind(t){const W=bkfW(t);if(!W.length)return [];const q=W.map(w=>"name contains '"+w+"'").join(' and ')+" and mimeType='application/pdf' and trashed=false";
+ const r=await fetch('https://www.googleapis.com/drive/v3/files?pageSize=12&fields=files(id,name,size,parents,modifiedTime,webViewLink)&q='+encodeURIComponent(q),{headers:dh()});if(!r.ok)throw new Error('درايف '+r.status);return ((await r.json()).files||[]).map(f=>({id:f.id,name:f.name,size:+f.size||0,url:f.webViewLink||'',sec:'',isNew:false,ext:1}))}
+const bkfRow=f=>`<button type="button" class="rpbr" data-act="rpb_pick" data-f="${esc(f.id)}"><span class="rpbi">📄</span><span class="rpbt"><b>${esc(String(f.name||'').replace(/\.pdf$/i,''))}</b><small>${esc(f.w||'من درايفك')}${f.size?' · '+rdMB(f.size):''}${f.c>1?' · '+lpCn(f.c,'نسخة','نسختان','نسخ','نسخة')+' متطابقة':''}</small></span></button>`;
+function bkfHTML(){const q=RPB.q.trim(),L=BKF.sug;
+ return `${L.length?`<div class="bkfs"><small>${BKF.q?'نتائج درايف كله':'قد يكون ملف كتابك'}</small>${L.map(bkfRow).join('')}</div>`:BKF.q&&!BKF.busy?'<div class="rpbe">لا ملف PDF بهذا الاسم في درايف</div>':''}${q&&q!==BKF.q?`<button type="button" class="btn g w bkfb" data-act="bkf_go">🔎 ابحث عن «${esc(q.slice(0,30))}» في درايف كله</button>`:''}`}
+{const _l=rpbList;rpbList=function(){const h=_l.apply(this,arguments),b=bkfHTML();return BKF.sug.length&&/^<div class="rpbe">(لا كتب|لا نتائج)/.test(h)?b:b+h}}
+{const _o=rpbOpen;rpbOpen=async function(id,cb){BKF.sug=[];BKF.q='';const r=await _o.apply(this,arguments);const b=!cb&&rdB(id);if(b&&!(b.src||{}).gid&&DRV.full){try{BKF.sug=await bkfFind(b.t)}catch(e){}const l=$('#rpb_l');if(l&&BKF.sug.length)l.innerHTML=rpbList()}return r}}
+{const _k=A.rpb_pick;A.rpb_pick=function(d){const f=BKF.sug.find(x=>x.id===d.f);if(f){RPB.files=RPB.files||[];if(!RPB.files.some(x=>x.id===f.id))RPB.files.push(f)}return _k.apply(this,arguments)}}
+A.bkf_go=async()=>{BKF.q=RPB.q.trim();BKF.busy=1;try{BKF.sug=await bkfFind(BKF.q)}catch(e){toast('تعذّر البحث: '+(e.message||e))}BKF.busy=0;const l=$('#rpb_l');if(l)l.innerHTML=rpbList()};
+{const _c=rdReaderCard;rdReaderCard=function(b){const h=_c.apply(this,arguments);try{const H=rdHas()[b.id]||{},s=b.src||{};if(H.pdf||s.gid||!(s.eb||b.cur||b.rpos))return h;
+ return h.replace(/(<button class="btn g w rdadd"[^>]*data-k="pdf")/,`<div class="bkfn"><small>ملف الكتاب ليس على هذا الجهاز. نزّله من درايف مرة واحدة، ويبقى موضعك وتظليلك كما هما.</small><button type="button" class="btn w" data-act="rd_gpick" data-id="${b.id}" data-k="pdf">🔎 ابحث عنه في درايف</button></div>$1`)}catch(e){return h}}}
+/* ——— نسخة واحدة لكل كتاب (طلب يحيى واختياره أ، 28 ديسمبر 2026) ———
+   مكان الكتب واحد: «مكتبة يحيى الحربي الإلكترونية ← مكتبة الكتب ← القسم»، والاسم «العنوان - المؤلف». و«📥 وارد الكتب» داخل المكتبة (طلب يحيى): يوضع فيه الجديد، ثم يُنقل إلى قسمه.
+   التطابق ببصمة المحتوى (md5) لا بالاسم. ولا يُحذف شيء إلا بضغطة من يحيى بعد أن يرى القائمة، ويذهب إلى سلة درايف (30 يوماً).
+   لا يُمس: مجلد الكندل، ومكتبة التشريعات (استثناء يحيى)، وما في «مشاريعي في كلود»، وما ارتبط بفائدة أو مشروع في التطبيق. ونسخ مكتبة الدكتوراه وأرشيف المعارف تُعرض غير محددة، لأن مشاريع أخرى قد تشير إليها. كل هذا بإذن درايف الكامل، وبدونه تبقى الطريقة السابقة. */
+const EL_N='مكتبة يحيى الحربي الإلكترونية',EL={t:0,D:{},F:[],lib:'',books:'',inbox:'',rep:'',root:'',p:null};
+const EL_PROT=[[/كندل|kind(le|el)/i,'مجلد الكندل'],[/مكتبة التشريعات/,'مكتبة التشريعات'],[/^مشاريعي في كلود$/,'مشاريعي في كلود']];
+const elOn=()=>!!(DRV.full&&dReady());
+async function elGet(q,fields,max){let L=[],tok='';for(let i=0;i<(max||12);i++){const r=await fetch('https://www.googleapis.com/drive/v3/files?pageSize=1000&fields='+encodeURIComponent('nextPageToken,files('+fields+')')+'&q='+encodeURIComponent(q)+(tok?'&pageToken='+encodeURIComponent(tok):''),{headers:dh()});if(!r.ok)throw new Error('درايف '+r.status);const j=await r.json();L=L.concat(j.files||[]);tok=j.nextPageToken;if(!tok)break}EL.cut=!!tok;return L}
+/* مجلداته كلها وملفات PDF التي يملكها، تُقرأ مرة كل عشر دقائق */
+async function elLoad(force){if(!force&&EL.t&&Date.now()-EL.t<6e5)return EL;if(EL.p)return EL.p;
+ EL.p=(async()=>{const [D,F]=await Promise.all([elGet("mimeType='application/vnd.google-apps.folder' and trashed=false and 'me' in owners",'id,name,parents'),elGet("mimeType='application/pdf' and trashed=false and 'me' in owners",'id,name,size,parents,md5Checksum,sha256Checksum,createdTime,webViewLink')]);
+  EL.D={};D.forEach(d=>{EL.D[d.id]={n:d.name,p:(d.parents||[])[0]||''}});const kid=(p,rx)=>(D.find(d=>(d.parents||[])[0]===p&&rx.test(d.name))||{}).id||'';
+  EL.lib=(D.find(d=>d.name.trim()===EL_N)||{}).id||'';EL.books=EL.lib?kid(EL.lib,/^مكتبة الكتب/):'';EL.rep=localStorage.getItem('drive_books')||(PREFS.drv||{}).books||'';EL.inbox=EL.lib&&kid(EL.lib,/وارد الكتب/)||(EL.rep?kid(EL.rep,/وارد الكتب/):'');
+  EL.F=F.map(f=>({id:f.id,name:f.name||'',size:+f.size||0,md5:f.md5Checksum||'',sha:f.sha256Checksum||'',par:(f.parents||[])[0]||'',at:f.createdTime||'',url:f.webViewLink||''}));EL.t=Date.now();return EL})();
+ try{return await EL.p}finally{EL.p=null}}
+function elPath(id){const P=[];let k=id,i=0;while(k&&EL.D[k]&&i++<20){P.unshift({id:k,n:EL.D[k].n});k=EL.D[k].p}return P}
+const elIn=(par,top)=>!!top&&elPath(par).some(x=>x.id===top);
+const elProt=f=>{const P=elPath(f.par);const m=EL_PROT.find(([rx])=>P.some(x=>rx.test(x.n)));return m?m[1]:''};
+const elWhere=f=>{const P=elPath(f.par).map(x=>x.n);return P.length?P.slice(-2).join(' ← '):'أصل درايف'};
+const elSecOf=f=>{const P=elPath(f.par),i=P.findIndex(x=>x.id===EL.books);return i>=0&&P[i+1]?P[i+1].n:''};
+/* أقسام يحيى (28 ديسمبر): التاريخ والسيرة 010، والاقتصاد والسياسة 011، والإدارة وريادة الأعمال 012، والأدب واللغة 013، والعلوم والتقنية 014 */
+const elCode=b=>{const t=String((b&&b.spec)||'')+' '+String((b&&b.sub)||'');if(/تاريخ|سيرة|سير وتراجم|تراجم/.test(t)&&!/قانون/.test(t))return '010';if(/اقتصاد|سياس/.test(t)&&!/سياسة شرعية|قانون/.test(t))return '011';if(!/قانون|شرع|فقه|قرآن|حديث/.test(t)){if(/إدارة|ريادة|أعمال|قيادة/.test(t))return '012';if(/لغة|لغوي|أدب|بلاغ|شعر|رواي/.test(t)&&!/آداب/.test(t))return '013';if(/تقني|ذكاء اصطناعي|الذكاء الاصطناعي|علوم طبيعية|حاسوب|برمج/.test(t))return '014'}return rdRepoSec(b).slice(0,3)};
+const elSecId=b=>{const c=elCode(b);return c&&EL.books?Object.keys(EL.D).find(k=>EL.D[k].p===EL.books&&EL.D[k].n.trim().startsWith(c))||'':''};
+/* مرتبطٌ بغير «قراءاتي»: فائدة أو مشروع أو مادة */
+let EL_TX={t:0,s:''};
+function elUsed(id){try{if(Date.now()-EL_TX.t>2e4)EL_TX={t:Date.now(),s:JSON.stringify(Object.assign({},PREFS,{rd:null}))+JSON.stringify(S.items)};return EL_TX.s.includes(id)}catch(e){return true}}
+/* أي النسخ تبقى؟ ما في قسمه من المكتبة أولاً، ثم المرتبطة، ثم الأقدم */
+const elRank=f=>(elIn(f.par,EL.books)&&!elProt(f)?0:elUsed(f.id)?1:elProt(f)?2:3);
+const elKeep=L=>L.slice().sort((a,b)=>elRank(a)-elRank(b)||(a.at<b.at?-1:1))[0];
+const elSame=f=>f&&f.md5?EL.F.filter(x=>x.md5===f.md5&&x.size===f.size):f?[f]:[];
+async function elPatch(id,q,body){const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?fields=id,name,parents'+(q||''),{method:'PATCH',headers:{...dh(),'content-type':'application/json'},body:JSON.stringify(body||{})});return r.ok}
+/* وضع الكتاب في مكانه واسمه: يعيد {id,moved,sec} */
+async function elPlace(b,f){const sec=elSecId(b),nm=rdRepoName(b,0),inn=elIn(f.par,EL.books);if(elProt(f)&&!inn)return {f,st:'prot'};if(!inn&&!sec)return {f,st:'nosec'};
+ const mv=!inn,ren=f.name!==nm;if(!mv&&!ren)return {f,st:'ok'};const ok=await elPatch(f.id,mv?'&addParents='+sec+(f.par?'&removeParents='+f.par:''):'',ren?{name:nm}:{});if(!ok)return {f,st:'err'};if(mv)f.par=sec;f.name=nm;return {f,st:mv?'moved':'named'}}
+/* بعد اختيار ملف لكتاب: يُربط بالنسخة الباقية، وتُوضع في قسمها باسمها، ثم تُعرض الزائدة */
+{const _r=rdRepoFile;rdRepoFile=async function(id,fid){if(!elOn())return _r.apply(this,arguments);try{await elLoad();if(!EL.books)return _r.apply(this,arguments);const b=rdB(id);if(!b)return;let f=EL.F.find(x=>x.id===fid);
+  if(!f){/* ملف مشترك من غيره، أو أُضيف بعد القراءة */const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fid)+'?fields=id,name,size,parents,md5Checksum,sha256Checksum,ownedByMe,createdTime,webViewLink',{headers:dh()});if(!r.ok)return;const j=await r.json();
+   f={id:j.id,name:j.name||'',size:+j.size||0,md5:j.md5Checksum||'',sha:j.sha256Checksum||'',par:(j.parents||[])[0]||'',at:j.createdTime||'',url:j.webViewLink||'',sh:j.ownedByMe===false};if(!f.sh)EL.F.push(f);
+   if(f.sh&&!elSame(f).length){const sec=elSecId(b);if(!sec){toast('الملف مشترك من غيرك. اختر تخصص الكتاب لتُحفظ نسخته في مكتبتك');return}const c=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fid)+'/copy?fields=id,name,size,parents,md5Checksum,webViewLink',{method:'POST',headers:{...dh(),'content-type':'application/json'},body:JSON.stringify({name:rdRepoName(b,0),parents:[sec]})});if(!c.ok)return;const k=await c.json();f={id:k.id,name:k.name,size:+k.size||f.size,md5:k.md5Checksum||f.md5,sha:f.sha,par:sec,at:new Date().toISOString(),url:k.webViewLink||''};EL.F.push(f)}}
+  const L=elSame(f).filter(x=>!x.sh),keep=elKeep(L.length?L:[f]),R=await elPlace(b,keep);if(b.src&&b.src.gid!==keep.id||keep.url){b.src=b.src||{};b.src.gid=keep.id;if(keep.url)b.src.pdf=keep.url;prefsSave()}
+  if(R.st==='moved')toast('📁 صار في مكتبتك: '+elSecOf(keep)+'، باسم «'+keep.name.replace(/\.pdf$/i,'').slice(0,40)+'»');else if(R.st==='nosec')toast('اختر تخصص الكتاب من «عدّل»، ليُنقل ملفه إلى قسمه في مكتبتك');else if(R.st==='err')toast('تعذّر نقل الملف إلى مكتبتك، وبقي في مكانه');
+  RPB.files=null;const X=L.filter(x=>x.id!==keep.id);if(X.length)setTimeout(()=>sheetDup([{k:keep,L:X}],b.t),700)}catch(e){toast('تعذّر ترتيب ملف الكتاب في درايف: '+(e.message||e))}}}
+/* الرفع من الجهاز: إن كان الملف نفسه في درايف رُبط به ولم تُرفع نسخة ثانية */
+const elSha=async bl=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await bl.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
+{const _u=rdRepoUp;rdRepoUp=async function(id,n,blob,quiet){if(n||!blob||!elOn()||rdRepoHas(rdB(id)||{},n))return _u.apply(this,arguments);try{await elLoad();if(EL.books){const C=EL.F.filter(f=>f.size===blob.size);if(C.length){const h=await elSha(blob),m=C.find(f=>f.sha===h);if(m){const b=rdB(id);b.src=b.src||{};b.src.gid=m.id;prefsSave();rdRepoQSet(rdRepoQ().filter(x=>!(x.id===id&&x.n===(n||0))));if(!quiet)toast('✓ الملف محفوظ في درايفك من قبل، فرُبط به ولم تُرفع نسخة ثانية');await rdRepoFile(id,m.id);render();return}}}}catch(e){}
+  const r=await _u.apply(this,arguments);EL.t=0;return r}}
+/* قسم الكتاب من المكتبة بدل المستودع. وما لا تخصص له يبقى في الوارد */
+{const _s=dBooksSec;dBooksSec=async function(b){if(!elOn())return _s.apply(this,arguments);try{await elLoad()}catch(e){return _s.apply(this,arguments)}if(!EL.books)return _s.apply(this,arguments);return elSecId(b)||await dInbox()}}
+{const _a=dBooksSecsAll;dBooksSecsAll=async function(){if(elOn()&&(EL.books||localStorage.getItem('drive_bsec_all')))return;return _a.apply(this,arguments)}}
+/* الوارد داخل المكتبة */
+{const _i=dInbox;dInbox=async function(){if(!elOn())return _i.apply(this,arguments);try{await elLoad()}catch(e){return _i.apply(this,arguments)}if(!EL.lib)return _i.apply(this,arguments);if(!EL.inbox){EL.inbox=await dMkdir(DRV_IN_N,EL.lib);EL.D[EL.inbox]={n:DRV_IN_N,p:EL.lib}}return EL.inbox}}
+/* تصفّح المكتبة من داخل التطبيق */
+{const _l=rpbLoad;rpbLoad=async function(){await dAuth();if(!DRV.full)return _l.apply(this,arguments);if(!EL.rep)EL.rep=await dBooks();await elLoad(RPB.files===null&&RPB.re);RPB.re=0;if(!EL.books)return _l.apply(this,arguments);
+  RPB.files=EL.F.filter(f=>elIn(f.par,EL.books)||f.par===EL.rep||(EL.inbox&&f.par===EL.inbox)).map(f=>({id:f.id,name:f.name,size:f.size,url:f.url,sec:elSecOf(f),isNew:!elIn(f.par,EL.books)}))}}
+{const _r=A.rpb_re;A.rpb_re=function(){RPB.re=1;return _r.apply(this,arguments)}}
+{const _h=rpbHTML;rpbHTML=function(){const h=_h.apply(this,arguments);return h.replace('📚 '+DRV_BOOKS_N,'📚 '+(EL.books?'مكتبتي الإلكترونية':DRV_BOOKS_N)).replace('كل المستودع','كل المكتبة').replace('</small></div>',`</small>${DRV.full?'<button type="button" class="btn g w ndb" data-act="dup_scan">🧹 نسخ الكتب المكررة في درايف</button>':''}</div>`)}}
+{const _o=rpbOpen;rpbOpen=function(id,cb){const r=_o.apply(this,arguments);const h=document.querySelector('#sheet .hd h2');if(h&&h.textContent.includes(DRV_BOOKS_N))h.textContent='📚 مكتبتي الإلكترونية';return r}}
+/* البحث في درايف كله من القائمة المقروءة، بلا فرق بين أ وا وة وه، والنسخ المتطابقة في سطر واحد */
+{const _f=bkfFind;bkfFind=async function(t){try{await elLoad()}catch(e){return _f.apply(this,arguments)}const W=norm(String(t||'').split(/\s[-–—]\s/)[0]).replace(/[^\p{L}\p{N}]+/gu,' ').split(' ').filter(w=>w.length>2).slice(0,5);if(!W.length)return [];const M=EL.F.filter(f=>{const n=norm(f.name);return W.every(w=>n.includes(w))}),O=[];M.forEach(f=>{if(!O.some(x=>x.md5&&x.md5===f.md5))O.push(elKeep(elSame(f)))});return O.slice(0,15).map(f=>({id:f.id,name:f.name,size:f.size,url:f.url,md5:f.md5,sec:'',isNew:false,ext:1,w:elWhere(f),c:elSame(f).length}))}}
+/* ——— مراجعة النسخ الزائدة وحذفها ——— */
+const DUP={G:[],busy:0};
+const dupCn=n=>lpCn(n,'نسخة زائدة','نسختان زائدتان','نسخ زائدة','نسخة زائدة');
+const dupSoft=f=>{const P=elPath(f.par);return P.some(x=>/مكتبة رسالة الدكتوراه/.test(x.n))?'في مكتبة الدكتوراه':P.some(x=>/^أرشيف المعارف/.test(x.n))?'في أرشيف المعارف':''};
+function dupLock(f){const p=elProt(f);return p?'محفوظة في '+p:elUsed(f.id)?'مرتبطة بفائدة أو مشروع في التطبيق':''}
+function dupRow(g,i){return `<div class="card ndg" data-fldx="1"><b>${esc(g.k.name.replace(/\.pdf$/i,''))}</b><small class="ndk">✓ تبقى: ${esc(elWhere(g.k))} · ${rdMB(g.k.size)}</small>${g.L.map((f,j)=>{const l=dupLock(f);return `<label class="ndr ${l?'lk':''}"><input type="checkbox" data-g="${i}" data-j="${j}" ${l?'disabled':dupSoft(f)?'':'checked'}><span>${esc(f.name.replace(/\.pdf$/i,''))}<small>${esc(elWhere(f))}${l||dupSoft(f)?' · '+(l||dupSoft(f)):''}</small></span></label>`}).join('')}</div>`}
+const dupSel=()=>[...document.querySelectorAll('#sheet .ndr input:checked:not(:disabled)')].map(x=>({f:DUP.G[+x.dataset.g].L[+x.dataset.j],k:DUP.G[+x.dataset.g].k}));
+function dupBtn(){const b=$('#dup_ok');if(!b)return;const L=dupSel();b.disabled=!L.length;b.textContent=L.length?'🗑 انقل '+lpCn(L.length,'نسخة','نسختين','نسخ','نسخة')+' إلى سلة درايف ('+rdMB(L.reduce((a,x)=>a+x.f.size,0))+')':'لم تحدد شيئاً'}
+function sheetDup(G,t){DUP.G=G.slice(0,150);const n=G.reduce((a,g)=>a+g.L.length,0);openSheet(`<div class="hd"><h2>🧹 نسخ مكررة</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
+ <p class="muted ndp">${t?'وجدت لكتاب «'+esc(t)+'» '+dupCn(n)+' بالمحتوى نفسه.':'وجدت '+dupCn(n)+' في '+lpCn(G.length,'كتاب واحد','كتابين','كتب','كتاباً')+'، بالمحتوى نفسه تماماً.'}${EL.cut?' ملفاتك كثيرة، وهذه نتيجة ما قُرئ منها.':''} ما تحذفه يبقى في سلة درايف 30 يوماً.</p>
+ ${DUP.G.map(dupRow).join('')}${G.length>150?'<p class="muted ndp">هذه أول 150 كتاباً، وتظهر البقية بعد حذفها.</p>':''}<div class="ndf"><button type="button" class="btn w" id="dup_ok" data-act="dup_del"></button></div>`);setTimeout(dupBtn,60)}
+document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('.ndr'))dupBtn()});
+Object.assign(A,{
+ dup_scan:async(d,el)=>{if(DUP.busy)return;DUP.busy=1;const o=el&&el.textContent;if(el)el.textContent='… يقارن ملفاتك';try{await dAuth();if(!DRV.full){toast('يحتاج إلى إذن درايف الكامل');return}await elLoad(true);const M={};EL.F.forEach(f=>{if(f.md5)(M[f.md5+f.size]=M[f.md5+f.size]||[]).push(f)});
+   const G=Object.values(M).filter(L=>L.length>1).map(L=>{const k=elKeep(L);return {k,L:L.filter(x=>x.id!==k.id)}}).filter(g=>g.L.some(f=>!dupLock(f))).sort((a,b)=>b.k.size*b.L.length-a.k.size*a.L.length);
+   if(!G.length){toast('✓ لا نسخ مكررة يمكن حذفها في درايفك');return}sheetDup(G)}catch(e){toast('تعذّر الفحص: '+(e.message||e))}finally{DUP.busy=0;if(el&&el.isConnected)el.textContent=o}},
+ dup_del:async(d,el)=>{const L=dupSel();if(!L.length||DUP.busy)return;if(!confirm('نقل '+lpCn(L.length,'نسخة','نسختين','نسخ','نسخة')+' إلى سلة درايف؟ تبقى نسخة واحدة من كل كتاب، والمحذوف يُسترجع خلال 30 يوماً.'))return;DUP.busy=1;let ok=0;
+  for(const {f,k} of L){el.disabled=true;el.textContent='… '+(ok+1)+' من '+L.length;try{if(f.id!==k.id&&await elPatch(f.id,'',{trashed:true})){ok++;EL.F=EL.F.filter(x=>x.id!==f.id);rdSt().b.forEach(b=>{if(b.src&&b.src.gid===f.id){b.src.gid=k.id;if(k.url)b.src.pdf=k.url}(b.vols||[]).forEach(v=>{if(v&&v.gid===f.id)v.gid=k.id})})}}catch(e){}}
+  DUP.busy=0;prefsSave();RPB.files=null;closeSheet();render();toast(ok===L.length?'🧹 بقيت نسخة واحدة، ونُقل الزائد إلى سلة درايف ('+ok+')':'نُقل '+ok+' من '+L.length+'، وتعذّر الباقي')}});
+/* النصوص التي تذكر المستودع */
+{const bv=rdBookView;rdBookView=function(){return bv.apply(this,arguments).replace('احفظ نسخته في المستودع','احفظ نسخته في مكتبتك').replace('الرفع إلى «'+DRV_BOOKS_N+'»','الرفع إلى مكتبتك')}}
+try{HLP.rdadd.v=7;HLP.rdadd.steps[2]=['الملف','«📄 أضف كتاب PDF ← من Google Drive» يعرض مكتبتك الإلكترونية داخل التطبيق، ويبحث في درايف كله. والكتاب الجديد ضعه في «'+DRV_IN_N+'» داخل المكتبة، فينقله التطبيق إلى قسمه من المكتبة ويسمّيه «العنوان - المؤلف». أو أضفه من جهازك.'];
+ HLP.rdadd.hidden=HLP.rdadd.hidden.filter(x=>!/مستودع/.test(x)).concat(['لكل كتاب نسخة واحدة في درايف، مكانها قسمه في مكتبتك الإلكترونية. فإن وُجدت له نسخ أخرى بالمحتوى نفسه عرضها عليك لتحذفها.','«🧹 نسخ الكتب المكررة» أسفل نافذة المكتبة يفحص درايف كله. ولا يمس مجلد الكندل ولا مكتبة التشريعات.','تخصص الكتاب يحدد قسمه في المكتبة، فاختره قبل إضافة الملف.']);
+ HLP.rdbook.v=6;HLP.rdbook.hidden=HLP.rdbook.hidden.filter(x=>!/مستودع/.test(x));HLP.rdbook.hidden.unshift('ملف الكتاب ينزل على كل جهاز مرة واحدة، وأصله في مكتبتك الإلكترونية على درايف. وموضعك وتظليلك يظهران على أجهزتك كلها.');HLP.rdbook.warn=HLP.rdbook.warn.map(x=>x.replace('«احفظ نسخته في المستودع»','«احفظ نسخته في مكتبتك»'));
+ HLP.reading.v=5;HLP.reading.hidden=HLP.reading.hidden.map(x=>/مستودع كتب PDF/.test(x)?'كتبك في درايف مكانها واحد: «'+EL_N+'» بأقسامها، وفيها «'+DRV_IN_N+'» للجديد قبل توزيعه. ومجلد «'+DRV_ROOT_N+'» فيه ملفات المشروع والنسخ الاحتياطية.':x)}catch(e){}
+/* ——— لسان «الأقسام» فوق الشريط (اختيار يحيى أ، 28 ديسمبر 2026): وصول ثانٍ إلى الأقسام، بنقرة أو بسحبة للأعلى على الشريط ——— */
+const SX_ON=()=>({lib:'المكتبة',map:'المكتبة',libd:'المكتبة',fin:'الإدارة المالية',uni:'الدراسة الجامعية',learn:'التعلّم الذاتي',review:'التعلّم الذاتي',spr:'الروحانية',grow:'النمو الشخصي',studio:sdIsCont()?'المحتوى والنشر':'صناعة المعرفة'})[S.tab]||'';
+function sheetSecs(){const on=SX_ON();openSheet(`<div class="hd"><h2>الأقسام</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div><div class="sxg">${MENU.filter(g=>g[0]!=='أدوات سريعة').map(([n])=>`<button type="button" class="sxi ${n===on?'on':''}" data-act="sx_go" data-g="${esc(n)}"><span class="sxe">${MENU_IC[n]||''}</span><b>${esc(n)}</b></button>`).join('')}<button type="button" class="sxi" data-act="sx_go" data-g="set"><span class="sxe">⚙️</span><b>الإعدادات</b></button></div>`)}
+Object.assign(A,{sx_open:()=>sheetSecs(),sx_go:d=>{closeSheet();if(d.g==='set'){setTimeout(()=>sheetSettings(),320);return}const g=MENU.find(x=>x[0]===d.g);if(!g)return;const f=g[1][0];A.drw_go({k:f[0],v:f[1]});window.scrollTo(0,0)}});
+function sxTab(){const t=document.querySelector('.tabs');if(!t||t.querySelector('.sxt'))return;const b=document.createElement('button');b.type='button';b.className='sxt';b.dataset.act='sx_open';b.innerHTML='<i></i>الأقسام';b.setAttribute('aria-label','افتح الأقسام');t.appendChild(b);
+ let y0=null;t.addEventListener('touchstart',e=>{y0=e.touches.length===1?e.touches[0].clientY:null},{passive:true});t.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(dy<-28&&!$('#sheet').classList.contains('on'))sheetSecs()},{passive:true})}
+{const _c=chrome;chrome=function(){const r=_c.apply(this,arguments);try{sxTab()}catch(e){}return r}}
+/* ——— توزيع الكتب على أقسام المكتبة (طلب يحيى، 28 ديسمبر 2026): «اجمع الكتب كلها في هذه المكتبة ووزعها» ———
+   الخطة ملف JSON في درايف داخل المكتبة، تُعدّها دردشة العمل، ولا شيء منها في المستودع العام. والتطبيق ينفّذ ما يوافق عليه يحيى وحده، لأن إذنه كامل.
+   الخطة: {v,id,G:[أسماء المصادر],S:{رمز:[معرّف المجلد,اسمه]},R:[[معرّف الملف,رمز القسم,الاسم الجديد أو '',رقم المصدر]]}.
+   المصدر المسبوق بـ«؟» غير محدد أول مرة، والمسبوق بـ«↪» مجلد مشروع آخر: يُترك فيه اختصار درايف للكتاب، فيبقى المشروع كما هو والملف واحد في المكتبة.
+   قبل النقل يُحفظ سجل بالمكان والاسم السابقين، فيمكن التراجع. وما له نسخة مطابقة في المكتبة لا يُنقل، بل يُترك لـ«النسخ المكررة». */
+const PLN={d:null,busy:0,stop:0,log:null};
+const PLN_N='خطة توزيع الكتب.json',PLN_LOG='سجل توزيع الكتب.json';
+const plnGet=async id=>{const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media',{headers:dh()});if(!r.ok)throw new Error('درايف '+r.status);return r.json()};
+async function plnLoad(){PLN.d=null;if(!elOn()||!EL.lib)return;const L=await dFind("name='"+PLN_N+"' and '"+EL.lib+"' in parents and trashed=false");if(!L.length)return;PLN.d=await plnGet(L[0].id);const O=await dFind("name='"+PLN_LOG+"' and '"+EL.lib+"' in parents and trashed=false");PLN.log=O[0]||null}
+/* ما بقي للنقل: موجود، وليس في مكانه، ولا محمياً */
+function plnRows(){const M=new Map(EL.F.map(f=>[f.id,f]));return ((PLN.d||{}).R||[]).map(r=>({r,f:M.get(r[0]),to:((PLN.d.S||{})[r[1]]||[])[0]})).filter(x=>x.f&&x.to&&!elProt(x.f)&&!elIn(x.f.par,EL.books))}
+async function plnBtn(){const w=$('#rpb');if(!w||!DRV.full)return;try{await elLoad();await plnLoad()}catch(e){return}const n=PLN.d?plnRows().length:0,o=$('#pln_b');if(o)o.remove();if(!n&&!PLN.log)return;if($('#rpb'))$('#rpb').insertAdjacentHTML('beforeend',`<div id="pln_b">${n?`<button type="button" class="btn w ndb" data-act="pln_open">📦 وزّع كتبك على أقسام المكتبة (${n})</button>`:''}</div>`)}
+{const _o=rpbOpen;rpbOpen=function(id,cb){const r=_o.apply(this,arguments);if(!cb)Promise.resolve(r).then(plnBtn);return r}}
+function sheetPln(){const L=plnRows(),B={};L.forEach(x=>{(B[x.r[3]]=B[x.r[3]]||[]).push(x)});
+ openSheet(`<div class="hd"><h2>📦 توزيع الكتب</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
+ <p class="muted ndp">${lpCn(L.length,'كتاب واحد','كتابان','كتب','كتاباً')} خارج أقسام مكتبتك. اختر ما تريد نقله، وافتح أي مجموعة لترى قسم كل كتاب. يمكنك التراجع بعد النقل.</p>
+ ${Object.keys(B).map(k=>`<div class="card ndg" data-fldx="1"><label class="ndr bp0"><input type="checkbox" class="bpc" data-k="${k}" ${/^؟/.test(plnG(k))?'':'checked'}><span><b>${esc(plnGn(k))}</b><small>${lpCn(B[k].length,'كتاب واحد','كتابان','كتب','كتاباً')}${plnSc(k)?' · يبقى لكل كتاب اختصار في مكانه هنا':''}</small></span></label><details class="bpd"><summary>الكتب وأقسامها</summary>${B[k].slice(0,300).map(x=>`<div class="bpi"><b>${esc((x.r[2]||x.f.name).replace(/\.pdf$/i,''))}</b><small>← ${esc(PLN.d.S[x.r[1]][1])}</small></div>`).join('')}</details></div>`).join('')}
+ ${PLN.log?'<button type="button" class="lnk" data-act="pln_undo">↩ تراجع عن آخر توزيع</button>':''}<div class="ndf"><button type="button" class="btn w" id="pln_go" data-act="pln_go"></button></div>`);plnCount()}
+const plnSel=()=>{const K=new Set([...document.querySelectorAll('.bpc:checked')].map(x=>x.dataset.k));return plnRows().filter(x=>K.has(String(x.r[3])))};
+function plnCount(){const b=$('#pln_go');if(!b||PLN.busy)return;const n=plnSel().length;b.disabled=!n;b.textContent=n?'انقل '+lpCn(n,'كتاباً واحداً','كتابين','كتب','كتاباً')+' إلى أقسامها':'لم تحدد شيئاً'}
+document.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('bpc'))plnCount()});
+const plnG=k=>String(((PLN.d||{}).G||[])[k]||''),plnGn=k=>plnG(k).replace(/^[؟↪\s]+/,''),plnSc=k=>/^[؟\s]*↪/.test(plnG(k));
+/* اختصار في المكان القديم */
+async function plnShort(id,name,par){for(let i=0;i<3;i++){const r=await fetch('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{...dh(),'content-type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.shortcut',parents:[par],shortcutDetails:{targetId:id}})});if(r.ok)return true;if(r.status===401)return false;await plnWait(800*(i+1))}return false}
+const plnWait=ms=>new Promise(r=>setTimeout(r,ms));
+async function plnPatch(id,q,body){for(let i=0;i<4;i++){if(!dReady())return 'auth';const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?fields=id'+q,{method:'PATCH',headers:{...dh(),'content-type':'application/json'},body:JSON.stringify(body)});if(r.ok)return 'ok';if(r.status===401){DRV.tok=null;return 'auth'}if(r.status===403||r.status===429||r.status>=500){await plnWait(900*(i+1)*(i+1));continue}return 'err'}return 'err'}
+async function plnSaveLog(L){const bl=new Blob([JSON.stringify({at:new Date().toISOString(),id:(PLN.d||{}).id||'',L})],{type:'application/json'});if(PLN.log)await plnPatch(PLN.log.id,'',{name:'سجل توزيع الكتب - سابق '+ymd(Date.now())+' '+uid()+'.json'});PLN.log=await dUpload(bl,PLN_LOG,EL.lib)}
+/* أربعة ملفات معاً، ويتوقف عند انتهاء الجلسة أو الخروج، ثم يكمل من حيث توقف */
+async function plnRun(J,fn,lab){let i=0,ok=0,bad=0,auth=0;const T=()=>{const b=$('#pln_go');if(b)b.textContent=lab+' '+(ok+bad)+' من '+J.length+' · اضغط للإيقاف'};const W=async()=>{while(i<J.length&&!PLN.stop&&!auth){const x=J[i++],r=await fn(x);if(r==='auth'){auth=1;break}if(r==='ok')ok++;else bad++;T()}};await Promise.all([W(),W(),W(),W()]);return {ok,bad,auth,left:J.length-ok-bad}}
+Object.assign(A,{pln_open:()=>sheetPln(),
+ pln_go:async()=>{if(PLN.busy){PLN.stop=1;return}let J=plnSel();if(!J.length)return;const H=new Set(EL.F.filter(f=>elIn(f.par,EL.books)&&f.md5).map(f=>f.md5+f.size));let dp=0;J=J.filter(x=>{const k=x.f.md5+x.f.size;if(x.f.md5&&H.has(k)){dp++;return false}H.add(k);return true});
+  if(!J.length){toast('كل ما حددته له نسخة مطابقة في مكتبتك. راجعه من «النسخ المكررة»');return}
+  if(!confirm('نقل '+lpCn(J.length,'كتاب واحد','كتابين','كتب','كتاباً')+' إلى أقسام المكتبة؟'+(dp?' ولن تُنقل '+lpCn(dp,'نسخة','نسختان','نسخ','نسخة')+' لها مطابق في المكتبة.':'')))return;
+  let sf=0;PLN.busy=1;PLN.stop=0;try{await plnSaveLog(J.map(x=>[x.f.id,x.f.par,x.f.name,x.to]))}catch(e){PLN.busy=0;toast('تعذّر حفظ سجل التراجع، فلم يُنقل شيء: '+(e.message||e));plnCount();return}
+  const R=await plnRun(J,async x=>{const nm=x.r[2]&&x.r[2]!==x.f.name?{name:x.r[2]}:{},s=await plnPatch(x.f.id,'&addParents='+x.to+(x.f.par?'&removeParents='+x.f.par:''),nm);if(s==='ok'){if(plnSc(x.r[3])&&x.f.par&&!await plnShort(x.f.id,x.f.name,x.f.par))sf++;x.f.par=x.to;if(nm.name)x.f.name=nm.name}return s},'نُقل');
+  PLN.busy=0;RPB.files=null;if($('#pln_go'))sheetPln();toast(R.auth?'انتهت جلسة درايف بعد نقل '+R.ok+'. افتح الصفحة ثانية وأكمل':R.left?'توقف النقل بعد '+R.ok+'، ويكمل متى شئت':'📦 نُقل '+lpCn(R.ok,'كتاب واحد','كتابان','كتب','كتاباً')+' إلى أقسامها'+(R.bad?'، وتعذّر '+R.bad:'')+(sf?'، وتعذّر إنشاء '+sf+' من الاختصارات':'')+(dp?'. وبقيت '+dp+' نسخة مكررة للمراجعة':''))},
+ pln_undo:async()=>{if(PLN.busy||!PLN.log)return;if(!confirm('إعادة كتب آخر توزيع إلى أماكنها وأسمائها السابقة؟'))return;PLN.busy=1;PLN.stop=0;let D;try{D=await plnGet(PLN.log.id)}catch(e){PLN.busy=0;toast('تعذّر فتح السجل');return}const M=new Map(EL.F.map(f=>[f.id,f])),J=(D.L||[]).filter(x=>{const f=M.get(x[0]);return f&&f.par===x[3]});
+  const R=await plnRun(J,async x=>{const f=M.get(x[0]),s=await plnPatch(x[0],'&addParents='+x[1]+'&removeParents='+x[3],{name:x[2]});if(s==='ok'){f.par=x[1];f.name=x[2];try{for(const c of await dFind("shortcutDetails.targetId='"+x[0]+"' and '"+x[1]+"' in parents and trashed=false"))await plnPatch(c.id,'',{trashed:true})}catch(e){}}return s},'أُعيد');PLN.busy=0;RPB.files=null;if($('#pln_go'))sheetPln();toast('↩ أُعيد '+R.ok+(R.left||R.bad?' من '+J.length:'')+' إلى مكانه')}});

@@ -4,7 +4,7 @@ let SHLOCK=null;function bgLock(){if(SHLOCK===null)SHLOCK=window.scrollY||0}
 function bgUnlock(){if(SHLOCK===null)return;const y=SHLOCK;SHLOCK=null;if(Math.abs((window.scrollY||0)-y)>1)window.scrollTo(0,y);setTimeout(()=>{if(typeof vpFix==='function'&&!document.documentElement.classList.contains('shon'))vpFix()},330)}
 function openSheet(html){document.documentElement.classList.add('shon');bgLock();$('#sheet').innerHTML='<div class="grab"></div>'+html;{const x=$('#sheet .hd [data-act=close]');if(x&&!x.previousElementSibling?.classList?.contains('hb')){const b=document.createElement('button');b.className='ib hb';b.dataset.act='go_home';b.setAttribute('aria-label','الرئيسية');b.title='الرئيسية';b.innerHTML=ic('home');x.parentNode.insertBefore(b,x);const w=document.createElement('span');w.className='hdb';x.parentNode.insertBefore(w,b);w.appendChild(b);w.appendChild(x)}}$('#ov').classList.add('on');requestAnimationFrame(()=>$('#sheet').classList.add('on'))}
 function closeSheet(){document.documentElement.classList.remove('shon');bgUnlock();if(S.pendR){S.pendR=false;setTimeout(()=>{if(!$('#sheet').classList.contains('on'))render()},350)}if(capNew.length&&sb){sb.storage.from('media').remove(capNew);capMedia=capMedia.filter(m=>!capNew.includes(m.p));capNew=[]}$('#sheet').classList.remove('on');$('#ov').classList.remove('on')}
-$('#ov').onclick=closeSheet;
+$('#ov').onclick=()=>closeSheet();
 /* ---------- المحرّر المنسّق (v1.88): تنسيق تلقائي + شريط أدوات، ويُحفظ نصاً نظيفاً ---------- */
 const MD_C={red:'#DC2626',blue:'#2563EB',green:'#16A34A',orange:'#EA580C',purple:'#7C3AED',gold:'#B8860B'};
 const MD_HL={y:'#FEF08A',g:'#BBF7D0',p:'#FBCFE8',b:'#BFDBFE'};

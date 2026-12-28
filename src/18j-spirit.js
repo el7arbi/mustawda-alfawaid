@@ -42,8 +42,8 @@ function tsbPaint(){const x=TSB_CUR;if(!x)return;const c=tsbCount(x),g=tsbGoal(x
  const b=$('#ts_tap');if(b)b.setAttribute('aria-label','سبّح، العدد '+c)}
 function tsbSync(x){if(!x.sp)return;const L=grLog();L.s[x.sp]=tsbCount(x);grSave()}
 function tsbInc(d){const x=TSB_CUR;if(!x)return;const D=tsbDay(),g=tsbGoal(x),was=g&&tsbCount(x)>=g,p0=tsbPhase(x,tsbCount(x));D[x.id]=Math.max(0,(+D[x.id]||0)+d);tsbPaint();
- if(d>0){tsClick();const b=$('#ts_tap');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
-  const p1=tsbPhase(x,tsbCount(x));if(p0&&p1&&p1.i!==p0.i){try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}const l=$('#ts_live');if(l)l.textContent='انتقل إلى: '+p1.z}}
+ if(d>0){const c=tsbCount(x),p1=tsbPhase(x,c),fin=g&&c>=g&&!was,sw=p0&&p1&&p1.i!==p0.i,h=c%33===0||sw;tsClick(h||fin);const b=$('#ts_tap');if(b){b.classList.remove('pulse','big');void b.offsetWidth;b.classList.add('pulse');if(h||fin)b.classList.add('big')}vb(fin?'e':h?'h':'t');
+  if(sw){const l=$('#ts_live');if(l)l.textContent='انتقل إلى: '+p1.z}}
  const now=g&&tsbCount(x)>=g;if(now&&!was){const l=$('#ts_live');if(l)l.textContent='✓ أتممت، تقبّل الله. ولك أن تزيد';toast('✓ أتممت '+x.t+(x.sp?' — سُجّل في قُرباتك':''))}
  tsbSync(x);clearTimeout(TSB_SV);TSB_SV=setTimeout(()=>prefsSave(),1200)}
 function tsbCard(){const T=tsbSt(),D=tsbDay(),x=tsbGet(T.last),done=Object.keys(D).filter(k=>D[k]>0).length;
