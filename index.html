@@ -2321,6 +2321,8 @@ html.wide .sxt{position:absolute;top:14px;right:7px;left:7px;height:44px;padding
 .fgtq.hub{border-color:color-mix(in srgb,var(--ok) 60%,transparent);background:color-mix(in srgb,var(--ok) 12%,var(--surface))}.fgmt{margin-top:10px;padding:8px 10px;border-radius:12px;text-align:center;border:2px dashed color-mix(in srgb,var(--ok) 55%,transparent);font-size:13.5px}
 .fgchip{display:inline-block;margin-bottom:8px;padding:2px 10px;border-radius:20px;font-size:12px;color:var(--muted);border:1px solid var(--line)}.fgth{display:flex;flex-direction:column;align-items:center;justify-content:center}.fgth span{font-size:24px}.fgth small{font-size:10.5px}
 html[data-skin=ed] :is(.fig,.fgh,.fgn,.fgr,.fgop,.fgop span,.fgse span,.fgsq b,.fgmr.h b,.fgmr em,.fgtq,.fgmt,.fgyn){border-radius:0}
+/* منجزات المشاريع */
+.pdp{border-top:1px dashed var(--line);padding:4px 0}.pdp:first-of-type{border-top:0}.pdp summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;cursor:pointer;list-style:none}.pdp summary::-webkit-details-marker{display:none}.pdp summary b{font-size:14.5px}.pdp summary>span{color:var(--muted);font-size:12.5px;white-space:nowrap}.pdp summary>span::after{content:'⌄';display:inline-block;margin-inline-start:7px;transition:transform .2s}.pdp[open] summary>span::after{transform:rotate(180deg)}.pdr{display:flex;align-items:baseline;gap:9px;width:100%;min-height:40px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;font-size:14px;line-height:1.65;text-align:start;cursor:pointer}.pdr>i{font-style:normal;color:var(--ok,#1f9d6b);font-weight:700}.pdr>span{flex:1;min-width:0}.pdr small{color:var(--muted);font-size:12px;white-space:nowrap}.pdm{padding:8px 0}
 .prrc{display:flex;align-items:center;justify-content:space-between;gap:12px}.prrc small{display:block}.prsw{flex:none;width:50px;height:30px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 14%,transparent);position:relative;cursor:pointer;padding:0}.prsw i{position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:inset-inline-start .15s}.prsw.on{background:var(--ok)}.prsw.on i{inset-inline-start:23px}
 </style>
 </head>
@@ -5003,8 +5005,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.07';
+const APP_VER='3.08';
 const CHLOG=[
+['3.08','29 ديسمبر 2026','منجزات مشاريعك في النمو الشخصي',['🏆 بطاقة «منجزات مشاريعي» في لوحة النمو الشخصي: المهام التي أنجزتها في كل مشروع بتاريخها، والمس أي منجز لفتحه.','«قد يكون ملف كتابك» صار يطابق كلمات العنوان كاملة، فلا يقترح كتاباً آخر ولا ملفاً فارغاً.']],
 ['3.07','28 ديسمبر 2026','مخططات داخل الفوائد، وتسجيل الصلوات مع دخول وقتها',['📊 الفائدة تحمل مخططاً توضيحياً يُرسم بألوان المظهر، ويظهر في أعلاها، وبعد كشف الجواب في بطاقات المراجعة.','🕌 كل صلاة تُسجَّل وحدها عند دخول وقتها، ويُستدرك ما فات تسجيله حين لا تفتح التطبيق. المس الصلاة لإلغاء تسجيلها. ويُطفأ من ترس بطاقة الصلاة.','«🧹 نسخ الكتب المكررة» يعرض الكتب والأبحاث وحدها، ويترك ملفات العمل، وكل مجلد في اسمه «لا تُحذف».','سجلات النقل والحذف في مجلد التطبيق، لا في واجهة المكتبة. ويقبل التطبيق أن تكون الأقسام في واجهة المكتبة مباشرة.']],
 ['3.06','28 ديسمبر 2026','نسخة واحدة لكل كتاب، واختصار مكان نسخ المشاريع',['«🧹 نسخ الكتب المكررة»: ما يُحذف من مجلد مشروع أو دراسة يحل محله اختصار يفتح النسخة الباقية. والنسخ السائبة تُحذف وحدها.','الدورات بملفاتها ونسخة ملفات التطبيق لا تُمس.','قبل الحذف يُحفظ سجل في مكتبتك بما حُذف ومكانه، والمحذوف يبقى في سلة درايف 30 يوماً.']],
 ['3.05','28 ديسمبر 2026','مكتبتك الإلكترونية: الأبحاث والدورات والمقاطع في أقسامها',['«📦 وزّع كتبك» صار ينقل داخل المكتبة أيضاً: الأبحاث والمجلات إلى مجلد خاص بها في كل قسم.','ينقل كذلك مقاطع الفيديو والصوت، والدورات كاملة بمجلداتها.','عند حذف نسخة مكررة من «أرشيف المعارف» أو مكتبة الدكتوراه يبقى مكانها اختصار للنسخة الباقية، فلا يتأثر المشروع.']],
@@ -16427,7 +16430,9 @@ const elSha=async bl=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',aw
 {const _h=rpbHTML;rpbHTML=function(){const h=_h.apply(this,arguments);return h.replace('📚 '+DRV_BOOKS_N,'📚 '+(EL.books?'مكتبتي الإلكترونية':DRV_BOOKS_N)).replace('كل المستودع','كل المكتبة').replace('</small></div>',`</small>${DRV.full?'<button type="button" class="btn g w ndb" data-act="dup_scan">🧹 نسخ الكتب المكررة في درايف</button>':''}</div>`)}}
 {const _o=rpbOpen;rpbOpen=function(id,cb){const r=_o.apply(this,arguments);const h=document.querySelector('#sheet .hd h2');if(h&&h.textContent.includes(DRV_BOOKS_N))h.textContent='📚 مكتبتي الإلكترونية';return r}}
 /* البحث في درايف كله من القائمة المقروءة، بلا فرق بين أ وا وة وه، والنسخ المتطابقة في سطر واحد */
-{const _f=bkfFind;bkfFind=async function(t){try{await elLoad()}catch(e){return _f.apply(this,arguments)}const W=norm(String(t||'').split(/\s[-–—]\s/)[0]).replace(/[^\p{L}\p{N}]+/gu,' ').split(' ').filter(w=>w.length>2).slice(0,5);if(!W.length)return [];const M=EL.F.filter(f=>{const n=norm(f.name);return W.every(w=>n.includes(w))}),O=[];M.forEach(f=>{if(!O.some(x=>x.md5&&x.md5===f.md5))O.push(elKeep(elSame(f)))});return O.slice(0,15).map(f=>({id:f.id,name:f.name,size:f.size,url:f.url,md5:f.md5,sec:'',isNew:false,ext:1,w:elWhere(f),c:elSame(f).length}))}}
+{const _f=bkfFind;bkfFind=async function(t){try{await elLoad()}catch(e){return _f.apply(this,arguments)}const W=norm(String(t||'').split(/\s[-–—]\s/)[0]).replace(/[^\p{L}\p{N}]+/gu,' ').split(' ').filter(w=>w.length>2).slice(0,5);if(!W.length)return [];const st=w=>w.replace(/^ال(?=..)/,''),M=EL.F.filter(f=>{if(f.size&&f.size<2048)return false;const n=norm(f.name);if(BKF.q)return W.every(w=>n.includes(w));
+ /* الاقتراح من العنوان: كل كلمة بكلمة كاملة، ولا تُحسب كلمة الملف مرتين (وإلا طابق «عسر القراءة» كتاب «قراءة القراءة») */
+ const T=n.replace(/[^\p{L}\p{N}]+/gu,' ').split(' ').map(st);return W.every(w=>{const k=T.indexOf(st(w));if(k<0)return false;T.splice(k,1);return true})}),O=[];M.forEach(f=>{if(!O.some(x=>x.md5&&x.md5===f.md5))O.push(elKeep(elSame(f)))});return O.slice(0,15).map(f=>({id:f.id,name:f.name,size:f.size,url:f.url,md5:f.md5,sec:'',isNew:false,ext:1,w:elWhere(f),c:elSame(f).length}))}}
 /* ——— مراجعة النسخ الزائدة وحذفها ——— */
 const DUP={G:[],busy:0};
 const dupCn=n=>lpCn(n,'نسخة زائدة','نسختان زائدتان','نسخ زائدة','نسخة زائدة');
@@ -16548,5 +16553,19 @@ Object.assign(A,{pr_rec:()=>{const C=grSt().cfg,on=!prRecOn();C.prRec=on?1:0;if(
 /* عند الفتح والعودة إلى التطبيق وكل دقيقة. والرسم قبل العرض حتى تظهر الصلاة مسجّلة فوراً */
 {const _r=render;render=function(){try{prRec()}catch(e){}return _r.apply(this,arguments)}}
 setInterval(()=>{try{if(document.visibilityState==='visible'&&prRec()&&!document.querySelector('#sheet.on')&&['home','spr','grow'].includes(S.tab))render()}catch(e){}},60e3);
+/* ——— منجزات المشاريع في «النمو الشخصي» (طلب يحيى 27 ديسمبر 2026، واختياره أ) ———
+   المصدر: المهام المنجزة في «المهام» التي عليها وسم مشروع. أول وسم هو اسم المشروع. لا يكتب هذا الملف شيئاً في البيانات، ولا يدخل في نسبة اليوم. */
+const pdTag=i=>String(i.tags||'').split(/[,،]/)[0].replace(/^#/,'').trim();
+function pdList(){const M={};S.items.forEach(i=>{if(natOf(i)!=='task'||!i.task||i.task.st!=='done'||!i.task.doneAt||isVault(i))return;const t=pdTag(i);if(!t)return;(M[t]=M[t]||[]).push(i)});
+ return Object.entries(M).map(([n,L])=>({n,L:L.sort((a,b)=>b.task.doneAt-a.task.doneAt)})).sort((a,b)=>b.L[0].task.doneAt-a.L[0].task.doneAt)}
+const pdN=n=>lpCn(n,'منجز واحد','منجزان','منجزات','منجزاً');
+/* العنوان بلا اسم المشروع المكرر في أوله */
+const pdT=(i,n)=>{const t=String(i.title||autoTitle(i.text)||'');return t.startsWith(n+':')?t.slice(n.length+1).trim():t};
+const pdDay=t=>new Date(t).toLocaleDateString('ar-AE',{day:'numeric',month:'long'});
+function pdCard(){const P=pdList();if(!P.length)return '';const now=Date.now(),wk=P.reduce((a,p)=>a+p.L.filter(i=>now-i.task.doneAt<7*DAY).length,0),all=P.reduce((a,p)=>a+p.L.length,0);
+ return `<div class="card pdcd" data-sdfk="grow:pd" data-sdfd="1" data-sdfs="${wk?pdN(wk)+' في آخر 7 أيام':pdN(all)}"><div class="grct"><b>🏆 منجزات مشاريعي</b></div>
+ ${P.map((p,k)=>`<details class="pdp" ${k?'':'open'}><summary><b>${esc(p.n)}</b><span>${pdN(p.L.length)}</span></summary>${p.L.slice(0,S.pdAll===p.n?200:4).map(i=>`<button type="button" class="pdr" data-act="open" data-id="${esc(i.id)}"><i>✓</i><span>${esc(pdT(i,p.n))}</span><small>${esc(pdDay(i.task.doneAt))}</small></button>`).join('')}${p.L.length>4&&S.pdAll!==p.n?`<button type="button" class="lnk pdm" data-act="pd_all" data-n="${esc(p.n)}">عرض الكل (${p.L.length})</button>`:''}</details>`).join('')}</div>`}
+{const _d=grDash;grDash=function(){const h=_d();let c='';try{c=pdCard()}catch(e){}if(!c)return h;const i=h.indexOf('<div class="card"><div class="grct"><b>🎯 أهدافي</b>');return i<0?h+c:h.slice(0,i)+c+h.slice(i)}}
+Object.assign(A,{pd_all:d=>{S.pdAll=d.n;render()}});
 
 </script></body></html>
