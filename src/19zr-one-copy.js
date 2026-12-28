@@ -1,9 +1,9 @@
 /* ——— نسخة واحدة لكل كتاب (طلب يحيى واختياره أ، 28 ديسمبر 2026) ———
    مكان الكتب واحد: «مكتبة يحيى الحربي الإلكترونية ← مكتبة الكتب ← القسم»، والاسم «العنوان - المؤلف». و«📥 وارد الكتب» داخل المكتبة (طلب يحيى): يوضع فيه الجديد، ثم يُنقل إلى قسمه.
    التطابق ببصمة المحتوى (md5) لا بالاسم. ولا يُحذف شيء إلا بضغطة من يحيى بعد أن يرى القائمة، ويذهب إلى سلة درايف (30 يوماً).
-   لا يُمس: مجلد الكندل، ومكتبة التشريعات (استثناء يحيى)، وما في «مشاريعي في كلود»، وما ارتبط بفائدة أو مشروع في التطبيق. ونسخ مكتبة الدكتوراه وأرشيف المعارف يُترك مكانها اختصار للنسخة الباقية، لأن مشاريع أخرى قد تشير إليها. كل هذا بإذن درايف الكامل، وبدونه تبقى الطريقة السابقة. */
+   لا يُمس: مجلد الكندل، ومكتبة التشريعات (استثناء يحيى)، والدورات بملفاتها، وما في «مشاريعي في كلود» (إلا مجلدات الكتب والمصادر فيها)، وما ارتبط بفائدة أو مشروع في التطبيق. وما يُحذف من مجلد مشروع يُترك مكانه اختصار للنسخة الباقية (قرار يحيى أ)، والسائب وحده (DUP_LOOSE) يُحذف بلا اختصار. كل هذا بإذن درايف الكامل، وبدونه تبقى الطريقة السابقة. */
 const EL_N='مكتبة يحيى الحربي الإلكترونية',EL={t:0,D:{},F:[],lib:'',books:'',inbox:'',rep:'',root:'',p:null};
-const EL_PROT=[[/كندل|kind(le|el)/i,'مجلد الكندل'],[/مكتبة التشريعات/,'مكتبة التشريعات'],[/^مشاريعي في كلود$/,'مشاريعي في كلود']];
+const EL_PROT=[[/كندل|kind(le|el)/i,'مجلد الكندل'],[/مكتبة التشريعات/,'مكتبة التشريعات'],[/^مشاريعي في كلود$/,'مشاريعي في كلود'],[/^\d98 الدورات/,'الدورات'],[/^نسخة الملفات$/,'نسخة ملفات التطبيق']];
 const elOn=()=>!!(DRV.full&&dReady());
 async function elGet(q,fields,max){let L=[],tok='';for(let i=0;i<(max||12);i++){const r=await fetch('https://www.googleapis.com/drive/v3/files?pageSize=1000&fields='+encodeURIComponent('nextPageToken,files('+fields+')')+'&q='+encodeURIComponent(q)+(tok?'&pageToken='+encodeURIComponent(tok):''),{headers:dh()});if(!r.ok)throw new Error('درايف '+r.status);const j=await r.json();L=L.concat(j.files||[]);tok=j.nextPageToken;if(!tok)break}EL.cut=!!tok;return L}
 /* مجلداته كلها وملفات PDF التي يملكها، تُقرأ مرة كل عشر دقائق */
@@ -60,9 +60,13 @@ const elSha=async bl=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',aw
 /* ——— مراجعة النسخ الزائدة وحذفها ——— */
 const DUP={G:[],busy:0};
 const dupCn=n=>lpCn(n,'نسخة زائدة','نسختان زائدتان','نسخ زائدة','نسخة زائدة');
-const dupSoft=f=>{const P=elPath(f.par);return P.some(x=>/مكتبة رسالة الدكتوراه/.test(x.n))?'في مكتبة الدكتوراه':P.some(x=>/^أرشيف المعارف/.test(x.n))?'في أرشيف المعارف':''};
-function dupLock(f){const p=elProt(f);return p?'محفوظة في '+p:elUsed(f.id)?'مرتبطة بفائدة أو مشروع في التطبيق':''}
-function dupRow(g,i){return `<div class="card ndg" data-fldx="1"><b>${esc(g.k.name.replace(/\.pdf$/i,''))}</b><small class="ndk">✓ تبقى: ${esc(elWhere(g.k))} · ${rdMB(g.k.size)}</small>${g.L.map((f,j)=>{const l=dupLock(f);return `<label class="ndr ${l?'lk':''}"><input type="checkbox" data-g="${i}" data-j="${j}" ${l?'disabled':'checked'}><span>${esc(f.name.replace(/\.pdf$/i,''))}<small>${esc(elWhere(f))}${l?' · '+l:dupSoft(f)?' · يبقى مكانها اختصار':''}</small></span></label>`}).join('')}</div>`}
+const DUP_LOOSE=/^[\u200e\u200f\s]*(كتب|مكررات للمراجعة|محفوظ من Chrome|تم الحفظ من تطبيق Google|Outlook)\s*$/;
+/* في مجلد مشروع أو دراسة: يُترك مكانها اختصار. والسائب، وما في المكتبة نفسها، وما بجانب النسخة الباقية: بلا اختصار */
+const dupSoft=(f,k)=>{const P=elPath(f.par).filter(x=>x.id!==EL.root&&!/^(ملفاتي|My Drive)$/.test(x.n));return !!P.length&&!(k&&k.par===f.par)&&!elIn(f.par,EL.lib)&&!elIn(f.par,EL.rep)&&!DUP_LOOSE.test(P[0].n)};
+/* كتب المشروع ومصادره في «مشاريعي في كلود» يحل محلها اختصار إن كان الكتاب في المكتبة، وما سواها يبقى */
+const dupPrj=(f,k)=>!!k&&elIn(k.par,EL.books)&&elProt(f)==='مشاريعي في كلود'&&elPath(f.par).some(x=>/^(\d+ )?(كتب|المصادر)(\s|$)/.test(x.n));
+function dupLock(f,k){const p=elProt(f);return p&&!dupPrj(f,k)?'محفوظة في '+p:elUsed(f.id)?'مرتبطة بفائدة أو مشروع في التطبيق':''}
+function dupRow(g,i){return `<div class="card ndg" data-fldx="1"><b>${esc(g.k.name.replace(/\.pdf$/i,''))}</b><small class="ndk">✓ تبقى: ${esc(elWhere(g.k))} · ${rdMB(g.k.size)}</small>${g.L.map((f,j)=>{const l=dupLock(f,g.k);return `<label class="ndr ${l?'lk':''}"><input type="checkbox" data-g="${i}" data-j="${j}" ${l?'disabled':'checked'}><span>${esc(f.name.replace(/\.pdf$/i,''))}<small>${esc(elWhere(f))}${l?' · '+l:dupSoft(f,g.k)?' · يبقى مكانها اختصار':''}</small></span></label>`}).join('')}</div>`}
 const dupSel=()=>[...document.querySelectorAll('#sheet .ndr input:checked:not(:disabled)')].map(x=>({f:DUP.G[+x.dataset.g].L[+x.dataset.j],k:DUP.G[+x.dataset.g].k}));
 function dupBtn(){const b=$('#dup_ok');if(!b)return;const L=dupSel();b.disabled=!L.length;b.textContent=L.length?'🗑 انقل '+lpCn(L.length,'نسخة','نسختين','نسخ','نسخة')+' إلى سلة درايف ('+rdMB(L.reduce((a,x)=>a+x.f.size,0))+')':'لم تحدد شيئاً'}
 function sheetDup(G,t){DUP.G=G.slice(0,150);const n=G.reduce((a,g)=>a+g.L.length,0);openSheet(`<div class="hd"><h2>🧹 نسخ مكررة</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
@@ -71,10 +75,11 @@ function sheetDup(G,t){DUP.G=G.slice(0,150);const n=G.reduce((a,g)=>a+g.L.length
 document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('.ndr'))dupBtn()});
 Object.assign(A,{
  dup_scan:async(d,el)=>{if(DUP.busy)return;DUP.busy=1;const o=el&&el.textContent;if(el)el.textContent='… يقارن ملفاتك';try{await dAuth();if(!DRV.full){toast('يحتاج إلى إذن درايف الكامل');return}await elLoad(true);const M={};EL.F.forEach(f=>{if(f.md5)(M[f.md5+f.size]=M[f.md5+f.size]||[]).push(f)});
-   const G=Object.values(M).filter(L=>L.length>1).map(L=>{const k=elKeep(L);return {k,L:L.filter(x=>x.id!==k.id)}}).filter(g=>g.L.some(f=>!dupLock(f))).sort((a,b)=>b.k.size*b.L.length-a.k.size*a.L.length);
+   const G=Object.values(M).filter(L=>L.length>1).map(L=>{const k=elKeep(L);return {k,L:L.filter(x=>x.id!==k.id)}}).filter(g=>g.L.some(f=>!dupLock(f,g.k))).sort((a,b)=>b.k.size*b.L.length-a.k.size*a.L.length);
    if(!G.length){toast('✓ لا نسخ مكررة يمكن حذفها في درايفك');return}sheetDup(G)}catch(e){toast('تعذّر الفحص: '+(e.message||e))}finally{DUP.busy=0;if(el&&el.isConnected)el.textContent=o}},
- dup_del:async(d,el)=>{const L=dupSel();if(!L.length||DUP.busy)return;if(!confirm('نقل '+lpCn(L.length,'نسخة','نسختين','نسخ','نسخة')+' إلى سلة درايف؟ تبقى نسخة واحدة من كل كتاب، والمحذوف يُسترجع خلال 30 يوماً.'))return;DUP.busy=1;let ok=0;
-  for(const {f,k} of L){el.disabled=true;el.textContent='… '+(ok+1)+' من '+L.length;try{if(f.id!==k.id&&(!dupSoft(f)||await plnShort(k.id,f.name,f.par))&&await elPatch(f.id,'',{trashed:true})){ok++;EL.F=EL.F.filter(x=>x.id!==f.id);rdSt().b.forEach(b=>{if(b.src&&b.src.gid===f.id){b.src.gid=k.id;if(k.url)b.src.pdf=k.url}(b.vols||[]).forEach(v=>{if(v&&v.gid===f.id)v.gid=k.id})})}}catch(e){}}
+ dup_del:async(d,el)=>{const L=dupSel();if(!L.length||DUP.busy)return;if(!confirm('نقل '+lpCn(L.length,'نسخة','نسختين','نسخ','نسخة')+' إلى سلة درايف؟ تبقى نسخة واحدة من كل كتاب، والمحذوف يُسترجع خلال 30 يوماً.'))return;DUP.busy=1;let ok=0,n=0;el.disabled=true;
+  try{await dUpload(new Blob([JSON.stringify({at:new Date().toISOString(),L:L.map(({f,k})=>[f.id,f.name,f.par,k.id,dupSoft(f,k)?1:0])})],{type:'application/json'}),'سجل النسخ المحذوفة '+ymd(Date.now())+' '+uid()+'.json',EL.lib)}catch(e){DUP.busy=0;dupBtn();toast('تعذّر حفظ سجل الحذف، فلم يُحذف شيء: '+(e.message||e));return}
+  let i=0;const W=async()=>{while(i<L.length&&dReady()){const {f,k}=L[i++];try{if(f.id!==k.id&&(!dupSoft(f,k)||await plnShort(k.id,f.name,f.par))&&await elPatch(f.id,'',{trashed:true})){ok++;EL.F=EL.F.filter(x=>x.id!==f.id);rdSt().b.forEach(b=>{if(b.src&&b.src.gid===f.id){b.src.gid=k.id;if(k.url)b.src.pdf=k.url}(b.vols||[]).forEach(v=>{if(v&&v.gid===f.id)v.gid=k.id})})}}catch(e){}n++;el.textContent='… '+n+' من '+L.length}};await Promise.all([W(),W(),W()]);
   DUP.busy=0;prefsSave();RPB.files=null;closeSheet();render();toast(ok===L.length?'🧹 بقيت نسخة واحدة، ونُقل الزائد إلى سلة درايف ('+ok+')':'نُقل '+ok+' من '+L.length+'، وتعذّر الباقي')}});
 /* النصوص التي تذكر المستودع */
 {const bv=rdBookView;rdBookView=function(){return bv.apply(this,arguments).replace('احفظ نسخته في المستودع','احفظ نسخته في مكتبتك').replace('الرفع إلى «'+DRV_BOOKS_N+'»','الرفع إلى مكتبتك')}}
