@@ -122,8 +122,9 @@ function edAuto(ed){const s=getSelection();if(!s.rangeCount)return;const r=s.get
  if(k==='ul'||k==='chk'){X('insertUnorderedList');if(k==='ul'&&v!=='disc'){const r2=s.rangeCount&&s.getRangeAt(0);const ul=r2&&edUp(r2.startContainer,'UL',ed);if(ul)ul.dataset.b=v}if(k==='chk'){const r2=s.rangeCount&&s.getRangeAt(0);const ul=r2&&edUp(r2.startContainer,'UL',ed);if(ul){ul.classList.add('chk');ul.querySelectorAll(':scope>li').forEach(l=>{if(!l.dataset.c)l.dataset.c='0'})}}}
  else if(k==='ol'){X('insertOrderedList');const r2=s.rangeCount&&s.getRangeAt(0);const ol=r2&&edUp(r2.startContainer,'OL',ed);if(ol)ol.dataset.t=v}else if(k==='q')X('formatBlock','<blockquote>');else X('formatBlock','<h'+(+k[1]+1)+'>')}
 let editId=null,capLinks=new Set(),capIdea=false,capNat='',capNatManual=false,capTask=null;
+let capApp='';
 function sheetCapture(id,pre){
-dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object.assign({},pre||{}));capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;capRef=refHas(e.ref)?Object.assign({},e.ref):{};capNatManual=!!(id||(pre&&pre.nat));if(!id&&pre&&pre.field){dirty.add('c_field');if(pre.notebook)dirty.add('c_notebook')}capNat=id||(pre&&pre.nat)?natOf(e):'';capTask=e.task?Object.assign({},e.task):{st:'todo',due:0,time:false};
+capApp=!id&&pre&&['qalb','sdtip'].includes(pre.source_app)?pre.source_app:'';dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object.assign({},pre||{}));capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;capRef=refHas(e.ref)?Object.assign({},e.ref):{};capNatManual=!!(id||(pre&&pre.nat));if(!id&&pre&&pre.field){dirty.add('c_field');if(pre.notebook)dirty.add('c_notebook')}capNat=id||(pre&&pre.nat)?natOf(e):'';capTask=e.task?Object.assign({},e.task):{st:'todo',due:0,time:false};
  const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
  openSheet(`<div class="hd"><h2>${id?'تعديل الفائدة':'فائدة جديدة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${id||pre?'':`<button type="button" class="btn s w" style="width:100%;margin-bottom:10px" data-act="cam_open">📷 التقاط من كتاب (صورة صفحة)</button><button type="button" class="btn g w" style="width:100%;margin-bottom:10px" data-act="bn_pick">📝 فائدة إلى ملخص كتاب</button>`}
@@ -216,12 +217,12 @@ function saveCapture(lab){
  const nbv=$('#c_notebook').value;const ttlTyped=!!$('#c_title').value.trim();const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),subj:subjNorm($('#c_subj')?$('#c_subj').value:''),form:($('#c_form')||{}).value||'',ref:(()=>{const r=readRef();return refHas(r)?r:null})(),src_state:'',idea:nat==='idea',nat,links:[...capLinks],media:withYT(capMedia,text)};if(nat!=='fw')d.degree='فكرة | خاطرة';else if(MINE_DEG.includes(d.degree))d.degree='تأليفي';if(nat==='task'){d.task=readTask();d.type='أخرى'}const wantCal=nat==='task'&&$('#c_tcal')&&$('#c_tcal').checked&&!$('#c_tcal').disabled;d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
  if(capUp>0){toast('انتظر حتى يكتمل الرفع');return}
  capNew=[];if(capGone.length&&sb){sb.storage.from('media').remove(capGone);capGone=[]}
- vocabAdd(d.field,d.notebook,subjOf(d));let savedId=editId;if(editId)Object.assign(S.items.find(i=>i.id===editId),d);else{const nw=fix(d);S.items.push(nw);savedId=nw.id}
+ vocabAdd(d.field,d.notebook,subjOf(d));let savedId=editId;if(editId)Object.assign(S.items.find(i=>i.id===editId),d);else{const nw=fix(capApp?Object.assign({source_app:capApp},d):d);S.items.push(nw);savedId=nw.id}
  if(!ttlTyped&&S.aiOn&&savedId)setTimeout(()=>ttlOne(savedId),400);
  // روابط ثنائية الاتجاه
  const me=editId||S.items[S.items.length-1].id;
  d.links.forEach(id=>{const o=S.items.find(i=>i.id===id);if(o&&!o.links.includes(me))o.links.push(me)});
- save();closeSheet();const nm=nat==='fw'?'الفائدة':NAT[nat][1];toast(editId?'حُدّثت '+nm:'حُفظت '+nm+' ✓');if(S.tab==='home'||S.tab==='lib'||S.tab==='inbox')render();else{S.tab='lib';render()}
+ save();closeSheet();const nm=nat==='fw'?'الفائدة':NAT[nat][1];toast(editId?'حُدّثت '+nm:'حُفظت '+nm+' ✓');if(S.tab==='spr'){}else if(S.tab==='home'||S.tab==='lib'||S.tab==='inbox')render();else{S.tab='lib';render()}
  const sv=S.items.find(x=>x.id===savedId);
  if(wantCal&&sv)tskCal(sv).then(()=>toast('أُضيفت إلى تقويمك ✓')).catch(e=>toast('تعذّر التقويم: '+e.message));
  if(lab&&sv){sheetItem(savedId);labQuick(savedId)}

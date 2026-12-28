@@ -112,29 +112,29 @@ async function sheetMm(v,m){const D=await mmLoad(),M=mmMs();m=+m||M[0];const o=D
  :fold('🏷️ سبب التسمية',o.name,1)+fold('✨ مكانته وفضله',o.fadl,1)+fold(`📜 الأحاديث الواردة (${o.hd.length})`,o.hd)+fold(`🗓 أهم الأحداث (${o.ev.length})`,[...o.ev,...(o.evn?[o.evn]:[])],0,'ev')}
  <button type="button" class="btn g w" style="margin-top:12px" data-act="mm_open" data-v="${v==='do'?'ab':'do'}" data-m="${m}">${v==='do'?'📖 عن شهر '+esc(o.n):'🤲 أعمال وقربات'}</button>
  <p class="spnote">الشرح بصياغة التطبيق ملخصاً من المصادر المذكورة، ونصوص الأحاديث بين علامتي التنصيص. طوبقت بالمكتبة الشاملة في 28 ديسمبر 2026.</p>`);const e=$('#sheet');if(e)e.scrollTop=0}
-function sheetMs(){const st=msState(),C=msCfg(),off=msOff();
+function msListHTML(){const st=msState(),C=msCfg(),off=msOff();
  const row=(o,dn)=>`<div class="msrow${dn?' dn':''}"><span class="msri">${o.s.ic}</span><span class="msrt"><b>${esc(o.s.n)}</b><small>${esc(msHj(o))} · ${msG(o.start)}${dn?' · '+MS_DNOTE:''}</small></span><span class="msrd">${o.days===0?'اليوم':o.days}</span></div>`;
  const seen=new Set(),L=[...st.act.map(o=>Object.assign({},o,{days:0})),...st.up].filter(o=>!seen.has(o.s.id)&&seen.add(o.s.id));
- openSheet(`<div class="hd"><h2>🌙 مواسم الخيرات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <p class="spnote">المواسم التي ورد فضلها والطاعات فيها، مرتبة بالأقرب. الرقم عدد الأيام الباقية.</p>
+ return `<p class="spnote">المواسم التي ورد فضلها والطاعات فيها، مرتبة بالأقرب. الرقم عدد الأيام الباقية.</p>
  <div class="card">${L.map(o=>row(o)).join('')}</div>
  <details class="c"><summary>مناسبات تُعرض تاريخاً فقط</summary>${st.dates.map(o=>row(o,1)).join('')}</details>
  <div class="card"><b>ضبط التاريخ</b><p class="spnote" style="margin:4px 0 8px">التاريخ بتقويم أم القرى. إذا ثبت دخول الشهر عندك بيوم مختلف فعدّله هنا. اليوم عندك: ${msH(Date.now()).d} ${MS_MN[msH(Date.now()).m]}.</p>
   <div class="easeg msoff">${[[1,'يوم قبل'],[0,'كما هو'],[-1,'يوم بعد']].map(([v,l])=>`<button type="button" class="${off===v?'on':''}" data-act="ms_off" data-v="${v}">${l}</button>`).join('')}</div>
   <label class="pchk" style="margin-top:10px"><input type="checkbox" id="ms_home" ${C.home?'checked':''}> سطر الموسم تحت التاريخ في الرئيسية</label>
-  <label class="pchk"><input type="checkbox" id="ms_push" ${C.push?'checked':''}> تنبيه قبل الموسم بثلاثة أيام وليلة دخوله</label></div>`)}
+  <label class="pchk"><input type="checkbox" id="ms_push" ${C.push?'checked':''}> تنبيه قبل الموسم بثلاثة أيام وليلة دخوله</label></div>`}
+function sheetMs(){openSheet(`<div class="hd"><h2>🌙 مواسم الخيرات</h2><button class="ib" data-act="close">${ic('x')}</button></div>${msListHTML()}`)}
 /* الربط بالتطبيق */
 {const _h=heroHTML;heroHTML=function(){let h=_h.apply(this,arguments);try{const l=msLine();if(l){const i=h.indexOf('<div class="hj">');if(i>=0){const j=h.indexOf('</div>',i)+6;h=h.slice(0,j)+l+h.slice(j)}else{const g=h.indexOf('<div class="gd">');if(g>=0){const j=h.indexOf('</div>',g)+6;h=h.slice(0,j)+l+h.slice(j)}}}}catch(e){}return h}}
 {const _g=grSp;grSp=function(){const h=_g.apply(this,arguments);try{return msCard()+h}catch(e){return h}}}
 {const _p=growPush;growPush=function(out,now){_p.apply(this,arguments);try{if(!msCfg().push)return;const st=msState(now);
  st.up.filter(o=>o.days<=10).forEach(o=>{const yr=o.hy||'';
-  const pre=pushAt(o.start-3*DAY,20);if(o.days>=3&&pre>now-600e3)out.push({k:'c:ms:pre:'+o.s.id+':'+yr,cat:'imp',at:pre,exp:o.start,t:o.s.ic+' '+o.s.n+' بعد ثلاثة أيام',b:'مواسم الخيرات: استعدّ له من الآن',u:'/?go=grow'});
-  const eve=pushAt(o.start-DAY,19);if(eve>now-600e3)out.push({k:'c:ms:eve:'+o.s.id+':'+yr,cat:'imp',at:eve,exp:o.start+DAY,t:o.s.ic+' غداً '+o.s.n,b:(o.s.deeds||[]).slice(0,3).map(x=>x[2]).join(' · '),u:'/?go=grow'})})}catch(e){}}}
+  const pre=pushAt(o.start-3*DAY,20);if(o.days>=3&&pre>now-600e3)out.push({k:'c:ms:pre:'+o.s.id+':'+yr,cat:'imp',at:pre,exp:o.start,t:o.s.ic+' '+o.s.n+' بعد ثلاثة أيام',b:'مواسم الخيرات: استعدّ له من الآن',u:'/?go=spr.mws'});
+  const eve=pushAt(o.start-DAY,19);if(eve>now-600e3)out.push({k:'c:ms:eve:'+o.s.id+':'+yr,cat:'imp',at:eve,exp:o.start+DAY,t:o.s.ic+' غداً '+o.s.n,b:(o.s.deeds||[]).slice(0,3).map(x=>x[2]).join(' · '),u:'/?go=spr.mws'})})}catch(e){}}}
 Object.assign(A,{
  ms_go:()=>{closeSheet();S.grSec='sp';A.tab({t:'grow'})},
  ms_all:()=>sheetMs(),
  mm_open:d=>sheetMm(d.v,d.m),
- ms_off:d=>{msCfg().off=+d.v;MS_ST=null;prefsSave();sheetMs();render();toast(+d.v===0?'التاريخ بتقويم أم القرى':'عُدّل التاريخ يوماً')},
+ ms_off:d=>{msCfg().off=+d.v;MS_ST=null;prefsSave();if($('#sheet.on'))sheetMs();render();toast(+d.v===0?'التاريخ بتقويم أم القرى':'عُدّل التاريخ يوماً')},
  ms_cfg:()=>{const C=msCfg(),a=$('#ms_home'),b=$('#ms_push');if(a)C.home=a.checked;if(b)C.push=b.checked;prefsSave();render()}
 });
 document.addEventListener('change',e=>{const id=e.target&&e.target.id;if(id==='ms_home'||id==='ms_push')A.ms_cfg()});

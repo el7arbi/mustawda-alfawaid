@@ -154,14 +154,12 @@ function sheetHabit(id){const h=id?grSt().habits.find(x=>x.id===id):{sc:'d',days
  ${id?`<button class="btn g w" style="margin-top:8px" data-act="gr_habarch" data-id="${id}">📦 أرشفة العادة</button>`:''}`)}
 
 /* الجانب الروحي */
-function grSp(){const G=grSt(),L=grLogR(grD()),on=G.sp.filter(x=>x.on),K=grKh(),now=Date.now();
- const wk=[...Array(7)].map((_,i)=>now-(6-i)*DAY);
- return `${grEv('sp')}
- <div class="card"><b>اليوم</b>${grSpOn(now).map(x=>grSpRow(x,L)).join('')||'<div class="spnote">لا قُربات مجدولة اليوم.</div>'}</div>
- <div class="card"><div class="grct"><b>📖 خطة الختمة</b><button class="grlnk" data-act="gr_khset">${G.kh.on?'تعديل':'إعداد'}</button></div>
-  ${K?`<div class="kv"><span>وصلتَ إلى الصفحة</span><span>${G.kh.cur} من ${GR_QP}</span></div>${grBar(K.pct)}<div class="kv"><span>نصيب اليوم حتى تختم في موعدك</span><span>${K.share} صفحة</span></div><div class="kv"><span>بقي</span><span>${K.left} صفحة في ${K.days} يوماً</span></div><button class="btn g w" data-act="gr_khlog">＋ سجّل ما قرأت</button>`:'<div class="spnote">حدّد صفحتك الحالية وموعد الختم، فيحسب لك نصيب كل يوم.</div>'}</div>
- <div class="card"><b>آخر سبعة أيام</b>${on.map(x=>`<div class="grsw"><span>${x.ic} ${esc(x.t)}</span><span class="grdots">${wk.map(t=>{const Lg=G.log[grD(t)];const due=grDue(x,t),ok=Lg&&grSpDone(x,{s:Lg.s||{},h:{}});return `<span class="grdot ${!due?'off':ok?'ok':''}"></span>`}).join('')}</span></div>`).join('')}</div>
- <button class="btn g w" data-act="gr_spset">⚙ اختيار القُربات وأهدافها</button>`}
+function grSpToday(){const L=grLogR(grD());return `<div class="card"><b>اليوم</b>${grSpOn(Date.now()).map(x=>grSpRow(x,L)).join('')||'<div class="spnote">لا قُربات مجدولة اليوم.</div>'}</div>`}
+function grKhCard(){const G=grSt(),K=grKh();return `<div class="card"><div class="grct"><b>📖 خطة الختمة</b><button class="grlnk" data-act="gr_khset">${G.kh.on?'تعديل':'إعداد'}</button></div>
+  ${K?`<div class="kv"><span>وصلتَ إلى الصفحة</span><span>${G.kh.cur} من ${GR_QP}</span></div>${grBar(K.pct)}<div class="kv"><span>نصيب اليوم حتى تختم في موعدك</span><span>${K.share} صفحة</span></div><div class="kv"><span>بقي</span><span>${K.left} صفحة في ${K.days} يوماً</span></div><button class="btn g w" data-act="gr_khlog">＋ سجّل ما قرأت</button>`:'<div class="spnote">حدّد صفحتك الحالية وموعد الختم، فيحسب لك نصيب كل يوم.</div>'}</div>`}
+function grSpWeek(){const G=grSt(),now=Date.now(),on=G.sp.filter(x=>x.on),wk=[...Array(7)].map((_,i)=>now-(6-i)*DAY);return `<div class="card"><b>آخر سبعة أيام</b>${on.map(x=>`<div class="grsw"><span>${x.ic} ${esc(x.t)}</span><span class="grdots">${wk.map(t=>{const Lg=G.log[grD(t)];const due=grDue(x,t),ok=Lg&&grSpDone(x,{s:Lg.s||{},h:{}});return `<span class="grdot ${!due?'off':ok?'ok':''}"></span>`}).join('')}</span></div>`).join('')}</div>`}
+/* 2.96: صفحة «الجانب الروحي» صارت قسماً مستقلاً في 19zf، وهذه احتياط للمسار القديم */
+function grSp(){return grEv('sp')+grSpToday()+grKhCard()+grSpWeek()}
 function sheetSpSet(){const G=grSt();
  openSheet(`<div class="hd"><h2>📿 قُرباتي</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <p class="spnote">اختر ما تتابعه. القليل الدائم أحبّ من الكثير المنقطع، فابدأ بما تقدر على المداومة عليه.</p>

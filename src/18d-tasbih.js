@@ -44,7 +44,7 @@ Object.assign(A,{
  ts_goal:d=>{const it=TS_CUR;if(!it)return;tsSt().g[it.id]=+d.v;prefsSave();sheetTs(it.k)},
  ts_snd:()=>{const T=tsSt();T.snd=!T.snd;prefsSave();if(TS_CUR)sheetTs(TS_CUR.k)}});
 /* عند إغلاق وضع التسبيح تُحدَّث البطاقة والنسبة */
-{const _cs=closeSheet;closeSheet=function(){const was=!!TS_CUR&&$('#sheet')&&$('#sheet').classList.contains('tssh');try{$('#sheet').classList.remove('tssh')}catch(e){}const r=_cs.apply(this,arguments);if(was){const bk=TS_CUR.set?TS_CUR.k:'';if(bk){const i=TS_CUR.i;wdSetIx(bk,null);setTimeout(()=>{sheetWirdSet(bk);const e=$('#wdi_'+i);if(e)e.scrollIntoView({block:'center'})},90)}TS_CUR=null;clearTimeout(TS_SV);prefsSave();setTimeout(()=>{if(S.tab==='grow'||S.tab==='home')render()},60)}return r}}
+{const _cs=closeSheet;closeSheet=function(){const was=!!TS_CUR&&$('#sheet')&&$('#sheet').classList.contains('tssh');try{$('#sheet').classList.remove('tssh')}catch(e){}const r=_cs.apply(this,arguments);if(was){const bk=TS_CUR.set?TS_CUR.k:'';if(bk){const i=TS_CUR.i;wdSetIx(bk,null);setTimeout(()=>{sheetWirdSet(bk);const e=$('#wdi_'+i);if(e)e.scrollIntoView({block:'center'})},90)}TS_CUR=null;clearTimeout(TS_SV);prefsSave();setTimeout(()=>{if((S.tab==='grow'||S.tab==='spr')||S.tab==='home')render()},60)}return r}}
 /* بلوغ عدد ذكر واحد في اليوم بند من بنود محاسبة اليوم، ابتداءً من يوم تفعيل العداد */
 {const _dp=grDayPct;grDayPct=function(t){const r=_dp(t),d=grD(t),T=tsSt(),st=Object.keys(T.c||{}).sort()[0];if(!st||d<st||(!r&&d<grD()))return r;const C=T.c[d]||{};
  const ok=Object.keys(C).some(id=>{const i=+id.slice(1),g=TS_C[i]||(/:100$/.test(id)?100:0)||+(T.g[id]||0);return g?C[id]>=g:C[id]>=33})?1:0;const k=(r?r.k:0)+ok,n=(r?r.n:0)+1;return {k,n,p:n?Math.round(k*100/n):100}}}

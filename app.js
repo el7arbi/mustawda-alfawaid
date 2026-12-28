@@ -1262,9 +1262,9 @@ let PGKEY=null,PULLED=false;
 function render(){if(S.tab!=='home')HED=false;if(S.tab!=='lib')S.favV=false;if(LED&&!ledOn())LED=null;
  if(cloud&&!user){$('#top').innerHTML='';$('#tabs').innerHTML='';$('#app').innerHTML=authView();return}
  chrome();if(document.body.dataset.tab!==S.tab){const ap=$('#app');if(ap){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}}document.body.dataset.tab=S.tab;
- const v=({fin:vFin,home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview,cal:vCal,learn:vLearn,inbox:vInbox,uni:vUni,grow:vGrow,libd:vLibD}[S.tab]||vHome)();
+ const v=({fin:vFin,home:vHome,lib:vLib,map:vMap,studio:vStudio,review:vReview,cal:vCal,learn:vLearn,inbox:vInbox,uni:vUni,grow:vGrow,spr:vSpr,libd:vLibD}[S.tab]||vHome)();
  const keep=document.activeElement&&document.activeElement.id==='q';
- $('#app').innerHTML=v;hydrate($('#app'));{const k=[S.tab,S.fieldF,S.nbF,S.topicF,S.favV?1:0,S.inbox||'',S.lnSec||'',S.stSec||''].join('|');if(k!==PGKEY){const ap=$('#app');if(PGKEY!==null){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}PGKEY=k}}
+ $('#app').innerHTML=v;hydrate($('#app'));{const k=[S.tab,S.fieldF,S.nbF,S.topicF,S.favV?1:0,S.inbox||'',S.lnSec||'',S.stSec||'',S.tab==='spr'?[S.spSec,S.qbk,S.qtp].join():''].join('|');if(k!==PGKEY){const ap=$('#app');if(PGKEY!==null){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}PGKEY=k}}
  if(keep){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
 /* ---------- sheet ---------- */
@@ -1391,8 +1391,9 @@ function edAuto(ed){const s=getSelection();if(!s.rangeCount)return;const r=s.get
  if(k==='ul'||k==='chk'){X('insertUnorderedList');if(k==='ul'&&v!=='disc'){const r2=s.rangeCount&&s.getRangeAt(0);const ul=r2&&edUp(r2.startContainer,'UL',ed);if(ul)ul.dataset.b=v}if(k==='chk'){const r2=s.rangeCount&&s.getRangeAt(0);const ul=r2&&edUp(r2.startContainer,'UL',ed);if(ul){ul.classList.add('chk');ul.querySelectorAll(':scope>li').forEach(l=>{if(!l.dataset.c)l.dataset.c='0'})}}}
  else if(k==='ol'){X('insertOrderedList');const r2=s.rangeCount&&s.getRangeAt(0);const ol=r2&&edUp(r2.startContainer,'OL',ed);if(ol)ol.dataset.t=v}else if(k==='q')X('formatBlock','<blockquote>');else X('formatBlock','<h'+(+k[1]+1)+'>')}
 let editId=null,capLinks=new Set(),capIdea=false,capNat='',capNatManual=false,capTask=null;
+let capApp='';
 function sheetCapture(id,pre){
-dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object.assign({},pre||{}));capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;capRef=refHas(e.ref)?Object.assign({},e.ref):{};capNatManual=!!(id||(pre&&pre.nat));if(!id&&pre&&pre.field){dirty.add('c_field');if(pre.notebook)dirty.add('c_notebook')}capNat=id||(pre&&pre.nat)?natOf(e):'';capTask=e.task?Object.assign({},e.task):{st:'todo',due:0,time:false};
+capApp=!id&&pre&&['qalb','sdtip'].includes(pre.source_app)?pre.source_app:'';dirty=new Set();editId=id||null;const e=id?S.items.find(i=>i.id===id):fix(Object.assign({},pre||{}));capIcon=e.icon||'';capIconManual=!!id;capMedia=JSON.parse(JSON.stringify(e.media||[]));capNew=[];capGone=[];capLinks=new Set(e.links||[]);capIdea=!!e.idea;capRef=refHas(e.ref)?Object.assign({},e.ref):{};capNatManual=!!(id||(pre&&pre.nat));if(!id&&pre&&pre.field){dirty.add('c_field');if(pre.notebook)dirty.add('c_notebook')}capNat=id||(pre&&pre.nat)?natOf(e):'';capTask=e.task?Object.assign({},e.task):{st:'todo',due:0,time:false};
  const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
  openSheet(`<div class="hd"><h2>${id?'تعديل الفائدة':'فائدة جديدة'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${id||pre?'':`<button type="button" class="btn s w" style="width:100%;margin-bottom:10px" data-act="cam_open">📷 التقاط من كتاب (صورة صفحة)</button><button type="button" class="btn g w" style="width:100%;margin-bottom:10px" data-act="bn_pick">📝 فائدة إلى ملخص كتاب</button>`}
@@ -1485,12 +1486,12 @@ function saveCapture(lab){
  const nbv=$('#c_notebook').value;const ttlTyped=!!$('#c_title').value.trim();const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),subj:subjNorm($('#c_subj')?$('#c_subj').value:''),form:($('#c_form')||{}).value||'',ref:(()=>{const r=readRef();return refHas(r)?r:null})(),src_state:'',idea:nat==='idea',nat,links:[...capLinks],media:withYT(capMedia,text)};if(nat!=='fw')d.degree='فكرة | خاطرة';else if(MINE_DEG.includes(d.degree))d.degree='تأليفي';if(nat==='task'){d.task=readTask();d.type='أخرى'}const wantCal=nat==='task'&&$('#c_tcal')&&$('#c_tcal').checked&&!$('#c_tcal').disabled;d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
  if(capUp>0){toast('انتظر حتى يكتمل الرفع');return}
  capNew=[];if(capGone.length&&sb){sb.storage.from('media').remove(capGone);capGone=[]}
- vocabAdd(d.field,d.notebook,subjOf(d));let savedId=editId;if(editId)Object.assign(S.items.find(i=>i.id===editId),d);else{const nw=fix(d);S.items.push(nw);savedId=nw.id}
+ vocabAdd(d.field,d.notebook,subjOf(d));let savedId=editId;if(editId)Object.assign(S.items.find(i=>i.id===editId),d);else{const nw=fix(capApp?Object.assign({source_app:capApp},d):d);S.items.push(nw);savedId=nw.id}
  if(!ttlTyped&&S.aiOn&&savedId)setTimeout(()=>ttlOne(savedId),400);
  // روابط ثنائية الاتجاه
  const me=editId||S.items[S.items.length-1].id;
  d.links.forEach(id=>{const o=S.items.find(i=>i.id===id);if(o&&!o.links.includes(me))o.links.push(me)});
- save();closeSheet();const nm=nat==='fw'?'الفائدة':NAT[nat][1];toast(editId?'حُدّثت '+nm:'حُفظت '+nm+' ✓');if(S.tab==='home'||S.tab==='lib'||S.tab==='inbox')render();else{S.tab='lib';render()}
+ save();closeSheet();const nm=nat==='fw'?'الفائدة':NAT[nat][1];toast(editId?'حُدّثت '+nm:'حُفظت '+nm+' ✓');if(S.tab==='spr'){}else if(S.tab==='home'||S.tab==='lib'||S.tab==='inbox')render();else{S.tab='lib';render()}
  const sv=S.items.find(x=>x.id===savedId);
  if(wantCal&&sv)tskCal(sv).then(()=>toast('أُضيفت إلى تقويمك ✓')).catch(e=>toast('تعذّر التقويم: '+e.message));
  if(lab&&sv){sheetItem(savedId);labQuick(savedId)}
@@ -2662,8 +2663,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.95';
+const APP_VER='2.96';
 const CHLOG=[
+['2.96','28 ديسمبر 2026','«الجانب الروحي» قسم مستقل، ورفّ كتب لتزكية القلب',['«الجانب الروحي» قسم في القائمة ☰، بلوحة يوم فيها الصلاة القادمة وأذكار الوقت وقُرباتك، وخمسة أبواب: الأذكار والدعاء، والقرآن والختمة، وتزكية القلب، ومواسم الخيرات، وقُرباتي ومتابعتها.','«تزكية القلب»: 175 مقطعاً من 16 كتاباً ورسالة لابن القيم وابن تيمية وابن رجب وابن أبي الدنيا والغزالي والماوردي وابن الجوزي، تتصفحها بالكتاب أو بالموضوع، ومع كل مقطع كتابه وصفحته.','زر «💡 حوّلها إلى فائدة» ينقل المقطع إلى مكتبتك بتوثيقه. وإن ظلّلت جزءاً منه أُخذ وحده.','مقطع اليوم في «زاد اليوم» يتناوب على هذه الكتب كلها.','في «النمو الشخصي» بقيت بطاقة واحدة تلخّص الجانب الروحي وتفتحه، وقُرباتك ما زالت محسوبة في محاسبة اليوم.','يمكنك وضع القسم في الشريط السفلي من «تخصيص الشريط السفلي».']],
 ['2.95','28 ديسمبر 2026','صفحة أذكار الصباح والمساء والنوم، تتغير بوقتها',['خانة الأذكار صارت أول «زاد اليوم» وتتبع مواقيت الصلاة: أذكار الصباح من الفجر، ثم أذكار المساء، ثم أذكار النوم.','في البطاقة مختصر، والضغط عليه يفتح صفحة الأذكار كلها: بطاقة لكل ذكر بعدده وفضله ومصدره، وفيها «✓ تمت قراءته» أو «تجاوز».','تقرأ ما تيسّر ثم «اكتفيت بما قرأت»، فتُسجَّل في محاسبة اليوم.','الأذكار كاملة من «حصن المسلم» بترتيبه، ومعها أحكام الألباني وغيره، وعلامة ظاهرة على ما ضعّف الألباني حديثه.','ما تقرؤه من أذكار النوم بعد منتصف الليل يُحسب لليلته. وإشعارا الصباح والمساء يفتحان الأذكار نفسها.','خانة «تزكية القلب» بدل «من الوابل الصيب»: يوم من ابن القيم، ويوم من ابن تيمية، ويوم من ابن رجب، ومع كل مقطع كتابه وصفحته. وتبقى «ذكر ودعاء» خانة مستقلة.','خانات «زاد اليوم» الأربع تظهر كلها في صفّين دون سحب.','إصلاح: الشريط السفلي كان يرتفع إلى وسط الشاشة عند فتح نافذة كالمسبحة أو إغلاقها.','بطاقة «مواسم الخيرات» بلون مميز، وفيها زرّان: «أعمال وقربات» و«عن الشهر»، لرجب وشعبان، ومع كل معلومة كتابها وصفحتها.']],
 ['2.94','28 ديسمبر 2026','أيقونة أوضح لتحديد المنطقة في القارئ',['زر «▭ تحديد منطقة» في قارئ الكتب صار عليه مربع منقّط واضح.']],
 ['2.93','28 ديسمبر 2026','مربع التحديد في القارئ تُضبط حدوده، والجدول الأسبوعي يُطوى',['«▭ تحديد منطقة» في قارئ الكتب: يبقى المربع بعد رسمه، فتسحب زواياه وأضلاعه لتضبط الطول والعرض، وتنقله من وسطه، ثم تعتمده.','المنطقة المحفوظة من قبل تُعدَّل حدودها من «↔ عدّل حدود المنطقة» في نافذتها.','بطاقة «الجدول الأسبوعي» في الدراسة الجامعية تُطوى وتُفتح بالسهم، وعند الطي يظهر جدول اليوم وحده.','إن لم تكن اليوم محاضرات تظهر أول محاضرة قادمة ويومها.','صُحّح ترتيب وقت المحاضرة في الجدول، فصار «2:00 م – 3:25 م».','صفحة الدراسة لا تتحرك جانبياً، وزر المؤقّت يبقى في سطر المساق.']],
@@ -4155,7 +4157,7 @@ function drwInit(){if($('#drw'))return;const o=document.createElement('div');o.i
 function drwOpen(){drwInit();const d=$('#drw');
  d.innerHTML=`<div class="drwhd"><b>معين المعرفة</b><button class="ib" data-act="drw_x" aria-label="إغلاق">${ic('x')}</button></div>
  ${(()=>{let n=0;try{n=ibxRows().reduce((s,r)=>s+(r.v||1),0)}catch(e){}return `<div class="drwq"><button class="drwqi ${S.tab==='inbox'?'on':''}" data-act="drw_go" data-k="nav" data-v="inbox"><span class="drwqe">📥${n?`<i>${n}</i>`:''}</span><b>الوارد</b></button><button class="drwqi ${S.tab==='cal'?'on':''}" data-act="drw_go" data-k="nav" data-v="cal"><span class="drwqe">📅</span><b>التقويم</b></button></div>`})()}
- ${(()=>{const op=drwOpenSet(),isOn=(k,v)=>(k==='act'&&v==='fav_open'&&S.favV&&S.tab==='lib')||(k==='nav'&&S.tab===v&&!(v==='lib'&&S.favV))||(k==='ln'&&S.tab==='learn'&&S.lnSec===v)||(k==='gr'&&S.tab==='grow'&&(S.grSec||'')===v)||(k==='st'&&S.tab==='studio'&&S.stSec===v)||(k==='uni'&&S.tab==='uni'&&!S.crs&&(S.uniSec||'dash')===v)||(k==='fn'&&S.tab==='fin'&&!S.favV&&typeof FIN!=='undefined'&&(FIN.sec||'dash')===v);
+ ${(()=>{const op=drwOpenSet(),isOn=(k,v)=>(k==='act'&&v==='fav_open'&&S.favV&&S.tab==='lib')||(k==='nav'&&S.tab===v&&!(v==='lib'&&S.favV))||(k==='ln'&&S.tab==='learn'&&S.lnSec===v)||(k==='gr'&&S.tab==='grow'&&(S.grSec||'')===v)||(k==='sp'&&S.tab==='spr'&&(S.spSec||'')===v)||(k==='st'&&S.tab==='studio'&&S.stSec===v)||(k==='uni'&&S.tab==='uni'&&!S.crs&&(S.uniSec||'dash')===v)||(k==='fn'&&S.tab==='fin'&&!S.favV&&typeof FIN!=='undefined'&&(FIN.sec||'dash')===v);
   return [...MENU,['الإعدادات',[['tabs','','🧭','تخصيص الشريط السفلي'],['set','','⚙️','الإعدادات']]]].map(([g,L])=>{const act=L.some(([k,v])=>isOn(k,v)),open=op.includes(g);
    return `<div class="drwgw ${open?'open':''}"><button class="drwg drwgt" data-act="drw_grp" data-g="${esc(g)}" aria-expanded="${open}"><em class="drwgi">${MENU_IC[g]||''}</em><span>${g}</span><small>${L.length}</small><i class="drwch">${ic('chev')}</i></button><div class="drwgl">${L.map(([k,v,e,n])=>`<button class="drwi ${isOn(k,v)?'on':''}" data-act="drw_go" data-k="${k}" data-v="${v}"><span>${e}</span>${n}</button>`).join('')}</div></div>`}).join('')})()}`;
  requestAnimationFrame(()=>{$('#drw').classList.add('on');$('#drwov').classList.add('on')})}
@@ -9194,14 +9196,12 @@ function sheetHabit(id){const h=id?grSt().habits.find(x=>x.id===id):{sc:'d',days
  ${id?`<button class="btn g w" style="margin-top:8px" data-act="gr_habarch" data-id="${id}">📦 أرشفة العادة</button>`:''}`)}
 
 /* الجانب الروحي */
-function grSp(){const G=grSt(),L=grLogR(grD()),on=G.sp.filter(x=>x.on),K=grKh(),now=Date.now();
- const wk=[...Array(7)].map((_,i)=>now-(6-i)*DAY);
- return `${grEv('sp')}
- <div class="card"><b>اليوم</b>${grSpOn(now).map(x=>grSpRow(x,L)).join('')||'<div class="spnote">لا قُربات مجدولة اليوم.</div>'}</div>
- <div class="card"><div class="grct"><b>📖 خطة الختمة</b><button class="grlnk" data-act="gr_khset">${G.kh.on?'تعديل':'إعداد'}</button></div>
-  ${K?`<div class="kv"><span>وصلتَ إلى الصفحة</span><span>${G.kh.cur} من ${GR_QP}</span></div>${grBar(K.pct)}<div class="kv"><span>نصيب اليوم حتى تختم في موعدك</span><span>${K.share} صفحة</span></div><div class="kv"><span>بقي</span><span>${K.left} صفحة في ${K.days} يوماً</span></div><button class="btn g w" data-act="gr_khlog">＋ سجّل ما قرأت</button>`:'<div class="spnote">حدّد صفحتك الحالية وموعد الختم، فيحسب لك نصيب كل يوم.</div>'}</div>
- <div class="card"><b>آخر سبعة أيام</b>${on.map(x=>`<div class="grsw"><span>${x.ic} ${esc(x.t)}</span><span class="grdots">${wk.map(t=>{const Lg=G.log[grD(t)];const due=grDue(x,t),ok=Lg&&grSpDone(x,{s:Lg.s||{},h:{}});return `<span class="grdot ${!due?'off':ok?'ok':''}"></span>`}).join('')}</span></div>`).join('')}</div>
- <button class="btn g w" data-act="gr_spset">⚙ اختيار القُربات وأهدافها</button>`}
+function grSpToday(){const L=grLogR(grD());return `<div class="card"><b>اليوم</b>${grSpOn(Date.now()).map(x=>grSpRow(x,L)).join('')||'<div class="spnote">لا قُربات مجدولة اليوم.</div>'}</div>`}
+function grKhCard(){const G=grSt(),K=grKh();return `<div class="card"><div class="grct"><b>📖 خطة الختمة</b><button class="grlnk" data-act="gr_khset">${G.kh.on?'تعديل':'إعداد'}</button></div>
+  ${K?`<div class="kv"><span>وصلتَ إلى الصفحة</span><span>${G.kh.cur} من ${GR_QP}</span></div>${grBar(K.pct)}<div class="kv"><span>نصيب اليوم حتى تختم في موعدك</span><span>${K.share} صفحة</span></div><div class="kv"><span>بقي</span><span>${K.left} صفحة في ${K.days} يوماً</span></div><button class="btn g w" data-act="gr_khlog">＋ سجّل ما قرأت</button>`:'<div class="spnote">حدّد صفحتك الحالية وموعد الختم، فيحسب لك نصيب كل يوم.</div>'}</div>`}
+function grSpWeek(){const G=grSt(),now=Date.now(),on=G.sp.filter(x=>x.on),wk=[...Array(7)].map((_,i)=>now-(6-i)*DAY);return `<div class="card"><b>آخر سبعة أيام</b>${on.map(x=>`<div class="grsw"><span>${x.ic} ${esc(x.t)}</span><span class="grdots">${wk.map(t=>{const Lg=G.log[grD(t)];const due=grDue(x,t),ok=Lg&&grSpDone(x,{s:Lg.s||{},h:{}});return `<span class="grdot ${!due?'off':ok?'ok':''}"></span>`}).join('')}</span></div>`).join('')}</div>`}
+/* 2.96: صفحة «الجانب الروحي» صارت قسماً مستقلاً في 19zf، وهذه احتياط للمسار القديم */
+function grSp(){return grEv('sp')+grSpToday()+grKhCard()+grSpWeek()}
 function sheetSpSet(){const G=grSt();
  openSheet(`<div class="hd"><h2>📿 قُرباتي</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <p class="spnote">اختر ما تتابعه. القليل الدائم أحبّ من الكثير المنقطع، فابدأ بما تقدر على المداومة عليه.</p>
@@ -9347,7 +9347,7 @@ function wdSetIx(k,i){S.wdIx=S.wdIx||{};if(i==null)delete S.wdIx[k];else S.wdIx[
 function wirdCfg(){const G=grSt();G.wird=G.wird||{};const W=G.wird;if(W.on===undefined)W.on=true;if(W.push===undefined)W.push=true;if(!W.start){W.start=ymd(Date.now());try{prefsSave()}catch(e){}}W.t=W.t||{};W.read=W.read||{};return W}
 const wirdT=k=>{const W=wirdCfg(),s=wirdS(k);if(k==='am'||k==='pm'){const d=new Date(wirdPT()[k==='am'?'fajr':'asr']);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}return W.t[k]||(s&&s[1])||'09:00'};
 function wirdLoad(){if(WIRD.d)return Promise.resolve(WIRD.d);if(WIRD.p)return WIRD.p;
- try{const c=JSON.parse(localStorage.getItem('wirdD')||'null');if(c&&c.v===3&&c.wabil&&c.sets&&c.kt){WIRD.d=c}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem('wirdD')||'null');if(c&&c.v===4&&c.wabil&&c.sets&&c.kt){WIRD.d=c}}catch(e){}
  WIRD.p=fetch('data/wird.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.wabil){WIRD.d=j;try{localStorage.setItem('wirdD',JSON.stringify(j))}catch(e){}}WIRD.p=null;return WIRD.d}).catch(()=>{WIRD.p=null;return WIRD.d});
  return WIRD.d?Promise.resolve(WIRD.d):WIRD.p}
 function wirdDay(t){const W=wirdCfg(),a=new Date(W.start+'T00:00').getTime(),d=new Date(t);d.setHours(0,0,0,0);return Math.max(0,Math.round((d.getTime()-a)/DAY))}
@@ -9364,8 +9364,8 @@ function wirdPick(key,groups,n){const N=groups.reduce((s,g)=>s+g.length,0),cyc=M
 function wirdItem(k,t,alt){const D=WIRD.d;if(!D)return null;if(WIRD_PH[k]){const L=wdSet(k),i=wdIx(k),x=L[i];return x?{k,ty:'a',set:1,i,n:L.length,t:x.t,x:x.z,f:x.f,c:x.c||1,r:x.r,id:x.id}:null}const di=wirdDay(t)+(alt||0),dow=new Date(t).getDay();
  if(k==='q'){const L=D.vals,i=wirdPick('q',L.map((x,i)=>[i]),di),x=L[i];return {k,ty:'q',t:'«'+x.t+'» من الأربعين النووية',x:x.x,r:x.r,v:x.v,a:x.a,u:x.u||'',src:D.src.vals,more:D.src.more,id:'q'+x.n}}
  if(k==='w'){/* تزكية القلب: كل يوم مؤلف، ولكل كتاب دورته الخاصة فلا يتكرر مقطع قبل انتهائها */
-  const au=['w','ty','rj'][di%3],n=Math.floor(di/3),L=au==='w'?D.wabil:(D.kt||{})[au]||D.wabil,G=[];L.forEach((x,i)=>{const b=x.t.replace(/\s*\(\d+\)$/,'');if(G.length&&G[G.length-1].b===b)G[G.length-1].a.push(i);else G.push({b,a:[i]})});
-  const i=wirdPick(au,G.map(g=>g.a),n),x=L[i];return {k,ty:'w',au,t:x.t,x:x.x,r:x.s||'«الوابل الصيب» لابن القيم، ص '+x.pg,src:D.src[au==='w'?'wabil':au],id:au+i}}
+  const O=['w','mh','ty','sk','rj','gz','dd','sh','aq','mw','ix','ti','tw'].filter(z=>z==='w'||(D.kt||{})[z]),au=O[di%O.length],n=Math.floor(di/O.length),L=au==='w'?D.wabil:(D.kt||{})[au]||D.wabil,G=[];L.forEach((x,i)=>{const b=x.t.replace(/\s*\(\d+\)$/,'');if(G.length&&G[G.length-1].b===b)G[G.length-1].a.push(i);else G.push({b,a:[i]})});
+  const i=wirdPick(au,G.map(g=>g.a),n),x=L[i];return {k,ty:'w',au,t:x.t,x:x.x,r:x.s||'«الوابل الصيب» لابن القيم، ص '+x.pg,src:(z=>{const b=(D.bk||[]).find(q=>q[0]===z);return b?`«${b[0]}» · ${b[1]} (ت ${b[2]}هـ)${b[3]?' · '+b[3]:''}`:D.src[au==='w'?'wabil':au]})(((x.s||'«الوابل الصيب»').match(/«([^»]+)»/)||[])[1]),id:au+i}}
  const isS=z=>/الصلاة على النبي/.test(z.a.t),A0=D.adhkar.map((a,i)=>({a,i})).filter(o=>o.a.k===(k==='n'?'n':'d'));let o;
  if(k==='d'&&dow===5&&!alt)o=A0.find(isS);
  if(!o){const L=k==='d'?A0.filter(z=>!isS(z)):A0;const d0=wirdDay(t),fr=k==='d'?Math.floor((d0+((dow-5+7)%7===0?0:7-((5-dow+7)%7)))/7):0;
@@ -9401,7 +9401,7 @@ function sheetWirdSet(k){const s=wirdS(k),L=wdSet(k);if(!L.length){toast('لم �
 function wirdBody(it,full){const long=!full&&it.x.length>520;
  return `${it.ty==='q'?`<div class="wdh ${!full&&it.x.length>420?'wdx cut':''}">${esc(it.x)}</div>${!full&&it.x.length>420?`<button type="button" class="lnk wdmore" data-act="wd_open" data-k="${it.k}">اقرأ الحديث كاملاً ›</button>`:''}<small class="wdr">${esc(it.r)}</small><div class="wdv"><b>🌿 الفائدة</b><p>${esc(it.v)}</p><b>✅ تطبيق اليوم</b><p>${esc(it.a)}</p></div>${it.u?`<a class="wdlk" href="${esc(it.u)}" target="_blank" rel="noopener">📖 اقرأ شرح ابن عثيمين لهذا الحديث ›</a>`:''}`
   :`<div class="wdx ${long?'cut':''}">${esc(it.x)}</div>${long?`<button type="button" class="lnk wdmore" data-act="wd_open" data-k="${it.k}">اقرأ المقطع كاملاً ›</button>`:''}<small class="wdr">${esc(it.r)}</small>`}`}
-function wirdCard(){const W=wirdCfg();if(!W.on)return '';wirdLoad();if(!WIRD.d){wirdLoad().then(d=>{if(d&&(S.tab==='grow'||S.tab==='home'))render()});return `<div class="card wird"><b>🌾 زاد اليوم</b><small class="muted">يُحمَّل…</small></div>`}
+function wirdCard(){const W=wirdCfg();if(!W.on)return '';wirdLoad();if(!WIRD.d){wirdLoad().then(d=>{if(d&&['grow','home','spr'].includes(S.tab))render()});return `<div class="card wird"><b>🌾 زاد اليوم</b><small class="muted">يُحمَّل…</small></div>`}
  S.wdAlt=S.wdAlt||{};const SL=wirdSL(),k=WIRD_PH[S.wdK]?SL[0][0]:S.wdK&&wirdS(S.wdK)?S.wdK:wirdNow(),st=!!WIRD_PH[k],it=st?null:wirdItem(k,Date.now(),S.wdAlt[k]),rd={};SL.forEach(s=>{rd[s[0]]=wdDone(s[0])});
  return `<div class="card wird"><div class="wdhd"><b>🌾 زاد اليوم</b><button class="ib" data-act="wd_cfg" aria-label="إعدادات زاد اليوم">${ic('gear')}</button></div>
  <div class="chips wdsl">${SL.map(s=>`<button type="button" class="chip ${s[0]===k?'on':''} ${rd[s[0]]?'done':''}" data-act="wd_k" data-k="${s[0]}" ${rd[s[0]]?'aria-label="'+esc(s[3])+'، قرأته"':''}><span class="wdi">${s[2]}${rd[s[0]]?`<i class="wdok" aria-hidden="true">${ic('check')}</i>`:''}</span>${esc(s[3])}<small>${rd[s[0]]?'قرأته · ':''}${esc(wirdT(s[0]))}</small></button>`).join('')}</div>
@@ -9415,7 +9415,7 @@ function sheetWird(k){wirdLoad().then(()=>{if(!WIRD.d){toast('تعذّر تحم�
  <div class="row wdac"><button class="btn s" data-act="wd_read" data-k="${k}">${rd[k]?'✓ قرأته':'قرأته'}</button><button class="btn g" data-act="wd_pub" data-k="${k}">📣 أضفه للنشر</button><button class="btn g" data-act="wd_alt" data-k="${k}" data-sh="1">🔀 غيره</button><button class="btn g" data-act="wd_cp" data-k="${k}">📋 انسخ</button></div>`)})}
 function sheetWirdCfg(){const W=wirdCfg();
  openSheet(`<div class="hd"><h2>🌾 إعدادات زاد اليوم</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card"><label class="pchk"><input type="checkbox" id="wd_on" ${W.on?'checked':''}> اعرض زاد اليوم في النمو الشخصي والرئيسية</label>
+ <div class="card"><label class="pchk"><input type="checkbox" id="wd_on" ${W.on?'checked':''}> اعرض زاد اليوم في الجانب الروحي والرئيسية</label>
  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="wd_push" ${W.push?'checked':''}> أرسل إشعاراً في كل وقت</label></div>
  <div class="card"><b>الأوقات</b><p class="spnote" style="margin:6px 0 0">خانة الأذكار تتغير وحدها بمواقيت الصلاة: أذكار الصباح من الفجر (${esc(wirdT('am'))}) حتى الظهر، ثم أذكار المساء ويبدأ وقتها من العصر (${esc(wirdT('pm'))})، ثم أذكار النوم من الوقت الذي تختاره حتى الفجر.</p>${[WIRD_PH.n,...WIRD_SL].map(s=>`<label class="l">${s[2]} ${esc(s[3])}</label><input id="wd_t_${s[0]}" type="time" class="f" value="${esc(wirdT(s[0]))}">`).join('')}</div>
  <p class="spnote">القيمة من «الأربعين النووية» مع فائدة سلوكية من صياغة التطبيق، و«تزكية القلب» مقاطع بالتناوب من «الوابل الصيب» لابن القيم، ومن «فصل في تزكية النفس» و«الكلم الطيب» لابن تيمية، ومن رسائل ابن رجب: «ذم قسوة القلب» و«الذل والانكسار» و«المحجة في سير الدلجة». و«ذكر ودعاء» من الصحيحين. وأذكار الصباح والمساء والنوم من «حصن المسلم» بترتيبه، ومع كل ذكر تخريجه والحكم عليه. تأتي القيمة والمقطع والذكر منوّعة لا بالترتيب، ولا يتكرر شيء حتى تمر المجموعة كلها، ويوم الجمعة يكون ذكر العصر الصلاة على النبي ﷺ. و«🔀 غيره» يعرض غيره في الحال. كلها منقولة من المكتبة الشاملة ومطابقة لنصها.</p>
@@ -9433,7 +9433,7 @@ Object.assign(A,{
  wd_read:d=>{const W=wirdCfg(),k=ymd(Date.now());W.read[k]=W.read[k]||{};W.read[k][d.k]=W.read[k][d.k]?0:1;const ks=Object.keys(W.read).sort();while(ks.length>60)delete W.read[ks.shift()];prefsSave();if($('#sheet.on'))sheetWird(d.k);render()},
  wd_cp:async d=>{if(d.id)wdSetIx(d.k,wdSet(d.k).findIndex(x=>x.id===d.id));const it=wirdItem(d.k,Date.now(),(S.wdAlt||{})[d.k]);if(d.id)wdSetIx(d.k,null);if(!it)return;try{await navigator.clipboard.writeText(wirdTxt(it));toast('✓ نُسخ')}catch(e){toast('تعذّر النسخ')}},
  wd_pub:d=>{if(d.id)wdSetIx(d.k,wdSet(d.k).findIndex(x=>x.id===d.id));const it=wirdItem(d.k,Date.now(),(S.wdAlt||{})[d.k]);if(d.id)wdSetIx(d.k,null);if(!it)return;const text=it.ty==='q'?`${it.x}\n${it.r}\n\n${it.v}`:`${it.x}\n${it.r}`;
-  const ttl=it.ty==='q'?it.v.split(/[،:.]/)[0].slice(0,80):it.t.replace(/\s*\(\d+\)$/,'');let x=S.items.find(i=>i.source_app==='wird'&&i.text===text);if(!x){x=fix({title:ttl,text,field:'الشريعة الإسلامية',notebook:'الزاد اليومي',topic:it.ty==='w'?'تزكية القلب':it.ty==='q'?'الأربعون النووية':'الأذكار والأدعية',source_app:'wird',source:it.ty==='w'?((it.r.match(/«([^»]+)»/)||[])[1]||'الوابل الصيب'):it.ty==='q'?'الأربعون النووية':'',author:it.ty==='w'?({ty:'ابن تيمية',rj:'ابن رجب الحنبلي'}[it.au]||'ابن قيم الجوزية'):it.ty==='q'?'النووي':''});S.items.push(x);save()}
+  const ttl=it.ty==='q'?it.v.split(/[،:.]/)[0].slice(0,80):it.t.replace(/\s*\(\d+\)$/,'');let x=S.items.find(i=>i.source_app==='wird'&&i.text===text);if(!x){x=fix({title:ttl,text,field:'الشريعة الإسلامية',notebook:'الزاد اليومي',topic:it.ty==='w'?'تزكية القلب':it.ty==='q'?'الأربعون النووية':'الأذكار والأدعية',source_app:'wird',source:it.ty==='w'?((it.r.match(/«([^»]+)»/)||[])[1]||'الوابل الصيب'):it.ty==='q'?'الأربعون النووية':'',author:it.ty==='w'?(((WIRD.d.bk||[]).find(q=>q[0]===((it.r.match(/«([^»]+)»/)||[])[1]))||[])[1]||'ابن قيم الجوزية'):it.ty==='q'?'النووي':''});S.items.push(x);save()}
   closeSheet();setTimeout(()=>sheetPub(x.id),250)}});
 /* الإشعارات: أربعة في اليوم لثلاثة أيام قادمة (فئة «المهم فقط») */
 function wirdPush(out,now){try{const W=wirdCfg();if(!W.on||!W.push||!WIRD.d)return;
@@ -9441,7 +9441,7 @@ function wirdPush(out,now){try{const W=wirdCfg();if(!W.on||!W.push||!WIRD.d)retu
   if(s[0]==='n'){const L=wdSet('n');if(L.length&&!wdDone('n',a))out.push({k:'c:gr:wird:n:'+dk,cat:'imp',at:a,exp:a+5*3600e3,t:'🌙 أذكار النوم',b:L.slice(0,4).map(x=>x.t).join('، ')+'…',u:'/?go=wirdn'});return}const it=wirdItem(s[0],t);if(!it)return;const b=(it.ty==='q'?it.v:it.x).replace(/\s+/g,' ');
   out.push({k:'c:gr:wird:'+s[0]+':'+dk,cat:'imp',at:a,exp:a+5*3600e3,t:s[2]+' '+s[3]+': '+it.t.slice(0,60),b:b.slice(0,170)+(b.length>170?'…':''),u:'/?go=wird'+s[0]})})}}catch(e){}}
 {const _gp=growPush;growPush=function(out,now){_gp(out,now);wirdPush(out,now)}}
-{const _pg=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(/^wird/.test(g)){S.grSec='';A.tab({t:'grow'});setTimeout(()=>sheetWird(g.slice(4)),450);return}return _pg(u)}}
+{const _pg=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(/^wird/.test(g)){S.spSec='';A.tab({t:'spr'});setTimeout(()=>sheetWird(g.slice(4)),450);return}return _pg(u)}}
 /* بطاقة في الرئيسية وفي لوحة النمو الشخصي */
 HB.splice(2,0,['wird','🌾 زاد اليوم']);
 {const _hb=hbBody;hbBody=function(k,d,sm){return k==='wird'?wirdHome(sm):_hb(k,d,sm)}}
@@ -9474,7 +9474,7 @@ let PR_TICK=0;
 function prayerCard(){const L=prLoc(),mk=prMethodKey(L),now=Date.now(),T=prTimes(now,L.lat,L.lng,mk),G=grLogR(grD(now));G.pr=G.pr||{};
  const five=PR_NAMES.filter(x=>x[0]!=='sunrise');let nx=five.find(x=>T[x[0]]>now);let nxT=nx?T[nx[0]]:prTimes(now+DAY,L.lat,L.lng,mk).fajr;if(!nx)nx=five[0];
  const left=Math.max(0,nxT-now),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4),hm=x=>new Date(x).toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'}),hs=x=>new Intl.DateTimeFormat('ar-AE',{hour:'numeric',minute:'2-digit'}).formatToParts(new Date(x)).filter(q=>q.type!=='dayPeriod').map(q=>q.value).join('').trim();
- clearTimeout(PR_TICK);PR_TICK=setTimeout(()=>{if(S.tab==='grow'&&!S.grSec&&!document.querySelector('#sheet.on'))render()},Math.min(60e3,left+1500));
+ clearTimeout(PR_TICK);PR_TICK=setTimeout(()=>{if(S.tab==='spr'&&!S.spSec&&!document.querySelector('#sheet.on'))render()},Math.min(60e3,left+1500));
  return `<div class="card prc"><div class="prhd"><div><b>🕌 أوقات الصلاة</b><small>${esc(L.name||'')}${L.auto?' · تقريبي':''}</small></div><button class="ib" data-act="pr_cfg" aria-label="موقع الصلاة">${ic('gear')}</button></div>
  <div class="prnx"><span>${nx[2]}</span><div><small>الصلاة القادمة</small><b>${nx[1]} · ${hm(nxT)}</b></div><div class="prleft">${left<60e3?'<b>الآن</b>':`<b>${hh?hh+' س ':''}${mm} د</b><small>متبقٍ</small>`}</div></div>
  <div class="prrow">${PR_NAMES.map(([k,n,e])=>{const past=T[k]<=now,done=G.pr[k];return k==='sunrise'?`<div class="pri sun"><small>${n}</small><b>${hs(T[k])}</b></div>`:`<button type="button" class="pri ${done?'on':''} ${past?'past':''} ${nx[0]===k&&T[k]>now?'nx':''}" data-act="pr_log" data-k="${k}"><small>${n}</small><b>${hs(T[k])}</b><i>${done?ic('check'):past?'○':''}</i></button>`}).join('')}</div>
@@ -9543,7 +9543,7 @@ Object.assign(A,{
  ts_goal:d=>{const it=TS_CUR;if(!it)return;tsSt().g[it.id]=+d.v;prefsSave();sheetTs(it.k)},
  ts_snd:()=>{const T=tsSt();T.snd=!T.snd;prefsSave();if(TS_CUR)sheetTs(TS_CUR.k)}});
 /* عند إغلاق وضع التسبيح تُحدَّث البطاقة والنسبة */
-{const _cs=closeSheet;closeSheet=function(){const was=!!TS_CUR&&$('#sheet')&&$('#sheet').classList.contains('tssh');try{$('#sheet').classList.remove('tssh')}catch(e){}const r=_cs.apply(this,arguments);if(was){const bk=TS_CUR.set?TS_CUR.k:'';if(bk){const i=TS_CUR.i;wdSetIx(bk,null);setTimeout(()=>{sheetWirdSet(bk);const e=$('#wdi_'+i);if(e)e.scrollIntoView({block:'center'})},90)}TS_CUR=null;clearTimeout(TS_SV);prefsSave();setTimeout(()=>{if(S.tab==='grow'||S.tab==='home')render()},60)}return r}}
+{const _cs=closeSheet;closeSheet=function(){const was=!!TS_CUR&&$('#sheet')&&$('#sheet').classList.contains('tssh');try{$('#sheet').classList.remove('tssh')}catch(e){}const r=_cs.apply(this,arguments);if(was){const bk=TS_CUR.set?TS_CUR.k:'';if(bk){const i=TS_CUR.i;wdSetIx(bk,null);setTimeout(()=>{sheetWirdSet(bk);const e=$('#wdi_'+i);if(e)e.scrollIntoView({block:'center'})},90)}TS_CUR=null;clearTimeout(TS_SV);prefsSave();setTimeout(()=>{if((S.tab==='grow'||S.tab==='spr')||S.tab==='home')render()},60)}return r}}
 /* بلوغ عدد ذكر واحد في اليوم بند من بنود محاسبة اليوم، ابتداءً من يوم تفعيل العداد */
 {const _dp=grDayPct;grDayPct=function(t){const r=_dp(t),d=grD(t),T=tsSt(),st=Object.keys(T.c||{}).sort()[0];if(!st||d<st||(!r&&d<grD()))return r;const C=T.c[d]||{};
  const ok=Object.keys(C).some(id=>{const i=+id.slice(1),g=TS_C[i]||(/:100$/.test(id)?100:0)||+(T.g[id]||0);return g?C[id]>=g:C[id]>=33})?1:0;const k=(r?r.k:0)+ok,n=(r?r.n:0)+1;return {k,n,p:n?Math.round(k*100/n):100}}}
@@ -10370,7 +10370,7 @@ function htCut(h,start){if(start<0)return null;let i=start,d=0;const re=/<(\/?)d
 const GRF_K='grFold';
 function grfGet(){try{return JSON.parse(localStorage.getItem(GRF_K)||'{}')}catch(e){return {}}}
 function grfKey(c){const k=[...c.classList].filter(x=>x!=='card'&&x!=='gfold').join('.');const t=(c.firstElementChild&&c.firstElementChild.textContent||'').replace(/[\d٠-٩%·\s]+/g,'').slice(0,14);return k+'|'+t}
-function grFoldApply(){if(S.tab!=='grow'||S.grSec)return;const sec=[...document.querySelectorAll('.sec')].find(x=>x.textContent.includes('النمو الشخصي'));if(!sec||!sec.parentElement)return;const F=grfGet();
+function grFoldApply(){if(!(S.tab==='grow'&&!S.grSec)&&!(S.tab==='spr'&&!S.spSec))return;const sec=[...document.querySelectorAll('.sec')].find(x=>/النمو الشخصي|الجانب الروحي/.test(x.textContent));if(!sec||!sec.parentElement)return;const F=grfGet();
  [...sec.parentElement.children].forEach(c=>{if(!c.classList.contains('card')||c.tagName==='BUTTON'||c.dataset.gf||c.children.length<2)return;
   const k=grfKey(c);c.dataset.gf=k;const b=document.createElement('button');b.type='button';b.className='gfb';b.dataset.act='gr_fold';b.dataset.k=k;b.setAttribute('aria-label','اطوِ البطاقة أو وسّعها');c.insertBefore(b,c.firstChild);if(F[k])c.classList.add('gfold');b.setAttribute('aria-expanded',F[k]?'false':'true')})}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{grFoldApply()}catch(e){}return x}}
@@ -10390,7 +10390,7 @@ Object.assign(A,{
  gr_day:()=>{if(isFri())sheetFri();else{S.grSec='sp';render()}},
  gr_fold:d=>{const F=grfGet();F[d.k]=F[d.k]?0:1;if(!F[d.k])delete F[d.k];try{localStorage.setItem(GRF_K,JSON.stringify(F))}catch(e){}const c=document.querySelector(`[data-gf="${CSS.escape(d.k)}"]`);if(c){c.classList.toggle('gfold',!!F[d.k]);const b=c.querySelector(':scope>.gfb');if(b)b.setAttribute('aria-expanded',F[d.k]?'false':'true')}}});
 /* إغلاق المسبحة يحدّث اللوحة */
-{const _cs=closeSheet;closeSheet=function(){const sh=$('#sheet'),was=sh&&sh.classList.contains('tsbsh');if(was){sh.classList.remove('tsbsh');TSB_CUR=null;clearTimeout(TSB_SV);prefsSave()}const r=_cs.apply(this,arguments);if(was)setTimeout(()=>{if(S.tab==='grow')render()},60);return r}}
+{const _cs=closeSheet;closeSheet=function(){const sh=$('#sheet'),was=sh&&sh.classList.contains('tsbsh');if(was){sh.classList.remove('tsbsh');TSB_CUR=null;clearTimeout(TSB_SV);prefsSave()}const r=_cs.apply(this,arguments);if(was)setTimeout(()=>{if(S.tab==='grow'||S.tab==='spr')render()},60);return r}}
 /* نسخ المرفقات احتياطياً إلى درايف (v2.33)
    يقرأ ملفات المستخدم من مخزن Supabase (media/<uid>/…)، وينسخها إلى درايف: «معين المعرفة ← نسخة الملفات».
    كل مرة يضيف الجديد فقط، بسجل «سجل النسخ.json» داخل المجلد نفسه (فيعمل من أي جهاز).
@@ -11908,29 +11908,29 @@ async function sheetMm(v,m){const D=await mmLoad(),M=mmMs();m=+m||M[0];const o=D
  :fold('🏷️ سبب التسمية',o.name,1)+fold('✨ مكانته وفضله',o.fadl,1)+fold(`📜 الأحاديث الواردة (${o.hd.length})`,o.hd)+fold(`🗓 أهم الأحداث (${o.ev.length})`,[...o.ev,...(o.evn?[o.evn]:[])],0,'ev')}
  <button type="button" class="btn g w" style="margin-top:12px" data-act="mm_open" data-v="${v==='do'?'ab':'do'}" data-m="${m}">${v==='do'?'📖 عن شهر '+esc(o.n):'🤲 أعمال وقربات'}</button>
  <p class="spnote">الشرح بصياغة التطبيق ملخصاً من المصادر المذكورة، ونصوص الأحاديث بين علامتي التنصيص. طوبقت بالمكتبة الشاملة في 28 ديسمبر 2026.</p>`);const e=$('#sheet');if(e)e.scrollTop=0}
-function sheetMs(){const st=msState(),C=msCfg(),off=msOff();
+function msListHTML(){const st=msState(),C=msCfg(),off=msOff();
  const row=(o,dn)=>`<div class="msrow${dn?' dn':''}"><span class="msri">${o.s.ic}</span><span class="msrt"><b>${esc(o.s.n)}</b><small>${esc(msHj(o))} · ${msG(o.start)}${dn?' · '+MS_DNOTE:''}</small></span><span class="msrd">${o.days===0?'اليوم':o.days}</span></div>`;
  const seen=new Set(),L=[...st.act.map(o=>Object.assign({},o,{days:0})),...st.up].filter(o=>!seen.has(o.s.id)&&seen.add(o.s.id));
- openSheet(`<div class="hd"><h2>🌙 مواسم الخيرات</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <p class="spnote">المواسم التي ورد فضلها والطاعات فيها، مرتبة بالأقرب. الرقم عدد الأيام الباقية.</p>
+ return `<p class="spnote">المواسم التي ورد فضلها والطاعات فيها، مرتبة بالأقرب. الرقم عدد الأيام الباقية.</p>
  <div class="card">${L.map(o=>row(o)).join('')}</div>
  <details class="c"><summary>مناسبات تُعرض تاريخاً فقط</summary>${st.dates.map(o=>row(o,1)).join('')}</details>
  <div class="card"><b>ضبط التاريخ</b><p class="spnote" style="margin:4px 0 8px">التاريخ بتقويم أم القرى. إذا ثبت دخول الشهر عندك بيوم مختلف فعدّله هنا. اليوم عندك: ${msH(Date.now()).d} ${MS_MN[msH(Date.now()).m]}.</p>
   <div class="easeg msoff">${[[1,'يوم قبل'],[0,'كما هو'],[-1,'يوم بعد']].map(([v,l])=>`<button type="button" class="${off===v?'on':''}" data-act="ms_off" data-v="${v}">${l}</button>`).join('')}</div>
   <label class="pchk" style="margin-top:10px"><input type="checkbox" id="ms_home" ${C.home?'checked':''}> سطر الموسم تحت التاريخ في الرئيسية</label>
-  <label class="pchk"><input type="checkbox" id="ms_push" ${C.push?'checked':''}> تنبيه قبل الموسم بثلاثة أيام وليلة دخوله</label></div>`)}
+  <label class="pchk"><input type="checkbox" id="ms_push" ${C.push?'checked':''}> تنبيه قبل الموسم بثلاثة أيام وليلة دخوله</label></div>`}
+function sheetMs(){openSheet(`<div class="hd"><h2>🌙 مواسم الخيرات</h2><button class="ib" data-act="close">${ic('x')}</button></div>${msListHTML()}`)}
 /* الربط بالتطبيق */
 {const _h=heroHTML;heroHTML=function(){let h=_h.apply(this,arguments);try{const l=msLine();if(l){const i=h.indexOf('<div class="hj">');if(i>=0){const j=h.indexOf('</div>',i)+6;h=h.slice(0,j)+l+h.slice(j)}else{const g=h.indexOf('<div class="gd">');if(g>=0){const j=h.indexOf('</div>',g)+6;h=h.slice(0,j)+l+h.slice(j)}}}}catch(e){}return h}}
 {const _g=grSp;grSp=function(){const h=_g.apply(this,arguments);try{return msCard()+h}catch(e){return h}}}
 {const _p=growPush;growPush=function(out,now){_p.apply(this,arguments);try{if(!msCfg().push)return;const st=msState(now);
  st.up.filter(o=>o.days<=10).forEach(o=>{const yr=o.hy||'';
-  const pre=pushAt(o.start-3*DAY,20);if(o.days>=3&&pre>now-600e3)out.push({k:'c:ms:pre:'+o.s.id+':'+yr,cat:'imp',at:pre,exp:o.start,t:o.s.ic+' '+o.s.n+' بعد ثلاثة أيام',b:'مواسم الخيرات: استعدّ له من الآن',u:'/?go=grow'});
-  const eve=pushAt(o.start-DAY,19);if(eve>now-600e3)out.push({k:'c:ms:eve:'+o.s.id+':'+yr,cat:'imp',at:eve,exp:o.start+DAY,t:o.s.ic+' غداً '+o.s.n,b:(o.s.deeds||[]).slice(0,3).map(x=>x[2]).join(' · '),u:'/?go=grow'})})}catch(e){}}}
+  const pre=pushAt(o.start-3*DAY,20);if(o.days>=3&&pre>now-600e3)out.push({k:'c:ms:pre:'+o.s.id+':'+yr,cat:'imp',at:pre,exp:o.start,t:o.s.ic+' '+o.s.n+' بعد ثلاثة أيام',b:'مواسم الخيرات: استعدّ له من الآن',u:'/?go=spr.mws'});
+  const eve=pushAt(o.start-DAY,19);if(eve>now-600e3)out.push({k:'c:ms:eve:'+o.s.id+':'+yr,cat:'imp',at:eve,exp:o.start+DAY,t:o.s.ic+' غداً '+o.s.n,b:(o.s.deeds||[]).slice(0,3).map(x=>x[2]).join(' · '),u:'/?go=spr.mws'})})}catch(e){}}}
 Object.assign(A,{
  ms_go:()=>{closeSheet();S.grSec='sp';A.tab({t:'grow'})},
  ms_all:()=>sheetMs(),
  mm_open:d=>sheetMm(d.v,d.m),
- ms_off:d=>{msCfg().off=+d.v;MS_ST=null;prefsSave();sheetMs();render();toast(+d.v===0?'التاريخ بتقويم أم القرى':'عُدّل التاريخ يوماً')},
+ ms_off:d=>{msCfg().off=+d.v;MS_ST=null;prefsSave();if($('#sheet.on'))sheetMs();render();toast(+d.v===0?'التاريخ بتقويم أم القرى':'عُدّل التاريخ يوماً')},
  ms_cfg:()=>{const C=msCfg(),a=$('#ms_home'),b=$('#ms_push');if(a)C.home=a.checked;if(b)C.push=b.checked;prefsSave();render()}
 });
 document.addEventListener('change',e=>{const id=e.target&&e.target.id;if(id==='ms_home'||id==='ms_push')A.ms_cfg()});
@@ -13265,3 +13265,88 @@ Object.assign(A,{
 {const v=vAuth;vAuth=function(){let h=v.apply(this,arguments);try{if(!AU.k)return h;const B=prjBooks(AU.k);const L=B.map(b=>{const n=rdItems(b).length;return `<button type="button" class="srow" data-act="rd_open" data-id="${b.id}"><div class="stx"><b>📖 ${esc(b.t)}</b><small>${esc(b.aut||'')}${n?' · '+n+' فائدة':''}</small></div></button>`}).join('');
   h+=`<div class="card prjbk"><div class="sec"><span>📚 كتب المشروع (${B.length})</span></div>${B.length?L:'<small class="muted">اربط كتاباً من صفحته في «قراءاتي» بزر «🔗 المشاريع ← ＋ اربط بمشروع»، فتدخل فوائده كلها مادة المشروع.</small>'}</div>`}catch(e){}return h}}
 try{HLP.rdbook.v=5;HLP.rdbook.steps.push(['ربطه بمشروع','في «🔗 المشاريع» اضغط «＋ اربط بمشروع» واختر مشروع التأليف، أو أنشئ مشروعاً جديداً. يبقى الكتاب في مكانه، وتدخل فوائده كلها مادة المشروع، الحالية والقادمة، ويظهر في صفحة المشروع.']);HLP.rdbook.hidden.push('على بطاقة كل فائدة من كتاب مربوط سطر «📖 عبر كتاب: عنوانه» تحت اسم المشروع، والنقر عليه يفتح صفحة الكتاب. ويُفك ربطها من صفحة الكتاب لا من البطاقة.')}catch(e){}
+/* الجانب الروحي (v2.96، اختيار يحيى أ في 28 ديسمبر 2026): قسم مستقل بلوحة يوم وخمسة أبواب.
+   البيانات كما كانت في PREFS.grow (sp وkh وlog وwird)، فلم يُنقل شيء ولم يُحذف، وتبقى القُربات محسوبة في محاسبة اليوم.
+   «تزكية القلب»: رفّ كتب من data/wird.json (wabil وkt، ووصف الكتب في bk، والموضوعات في tp)، وكل مقطع يتحوّل إلى فائدة. */
+const SPR=[['adh','📿','الأذكار والدعاء'],['qrn','📖','القرآن والختمة'],['qlb','🤍','تزكية القلب'],['mws','🌙','مواسم الخيرات'],['qrb','✅','قُرباتي ومتابعتها']];
+function sprGo(k){closeSheet();S.spSec=k||'';S.qbk='';S.qtp='';A.tab({t:'spr'})}
+const sprHd=(t,p,a)=>`<div class="sthd"><button class="ib" data-act="${a||'spr_sec'}" data-p="${esc(p||'')}" aria-label="رجوع">${ic('chev')}</button><h2>${t}</h2></div>`;
+/* ——— نصوص تزكية القلب ——— */
+let QLB=null;
+function qlbAll(){const D=WIRD.d;if(!D)return [];if(QLB&&QLB.d===D)return QLB.L;const L=[],add=(k,a)=>(a||[]).forEach((x,i)=>{const r=x.s||'«الوابل الصيب» لابن القيم، ص '+x.pg;L.push({k,i,id:k+'.'+wirdHash(x.t+x.x.slice(0,40)).toString(36),t:x.t,x:x.x,r,p:x.p||'',b:(r.match(/«([^»]+)»/)||[])[1]||''})});
+ add('w',D.wabil);Object.keys(D.kt||{}).forEach(k=>add(k,D.kt[k]));QLB={d:D,L};return L}
+const qlbBk=()=>((WIRD.d||{}).bk||[]),qlbTp=()=>((WIRD.d||{}).tp||[]);
+const qlbRd=()=>{const W=wirdCfg();return W.hr=W.hr||{}};
+function qlbN(L){const R=qlbRd();return L.filter(x=>R[x.id]).length}
+const qlbFw=x=>S.items.find(i=>i.source_app==='qalb'&&i.text.includes(x.r)&&(i.title===x.t||i.text.startsWith(x.x.slice(0,60))));
+function qlbIt(x,op){const rd=qlbRd()[x.id],fw=qlbFw(x),d=`data-id="${esc(x.id)}"`;
+ return `<details class="card c qlit ${rd?'rd':''}" ${op?'open':''} data-q="${esc(x.id)}"><summary><span class="qltt"><b>${esc(x.t)}</b><small>${esc(x.r)}</small></span>${rd?`<i class="qlok" aria-label="قرأته">${ic('check')}</i>`:''}</summary>
+ <div class="qlx">${esc(x.x)}</div>
+ <div class="row qlbt"><button type="button" class="btn" data-act="ql_fw" ${d}>${fw?'✓ في فوائدك':'💡 حوّلها إلى فائدة'}</button><button type="button" class="btn g" data-act="ql_rd" ${d}>${rd?'↺ لم أقرأه':'✓ قرأته'}</button><button type="button" class="ib" data-act="ql_cp" ${d} aria-label="انسخ">📋</button><button type="button" class="ib" data-act="ql_pub" ${d} aria-label="أضفه للنشر">📣</button></div></details>`}
+/* مقطع اليوم هو نفسه مقطع «زاد اليوم» */
+function qlbToday(){const it=wirdItem('w',Date.now(),(S.wdAlt||{}).w);if(!it)return '';const b=(it.r.match(/«([^»]+)»/)||[])[1]||'';
+ return `<button type="button" class="card qltd" data-act="wd_open" data-k="w"><small>📜 مقطع اليوم${wdDone('w')?' · قرأته':''}</small><b>${esc(it.t)}</b><span>${esc(it.x.replace(/\s+/g,' ').slice(0,150))}${it.x.length>150?'…':''}</span><em>«${esc(b)}»</em></button>`}
+function sprQlb(){if(!WIRD.d){wirdLoad().then(d=>{if(d&&S.tab==='spr')render()});return sprHd('🤍 تزكية القلب')+'<div class="card"><small class="muted">تُحمَّل النصوص…</small></div>'}
+ const L=qlbAll(),B=qlbBk(),T=qlbTp();
+ if(S.qbk){const o=B.find(b=>b[0]===S.qbk),M=L.filter(x=>x.b===S.qbk);if(o)return sprHd('📕 '+esc(o[0]),'','ql_back')+`<div class="card qlbh"><b>${esc(o[1])}</b><small>توفي سنة ${esc(o[2])}هـ${o[3]?' · '+esc(o[3]):''}</small><div class="kv"><span>قرأت</span><span id="ql_n">${qlbN(M)} من ${M.length}</span></div>${grBar(M.length?qlbN(M)*100/M.length:0)}</div>${M.map((x,i)=>qlbIt(x)).join('')}`}
+ if(S.qtp){const o=T.find(t=>t[0]===S.qtp),M=L.filter(x=>x.p===S.qtp);if(o)return sprHd(o[1]+' '+esc(o[2]),'','ql_back')+`<div class="card qlbh"><div class="kv"><span>قرأت</span><span id="ql_n">${qlbN(M)} من ${M.length}</span></div>${grBar(M.length?qlbN(M)*100/M.length:0)}</div>${M.map(x=>qlbIt(x)).join('')}`}
+ const au=[...new Set(B.map(b=>b[1]))],fw=S.items.filter(i=>i.source_app==='qalb').length;
+ return sprHd('🤍 تزكية القلب')+qlbToday()+`<div class="card qlst"><div><b>${L.length}</b><small>مقطعاً</small></div><div><b>${B.length}</b><small>كتاباً ورسالة</small></div><div><b>${qlbN(L)}</b><small>قرأتها</small></div><div><b>${fw}</b><small>صارت فوائد</small></div></div>
+ <div class="sec sdds"><span>بحسب الموضوع</span></div><div class="qltp">${T.map(t=>{const n=L.filter(x=>x.p===t[0]).length;return `<button type="button" class="qltb" data-act="ql_t" data-p="${t[0]}"><span aria-hidden="true">${t[1]}</span><b>${esc(t[2])}</b><small>${n}</small></button>`}).join('')}</div>
+ <div class="sec sdds"><span>رفّ الكتب</span></div>${au.map(a=>{const bs=B.filter(b=>b[1]===a);return `<div class="card qlau"><div class="qlah"><b>${esc(a)}</b><small>ت ${esc(bs[0][2])}هـ</small></div>${bs.map(b=>{const M=L.filter(x=>x.b===b[0]),r=qlbN(M);return `<button type="button" class="qlbk" data-act="ql_b" data-p="${esc(b[0])}"><span class="qlsp" aria-hidden="true"></span><span class="qlbt2"><b>${esc(b[0])}</b><small>${M.length} ${M.length>10?'مقطعاً':'مقاطع'}${r?' · قرأت '+r:''}</small></span><span class="sech">${ic('chev')}</span></button>`}).join('')}</div>`}).join('')}
+ <p class="spnote">مقاطع مختارة بنصّها من المكتبة الشاملة، ومع كل مقطع كتابه وصفحته، وعلامات الترقيم من التطبيق. ولقراءة كتاب كامل أضفه في «قراءاتي».</p>
+ <button type="button" class="btn g w" data-act="drw_go" data-k="ln" data-v="read">📗 افتح «قراءاتي»</button>`}
+/* ——— الأذكار والدعاء ——— */
+function sprAdh(){wirdLoad();if(!WIRD.d)wirdLoad().then(d=>{if(d&&S.tab==='spr')render()});const ph=wirdPhase(),D=(WIRD.d||{}).adhkar||[],set=Object.values(WIRD_PH).map(p=>{const k=p[0],c=wdN(k),dn=wdDone(k);return `<button type="button" class="card spad ${k===ph?'now':''}" data-act="wd_open" data-k="${k}"><span class="spai">${p[2]}</span><span class="spat"><b>${esc(p[3])}${k===ph?' <i>الآن</i>':''}</b><small>${dn?'✓ أتممتها':c.n?(c.r+c.s?wdSum(k):c.n+' ذكراً · '+esc(wirdT(k))):'…'}</small>${c.n?wdBar(k):''}</span><span class="sech">${ic('chev')}</span></button>`}).join('');
+ return sprHd('📿 الأذكار والدعاء')+set+tsbCard()+(D.length?`<div class="sec sdds"><span>ذكر ودعاء (${D.length})</span></div>${D.map((x,i)=>`<details class="card c qlit"><summary><span class="qltt"><b>${esc(x.t)}</b></span></summary><div class="qlx">${esc(x.x)}</div><small class="wdr">${esc(x.r)}</small><div class="row qlbt"><button type="button" class="btn g" data-act="sp_dcp" data-i="${i}">📋 انسخ</button></div></details>`).join('')}`:'')+`<button type="button" class="btn g w" data-act="wd_cfg">⚙ أوقات زاد اليوم وإشعاراته</button>`}
+/* ——— بقية الأبواب ——— */
+function sprQrn(){const G=grSt(),L=grLogR(grD()),R=G.sp.filter(x=>x.on&&/قرآن|القرآن|سورة|الكهف|الملك|آية|حفظ/.test(x.t)&&grSpOn(Date.now()).some(y=>y.id===x.id));
+ return sprHd('📖 القرآن والختمة')+grKhCard()+(R.length?`<div class="card"><b>اليوم</b>${R.map(x=>grSpRow(x,L)).join('')}</div>`:'')+`<button type="button" class="btn g w" data-act="drw_go" data-k="ln" data-v="cards">🃏 محفوظاتي</button>`}
+/* طاعات الموسم الجاري، وهي نفسها في «قُرباتي اليوم» */
+function sprMsDeeds(){const D=msDeeds(Date.now()),L=grLogR(grD());return D.length?`<div class="card"><b>طاعات اليوم</b>${D.map(x=>grSpRow(x,L)).join('')}</div>`:''}
+const sprMws=()=>sprHd('🌙 مواسم الخيرات')+msCard().replace(/<button class="grlnk" data-act="ms_all">[^<]*<\/button>/,'')+sprMsDeeds()+msListHTML();
+const sprQrb=()=>sprHd('✅ قُرباتي ومتابعتها')+friCard()+grSpToday()+grSpWeek()+`<button class="btn g w" data-act="gr_spset">⚙ اختيار القُربات وأهدافها</button>`+grEv('sp');
+/* عدّاد كل باب في اللوحة */
+function sprTile(k){const now=Date.now(),L=grLogR(grD());try{
+ if(k==='adh'){const p=wirdPhase(now),c=wdN(p);return [wdDone(p)?'✓':c.n?c.r+c.s+' / '+c.n:'—',wirdS(p)[3],wdDone(p)?100:c.n?(c.r+c.s)*100/c.n:0]}
+ if(k==='qrn'){const K=grKh();return K?[K.pct+'%','نصيب اليوم '+K.share+' صفحة',K.pct]:['ابدأ','حدّد صفحتك وموعد الختم',0]}
+ if(k==='qlb'){const A=qlbAll(),n=qlbN(A);return [A.length?n+' / '+A.length:'—',qlbBk().length?qlbBk().length+' كتاباً ورسالة':'مقاطع من كتب التزكية',A.length?n*100/A.length:0]}
+ if(k==='mws'){const s=msState(),a=s.act[0],u=s.up[0];return a?[a.s.sh||a.s.n,a.len>1?`اليوم ${msDayIdx(a)} من ${a.len}`:'اليوم',100]:u?[msDaysTxt(u.days),u.s.sh||u.s.n,Math.max(4,(60-u.days)*100/60)]:['—','',0]}
+ const O=grSpOn(now),n=O.filter(x=>grSpDone(x,L)).length;return [O.length?n+' / '+O.length:'—','قُرباتك اليوم',O.length?n*100/O.length:0]}catch(e){return ['—','',0]}}
+function sprDash(){const now=Date.now(),L=grLogR(grD()),O=grSpOn(now),K=grKh();
+ return `<div class="sec sprs"><span>🕌 الجانب الروحي</span><small>${esc(grHijAr(now))}</small></div>${prayerCard()}<div class="grtiles sprt">${SPR.map(([k,e,n])=>{const t=sprTile(k);return `<button class="grtile" data-act="spr_sec" data-p="${k}"><span class="grti">${e}</span><small>${n}</small><b>${esc(String(t[0]))}</b><em>${esc(t[1])}</em><i class="grtb"><i style="width:${Math.round(Math.max(0,Math.min(100,t[2])))}%"></i></i></button>`}).join('')}</div>
+ ${friCard()}${wirdCard()}<div class="card"><div class="grct"><b>✅ قُرباتي اليوم</b><button class="grlnk" data-act="spr_sec" data-p="qrb">الكل</button></div>${O.length?O.map(x=>grSpRow(x,L)).join(''):'<div class="spnote">اختر قُرباتك من «قُرباتي ومتابعتها».</div>'}${K?`<div class="grkh"><span>📖 الختمة: نصيب اليوم ${K.share} صفحة · قرأت ${K.today}</span><button class="btn g sm" data-act="gr_khlog">＋ سجّل صفحات</button></div>`:''}</div>`}
+function vSpr(){grSt();msState();return ({adh:sprAdh,qrn:sprQrn,qlb:sprQlb,mws:sprMws,qrb:sprQrb}[S.spSec]||sprDash)()}
+/* ——— الربط: القائمة، والصفحات، والمسارات القديمة ——— */
+PAGES.spr=['moon','الروحي'];MENU_IC['الجانب الروحي']='🕌';
+{const i=MENU.findIndex(x=>x[0]==='النمو الشخصي');MENU.splice(i<0?MENU.length:i,0,['الجانب الروحي',[['sp','','🕌','لوحة اليوم'],...SPR.map(([k,e,n])=>['sp',k,e,n])]]);const g=MENU.find(x=>x[0]==='النمو الشخصي');if(g){const j=g[1].findIndex(x=>x[0]==='gr'&&x[1]==='sp');if(j>=0)g[1].splice(j,1)}}
+{const _s=sdTitle;sdTitle=function(T){return S.tab==='spr'?'الجانب الروحي':_s(T)}}
+{const _g=A.gr_sec;A.gr_sec=function(d){if(d&&d.p==='sp'){sprGo('');return}return _g.apply(this,arguments)}}
+{const _g=A.gr_go;A.gr_go=function(d){if(d&&d.v==='sp'){sprGo('');return}return _g.apply(this,arguments)}}
+{const _g=A.drw_go;A.drw_go=function(d){if(d&&(d.k==='sp'||(d.k==='gr'&&d.v==='sp'))){drwClose();sprGo(d.k==='sp'?d.v:'');return}return _g.apply(this,arguments)}}
+/* لوحة النمو: بطاقة واحدة للجانب الروحي بدل الصلاة وزاد اليوم والقُربات، فكلها في قسمها */
+let SPR_IN=false;
+[['prayerCard',()=>prayerCard,f=>{prayerCard=f}],['wirdCard',()=>wirdCard,f=>{wirdCard=f}],['friCard',()=>friCard,f=>{friCard=f}]].forEach(([n,g,s])=>{const o=g();s(function(){return SPR_IN?'':o.apply(this,arguments)})});
+function sprGrowCard(){const now=Date.now(),L=grLogR(grD()),O=grSpOn(now),n=O.filter(x=>grSpDone(x,L)).length,p=wirdPhase(now),c=wdN(p);let nx='';try{const l=prLoc(),T=prTimes(now,l.lat,l.lng,prMethodKey(l)),x=PR_NAMES.find(q=>q[0]!=='sunrise'&&T[q[0]]>now);nx=x?x[1]+' '+new Date(T[x[0]]).toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'}):'الفجر غداً'}catch(e){}
+ return `<button type="button" class="card sprgc" data-act="spr_sec" data-p=""><span class="spai">🕌</span><span class="spat"><b>الجانب الروحي</b><small>${nx?'الصلاة القادمة: '+nx+' · ':''}القُربات ${n} من ${O.length}${c.n?' · '+wirdS(p)[3]+(wdDone(p)?' ✓':' '+(c.r+c.s)+' من '+c.n):''}</small>${grBar(O.length?n*100/O.length:0)}</span><span class="sech">${ic('chev')}</span></button>`}
+{const _g=vGrow;vGrow=function(){if(S.grSec==='sp'){S.grSec='';S.tab='spr';S.spSec='';document.body.dataset.tab='spr';chrome();return vSpr()}if(S.grSec)return _g.apply(this,arguments);let h;SPR_IN=true;try{h=_g.apply(this,arguments)}finally{SPR_IN=false}
+ h=h.replace(/<button class="grtile" data-act="gr_sec" data-p="sp">[\s\S]*?<\/button>/,'');const w=htCut(h,h.indexOf('<div class="card"><div class="grct"><b>📿 الجانب الروحي اليوم'));const c=sprGrowCard();if(w)h=h.slice(0,w[0])+h.slice(w[1]);
+ const m='<div class="sec">🌱 النمو الشخصي</div>',q=h.indexOf(m);return q>=0?h.slice(0,q+m.length)+c+h.slice(q+m.length):c+h}}
+{const _p=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(/^spr/.test(g)){sprGo(g.slice(4));return}return _p(u)}}
+/* تحويل النص إلى فائدة: إن ظُلّل جزء من المقطع أُخذ وحده */
+let QL_SEL={id:'',t:''};
+document.addEventListener('selectionchange',()=>{if(S.tab!=='spr')return;const s=getSelection(),t=String(s||'').trim();if(!t)return;const n=s.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement),q=e&&e.closest&&e.closest('.qlit[data-q]');if(q&&e.closest('.qlx')&&q.contains(s.focusNode))QL_SEL={id:q.dataset.q,t,at:Date.now()}});
+function qlbPre(x,part){const b=qlbBk().find(q=>q[0]===x.b)||[];return {title:part?'':x.t,text:(part||x.x)+'\n'+x.r,field:'الشريعة الإسلامية',notebook:'الزاد اليومي',topic:'تزكية القلب',source:x.b,author:b[1]||'',source_app:'qalb'}}
+Object.assign(A,{
+ spr_sec:d=>sprGo(d.p),
+ ql_b:d=>{S.qbk=d.p;S.qtp='';render();window.scrollTo(0,0)},
+ ql_t:d=>{S.qtp=d.p;S.qbk='';render();window.scrollTo(0,0)},
+ ql_back:()=>{S.qbk='';S.qtp='';render();window.scrollTo(0,0)},
+ ql_rd:d=>{const R=qlbRd(),x=qlbAll().find(q=>q.id===d.id);if(!x)return;if(R[x.id])delete R[x.id];else R[x.id]=1;prefsSave();const e=document.querySelector(`.qlit[data-q="${CSS.escape(x.id)}"]`);if(e)e.outerHTML=qlbIt(x,!R[x.id]);const M=qlbAll().filter(q=>S.qbk?q.b===S.qbk:q.p===S.qtp),n=$('#ql_n');if(n){n.textContent=qlbN(M)+' من '+M.length;const b=n.closest('.card').querySelector('.grbar');if(b)b.style.setProperty('--p',Math.round(qlbN(M)*100/M.length)+'%')}},
+ ql_fw:d=>{const x=qlbAll().find(q=>q.id===d.id);if(!x)return;const part=QL_SEL.id===x.id&&Date.now()-QL_SEL.at<20000&&QL_SEL.t.length>7&&x.x.includes(QL_SEL.t)?QL_SEL.t:'';QL_SEL={id:'',t:''};const f=!part&&qlbFw(x);if(f){A.open({id:f.id});return}sheetCapture(null,qlbPre(x,part));if(part)toast('أُخذ الجزء الذي ظلّلته')},
+ ql_cp:async d=>{const x=qlbAll().find(q=>q.id===d.id);if(!x)return;try{await navigator.clipboard.writeText(x.t+'\n\n'+x.x+'\n'+x.r);toast('✓ نُسخ')}catch(e){toast('تعذّر النسخ')}},
+ ql_pub:d=>{const x=qlbAll().find(q=>q.id===d.id);if(!x)return;let i=qlbFw(x);if(!i){i=fix(qlbPre(x,''));S.items.push(i);save()}sheetPub(i.id)},
+ sp_dcp:async d=>{const x=((WIRD.d||{}).adhkar||[])[+d.i];if(!x)return;try{await navigator.clipboard.writeText(x.x+'\n'+x.r);toast('✓ نُسخ')}catch(e){toast('تعذّر النسخ')}}});
+A.ms_go=()=>sprGo('mws');A.gr_day=()=>{if(isFri())sheetFri();else sprGo('qrb')};
+/* بعد حفظ الفائدة تُحدَّث علامة المقطع */
+{const _c=closeSheet;closeSheet=function(){const was=$('#sheet')&&$('#sheet').classList.contains('on'),r=_c.apply(this,arguments);if(was&&S.tab==='spr'&&S.spSec==='qlb')setTimeout(()=>{document.querySelectorAll('.qlit[data-q]').forEach(e=>{const x=qlbAll().find(q=>q.id===e.dataset.q),b=e.querySelector('[data-act=ql_fw]');if(x&&b)b.textContent=qlbFw(x)?'✓ في فوائدك':'💡 حوّلها إلى فائدة'})},350);return r}}
