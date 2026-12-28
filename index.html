@@ -1878,6 +1878,17 @@ html[data-skin=ed],html[data-skin=ink]{--sg:currentColor}
 .card.qltd{cursor:default}.qltdb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:0;border:0;background:none;text-align:start;font:inherit;color:inherit;cursor:pointer}.qltdb small,.qltdb em{color:var(--muted);font-size:.8em;font-style:normal}.qltdb>span{line-height:1.9;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.qltd .qlbt{width:100%}
 .qllb{display:flex;align-items:center;gap:12px}.qllb>span{font-size:1.4em}.qllb>div{flex:1;min-width:0;display:flex;flex-direction:column}.qllb small{color:var(--muted);font-size:12.5px;line-height:1.6}.qllb .btn{width:auto;margin:0;white-space:nowrap}.qlmy{margin-top:10px}.qlhint{margin:4px 4px 10px}
 #qlbar{position:fixed;inset-inline:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px;align-items:center;padding:10px;border-radius:18px;background:var(--bg);border:1px solid var(--primary);box-shadow:0 10px 30px #0006}#qlbar .btn{flex:1;margin:0;white-space:nowrap}#qlbar .ib{flex:none}html.shon #qlbar{display:none}
+/* 3.02: الشاشة العريضة (الفولد مفتوحاً، والآيباد عرضياً) */
+html.wide body{padding-bottom:0}html.wide #app.wrap,html.wide #top .wrap{max-width:1240px!important;padding:0 22px}html.wide #app{padding-bottom:28px!important}
+html.wide #top.top{padding-right:86px}html.wide #app{box-sizing:border-box;margin:0 auto!important;padding-right:108px!important}
+html.wide .tabs{top:0;bottom:0;left:auto;right:0;width:86px;box-sizing:border-box;padding:12px 6px calc(12px + env(safe-area-inset-bottom));border-top:0!important;border-left:1px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:none!important}
+html.wide .tabs .in{height:100%;max-width:none;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:center;gap:12px}html.wide .tabs .fab{margin:0 auto 6px!important;order:-1}html.wide .tabs .tab{min-height:52px;justify-content:center}html.wide .tabs .tab span{white-space:normal;line-height:1.35;text-align:center}
+html.wide .hmh{display:flex;align-items:center;gap:20px;margin-bottom:10px}html.wide .hmh>div:first-child{flex:1;padding:0!important}html.wide .hmh>.searchbar{flex:1.1;margin:0!important}
+html.wide #top #fldbar{margin:0 10px;display:inline-block;flex:none;white-space:nowrap}
+.mzc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1px;column-gap:16px;align-items:start}.mzc>.mzk{margin-top:0!important;margin-bottom:0!important;align-self:start;width:100%;box-sizing:border-box}.mzc>.mzf{grid-column:1/-1;align-self:start;min-width:0}html.wide .brain svg{max-height:360px}.mzc>.hb.mzk>.hbc>.card,.mzc>.hb.mzk>.hbc>.hero{margin-top:0!important}
+/* الشريط في الجانب لا تغطيه لوحة المفاتيح ولا النافذة، فيبقى ظاهراً خلف التعتيم */
+html.wide.kbon:not(.rdon) .tabs,html.wide.shon:not(.rdon) .tabs{opacity:1!important;visibility:visible!important}html.wide.kbon:not(.shon):not(.rdon) .tabs{pointer-events:auto!important}
+html.wide .toast{bottom:28px;left:calc(50% - 43px)}
 /* 3.01: قاعدة الطي */
 .card.sdfold>.sdfkeep.sdfkeep.sdfkeep.sdfkeep{display:revert!important}.card.sdfold>.sdfkeep.btn.sdfkeep.sdfkeep{display:block!important}.sdfln{display:none;color:var(--muted);line-height:1.6;margin-top:4px}.card.sdfold>.sdfln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sdfbt::after{content:"";position:absolute;inset:-8px}.card.brain[data-sdfk].sdfold>svg:first-child{display:none}.card.brain[data-sdfk]>:first-child{padding-left:0}.card.brain.sdfold>.legend{padding-left:44px;min-height:32px}.card[data-sdfa]>b:first-child{display:block}
@@ -3079,8 +3090,8 @@ function vHome(){
  setTimeout(()=>{loadCal();loadUsage();qnWire();S.items.filter(isQuick).forEach(i=>{const q=QSUG[i.id];if(!q)qnClassify(i.id);else if(q.src!=='manual'&&q.src!=='rule'){const r=clsRule(i.text);if(r){QSUG[i.id]=r;qsSave();qnRefresh()}}})},0);
  const d=due();
  const h=new Date().getHours(),g=h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير';
- return `<div style="padding:8px 0 4px"><div style="color:var(--muted);font-size:14px">${g}</div><div style="font-size:24px;font-weight:700;letter-spacing:-.3px">الدكتور يحيى الحربي</div></div>
- <div class="searchbar" style="margin-top:8px">${ic('search')}<input id="hq" placeholder="ابحث في كل الفوائد…" type="search" enterkeyhint="search"></div>
+ return `<div class="hmh"><div style="padding:8px 0 4px"><div style="color:var(--muted);font-size:14px">${g}</div><div style="font-size:24px;font-weight:700;letter-spacing:-.3px">الدكتور يحيى الحربي</div></div>
+ <div class="searchbar" style="margin-top:8px">${ic('search')}<input id="hq" placeholder="ابحث في كل الفوائد…" type="search" enterkeyhint="search"></div></div>
  ${usageWarn()}
  ${hbBlocks(d)}`}
 function tpfRow(){if(!S.fieldF||!S.nbF||!S.topicF||(S.fieldF===VAULT_LIB&&VAULT_SH.includes(S.nbF)))return '';
@@ -4929,8 +4940,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.01';
+const APP_VER='3.02';
 const CHLOG=[
+['3.02','28 ديسمبر 2026','شكل جديد للفولد مفتوحاً والآيباد عرضياً',['عمودان من البطاقات في كل الأقسام، بدل عمود واحد في الوسط.','الشريط السفلي ينتقل إلى الجانب الأيمن، فيأخذ المحتوى ارتفاع الشاشة كله.','ملخص يوتيوب يعيد المحاولة وحده عند ازدحام Gemini وينتقل إلى نموذج آخر، والمقطع الطويل يُلخَّص أجزاءً من نصف ساعة، وما وصل منها لا يضيع.','الشكل يتبع مقاس الشاشة: يتبدّل وحده عند فتح الفولد وإغلاقه، ويبقى الهاتف كما هو.']],
 ['3.01','28 ديسمبر 2026','«تلخيص ذكي» في برامج التعلم من صور دفترك وملفاتك، ورفّ «تزكية القلب» مطوي بأسماء العلماء',['في صفحة البرنامج وعلى بطاقته وفي نافذة الحلقة: صوّر دفترك أو أرفق ملفاً أو صوتاً أو نصاً، فيُنقل نصه ويُرتَّب في محاور ونقاط تراجعها قبل الحفظ.','مقاطع يوتيوب: ملخص مباشر بمفتاح Gemini، أو «يوتيوب عبر تطبيق Gemini» بطلب جاهز للتفريغ أو التلخيص.','«📎 مواد البرنامج»: مرجع كل برنامج في صفحته وفي مجلده بالمكتبة، ومعه الصور الأصلية والنص كما كُتب.','قاعدة الطي: كل بطاقة وقسم في الصفحات صار قابلاً للطي بالسهم، ويبقى ظاهراً جزؤه الأساسي، ويحفظ التطبيق حاله. وفي أعلى كل صفحة «اطوِ الكل» و«افتح الكل».','كتب كل عالم مطوية تحت اسمه، ومعه سنة وفاته وعدد كتبه ومقاطعه.','ظلّل أي جزء من نص المقطع، فيظهر شريط «💡 فائدة» و«📣 للنشر».','في مقطع اليوم زرّا الفائدة والنشر، وفي صفحة كل كتاب «قيّد فائدة من عندك» و«فوائدي من هذا الكتاب».','بطاقة تبيّن مكان الفوائد في مكتبتك وتفتحها: الشريعة الإسلامية ← الزاد اليومي ← تزكية القلب.']],
  ['3.00','28 ديسمبر 2026','بطاقة «قُرباتي اليوم» الجديدة',['حلقة لكل قُربة تُسجَّل بلمسة، والقُربة التالية بوقتها، وأعمدة أسبوعك. وحلّت محل البطاقتين السابقتين في صفحة الروحانية.','تُطوى بالسهم فتبقى الحلقات وحدها، ويبقى التسجيل منها.','في «الكل»: مداومتك في الأسبوع والشهر، وفضل كل قُربة بدليله ومصدره.','ما تسجّله في بطاقة الصلاة يُحسب في قُربة «الصلوات الخمس» مباشرة.']],
  ['2.99','28 ديسمبر 2026','لون البطاقة المميزة في كل الأقسام',['البطاقة الأساسية في كل صفحة صارت بلون بطاقة مواسم الخيرات والصلاة: المكتبة، والمالية، والدراسة، والتعلّم، والروحانية، والنمو، والمحتوى، وصناعة المعرفة، والتقويم، والوارد. الرئيسية كما هي.','اللون يتبع المظهر: كحلي بنجوم في «الكوكبة»، ورقّ دافئ في «الكُنّاشة»، ومن الأحمر والأسود في «تحرير»، ومن لونك المختار في «الكلاسيكي».']],
@@ -15778,7 +15790,7 @@ function lpmDraw(open){const M=LPM;if(!M)return;const p=lpGet(M.pid);if(!p)retur
 /* ما كُتب في الحقول لا يضيع عند إعادة الرسم */
 function lpmKeep(){const M=LPM;if(!M)return;const t=$('#lpm_t');if(t)M.raw=t.value;const r=$('#lpm_raw');if(r)M.raw=r.value;const a=$('#lpm_title');if(a&&M.o)M.o.title=a.value;const b=$('#lpm_body');if(b)M.body=b.value}
 function lpmRev(M){const o=M.o,q=(M.raw.match(/\[غير واضح\]/g)||[]).length;
- return `${o.note?`<div class="card lpmer">⚠️ ${esc(o.note)}</div>`:''}${M.cut?`<div class="card lpmer">⚠️ ${esc(M.cut)}</div>`:''}
+ return `${o.note?`<div class="card lpmer">⚠️ ${esc(o.note)}</div>`:''}${M.cut?`<div class="card lpmer">⚠️ ${esc(M.cut)}${M.more?'<button type="button" class="btn g w" data-act="lpm_more">↻ أكمل الأجزاء الباقية</button>':''}</div>`:''}
  <div class="card"><b>راجع قبل الحفظ</b><input id="lpm_title" class="f" value="${esc(o.title||'')}" placeholder="عنوان المادة" aria-label="عنوان المادة"><textarea id="lpm_body" class="f" rows="12" aria-label="المادة المرتبة">${esc(M.body)}</textarea>
  ${(o.fw||[]).length?`<small class="mesg">فوائد مقترحة (${o.fw.length}): تبقى مع المادة، وتحوّل منها ما تريد</small>${o.fw.map(f=>`<div class="lpnote"><span>${f.t?`<b>${esc(f.t)}</b><br>`:''}${esc(f.x)}</span></div>`).join('')}`:''}
  ${M.raw?`<details class="lpmrw"><summary>النص الأصلي كما نُقل${q?` · ${q===1?'كلمة غير واضحة':q===2?'كلمتان غير واضحتين':q+' مواضع غير واضحة'}`:''}</summary><textarea id="lpm_raw" class="f" rows="9" aria-label="النص الأصلي">${esc(M.raw)}</textarea><button type="button" class="btn g w" data-act="lpm_re">↻ رتّب من جديد بعد تصحيحي</button></details>`:''}
@@ -15811,9 +15823,20 @@ async function lpmFile(f){const M=LPM;if(!M||!lpmCan())return;M.k='file';M.fn=f.
 async function lpmAud(f){const M=LPM;if(!M||!lpmCan())return;M.k='aud';M.fn=f.name||'';M.err='';
  try{if(f.size>300*1024*1024)throw new Error('الملف أكبر من 300 ميغابايت. صدّر الصوت وحده ثم أرفقه');lpmSay(M,'يرفع الملف ويفرّغه… قد يستغرق دقيقة أو أكثر');
   const j=await lpSttFile(f,'lpm-'+M.pid);M.raw=(j.segs&&j.segs.length?j.segs.map(x=>x.x).join('\n\n'):j.text)||'';await lpmOrg(M,'تفريغ صوتي')}catch(x){lpmFail(M,x)}}
+/* ضمّ الأجزاء: محاور كل جزء تحت مداه الزمني، والمصطلحات والفوائد بلا تكرار */
+function lpmJoin(D){const T={},W={},o={title:D[0].o.title||'',sum:D.map(g=>g.o.sum).filter(Boolean).join('\n'),parts:[],terms:[],fw:[],note:''};D.forEach(g=>{(g.o.parts||[]).forEach((x,i)=>o.parts.push({h:(x.h||'محور')+(i?'':` [${lpT(g.a)} – ${lpT(g.b)}]`),pts:x.pts}));(g.o.terms||[]).forEach(x=>{if(!T[x.t]){T[x.t]=1;o.terms.push(x)}});(g.o.fw||[]).forEach(x=>{if(!W[x.x]){W[x.x]=1;o.fw.push(x)}})});return o}
 async function lpmVidGo(){const M=LPM,p=lpGet(M.pid),e=M.ep?lpEps(p).find(x=>+x.n===M.ep):null,id=lpmVid(p,M.ep);if(!id){M.err=lpEps(p).some(x=>lpYtId(x.u))?'اختر من «تُحفظ في» الحلقة التي تريد تلخيص مقطعها.':'لا رابط يوتيوب في هذا البرنامج.';lpmDraw();return}
- if(!lpmCan())return;M.k='vid';M.err='';lpmSay(M,'يشاهد المقطع ويلخّصه… قد يستغرق دقائق للمقطع الطويل');
- try{const o=await aiJ('lpvid',{id,prog:p.title,ep:e?lpEt(p,e):''});M.raw='';lpmDone(M,o)}
+ if(!lpmCan())return;M.k='vid';M.err='';
+ try{if(!M.seg||M.sid!==id){lpmSay(M,'يفتح المقطع…');let d=0;try{d=+(await lpApi('ytd',{id})).d||0}catch(x){}M.sid=id;M.dur=d;
+   /* أكثر من 40 دقيقة: أجزاء من نصف ساعة، حتى لا تنقطع المهلة ولا يضيع ما أُنجز إن تعثّر جزء */
+   const n=d>2400?Math.ceil(d/1800):1;M.seg=Array.from({length:n},(_,k)=>n>1?{a:Math.round(k*d/n),b:Math.round((k+1)*d/n)}:{a:0,b:0})}
+  const L=M.seg,many=L.length>1;let er=null;
+  for(let k=0;k<L.length;k++){const g=L[k];if(g.o)continue;for(let t=0;t<2&&!g.o;t++){lpmSay(M,many?`يلخّص الجزء ${k+1} من ${L.length}${t?' (محاولة ثانية)':''}…`:'يشاهد المقطع ويلخّصه… قد يستغرق دقائق للمقطع الطويل');
+    try{g.o=await aiJ('lpvid',{id,prog:p.title,ep:e?lpEt(p,e):'',a:g.a,b:g.b})}catch(x){er=x;if(x.message==='NO_GEMINI'||!many||/حد Gemini|غير صحيح/.test(x.message))break;await new Promise(r=>setTimeout(r,6000))}}
+   if(!g.o&&!L.some(y=>y.o))throw er;if(!g.o&&/حد Gemini/.test(er.message))break}
+  const D=L.filter(y=>y.o),miss=L.filter(y=>!y.o);if(!D.length)throw er;M.raw='';
+  M.cut=miss.length?`لم يكتمل: ${miss.map(y=>lpT(y.a)+' – '+lpT(y.b)).join('، ')}. ${er&&er.message||''}. تستطيع إكماله الآن أو حفظ ما وصل.`:'';M.more=miss.length;
+  lpmDone(M,many?lpmJoin(D):D[0].o)}
  catch(x){M.k='';if(x.message==='NO_GEMINI'){M.busy='';M.err='<b>تلخيص المقاطع غير مفعّل بعد</b><br>Claude لا يشاهد الفيديو. ويحتاج هذا الخيار مفتاح Gemini، تضيفه بنفسك في Vercel باسم <bdi dir="ltr">GEMINI_API_KEY</bdi>.<br>وإلى ذلك الحين استعمل «يوتيوب عبر تطبيق Gemini» في القائمة.';if(LPM===M)lpmDraw()}else{lpmFail(M,x);if(LPM===M){M.err+='<br>جرّب «يوتيوب عبر تطبيق Gemini» في القائمة.';lpmDraw()}}}}
 async function lpmSave(){const M=LPM;if(!M||!M.o||M.sv)return;lpmKeep();const p=lpGet(M.pid),e=M.ep?lpEps(p).find(x=>+x.n===M.ep):null,body=String(M.body||'').trim();if(!body){toast('المادة فارغة');return}
  M.sv=1;let media=[],miss=0;if(M.imgs.length&&M.k==='img'){for(let i=0;i<M.imgs.length;i++){lpmSay(M,`يحفظ الصورة ${i+1} من ${M.imgs.length}…`);try{const b=await compressImg(M.imgs[i].f),path=`${user.id}/${uid()}.jpg`;const {error}=await sb.storage.from('media').upload(path,b,{contentType:b.type||'image/jpeg',upsert:false,cacheControl:'31536000'});if(error)throw error;media.push({k:'img',p:path,n:'صفحة '+(i+1),s:b.size})}catch(x){miss++}}}
@@ -15837,6 +15860,7 @@ Object.assign(A,{lpm_new:d=>sheetLpMat(d.id,d.n),
  lpm_run:()=>{const M=LPM;if(!M||M.busy||!lpmCan())return;lpmKeep();M.err='';if(M.k==='img')lpmRunImgs(M);else lpmOrg(M,M.g?'ملخص أو تفريغ مقطع مرئي من Gemini':'نص').catch(x=>lpmFail(M,x))},
  lpm_re:()=>{const M=LPM;if(!M||M.busy)return;lpmKeep();const o=M.o,b=M.body;M.o=null;lpmOrg(M,(LPM_K[M.k]||LPM_K.txt)[1]).catch(x=>{M.o=o;M.body=b;lpmFail(M,x)})},
  lpm_save:()=>lpmSave(),
+ lpm_more:()=>{const M=LPM;if(!M||M.busy)return;M.o=null;lpmVidGo()},
  /* بديل بلا مفتاح: الطلب جاهز مع الرابط، يُلصق في تطبيق Gemini، ثم يعود الناتج إلى خانة النص */
  lpm_gem:async d=>{const M=LPM;if(!M)return;const p=lpGet(M.pid),e=M.ep?lpEps(p).find(x=>+x.n===M.ep):null,id=lpmVid(p,M.ep);if(!id)return;lpmKeep();
   const t=(d.m==='tx'?'فرّغ كلام هذا المقطع كاملاً بالعربية كما قيل، بلا تلخيص ولا حذف، واذكر الدقيقة في أول كل فقرة. إن كان طويلاً فأرسله أجزاءً، وانتظر قولي «أكمل» بعد كل جزء. وما لم يتضح فاكتب مكانه [غير واضح].':'لخّص هذا المقطع بالعربية الفصحى في محاور ونقاط بحسب تسلسله، واذكر دقيقة بداية كل محور، ثم المصطلحات، ثم أهم الفوائد. لا تضف ما لم يُذكر فيه.')+'\n'+(e?'الحلقة: '+lpEt(p,e)+'\n':'')+'https://www.youtube.com/watch?v='+id;
@@ -15885,17 +15909,48 @@ const fldSave=(k,o)=>{const F=sdfGet();F[k]=o?1:0;try{localStorage.setItem('sdFo
 /* «اطوِ الكل»: يطوي الصفحة كلها إلى أجزائها الأساسية */
 function fldAll(){const a=$('#app');return {c:[...a.querySelectorAll('.card[data-sdfk]')],d:[...a.querySelectorAll('details.card')].filter(x=>!x.parentElement.closest('details')),s:[...a.querySelectorAll('.sec[data-fsk]')]}}
 function fldBar(){const a=$('#app'),X=fldAll(),n=X.c.length+X.s.length;let b=$('#fldbar');if(n<2){if(b)b.remove();return}
- const open=X.c.some(c=>!c.classList.contains('sdfold'))||X.s.some(s=>!s.classList.contains('secshut'));if(!b||!a.contains(b)){b=document.createElement('button');b.type='button';b.id='fldbar';b.className='lnk';b.dataset.act='fld_all';const v=a.firstElementChild&&a.firstElementChild.id!=='fldbar'?a:a;v.insertBefore(b,v.firstChild)}
+ const open=X.c.some(c=>!c.classList.contains('sdfold'))||X.s.some(s=>!s.classList.contains('secshut'));/* في الشاشة العريضة مكانه الشريط العلوي، فلا يأخذ سطراً */
+ const br=document.documentElement.classList.contains('wide')&&$('#top .brand');if(!b||(br?b.previousElementSibling!==br:b.parentElement!==a)){if(b)b.remove();b=document.createElement('button');b.type='button';b.id='fldbar';b.className='lnk';b.dataset.act='fld_all';if(br)br.after(b);else a.insertBefore(b,a.firstChild)}
  const t=open?'⌃ اطوِ الكل':'⌄ افتح الكل';if(b.textContent!==t)b.textContent=t;b.dataset.o=open?'0':'1'}
 let FLD_T=0,FLD_ON=false;
 function fldApply(){const a=$('#app');if(!a||FLD_ON||(typeof LED!=='undefined'&&LED))return;FLD_ON=true;try{fldCards(a);sdFoldApply();fldSecs(a);fldBar()}catch(e){}finally{FLD_ON=false}}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);fldApply();return x}}
 /* المحتوى الذي يصل بعد رسم الصفحة (نصوص، أو تقارير) يأخذ القاعدة نفسها */
-{const a=$('#app');if(a)new MutationObserver(()=>{clearTimeout(FLD_T);FLD_T=setTimeout(fldApply,80)}).observe(a,{childList:true,subtree:true})}
+{const a=$('#app');if(a)new MutationObserver(()=>{clearTimeout(FLD_T);FLD_T=setTimeout(()=>fldApply(),80)}).observe(a,{childList:true,subtree:true})}
 /* الطي القديم بالخط الصغير في لوحتي النمو والروحانية حلّت محله القاعدة */
 grFoldApply=function(){};
 {const _s=A.sd_fold;A.sd_fold=function(){const x=_s.apply(this,arguments);fldBar();return x}}
 Object.assign(A,{fld_sec:(d,el)=>{const s=el.closest('.sec');if(!s)return;const o=s.classList.contains('secshut');fldSecSet(s,o);fldSave(s.dataset.fsk,o);fldBar()},
  fld_all:d=>{const o=d.o==='1',X=fldAll();X.c.forEach(c=>{c.classList.toggle('sdfold',!o);const b=c.querySelector(':scope>.sdfbt');if(b)b.setAttribute('aria-expanded',o?'true':'false');fldSave(c.dataset.sdfk,o)});X.s.forEach(s=>{fldSecSet(s,o);fldSave(s.dataset.fsk,o)});if(!o)X.d.forEach(x=>{x.open=false});fldBar()}});
+/* ——— الشاشة العريضة (v3.02، اختيار يحيى ب، 28 ديسمبر 2026) ———
+   الفولد مفتوحاً والآيباد عرضياً: عمودان من البطاقات، والشريط السفلي ينتقل إلى الجانب الأيمن. الحكم للمقاس لا لاسم الجهاز.
+   كل بطاقة تأخذ العمود الأقصر، والعنوان وما ليس بطاقة يأخذ السطر كله، فلا تصعد بطاقة فوق عنوان قسمها. */
+const WD_Q=window.matchMedia('(min-width:800px) and (min-height:480px)');
+let WD_W=innerWidth,WD_RO=null,WD_T=0;
+const wdOn=()=>document.documentElement.classList.contains('wide');
+/* ما يأخذ السطر كله وإن كان بطاقة */
+const WD_FULL='.stbar,.uask,.brain,.hedbar,.mzfull';
+const wdCard=x=>x.matches('.card,details,.hb')&&!x.matches(WD_FULL)&&!(x.matches('.hb')&&(!x.querySelector('.card,.hero')||x.querySelector('.hbc>.sec,.hbc>.vwbar,.brain,.dom,#list,.lib')));
+function wdHosts(){const a=$('#app'),S2=new Set();if(!a||HED||(typeof LED!=='undefined'&&LED))return [];const h=a.querySelector('#hblocks');
+ a.querySelectorAll('.card,details').forEach(c=>{const p=c.parentElement;if(!p||S2.has(p)||c.parentElement.closest('.card,details,.mzfull'))return;if(p.classList.contains('mzc')||getComputedStyle(p).display==='block')S2.add(p)});
+ /* الداخلي قبل الخارجي، لأن ارتفاع الخارجي يتبعه */
+ return [...S2].filter(p=>p!==a||!h).filter(p=>[...p.children].filter(x=>wdCard(x)&&x.offsetHeight).length>1).concat(h?[h]:[])}
+function wdLay(p){const K=[...p.children].filter(x=>x.offsetHeight||x.classList.contains('mzf')),M=K.map(x=>{const f=!wdCard(x),s=getComputedStyle(x);return {x,f,h:x.offsetHeight?Math.ceil(x.offsetHeight+(f?parseFloat(s.marginTop)+parseFloat(s.marginBottom):14)):0}});
+ const n=M.filter(m=>!m.f&&m.h).length;let H=[0,0];M.forEach((m,i)=>{const s=m.x.style;if(!m.h){s.gridRow=s.gridColumn='';return}
+  /* بطاقة وحيدة بين عنوانين تأخذ السطر كله بدل نصفه */
+  const solo=!m.f&&(!M[i-1]||M.slice(0,i).reverse().find(q=>q.h)?.f!==false)&&(M.slice(i+1).find(q=>q.h)?.f!==false)&&n>1;
+  if(m.f||solo){const r=Math.max(H[0],H[1]);s.gridColumn='1/-1';s.gridRow=(r+1)+'/span '+m.h;H=[r+m.h,r+m.h]}else{const c=H[1]<H[0]-6?1:0;s.gridColumn=String(c+1);s.gridRow=(H[c]+1)+'/span '+m.h;H[c]+=m.h}})}
+function wdClear(){document.querySelectorAll('.mzc').forEach(p=>{p.classList.remove('mzc');[...p.children].forEach(x=>{x.classList.remove('mzf','mzk');x.style.gridRow=x.style.gridColumn=''})})}
+function wdApply(){if(WD_RO)WD_RO.disconnect();if(!wdOn()){wdClear();return}const H=wdHosts();document.querySelectorAll('.mzc').forEach(p=>{if(!H.includes(p)){p.classList.remove('mzc');[...p.children].forEach(x=>{x.style.gridRow=x.style.gridColumn=''})}});
+ H.forEach(p=>{p.classList.add('mzc');[...p.children].forEach(x=>{const c=wdCard(x);x.classList.toggle('mzk',c);x.classList.toggle('mzf',!c)})});H.forEach(wdLay);
+ if(!WD_RO&&window.ResizeObserver)WD_RO=new ResizeObserver(()=>{cancelAnimationFrame(WD_T);WD_T=requestAnimationFrame(()=>document.querySelectorAll('.mzc').forEach(wdLay))});
+ if(WD_RO)H.forEach(p=>[...p.children].forEach(x=>WD_RO.observe(x)))}
+function wdSync(){/* لوحة المفاتيح تقلل الارتفاع ولا تغيّر العرض، فلا يتبدّل الشكل أثناء الكتابة */
+ const ty=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);if(ty&&innerWidth===WD_W&&!WD_Q.matches)return;WD_W=innerWidth;if(wdOn()===WD_Q.matches)return;document.documentElement.classList.toggle('wide',WD_Q.matches);const b=$('#fldbar');if(b)b.remove();fldBar();wdApply()}
+document.documentElement.classList.toggle('wide',WD_Q.matches);
+WD_Q.addEventListener('change',wdSync);window.addEventListener('resize',wdSync);
+{const _f=fldApply;fldApply=function(){const x=_f.apply(this,arguments);try{wdApply()}catch(e){}return x}}
+/* الحقل المفتوح يبقى مركّزاً عليه بعد إغلاق النافذة، فيظن التطبيق أن لوحة المفاتيح ظاهرة ويُخفي الشريط */
+{const _c=closeSheet;closeSheet=function(){const e=document.activeElement;if(e&&e!==document.body&&e.closest&&e.closest('#sheet'))e.blur();return _c.apply(this,arguments)}}
 
 </script></body></html>

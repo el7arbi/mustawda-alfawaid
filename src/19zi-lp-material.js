@@ -33,7 +33,7 @@ function lpmDraw(open){const M=LPM;if(!M)return;const p=lpGet(M.pid);if(!p)retur
 /* ما كُتب في الحقول لا يضيع عند إعادة الرسم */
 function lpmKeep(){const M=LPM;if(!M)return;const t=$('#lpm_t');if(t)M.raw=t.value;const r=$('#lpm_raw');if(r)M.raw=r.value;const a=$('#lpm_title');if(a&&M.o)M.o.title=a.value;const b=$('#lpm_body');if(b)M.body=b.value}
 function lpmRev(M){const o=M.o,q=(M.raw.match(/\[غير واضح\]/g)||[]).length;
- return `${o.note?`<div class="card lpmer">⚠️ ${esc(o.note)}</div>`:''}${M.cut?`<div class="card lpmer">⚠️ ${esc(M.cut)}</div>`:''}
+ return `${o.note?`<div class="card lpmer">⚠️ ${esc(o.note)}</div>`:''}${M.cut?`<div class="card lpmer">⚠️ ${esc(M.cut)}${M.more?'<button type="button" class="btn g w" data-act="lpm_more">↻ أكمل الأجزاء الباقية</button>':''}</div>`:''}
  <div class="card"><b>راجع قبل الحفظ</b><input id="lpm_title" class="f" value="${esc(o.title||'')}" placeholder="عنوان المادة" aria-label="عنوان المادة"><textarea id="lpm_body" class="f" rows="12" aria-label="المادة المرتبة">${esc(M.body)}</textarea>
  ${(o.fw||[]).length?`<small class="mesg">فوائد مقترحة (${o.fw.length}): تبقى مع المادة، وتحوّل منها ما تريد</small>${o.fw.map(f=>`<div class="lpnote"><span>${f.t?`<b>${esc(f.t)}</b><br>`:''}${esc(f.x)}</span></div>`).join('')}`:''}
  ${M.raw?`<details class="lpmrw"><summary>النص الأصلي كما نُقل${q?` · ${q===1?'كلمة غير واضحة':q===2?'كلمتان غير واضحتين':q+' مواضع غير واضحة'}`:''}</summary><textarea id="lpm_raw" class="f" rows="9" aria-label="النص الأصلي">${esc(M.raw)}</textarea><button type="button" class="btn g w" data-act="lpm_re">↻ رتّب من جديد بعد تصحيحي</button></details>`:''}
@@ -66,9 +66,20 @@ async function lpmFile(f){const M=LPM;if(!M||!lpmCan())return;M.k='file';M.fn=f.
 async function lpmAud(f){const M=LPM;if(!M||!lpmCan())return;M.k='aud';M.fn=f.name||'';M.err='';
  try{if(f.size>300*1024*1024)throw new Error('الملف أكبر من 300 ميغابايت. صدّر الصوت وحده ثم أرفقه');lpmSay(M,'يرفع الملف ويفرّغه… قد يستغرق دقيقة أو أكثر');
   const j=await lpSttFile(f,'lpm-'+M.pid);M.raw=(j.segs&&j.segs.length?j.segs.map(x=>x.x).join('\n\n'):j.text)||'';await lpmOrg(M,'تفريغ صوتي')}catch(x){lpmFail(M,x)}}
+/* ضمّ الأجزاء: محاور كل جزء تحت مداه الزمني، والمصطلحات والفوائد بلا تكرار */
+function lpmJoin(D){const T={},W={},o={title:D[0].o.title||'',sum:D.map(g=>g.o.sum).filter(Boolean).join('\n'),parts:[],terms:[],fw:[],note:''};D.forEach(g=>{(g.o.parts||[]).forEach((x,i)=>o.parts.push({h:(x.h||'محور')+(i?'':` [${lpT(g.a)} – ${lpT(g.b)}]`),pts:x.pts}));(g.o.terms||[]).forEach(x=>{if(!T[x.t]){T[x.t]=1;o.terms.push(x)}});(g.o.fw||[]).forEach(x=>{if(!W[x.x]){W[x.x]=1;o.fw.push(x)}})});return o}
 async function lpmVidGo(){const M=LPM,p=lpGet(M.pid),e=M.ep?lpEps(p).find(x=>+x.n===M.ep):null,id=lpmVid(p,M.ep);if(!id){M.err=lpEps(p).some(x=>lpYtId(x.u))?'اختر من «تُحفظ في» الحلقة التي تريد تلخيص مقطعها.':'لا رابط يوتيوب في هذا البرنامج.';lpmDraw();return}
- if(!lpmCan())return;M.k='vid';M.err='';lpmSay(M,'يشاهد المقطع ويلخّصه… قد يستغرق دقائق للمقطع الطويل');
- try{const o=await aiJ('lpvid',{id,prog:p.title,ep:e?lpEt(p,e):''});M.raw='';lpmDone(M,o)}
+ if(!lpmCan())return;M.k='vid';M.err='';
+ try{if(!M.seg||M.sid!==id){lpmSay(M,'يفتح المقطع…');let d=0;try{d=+(await lpApi('ytd',{id})).d||0}catch(x){}M.sid=id;M.dur=d;
+   /* أكثر من 40 دقيقة: أجزاء من نصف ساعة، حتى لا تنقطع المهلة ولا يضيع ما أُنجز إن تعثّر جزء */
+   const n=d>2400?Math.ceil(d/1800):1;M.seg=Array.from({length:n},(_,k)=>n>1?{a:Math.round(k*d/n),b:Math.round((k+1)*d/n)}:{a:0,b:0})}
+  const L=M.seg,many=L.length>1;let er=null;
+  for(let k=0;k<L.length;k++){const g=L[k];if(g.o)continue;for(let t=0;t<2&&!g.o;t++){lpmSay(M,many?`يلخّص الجزء ${k+1} من ${L.length}${t?' (محاولة ثانية)':''}…`:'يشاهد المقطع ويلخّصه… قد يستغرق دقائق للمقطع الطويل');
+    try{g.o=await aiJ('lpvid',{id,prog:p.title,ep:e?lpEt(p,e):'',a:g.a,b:g.b})}catch(x){er=x;if(x.message==='NO_GEMINI'||!many||/حد Gemini|غير صحيح/.test(x.message))break;await new Promise(r=>setTimeout(r,6000))}}
+   if(!g.o&&!L.some(y=>y.o))throw er;if(!g.o&&/حد Gemini/.test(er.message))break}
+  const D=L.filter(y=>y.o),miss=L.filter(y=>!y.o);if(!D.length)throw er;M.raw='';
+  M.cut=miss.length?`لم يكتمل: ${miss.map(y=>lpT(y.a)+' – '+lpT(y.b)).join('، ')}. ${er&&er.message||''}. تستطيع إكماله الآن أو حفظ ما وصل.`:'';M.more=miss.length;
+  lpmDone(M,many?lpmJoin(D):D[0].o)}
  catch(x){M.k='';if(x.message==='NO_GEMINI'){M.busy='';M.err='<b>تلخيص المقاطع غير مفعّل بعد</b><br>Claude لا يشاهد الفيديو. ويحتاج هذا الخيار مفتاح Gemini، تضيفه بنفسك في Vercel باسم <bdi dir="ltr">GEMINI_API_KEY</bdi>.<br>وإلى ذلك الحين استعمل «يوتيوب عبر تطبيق Gemini» في القائمة.';if(LPM===M)lpmDraw()}else{lpmFail(M,x);if(LPM===M){M.err+='<br>جرّب «يوتيوب عبر تطبيق Gemini» في القائمة.';lpmDraw()}}}}
 async function lpmSave(){const M=LPM;if(!M||!M.o||M.sv)return;lpmKeep();const p=lpGet(M.pid),e=M.ep?lpEps(p).find(x=>+x.n===M.ep):null,body=String(M.body||'').trim();if(!body){toast('المادة فارغة');return}
  M.sv=1;let media=[],miss=0;if(M.imgs.length&&M.k==='img'){for(let i=0;i<M.imgs.length;i++){lpmSay(M,`يحفظ الصورة ${i+1} من ${M.imgs.length}…`);try{const b=await compressImg(M.imgs[i].f),path=`${user.id}/${uid()}.jpg`;const {error}=await sb.storage.from('media').upload(path,b,{contentType:b.type||'image/jpeg',upsert:false,cacheControl:'31536000'});if(error)throw error;media.push({k:'img',p:path,n:'صفحة '+(i+1),s:b.size})}catch(x){miss++}}}
@@ -92,6 +103,7 @@ Object.assign(A,{lpm_new:d=>sheetLpMat(d.id,d.n),
  lpm_run:()=>{const M=LPM;if(!M||M.busy||!lpmCan())return;lpmKeep();M.err='';if(M.k==='img')lpmRunImgs(M);else lpmOrg(M,M.g?'ملخص أو تفريغ مقطع مرئي من Gemini':'نص').catch(x=>lpmFail(M,x))},
  lpm_re:()=>{const M=LPM;if(!M||M.busy)return;lpmKeep();const o=M.o,b=M.body;M.o=null;lpmOrg(M,(LPM_K[M.k]||LPM_K.txt)[1]).catch(x=>{M.o=o;M.body=b;lpmFail(M,x)})},
  lpm_save:()=>lpmSave(),
+ lpm_more:()=>{const M=LPM;if(!M||M.busy)return;M.o=null;lpmVidGo()},
  /* بديل بلا مفتاح: الطلب جاهز مع الرابط، يُلصق في تطبيق Gemini، ثم يعود الناتج إلى خانة النص */
  lpm_gem:async d=>{const M=LPM;if(!M)return;const p=lpGet(M.pid),e=M.ep?lpEps(p).find(x=>+x.n===M.ep):null,id=lpmVid(p,M.ep);if(!id)return;lpmKeep();
   const t=(d.m==='tx'?'فرّغ كلام هذا المقطع كاملاً بالعربية كما قيل، بلا تلخيص ولا حذف، واذكر الدقيقة في أول كل فقرة. إن كان طويلاً فأرسله أجزاءً، وانتظر قولي «أكمل» بعد كل جزء. وما لم يتضح فاكتب مكانه [غير واضح].':'لخّص هذا المقطع بالعربية الفصحى في محاور ونقاط بحسب تسلسله، واذكر دقيقة بداية كل محور، ثم المصطلحات، ثم أهم الفوائد. لا تضف ما لم يُذكر فيه.')+'\n'+(e?'الحلقة: '+lpEt(p,e)+'\n':'')+'https://www.youtube.com/watch?v='+id;

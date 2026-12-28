@@ -39,13 +39,14 @@ const fldSave=(k,o)=>{const F=sdfGet();F[k]=o?1:0;try{localStorage.setItem('sdFo
 /* «اطوِ الكل»: يطوي الصفحة كلها إلى أجزائها الأساسية */
 function fldAll(){const a=$('#app');return {c:[...a.querySelectorAll('.card[data-sdfk]')],d:[...a.querySelectorAll('details.card')].filter(x=>!x.parentElement.closest('details')),s:[...a.querySelectorAll('.sec[data-fsk]')]}}
 function fldBar(){const a=$('#app'),X=fldAll(),n=X.c.length+X.s.length;let b=$('#fldbar');if(n<2){if(b)b.remove();return}
- const open=X.c.some(c=>!c.classList.contains('sdfold'))||X.s.some(s=>!s.classList.contains('secshut'));if(!b||!a.contains(b)){b=document.createElement('button');b.type='button';b.id='fldbar';b.className='lnk';b.dataset.act='fld_all';const v=a.firstElementChild&&a.firstElementChild.id!=='fldbar'?a:a;v.insertBefore(b,v.firstChild)}
+ const open=X.c.some(c=>!c.classList.contains('sdfold'))||X.s.some(s=>!s.classList.contains('secshut'));/* في الشاشة العريضة مكانه الشريط العلوي، فلا يأخذ سطراً */
+ const br=document.documentElement.classList.contains('wide')&&$('#top .brand');if(!b||(br?b.previousElementSibling!==br:b.parentElement!==a)){if(b)b.remove();b=document.createElement('button');b.type='button';b.id='fldbar';b.className='lnk';b.dataset.act='fld_all';if(br)br.after(b);else a.insertBefore(b,a.firstChild)}
  const t=open?'⌃ اطوِ الكل':'⌄ افتح الكل';if(b.textContent!==t)b.textContent=t;b.dataset.o=open?'0':'1'}
 let FLD_T=0,FLD_ON=false;
 function fldApply(){const a=$('#app');if(!a||FLD_ON||(typeof LED!=='undefined'&&LED))return;FLD_ON=true;try{fldCards(a);sdFoldApply();fldSecs(a);fldBar()}catch(e){}finally{FLD_ON=false}}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);fldApply();return x}}
 /* المحتوى الذي يصل بعد رسم الصفحة (نصوص، أو تقارير) يأخذ القاعدة نفسها */
-{const a=$('#app');if(a)new MutationObserver(()=>{clearTimeout(FLD_T);FLD_T=setTimeout(fldApply,80)}).observe(a,{childList:true,subtree:true})}
+{const a=$('#app');if(a)new MutationObserver(()=>{clearTimeout(FLD_T);FLD_T=setTimeout(()=>fldApply(),80)}).observe(a,{childList:true,subtree:true})}
 /* الطي القديم بالخط الصغير في لوحتي النمو والروحانية حلّت محله القاعدة */
 grFoldApply=function(){};
 {const _s=A.sd_fold;A.sd_fold=function(){const x=_s.apply(this,arguments);fldBar();return x}}
