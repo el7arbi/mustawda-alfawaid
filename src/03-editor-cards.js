@@ -245,7 +245,7 @@ function sheetItem(id){
  <div class="itop"><button data-act="i_edit" data-id="${id}">${ic('edit')}تعديل</button><button data-act="i_copy" data-id="${id}">${ic('copy')}نسخ</button><button data-act="i_fav" data-id="${id}" class="${i.fav?'on':''}">${ic('star')}${i.fav?'مفضّلة':'مفضلة'}</button><button data-act="i_card" data-id="${id}">${ic('img')}بطاقة</button>${isVault(i)?'':`<button data-act="mv_item" data-id="${id}">${ic('fold')}نقل</button>`}</div>
  ${bnRow(i)}${proRow(i)}${itNatRow(i)}
  ${itPubRow(i)}
- ${isBio(i)?bioView(i):`<div class="card">${i.title?`<div class="vttl"><span class="emo">${icoH(i.icon)}</span><span>${esc(i.title)}</span></div>`:''}<div class="serif ${S.proOn===i.id&&i.pro?'spview':''}" style="font-size:24px;line-height:2.05">${S.proOn===i.id&&i.pro?proBody(i):mdView(bodyNoTitle(i).replace(YTRE,'').trim(),i.id)}</div></div>${mView(i.media)}`}
+ ${isBio(i)?bioView(i):`<div class="card">${i.title?`<div class="vttl"><span class="emo">${icoH(i.icon)}</span><span>${esc(i.title)}</span></div>`:''}${mView(mFigs(i))}<div class="serif ${S.proOn===i.id&&i.pro?'spview':''}" style="font-size:24px;line-height:2.05">${S.proOn===i.id&&i.pro?proBody(i):mdView(bodyNoTitle(i).replace(YTRE,'').trim(),i.id)}</div></div>${mView((i.media||[]).filter(m=>m.k!=='fig'))}`}
  ${(()=>{const kv=[['التوثيق',srcLine(i)],['الدرجة',natOf(i)==='fw'?i.degree:''],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]);return kv.length?`<div class="card" style="padding:6px 16px">${kv.map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>`:''})()}
  ${natOf(i)==='task'?'':stageRow(i)}
  ${natOf(i)==='task'?'':srcSection(i)}
