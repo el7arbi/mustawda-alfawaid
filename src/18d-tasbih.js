@@ -8,16 +8,16 @@ const TS_Z={1:'سبحان الله وبحمده، سبحان الله العظي
 const TS_C={5:100,6:100,11:3};
 function tsSt(){const W=wirdCfg();W.ts=W.ts||{};const T=W.ts;T.c=T.c||{};T.g=T.g||{};if(T.snd===undefined)T.snd=false;return T}
 function tsIdx(it){return it&&it.ty==='a'?+String(it.id).slice(1):null}
-function tsPhrase(it){const i=tsIdx(it);if(TS_Z[i])return TS_Z[i];const m=String(it.x).match(/«([^»]+)»/);return (m?m[1]:it.x).replace(/^قل:\s*/,'')}
-function tsGoal(it){const i=tsIdx(it);if(TS_C[i])return {n:TS_C[i],fx:1};const g=tsSt().g[it.id];return {n:g===undefined?0:+g,fx:0}}
+function tsPhrase(it){if(it.set)return it.x;const i=tsIdx(it);if(TS_Z[i])return TS_Z[i];const m=String(it.x).match(/«([^»]+)»/);return (m?m[1]:it.x).replace(/^قل:\s*/,'')}
+function tsGoal(it){if(it.set)return {n:it.c,fx:1};const i=tsIdx(it);if(TS_C[i])return {n:TS_C[i],fx:1};const g=tsSt().g[it.id];return {n:g===undefined?0:+g,fx:0}}
 function tsDay(){const T=tsSt(),d=ymd(Date.now());T.c[d]=T.c[d]||{};const ks=Object.keys(T.c).sort();while(ks.length>60)delete T.c[ks.shift()];return T.c[d]}
 function tsCount(it){return +(tsDay()[it.id]||0)}
 function tsDone(it,c){const g=tsGoal(it).n;c=c==null?tsCount(it):c;return g?c>=g:c>=33}
 function wirdTsRow(it){if(!it||it.ty!=='a')return '';const c=tsCount(it),g=tsGoal(it).n,p=g?Math.min(100,Math.round(c*100/g)):0;
- return `<button type="button" class="tsrow ${tsDone(it,c)&&c?'ok':''}" data-act="ts_open" data-k="${it.k}"><span class="tschip">📿 ${c}${g?' / '+g:''}</span><span class="tsgo">${tsDone(it,c)&&c?'أتممت، وافتح للزيادة':c?'أكمل التسبيح':'افتح للتسبيح'} ›</span>${g?`<span class="tsbar"><i style="width:${p}%"></i></span>`:''}</button>`}
+ return `<button type="button" class="tsrow ${tsDone(it,c)&&c?'ok':''}" data-act="ts_open" data-k="${it.k}"${it.set?` data-i="${it.i}"`:''}><span class="tschip">📿 ${c}${g?' / '+g:''}</span><span class="tsgo">${tsDone(it,c)&&c?'أتممت، وافتح للزيادة':c?'أكمل التسبيح':'افتح للتسبيح'} ›</span>${g?`<span class="tsbar"><i style="width:${p}%"></i></span>`:''}</button>`}
 let TS_CUR=null,TS_SV=0,TS_AC=null;
 function tsRing(c,g){const R=88,L=2*Math.PI*R,f=g?Math.min(1,c/g):(c%33)/33;return `<svg class="tsring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${R}" class="tsr0"/><circle cx="100" cy="100" r="${R}" class="tsr1" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L*(1-f)).toFixed(1)}" transform="rotate(-90 100 100)"/></svg>`}
-function sheetTs(k){wirdLoad().then(()=>{if(!WIRD.d)return;S.wdAlt=S.wdAlt||{};const it=wirdItem(k,Date.now(),S.wdAlt[k]);if(!it||it.ty!=='a')return;TS_CUR=it;
+function sheetTs(k){wirdLoad().then(()=>{if(!WIRD.d)return;S.wdAlt=S.wdAlt||{};const it=wirdItem(k,Date.now(),S.wdAlt[k]);if(!it||it.ty!=='a')return;if(it.set)wdSetIx(k,it.i);TS_CUR=it;
  const c=tsCount(it),G=tsGoal(it),T=tsSt();
  openSheet(`<div class="hd"><h2>📿 ${esc(it.t)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="tswrap"><p class="tsz">${esc(tsPhrase(it))}</p>
@@ -34,18 +34,18 @@ function tsPaint(){const it=TS_CUR;if(!it)return;const c=tsCount(it),g=tsGoal(it
 function tsClick(){try{if(!tsSt().snd)return;TS_AC=TS_AC||new (window.AudioContext||window.webkitAudioContext)();const o=TS_AC.createOscillator(),v=TS_AC.createGain();o.type='sine';o.frequency.value=880;v.gain.setValueAtTime(.08,TS_AC.currentTime);v.gain.exponentialRampToValueAtTime(.0001,TS_AC.currentTime+.06);o.connect(v);v.connect(TS_AC.destination);o.start();o.stop(TS_AC.currentTime+.07)}catch(e){}}
 function tsInc(d){const it=TS_CUR;if(!it)return;const D=tsDay(),was=tsDone(it);let c=Math.max(0,(+D[it.id]||0)+d);D[it.id]=c;tsPaint();
  if(d>0){tsClick();const b=$('#ts_tap');if(b){b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')}try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
- const now=tsDone(it);if(now&&!was&&c){const live=$('#ts_live');if(live)live.textContent='✓ أتممت، تقبّل الله. ولك أن تزيد';const W=wirdCfg(),k=ymd(Date.now());W.read[k]=W.read[k]||{};W.read[k][it.k]=1;toast('✓ أتممت '+(tsGoal(it).n||33)+' — سُجّل في محاسبة اليوم')}
+ const now=tsDone(it);if(now&&!was&&c){const live=$('#ts_live');if(live)live.textContent='✓ أتممت، تقبّل الله. ولك أن تزيد';const W=wirdCfg(),k=ymd(Date.now());W.read[k]=W.read[k]||{};if(it.set){W.ar=W.ar||{};wdMark(it.k,it.id,1)}else W.read[k][it.k]=1;toast('✓ أتممت '+(tsGoal(it).n||33)+' — سُجّل في محاسبة اليوم')}
  if(!now&&was){const live=$('#ts_live');if(live)live.textContent='انقر في الدائرة أو في أي مكان حولها للعدّ'}
  clearTimeout(TS_SV);TS_SV=setTimeout(()=>prefsSave(),1200)}
 Object.assign(A,{
- ts_open:d=>sheetTs(d.k),
+ ts_open:d=>{if(d.i)wdSetIx(d.k,+d.i);sheetTs(d.k)},
  ts_dec:()=>tsInc(-1),
  ts_zero:()=>{const b=$('#ts_zero');if(b&&!b.dataset.sure){b.dataset.sure='1';b.textContent='اضغط ثانية للتصفير';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='↺ صفّر'}},2500);return}const it=TS_CUR;if(!it)return;tsDay()[it.id]=0;prefsSave();sheetTs(it.k)},
  ts_goal:d=>{const it=TS_CUR;if(!it)return;tsSt().g[it.id]=+d.v;prefsSave();sheetTs(it.k)},
  ts_snd:()=>{const T=tsSt();T.snd=!T.snd;prefsSave();if(TS_CUR)sheetTs(TS_CUR.k)}});
 /* عند إغلاق وضع التسبيح تُحدَّث البطاقة والنسبة */
-{const _cs=closeSheet;closeSheet=function(){const was=!!TS_CUR&&$('#sheet')&&$('#sheet').classList.contains('tssh');try{$('#sheet').classList.remove('tssh')}catch(e){}const r=_cs.apply(this,arguments);if(was){TS_CUR=null;clearTimeout(TS_SV);prefsSave();setTimeout(()=>{if(S.tab==='grow'||S.tab==='home')render()},60)}return r}}
+{const _cs=closeSheet;closeSheet=function(){const was=!!TS_CUR&&$('#sheet')&&$('#sheet').classList.contains('tssh');try{$('#sheet').classList.remove('tssh')}catch(e){}const r=_cs.apply(this,arguments);if(was){const bk=TS_CUR.set?TS_CUR.k:'';if(bk){const i=TS_CUR.i;wdSetIx(bk,null);setTimeout(()=>{sheetWirdSet(bk);const e=$('#wdi_'+i);if(e)e.scrollIntoView({block:'center'})},90)}TS_CUR=null;clearTimeout(TS_SV);prefsSave();setTimeout(()=>{if(S.tab==='grow'||S.tab==='home')render()},60)}return r}}
 /* بلوغ عدد ذكر واحد في اليوم بند من بنود محاسبة اليوم، ابتداءً من يوم تفعيل العداد */
 {const _dp=grDayPct;grDayPct=function(t){const r=_dp(t),d=grD(t),T=tsSt(),st=Object.keys(T.c||{}).sort()[0];if(!st||d<st||(!r&&d<grD()))return r;const C=T.c[d]||{};
- const ok=Object.keys(C).some(id=>{const i=+id.slice(1),g=TS_C[i]||+(T.g[id]||0);return g?C[id]>=g:C[id]>=33})?1:0;const k=(r?r.k:0)+ok,n=(r?r.n:0)+1;return {k,n,p:n?Math.round(k*100/n):100}}}
+ const ok=Object.keys(C).some(id=>{const i=+id.slice(1),g=TS_C[i]||(/:100$/.test(id)?100:0)||+(T.g[id]||0);return g?C[id]>=g:C[id]>=33})?1:0;const k=(r?r.k:0)+ok,n=(r?r.n:0)+1;return {k,n,p:n?Math.round(k*100/n):100}}}
 /* بداية احتساب المسبحة = أول يوم سُجّل فيه عدّ، فلا يكتب العرض شيئاً (v2.48) */

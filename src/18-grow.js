@@ -275,7 +275,7 @@ Object.assign(A,{gr_area:d=>{$('#gg_ar').value=d.v;document.querySelectorAll('#s
 /* تذكيرات الأذكار والعادات بوقتها (فئة «المهم فقط») */
 function growPush2(out,now){try{const G=grSt(),C=G.cfg,at=(t,hm)=>{const [h,m]=String(hm).split(':').map(Number);return pushAt(t,h||0,m||0)};
  for(let i=0;i<3;i++){const t=now+i*DAY,d=grD(t),L=G.log[d]||{h:{},s:{}};
-  if(C.adhRem!==false)[['am',C.amT||'06:30','📿 أذكار الصباح','حصّن يومك بأذكار الصباح'],['pm',C.pmT||'17:00','📿 أذكار المساء','وقت أذكار المساء']].forEach(([id,tm,ti,b])=>{const x=G.sp.find(y=>y.id===id);if(!x||!x.on||(L.s||{})[id])return;const a=at(t,tm);if(a<now-600e3)return;out.push({k:'c:gr:adh:'+id+':'+d,cat:'imp',at:a,exp:a+4*3600e3,t:ti,b,u:'/?go=grow'})});
+  if(C.adhRem!==false)[['am',C.amT||'06:30','📿 أذكار الصباح','حصّن يومك بأذكار الصباح'],['pm',C.pmT||'17:00','📿 أذكار المساء','وقت أذكار المساء']].forEach(([id,tm,ti,b])=>{const x=G.sp.find(y=>y.id===id);if(!x||!x.on||(L.s||{})[id])return;const a=at(t,tm);if(a<now-600e3)return;out.push({k:'c:gr:adh:'+id+':'+d,cat:'imp',at:a,exp:a+4*3600e3,t:ti,b,u:'/?go=wird'+id})});
   G.habits.filter(h=>!h.arch&&h.at&&grDue(h,t)&&!(L.h||{})[h.id]).forEach(h=>{const a=at(t,h.at);if(a<now-600e3)return;out.push({k:'c:gr:hb:'+h.id+':'+d,cat:'imp',at:a,exp:pushAt(t,23,59),t:(h.ic||'🔁')+' '+h.t,b:h.tiny?'ابدأ بالنسخة الصغيرة: '+h.tiny:'حان وقت عادتك',u:'/?go=grow'})})}
 }catch(e){}}
 {const _gp=growPush;growPush=function(out,now){_gp(out,now);growPush2(out,now)}}

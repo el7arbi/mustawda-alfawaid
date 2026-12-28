@@ -95,7 +95,23 @@ function msCard(){const st=msState(),a=st.act[0],L=grLogR(grD());let body='';
  if(st.bd!==null)chips.push(st.bd===0?'اليوم من الأيام البيض':`الأيام البيض ${msDaysTxt(st.bd)}`);
  const hr=st.hurum?`<div class="mshr">🕋 نحن في شهر ${MS_MG[st.h.m]||MS_MN[st.h.m]}، من الأشهر الحرم: ${esc(MS_HURUM.ev[0])} <small>— ${MS_HURUM.ev[1]}</small></div>`:'';
  return `<div class="card mscard"><div class="grct"><b>🌙 مواسم الخيرات</b><button class="grlnk" data-act="ms_all">كل المواسم</button></div>${hr}${body}
-  ${chips.length?`<div class="mschips">${chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}</div>`}
+  ${chips.length?`<div class="mschips">${chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}${mmBtns()}</div>`}
+/* إحاطة الشهر (v2.95): زرّان، الأول أعمال الشهر وقرباته وما لم يثبت تخصيصه، والثاني التعريف به. النصوص في data/months.json، ومع كل معلومة كتابها وصفحتها */
+const MM={d:null,p:null},MM_HAS=[7,8];
+function mmLoad(){if(MM.d)return Promise.resolve(MM.d);if(MM.p)return MM.p;try{const c=JSON.parse(localStorage.getItem('mmD')||'null');if(c&&c.m)MM.d=c}catch(e){}
+ MM.p=fetch('data/months.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.m){MM.d=j;try{localStorage.setItem('mmD',JSON.stringify(j))}catch(e){}}MM.p=null;return MM.d}).catch(()=>{MM.p=null;return MM.d});return MM.d?Promise.resolve(MM.d):MM.p}
+/* الشهر الحالي ثم القادم، مما له مادة */
+function mmMs(){const m=msH(Date.now()).m;return [m,m%12+1].filter(x=>MM_HAS.includes(x))}
+function mmBtns(){const M=mmMs();return M.length?`<div class="row mmbt"><button type="button" class="btn g" data-act="mm_open" data-v="do">🤲 أعمال وقربات</button><button type="button" class="btn g" data-act="mm_open" data-v="ab">📖 عن شهر ${esc(MS_MN[M[0]])}</button></div>`:''}
+const mmIt=(x,k)=>`<div class="mmit ${k||''}">${x.t?`<b>${esc(x.t)}</b>`:''}${x.g?`<span class="mmg ${/ضعيف|مقال|مختلف/.test(x.g)?'w':''}">${esc(x.g)}</span>`:''}<p>${esc(x.x)}</p><small>📚 ${esc(x.s)}</small></div>`;
+async function sheetMm(v,m){const D=await mmLoad(),M=mmMs();m=+m||M[0];const o=D&&D.m[m];if(!o){toast('لم تُحمَّل المادة بعد، اتصل بالشبكة وأعد المحاولة');return}
+ const now=msH(Date.now()).m,fold=(t,L,op,k)=>`<details class="c mmd" ${op?'open':''}><summary>${t}</summary>${L.map(x=>mmIt(x,k)).join('')}</details>`;
+ openSheet(`<div class="hd"><h2>${o.ic} ${v==='do'?'أعمال وقربات':'عن شهر '+esc(o.n)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${M.length>1?`<div class="chips wdph">${M.map(x=>`<button type="button" class="chip ${x===m?'on':''}" data-act="mm_open" data-v="${v}" data-m="${x}">${esc(MS_MN[x])} · ${x===now?'الآن':'القادم'}</button>`).join('')}</div>`:''}
+ ${v==='do'?`<h3 class="mmh">أعمال هذا الشهر</h3>${o.do.map(x=>mmIt(x,'ok')).join('')}<h3 class="mmh w">تنبيهات وما لم يثبت تخصيصه</h3>${o.no.map(x=>mmIt(x,'no')).join('')}`
+ :fold('🏷️ سبب التسمية',o.name,1)+fold('✨ مكانته وفضله',o.fadl,1)+fold(`📜 الأحاديث الواردة (${o.hd.length})`,o.hd)+fold(`🗓 أهم الأحداث (${o.ev.length})`,[...o.ev,...(o.evn?[o.evn]:[])],0,'ev')}
+ <button type="button" class="btn g w" style="margin-top:12px" data-act="mm_open" data-v="${v==='do'?'ab':'do'}" data-m="${m}">${v==='do'?'📖 عن شهر '+esc(o.n):'🤲 أعمال وقربات'}</button>
+ <p class="spnote">الشرح بصياغة التطبيق ملخصاً من المصادر المذكورة، ونصوص الأحاديث بين علامتي التنصيص. طوبقت بالمكتبة الشاملة في 28 ديسمبر 2026.</p>`);const e=$('#sheet');if(e)e.scrollTop=0}
 function sheetMs(){const st=msState(),C=msCfg(),off=msOff();
  const row=(o,dn)=>`<div class="msrow${dn?' dn':''}"><span class="msri">${o.s.ic}</span><span class="msrt"><b>${esc(o.s.n)}</b><small>${esc(msHj(o))} · ${msG(o.start)}${dn?' · '+MS_DNOTE:''}</small></span><span class="msrd">${o.days===0?'اليوم':o.days}</span></div>`;
  const seen=new Set(),L=[...st.act.map(o=>Object.assign({},o,{days:0})),...st.up].filter(o=>!seen.has(o.s.id)&&seen.add(o.s.id));
@@ -117,6 +133,7 @@ function sheetMs(){const st=msState(),C=msCfg(),off=msOff();
 Object.assign(A,{
  ms_go:()=>{closeSheet();S.grSec='sp';A.tab({t:'grow'})},
  ms_all:()=>sheetMs(),
+ mm_open:d=>sheetMm(d.v,d.m),
  ms_off:d=>{msCfg().off=+d.v;MS_ST=null;prefsSave();sheetMs();render();toast(+d.v===0?'التاريخ بتقويم أم القرى':'عُدّل التاريخ يوماً')},
  ms_cfg:()=>{const C=msCfg(),a=$('#ms_home'),b=$('#ms_push');if(a)C.home=a.checked;if(b)C.push=b.checked;prefsSave();render()}
 });
