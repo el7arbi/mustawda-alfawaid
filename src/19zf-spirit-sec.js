@@ -37,7 +37,7 @@ function sprQrn(){const G=grSt(),L=grLogR(grD()),R=G.sp.filter(x=>x.on&&/قرآ�
  return sprHd('📖 القرآن والختمة')+grKhCard()+(R.length?`<div class="card"><b>اليوم</b>${R.map(x=>grSpRow(x,L)).join('')}</div>`:'')+`<button type="button" class="btn g w" data-act="drw_go" data-k="ln" data-v="cards">🃏 محفوظاتي</button>`}
 /* طاعات الموسم الجاري، وهي نفسها في «قُرباتي اليوم» */
 function sprMsDeeds(){const D=msDeeds(Date.now()),L=grLogR(grD());return D.length?`<div class="card"><b>طاعات اليوم</b>${D.map(x=>grSpRow(x,L)).join('')}</div>`:''}
-const sprMws=()=>sprHd('🌙 مواسم الخيرات')+msCard().replace(/<button class="grlnk" data-act="ms_all">[^<]*<\/button>/,'')+sprMsDeeds()+msListHTML();
+const sprMws=()=>sprHd('🌙 مواسم الخيرات')+msCard().replace(/<button class="grlnk" data-act="ms_all">[^<]*<\/button>/,'')+mmTipCard()+sprMsDeeds()+mmYear()+msListHTML();
 const sprQrb=()=>sprHd('✅ قُرباتي ومتابعتها')+friCard()+grSpToday()+grSpWeek()+`<button class="btn g w" data-act="gr_spset">⚙ اختيار القُربات وأهدافها</button>`+grEv('sp');
 /* عدّاد كل باب في اللوحة */
 function sprTile(k){const now=Date.now(),L=grLogR(grD());try{
@@ -48,7 +48,7 @@ function sprTile(k){const now=Date.now(),L=grLogR(grD());try{
  const O=grSpOn(now),n=O.filter(x=>grSpDone(x,L)).length;return [O.length?n+' / '+O.length:'—','قُرباتك اليوم',O.length?n*100/O.length:0]}catch(e){return ['—','',0]}}
 function sprDash(){const now=Date.now(),L=grLogR(grD()),O=grSpOn(now),K=grKh();
  return `<div class="sec sprs"><span>🕌 الجانب الروحي</span><small>${esc(grHijAr(now))}</small></div>${prayerCard()}<div class="grtiles sprt">${SPR.map(([k,e,n])=>{const t=sprTile(k);return `<button class="grtile" data-act="spr_sec" data-p="${k}"><span class="grti">${e}</span><small>${n}</small><b>${esc(String(t[0]))}</b><em>${esc(t[1])}</em><i class="grtb"><i style="width:${Math.round(Math.max(0,Math.min(100,t[2])))}%"></i></i></button>`}).join('')}</div>
- ${friCard()}${wirdCard()}<div class="card"><div class="grct"><b>✅ قُرباتي اليوم</b><button class="grlnk" data-act="spr_sec" data-p="qrb">الكل</button></div>${O.length?O.map(x=>grSpRow(x,L)).join(''):'<div class="spnote">اختر قُرباتك من «قُرباتي ومتابعتها».</div>'}${K?`<div class="grkh"><span>📖 الختمة: نصيب اليوم ${K.share} صفحة · قرأت ${K.today}</span><button class="btn g sm" data-act="gr_khlog">＋ سجّل صفحات</button></div>`:''}</div>`}
+ ${mmTipCard()}${friCard()}${wirdCard()}<div class="card"><div class="grct"><b>✅ قُرباتي اليوم</b><button class="grlnk" data-act="spr_sec" data-p="qrb">الكل</button></div>${O.length?O.map(x=>grSpRow(x,L)).join(''):'<div class="spnote">اختر قُرباتك من «قُرباتي ومتابعتها».</div>'}${K?`<div class="grkh"><span>📖 الختمة: نصيب اليوم ${K.share} صفحة · قرأت ${K.today}</span><button class="btn g sm" data-act="gr_khlog">＋ سجّل صفحات</button></div>`:''}</div>`}
 function vSpr(){grSt();msState();return ({adh:sprAdh,qrn:sprQrn,qlb:sprQlb,mws:sprMws,qrb:sprQrb}[S.spSec]||sprDash)()}
 /* ——— الربط: القائمة، والصفحات، والمسارات القديمة ——— */
 PAGES.spr=['moon','الروحي'];MENU_IC['الجانب الروحي']='🕌';

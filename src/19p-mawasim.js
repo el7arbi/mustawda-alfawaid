@@ -97,21 +97,35 @@ function msCard(){const st=msState(),a=st.act[0],L=grLogR(grD());let body='';
  return `<div class="card mscard"><div class="grct"><b>🌙 مواسم الخيرات</b><button class="grlnk" data-act="ms_all">كل المواسم</button></div>${hr}${body}
   ${chips.length?`<div class="mschips">${chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}${mmBtns()}</div>`}
 /* إحاطة الشهر (v2.95): زرّان، الأول أعمال الشهر وقرباته وما لم يثبت تخصيصه، والثاني التعريف به. النصوص في data/months.json، ومع كل معلومة كتابها وصفحتها */
-const MM={d:null,p:null},MM_HAS=[7,8];
+const MM={d:null,p:null},MM_HAS=[1,2,3,4,5,6,7,8,9,10,11,12];
+const mmG=m=>MS_MG[m]||MS_MN[m];/* مجروراً بعد الإضافة */
 function mmLoad(){if(MM.d)return Promise.resolve(MM.d);if(MM.p)return MM.p;try{const c=JSON.parse(localStorage.getItem('mmD')||'null');if(c&&c.m)MM.d=c}catch(e){}
  MM.p=fetch('data/months.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.m){MM.d=j;try{localStorage.setItem('mmD',JSON.stringify(j))}catch(e){}}MM.p=null;return MM.d}).catch(()=>{MM.p=null;return MM.d});return MM.d?Promise.resolve(MM.d):MM.p}
 /* الشهر الحالي ثم القادم، مما له مادة */
 function mmMs(){const m=msH(Date.now()).m;return [m,m%12+1].filter(x=>MM_HAS.includes(x))}
-function mmBtns(){const M=mmMs();return M.length?`<div class="row mmbt"><button type="button" class="btn g" data-act="mm_open" data-v="do">🤲 أعمال وقربات</button><button type="button" class="btn g" data-act="mm_open" data-v="ab">📖 عن شهر ${esc(MS_MN[M[0]])}</button></div>`:''}
-const mmIt=(x,k)=>`<div class="mmit ${k||''}">${x.t?`<b>${esc(x.t)}</b>`:''}${x.g?`<span class="mmg ${/ضعيف|مقال|مختلف/.test(x.g)?'w':''}">${esc(x.g)}</span>`:''}<p>${esc(x.x)}</p><small>📚 ${esc(x.s)}</small></div>`;
-async function sheetMm(v,m){const D=await mmLoad(),M=mmMs();m=+m||M[0];const o=D&&D.m[m];if(!o){toast('لم تُحمَّل المادة بعد، اتصل بالشبكة وأعد المحاولة');return}
+function mmBtns(){const M=mmMs();return M.length?`<div class="row mmbt"><button type="button" class="btn g" data-act="mm_open" data-v="do">🤲 أعمال وقربات</button><button type="button" class="btn g" data-act="mm_open" data-v="ab">📖 عن شهر ${esc(mmG(M[0]))}</button></div>`:''}
+const mmIt=(x,k)=>`<div class="mmit ${k||''}">${x.t?`<b>${esc(x.t)}</b>`:''}${x.g?`<span class="mmg ${/ضعيف|مقال|مختلف|موضوع|لا يصح/.test(x.g)?'w':''}">${esc(x.g)}</span>`:''}<p>${esc(x.x)}</p><small>📚 ${esc(x.s)}</small></div>`;
+async function sheetMm(v,m){const D=await mmLoad(),M=mmMs();m=+m||M[0];if(!M.includes(m))M.unshift(m);const o=D&&D.m[m];if(!o){toast('لم تُحمَّل المادة بعد، اتصل بالشبكة وأعد المحاولة');return}
  const now=msH(Date.now()).m,fold=(t,L,op,k)=>`<details class="c mmd" ${op?'open':''}><summary>${t}</summary>${L.map(x=>mmIt(x,k)).join('')}</details>`;
- openSheet(`<div class="hd"><h2>${o.ic} ${v==='do'?'أعمال وقربات':'عن شهر '+esc(o.n)}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- ${M.length>1?`<div class="chips wdph">${M.map(x=>`<button type="button" class="chip ${x===m?'on':''}" data-act="mm_open" data-v="${v}" data-m="${x}">${esc(MS_MN[x])} · ${x===now?'الآن':'القادم'}</button>`).join('')}</div>`:''}
- ${v==='do'?`<h3 class="mmh">أعمال هذا الشهر</h3>${o.do.map(x=>mmIt(x,'ok')).join('')}<h3 class="mmh w">تنبيهات وما لم يثبت تخصيصه</h3>${o.no.map(x=>mmIt(x,'no')).join('')}`
+ openSheet(`<div class="hd"><h2>${o.ic} ${v==='do'?'أعمال وقربات':v==='tp'?'ممارسات '+esc(mmG(m)):'عن شهر '+esc(mmG(m))}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ ${M.length>1?`<div class="chips wdph">${M.map(x=>`<button type="button" class="chip ${x===m?'on':''}" data-act="mm_open" data-v="${v}" data-m="${x}">${esc(MS_MN[x])}${x===now?' · الآن':x===now%12+1?' · القادم':''}</button>`).join('')}</div>`:''}
+ ${v==='tp'?`<p class="spnote">خطوات صغيرة تناسب الشهر، يظهر لك منها واحدة كل يوم.</p>${(o.tp||[]).map(x=>mmIt(x.a?Object.assign({},x,{g:mmTpDays(x)}):x,'tp')).join('')}`:v==='do'?`<h3 class="mmh">أعمال هذا الشهر</h3>${o.do.map(x=>mmIt(x,'ok')).join('')}<h3 class="mmh w">تنبيهات وما لم يثبت تخصيصه</h3>${o.no.map(x=>mmIt(x,'no')).join('')}`
  :fold('🏷️ سبب التسمية',o.name,1)+fold('✨ مكانته وفضله',o.fadl,1)+fold(`📜 الأحاديث الواردة (${o.hd.length})`,o.hd)+fold(`🗓 أهم الأحداث (${o.ev.length})`,[...o.ev,...(o.evn?[o.evn]:[])],0,'ev')}
- <button type="button" class="btn g w" style="margin-top:12px" data-act="mm_open" data-v="${v==='do'?'ab':'do'}" data-m="${m}">${v==='do'?'📖 عن شهر '+esc(o.n):'🤲 أعمال وقربات'}</button>
- <p class="spnote">الشرح بصياغة التطبيق ملخصاً من المصادر المذكورة، ونصوص الأحاديث بين علامتي التنصيص. طوبقت بالمكتبة الشاملة في 28 ديسمبر 2026.</p>`);const e=$('#sheet');if(e)e.scrollTop=0}
+ <div class="row mmft">${[['do','🤲 أعمال وقربات'],['ab','📖 عن الشهر'],['tp','🌱 ممارسات']].filter(q=>q[0]!==v).map(q=>`<button type="button" class="btn g" data-act="mm_open" data-v="${q[0]}" data-m="${m}">${q[1]}</button>`).join('')}</div>
+ <p class="spnote">${v==='tp'?'الخطوة العملية من صياغة التطبيق، والمصدر المذكور لأصلها الشرعي.':'الشرح بصياغة التطبيق ملخصاً من المصادر المذكورة، ونصوص الأحاديث بين علامتي التنصيص.'} طوبقت بالمكتبة الشاملة في 28 ديسمبر 2026.</p>`);const e=$('#sheet');if(e)e.scrollTop=0}
+/* ممارسة اليوم (v2.97): خطوة واحدة من ممارسات الشهر، تتبدّل كل يوم، وتتقدّم الممارسات المقيّدة بأيام (كالعشر الأواخر) في أيامها */
+const mmTpDays=x=>x.a===x.b?`يوم ${x.a}`:`من ${x.a} إلى ${x.b===30?'آخر الشهر':x.b}`;
+function mmTip(){if(!MM.d){mmLoad().then(d=>{if(d&&S.tab==='spr')render()});if(!MM.d)return null}
+ const h=msH(Date.now()),o=MM.d.m[h.m],T=(o&&o.tp)||[];if(!T.length)return null;
+ const R=T.filter(x=>x.a&&h.d>=x.a&&h.d<=x.b),G=T.filter(x=>!x.a),L=[...R,...G],n=Math.floor(msDay0()/DAY+.5),b=R.length?n%R.length:G.length?n%G.length:0;
+ return {x:L[(b+(S.mpAlt||0))%L.length],n:L.length,m:h.m,o}}
+function mmTpLog(){const C=msCfg();return C.tpd=C.tpd||{}}
+function mmTipCard(){const r=mmTip();if(!r)return '';const k=grD(),D=mmTpLog(),dn=D[k]===r.x.t,h=msH(Date.now()),c=Object.keys(D).filter(q=>{const t=new Date(q+'T12:00').getTime();return t<=Date.now()+DAY&&t>=msDay0()-(h.d-1)*DAY}).length;
+ return `<div class="card mmtp ${dn?'dn':''}"><div class="grct"><b>🌱 ممارسة اليوم · ${esc(r.o.n)}</b><button class="grlnk" data-act="mm_open" data-v="tp" data-m="${r.m}">كلها</button></div>
+ <h3>${esc(r.x.t)}</h3><p>${esc(r.x.x)}</p><small>📚 ${esc(r.x.s)}</small>
+ <div class="row mmtb"><button type="button" class="btn ${dn?'g':''}" data-act="mm_tpd">${dn?'↺ لم أفعلها':'✓ فعلتها'}</button><button type="button" class="btn g" data-act="mm_tpn">↻ غيرها</button>${c?`<span>${c===1?'ممارسة واحدة':c===2?'ممارستان':c<=10?c+' ممارسات':c+' ممارسة'} هذا الشهر</span>`:''}</div></div>`}
+/* كل أشهر السنة */
+function mmYear(){const now=msH(Date.now()).m;return `<div class="card"><b>🗓 أشهر السنة</b><p class="spnote" style="margin:4px 0 10px">أعمال كل شهر وقرباته، وسبب تسميته، وفضله، وأحاديثه، وأهم أحداثه.</p><div class="mmyr">${MM_HAS.map(x=>`<button type="button" class="chip ${x===now?'on':''}" data-act="mm_open" data-v="ab" data-m="${x}">${esc(MS_MN[x])}</button>`).join('')}</div></div>`}
 function msListHTML(){const st=msState(),C=msCfg(),off=msOff();
  const row=(o,dn)=>`<div class="msrow${dn?' dn':''}"><span class="msri">${o.s.ic}</span><span class="msrt"><b>${esc(o.s.n)}</b><small>${esc(msHj(o))} · ${msG(o.start)}${dn?' · '+MS_DNOTE:''}</small></span><span class="msrd">${o.days===0?'اليوم':o.days}</span></div>`;
  const seen=new Set(),L=[...st.act.map(o=>Object.assign({},o,{days:0})),...st.up].filter(o=>!seen.has(o.s.id)&&seen.add(o.s.id));
@@ -134,6 +148,8 @@ Object.assign(A,{
  ms_go:()=>{closeSheet();S.grSec='sp';A.tab({t:'grow'})},
  ms_all:()=>sheetMs(),
  mm_open:d=>sheetMm(d.v,d.m),
+ mm_tpn:()=>{S.mpAlt=(S.mpAlt||0)+1;const e=$('.mmtp');if(e)e.outerHTML=mmTipCard()},
+ mm_tpd:()=>{const r=mmTip();if(!r)return;const D=mmTpLog(),k=grD();if(D[k]===r.x.t)delete D[k];else D[k]=r.x.t;Object.keys(D).sort().slice(0,-90).forEach(q=>delete D[q]);prefsSave();const e=$('.mmtp');if(e)e.outerHTML=mmTipCard();if(D[k])toast('تقبّل الله منك')},
  ms_off:d=>{msCfg().off=+d.v;MS_ST=null;prefsSave();if($('#sheet.on'))sheetMs();render();toast(+d.v===0?'التاريخ بتقويم أم القرى':'عُدّل التاريخ يوماً')},
  ms_cfg:()=>{const C=msCfg(),a=$('#ms_home'),b=$('#ms_push');if(a)C.home=a.checked;if(b)C.push=b.checked;prefsSave();render()}
 });
