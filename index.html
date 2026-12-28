@@ -1873,6 +1873,23 @@ html[data-skin=ed] .mmit{border-radius:0}
 .mmit.tp{border-inline-start:4px solid #2F9E72}.mmft{gap:8px;margin-top:12px;flex-wrap:nowrap!important}.mmft .btn{flex:1 1 0;min-width:0;padding:10px 6px;font-size:14px;white-space:nowrap}
 .mmtp{border-inline-start:4px solid #2F9E72!important}.mmtp h3{font-size:17px;margin:8px 0 2px}.mmtp p{margin:0 0 6px;line-height:1.9}.mmtp>small{display:block;color:var(--muted);font-size:12px;line-height:1.75}.mmtb{gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}.mmtb .btn{padding:9px 16px;font-size:14px}.mmtb>span{font-size:12.5px;color:var(--muted)}.mmtp.dn h3::before{content:'✓ ';color:#2F9E72}
 html[data-skin=ed],html[data-skin=ink]{--sg:currentColor}
+/* 3.01: رفّ تزكية القلب مطوي بأسماء العلماء، وربطه بالفوائد والنشر */
+.qlau>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}.qlau>summary::-webkit-details-marker{display:none}.qlau>summary::after{content:'';flex:none;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}.qlau[open]>summary::after{transform:rotate(-135deg)}.qlau[open]>summary{margin-bottom:8px}.qlau .qltt b{font-size:1.06em}.qlau .qltt small{font-size:.82em}
+.card.qltd{cursor:default}.qltdb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:0;border:0;background:none;text-align:start;font:inherit;color:inherit;cursor:pointer}.qltdb small,.qltdb em{color:var(--muted);font-size:.8em;font-style:normal}.qltdb>span{line-height:1.9;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.qltd .qlbt{width:100%}
+.qllb{display:flex;align-items:center;gap:12px}.qllb>span{font-size:1.4em}.qllb>div{flex:1;min-width:0;display:flex;flex-direction:column}.qllb small{color:var(--muted);font-size:12.5px;line-height:1.6}.qllb .btn{width:auto;margin:0;white-space:nowrap}.qlmy{margin-top:10px}.qlhint{margin:4px 4px 10px}
+#qlbar{position:fixed;inset-inline:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px;align-items:center;padding:10px;border-radius:18px;background:var(--bg);border:1px solid var(--primary);box-shadow:0 10px 30px #0006}#qlbar .btn{flex:1;margin:0;white-space:nowrap}#qlbar .ib{flex:none}html.shon #qlbar{display:none}
+/* 3.01: قاعدة الطي */
+.card.sdfold>.sdfkeep.sdfkeep.sdfkeep.sdfkeep{display:revert!important}.card.sdfold>.sdfkeep.btn.sdfkeep.sdfkeep{display:block!important}.sdfln{display:none;color:var(--muted);line-height:1.6;margin-top:4px}.card.sdfold>.sdfln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sdfbt::after{content:"";position:absolute;inset:-8px}.card.brain[data-sdfk].sdfold>svg:first-child{display:none}.card.brain[data-sdfk]>:first-child{padding-left:0}.card.brain.sdfold>.legend{padding-left:44px;min-height:32px}.card[data-sdfa]>b:first-child{display:block}
+.card.qltd.sdfold .qltdb>span{display:none}.card.uhero.sdfold .uhp>:not(.uhh):not(.uhk):not(.uht):not(.uhcd):not(.uhbig){display:none}.card.uhero[data-sdfk]>:first-child{padding-left:0}.card.uhero[data-sdfk]{padding-top:46px}.mscard>.sdfbt{background:color-mix(in srgb,currentColor 10%,transparent)!important;color:inherit!important;border-color:color-mix(in srgb,currentColor 26%,transparent)!important}.mscard>.sdfbt svg.i{color:inherit!important}
+.sdfbt.secf{position:relative;top:auto;left:auto;flex:none;margin-inline-start:10px}.sec[data-fsk]>:first-child{flex:1}.sec .secn{display:none;font-weight:400;color:var(--muted);margin-inline-start:6px}.sec.secshut .secn{display:inline}.sechid{display:none!important}.sec.secshut .secf svg{transform:rotate(-90deg)}
+#fldbar{display:block;margin:0 0 6px;margin-inline-start:auto;padding:8px 4px;min-height:36px;font-size:13px;background:none;border:0;cursor:pointer}
+/* 3.01: مواد البرنامج والتلخيص الذكي */
+.lpmcb{flex:0 0 auto;min-width:44px;min-height:44px;font-size:19px}.lpmats .grct{align-items:center;gap:8px;margin-bottom:6px}.lpmats .grct .btn{white-space:nowrap}
+.lpmt{border-top:1px solid var(--line)}.lpmt>summary{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;list-style:none;min-height:44px}.lpmt>summary::-webkit-details-marker{display:none}.lpmt>summary::after{content:"▾";color:var(--muted);transition:transform .2s}.lpmt[open]>summary::after{transform:rotate(180deg)}.lpmt>summary>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lpmt small{color:var(--muted)}.lpmi{font-size:22px}
+.lpmb{line-height:1.9;overflow-wrap:anywhere;padding-bottom:6px}.lpmh{display:block;margin:12px 0 2px}.lpmln{display:block}.lpmp{display:block;position:relative;padding-inline-start:18px}.lpmp::before{content:"•";position:absolute;inset-inline-start:4px;color:var(--muted)}
+.lpmth{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:10px 0}.lpmim{position:relative;display:block;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0;font:inherit}.lpmim img{width:100%;height:100%;object-fit:cover;display:block}.lpmim i{position:absolute;bottom:4px;inset-inline-start:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;padding:0 7px;font-style:normal;font-size:12px}.lpmim .mrm{position:absolute;top:4px;inset-inline-end:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}.lpmim.add{display:grid;place-content:center;text-align:center;font-size:24px;border-style:dashed;cursor:pointer}.lpmim.add small{font-size:12px;color:var(--muted)}
+.lpmbz{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 14px}.lpmer{border-color:#D97706;line-height:1.8}.lpmrw{margin:10px 0}.lpmrw>summary{cursor:pointer;padding:8px 0;color:var(--muted)}#lpm_w textarea{margin:8px 0;line-height:1.8}#lpm_w .card>.btn.w{margin-top:8px}#lpm_w .card{margin-top:12px}#lpm_w .card>small.muted{display:block;margin-top:4px;line-height:1.7}
 /* 3.00: قُرباتي اليوم */
 .qbh{display:flex;align-items:center;gap:8px;min-height:34px}.qbh b{flex:1}.qbh small{color:var(--muted);font-variant-numeric:tabular-nums}.card.qb[data-sdfk]>.qbh{padding-left:46px;flex-wrap:nowrap}.card.qb>.sdfbt{top:14px;left:14px;width:34px;height:34px}.card.qb.sdfold .qbh .grlnk{display:none}
 .card.qb.sdfold>.qbc.qbc.qbc.qbc{display:grid!important;margin-bottom:0}.qbc{display:grid;grid-template-columns:repeat(var(--qn,5),minmax(0,1fr));gap:14px 6px;margin:12px 0 4px}
@@ -4912,9 +4929,10 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.00';
+const APP_VER='3.01';
 const CHLOG=[
-['3.00','28 ديسمبر 2026','بطاقة «قُرباتي اليوم» الجديدة',['حلقة لكل قُربة تُسجَّل بلمسة، والقُربة التالية بوقتها، وأعمدة أسبوعك. وحلّت محل البطاقتين السابقتين في صفحة الروحانية.','تُطوى بالسهم فتبقى الحلقات وحدها، ويبقى التسجيل منها.','في «الكل»: مداومتك في الأسبوع والشهر، وفضل كل قُربة بدليله ومصدره.','ما تسجّله في بطاقة الصلاة يُحسب في قُربة «الصلوات الخمس» مباشرة.']],
+['3.01','28 ديسمبر 2026','«تلخيص ذكي» في برامج التعلم من صور دفترك وملفاتك، ورفّ «تزكية القلب» مطوي بأسماء العلماء',['في صفحة البرنامج وعلى بطاقته وفي نافذة الحلقة: صوّر دفترك أو أرفق ملفاً أو صوتاً أو نصاً، فيُنقل نصه ويُرتَّب في محاور ونقاط تراجعها قبل الحفظ.','مقاطع يوتيوب: ملخص مباشر بمفتاح Gemini، أو «يوتيوب عبر تطبيق Gemini» بطلب جاهز للتفريغ أو التلخيص.','«📎 مواد البرنامج»: مرجع كل برنامج في صفحته وفي مجلده بالمكتبة، ومعه الصور الأصلية والنص كما كُتب.','قاعدة الطي: كل بطاقة وقسم في الصفحات صار قابلاً للطي بالسهم، ويبقى ظاهراً جزؤه الأساسي، ويحفظ التطبيق حاله. وفي أعلى كل صفحة «اطوِ الكل» و«افتح الكل».','كتب كل عالم مطوية تحت اسمه، ومعه سنة وفاته وعدد كتبه ومقاطعه.','ظلّل أي جزء من نص المقطع، فيظهر شريط «💡 فائدة» و«📣 للنشر».','في مقطع اليوم زرّا الفائدة والنشر، وفي صفحة كل كتاب «قيّد فائدة من عندك» و«فوائدي من هذا الكتاب».','بطاقة تبيّن مكان الفوائد في مكتبتك وتفتحها: الشريعة الإسلامية ← الزاد اليومي ← تزكية القلب.']],
+ ['3.00','28 ديسمبر 2026','بطاقة «قُرباتي اليوم» الجديدة',['حلقة لكل قُربة تُسجَّل بلمسة، والقُربة التالية بوقتها، وأعمدة أسبوعك. وحلّت محل البطاقتين السابقتين في صفحة الروحانية.','تُطوى بالسهم فتبقى الحلقات وحدها، ويبقى التسجيل منها.','في «الكل»: مداومتك في الأسبوع والشهر، وفضل كل قُربة بدليله ومصدره.','ما تسجّله في بطاقة الصلاة يُحسب في قُربة «الصلوات الخمس» مباشرة.']],
  ['2.99','28 ديسمبر 2026','لون البطاقة المميزة في كل الأقسام',['البطاقة الأساسية في كل صفحة صارت بلون بطاقة مواسم الخيرات والصلاة: المكتبة، والمالية، والدراسة، والتعلّم، والروحانية، والنمو، والمحتوى، وصناعة المعرفة، والتقويم، والوارد. الرئيسية كما هي.','اللون يتبع المظهر: كحلي بنجوم في «الكوكبة»، ورقّ دافئ في «الكُنّاشة»، ومن الأحمر والأسود في «تحرير»، ومن لونك المختار في «الكلاسيكي».']],
  ['2.98','28 ديسمبر 2026','قسم «الروحانية» باسمه وأيقونته، وبطاقتا الصلاة والزاد قابلتان للطي',['«الجانب الروحي» صار اسمه «الروحانية» في القائمة وعنوان الصفحة والبطاقات، ولم يتغير شيء من بياناتك.','أيقونة جديدة للقسم: قلب فيه نجمة ثمانية ذهبية، بدل الهلال.','بطاقة أوقات الصلاة بلون بطاقة مواسم الخيرات، وتُطوى بالسهم فيبقى منها موعد الصلاة القادمة والوقت الباقي.','بطاقة «زاد اليوم» تُطوى كذلك، فيبقى منها زاد هذا الوقت، والضغط عليه يفتحه.','إصلاح: القائمة الجانبية في «تحرير» الليلي كانت فاتحة وكتابتها فاتحة، وصارت داكنة واضحة.']],
 ['2.97','28 ديسمبر 2026','أشهر السنة الهجرية كلها في «مواسم الخيرات»، وممارسة لكل يوم',['اكتملت الأشهر الاثنا عشر: لكل شهر أعماله وقرباته، وتنبيهاته وما لم يثبت فيه، وسبب تسميته، وفضله، وأحاديثه، وأهم أحداثه، ومع كل معلومة كتابها وصفحتها.','بطاقة «🗓 أشهر السنة» في صفحة مواسم الخيرات تفتح لك أي شهر متى شئت.','«🌱 ممارسة اليوم»: خطوة عملية قصيرة تتبدّل كل يوم بحسب الشهر، في لوحة الجانب الروحي وفي صفحة مواسم الخيرات. علّمها «فعلتها» أو اطلب غيرها.','في العشر الأواخر وعشر ذي الحجة وأيام عاشوراء تتقدّم الممارسات التي تخص تلك الأيام.']],
@@ -13161,7 +13179,7 @@ function lpNextEp(p){return lpEps(p).find(e=>e.st==='stop')||lpEps(p).find(e=>e.
 function lpResumeCard(){const R=lpLastStop();if(!R)return '';return `<button class="card lpres" data-act="lp_ep" data-id="${R.p.id}" data-n="${R.e.n}"><span class="lpri">▶️</span><span class="lprt"><small>تابع من حيث توقفت</small><b>${esc(R.p.title)} · ${esc(R.e.t||('المحاضرة '+R.e.n))}</b><small>توقفت عند <bdi dir="ltr">${lpT(R.e.at)}</bdi>${R.e.d?' من <bdi dir="ltr">'+lpT(R.e.d)+'</bdi>':''}</small></span><span class="btn">استأنف</span></button>`}
 function lpCard(p){const L=p.lp,tot=lpTot(p),dn=lpDone(p),pc=tot?Math.round(dn*100/tot):0;
  const sub=L.kind==='live'?`حيّ${(L.live&&L.live.wd&&L.live.wd.length)?' · '+L.live.wd.map(d=>LP_WD[d]).join('، ')+(L.live.hm?' '+L.live.hm:''):''} · ${lpEps(p).length} حلقة حضرتها`:`${L.src==='pod'?'سلسلة بودكاست':'دورة مسجّلة'}${L.src==='yt'?' · يوتيوب':''} · ${dn} من ${tot||'؟'}${tot&&dn>=tot?' · مكتملة ✓':''}`;
- return `<div class="card lpc ${L.kind==='live'?'lplive':''}"><button class="lpcb" data-act="lp_open" data-id="${p.id}">${L.cov?`<span class="lpi lpcov">${lpCovImg(L.cov)}</span>`:`<span class="lpi">${lpIcon(p)}</span>`}<span class="lpct"><b>${esc(p.title)}${L.nw&&L.nw.c?` <i class="lpnew">🆕 ${L.nw.c}</i>`:''}</b><small>${esc(sub)}</small>${L.kind!=='live'&&tot?`<i class="grtb"><i style="width:${pc}%"></i></i>`:''}</span></button>${L.kind==='live'?`<button class="btn g lpadd" data-act="lp_today" data-id="${p.id}">＋ حلقة اليوم</button>`:''}</div>`}
+ return `<div class="card lpc ${L.kind==='live'?'lplive':''}"><button class="lpcb" data-act="lp_open" data-id="${p.id}">${L.cov?`<span class="lpi lpcov">${lpCovImg(L.cov)}</span>`:`<span class="lpi">${lpIcon(p)}</span>`}<span class="lpct"><b>${esc(p.title)}${L.nw&&L.nw.c?` <i class="lpnew">🆕 ${L.nw.c}</i>`:''}</b><small>${esc(sub)}</small>${L.kind!=='live'&&tot?`<i class="grtb"><i style="width:${pc}%"></i></i>`:''}</span></button><button type="button" class="ib lpmcb" data-act="lpm_new" data-id="${p.id}" title="تلخيص ذكي" aria-label="تلخيص ذكي: صورة أو ملف أو صوت">📎</button>${L.kind==='live'?`<button class="btn g lpadd" data-act="lp_today" data-id="${p.id}">＋ حلقة اليوم</button>`:''}</div>`}
 function lpList(){const P=lpProgs(),f=S.lpSh||'';
  const cnt=n=>P.filter(p=>lpSecOf(p)===n).length;
  const chips=`<div class="lpchips"><label class="lpshw"><span class="muted">التخصص</span><select id="lp_shs" class="f lpshs" aria-label="اختر التخصص"><option value="" ${!f?'selected':''}>📚 الكل (${P.length})</option>${LP_SH.map(([n,e])=>`<option value="${n}" ${f===n?'selected':''}>${e} ${n} (${cnt(n)})</option>`).join('')}</select></label></div>`;
@@ -13176,6 +13194,7 @@ function lpPage(p){const L=p.lp,E=lpEps(p),tot=lpTot(p),dn=lpDone(p),pc=tot?Math
   ${L.kind!=='live'?`<div class="lpbig"><b>${dn} من ${tot||'؟'}</b> <small class="muted">${L.kind==='live'?'حلقة':'محاضرة'} · ${lpStats(p).pts} نقطة مدوّنة في المكتبة</small></div>${tot?`<i class="grtb"><i style="width:${pc}%"></i></i>`:''}`:`<div class="lpbig"><b>${E.length}</b> <small class="muted">حلقة حضرتها · ${lpStats(p).pts} نقطة مدوّنة</small></div>${L.live&&L.live.wd&&L.live.wd.length?`<small class="muted">🔔 ${L.live.wd.map(d=>LP_WD[d]).join('، ')} ${esc(L.live.hm||'')}${L.live.rem?' · بإشعار قبل ربع ساعة':''}</small>`:''}`}
   ${L.kind==='live'?`<button class="btn w" data-act="lp_today" data-id="${p.id}">＋ حلقة اليوم</button>`:nx?`<button class="btn w" data-act="lp_ep" data-id="${p.id}" data-n="${nx.n}">▶ ${nx.st==='stop'?'استأنف '+esc(nx.t||('المحاضرة '+nx.n))+' عند '+lpT(nx.at):'ابدأ '+esc(nx.t||('المحاضرة '+nx.n))}</button>`:''}</div>
  <div class="card lpeps">${E.length&&typeof lpEpsHead==='function'?lpEpsHead(p,fold):''}${rows||'<small class="muted">لا حلقات بعد. أضفها من «✏️ عدّل البرنامج».</small>'}${E.length>3&&typeof lpEpsHead==='function'?`<button type="button" class="lnk lpfoldb" data-act="lp_fold" data-id="${p.id}">${fold?'▾ اعرض كل الحلقات ('+E.length+')':'▴ اطوِ القائمة إلى الحلقة الحالية'}</button>`:''}</div>
+ ${lpMatsHTML(p)}
  <div class="row lpacts"><button class="btn g" data-act="lp_psum" data-id="${p.id}">✨ ملخص البرنامج</button><button class="btn g" data-act="lp_lib" data-id="${p.id}">📂 في المكتبة</button><button class="btn g" data-act="lp_edit" data-id="${p.id}">✏️ عدّل</button></div>
  ${L.kind!=='live'&&(lpYtList(L.url||'')||lpIsFeed(L.url||'')||L.feed)?`<small class="muted lpchk">${L.chk?'آخر تحقق من الحلقات الجديدة '+esc(relT(L.chk)):'يتحقق التطبيق من الحلقات الجديدة مرة كل يوم'} · <a class="lnk" data-act="lp_chk" data-id="${p.id}">↻ تحقّق الآن</a></small>`:''}
  ${(S.lpSum&&S.lpSum.pid===p.id&&S.lpSum.ep==null)?lpSumCard(S.lpSum):''}`}
@@ -13196,14 +13215,14 @@ function lpPNsync(p,e,x){x.text=lpPNtext(x);x.title='ملخص الحلقة: '+lp
 function lpPNget(p,e){let x=lpPN(p.id,e.n);if(!x){x=fix({text:'',title:'ملخص الحلقة: '+lpEt(p,e),type:'محاضرة',degree:'تلخيص',field:LP_LIB,notebook:LP_CRS,topic:lpNoteTopic(p,e),source:p.title+' — '+lpEt(p,e),icon:'📒',lp:{k:'note',pid:p.id,ep:e.n,at:null,pn:1,pts:[],ai:[],fws:[]}});S.items.unshift(x)}
  x.lp.pts=x.lp.pts||[];x.lp.ai=x.lp.ai||[];x.lp.fws=x.lp.fws||[];return x}
 const lpPtSort=A2=>A2.map((q,i)=>({q,i})).sort((a,b)=>((a.q.at==null?1e9:a.q.at)-(b.q.at==null?1e9:b.q.at))||a.i-b.i).map(o=>o.q);
-function lpPNmerge(p,e){const old=lpNotes(p.id,e.n).filter(x=>!x.lp.pn&&!x.lp.tx);if(!old.length)return false;const x=lpPNget(p,e);
+function lpPNmerge(p,e){const old=lpNotes(p.id,e.n).filter(x=>!x.lp.pn&&!x.lp.tx&&!x.lp.mat);if(!old.length)return false;const x=lpPNget(p,e);
  old.sort((a,b)=>a.created-b.created).forEach(o=>{const fw=(o.links||[]).find(l=>l!==x.id)||((S.items.find(i=>i.id!==o.id&&i.field!==LP_LIB&&(i.links||[]).includes(o.id))||{}).id)||'';
   if(o.lp.sum)x.lp.ai.push({h:String(o.title||'').split(':')[0].trim()||'الملخص',t:String(o.text||'')});else if(o.lp.fw)x.lp.fws.push({t:String(o.title||''),x:String(o.text||''),fw});else x.lp.pts.push({x:String(o.text||''),at:o.lp.at,fw});
   x.links=[...new Set((x.links||[]).concat((o.links||[]).filter(l=>l!==x.id)))]});
  const ids=new Set(old.map(o=>o.id));S.items.forEach(i=>{if(i.links&&i.links.some(l=>ids.has(l)))i.links=[...new Set(i.links.map(l=>ids.has(l)?x.id:l))].filter(l=>l!==i.id)});
  S.items=S.items.filter(i=>!ids.has(i.id));x.lp.pts=lpPtSort(x.lp.pts);lpPNsync(p,e,x);return true}
 function lpPtsAll(pid,n){const x=lpPN(pid,n);return ((x&&x.lp.pts)||[]).map(q=>q.x).concat(lpNotes(pid,n).filter(y=>!y.lp.pn&&!y.lp.sum&&!y.lp.tx&&!y.lp.fw).map(y=>y.text))}
-function lpPtCount(pid,n){const x=lpPN(pid,n);return ((x&&x.lp.pts)||[]).length+lpNotes(pid,n).filter(y=>!y.lp.pn&&!y.lp.sum&&!y.lp.tx&&!y.lp.fw).length}
+function lpPtCount(pid,n){const x=lpPN(pid,n);return ((x&&x.lp.pts)||[]).length+lpNotes(pid,n).filter(y=>!y.lp.pn&&!y.lp.sum&&!y.lp.tx&&!y.lp.fw&&!y.lp.mat).length}
 
 /* v2.50: منهج دورة من أي منصة: لصقاً، أو من رابط صفحتها العامة، أو من صور الشاشة */
 function lpCurApply(j,where){const m=$('#lp_fmsg');const A2=(j&&j.items)||[],I=A2.filter(x=>x.kind!=='quiz').length?A2.filter(x=>x.kind!=='quiz'):A2;
@@ -13267,7 +13286,7 @@ function sheetLpEp(pid,n){const p=lpGet(pid);if(!p)return;const e=lpEps(p).find(
   ${PT.map((q,i)=>`<div class="lpnote">${q.at!=null?`<button class="lptm" data-act="lp_seek" data-s="${q.at}"><bdi dir="ltr">${lpT(q.at)}</bdi></button>`:''}<span>${esc(q.x)}${q.fw?' <small class="lpfw">💡 فائدة مستقلة</small>':''}</span><button class="ib lpx1" data-act="lp_px" data-id="${pid}" data-n="${n}" data-i="${i}" title="اجعلها فائدة مستقلة" aria-label="اجعلها فائدة مستقلة">↗</button><button class="ib" data-act="lp_pdel" data-id="${pid}" data-n="${n}" data-i="${i}" aria-label="احذف">${ic('x')}</button></div>`).join('')||'<small class="muted">لم تدوّن نقطة بعد.</small>'}
   ${PN?`<div class="row lppn"><button type="button" class="btn g" data-act="lp_pnopen" data-id="${PN.id}">📒 افتح ملخص الحلقة</button><button type="button" class="btn g" data-act="lp_x" data-id="${pid}" data-n="${n}">↗ فوائد مستقلة</button></div>`:''}<textarea id="lp_pt" class="f" rows="2" placeholder="اكتب نقطة… وتُضاف إلى ملخص الحلقة بدقيقتها"></textarea>
   <div class="row" style="gap:6px"><button class="btn g" data-act="lp_tm">⏱ الوقت الحالي</button><span style="flex:1"></span><button class="btn" data-act="lp_padd" data-id="${pid}" data-n="${n}">＋ احفظ النقطة</button></div></div>
- <div class="card"><b>✨ الذكاء</b><div class="row lpai"><button class="btn g" data-act="lp_sum" data-id="${pid}" data-n="${n}">لخّص نقاطي</button><button class="btn g" data-act="lp_txo">لخّص من نص مفرّغ</button>${e.au&&L.feed?`<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="feed">🎙 فرّغ الحلقة ولخّصها</button>`:''}<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="file">🎧 أرفق ملفاً صوتياً</button>${lpTxOf(pid,n)?`<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="saved">📄 من النص المفرّغ المحفوظ</button>`:''}</div>
+ <div class="card"><b>✨ الذكاء</b><div class="row lpai"><button class="btn" data-act="lpm_new" data-id="${pid}" data-n="${n}">📎 صورة أو ملف أو مقطع</button><button class="btn g" data-act="lp_sum" data-id="${pid}" data-n="${n}">لخّص نقاطي</button><button class="btn g" data-act="lp_txo">لخّص من نص مفرّغ</button>${e.au&&L.feed?`<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="feed">🎙 فرّغ الحلقة ولخّصها</button>`:''}<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="file">🎧 أرفق ملفاً صوتياً</button>${lpTxOf(pid,n)?`<button class="btn g" data-act="lp_mpick" data-id="${pid}" data-n="${n}" data-w="saved">📄 من النص المفرّغ المحفوظ</button>`:''}</div>
   ${S.lpPick&&S.lpPick.pid===pid&&+S.lpPick.n===+n?`<div class="lpmodes"><small class="muted">${S.lpPick.w==='saved'?'ماذا تريد من النص المحفوظ؟':'اختر نوع الناتج قبل التفريغ، كما في «المحاضرات»'}</small>${Object.entries(LC_MODE).filter(([k])=>S.lpPick.w!=='saved'||k!=='raw').map(([k,v])=>`<button class="lpmode" data-act="lp_mgo" data-id="${pid}" data-n="${n}" data-m="${k}"><span>${v[0]}</span><span><b>${esc(v[1])}</b><small>${esc(v[2])}</small></span></button>`).join('')}</div>`:''}<input type="file" id="lp_af" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.mp4" style="display:none">
   <div id="lp_txw" style="display:none"><textarea id="lp_tx" class="f" rows="4" placeholder="الصق نص المحاضرة المفرّغ هنا"></textarea><button class="btn g w" data-act="lp_sum" data-id="${pid}" data-n="${n}" data-tx="1">لخّص النص</button></div>
   ${yt?'<small class="muted">لا يمكن سحب صوت يوتيوب لتفريغه؛ الصق النص المفرّغ، أو أرفق ملفها الصوتي إن كان عندك.</small>':''}
@@ -13374,7 +13393,7 @@ Object.assign(A,{
    const nx=SL.filter(x=>!(x.startsWith(pre)&&!keep.has(x)&&![...busy].some(b=>b===x||b.startsWith(x+' > '))));if(nx.length!==SL.length){PREFS.subs[k]=nx;ch=true;try{applyPrefs()}catch(e){}}}
   if(ch)prefsSave();
   S.lpFetched=null;save();closeSheet();S.tab='learn';S.lnSec='prog';S.lpId=p.id;render();toast('✓ حُفظ في «'+LP_LIB+' ← '+F.sh+'»')},
- lp_del:d=>{const p=lpGet(d.id);if(!p)return;if(!confirm('حذف بطاقة البرنامج «'+p.title+'»؟ تبقى نقاطه فوائد في مجلده بالمكتبة.'))return;lpNotes(p.id).forEach(x=>{x.lp=null});S.items=S.items.filter(x=>x.id!==p.id);save();closeSheet();S.lpId=null;render()},
+ lp_del:d=>{const p=lpGet(d.id);if(!p)return;if(!confirm('حذف بطاقة البرنامج «'+p.title+'»؟ تبقى نقاطه فوائد في مجلده بالمكتبة.'))return;lpNotes(p.id).forEach(x=>{if(x.lp.mat&&x.lp.raw)x.text+='\n\n◆ النص الأصلي\n'+x.lp.raw;x.lp=null});S.items=S.items.filter(x=>x.id!==p.id);save();closeSheet();S.lpId=null;render()},
  lp_today:d=>{const p=lpGet(d.id);if(!p)return;const E=lpEps(p),td=ymd(Date.now());let e=E.find(x=>x.dt&&ymd(x.dt)===td&&x.live);if(!e){e={n:E.length+1,t:'حلقة '+ymdAr(new Date()),u:'',dt:Date.now(),live:1,st:''};E.push(e);p.lp.last={n:e.n,at:0,t:Date.now()};if(lpSub(lpNoteTopic(p,e)))prefsSave();save()}render();sheetLpEp(p.id,e.n)},
  lp_ep:d=>{S.lpSum=null;sheetLpEp(d.id,d.n)},
  lp_close:d=>{lpAutoPos(d.id,d.n);const nt=$('#lp_nt');const p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n);if(e&&nt&&nt.value.trim()!==(e.nt||'')){e.nt=nt.value.trim();save()}LPP=null;closeSheet();render()},
@@ -13463,19 +13482,22 @@ Object.assign(A,{lp_mig:()=>sheetLpMig(),
    ويُلخَّص مع نقاطك. وتُحذف أجزاء الملف المؤقتة من المخزن بعد التفريغ توفيراً للمساحة. */
 function lpSaveTx(p,e,tx){tx=String(tx||'').trim();if(!tx)return null;const et=e.t||((p.lp.kind==='live'?'حلقة ':'المحاضرة ')+e.n);
  const x=fix({text:tx,title:'نص مفرّغ: '+et,type:'محاضرة',degree:'نص منقول',field:LP_LIB,notebook:LP_CRS,topic:lpNoteTopic(p,e),source:p.title+' — '+et,icon:'🎙',lp:{k:'note',pid:p.id,ep:e.n,at:null,tx:1}});S.items.unshift(x);save();return x}
-async function lpAudio(pid,n,file,mode){mode=mode||'ideas';const p=lpGet(pid),e=p&&lpEps(p).find(x=>+x.n===+n);if(!e||!file)return;if(file.size>300*1024*1024){toast('الملف أكبر من 300 ميغابايت. صدّر الصوت وحده ثم أرفقه.');return}
- S.lpSum={pid,ep:e.n,busy:1,msg:'يرفع الملف ويفرّغه… قد يستغرق دقيقة أو أكثر'};sheetLpEp(pid,n);const PART=45*1024*1024,mime=(typeof lcMime==='function'?lcMime(file.type):file.type)||'audio/mp4',ext=(typeof lcExt==='function'?lcExt(file.type,file.name):(String(file.name).split('.').pop()||'m4a')),parts=[],base=`${user.id}/lect/lp-${pid}-${n}-${Date.now()}`;
+/* يرفع الملف أجزاءً ويفرّغه بـElevenLabs ثم يحذف الأجزاء المؤقتة */
+async function lpSttFile(file,tag){const PART=45*1024*1024,mime=(typeof lcMime==='function'?lcMime(file.type):file.type)||'audio/mp4',ext=(typeof lcExt==='function'?lcExt(file.type,file.name):(String(file.name).split('.').pop()||'m4a')),parts=[],base=`${user.id}/lect/${tag}-${Date.now()}`;
  try{const k=Math.max(1,Math.ceil(file.size/PART));for(let j=0;j<k;j++){const part=file.slice(j*PART,Math.min(file.size,(j+1)*PART)),path=`${base}/0-${j}.${ext}`;let ok=false,er='';
    for(let t=0;t<3&&!ok;t++){const {error}=await sb.storage.from('media').upload(path,part,{contentType:mime,upsert:true});if(!error)ok=true;else{er=error.message;await new Promise(r=>setTimeout(r,1500*(t+1)))}}
    if(!ok)throw new Error('تعذّر رفع الملف: '+er);parts.push(path);if(k>1)toast('رُفع '+(j+1)+' من '+k)}
   toast('🎙 يفرّغ الملف… قد يستغرق دقيقة أو أكثر');const {data:su,error:se}=await sb.storage.from('media').createSignedUrls(parts,3600);if(se)throw new Error(se.message);
   const {data}=await sb.auth.getSession();const r=await fetch('/api/lect',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify({op:'stt',urls:su.map(x=>x.signedUrl),name:'lp.'+ext,mime})});
   const j=await r.json().catch(()=>({error:'رد غير مفهوم ('+r.status+')'}));if(!r.ok)throw new Error(j.error==='NO_KEY'?'مفتاح ElevenLabs غير مضبوط في Vercel':(j.error||'تعذّر التفريغ'));
+  return j}finally{if(parts.length)try{await sb.storage.from('media').remove(parts)}catch(x){}}}
+async function lpAudio(pid,n,file,mode){mode=mode||'ideas';const p=lpGet(pid),e=p&&lpEps(p).find(x=>+x.n===+n);if(!e||!file)return;if(file.size>300*1024*1024){toast('الملف أكبر من 300 ميغابايت. صدّر الصوت وحده ثم أرفقه.');return}
+ S.lpSum={pid,ep:e.n,busy:1,msg:'يرفع الملف ويفرّغه… قد يستغرق دقيقة أو أكثر'};sheetLpEp(pid,n);
+ try{const j=await lpSttFile(file,`lp-${pid}-${n}`);
   const tx=(j.segs&&j.segs.length?j.segs.map(x=>x.x).join('\n\n'):j.text)||'';lpSaveTx(p,e,tx);if(j.dur&&!e.d){e.d=j.dur;save()}
   toast('✓ فُرّغ الملف وحُفظ نصه في مجلد الحلقة');
   await lpLecSum(pid,n,tx,mode);return}
  catch(x){S.lpSum=null;toast('تعذّر: '+(x.message||x))}
- finally{if(parts.length)try{await sb.storage.from('media').remove(parts)}catch(x){}}
  if($('#lp_pt'))sheetLpEp(pid,n)}
 
 const lpTxOf=(pid,n)=>lpNotes(pid,n).find(x=>x.lp.tx)||null;
@@ -13497,7 +13519,7 @@ function lpStats(p){const E=lpEps(p),tot=lpTot(p),dn=E.filter(e=>e.st==='done'),
  const left=Math.max(0,tot-dn.length),leftSec=E.filter(e=>e.st!=='done').reduce((a,e)=>a+Math.max(0,(+e.d||avg)-(+e.at||0)),0)+Math.max(0,tot-E.length)*avg;
  const last4=wk.slice(-4).reduce((a,b)=>a+b,0),pace=last4/4;const eta=pace>0&&left?new Date(now+left/pace*7*DAY):null;
  const lastT=Math.max(0,...E.map(e=>e.dt||0),((p.lp.last||{}).t)||0);
- const N=lpNotes(p.id);return {tot,dn:dn.length,left,pc:tot?Math.round(dn.length*100/tot):0,spent,leftSec,wk,pace,eta,lastT,pts:N.filter(x=>!x.lp.sum&&!x.lp.tx&&!x.lp.fw&&!x.lp.pn).length+N.filter(x=>x.lp.pn).reduce((a,x)=>a+(x.lp.pts||[]).length,0),sums:N.filter(x=>x.lp.sum).length+N.filter(x=>x.lp.pn).reduce((a,x)=>a+(x.lp.ai||[]).length,0),fw:N.filter(x=>x.lp.fw).length+N.filter(x=>x.lp.pn).reduce((a,x)=>a+(x.lp.fws||[]).length,0),stop:E.find(e=>e.st==='stop')}}
+ const N=lpNotes(p.id);return {tot,dn:dn.length,left,pc:tot?Math.round(dn.length*100/tot):0,spent,leftSec,wk,pace,eta,lastT,pts:N.filter(x=>!x.lp.sum&&!x.lp.tx&&!x.lp.fw&&!x.lp.pn&&!x.lp.mat).length+N.filter(x=>x.lp.pn).reduce((a,x)=>a+(x.lp.pts||[]).length,0),sums:N.filter(x=>x.lp.sum).length+N.filter(x=>x.lp.pn).reduce((a,x)=>a+(x.lp.ai||[]).length,0),fw:N.filter(x=>x.lp.fw).length+N.filter(x=>x.lp.pn).reduce((a,x)=>a+(x.lp.fws||[]).length,0),stop:E.find(e=>e.st==='stop')}}
 const lpH=s=>{s=Math.round(+s||0);if(!s)return '—';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?h+' س'+(m?' '+m+' د':''):m+' د'};
 function lpDash(p){const S2=lpStats(p),L=p.lp,live=L.kind==='live',mx=Math.max(1,...S2.wk);
  const bars=`<div class="lpwk">${S2.wk.map((v,i)=>`<i title="${v}" style="height:${Math.max(4,Math.round(v*100/mx))}%" class="${v?'on':''}"></i>`).join('')}</div><small class="muted lpwkl">${live?'حضورك':'ما أتممته'} في آخر 8 أسابيع</small>`;
@@ -13517,7 +13539,7 @@ function lpXCands(pid,n){const C=[];const bl=t=>String(t||'').split('\n').map(l=
  lpNotes(pid,n).forEach(x=>{if(x.lp.tx)return;
  if(x.lp.pn){(x.lp.pts||[]).forEach((q,i)=>C.push({k:x.id+':p'+i,o:x.id,t:'',x:q.x,from:'نقطتك'+(q.fw?' · ✓ صارت فائدة':''),pi:['pts',i]}));
   (x.lp.fws||[]).forEach((f,i)=>C.push({k:x.id+':f'+i,o:x.id,t:f.t||'',x:f.x,from:'فائدة في الملخص'+(f.fw?' · ✓ صارت فائدة':''),pi:['fws',i]}));
-  (x.lp.ai||[]).forEach((a,j)=>bl(a.t).forEach((t,k)=>C.push({k:x.id+':a'+j+'_'+k,o:x.id,t:'',x:t,from:'الملخص'})));return}if(x.lp.sum){String(x.text||'').split('\n').map(l=>l.trim()).filter(l=>/^([-•*]|\d+[.)])\s+/.test(l)).forEach((l,k)=>{const t=l.replace(/^([-•*]|\d+[.)])\s+/,'').replace(/\*\*/g,'').trim();if(t.length>12)C.push({k:x.id+':'+k,o:x.id,t:'',x:t,from:'الملخص'})})}
+  (x.lp.ai||[]).forEach((a,j)=>bl(a.t).forEach((t,k)=>C.push({k:x.id+':a'+j+'_'+k,o:x.id,t:'',x:t,from:'الملخص'})));return}if(x.lp.sum||x.lp.mat){String(x.text||'').split('\n').map(l=>l.trim()).filter(l=>/^([-•*]|\d+[.)])\s+/.test(l)).forEach((l,k)=>{const t=l.replace(/^([-•*]|\d+[.)])\s+/,'').replace(/\*\*/g,'').trim();if(t.length>12)C.push({k:x.id+':'+k,o:x.id,t:'',x:t,from:'الملخص'})})}
  else C.push({k:x.id,o:x.id,t:x.lp.fw?String(x.title||''):'',x:String(x.text||''),from:x.lp.fw?'فائدة مستخرجة':'نقطتك'})});return C}
 function sheetLpX(pid,n){const p=lpGet(pid),e=p&&lpEps(p).find(x=>+x.n===+n);if(!e)return;const X=S.lpX&&S.lpX.pid===pid&&+S.lpX.n===+n?S.lpX:(S.lpX={pid,n:+n,sel:{},res:{},busy:0});const C=lpXCands(pid,n);
  const pl=r=>{const L=[r].concat(r.alts||[]).filter(a=>a&&a.field);return `<select class="f lpxp" data-k="">${L.map((a,i)=>`<option value="${i}">${esc(a.field+(a.notebook?' › '+a.notebook:'')+(a.topic?' › '+a.topic:''))}</option>`).join('')}<option value="keep">↩ أبقها في مجلد الحلقة فقط</option></select>${r.why?`<small class="muted">${esc(r.why)}${r.conf&&r.conf!=='high'?' · ⚠️ يحتاج قرارك':''}</small>`:''}`};
@@ -15279,6 +15301,21 @@ function rdEdMerge(ref){try{if(!ref||!ref.title)return ref;const b=rdSt().b.find
    المحتوى في HLP، ولكل بطاقة رقم نسخة v: إن زاد بعد آخر قراءة تظهر نقطة على الزر. ويجمعها كلها «📘 دليل الاستخدام» في الإعدادات.
    قاعدة: كل إصدار يغيّر صفحة لها بطاقة يحدّث بطاقتها ويرفع v. */
 const HLP={
+ prog:{v:1,sec:'التعلّم الذاتي',t:'البرامج التعليمية',
+  steps:[
+   ['من دفترك إلى البرنامج','في صفحة البرنامج اضغط «✨ تلخيص ذكي»، أو 📎 على بطاقته، ثم «📷 صوّر دفترك أو اختر صوراً». أضف الصفحات بترتيبها، ثم «✨ استخرج النص ورتّبه».'],
+   ['اختر مكان الحفظ','من «تُحفظ في» اختر البرنامج كله أو حلقة بعينها.'],
+   ['راجع ثم احفظ','يظهر النص مرتباً في محاور ونقاط، وتعدّله كما تشاء. ولا يُحفظ شيء قبل ضغطك على «💾 احفظها».'],
+   ['المرجع','تبقى المادة وصورها في «📎 مواد البرنامج»، وفي مجلد البرنامج بالمكتبة.'],
+   ['الطرق الأخرى','ملف PDF أو Word أو بوربوينت أو نص، وملف صوتي أو فيديو من جهازك، ومقطع يوتيوب، ونص تلصقه.']],
+  warn:[
+   'خط اليد قد يُقرأ خطأً. ما لم يتضح يُكتب مكانه [غير واضح]، وافتح «النص الأصلي كما نُقل» لتصحيحه ثم «↻ رتّب من جديد».',
+   'الحد 20 صفحة مصوّرة في المرة الواحدة.',
+   'إن تعذّر تلخيص المقطع فاختر «يوتيوب عبر تطبيق Gemini»: تنسخ طلب التفريغ أو الملخص، ثم تلصق الجواب ويُرتَّب.',
+   'تلخيص مقطع يوتيوب يحتاج مفتاح Gemini في Vercel، ويعمل مع المقاطع العامة وحدها.'],
+  hidden:[
+   'زر 💡 بجانب كل فائدة مقترحة يفتحها في محرر الفائدة، لتضعها في مكتبتها.',
+   'من نافذة الحلقة زر «📎 صورة أو ملف أو مقطع» يحفظ في الحلقة نفسها مباشرة.']},
  rdr:{v:2,sec:'التعلّم الذاتي',t:'قارئ الكتب',
   steps:[
    ['التنقل','‹ و › في أسفل القارئ للصفحة التالية والسابقة، أو اسحب الصفحة بإصبعك. واضغط رقم الصفحة بينهما لتذهب إلى أي صفحة.'],
@@ -15359,7 +15396,7 @@ const HLP={
 const HLP_ORDER=['rdr','rdbook','reading','rdadd','rev','qc','fin'];
 const hlpSeen=()=>{try{return JSON.parse(localStorage.getItem('hlpSeen')||'{}')}catch(e){return {}}};
 const hlpNew=k=>!!HLP[k]&&(hlpSeen()[k]||0)<HLP[k].v;
-function hlpKey(){try{if(S.tab==='learn'){const s=S.lnSec||'';if(s==='read')return S.rdB?'rdbook':'reading';if(s==='rev')return 'rev'}if(S.tab==='review')return 'rev';if(S.tab==='fin')return 'fin'}catch(e){}return null}
+function hlpKey(){try{if(S.tab==='learn'){const s=S.lnSec||'';if(s==='read')return S.rdB?'rdbook':'reading';if(s==='rev')return 'rev';if(s==='prog')return 'prog'}if(S.tab==='review')return 'rev';if(S.tab==='fin')return 'fin'}catch(e){}return null}
 const hlpBtn=(k,cls)=>`<button type="button" class="hlpb ${cls||''}" data-act="hlp" data-k="${k}" aria-label="طريقة الاستخدام" title="طريقة الاستخدام">؟${hlpNew(k)?'<i class="hlpdot"></i>':''}</button>`;
 function hlpBody(k){const H=HLP[k];if(!H)return '';const L=(a,t,o)=>a&&a.length?`<details class="hlps"${o?' open':''}><summary>${t}</summary>${a.map(x=>Array.isArray(x)?`<div class="hlpi"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`:`<div class="hlpi"><span>${esc(x)}</span></div>`).join('')}</details>`:'';
  return L(H.steps.map((x,i)=>[(i+1)+'. '+x[0],x[1]]),'📘 خطوات الاستخدام',1)+L(H.warn,'⚠️ تنبيهات مهمة')+L(H.hidden,'✨ مزايا قد لا تعرفها')}
@@ -15556,15 +15593,22 @@ function qlbIt(x,op){const rd=qlbRd()[x.id],fw=qlbFw(x),d=`data-id="${esc(x.id)}
  <div class="row qlbt"><button type="button" class="btn" data-act="ql_fw" ${d}>${fw?'✓ في فوائدك':'💡 حوّلها إلى فائدة'}</button><button type="button" class="btn g" data-act="ql_rd" ${d}>${rd?'↺ لم أقرأه':'✓ قرأته'}</button><button type="button" class="ib" data-act="ql_cp" ${d} aria-label="انسخ">📋</button><button type="button" class="ib" data-act="ql_pub" ${d} aria-label="أضفه للنشر">📣</button></div></details>`}
 /* مقطع اليوم هو نفسه مقطع «زاد اليوم» */
 function qlbToday(){const it=wirdItem('w',Date.now(),(S.wdAlt||{}).w);if(!it)return '';const b=(it.r.match(/«([^»]+)»/)||[])[1]||'';
- return `<button type="button" class="card qltd" data-act="wd_open" data-k="w"><small>📜 مقطع اليوم${wdDone('w')?' · قرأته':''}</small><b>${esc(it.t)}</b><span>${esc(it.x.replace(/\s+/g,' ').slice(0,150))}${it.x.length>150?'…':''}</span><em>«${esc(b)}»</em></button>`}
+ const q=qlbAll().find(y=>y.x===it.x);
+ return `<div class="card qltd"><button type="button" class="qltdb" data-act="wd_open" data-k="w"><small>📜 مقطع اليوم${wdDone('w')?' · قرأته':''}</small><b>${esc(it.t)}</b><span>${esc(it.x.replace(/\s+/g,' ').slice(0,150))}${it.x.length>150?'…':''}</span><em>«${esc(b)}»</em></button>${q?`<div class="row qlbt"><button type="button" class="btn" data-act="ql_fw" data-id="${esc(q.id)}">${qlbFw(q)?'✓ في فوائدك':'💡 حوّلها إلى فائدة'}</button><button type="button" class="btn g" data-act="ql_pub" data-id="${esc(q.id)}">📣 للنشر</button></div>`:''}</div>`}
+/* ما خرج من الرفّ إلى المكتبة: المقاطع نصوص مرفقة بالتطبيق، ولا تدخل المكتبة إلا حين تُقيَّد */
+const QL_AT=['الشريعة الإسلامية','الزاد اليومي','تزكية القلب'];
+const qlbMine=b=>S.items.filter(i=>i.source_app==='qalb'&&(!b||i.source===b));
+const qlN=(n,a)=>n===1?a[0]:n===2?a[1]:n+' '+(n<=10?a[2]:a[3]);
+function qlbLib(){const n=qlbMine().length;return `<div class="card qllb"><span aria-hidden="true">📚</span><div><b>${n?'في مكتبتك '+qlN(n,['فائدة واحدة','فائدتان','فوائد','فائدة'])+' من هذا الرفّ':'لم تُقيّد فائدة من هذا الرفّ بعد'}</b><small>${n?'':'ما تقيّده يُحفظ في '}${QL_AT.join(' ← ')}</small></div>${n?'<button type="button" class="btn g" data-act="ql_lib">افتحها</button>':''}</div>`}
+function qlbMineHTML(b){const F=qlbMine(b);return F.length?`<details class="card qlau qlmn"><summary><span class="qltt"><b>💡 فوائدي من هذا الكتاب</b><small>${qlN(F.length,['فائدة واحدة','فائدتان','فوائد','فائدة'])}</small></span></summary>${F.map(i=>`<button type="button" class="qlbk" data-act="open" data-id="${i.id}"><span class="qlbt2"><b>${esc(i.title||i.text.slice(0,60))}</b></span><span class="sech">${ic('chev')}</span></button>`).join('')}</details>`:''}
 function sprQlb(){if(!WIRD.d){wirdLoad().then(d=>{if(d&&S.tab==='spr')render()});return sprHd('🤍 تزكية القلب')+'<div class="card"><small class="muted">تُحمَّل النصوص…</small></div>'}
  const L=qlbAll(),B=qlbBk(),T=qlbTp();
- if(S.qbk){const o=B.find(b=>b[0]===S.qbk),M=L.filter(x=>x.b===S.qbk);if(o)return sprHd('📕 '+esc(o[0]),'','ql_back')+`<div class="card qlbh"><b>${esc(o[1])}</b><small>توفي سنة ${esc(o[2])}هـ${o[3]?' · '+esc(o[3]):''}</small><div class="kv"><span>قرأت</span><span id="ql_n">${qlbN(M)} من ${M.length}</span></div>${grBar(M.length?qlbN(M)*100/M.length:0)}</div>${M.map((x,i)=>qlbIt(x)).join('')}`}
+ if(S.qbk){const o=B.find(b=>b[0]===S.qbk),M=L.filter(x=>x.b===S.qbk);if(o)return sprHd('📕 '+esc(o[0]),'','ql_back')+`<div class="card qlbh"><b>${esc(o[1])}</b><small>توفي سنة ${esc(o[2])}هـ${o[3]?' · '+esc(o[3]):''}</small><div class="kv"><span>قرأت</span><span id="ql_n">${qlbN(M)} من ${M.length}</span></div>${grBar(M.length?qlbN(M)*100/M.length:0)}<button type="button" class="btn w qlmy" data-act="ql_my" data-b="${esc(o[0])}">✍️ قيّد فائدة من عندك</button></div>${qlbMineHTML(o[0])}<p class="spnote qlhint">ظلّل أي جزء من النص، فيظهر شريط لتحويله إلى فائدة أو نشره.</p>${M.map((x,i)=>qlbIt(x)).join('')}`}
  if(S.qtp){const o=T.find(t=>t[0]===S.qtp),M=L.filter(x=>x.p===S.qtp);if(o)return sprHd(o[1]+' '+esc(o[2]),'','ql_back')+`<div class="card qlbh"><div class="kv"><span>قرأت</span><span id="ql_n">${qlbN(M)} من ${M.length}</span></div>${grBar(M.length?qlbN(M)*100/M.length:0)}</div>${M.map(x=>qlbIt(x)).join('')}`}
  const au=[...new Set(B.map(b=>b[1]))],fw=S.items.filter(i=>i.source_app==='qalb').length;
- return sprHd('🤍 تزكية القلب')+qlbToday()+`<div class="card qlst"><div><b>${L.length}</b><small>مقطعاً</small></div><div><b>${B.length}</b><small>كتاباً ورسالة</small></div><div><b>${qlbN(L)}</b><small>قرأتها</small></div><div><b>${fw}</b><small>صارت فوائد</small></div></div>
+ return sprHd('🤍 تزكية القلب')+qlbToday()+`<div class="card qlst"><div><b>${L.length}</b><small>مقطعاً</small></div><div><b>${B.length}</b><small>كتاباً ورسالة</small></div><div><b>${qlbN(L)}</b><small>قرأتها</small></div><div><b>${fw}</b><small>صارت فوائد</small></div></div>${qlbLib()}
  <div class="sec sdds"><span>بحسب الموضوع</span></div><div class="qltp">${T.map(t=>{const n=L.filter(x=>x.p===t[0]).length;return `<button type="button" class="qltb" data-act="ql_t" data-p="${t[0]}"><span aria-hidden="true">${t[1]}</span><b>${esc(t[2])}</b><small>${n}</small></button>`}).join('')}</div>
- <div class="sec sdds"><span>رفّ الكتب</span></div>${au.map(a=>{const bs=B.filter(b=>b[1]===a);return `<div class="card qlau"><div class="qlah"><b>${esc(a)}</b><small>ت ${esc(bs[0][2])}هـ</small></div>${bs.map(b=>{const M=L.filter(x=>x.b===b[0]),r=qlbN(M);return `<button type="button" class="qlbk" data-act="ql_b" data-p="${esc(b[0])}"><span class="qlsp" aria-hidden="true"></span><span class="qlbt2"><b>${esc(b[0])}</b><small>${M.length} ${M.length>10?'مقطعاً':'مقاطع'}${r?' · قرأت '+r:''}</small></span><span class="sech">${ic('chev')}</span></button>`}).join('')}</div>`}).join('')}
+ <div class="sec sdds"><span>رفّ الكتب</span></div>${au.map(a=>{const bs=B.filter(b=>b[1]===a),AM=L.filter(x=>bs.some(b=>b[0]===x.b)),ar=qlbN(AM);return `<details class="card qlau" data-au="${esc(a)}" ${(S.qlO||{})[a]?'open':''}><summary><span class="qltt"><b>${esc(a)}</b><small>ت ${esc(bs[0][2])}هـ · ${qlN(bs.length,['كتاب واحد','كتابان','كتب','كتاباً'])} · ${qlN(AM.length,['مقطع','مقطعان','مقاطع','مقطعاً'])}${ar?' · قرأت '+ar:''}</small></span></summary>${bs.map(b=>{const M=L.filter(x=>x.b===b[0]),r=qlbN(M);return `<button type="button" class="qlbk" data-act="ql_b" data-p="${esc(b[0])}"><span class="qlsp" aria-hidden="true"></span><span class="qlbt2"><b>${esc(b[0])}</b><small>${M.length} ${M.length>10?'مقطعاً':'مقاطع'}${r?' · قرأت '+r:''}</small></span><span class="sech">${ic('chev')}</span></button>`}).join('')}</details>`}).join('')}
  <p class="spnote">مقاطع مختارة بنصّها من المكتبة الشاملة، ومع كل مقطع كتابه وصفحته، وعلامات الترقيم من التطبيق. ولقراءة كتاب كامل أضفه في «قراءاتي».</p>
  <button type="button" class="btn g w" data-act="drw_go" data-k="ln" data-v="read">📗 افتح «قراءاتي»</button>`}
 /* ——— الأذكار والدعاء ——— */
@@ -15606,7 +15650,14 @@ function sprGrowCard(){const now=Date.now(),L=grLogR(grD()),O=grSpOn(now),n=O.fi
 {const _p=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(/^spr/.test(g)){sprGo(g.slice(4));return}return _p(u)}}
 /* تحويل النص إلى فائدة: إن ظُلّل جزء من المقطع أُخذ وحده */
 let QL_SEL={id:'',t:''};
-document.addEventListener('selectionchange',()=>{if(S.tab!=='spr')return;const s=getSelection(),t=String(s||'').trim();if(!t)return;const n=s.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement),q=e&&e.closest&&e.closest('.qlit[data-q]');if(q&&e.closest('.qlx')&&q.contains(s.focusNode))QL_SEL={id:q.dataset.q,t,at:Date.now()}});
+document.addEventListener('selectionchange',()=>{if(S.tab!=='spr')return;const s=getSelection(),t=String(s||'').trim();if(!t)return;const n=s.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement),q=e&&e.closest&&e.closest('.qlit[data-q]');if(q&&e.closest('.qlx')&&q.contains(s.focusNode)){QL_SEL={id:q.dataset.q,t,at:Date.now()};clearTimeout(QL_T);QL_T=setTimeout(()=>{const y=qlbAll().find(z=>z.id===QL_SEL.id);qlBar(y&&qlSelIn(QL_SEL.t,y.x)?1:0)},350)}});
+let QL_T=0;
+/* الجزء المظلَّل كما هو في النص الأصلي: صيغ الدعاء تُعرض رمزاً وهي في النص كلمات، والمسافات قد تختلف */
+function qlSelIn(t,x){t=String(t||'').trim();if(t.length<8)return '';if(x.includes(t))return t;try{const m=x.match(new RegExp([...t.replace(/\s+/g,' ')].map(c=>HON_NAME[c]?'\\s*(?:'+c+'|[(﴿\\[]?\\s*'+honPat(HON_NAME[c])+'\\s*[)﴾\\]]?)':c===' '||c==='\u202F'?'\\s*':c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')));return m?m[0].trim():''}catch(e){return ''}}
+/* شريط التظليل أسفل الشاشة، لأن قائمة الهاتف تظهر عند النص نفسه */
+function qlBar(on){let b=$('#qlbar');if(!on||S.tab!=='spr'){if(b)b.remove();return}if(b)return;b=document.createElement('div');b.id='qlbar';b.innerHTML='<button type="button" class="btn" data-act="ql_selfw">💡 فائدة</button><button type="button" class="btn g" data-act="ql_selpub">📣 للنشر</button><button type="button" class="ib" data-act="ql_selx" aria-label="إلغاء">'+ic('x')+'</button>';b.addEventListener('pointerdown',e=>e.preventDefault());document.body.appendChild(b)}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.au){S.qlO=S.qlO||{};S.qlO[d.dataset.au]=d.open}},true);
+{const _r=render;render=function(){if(S.tab!=='spr'||S.spSec!=='qlb')qlBar(0);return _r.apply(this,arguments)}}
 function qlbPre(x,part){const b=qlbBk().find(q=>q[0]===x.b)||[];return {title:part?'':x.t,text:(part||x.x)+'\n'+x.r,field:'الشريعة الإسلامية',notebook:'الزاد اليومي',topic:'تزكية القلب',source:x.b,author:b[1]||'',source_app:'qalb'}}
 Object.assign(A,{
  spr_sec:d=>sprGo(d.p),
@@ -15614,7 +15665,12 @@ Object.assign(A,{
  ql_t:d=>{S.qtp=d.p;S.qbk='';render();window.scrollTo(0,0)},
  ql_back:()=>{S.qbk='';S.qtp='';render();window.scrollTo(0,0)},
  ql_rd:d=>{const R=qlbRd(),x=qlbAll().find(q=>q.id===d.id);if(!x)return;if(R[x.id])delete R[x.id];else R[x.id]=1;prefsSave();const e=document.querySelector(`.qlit[data-q="${CSS.escape(x.id)}"]`);if(e)e.outerHTML=qlbIt(x,!R[x.id]);const M=qlbAll().filter(q=>S.qbk?q.b===S.qbk:q.p===S.qtp),n=$('#ql_n');if(n){n.textContent=qlbN(M)+' من '+M.length;const b=n.closest('.card').querySelector('.grbar');if(b)b.style.setProperty('--p',Math.round(qlbN(M)*100/M.length)+'%')}},
- ql_fw:d=>{const x=qlbAll().find(q=>q.id===d.id);if(!x)return;const part=QL_SEL.id===x.id&&Date.now()-QL_SEL.at<20000&&QL_SEL.t.length>7&&x.x.includes(QL_SEL.t)?QL_SEL.t:'';QL_SEL={id:'',t:''};const f=!part&&qlbFw(x);if(f){A.open({id:f.id});return}sheetCapture(null,qlbPre(x,part));if(part)toast('أُخذ الجزء الذي ظلّلته')},
+ ql_fw:d=>{const x=qlbAll().find(q=>q.id===d.id);if(!x)return;const part=QL_SEL.id===x.id&&Date.now()-QL_SEL.at<20000?qlSelIn(QL_SEL.t,x.x):'';qlBar(0);QL_SEL={id:'',t:''};const f=!part&&qlbFw(x);if(f){A.open({id:f.id});return}sheetCapture(null,qlbPre(x,part));if(part)toast('أُخذ الجزء الذي ظلّلته')},
+ ql_selpub:()=>{const x=qlbAll().find(q=>q.id===QL_SEL.id),part=x&&qlSelIn(QL_SEL.t,x.x);qlBar(0);QL_SEL={id:'',t:''};if(!part)return;const P=qlbPre(x,part);let i=S.items.find(y=>y.source_app==='qalb'&&y.text===P.text);if(!i){P.title=x.t;i=fix(P);S.items.push(i);save()}sheetPub(i.id)},
+ ql_selfw:()=>{QL_SEL.at=Date.now();A.ql_fw({id:QL_SEL.id})},
+ ql_selx:()=>{qlBar(0);QL_SEL={id:'',t:''};try{getSelection().removeAllRanges()}catch(e){}},
+ ql_my:d=>{const b=qlbBk().find(q=>q[0]===d.b);if(!b)return;sheetCapture(null,Object.assign(qlbPre({b:b[0],t:'',x:'',r:''},''),{title:'',text:''}))},
+ ql_lib:()=>{libFrom();S.fieldF=QL_AT[0];S.nbF=QL_AT[1];S.topicF=QL_AT[2];S.q='';A.tab({t:'lib'})},
  ql_cp:async d=>{const x=qlbAll().find(q=>q.id===d.id);if(!x)return;try{await navigator.clipboard.writeText(x.t+'\n\n'+x.x+'\n'+x.r);toast('✓ نُسخ')}catch(e){toast('تعذّر النسخ')}},
  ql_pub:d=>{const x=qlbAll().find(q=>q.id===d.id);if(!x)return;let i=qlbFw(x);if(!i){i=fix(qlbPre(x,''));S.items.push(i);save()}sheetPub(i.id)},
  sp_dcp:async d=>{const x=((WIRD.d||{}).adhkar||[])[+d.i];if(!x)return;try{await navigator.clipboard.writeText(x.x+'\n'+x.r);toast('✓ نُسخ')}catch(e){toast('تعذّر النسخ')}}});
@@ -15687,5 +15743,159 @@ Object.assign(A,{qb_p:d=>{S.qbP=+d.n;render()},
   A.gr_spt({id:x.id})}});
 /* بطاقة الصلاة وقُربة «الصلوات الخمس» سجلّ واحد: ما يُسجَّل في الأولى يظهر في الثانية */
 {const _p=A.pr_log;A.pr_log=d=>{const L=grLog(grD()),had=!!((L.pr||{})[d.k]),x=grSt().sp.find(y=>y.id==='fard');if(x&&x.on){const n=Object.keys(L.pr||{}).filter(k=>L.pr[k]).length+(had?-1:1),c=+L.s.fard||0;L.s.fard=had?n:Math.max(n,c);if(!L.s.fard)delete L.s.fard}return _p(d)}}
+/* ——— مواد البرنامج والتلخيص الذكي (v3.01، طلب يحيى 28 ديسمبر) ———
+   صور الدفتر، أو ملف، أو صوت، أو نص، أو مقطع يوتيوب ← نص منقول كما هو ← محاور ونقاط ← مراجعة يحيى ← مادة في صفحة البرنامج ومجلده بالمكتبة.
+   المادة فائدة: lp={k:'note', pid, ep:رقم الحلقة أو 0 للبرنامج كله, mat:نوعها, raw:النص الأصلي, fw:[{t,x}]}، وصورها في media. لا يُحفظ شيء قبل المراجعة. */
+const LPM_K={img:['📷','صور من دفتري'],file:['📄','ملف'],aud:['🎧','ملف صوتي'],txt:['📋','نص'],vid:['▶️','مقطع يوتيوب']};
+const LPM_MAX=120000,LPM_PG=20;
+const lpMats=(pid,n)=>lpNotes(pid,n).filter(x=>x.lp.mat);
+let LPM=null,LPM_N=0;
+const lpmVid=(p,n)=>{const e=n?lpEps(p).find(x=>+x.n===+n):null;return lpYtId(e&&e.u)||((!n||lpEps(p).length===1)?lpYtId(p.lp.url):'')};
+function lpmText(o){const out=[];if(o.sum)out.push(o.sum);(o.parts||[]).forEach(x=>out.push((x.h?'◆ '+x.h+'\n':'')+(x.pts||[]).map(y=>'• '+y).join('\n')));
+ if((o.terms||[]).length)out.push('◆ المصطلحات\n'+o.terms.map(x=>'• '+x.t+(x.d?': '+x.d:'')).join('\n'));return out.join('\n\n')}
+function sheetLpMat(pid,n){const p=lpGet(pid);if(!p)return;if(LPM)lpmFree();LPM={pid,ep:+n||0,k:'',imgs:[],raw:'',o:null,busy:'',err:'',id:++LPM_N};lpmDraw(1)}
+function lpmFree(){(LPM&&LPM.imgs||[]).forEach(x=>{try{URL.revokeObjectURL(x.u)}catch(e){}})}
+function lpmDraw(open){const M=LPM;if(!M)return;const p=lpGet(M.pid);if(!p)return;const E=lpEps(p),v=lpmVid(p,M.ep);
+ const row=(k,i,b,s)=>`<button type="button" class="lpmode" data-act="lpm_go" data-k="${k}"><span>${i}</span><span><b>${b}</b><small>${s}</small></span></button>`;
+ let h='';
+ if(M.busy)h=`<div class="card lpmbz"><span class="spin"></span><b id="lpm_msg">${esc(M.busy)}</b><small class="muted">أبقِ التطبيق مفتوحاً حتى ينتهي.</small></div>`;
+ else if(M.o)h=lpmRev(M);
+ else if(M.k==='img')h=`<div class="card"><b>📷 صفحات الدفتر (${M.imgs.length})</b><small class="muted">تُقرأ بترتيبها هنا. ولأفضل قراءة صوّر كل صفحة وحدها في ضوء جيد.</small>
+   <div class="lpmth">${M.imgs.map((x,i)=>`<span class="lpmim"><img src="${x.u}" alt="صفحة ${i+1}"><i>${i+1}</i><button type="button" class="mrm" data-act="lpm_rm" data-i="${i}" aria-label="احذف الصفحة ${i+1}">${ic('x')}</button></span>`).join('')}<button type="button" class="lpmim add" data-act="lpm_go" data-k="img">＋<small>صفحة</small></button></div>
+   <button type="button" class="btn w" data-act="lpm_run" ${M.imgs.length?'':'disabled'}>✨ استخرج النص ورتّبه</button></div>`;
+ else if(M.k==='txt')h=`${M.g?`<div class="card"><b>1. انسخ الطلب وافتح Gemini</b><small class="muted">الطلب جاهز ومعه رابط المقطع. الصقه هناك، ثم انسخ الجواب كاملاً.</small><div class="row lpacts" style="margin-top:8px"><button type="button" class="btn g" data-act="lpm_gem" data-m="tx">📄 تفريغ كامل</button><button type="button" class="btn g" data-act="lpm_gem" data-m="sum">✨ ملخص</button></div><small class="muted">في المقاطع الطويلة قد يختصر Gemini التفريغ. اطلب منه «أكمل»، والصق الأجزاء هنا متتابعة.</small></div>`:''}<div class="card"><b>${M.g?'2. الصق جواب Gemini هنا':'📋 الصق النص'}</b><textarea id="lpm_t" class="f" rows="8" placeholder="ملاحظاتك، أو تفريغ المحاضرة">${esc(M.raw)}</textarea><button type="button" class="btn w" data-act="lpm_run">✨ رتّبه ولخّصه</button></div>`;
+ else h=`<div class="lpmodes">${row('img','📷','صوّر دفترك أو اختر صوراً','ينقل خط يدك نصاً، ثم يرتبه في محاور ونقاط')}${row('file','📄','ملف','PDF أو Word أو بوربوينت أو نص، والمصوَّر منه يُقرأ كذلك')}${row('aud','🎧','ملف صوتي أو فيديو من جهازك','يُفرَّغ كلامه ثم يُلخَّص')}${row('vid','▶️','من مقطع يوتيوب',v?'يلخّص مقطع هذا البرنامج من رابطه مباشرة':'اختر من الأعلى حلقة لها رابط يوتيوب')}${v?row('gem','✨','يوتيوب عبر تطبيق Gemini','تنسخ الطلب وتلصقه في Gemini باشتراكك، ثم تعود بالناتج'):''}${row('txt','📋','نص مكتوب أو مفرّغ','الصقه فيُرتَّب ويُلخَّص')}</div>`;
+ if(M.err)h=`<div class="card lpmer">${M.err}</div>`+h;
+ const html=`<div class="hd"><h2>✨ تلخيص ذكي</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
+  <small class="muted">${lpIcon(p)} ${esc(p.title)}</small>
+  ${M.busy?'':`<label class="l" style="margin-top:8px">تُحفظ في</label><select id="lpm_ep" class="f"><option value="0">📚 البرنامج كله</option>${E.map(e=>`<option value="${e.n}" ${+e.n===M.ep?'selected':''}>${esc(lpEpLbl(p,e))}</option>`).join('')}</select>`}
+  ${!M.busy&&!M.o&&M.k?`<button type="button" class="lnk" data-act="lpm_back">› طريقة أخرى</button>`:''}${h}
+  <input type="file" id="lpm_fi" accept="image/*" multiple style="display:none"><input type="file" id="lpm_ff" accept=".pdf,.docx,.pptx,.txt,.md,application/pdf,text/plain" style="display:none"><input type="file" id="lpm_fa" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.mp4" style="display:none">`;
+ const on=$('#lpm_w');if(open||!on)openSheet(`<div id="lpm_w">${html}</div>`);else on.innerHTML=html;
+ const s=$('#lpm_ep');if(s)s.onchange=()=>{lpmKeep();M.ep=+s.value||0;lpmDraw()};
+ const w=(id,f)=>{const x=$(id);if(x)x.onchange=()=>{const F=[...(x.files||[])];x.value='';if(F.length)f(F)}};
+ w('#lpm_fi',lpmAddImgs);w('#lpm_ff',F=>lpmFile(F[0]));w('#lpm_fa',F=>lpmAud(F[0]))}
+/* ما كُتب في الحقول لا يضيع عند إعادة الرسم */
+function lpmKeep(){const M=LPM;if(!M)return;const t=$('#lpm_t');if(t)M.raw=t.value;const r=$('#lpm_raw');if(r)M.raw=r.value;const a=$('#lpm_title');if(a&&M.o)M.o.title=a.value;const b=$('#lpm_body');if(b)M.body=b.value}
+function lpmRev(M){const o=M.o,q=(M.raw.match(/\[غير واضح\]/g)||[]).length;
+ return `${o.note?`<div class="card lpmer">⚠️ ${esc(o.note)}</div>`:''}${M.cut?`<div class="card lpmer">⚠️ ${esc(M.cut)}</div>`:''}
+ <div class="card"><b>راجع قبل الحفظ</b><input id="lpm_title" class="f" value="${esc(o.title||'')}" placeholder="عنوان المادة" aria-label="عنوان المادة"><textarea id="lpm_body" class="f" rows="12" aria-label="المادة المرتبة">${esc(M.body)}</textarea>
+ ${(o.fw||[]).length?`<small class="mesg">فوائد مقترحة (${o.fw.length}): تبقى مع المادة، وتحوّل منها ما تريد</small>${o.fw.map(f=>`<div class="lpnote"><span>${f.t?`<b>${esc(f.t)}</b><br>`:''}${esc(f.x)}</span></div>`).join('')}`:''}
+ ${M.raw?`<details class="lpmrw"><summary>النص الأصلي كما نُقل${q?` · ${q===1?'كلمة غير واضحة':q===2?'كلمتان غير واضحتين':q+' مواضع غير واضحة'}`:''}</summary><textarea id="lpm_raw" class="f" rows="9" aria-label="النص الأصلي">${esc(M.raw)}</textarea><button type="button" class="btn g w" data-act="lpm_re">↻ رتّب من جديد بعد تصحيحي</button></details>`:''}
+ <button type="button" class="btn w" data-act="lpm_save">💾 احفظها في ${M.ep?'الحلقة والبرنامج':'صفحة البرنامج'}</button></div>`}
+const lpmSay=(M,t)=>{M.busy=t;if(LPM!==M)return;const e=$('#lpm_msg');if(e)e.textContent=t;else lpmDraw()};
+const lpmFail=(M,x)=>{M.busy='';M.err='تعذّر: '+esc(x&&x.message||x);if(LPM===M)lpmDraw()};
+function lpmAddImgs(F){const M=LPM;if(!M)return;const L=F.filter(f=>/^image\//.test(f.type)||/\.(heic|png|jpe?g|webp)$/i.test(f.name)),free=LPM_PG-M.imgs.length;M.k='img';M.err=L.length>free?`الحد ${LPM_PG} صفحة في المرة. أضف الباقي مادةً أخرى.`:'';L.slice(0,Math.max(0,free)).forEach(f=>M.imgs.push({f,u:URL.createObjectURL(f)}));lpmDraw()}
+async function lpmB64(f){const b=await createImageBitmap(f),k=Math.min(1,1900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1700000&&q>.4){q-=.14;d=c.toDataURL('image/jpeg',q)}return d}
+/* صفحتان في كل طلب: يبقى الطلب دون حد الخادم، وتبقى القراءة دقيقة */
+async function lpmOcr(M,get,n){const T=[];for(let k=0;k<n;k+=2){lpmSay(M,`يقرأ الصفحة ${k+1}${k+1<n?' و'+(k+2):''} من ${n}…`);const D=[];for(let j=k;j<Math.min(n,k+2);j++)D.push(await get(j));const r=await aiJ('lpmatocr',{imgs:D});if(r.text)T.push(r.text)}return T.join('\n\n')}
+async function lpmOrg(M,kind){const p=lpGet(M.pid),e=M.ep?lpEps(p).find(x=>+x.n===M.ep):null;M.raw=String(M.raw||'').trim();if(M.raw.replace(/\[غير واضح\]/g,'').trim().length<5)throw new Error('لم يُعثر على نص مقروء');
+ M.cut=M.raw.length>LPM_MAX?`النص طويل (${M.raw.length.toLocaleString('ar')} حرفاً)، فرُتّب أول ${LPM_MAX.toLocaleString('ar')} حرف منه. والنص الأصلي محفوظ كاملاً.`:(M.cut0||'');
+ lpmSay(M,'يرتّب المحاور والنقاط…');const o=await aiJ('lpmatorg',{text:M.raw.slice(0,LPM_MAX),prog:p.title,sh:lpSecOf(p),ep:e?lpEt(p,e):'',kind});lpmDone(M,o)}
+function lpmDone(M,o){M.o=o;M.body=lpmText(o);M.busy='';M.err='';if(LPM===M)lpmDraw();else toast('✓ جهز الترتيب')}
+function lpmCan(){if(!S.aiOn){toast('الذكاء غير متاح الآن');return false}return true}
+async function lpmRunImgs(M){try{lpmSay(M,'يجهّز الصور…');M.raw=await lpmOcr(M,async j=>{try{return await lpmB64(M.imgs[j].f)}catch(e){throw new Error('لم تُفتح الصورة '+(j+1))}},M.imgs.length);await lpmOrg(M,'ملاحظات بخط اليد من الدفتر')}catch(x){lpmFail(M,x)}}
+const lpmXml=(s,para)=>{const d=new DOMParser().parseFromString(s,'application/xml');return [...d.getElementsByTagName(para+':p')].map(p=>[...p.getElementsByTagName(para+':t')].map(t=>t.textContent).join('')).filter(x=>x.trim()).join('\n')};
+async function lpmFile(f){const M=LPM;if(!M||!lpmCan())return;M.k='file';M.fn=f.name||'';M.err='';M.cut0='';const ext=(f.name.split('.').pop()||'').toLowerCase();
+ try{if(f.size>60*1024*1024)throw new Error('الملف أكبر من 60 ميغابايت');lpmSay(M,'يفتح الملف…');
+  if(ext==='pdf'||f.type==='application/pdf'){const P=await pdfJs(),d=await P.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,T=[];
+   for(let i=1;i<=d.numPages;i++){T.push(rdTcText(await (await d.getPage(i)).getTextContent()));if(T.join('').length>LPM_MAX*1.2)break}
+   const tx=T.join('\n\n').trim();if(tx.length>=T.length*40){M.raw=tx}
+   else{const n=Math.min(d.numPages,LPM_PG);if(d.numPages>n)M.cut0=`الملف مصوَّر وفيه ${d.numPages} صفحة، فقُرئت أول ${n} صفحة منه.`;
+    M.raw=await lpmOcr(M,async j=>{const pg=await d.getPage(j+1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(3,1800/Math.max(v0.width,v0.height))}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;let q=.8,u=c.toDataURL('image/jpeg',q);while(u.length>1700000&&q>.4){q-=.14;u=c.toDataURL('image/jpeg',q)}return u},n)}}
+  else if(ext==='docx'||ext==='pptx'){const z=await zipList(f),td=new TextDecoder(),W=ext==='docx'?z.filter(e=>e.name==='word/document.xml'):z.filter(e=>/^ppt\/slides\/slide\d+\.xml$/.test(e.name)).sort((a,b)=>+a.name.match(/\d+/)[0]-+b.name.match(/\d+/)[0]);
+   const T=[];for(const e of W)T.push(lpmXml(td.decode(await zipRead(f,e)),ext==='docx'?'w':'a'));M.raw=T.join('\n\n')}
+  else if(ext==='txt'||ext==='md'||/^text\//.test(f.type))M.raw=await f.text();
+  else throw new Error('صيغة غير مدعومة. المتاح: PDF وWord (docx) وبوربوينت (pptx) ونص');
+  await lpmOrg(M,'ملف: '+M.fn)}catch(x){lpmFail(M,x)}}
+async function lpmAud(f){const M=LPM;if(!M||!lpmCan())return;M.k='aud';M.fn=f.name||'';M.err='';
+ try{if(f.size>300*1024*1024)throw new Error('الملف أكبر من 300 ميغابايت. صدّر الصوت وحده ثم أرفقه');lpmSay(M,'يرفع الملف ويفرّغه… قد يستغرق دقيقة أو أكثر');
+  const j=await lpSttFile(f,'lpm-'+M.pid);M.raw=(j.segs&&j.segs.length?j.segs.map(x=>x.x).join('\n\n'):j.text)||'';await lpmOrg(M,'تفريغ صوتي')}catch(x){lpmFail(M,x)}}
+async function lpmVidGo(){const M=LPM,p=lpGet(M.pid),e=M.ep?lpEps(p).find(x=>+x.n===M.ep):null,id=lpmVid(p,M.ep);if(!id){M.err=lpEps(p).some(x=>lpYtId(x.u))?'اختر من «تُحفظ في» الحلقة التي تريد تلخيص مقطعها.':'لا رابط يوتيوب في هذا البرنامج.';lpmDraw();return}
+ if(!lpmCan())return;M.k='vid';M.err='';lpmSay(M,'يشاهد المقطع ويلخّصه… قد يستغرق دقائق للمقطع الطويل');
+ try{const o=await aiJ('lpvid',{id,prog:p.title,ep:e?lpEt(p,e):''});M.raw='';lpmDone(M,o)}
+ catch(x){M.k='';if(x.message==='NO_GEMINI'){M.busy='';M.err='<b>تلخيص المقاطع غير مفعّل بعد</b><br>Claude لا يشاهد الفيديو. ويحتاج هذا الخيار مفتاح Gemini، تضيفه بنفسك في Vercel باسم <bdi dir="ltr">GEMINI_API_KEY</bdi>.<br>وإلى ذلك الحين استعمل «يوتيوب عبر تطبيق Gemini» في القائمة.';if(LPM===M)lpmDraw()}else{lpmFail(M,x);if(LPM===M){M.err+='<br>جرّب «يوتيوب عبر تطبيق Gemini» في القائمة.';lpmDraw()}}}}
+async function lpmSave(){const M=LPM;if(!M||!M.o||M.sv)return;lpmKeep();const p=lpGet(M.pid),e=M.ep?lpEps(p).find(x=>+x.n===M.ep):null,body=String(M.body||'').trim();if(!body){toast('المادة فارغة');return}
+ M.sv=1;let media=[],miss=0;if(M.imgs.length&&M.k==='img'){for(let i=0;i<M.imgs.length;i++){lpmSay(M,`يحفظ الصورة ${i+1} من ${M.imgs.length}…`);try{const b=await compressImg(M.imgs[i].f),path=`${user.id}/${uid()}.jpg`;const {error}=await sb.storage.from('media').upload(path,b,{contentType:b.type||'image/jpeg',upsert:false,cacheControl:'31536000'});if(error)throw error;media.push({k:'img',p:path,n:'صفحة '+(i+1),s:b.size})}catch(x){miss++}}}
+ const t=String(M.o.title||'').trim()||LPM_K[M.k][1];
+ S.items.unshift(fix({text:body,title:t,type:'محاضرة',degree:'تلخيص',field:LP_LIB,notebook:LP_CRS,topic:e?lpNoteTopic(p,e):p.topic,source:p.title+(e?' — '+lpEt(p,e):''),icon:LPM_K[M.k][0],media,lp:{k:'note',pid:p.id,ep:M.ep,at:null,mat:M.k,raw:M.raw||'',fn:M.fn||'',fw:(M.o.fw||[])}}));
+ if(e&&lpSub(lpNoteTopic(p,e)))prefsSave();save();lpmFree();LPM=null;closeSheet();S.lpId=p.id;S.tab='learn';S.lnSec='prog';render();
+ toast(miss?`✓ حُفظت المادة، ولم تُرفع ${miss===1?'صورة واحدة':miss+' من الصور'}`:'✓ حُفظت في صفحة البرنامج ومجلده بالمكتبة');setTimeout(()=>{const x=$('.lpmats');if(x)x.scrollIntoView({block:'start',behavior:'smooth'})},250)}
+/* قسم المواد في صفحة البرنامج */
+function lpMatsHTML(p){const L=lpMats(p.id).slice().sort((a,b)=>b.created-a.created);S.lpmO=S.lpmO||{};
+ return `<div class="card lpmats" data-sdfk="lp:mats" data-sdfd="1" data-sdfs="${esc(L.length?'آخرها: '+L[0].title:'لا مواد بعد')}"><div class="grct"><b>📎 مواد البرنامج${L.length?` (${L.length})`:''}</b><button type="button" class="btn" data-act="lpm_new" data-id="${p.id}">✨ تلخيص ذكي</button></div>
+ ${L.length?L.map(x=>{const e=x.lp.ep?lpEps(p).find(y=>+y.n===+x.lp.ep):null,K=LPM_K[x.lp.mat]||LPM_K.txt;return `<details class="lpmt" data-lpm="${x.id}"${S.lpmO[x.id]?' open':''}><summary><span class="lpmi">${K[0]}</span><span><b>${esc(x.title)}</b><small>${esc(e?lpEpLbl(p,e):'البرنامج كله')} · ${esc(relT(x.created))}</small></span></summary>
+  <div class="lpmb">${lpmBody(x.text)}</div>${(x.media||[]).length?`<div class="lpmth">${x.media.map((m,i)=>`<button type="button" class="lpmim" data-act="lpm_img" data-p="${esc(m.p)}" aria-label="افتح الصورة ${i+1}"><img data-sp="${esc(m.p)}" alt="" loading="lazy"><i>${i+1}</i></button>`).join('')}</div>`:''}
+  ${(x.lp.fw||[]).length?`<small class="mesg">فوائد مقترحة</small>${x.lp.fw.map((f,i)=>`<div class="lpnote"><span>${f.t?`<b>${esc(f.t)}</b><br>`:''}${esc(f.x)}</span><button type="button" class="ib" data-act="lpm_fw" data-id="${x.id}" data-i="${i}" title="اجعلها فائدة" aria-label="اجعلها فائدة">💡</button></div>`).join('')}`:''}
+  ${x.lp.raw?`<details class="lpmrw"><summary>النص الأصلي كما نُقل</summary><div class="lpmb">${esc(x.lp.raw).replace(/\n/g,'<br>')}</div></details>`:''}
+  <div class="row lpacts"><button type="button" class="btn g" data-act="open" data-id="${x.id}">📖 افتحها في المكتبة</button></div></details>`}).join(''):'<small class="muted">صوّر صفحات دفترك، أو أرفق ملفاً أو صوتاً، فيُستخرج النص ويُرتَّب في محاور ونقاط، ويبقى هنا مرجعاً للبرنامج.</small>'}</div>`}
+const lpmBody=t=>esc(t).split('\n').map(l=>l.startsWith('◆ ')?`<b class="lpmh">${l.slice(2)}</b>`:l.startsWith('• ')?`<span class="lpmp">${l.slice(2)}</span>`:l?`<span class="lpmln">${l}</span>`:'').join('');
+Object.assign(A,{lpm_new:d=>sheetLpMat(d.id,d.n),
+ lpm_go:d=>{const M=LPM;if(!M)return;M.err='';if(d.k==='img'){$('#lpm_fi').click()}else if(d.k==='file')$('#lpm_ff').click();else if(d.k==='aud')$('#lpm_fa').click();else if(d.k==='vid')lpmVidGo();else{M.k='txt';M.g=d.k==='gem'?1:0;lpmDraw()}},
+ lpm_back:()=>{const M=LPM;if(!M)return;lpmFree();M.imgs=[];M.k='';M.g=0;M.raw='';M.err='';lpmDraw()},
+ lpm_rm:d=>{const M=LPM,x=M&&M.imgs[+d.i];if(!x)return;URL.revokeObjectURL(x.u);M.imgs.splice(+d.i,1);lpmDraw()},
+ lpm_run:()=>{const M=LPM;if(!M||M.busy||!lpmCan())return;lpmKeep();M.err='';if(M.k==='img')lpmRunImgs(M);else lpmOrg(M,M.g?'ملخص أو تفريغ مقطع مرئي من Gemini':'نص').catch(x=>lpmFail(M,x))},
+ lpm_re:()=>{const M=LPM;if(!M||M.busy)return;lpmKeep();const o=M.o,b=M.body;M.o=null;lpmOrg(M,(LPM_K[M.k]||LPM_K.txt)[1]).catch(x=>{M.o=o;M.body=b;lpmFail(M,x)})},
+ lpm_save:()=>lpmSave(),
+ /* بديل بلا مفتاح: الطلب جاهز مع الرابط، يُلصق في تطبيق Gemini، ثم يعود الناتج إلى خانة النص */
+ lpm_gem:async d=>{const M=LPM;if(!M)return;const p=lpGet(M.pid),e=M.ep?lpEps(p).find(x=>+x.n===M.ep):null,id=lpmVid(p,M.ep);if(!id)return;lpmKeep();
+  const t=(d.m==='tx'?'فرّغ كلام هذا المقطع كاملاً بالعربية كما قيل، بلا تلخيص ولا حذف، واذكر الدقيقة في أول كل فقرة. إن كان طويلاً فأرسله أجزاءً، وانتظر قولي «أكمل» بعد كل جزء. وما لم يتضح فاكتب مكانه [غير واضح].':'لخّص هذا المقطع بالعربية الفصحى في محاور ونقاط بحسب تسلسله، واذكر دقيقة بداية كل محور، ثم المصطلحات، ثم أهم الفوائد. لا تضف ما لم يُذكر فيه.')+'\n'+(e?'الحلقة: '+lpEt(p,e)+'\n':'')+'https://www.youtube.com/watch?v='+id;
+  let ok=true;try{await navigator.clipboard.writeText(t)}catch(x){ok=false}if(!ok){toast('تعذّر النسخ');return}toast('✓ نُسخ الطلب. الصقه في Gemini ثم عُد بالجواب');window.open('https://gemini.google.com/app','_blank','noopener')},
+ lpm_img:async d=>{await signed([d.p]);const u=SURL[d.p];if(u)lightbox(u.u);else toast('تعذّر فتح الصورة')},
+ lpm_fw:d=>{const x=S.items.find(i=>i.id===d.id),f=x&&(x.lp.fw||[])[+d.i];if(!f)return;sheetCapture(null,{title:f.t||'',text:f.x,source:x.source,type:'محاضرة'})}});
+document.addEventListener('toggle',e=>{const x=e.target;if(x.dataset&&x.dataset.lpm){S.lpmO=S.lpmO||{};S.lpmO[x.dataset.lpm]=x.open?1:0}},true);
+/* ——— قاعدة الطي (قاعدة ثابتة بطلب يحيى، 28 ديسمبر 2026) ———
+   الأصل أن كل بطاقة وقسم في أي صفحة قابل للطي والتمدد، ويبقى ظاهراً عند الطي جزؤه الأساسي. وما لا يصلح طيّه استثناء مكتوب هنا بسببه.
+   البطاقة التي تحمل data-sdfk تعرّف نفسها (19k-sec-dash). وما سواها يصير قابلاً للطي تلقائياً من هذا الملف، مفتوحاً أول مرة، وتُحفظ حاله في sdFold. */
+const FLD_MIN=112;
+/* الاستثناءات وأسبابها */
+const FLD_EX=[
+ ['.it,.lib','الفائدة والمكتبة وحدة واحدة تُفتح بالضغط، ويُطوى قسمها كله'],
+ ['.srsst','أرقام فقط، وكلها هي الجزء الأساسي'],
+ ['.qn,.capture,.uask,.stbar','حقل كتابة أو شريط أدوات يُستعمل مباشرة'],
+ ['.muted,.lpemp,.lpnol,.lpsum,.lpmbz,.lpmer','رسالة مؤقتة أو صفحة خالية'],
+ ['.lpeps,.lpc','لها طيّها الخاص أو هي سطر واحد']];
+/* الجزء الأساسي لكل بطاقة: محدِّد يبقى ظاهراً، أو دالة تعطي سطراً. وما ليس هنا يبقى عنوانه وأول سطر من محتواه */
+const FLD_KEEP=[
+ ['.rvu','.rvugo'],['.uhero',()=>''],['.rdweek',()=>''],['.rdtip','b'],['.tsbcard','.btn.w'],['.mmtp','h3'],['.brain','.legend'],['.audaily',c=>(c.querySelector('.audr')||{}).innerText],
+ ['.mscard:has(>.mshr)','.mshr'],
+ [':scope:has(>.deck)','.deck.on'],
+ [':scope:has(>.grrow)',c=>{const r=[...c.querySelectorAll('.grrow')];return r.filter(x=>x.classList.contains('ok')).length+' من '+r.length+' اليوم'}],
+ [':scope:has(>.qbm)',c=>{const n=c.querySelectorAll('.qbm').length;return n+(n>10?' قُربة':' قُربات')}]];
+const fldEx=c=>FLD_EX.some(([s])=>c.matches(s))||/^🔒/.test((c.textContent||'').trim());
+const fldPage=()=>[S.tab,S.lnSec,S.stSec,S.spSec,S.grSec,S.unSec].filter(Boolean).join('.');
+const fldName=c=>{const k=[...c.classList].filter(x=>!/^(card|mscard|ftc|sdfold|gfold|ok|on|off|now|near|late|c)$/.test(x)&&!/^b-/.test(x)).join('.');return k||String(c.firstElementChild&&c.firstElementChild.textContent||'').replace(/[\d٠-٩%·\s]+/g,'').slice(0,16)};
+/* أول سطر مفيد بعد العنوان */
+function fldLine(c){const a=[...c.children].slice(1).filter(x=>!x.matches('label,select,input,textarea,button,svg,.sdfbt,.row,.sdfsum'));for(const x of a){const t=(x.children.length>1&&!x.matches('p,small,span')?[...x.children].map(y=>String(y.innerText||'').replace(/\s+/g,' ').trim()).filter(Boolean).join(' · '):String(x.innerText||'')).replace(/\s+/g,' ').trim();if(t.length>2)return t.slice(0,140)}return ''}
+function fldCards(root){const N={},F=sdfGet();let G=null;
+ /* القراءة كلها قبل الكتابة، حتى لا يُعاد حساب الصفحة لكل بطاقة */
+ const L=[...root.querySelectorAll('.card:not([data-sdfk]):not([data-fldx])')].filter(c=>c.tagName!=='BUTTON'&&c.tagName!=='DETAILS'&&!c.parentElement.closest('.card,details,.overlay')&&c.children.length>1&&!fldEx(c)&&c.offsetHeight>=FLD_MIN)
+  .map(c=>{let k='a:'+fldPage()+':'+fldName(c);N[k]=(N[k]||0)+1;if(N[k]>1)k+='#'+N[k];const r=FLD_KEEP.find(([s])=>{try{return s.startsWith(':scope')?c.matches(s.slice(6)):c.matches(s)}catch(e){return false}});let keep=null,t='';if(r&&typeof r[1]==='string')keep=[...c.children].find(x=>x.matches(r[1]));if(!keep)t=r&&typeof r[1]==='function'?String(r[1](c)||'').replace(/\s+/g,' ').trim().slice(0,140):fldLine(c);
+   if(!(k in F)&&typeof grfGet==='function'){G=G||grfGet();if(G[grfKey(c)])F[k]=0}return {c,k,keep,t}});
+ L.forEach(({c,k,keep,t})=>{if(keep)keep.classList.add('sdfkeep');else if(t){const m=document.createElement('small');m.className='sdfkp sdfln';m.textContent=t;c.insertBefore(m,c.children[1]||null)}
+  c.dataset.sdfd=F[k]===0?'0':'1';c.dataset.sdfa='1';c.dataset.sdfk=k});return L.length}
+/* قسم عنوانه سطر وتحته قائمة (فوائد أو مكتبات): يُطوى القسم كله ويبقى عنوانه وعدد ما فيه */
+function fldSecs(root){const F=sdfGet(),W=[];root.querySelectorAll('.sec:not([data-fsk])').forEach(s=>{if(s.closest('.card,details'))return;const B=[];for(let e=s.nextElementSibling;e&&!e.classList.contains('sec');e=e.nextElementSibling)B.push(e);
+  if(!B.length||B.some(e=>e.matches('.card[data-sdfk],details,button.card.sprgc,.prc,.sthd')||e.querySelector('.card[data-sdfk],details.card')))return;if(B.reduce((a,e)=>a+e.offsetHeight,0)<150)return;
+  const it=B.reduce((a,e)=>a+(e.matches('.card,.lib,.it')?1:e.querySelectorAll('.card,.lib,.it,.grtile,.qltb').length),0);W.push({s,B,it,k:'s:'+fldPage()+':'+String(s.textContent||'').replace(/[\d٠-٩%·()\s]+/g,'').slice(0,20)})});
+ W.forEach(({s,B,it,k})=>{s.dataset.fsk=k;const shut=F[k]===0,b=document.createElement('button');b.type='button';b.className='sdfbt secf';b.dataset.act='fld_sec';b.innerHTML=ic('chev');b.setAttribute('aria-label','اطوِ القسم أو افتحه');b.setAttribute('aria-expanded',shut?'false':'true');
+  const m=document.createElement('small');m.className='secn';m.textContent=it?'('+it+')':'';s.append(m,b);s._fb=B;fldSecSet(s,!shut)});return W.length}
+function fldSecSet(s,open){s.classList.toggle('secshut',!open);(s._fb||[]).forEach(e=>e.classList.toggle('sechid',!open));const b=s.querySelector('.secf');if(b)b.setAttribute('aria-expanded',open?'true':'false')}
+const fldSave=(k,o)=>{const F=sdfGet();F[k]=o?1:0;try{localStorage.setItem('sdFold',JSON.stringify(F))}catch(e){}};
+/* «اطوِ الكل»: يطوي الصفحة كلها إلى أجزائها الأساسية */
+function fldAll(){const a=$('#app');return {c:[...a.querySelectorAll('.card[data-sdfk]')],d:[...a.querySelectorAll('details.card')].filter(x=>!x.parentElement.closest('details')),s:[...a.querySelectorAll('.sec[data-fsk]')]}}
+function fldBar(){const a=$('#app'),X=fldAll(),n=X.c.length+X.s.length;let b=$('#fldbar');if(n<2){if(b)b.remove();return}
+ const open=X.c.some(c=>!c.classList.contains('sdfold'))||X.s.some(s=>!s.classList.contains('secshut'));if(!b||!a.contains(b)){b=document.createElement('button');b.type='button';b.id='fldbar';b.className='lnk';b.dataset.act='fld_all';const v=a.firstElementChild&&a.firstElementChild.id!=='fldbar'?a:a;v.insertBefore(b,v.firstChild)}
+ const t=open?'⌃ اطوِ الكل':'⌄ افتح الكل';if(b.textContent!==t)b.textContent=t;b.dataset.o=open?'0':'1'}
+let FLD_T=0,FLD_ON=false;
+function fldApply(){const a=$('#app');if(!a||FLD_ON||(typeof LED!=='undefined'&&LED))return;FLD_ON=true;try{fldCards(a);sdFoldApply();fldSecs(a);fldBar()}catch(e){}finally{FLD_ON=false}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);fldApply();return x}}
+/* المحتوى الذي يصل بعد رسم الصفحة (نصوص، أو تقارير) يأخذ القاعدة نفسها */
+{const a=$('#app');if(a)new MutationObserver(()=>{clearTimeout(FLD_T);FLD_T=setTimeout(fldApply,80)}).observe(a,{childList:true,subtree:true})}
+/* الطي القديم بالخط الصغير في لوحتي النمو والروحانية حلّت محله القاعدة */
+grFoldApply=function(){};
+{const _s=A.sd_fold;A.sd_fold=function(){const x=_s.apply(this,arguments);fldBar();return x}}
+Object.assign(A,{fld_sec:(d,el)=>{const s=el.closest('.sec');if(!s)return;const o=s.classList.contains('secshut');fldSecSet(s,o);fldSave(s.dataset.fsk,o);fldBar()},
+ fld_all:d=>{const o=d.o==='1',X=fldAll();X.c.forEach(c=>{c.classList.toggle('sdfold',!o);const b=c.querySelector(':scope>.sdfbt');if(b)b.setAttribute('aria-expanded',o?'true':'false');fldSave(c.dataset.sdfk,o)});X.s.forEach(s=>{fldSecSet(s,o);fldSave(s.dataset.fsk,o)});if(!o)X.d.forEach(x=>{x.open=false});fldBar()}});
 
 </script></body></html>

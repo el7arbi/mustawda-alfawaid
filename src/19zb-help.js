@@ -2,6 +2,21 @@
    المحتوى في HLP، ولكل بطاقة رقم نسخة v: إن زاد بعد آخر قراءة تظهر نقطة على الزر. ويجمعها كلها «📘 دليل الاستخدام» في الإعدادات.
    قاعدة: كل إصدار يغيّر صفحة لها بطاقة يحدّث بطاقتها ويرفع v. */
 const HLP={
+ prog:{v:1,sec:'التعلّم الذاتي',t:'البرامج التعليمية',
+  steps:[
+   ['من دفترك إلى البرنامج','في صفحة البرنامج اضغط «✨ تلخيص ذكي»، أو 📎 على بطاقته، ثم «📷 صوّر دفترك أو اختر صوراً». أضف الصفحات بترتيبها، ثم «✨ استخرج النص ورتّبه».'],
+   ['اختر مكان الحفظ','من «تُحفظ في» اختر البرنامج كله أو حلقة بعينها.'],
+   ['راجع ثم احفظ','يظهر النص مرتباً في محاور ونقاط، وتعدّله كما تشاء. ولا يُحفظ شيء قبل ضغطك على «💾 احفظها».'],
+   ['المرجع','تبقى المادة وصورها في «📎 مواد البرنامج»، وفي مجلد البرنامج بالمكتبة.'],
+   ['الطرق الأخرى','ملف PDF أو Word أو بوربوينت أو نص، وملف صوتي أو فيديو من جهازك، ومقطع يوتيوب، ونص تلصقه.']],
+  warn:[
+   'خط اليد قد يُقرأ خطأً. ما لم يتضح يُكتب مكانه [غير واضح]، وافتح «النص الأصلي كما نُقل» لتصحيحه ثم «↻ رتّب من جديد».',
+   'الحد 20 صفحة مصوّرة في المرة الواحدة.',
+   'إن تعذّر تلخيص المقطع فاختر «يوتيوب عبر تطبيق Gemini»: تنسخ طلب التفريغ أو الملخص، ثم تلصق الجواب ويُرتَّب.',
+   'تلخيص مقطع يوتيوب يحتاج مفتاح Gemini في Vercel، ويعمل مع المقاطع العامة وحدها.'],
+  hidden:[
+   'زر 💡 بجانب كل فائدة مقترحة يفتحها في محرر الفائدة، لتضعها في مكتبتها.',
+   'من نافذة الحلقة زر «📎 صورة أو ملف أو مقطع» يحفظ في الحلقة نفسها مباشرة.']},
  rdr:{v:2,sec:'التعلّم الذاتي',t:'قارئ الكتب',
   steps:[
    ['التنقل','‹ و › في أسفل القارئ للصفحة التالية والسابقة، أو اسحب الصفحة بإصبعك. واضغط رقم الصفحة بينهما لتذهب إلى أي صفحة.'],
@@ -82,7 +97,7 @@ const HLP={
 const HLP_ORDER=['rdr','rdbook','reading','rdadd','rev','qc','fin'];
 const hlpSeen=()=>{try{return JSON.parse(localStorage.getItem('hlpSeen')||'{}')}catch(e){return {}}};
 const hlpNew=k=>!!HLP[k]&&(hlpSeen()[k]||0)<HLP[k].v;
-function hlpKey(){try{if(S.tab==='learn'){const s=S.lnSec||'';if(s==='read')return S.rdB?'rdbook':'reading';if(s==='rev')return 'rev'}if(S.tab==='review')return 'rev';if(S.tab==='fin')return 'fin'}catch(e){}return null}
+function hlpKey(){try{if(S.tab==='learn'){const s=S.lnSec||'';if(s==='read')return S.rdB?'rdbook':'reading';if(s==='rev')return 'rev';if(s==='prog')return 'prog'}if(S.tab==='review')return 'rev';if(S.tab==='fin')return 'fin'}catch(e){}return null}
 const hlpBtn=(k,cls)=>`<button type="button" class="hlpb ${cls||''}" data-act="hlp" data-k="${k}" aria-label="طريقة الاستخدام" title="طريقة الاستخدام">؟${hlpNew(k)?'<i class="hlpdot"></i>':''}</button>`;
 function hlpBody(k){const H=HLP[k];if(!H)return '';const L=(a,t,o)=>a&&a.length?`<details class="hlps"${o?' open':''}><summary>${t}</summary>${a.map(x=>Array.isArray(x)?`<div class="hlpi"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`:`<div class="hlpi"><span>${esc(x)}</span></div>`).join('')}</details>`:'';
  return L(H.steps.map((x,i)=>[(i+1)+'. '+x[0],x[1]]),'📘 خطوات الاستخدام',1)+L(H.warn,'⚠️ تنبيهات مهمة')+L(H.hidden,'✨ مزايا قد لا تعرفها')}
