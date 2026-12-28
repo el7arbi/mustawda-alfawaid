@@ -1,4 +1,4 @@
-/* الجانب الروحي (v2.96، اختيار يحيى أ في 28 ديسمبر 2026): قسم مستقل بلوحة يوم وخمسة أبواب.
+/* الروحانية (v2.96، اختيار يحيى أ في 28 ديسمبر 2026): قسم مستقل بلوحة يوم وخمسة أبواب.
    البيانات كما كانت في PREFS.grow (sp وkh وlog وwird)، فلم يُنقل شيء ولم يُحذف، وتبقى القُربات محسوبة في محاسبة اليوم.
    «تزكية القلب»: رفّ كتب من data/wird.json (wabil وkt، ووصف الكتب في bk، والموضوعات في tp)، وكل مقطع يتحوّل إلى فائدة. */
 const SPR=[['adh','📿','الأذكار والدعاء'],['qrn','📖','القرآن والختمة'],['qlb','🤍','تزكية القلب'],['mws','🌙','مواسم الخيرات'],['qrb','✅','قُرباتي ومتابعتها']];
@@ -47,13 +47,13 @@ function sprTile(k){const now=Date.now(),L=grLogR(grD());try{
  if(k==='mws'){const s=msState(),a=s.act[0],u=s.up[0];return a?[a.s.sh||a.s.n,a.len>1?`اليوم ${msDayIdx(a)} من ${a.len}`:'اليوم',100]:u?[msDaysTxt(u.days),u.s.sh||u.s.n,Math.max(4,(60-u.days)*100/60)]:['—','',0]}
  const O=grSpOn(now),n=O.filter(x=>grSpDone(x,L)).length;return [O.length?n+' / '+O.length:'—','قُرباتك اليوم',O.length?n*100/O.length:0]}catch(e){return ['—','',0]}}
 function sprDash(){const now=Date.now(),L=grLogR(grD()),O=grSpOn(now),K=grKh();
- return `<div class="sec sprs"><span>🕌 الجانب الروحي</span><small>${esc(grHijAr(now))}</small></div>${prayerCard()}<div class="grtiles sprt">${SPR.map(([k,e,n])=>{const t=sprTile(k);return `<button class="grtile" data-act="spr_sec" data-p="${k}"><span class="grti">${e}</span><small>${n}</small><b>${esc(String(t[0]))}</b><em>${esc(t[1])}</em><i class="grtb"><i style="width:${Math.round(Math.max(0,Math.min(100,t[2])))}%"></i></i></button>`}).join('')}</div>
+ return `<div class="sec sprs"><span>💠 الروحانية</span><small>${esc(grHijAr(now))}</small></div>${prayerCard()}<div class="grtiles sprt">${SPR.map(([k,e,n])=>{const t=sprTile(k);return `<button class="grtile" data-act="spr_sec" data-p="${k}"><span class="grti">${e}</span><small>${n}</small><b>${esc(String(t[0]))}</b><em>${esc(t[1])}</em><i class="grtb"><i style="width:${Math.round(Math.max(0,Math.min(100,t[2])))}%"></i></i></button>`}).join('')}</div>
  ${mmTipCard()}${friCard()}${wirdCard()}<div class="card"><div class="grct"><b>✅ قُرباتي اليوم</b><button class="grlnk" data-act="spr_sec" data-p="qrb">الكل</button></div>${O.length?O.map(x=>grSpRow(x,L)).join(''):'<div class="spnote">اختر قُرباتك من «قُرباتي ومتابعتها».</div>'}${K?`<div class="grkh"><span>📖 الختمة: نصيب اليوم ${K.share} صفحة · قرأت ${K.today}</span><button class="btn g sm" data-act="gr_khlog">＋ سجّل صفحات</button></div>`:''}</div>`}
 function vSpr(){grSt();msState();return ({adh:sprAdh,qrn:sprQrn,qlb:sprQlb,mws:sprMws,qrb:sprQrb}[S.spSec]||sprDash)()}
 /* ——— الربط: القائمة، والصفحات، والمسارات القديمة ——— */
-PAGES.spr=['moon','الروحي'];MENU_IC['الجانب الروحي']='🕌';
-{const i=MENU.findIndex(x=>x[0]==='النمو الشخصي');MENU.splice(i<0?MENU.length:i,0,['الجانب الروحي',[['sp','','🕌','لوحة اليوم'],...SPR.map(([k,e,n])=>['sp',k,e,n])]]);const g=MENU.find(x=>x[0]==='النمو الشخصي');if(g){const j=g[1].findIndex(x=>x[0]==='gr'&&x[1]==='sp');if(j>=0)g[1].splice(j,1)}}
-{const _s=sdTitle;sdTitle=function(T){return S.tab==='spr'?'الجانب الروحي':_s(T)}}
+PAGES.spr=['spirit','الروحانية'];MENU_IC['الروحانية']='💠';
+{const i=MENU.findIndex(x=>x[0]==='النمو الشخصي');MENU.splice(i<0?MENU.length:i,0,['الروحانية',[['sp','','💠','لوحة اليوم'],...SPR.map(([k,e,n])=>['sp',k,e,n])]]);const g=MENU.find(x=>x[0]==='النمو الشخصي');if(g){const j=g[1].findIndex(x=>x[0]==='gr'&&x[1]==='sp');if(j>=0)g[1].splice(j,1)}}
+{const _s=sdTitle;sdTitle=function(T){return S.tab==='spr'?'الروحانية':_s(T)}}
 {const _g=A.gr_sec;A.gr_sec=function(d){if(d&&d.p==='sp'){sprGo('');return}return _g.apply(this,arguments)}}
 {const _g=A.gr_go;A.gr_go=function(d){if(d&&d.v==='sp'){sprGo('');return}return _g.apply(this,arguments)}}
 {const _g=A.drw_go;A.drw_go=function(d){if(d&&(d.k==='sp'||(d.k==='gr'&&d.v==='sp'))){drwClose();sprGo(d.k==='sp'?d.v:'');return}return _g.apply(this,arguments)}}
@@ -61,9 +61,9 @@ PAGES.spr=['moon','الروحي'];MENU_IC['الجانب الروحي']='🕌';
 let SPR_IN=false;
 [['prayerCard',()=>prayerCard,f=>{prayerCard=f}],['wirdCard',()=>wirdCard,f=>{wirdCard=f}],['friCard',()=>friCard,f=>{friCard=f}]].forEach(([n,g,s])=>{const o=g();s(function(){return SPR_IN?'':o.apply(this,arguments)})});
 function sprGrowCard(){const now=Date.now(),L=grLogR(grD()),O=grSpOn(now),n=O.filter(x=>grSpDone(x,L)).length,p=wirdPhase(now),c=wdN(p);let nx='';try{const l=prLoc(),T=prTimes(now,l.lat,l.lng,prMethodKey(l)),x=PR_NAMES.find(q=>q[0]!=='sunrise'&&T[q[0]]>now);nx=x?x[1]+' '+new Date(T[x[0]]).toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'}):'الفجر غداً'}catch(e){}
- return `<button type="button" class="card sprgc" data-act="spr_sec" data-p=""><span class="spai">🕌</span><span class="spat"><b>الجانب الروحي</b><small>${nx?'الصلاة القادمة: '+nx+' · ':''}القُربات ${n} من ${O.length}${c.n?' · '+wirdS(p)[3]+(wdDone(p)?' ✓':' '+(c.r+c.s)+' من '+c.n):''}</small>${grBar(O.length?n*100/O.length:0)}</span><span class="sech">${ic('chev')}</span></button>`}
+ return `<button type="button" class="card sprgc" data-act="spr_sec" data-p=""><span class="spai">💠</span><span class="spat"><b>الروحانية</b><small>${nx?'الصلاة القادمة: '+nx+' · ':''}القُربات ${n} من ${O.length}${c.n?' · '+wirdS(p)[3]+(wdDone(p)?' ✓':' '+(c.r+c.s)+' من '+c.n):''}</small>${grBar(O.length?n*100/O.length:0)}</span><span class="sech">${ic('chev')}</span></button>`}
 {const _g=vGrow;vGrow=function(){if(S.grSec==='sp'){S.grSec='';S.tab='spr';S.spSec='';document.body.dataset.tab='spr';chrome();return vSpr()}if(S.grSec)return _g.apply(this,arguments);let h;SPR_IN=true;try{h=_g.apply(this,arguments)}finally{SPR_IN=false}
- h=h.replace(/<button class="grtile" data-act="gr_sec" data-p="sp">[\s\S]*?<\/button>/,'');const w=htCut(h,h.indexOf('<div class="card"><div class="grct"><b>📿 الجانب الروحي اليوم'));const c=sprGrowCard();if(w)h=h.slice(0,w[0])+h.slice(w[1]);
+ h=h.replace(/<button class="grtile" data-act="gr_sec" data-p="sp">[\s\S]*?<\/button>/,'');const w=htCut(h,h.indexOf('<div class="card"><div class="grct"><b>📿 الروحانية اليوم'));const c=sprGrowCard();if(w)h=h.slice(0,w[0])+h.slice(w[1]);
  const m='<div class="sec">🌱 النمو الشخصي</div>',q=h.indexOf(m);return q>=0?h.slice(0,q+m.length)+c+h.slice(q+m.length):c+h}}
 {const _p=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(/^spr/.test(g)){sprGo(g.slice(4));return}return _p(u)}}
 /* تحويل النص إلى فائدة: إن ظُلّل جزء من المقطع أُخذ وحده */

@@ -1,6 +1,6 @@
 /* النمو الشخصي (v2.32): قسم رئيسي مستقل ببياناته في PREFS.grow
    الأجزاء: لوحة اليوم، والأهداف (WOOP وخطط «إذا… فسأفعل»)، والعادات (المرسى والعادة الصغيرة، نعم/تخطٍّ)،
-   والجانب الروحي (قُربات بجداولها، وخطة ختمة)، والمراجعة الأسبوعية ومحاسبة النفس، واليوميات والامتنان (رف «اليوميات والامتنان» المقفل).
+   والروحانية (قُربات بجداولها، وخطة ختمة)، والمراجعة الأسبوعية ومحاسبة النفس، واليوميات والامتنان (رف «اليوميات والامتنان» المقفل).
    الأساس العلمي في GR_EV، ويظهر مختصراً في كل جزء. */
 try{if(!IC.sprout){const m=String(emSvg('🌱')).match(/<svg[^>]*>([\s\S]*)<\/svg>/);if(m)IC.sprout=m[1]}}catch(e){}
 if(!IC.sprout)IC.sprout='<path d="M12 21v-8"/><path d="M12 13c0-4 3-7 8-7 0 5-3 8-8 7z"/><path d="M12 15c0-3-2.5-5.5-7-5.5 0 4 2.5 6 7 5.5z"/>';
@@ -43,7 +43,7 @@ const grBar=p=>`<div class="grbar" style="--p:${Math.round(Math.max(0,Math.min(1
 const grEv=k=>`<p class="grev">📚 ${esc(GR_EV[k])}</p>`;
 const GR_SECS=[['goals','🎯','الأهداف',()=>{const n=grSt().goals.filter(g=>g.st!=='done'&&g.st!=='drop').length;return n?n+' هدفاً قائماً':'هدف، وعائق، وخطة «إذا… فسأفعل»'}],
  ['hab','🔁','العادات',()=>{const n=grSt().habits.filter(h=>!h.arch).length;return n?n+' عادة':'المرسى والعادة الصغيرة'}],
- ['sp','📿','الجانب الروحي',()=>{const K=grKh();return grSt().sp.filter(x=>x.on).length+' من القُربات'+(K?' · الختمة '+K.pct+'%':'')}],
+ ['sp','📿','الروحانية',()=>{const K=grKh();return grSt().sp.filter(x=>x.on).length+' من القُربات'+(K?' · الختمة '+K.pct+'%':'')}],
  ['rev','🧭','المراجعة الأسبوعية',()=>{const r=grSt().revs[0];return r?'آخر مراجعة: '+ymdAr(new Date(r.d+'T12:00')):'ومحاسبة النفس'}],
  ['jr','📓','اليوميات والامتنان',()=>VAULT.open?grJrItems().length+' تدوينة':'🔒 مقفلة بالرمز']];
 
@@ -63,7 +63,7 @@ function grDash(){const G=grSt(),now=Date.now(),L=grLogR(grD()),P=grDayPct(now),
   ${P?`<small class="muted">أنجزتَ اليوم ${P.k} من ${P.n}</small>`:`<small class="muted">ابدأ باختيار قُرباتك وعاداتك.</small>`}
   <div class="grmood">${[['1','😞'],['2','😕'],['3','😐'],['4','🙂'],['5','😄']].map(([v,e])=>`<button class="${+L.m===+v?'on':''}" data-act="gr_mood" data-v="${v}" aria-label="مزاجي ${v}">${e}</button>`).join('')}</div></div>`;
  const rev=grRevDue()?`<button class="card grcta" data-act="gr_sec" data-p="rev"><b>🧭 حان وقت المراجعة الأسبوعية</b><small>خمس دقائق: ما تقدّم، وما تعثّر، ومحاسبة النفس، ونِعم الأسبوع.</small></button>`:'';
- const spC=`<div class="card"><div class="grct"><b>📿 الجانب الروحي اليوم</b><button class="grlnk" data-act="gr_sec" data-p="sp">الكل</button></div>${sp.length?sp.map(x=>grSpRow(x,L)).join(''):`<div class="spnote">اختر قُرباتك من «الجانب الروحي».</div>`}
+ const spC=`<div class="card"><div class="grct"><b>📿 الروحانية اليوم</b><button class="grlnk" data-act="gr_sec" data-p="sp">الكل</button></div>${sp.length?sp.map(x=>grSpRow(x,L)).join(''):`<div class="spnote">اختر قُرباتك من «الروحانية».</div>`}
   ${K?`<div class="grkh"><span>📖 الختمة: نصيب اليوم ${K.share} صفحة · قرأت ${K.today}</span><button class="btn g sm" data-act="gr_khlog">＋ سجّل صفحات</button></div>`:''}</div>`;
  const hbC=`<div class="card"><div class="grct"><b>🔁 عاداتي اليوم</b><button class="grlnk" data-act="gr_sec" data-p="hab">الكل</button></div>${hb.length?hb.map(h=>grHabRow(h,L)).join(''):`<button class="btn g w" data-act="gr_habnew">＋ أضف عادتك الأولى</button>`}</div>`;
  const glC=`<div class="card"><div class="grct"><b>🎯 أهدافي</b><button class="grlnk" data-act="gr_sec" data-p="goals">الكل</button></div>${goals.length?goals.map(grGoalMini).join(''):`<button class="btn g w" data-act="gr_goalnew">＋ أضف هدفاً</button>`}</div>`;
@@ -89,7 +89,7 @@ function grTiles(now){const G=grSt(),L=grLogR(grD()),V=G.vis||{},A1=G.goals.filt
  const T=[['vis','🧭','الرؤية والقيم',V.mission||V.vision?((V.values||[]).length+' قيم'):'ابدأ هنا',V.mission?'رسالتك مكتوبة':'اكتب رؤيتك ورسالتك',V.mission?100:V.vision?50:0],
   ['goals','🎯','الأهداف',A1.length?A1.length+' قائمة':'لا أهداف',A1.length?('متوسط التقدّم '+gp+'%'+(due?' · '+due+' للمتابعة':'')):'ابنِ أول هدف',gp],
   ['hab','🔁','العادات',hb.length?hd+' / '+hb.length:'—',best?'🔥 أطول سلسلة '+best:'اربطها بأهدافك',hb.length?hd*100/hb.length:0],
-  ['sp','📿','الجانب الروحي',sp.length?spd+' / '+sp.length:'—',K?'الختمة '+K.pct+'%':'قُرباتك اليوم',sp.length?spd*100/sp.length:0],
+  ['sp','📿','الروحانية',sp.length?spd+' / '+sp.length:'—',K?'الختمة '+K.pct+'%':'قُرباتك اليوم',sp.length?spd*100/sp.length:0],
   ['rev','🗓','المراجعة',r?ymdAr(new Date(r.d+'T12:00')):'لم تبدأ',grRevDue()?'حان وقتها':'محاسبة النفس كل أسبوع',r?100:0],
   ['jr','📓','اليوميات',VAULT.open?grJrItems().length+'':'🔒',VAULT.open?'تدوينة':'مقفلة بالرمز',0]];
  return `<div class="grtiles">${T.map(x=>`<button class="grtile" data-act="gr_sec" data-p="${x[0]}"><span class="grti">${x[1]}</span><small>${esc(x[2])}</small><b>${esc(String(x[3]))}</b><em>${esc(x[4])}</em><i class="grtb"><i style="width:${Math.round(x[5])}%"></i></i></button>`).join('')}</div>`}
@@ -153,12 +153,12 @@ function sheetHabit(id){const h=id?grSt().habits.find(x=>x.id===id):{sc:'d',days
  <button class="btn w" data-act="gr_habsave" data-id="${id||''}">✓ احفظ العادة</button>
  ${id?`<button class="btn g w" style="margin-top:8px" data-act="gr_habarch" data-id="${id}">📦 أرشفة العادة</button>`:''}`)}
 
-/* الجانب الروحي */
+/* الروحانية */
 function grSpToday(){const L=grLogR(grD());return `<div class="card"><b>اليوم</b>${grSpOn(Date.now()).map(x=>grSpRow(x,L)).join('')||'<div class="spnote">لا قُربات مجدولة اليوم.</div>'}</div>`}
 function grKhCard(){const G=grSt(),K=grKh();return `<div class="card"><div class="grct"><b>📖 خطة الختمة</b><button class="grlnk" data-act="gr_khset">${G.kh.on?'تعديل':'إعداد'}</button></div>
   ${K?`<div class="kv"><span>وصلتَ إلى الصفحة</span><span>${G.kh.cur} من ${GR_QP}</span></div>${grBar(K.pct)}<div class="kv"><span>نصيب اليوم حتى تختم في موعدك</span><span>${K.share} صفحة</span></div><div class="kv"><span>بقي</span><span>${K.left} صفحة في ${K.days} يوماً</span></div><button class="btn g w" data-act="gr_khlog">＋ سجّل ما قرأت</button>`:'<div class="spnote">حدّد صفحتك الحالية وموعد الختم، فيحسب لك نصيب كل يوم.</div>'}</div>`}
 function grSpWeek(){const G=grSt(),now=Date.now(),on=G.sp.filter(x=>x.on),wk=[...Array(7)].map((_,i)=>now-(6-i)*DAY);return `<div class="card"><b>آخر سبعة أيام</b>${on.map(x=>`<div class="grsw"><span>${x.ic} ${esc(x.t)}</span><span class="grdots">${wk.map(t=>{const Lg=G.log[grD(t)];const due=grDue(x,t),ok=Lg&&grSpDone(x,{s:Lg.s||{},h:{}});return `<span class="grdot ${!due?'off':ok?'ok':''}"></span>`}).join('')}</span></div>`).join('')}</div>`}
-/* 2.96: صفحة «الجانب الروحي» صارت قسماً مستقلاً في 19zf، وهذه احتياط للمسار القديم */
+/* 2.96: صفحة «الروحانية» صارت قسماً مستقلاً في 19zf، وهذه احتياط للمسار القديم */
 function grSp(){return grEv('sp')+grSpToday()+grKhCard()+grSpWeek()}
 function sheetSpSet(){const G=grSt();
  openSheet(`<div class="hd"><h2>📿 قُرباتي</h2><button class="ib" data-act="close">${ic('x')}</button></div>

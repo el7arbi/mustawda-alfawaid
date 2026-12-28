@@ -1,5 +1,5 @@
 /* 🌙 مواسم الخيرات (v2.74): مواسم الطاعات الواردة بعدّاد للأيام الباقية.
-   الأصل بطاقة في «الجانب الروحي»، وسطر تحت التاريخ في الرئيسية، وتنبيه قبل الموسم بثلاثة أيام وليلة دخوله.
+   الأصل بطاقة في «الروحانية»، وسطر تحت التاريخ في الرئيسية، وتنبيه قبل الموسم بثلاثة أيام وليلة دخوله.
    أثناء الموسم تُضاف طاعاته إلى «قُرباتك اليوم» وتختفي بعده.
    التاريخ بتقويم أم القرى، مع تعديل يوم قبل أو بعد إذا اختلف ثبوت الشهر في الإمارات.
    النصوص طوبقت بالمكتبة الشاملة (26 ديسمبر 2026). المناسبات التي لم يثبت تخصيصها بعبادة تُعرض تاريخاً فقط. */
@@ -62,7 +62,7 @@ function msState(t){const t0=msDay0(t),k=t0+':'+msOff();if(MS_ST&&MS_ST.k===k)re
 const msDayIdx=(o,t)=>Math.round((msDay0(t)-o.start)/DAY)+1;
 const msLogDone=(id,t)=>{const L=(grSt().log[grD(t)]||{}).s||{};return !!L[id]};
 function msCountDone(o,id,t){let n=0;for(let x=o.start;x<=Math.min(o.end,msDay0(t));x+=DAY)if(msLogDone(id,x))n++;return n}
-/* طاعات الموسم الجارية في اليوم t، بصيغة قُربات «الجانب الروحي» */
+/* طاعات الموسم الجارية في اليوم t، بصيغة قُربات «الروحانية» */
 function msDeeds(t){try{const st=msState(t),t0=msDay0(t),out=[];
  st.act.forEach(o=>{const hd=msH(t0).d;(o.s.deeds||[]).forEach(([id,ic,tt,a,b,once])=>{if(a&&(hd<a||hd>(b||a)))return;const kid='ms_'+o.s.id+'_'+id;
   if(once){for(let x=o.start;x<t0;x+=DAY)if(msLogDone(kid,x))return}
@@ -76,7 +76,7 @@ const msEvH=ev=>(ev||[]).map(([x,s])=>`<p class="msev"><span class="serif">${esc
 function msLine(){if(!msCfg().home)return '';const st=msState();const a=st.act[0];
  if(a){const di=msDayIdx(a),g=a.s.goal;const tx=g?`${a.s.sh}: صمتَ ${Math.min(g[1],msCountDone(a,'ms_'+a.s.id+'_'+g[0],Date.now()))} من ${g[1]}`:a.len>1?`اليوم ${di} من ${a.s.sh}`:`اليوم ${a.s.sh}`;return `<button class="hms" data-act="ms_go">${a.s.ic} ${tx}</button>`}
  const u=st.up[0];return u?`<button class="hms" data-act="ms_go">${u.s.ic} ${u.s.sh} ${msDaysTxt(u.days)}</button>`:''}
-/* البطاقة في «الجانب الروحي» */
+/* البطاقة في «الروحانية» */
 function msCard(){const st=msState(),a=st.act[0],L=grLogR(grD());let body='';
  if(a){const di=msDayIdx(a),dd=msDeeds(Date.now()),k=dd.filter(x=>L.s[x.id]).length,g=a.s.goal;
   const gn=g?msCountDone(a,'ms_'+a.s.id+'_'+g[0],Date.now()):0;

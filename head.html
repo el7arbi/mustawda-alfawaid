@@ -1293,7 +1293,7 @@ html[data-skin=ed][data-edn] .bd{border:1.5px solid #ECECEA;border-radius:0;back
 html[data-skin=ed][data-edn] .sec{color:#ECECEA;font-weight:800;font-size:17px;border-bottom:2px solid #ECECEA;padding-bottom:4px}
 html[data-skin=ed][data-edn] .sheet{border-radius:0;border:2px solid #ECECEA;border-bottom:0}
 html[data-skin=ed][data-edn] .capture .ic{background:#171717;border-radius:0;color:#ECECEA}
-html[data-skin=ed][data-edn] #drw{background:#F4F2EC;color:#ECECEA}
+html[data-skin=ed][data-edn] #drw{background:#171717;color:#ECECEA}
 html[data-skin=ed][data-edn] :is(.tb,.tbp,.shbk,.shswb,.shqb,.swr,.favbar,.srcd>summary,.swa button,.favgh,.shhd .vwseg){border:2px solid #ECECEA;border-radius:0}
 html[data-skin=ed][data-edn] :is(.tb.ask,.tbp.ai){background:#ECECEA;color:#171717;box-shadow:3px 3px 0 #ECECEA}
 html[data-skin=ed][data-edn] .emp{border:2px dashed #ECECEA;border-radius:0}
@@ -1602,7 +1602,7 @@ html[data-skin=ink] .plinfo{color:#8B1E1E}
 .plarea.skip{opacity:.62}.plsc.skip::before{background:color-mix(in srgb,var(--muted) 18%,transparent)}.plskb{margin-top:6px}
 .plwalk{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft)}.plwalk>span{font-size:12.5px;color:var(--muted)}.plwalk b{font-size:15px}
 
-/* 2.96: الجانب الروحي قسماً مستقلاً، ورفّ «تزكية القلب» */
+/* 2.96: الروحانية قسماً مستقلاً، ورفّ «تزكية القلب» */
 .sprt .grtile b{font-size:1.12em}
 .sprgc,.spad{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer}
 .spai{font-size:1.5em;flex:none}.spat{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.spat small{color:var(--muted);font-size:.82em;line-height:1.6}.spat .grbar{margin:2px 0 0}
@@ -1872,6 +1872,13 @@ html[data-skin=cosmos] .mscard .grlnk{color:#9FD8F7!important}html[data-skin=cos
 html[data-skin=ed] .mmit{border-radius:0}
 .mmit.tp{border-inline-start:4px solid #2F9E72}.mmft{gap:8px;margin-top:12px;flex-wrap:nowrap!important}.mmft .btn{flex:1 1 0;min-width:0;padding:10px 6px;font-size:14px;white-space:nowrap}
 .mmtp{border-inline-start:4px solid #2F9E72!important}.mmtp h3{font-size:17px;margin:8px 0 2px}.mmtp p{margin:0 0 6px;line-height:1.9}.mmtp>small{display:block;color:var(--muted);font-size:12px;line-height:1.75}.mmtb{gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}.mmtb .btn{padding:9px 16px;font-size:14px}.mmtb>span{font-size:12.5px;color:var(--muted)}.mmtp.dn h3::before{content:'✓ ';color:#2F9E72}
+html[data-skin=ed],html[data-skin=ink]{--sg:currentColor}
+/* 2.98: بطاقة الصلاة بلون مواسم الخيرات، وتُطوى مع «زاد اليوم» ويبقى الأهم ظاهراً */
+.sdfsum:empty{display:none!important}.card.prc.sdfold>.prnx.prnx.prnx.prnx{display:flex!important;margin-bottom:0}.card.prc.sdfold .prhd small,.card.prc.sdfold .prhd .ib,.card.wird.sdfold .wdhd .ib{display:none}
+.card.prc .prhd,.card.wird[data-sdfk] .wdhd{padding-left:44px!important;min-height:36px}.card.prc>.sdfbt,.card.wird>.sdfbt{top:20px;left:14px;width:34px;height:34px}.card.sdfold.prc>.sdfbt,.card.sdfold.wird>.sdfbt{top:14px}
+.prc .prhd b,.prc .prnx b{color:var(--msk)}.prc .prnx{background:color-mix(in srgb,var(--msg) 15%,transparent);border-color:color-mix(in srgb,var(--msg) 40%,transparent)}.prc .prnx .prleft b{color:var(--msg)}
+html[data-skin=cosmos] .prc,html[data-skin=cosmos][data-tod] .prc{--primary-ink:#14163a}html[data-skin=cosmos] .prc>.sdfbt,html[data-skin=cosmos] .prc .ib{background:#14163acc!important;color:#F3F4FF!important;border-color:#5C6BC066!important}html[data-skin=cosmos] .prc .ib svg.i{color:#F3F4FF!important}html[data-skin=cosmos] .prc .pri:not(.on){background:#ffffff0d}html[data-skin=cosmos] .prc .prhd .em{color:#7DE0D0!important}
+.wdfk{width:100%;display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,#2F8F6B 40%,transparent);background:color-mix(in srgb,#2F8F6B 12%,transparent);color:var(--ink);font:inherit;text-align:start;cursor:pointer}.wdfk .wdi{font-size:1.5em}.wdfb{display:flex;flex-direction:column;min-width:0;flex:1}.wdfb small{color:var(--muted);font-size:12.5px}.wdfb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wdfn{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}html[data-skin=ed] .wdfk{border-radius:0}
 .mmyr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mmyr .chip{width:100%;min-width:0;justify-content:center;text-align:center;padding:9px 4px;white-space:nowrap;font-size:13.5px}
 /* قراءاتي v2.75 */
 .rdcfgb{margin-inline-start:auto}

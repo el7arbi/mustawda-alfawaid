@@ -1293,7 +1293,7 @@ html[data-skin=ed][data-edn] .bd{border:1.5px solid #ECECEA;border-radius:0;back
 html[data-skin=ed][data-edn] .sec{color:#ECECEA;font-weight:800;font-size:17px;border-bottom:2px solid #ECECEA;padding-bottom:4px}
 html[data-skin=ed][data-edn] .sheet{border-radius:0;border:2px solid #ECECEA;border-bottom:0}
 html[data-skin=ed][data-edn] .capture .ic{background:#171717;border-radius:0;color:#ECECEA}
-html[data-skin=ed][data-edn] #drw{background:#F4F2EC;color:#ECECEA}
+html[data-skin=ed][data-edn] #drw{background:#171717;color:#ECECEA}
 html[data-skin=ed][data-edn] :is(.tb,.tbp,.shbk,.shswb,.shqb,.swr,.favbar,.srcd>summary,.swa button,.favgh,.shhd .vwseg){border:2px solid #ECECEA;border-radius:0}
 html[data-skin=ed][data-edn] :is(.tb.ask,.tbp.ai){background:#ECECEA;color:#171717;box-shadow:3px 3px 0 #ECECEA}
 html[data-skin=ed][data-edn] .emp{border:2px dashed #ECECEA;border-radius:0}
@@ -1602,7 +1602,7 @@ html[data-skin=ink] .plinfo{color:#8B1E1E}
 .plarea.skip{opacity:.62}.plsc.skip::before{background:color-mix(in srgb,var(--muted) 18%,transparent)}.plskb{margin-top:6px}
 .plwalk{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft)}.plwalk>span{font-size:12.5px;color:var(--muted)}.plwalk b{font-size:15px}
 
-/* 2.96: الجانب الروحي قسماً مستقلاً، ورفّ «تزكية القلب» */
+/* 2.96: الروحانية قسماً مستقلاً، ورفّ «تزكية القلب» */
 .sprt .grtile b{font-size:1.12em}
 .sprgc,.spad{display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer}
 .spai{font-size:1.5em;flex:none}.spat{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.spat small{color:var(--muted);font-size:.82em;line-height:1.6}.spat .grbar{margin:2px 0 0}
@@ -1872,6 +1872,13 @@ html[data-skin=cosmos] .mscard .grlnk{color:#9FD8F7!important}html[data-skin=cos
 html[data-skin=ed] .mmit{border-radius:0}
 .mmit.tp{border-inline-start:4px solid #2F9E72}.mmft{gap:8px;margin-top:12px;flex-wrap:nowrap!important}.mmft .btn{flex:1 1 0;min-width:0;padding:10px 6px;font-size:14px;white-space:nowrap}
 .mmtp{border-inline-start:4px solid #2F9E72!important}.mmtp h3{font-size:17px;margin:8px 0 2px}.mmtp p{margin:0 0 6px;line-height:1.9}.mmtp>small{display:block;color:var(--muted);font-size:12px;line-height:1.75}.mmtb{gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}.mmtb .btn{padding:9px 16px;font-size:14px}.mmtb>span{font-size:12.5px;color:var(--muted)}.mmtp.dn h3::before{content:'✓ ';color:#2F9E72}
+html[data-skin=ed],html[data-skin=ink]{--sg:currentColor}
+/* 2.98: بطاقة الصلاة بلون مواسم الخيرات، وتُطوى مع «زاد اليوم» ويبقى الأهم ظاهراً */
+.sdfsum:empty{display:none!important}.card.prc.sdfold>.prnx.prnx.prnx.prnx{display:flex!important;margin-bottom:0}.card.prc.sdfold .prhd small,.card.prc.sdfold .prhd .ib,.card.wird.sdfold .wdhd .ib{display:none}
+.card.prc .prhd,.card.wird[data-sdfk] .wdhd{padding-left:44px!important;min-height:36px}.card.prc>.sdfbt,.card.wird>.sdfbt{top:20px;left:14px;width:34px;height:34px}.card.sdfold.prc>.sdfbt,.card.sdfold.wird>.sdfbt{top:14px}
+.prc .prhd b,.prc .prnx b{color:var(--msk)}.prc .prnx{background:color-mix(in srgb,var(--msg) 15%,transparent);border-color:color-mix(in srgb,var(--msg) 40%,transparent)}.prc .prnx .prleft b{color:var(--msg)}
+html[data-skin=cosmos] .prc,html[data-skin=cosmos][data-tod] .prc{--primary-ink:#14163a}html[data-skin=cosmos] .prc>.sdfbt,html[data-skin=cosmos] .prc .ib{background:#14163acc!important;color:#F3F4FF!important;border-color:#5C6BC066!important}html[data-skin=cosmos] .prc .ib svg.i{color:#F3F4FF!important}html[data-skin=cosmos] .prc .pri:not(.on){background:#ffffff0d}html[data-skin=cosmos] .prc .prhd .em{color:#7DE0D0!important}
+.wdfk{width:100%;display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,#2F8F6B 40%,transparent);background:color-mix(in srgb,#2F8F6B 12%,transparent);color:var(--ink);font:inherit;text-align:start;cursor:pointer}.wdfk .wdi{font-size:1.5em}.wdfb{display:flex;flex-direction:column;min-width:0;flex:1}.wdfb small{color:var(--muted);font-size:12.5px}.wdfb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wdfn{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}html[data-skin=ed] .wdfk{border-radius:0}
 .mmyr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mmyr .chip{width:100%;min-width:0;justify-content:center;text-align:center;padding:9px 4px;white-space:nowrap;font-size:13.5px}
 /* قراءاتي v2.75 */
 .rdcfgb{margin-inline-start:auto}
@@ -2701,6 +2708,9 @@ const SLR_B=["<path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M8.67 7.54H1
 const SLR_E={"📚": [0, "#6366F1"], "✨": [1, "#A855F7"], "✍": [2, "#0EA5E9"], "📄": [3, "#64748B"], "⚠": [4, "#F59E0B"], "⚖": [5, "#0F766E"], "📅": [6, "#EF4444"], "🎓": [7, "#8B5CF6"], "🧪": [8, "#14B8A6"], "⏳": [9, "#F59E0B"], "💡": [10, "#EAB308"], "🏷": [11, "#F97316"], "🔔": [12, "#F59E0B"], "📣": [13, "#EC4899"], "🧾": [14, "#64748B"], "📌": [15, "#EF4444"], "📖": [16, "#0EA5E9"], "🎯": [17, "#EF4444"], "✅": [18, "#16A34A"], "📥": [19, "#0EA5E9"], "🖼": [20, "#EC4899"], "🧠": [21, "#A855F7"], "🧭": [22, "#0EA5E9"], "🏛": [23, "#64748B"], "🔗": [24, "#0EA5E9"], "📝": [25, "#F59E0B"], "🔁": [26, "#EC4899"], "❓": [27, "#6366F1"], "⏰": [28, "#EF4444"], "🗑": [29, "#EF4444"], "📷": [30, "#64748B"], "👨": [31, "#2563EB"], "📊": [32, "#0EA5E9"], "🤖": [33, "#6366F1"], "💳": [34, "#0EA5E9"], "🎨": [35, "#EC4899"], "📜": [36, "#B45309"], "👧": [37, "#EC4899"], "📁": [38, "#F59E0B"], "🗓": [39, "#EF4444"], "🏠": [40, "#2563EB"], "🗂": [41, "#F59E0B"], "⏱": [42, "#0EA5E9"], "📑": [43, "#64748B"], "🎙": [44, "#EF4444"], "🏦": [45, "#0F766E"], "💼": [46, "#B45309"], "👩": [47, "#EC4899"], "🧩": [48, "#8B5CF6"], "🔍": [49, "#2563EB"], "📂": [50, "#F59E0B"], "🔒": [51, "#64748B"], "✏": [52, "#0EA5E9"], "💬": [53, "#0EA5E9"], "📤": [54, "#0EA5E9"], "🎧": [55, "#8B5CF6"], "🔎": [56, "#2563EB"], "🛍": [57, "#EC4899"], "📈": [58, "#16A34A"], "👤": [59, "#2563EB"], "🔤": [60, "#6366F1"], "📘": [61, "#2563EB"], "🚀": [62, "#F97316"], "🗺": [63, "#16A34A"], "💰": [64, "#EAB308"], "📦": [65, "#B45309"], "🕌": [66, "#0F766E"], "🧹": [67, "#14B8A6"], "⚙": [68, "#64748B"], "🔄": [69, "#0EA5E9"], "🏡": [70, "#16A34A"], "🌍": [71, "#0EA5E9"], "🌿": [72, "#16A34A"], "🤲": [73, "#14B8A6"], "💎": [74, "#06B6D4"], "✒": [75, "#334155"], "⚡": [76, "#EAB308"], "🎬": [77, "#EF4444"], "⭐": [78, "#EAB308"], "✋": [79, "#F59E0B"], "💾": [80, "#2563EB"], "💵": [81, "#16A34A"], "🦉": [82, "#8B5CF6"], "📿": [83, "#0F766E"], "🎼": [84, "#8B5CF6"], "🛋": [85, "#B45309"], "🏘": [86, "#6366F1"], "🧰": [87, "#EF4444"], "🌐": [88, "#0EA5E9"], "🧺": [89, "#F59E0B"], "📮": [90, "#EF4444"], "🧐": [91, "#6366F1"], "📧": [90, "#0EA5E9"], "🖋": [92, "#334155"], "🌱": [72, "#22C55E"], "🕯": [93, "#F59E0B"], "🌙": [94, "#6366F1"], "🔨": [95, "#78716C"], "💍": [96, "#EC4899"], "🛡": [97, "#16A34A"], "💞": [98, "#EC4899"], "🏋": [99, "#EF4444"], "📕": [100, "#EF4444"], "🧬": [101, "#14B8A6"], "🔓": [102, "#16A34A"], "🕘": [103, "#0EA5E9"], "📏": [104, "#F59E0B"], "📲": [105, "#2563EB"], "🩺": [106, "#06B6D4"], "📋": [107, "#64748B"], "📓": [108, "#334155"], "🚗": [109, "#EF4444"], "💧": [110, "#0EA5E9"], "🖨": [111, "#64748B"], "📱": [112, "#2563EB"], "📎": [113, "#64748B"], "📗": [100, "#16A34A"], "🕋": [66, "#0F766E"], "🤝": [114, "#F59E0B"], "🧑": [31, "#2563EB"], "💚": [115, "#16A34A"], "🌅": [116, "#F97316"], "👥": [117, "#2563EB"], "🕊": [118, "#0EA5E9"], "🌪": [119, "#64748B"], "🗃": [120, "#B45309"], "🐦": [121, "#0EA5E9"], "📸": [122, "#64748B"], "📰": [123, "#64748B"], "📻": [124, "#B45309"], "🔐": [125, "#64748B"], "🔬": [126, "#14B8A6"], "🙂": [127, "#EAB308"], "💭": [128, "#6366F1"], "✈": [129, "#0EA5E9"], "🎤": [130, "#EF4444"], "🏁": [131, "#334155"], "🏫": [132, "#8B5CF6"], "🛠": [133, "#64748B"], "📍": [134, "#EF4444"], "🛒": [135, "#22C55E"], "🧳": [136, "#0EA5E9"], "🔧": [137, "#78716C"], "🛟": [138, "#EF4444"], "🧮": [139, "#64748B"], "✂": [140, "#64748B"], "🗜": [141, "#64748B"], "🗣": [142, "#0EA5E9"], "🏺": [143, "#B45309"], "🗨": [144, "#0EA5E9"], "🌸": [145, "#EC4899"], "🔷": [146, "#2563EB"], "🔏": [147, "#64748B"], "☪": [66, "#0F766E"], "👶": [148, "#F59E0B"], "🧒": [149, "#F59E0B"], "🤱": [150, "#EC4899"], "💔": [151, "#EF4444"], "🫂": [152, "#EC4899"], "😌": [127, "#16A34A"], "😟": [153, "#F59E0B"], "😢": [153, "#0EA5E9"], "😡": [154, "#EF4444"], "🫶": [73, "#EC4899"], "🧘": [155, "#14B8A6"], "❤": [115, "#EF4444"], "🩹": [156, "#EF4444"], "🗝": [157, "#F59E0B"], "❗": [158, "#EF4444"], "🔥": [93, "#F97316"], "🔖": [159, "#EF4444"], "🕰": [160, "#B45309"], "☀": [161, "#F59E0B"], "🌇": [162, "#F97316"], "📒": [163, "#EAB308"], "🌳": [164, "#16A34A"], "🪶": [118, "#334155"], "🧲": [165, "#EF4444"], "😊": [127, "#EAB308"], "💪": [166, "#F97316"], "❌": [167, "#EF4444"], "🎠": [168, "#EC4899"], "🏆": [169, "#EAB308"], "🪞": [170, "#06B6D4"], "👀": [171, "#334155"], "⏸": [220, ""], "⏹": [216, ""], "🍽": [174, "#F97316"], "❄": [175, "#0EA5E9"], "⛰": [176, "#16A34A"], "✉": [90, "#0EA5E9"], "👛": [177, "#EC4899"], "📞": [178, "#16A34A"], "👦": [149, "#2563EB"], "🚘": [179, "#EF4444"], "👕": [180, "#EC4899"], "🏞": [176, "#16A34A"], "🔢": [181, "#6366F1"], "🎵": [182, "#8B5CF6"], "🔇": [183, "#64748B"], "🎞": [184, "#EF4444"], "⏩": [185, "#64748B"], "🟢": [186, "#16A34A"], "🟡": [186, "#EAB308"], "🔴": [186, "#EF4444"], "⚪": [186, "#94A3B8"], "💸": [187, "#16A34A"], "🧸": [188, "#F59E0B"], "🎁": [189, "#EC4899"], "🚿": [190, "#0EA5E9"], "⛽": [191, "#EF4444"], "🍔": [174, "#F97316"], "☕": [192, "#B45309"], "🏥": [193, "#EF4444"], "💊": [194, "#EF4444"], "🔋": [195, "#16A34A"], "👇": [196, "#F59E0B"], "🤍": [115, "#94A3B8"], "🧴": [197, "#06B6D4"], "🃏": [198, "#8B5CF6"], "🆕": [199, "#EC4899"], "👵": [37, "#B45309"], "👨‍👩‍👧": [117, "#2563EB"], "←": [200, ""], "↗": [201, ""], "↻": [202, ""], "↺": [203, ""], "↩": [204, ""], "↶": [205, ""], "★": [206, ""], "☆": [207, ""], "✎": [208, ""], "☰": [209, ""], "⬆": [210, ""], "↑": [211, ""], "➤": [212, ""], "⇅": [213, ""], "⇄": [214, ""], "↔": [214, ""], "⌄": [215, ""], "☐": [216, ""], "☑": [217, ""], "⚲": [218, ""], "✦": [219, ""], "≡": [209, ""], "▾": [215, ""], "▴": [221, ""], "⊖": [222, ""], "▦": [223, ""], "⋯": [224, ""], "⤡": [225, ""], "⤢": [225, ""], "⬇": [226, ""], "▶": [227, ""], "⧉": [228, ""], "ⓘ": [229, ""], "ℹ": [229, ""], "▤": [230, ""], "⤼": [231, ""], "▲": [232, ""], "▼": [233, ""], "✓": [234, ""], "✕": [235, ""], "✗": [236, ""], "➕": [237, ""]};
 /* 2.94: «▭ تحديد منطقة» مربع منقّط واضح بدل الرمز الصغير */
 SLR_E['▭']=[SLR_B.push('<path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="M3 7V6a3 3 0 0 1 3-3h1M17 3h1a3 3 0 0 1 3 3v1M21 17v1a3 3 0 0 1-3 3h-1M7 21H6a3 3 0 0 1-3-3v-1M11.2 3h1.6M11.2 21h1.6M3 11.2v1.6M21 11.2v1.6"/>')-1,''];
+/* 2.98: أيقونة قسم «الروحانية» (اختيار يحيى ج): قلب فيه نجمة ثمانية. النجمة ذهبية، وتأخذ لون التصميم في «تحرير» و«الكُنّاشة» */
+SLR_E['💠']=[SLR_B.push('<path fill="currentColor" opacity=".5" d="M12 21.6c-1.3 0-9.8-5.4-9.8-12.1C2.2 5.9 4.7 3.4 7.7 3.4c1.8 0 3.3.9 4.3 2.3 1-1.4 2.5-2.3 4.3-2.3 3 0 5.5 2.5 5.5 6.1 0 6.7-8.5 12.1-9.8 12.1Z"/><path style="fill:var(--sg,#F5B83D)" d="m12 6.7 1.5 2.1 2.6-.4-.4 2.6 2.1 1.5-2.1 1.5.4 2.6-2.6-.4L12 18.3l-1.5-2.1-2.6.4.4-2.6-2.1-1.5L8.3 11l-.4-2.6 2.6.4L12 6.7Z"/>')-1,'#14B8A6'];
+IC.spirit='<path fill="currentColor" opacity=".5" d="M12 21.6c-1.3 0-9.8-5.4-9.8-12.1C2.2 5.9 4.7 3.4 7.7 3.4c1.8 0 3.3.9 4.3 2.3 1-1.4 2.5-2.3 4.3-2.3 3 0 5.5 2.5 5.5 6.1 0 6.7-8.5 12.1-9.8 12.1Z"/><path fill="currentColor" d="m12 6.7 1.5 2.1 2.6-.4-.4 2.6 2.1 1.5-2.1 1.5.4 2.6-2.6-.4L12 18.3l-1.5-2.1-2.6.4.4-2.6-2.1-1.5L8.3 11l-.4-2.6 2.6.4L12 6.7Z"/>';
 const EMRX=new RegExp('('+Object.keys(SLR_E).sort((a,b)=>b.length-a.length).map(e=>e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
 const emSvg=e=>{const k=SLR_E[e];return k?`<span class="em" ${k[1]?`style="--ec:${k[1]}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${SLR_B[k[0]]}</svg><b class="emt">${e}</b></span>`:e};
 const EM_SKIP=new Set(['TEXTAREA','INPUT','SELECT','OPTION','SCRIPT','STYLE','TITLE','NOSCRIPT','SVG','CANVAS']);
@@ -4884,8 +4894,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='2.97';
+const APP_VER='2.98';
 const CHLOG=[
+['2.98','28 ديسمبر 2026','قسم «الروحانية» باسمه وأيقونته، وبطاقتا الصلاة والزاد قابلتان للطي',['«الجانب الروحي» صار اسمه «الروحانية» في القائمة وعنوان الصفحة والبطاقات، ولم يتغير شيء من بياناتك.','أيقونة جديدة للقسم: قلب فيه نجمة ثمانية ذهبية، بدل الهلال.','بطاقة أوقات الصلاة بلون بطاقة مواسم الخيرات، وتُطوى بالسهم فيبقى منها موعد الصلاة القادمة والوقت الباقي.','بطاقة «زاد اليوم» تُطوى كذلك، فيبقى منها زاد هذا الوقت، والضغط عليه يفتحه.','إصلاح: القائمة الجانبية في «تحرير» الليلي كانت فاتحة وكتابتها فاتحة، وصارت داكنة واضحة.']],
 ['2.97','28 ديسمبر 2026','أشهر السنة الهجرية كلها في «مواسم الخيرات»، وممارسة لكل يوم',['اكتملت الأشهر الاثنا عشر: لكل شهر أعماله وقرباته، وتنبيهاته وما لم يثبت فيه، وسبب تسميته، وفضله، وأحاديثه، وأهم أحداثه، ومع كل معلومة كتابها وصفحتها.','بطاقة «🗓 أشهر السنة» في صفحة مواسم الخيرات تفتح لك أي شهر متى شئت.','«🌱 ممارسة اليوم»: خطوة عملية قصيرة تتبدّل كل يوم بحسب الشهر، في لوحة الجانب الروحي وفي صفحة مواسم الخيرات. علّمها «فعلتها» أو اطلب غيرها.','في العشر الأواخر وعشر ذي الحجة وأيام عاشوراء تتقدّم الممارسات التي تخص تلك الأيام.']],
 ['2.96','28 ديسمبر 2026','«الجانب الروحي» قسم مستقل، ورفّ كتب لتزكية القلب',['«الجانب الروحي» قسم في القائمة ☰، بلوحة يوم فيها الصلاة القادمة وأذكار الوقت وقُرباتك، وخمسة أبواب: الأذكار والدعاء، والقرآن والختمة، وتزكية القلب، ومواسم الخيرات، وقُرباتي ومتابعتها.','«تزكية القلب»: 175 مقطعاً من 16 كتاباً ورسالة لابن القيم وابن تيمية وابن رجب وابن أبي الدنيا والغزالي والماوردي وابن الجوزي، تتصفحها بالكتاب أو بالموضوع، ومع كل مقطع كتابه وصفحته.','زر «💡 حوّلها إلى فائدة» ينقل المقطع إلى مكتبتك بتوثيقه. وإن ظلّلت جزءاً منه أُخذ وحده.','مقطع اليوم في «زاد اليوم» يتناوب على هذه الكتب كلها.','في «النمو الشخصي» بقيت بطاقة واحدة تلخّص الجانب الروحي وتفتحه، وقُرباتك ما زالت محسوبة في محاسبة اليوم.','يمكنك وضع القسم في الشريط السفلي من «تخصيص الشريط السفلي».']],
 ['2.95','28 ديسمبر 2026','صفحة أذكار الصباح والمساء والنوم، تتغير بوقتها',['خانة الأذكار صارت أول «زاد اليوم» وتتبع مواقيت الصلاة: أذكار الصباح من الفجر، ثم أذكار المساء، ثم أذكار النوم.','في البطاقة مختصر، والضغط عليه يفتح صفحة الأذكار كلها: بطاقة لكل ذكر بعدده وفضله ومصدره، وفيها «✓ تمت قراءته» أو «تجاوز».','تقرأ ما تيسّر ثم «اكتفيت بما قرأت»، فتُسجَّل في محاسبة اليوم.','الأذكار كاملة من «حصن المسلم» بترتيبه، ومعها أحكام الألباني وغيره، وعلامة ظاهرة على ما ضعّف الألباني حديثه.','ما تقرؤه من أذكار النوم بعد منتصف الليل يُحسب لليلته. وإشعارا الصباح والمساء يفتحان الأذكار نفسها.','خانة «تزكية القلب» بدل «من الوابل الصيب»: يوم من ابن القيم، ويوم من ابن تيمية، ويوم من ابن رجب، ومع كل مقطع كتابه وصفحته. وتبقى «ذكر ودعاء» خانة مستقلة.','خانات «زاد اليوم» الأربع تظهر كلها في صفّين دون سحب.','إصلاح: الشريط السفلي كان يرتفع إلى وسط الشاشة عند فتح نافذة كالمسبحة أو إغلاقها.','بطاقة «مواسم الخيرات» بلون مميز، وفيها زرّان: «أعمال وقربات» و«عن الشهر»، لرجب وشعبان، ومع كل معلومة كتابها وصفحتها.']],
@@ -6371,7 +6382,7 @@ const MENU=[
  ['الإدارة المالية',FIN_MAP.map(([v,e,n])=>['fn',v,e,n])],
  ['الدراسة الجامعية',UNI_MAP.map(([v,e,n])=>['uni',v,e,n])],
  ['التعلّم الذاتي',[['nav','learn','📊','لوحة التعلّم الذاتي'],['nav','review','🔁','مراجعة اليوم'],['ln','cards','🃏','البطاقات'],['ln','quiz','📝','الاختبار الذاتي'],['ln','case','⚖️','مختبر الحالات'],['ln','memo','📖','المحفوظات'],['ln','mast','📈','خريطة الإتقان'],['ln','lsci','🧠','تعلّم كيف تتعلّم']]],
-  ['النمو الشخصي',[['gr','','🌱','لوحة اليوم'],['gr','goals','🎯','الأهداف'],['gr','hab','🔁','العادات'],['gr','sp','📿','الجانب الروحي'],['gr','rev','🧭','المراجعة الأسبوعية'],['gr','jr','📓','اليوميات والامتنان']]],
+  ['النمو الشخصي',[['gr','','🌱','لوحة اليوم'],['gr','goals','🎯','الأهداف'],['gr','hab','🔁','العادات'],['gr','sp','📿','الروحانية'],['gr','rev','🧭','المراجعة الأسبوعية'],['gr','jr','📓','اليوميات والامتنان']]],
  ['المحتوى والنشر',[['st','cont','📊','لوحة المحتوى والنشر'],['act','pw_open','✍️','منشورات الأسبوع'],['act','st_open','📊','الإحصاءات']]],
  ['صناعة المعرفة',[['nav','studio','📊','لوحة صناعة المعرفة'],['st','auth','✒️','ركن التأليف'],['st','pdf','📑','أدوات PDF'],['st','media','🎧','الصوتيات والفيديو'],['st','files','🗂','ملفاتي'],['st','exp','📄','التصدير']]],
  ['أدوات سريعة',[['act','ask_open','💬','اسأل مكتبتك'],['act','cam_open','📷','التقاط من كتاب'],['act','dup_open','🧹','تنظيم المكتبة']]]];
@@ -11264,7 +11275,7 @@ Object.assign(A,{
  awt_lessons:()=>sheetAwLessons()});
 /* النمو الشخصي (v2.32): قسم رئيسي مستقل ببياناته في PREFS.grow
    الأجزاء: لوحة اليوم، والأهداف (WOOP وخطط «إذا… فسأفعل»)، والعادات (المرسى والعادة الصغيرة، نعم/تخطٍّ)،
-   والجانب الروحي (قُربات بجداولها، وخطة ختمة)، والمراجعة الأسبوعية ومحاسبة النفس، واليوميات والامتنان (رف «اليوميات والامتنان» المقفل).
+   والروحانية (قُربات بجداولها، وخطة ختمة)، والمراجعة الأسبوعية ومحاسبة النفس، واليوميات والامتنان (رف «اليوميات والامتنان» المقفل).
    الأساس العلمي في GR_EV، ويظهر مختصراً في كل جزء. */
 try{if(!IC.sprout){const m=String(emSvg('🌱')).match(/<svg[^>]*>([\s\S]*)<\/svg>/);if(m)IC.sprout=m[1]}}catch(e){}
 if(!IC.sprout)IC.sprout='<path d="M12 21v-8"/><path d="M12 13c0-4 3-7 8-7 0 5-3 8-8 7z"/><path d="M12 15c0-3-2.5-5.5-7-5.5 0 4 2.5 6 7 5.5z"/>';
@@ -11307,7 +11318,7 @@ const grBar=p=>`<div class="grbar" style="--p:${Math.round(Math.max(0,Math.min(1
 const grEv=k=>`<p class="grev">📚 ${esc(GR_EV[k])}</p>`;
 const GR_SECS=[['goals','🎯','الأهداف',()=>{const n=grSt().goals.filter(g=>g.st!=='done'&&g.st!=='drop').length;return n?n+' هدفاً قائماً':'هدف، وعائق، وخطة «إذا… فسأفعل»'}],
  ['hab','🔁','العادات',()=>{const n=grSt().habits.filter(h=>!h.arch).length;return n?n+' عادة':'المرسى والعادة الصغيرة'}],
- ['sp','📿','الجانب الروحي',()=>{const K=grKh();return grSt().sp.filter(x=>x.on).length+' من القُربات'+(K?' · الختمة '+K.pct+'%':'')}],
+ ['sp','📿','الروحانية',()=>{const K=grKh();return grSt().sp.filter(x=>x.on).length+' من القُربات'+(K?' · الختمة '+K.pct+'%':'')}],
  ['rev','🧭','المراجعة الأسبوعية',()=>{const r=grSt().revs[0];return r?'آخر مراجعة: '+ymdAr(new Date(r.d+'T12:00')):'ومحاسبة النفس'}],
  ['jr','📓','اليوميات والامتنان',()=>VAULT.open?grJrItems().length+' تدوينة':'🔒 مقفلة بالرمز']];
 
@@ -11327,7 +11338,7 @@ function grDash(){const G=grSt(),now=Date.now(),L=grLogR(grD()),P=grDayPct(now),
   ${P?`<small class="muted">أنجزتَ اليوم ${P.k} من ${P.n}</small>`:`<small class="muted">ابدأ باختيار قُرباتك وعاداتك.</small>`}
   <div class="grmood">${[['1','😞'],['2','😕'],['3','😐'],['4','🙂'],['5','😄']].map(([v,e])=>`<button class="${+L.m===+v?'on':''}" data-act="gr_mood" data-v="${v}" aria-label="مزاجي ${v}">${e}</button>`).join('')}</div></div>`;
  const rev=grRevDue()?`<button class="card grcta" data-act="gr_sec" data-p="rev"><b>🧭 حان وقت المراجعة الأسبوعية</b><small>خمس دقائق: ما تقدّم، وما تعثّر، ومحاسبة النفس، ونِعم الأسبوع.</small></button>`:'';
- const spC=`<div class="card"><div class="grct"><b>📿 الجانب الروحي اليوم</b><button class="grlnk" data-act="gr_sec" data-p="sp">الكل</button></div>${sp.length?sp.map(x=>grSpRow(x,L)).join(''):`<div class="spnote">اختر قُرباتك من «الجانب الروحي».</div>`}
+ const spC=`<div class="card"><div class="grct"><b>📿 الروحانية اليوم</b><button class="grlnk" data-act="gr_sec" data-p="sp">الكل</button></div>${sp.length?sp.map(x=>grSpRow(x,L)).join(''):`<div class="spnote">اختر قُرباتك من «الروحانية».</div>`}
   ${K?`<div class="grkh"><span>📖 الختمة: نصيب اليوم ${K.share} صفحة · قرأت ${K.today}</span><button class="btn g sm" data-act="gr_khlog">＋ سجّل صفحات</button></div>`:''}</div>`;
  const hbC=`<div class="card"><div class="grct"><b>🔁 عاداتي اليوم</b><button class="grlnk" data-act="gr_sec" data-p="hab">الكل</button></div>${hb.length?hb.map(h=>grHabRow(h,L)).join(''):`<button class="btn g w" data-act="gr_habnew">＋ أضف عادتك الأولى</button>`}</div>`;
  const glC=`<div class="card"><div class="grct"><b>🎯 أهدافي</b><button class="grlnk" data-act="gr_sec" data-p="goals">الكل</button></div>${goals.length?goals.map(grGoalMini).join(''):`<button class="btn g w" data-act="gr_goalnew">＋ أضف هدفاً</button>`}</div>`;
@@ -11353,7 +11364,7 @@ function grTiles(now){const G=grSt(),L=grLogR(grD()),V=G.vis||{},A1=G.goals.filt
  const T=[['vis','🧭','الرؤية والقيم',V.mission||V.vision?((V.values||[]).length+' قيم'):'ابدأ هنا',V.mission?'رسالتك مكتوبة':'اكتب رؤيتك ورسالتك',V.mission?100:V.vision?50:0],
   ['goals','🎯','الأهداف',A1.length?A1.length+' قائمة':'لا أهداف',A1.length?('متوسط التقدّم '+gp+'%'+(due?' · '+due+' للمتابعة':'')):'ابنِ أول هدف',gp],
   ['hab','🔁','العادات',hb.length?hd+' / '+hb.length:'—',best?'🔥 أطول سلسلة '+best:'اربطها بأهدافك',hb.length?hd*100/hb.length:0],
-  ['sp','📿','الجانب الروحي',sp.length?spd+' / '+sp.length:'—',K?'الختمة '+K.pct+'%':'قُرباتك اليوم',sp.length?spd*100/sp.length:0],
+  ['sp','📿','الروحانية',sp.length?spd+' / '+sp.length:'—',K?'الختمة '+K.pct+'%':'قُرباتك اليوم',sp.length?spd*100/sp.length:0],
   ['rev','🗓','المراجعة',r?ymdAr(new Date(r.d+'T12:00')):'لم تبدأ',grRevDue()?'حان وقتها':'محاسبة النفس كل أسبوع',r?100:0],
   ['jr','📓','اليوميات',VAULT.open?grJrItems().length+'':'🔒',VAULT.open?'تدوينة':'مقفلة بالرمز',0]];
  return `<div class="grtiles">${T.map(x=>`<button class="grtile" data-act="gr_sec" data-p="${x[0]}"><span class="grti">${x[1]}</span><small>${esc(x[2])}</small><b>${esc(String(x[3]))}</b><em>${esc(x[4])}</em><i class="grtb"><i style="width:${Math.round(x[5])}%"></i></i></button>`).join('')}</div>`}
@@ -11417,12 +11428,12 @@ function sheetHabit(id){const h=id?grSt().habits.find(x=>x.id===id):{sc:'d',days
  <button class="btn w" data-act="gr_habsave" data-id="${id||''}">✓ احفظ العادة</button>
  ${id?`<button class="btn g w" style="margin-top:8px" data-act="gr_habarch" data-id="${id}">📦 أرشفة العادة</button>`:''}`)}
 
-/* الجانب الروحي */
+/* الروحانية */
 function grSpToday(){const L=grLogR(grD());return `<div class="card"><b>اليوم</b>${grSpOn(Date.now()).map(x=>grSpRow(x,L)).join('')||'<div class="spnote">لا قُربات مجدولة اليوم.</div>'}</div>`}
 function grKhCard(){const G=grSt(),K=grKh();return `<div class="card"><div class="grct"><b>📖 خطة الختمة</b><button class="grlnk" data-act="gr_khset">${G.kh.on?'تعديل':'إعداد'}</button></div>
   ${K?`<div class="kv"><span>وصلتَ إلى الصفحة</span><span>${G.kh.cur} من ${GR_QP}</span></div>${grBar(K.pct)}<div class="kv"><span>نصيب اليوم حتى تختم في موعدك</span><span>${K.share} صفحة</span></div><div class="kv"><span>بقي</span><span>${K.left} صفحة في ${K.days} يوماً</span></div><button class="btn g w" data-act="gr_khlog">＋ سجّل ما قرأت</button>`:'<div class="spnote">حدّد صفحتك الحالية وموعد الختم، فيحسب لك نصيب كل يوم.</div>'}</div>`}
 function grSpWeek(){const G=grSt(),now=Date.now(),on=G.sp.filter(x=>x.on),wk=[...Array(7)].map((_,i)=>now-(6-i)*DAY);return `<div class="card"><b>آخر سبعة أيام</b>${on.map(x=>`<div class="grsw"><span>${x.ic} ${esc(x.t)}</span><span class="grdots">${wk.map(t=>{const Lg=G.log[grD(t)];const due=grDue(x,t),ok=Lg&&grSpDone(x,{s:Lg.s||{},h:{}});return `<span class="grdot ${!due?'off':ok?'ok':''}"></span>`}).join('')}</span></div>`).join('')}</div>`}
-/* 2.96: صفحة «الجانب الروحي» صارت قسماً مستقلاً في 19zf، وهذه احتياط للمسار القديم */
+/* 2.96: صفحة «الروحانية» صارت قسماً مستقلاً في 19zf، وهذه احتياط للمسار القديم */
 function grSp(){return grEv('sp')+grSpToday()+grKhCard()+grSpWeek()}
 function sheetSpSet(){const G=grSt();
  openSheet(`<div class="hd"><h2>📿 قُرباتي</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -11625,7 +11636,9 @@ function wirdBody(it,full){const long=!full&&it.x.length>520;
   :`<div class="wdx ${long?'cut':''}">${esc(it.x)}</div>${long?`<button type="button" class="lnk wdmore" data-act="wd_open" data-k="${it.k}">اقرأ المقطع كاملاً ›</button>`:''}<small class="wdr">${esc(it.r)}</small>`}`}
 function wirdCard(){const W=wirdCfg();if(!W.on)return '';wirdLoad();if(!WIRD.d){wirdLoad().then(d=>{if(d&&['grow','home','spr'].includes(S.tab))render()});return `<div class="card wird"><b>🌾 زاد اليوم</b><small class="muted">يُحمَّل…</small></div>`}
  S.wdAlt=S.wdAlt||{};const SL=wirdSL(),k=WIRD_PH[S.wdK]?SL[0][0]:S.wdK&&wirdS(S.wdK)?S.wdK:wirdNow(),st=!!WIRD_PH[k],it=st?null:wirdItem(k,Date.now(),S.wdAlt[k]),rd={};SL.forEach(s=>{rd[s[0]]=wdDone(s[0])});
- return `<div class="card wird"><div class="wdhd"><b>🌾 زاد اليوم</b><button class="ib" data-act="wd_cfg" aria-label="إعدادات زاد اليوم">${ic('gear')}</button></div>
+ const kn=wirdNow(),s0=wirdS(kn),i0=WIRD_PH[kn]?null:wirdItem(kn,Date.now(),S.wdAlt[kn]);
+ return `<div class="card wird" data-gf="1" data-sdfk="spr:wd" data-sdfd="1"><div class="wdhd"><b>🌾 زاد اليوم</b><button class="ib" data-act="wd_cfg" aria-label="إعدادات زاد اليوم">${ic('gear')}</button></div>
+ <button type="button" class="wdfk sdfkp" data-act="wd_open" data-k="${kn}"><span class="wdi">${s0[2]}</span><span class="wdfb"><small>${rd[kn]?'✓ قرأته':'الآن'} · ${esc(wirdT(kn))}</small><b>${esc(s0[3])}${i0?' · '+esc(i0.t):''}</b></span>${i0?'':`<span class="wdfn">${wdN(kn).r+wdN(kn).s} / ${wdN(kn).n}</span>`}</button>
  <div class="chips wdsl">${SL.map(s=>`<button type="button" class="chip ${s[0]===k?'on':''} ${rd[s[0]]?'done':''}" data-act="wd_k" data-k="${s[0]}" ${rd[s[0]]?'aria-label="'+esc(s[3])+'، قرأته"':''}><span class="wdi">${s[2]}${rd[s[0]]?`<i class="wdok" aria-hidden="true">${ic('check')}</i>`:''}</span>${esc(s[3])}<small>${rd[s[0]]?'قرأته · ':''}${esc(wirdT(s[0]))}</small></button>`).join('')}</div>
  ${st?wdSetBody(k)+'</div>':`<b class="wdt">${esc(it.t)}</b>${wirdBody(it,false)}${wirdTsRow(it)}
  <div class="row wdac"><button class="btn s" data-act="wd_read" data-k="${k}">${rd[k]?'✓ قرأته':'قرأته'}</button><button class="btn g" data-act="wd_pub" data-k="${k}">📣 للنشر</button><button class="btn g" data-act="wd_alt" data-k="${k}" aria-label="غيره">🔀</button><button class="btn g" data-act="wd_cp" data-k="${k}">📋</button></div></div>`}`}
@@ -11637,7 +11650,7 @@ function sheetWird(k){wirdLoad().then(()=>{if(!WIRD.d){toast('تعذّر تحم�
  <div class="row wdac"><button class="btn s" data-act="wd_read" data-k="${k}">${rd[k]?'✓ قرأته':'قرأته'}</button><button class="btn g" data-act="wd_pub" data-k="${k}">📣 أضفه للنشر</button><button class="btn g" data-act="wd_alt" data-k="${k}" data-sh="1">🔀 غيره</button><button class="btn g" data-act="wd_cp" data-k="${k}">📋 انسخ</button></div>`)})}
 function sheetWirdCfg(){const W=wirdCfg();
  openSheet(`<div class="hd"><h2>🌾 إعدادات زاد اليوم</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card"><label class="pchk"><input type="checkbox" id="wd_on" ${W.on?'checked':''}> اعرض زاد اليوم في الجانب الروحي والرئيسية</label>
+ <div class="card"><label class="pchk"><input type="checkbox" id="wd_on" ${W.on?'checked':''}> اعرض زاد اليوم في الروحانية والرئيسية</label>
  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="wd_push" ${W.push?'checked':''}> أرسل إشعاراً في كل وقت</label></div>
  <div class="card"><b>الأوقات</b><p class="spnote" style="margin:6px 0 0">خانة الأذكار تتغير وحدها بمواقيت الصلاة: أذكار الصباح من الفجر (${esc(wirdT('am'))}) حتى الظهر، ثم أذكار المساء ويبدأ وقتها من العصر (${esc(wirdT('pm'))})، ثم أذكار النوم من الوقت الذي تختاره حتى الفجر.</p>${[WIRD_PH.n,...WIRD_SL].map(s=>`<label class="l">${s[2]} ${esc(s[3])}</label><input id="wd_t_${s[0]}" type="time" class="f" value="${esc(wirdT(s[0]))}">`).join('')}</div>
  <p class="spnote">القيمة من «الأربعين النووية» مع فائدة سلوكية من صياغة التطبيق، و«تزكية القلب» مقاطع بالتناوب من «الوابل الصيب» لابن القيم، ومن «فصل في تزكية النفس» و«الكلم الطيب» لابن تيمية، ومن رسائل ابن رجب: «ذم قسوة القلب» و«الذل والانكسار» و«المحجة في سير الدلجة». و«ذكر ودعاء» من الصحيحين. وأذكار الصباح والمساء والنوم من «حصن المسلم» بترتيبه، ومع كل ذكر تخريجه والحكم عليه. تأتي القيمة والمقطع والذكر منوّعة لا بالترتيب، ولا يتكرر شيء حتى تمر المجموعة كلها، ويوم الجمعة يكون ذكر العصر الصلاة على النبي ﷺ. و«🔀 غيره» يعرض غيره في الحال. كلها منقولة من المكتبة الشاملة ومطابقة لنصها.</p>
@@ -11697,7 +11710,7 @@ function prayerCard(){const L=prLoc(),mk=prMethodKey(L),now=Date.now(),T=prTimes
  const five=PR_NAMES.filter(x=>x[0]!=='sunrise');let nx=five.find(x=>T[x[0]]>now);let nxT=nx?T[nx[0]]:prTimes(now+DAY,L.lat,L.lng,mk).fajr;if(!nx)nx=five[0];
  const left=Math.max(0,nxT-now),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4),hm=x=>new Date(x).toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'}),hs=x=>new Intl.DateTimeFormat('ar-AE',{hour:'numeric',minute:'2-digit'}).formatToParts(new Date(x)).filter(q=>q.type!=='dayPeriod').map(q=>q.value).join('').trim();
  clearTimeout(PR_TICK);PR_TICK=setTimeout(()=>{if(S.tab==='spr'&&!S.spSec&&!document.querySelector('#sheet.on'))render()},Math.min(60e3,left+1500));
- return `<div class="card prc"><div class="prhd"><div><b>🕌 أوقات الصلاة</b><small>${esc(L.name||'')}${L.auto?' · تقريبي':''}</small></div><button class="ib" data-act="pr_cfg" aria-label="موقع الصلاة">${ic('gear')}</button></div>
+ return `<div class="card mscard prc" data-gf="1" data-sdfk="spr:pr" data-sdfd="1"><div class="prhd"><div><b>🕌 أوقات الصلاة</b><small>${esc(L.name||'')}${L.auto?' · تقريبي':''}</small></div><button class="ib" data-act="pr_cfg" aria-label="موقع الصلاة">${ic('gear')}</button></div>
  <div class="prnx"><span>${nx[2]}</span><div><small>الصلاة القادمة</small><b>${nx[1]} · ${hm(nxT)}</b></div><div class="prleft">${left<60e3?'<b>الآن</b>':`<b>${hh?hh+' س ':''}${mm} د</b><small>متبقٍ</small>`}</div></div>
  <div class="prrow">${PR_NAMES.map(([k,n,e])=>{const past=T[k]<=now,done=G.pr[k];return k==='sunrise'?`<div class="pri sun"><small>${n}</small><b>${hs(T[k])}</b></div>`:`<button type="button" class="pri ${done?'on':''} ${past?'past':''} ${nx[0]===k&&T[k]>now?'nx':''}" data-act="pr_log" data-k="${k}"><small>${n}</small><b>${hs(T[k])}</b><i>${done?ic('check'):past?'○':''}</i></button>`}).join('')}</div>
  <small class="muted prft">انقر الصلاة بعد أدائها لتُسجَّل في محاسبة اليوم · ${esc(PR_M[mk].n)}</small></div>`}
@@ -12592,7 +12605,7 @@ function htCut(h,start){if(start<0)return null;let i=start,d=0;const re=/<(\/?)d
 const GRF_K='grFold';
 function grfGet(){try{return JSON.parse(localStorage.getItem(GRF_K)||'{}')}catch(e){return {}}}
 function grfKey(c){const k=[...c.classList].filter(x=>x!=='card'&&x!=='gfold').join('.');const t=(c.firstElementChild&&c.firstElementChild.textContent||'').replace(/[\d٠-٩%·\s]+/g,'').slice(0,14);return k+'|'+t}
-function grFoldApply(){if(!(S.tab==='grow'&&!S.grSec)&&!(S.tab==='spr'&&!S.spSec))return;const sec=[...document.querySelectorAll('.sec')].find(x=>/النمو الشخصي|الجانب الروحي/.test(x.textContent));if(!sec||!sec.parentElement)return;const F=grfGet();
+function grFoldApply(){if(!(S.tab==='grow'&&!S.grSec)&&!(S.tab==='spr'&&!S.spSec))return;const sec=[...document.querySelectorAll('.sec')].find(x=>/النمو الشخصي|الروحانية/.test(x.textContent));if(!sec||!sec.parentElement)return;const F=grfGet();
  [...sec.parentElement.children].forEach(c=>{if(!c.classList.contains('card')||c.tagName==='BUTTON'||c.dataset.gf||c.children.length<2)return;
   const k=grfKey(c);c.dataset.gf=k;const b=document.createElement('button');b.type='button';b.className='gfb';b.dataset.act='gr_fold';b.dataset.k=k;b.setAttribute('aria-label','اطوِ البطاقة أو وسّعها');c.insertBefore(b,c.firstChild);if(F[k])c.classList.add('gfold');b.setAttribute('aria-expanded',F[k]?'false':'true')})}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{grFoldApply()}catch(e){}return x}}
@@ -14017,7 +14030,7 @@ Object.assign(A,{
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ea_lock')A.ea_lock({},e.target)});
 /* 🌙 مواسم الخيرات (v2.74): مواسم الطاعات الواردة بعدّاد للأيام الباقية.
-   الأصل بطاقة في «الجانب الروحي»، وسطر تحت التاريخ في الرئيسية، وتنبيه قبل الموسم بثلاثة أيام وليلة دخوله.
+   الأصل بطاقة في «الروحانية»، وسطر تحت التاريخ في الرئيسية، وتنبيه قبل الموسم بثلاثة أيام وليلة دخوله.
    أثناء الموسم تُضاف طاعاته إلى «قُرباتك اليوم» وتختفي بعده.
    التاريخ بتقويم أم القرى، مع تعديل يوم قبل أو بعد إذا اختلف ثبوت الشهر في الإمارات.
    النصوص طوبقت بالمكتبة الشاملة (26 ديسمبر 2026). المناسبات التي لم يثبت تخصيصها بعبادة تُعرض تاريخاً فقط. */
@@ -14080,7 +14093,7 @@ function msState(t){const t0=msDay0(t),k=t0+':'+msOff();if(MS_ST&&MS_ST.k===k)re
 const msDayIdx=(o,t)=>Math.round((msDay0(t)-o.start)/DAY)+1;
 const msLogDone=(id,t)=>{const L=(grSt().log[grD(t)]||{}).s||{};return !!L[id]};
 function msCountDone(o,id,t){let n=0;for(let x=o.start;x<=Math.min(o.end,msDay0(t));x+=DAY)if(msLogDone(id,x))n++;return n}
-/* طاعات الموسم الجارية في اليوم t، بصيغة قُربات «الجانب الروحي» */
+/* طاعات الموسم الجارية في اليوم t، بصيغة قُربات «الروحانية» */
 function msDeeds(t){try{const st=msState(t),t0=msDay0(t),out=[];
  st.act.forEach(o=>{const hd=msH(t0).d;(o.s.deeds||[]).forEach(([id,ic,tt,a,b,once])=>{if(a&&(hd<a||hd>(b||a)))return;const kid='ms_'+o.s.id+'_'+id;
   if(once){for(let x=o.start;x<t0;x+=DAY)if(msLogDone(kid,x))return}
@@ -14094,7 +14107,7 @@ const msEvH=ev=>(ev||[]).map(([x,s])=>`<p class="msev"><span class="serif">${esc
 function msLine(){if(!msCfg().home)return '';const st=msState();const a=st.act[0];
  if(a){const di=msDayIdx(a),g=a.s.goal;const tx=g?`${a.s.sh}: صمتَ ${Math.min(g[1],msCountDone(a,'ms_'+a.s.id+'_'+g[0],Date.now()))} من ${g[1]}`:a.len>1?`اليوم ${di} من ${a.s.sh}`:`اليوم ${a.s.sh}`;return `<button class="hms" data-act="ms_go">${a.s.ic} ${tx}</button>`}
  const u=st.up[0];return u?`<button class="hms" data-act="ms_go">${u.s.ic} ${u.s.sh} ${msDaysTxt(u.days)}</button>`:''}
-/* البطاقة في «الجانب الروحي» */
+/* البطاقة في «الروحانية» */
 function msCard(){const st=msState(),a=st.act[0],L=grLogR(grD());let body='';
  if(a){const di=msDayIdx(a),dd=msDeeds(Date.now()),k=dd.filter(x=>L.s[x.id]).length,g=a.s.goal;
   const gn=g?msCountDone(a,'ms_'+a.s.id+'_'+g[0],Date.now()):0;
@@ -15503,7 +15516,7 @@ Object.assign(A,{
 {const v=vAuth;vAuth=function(){let h=v.apply(this,arguments);try{if(!AU.k)return h;const B=prjBooks(AU.k);const L=B.map(b=>{const n=rdItems(b).length;return `<button type="button" class="srow" data-act="rd_open" data-id="${b.id}"><div class="stx"><b>📖 ${esc(b.t)}</b><small>${esc(b.aut||'')}${n?' · '+n+' فائدة':''}</small></div></button>`}).join('');
   h+=`<div class="card prjbk"><div class="sec"><span>📚 كتب المشروع (${B.length})</span></div>${B.length?L:'<small class="muted">اربط كتاباً من صفحته في «قراءاتي» بزر «🔗 المشاريع ← ＋ اربط بمشروع»، فتدخل فوائده كلها مادة المشروع.</small>'}</div>`}catch(e){}return h}}
 try{HLP.rdbook.v=5;HLP.rdbook.steps.push(['ربطه بمشروع','في «🔗 المشاريع» اضغط «＋ اربط بمشروع» واختر مشروع التأليف، أو أنشئ مشروعاً جديداً. يبقى الكتاب في مكانه، وتدخل فوائده كلها مادة المشروع، الحالية والقادمة، ويظهر في صفحة المشروع.']);HLP.rdbook.hidden.push('على بطاقة كل فائدة من كتاب مربوط سطر «📖 عبر كتاب: عنوانه» تحت اسم المشروع، والنقر عليه يفتح صفحة الكتاب. ويُفك ربطها من صفحة الكتاب لا من البطاقة.')}catch(e){}
-/* الجانب الروحي (v2.96، اختيار يحيى أ في 28 ديسمبر 2026): قسم مستقل بلوحة يوم وخمسة أبواب.
+/* الروحانية (v2.96، اختيار يحيى أ في 28 ديسمبر 2026): قسم مستقل بلوحة يوم وخمسة أبواب.
    البيانات كما كانت في PREFS.grow (sp وkh وlog وwird)، فلم يُنقل شيء ولم يُحذف، وتبقى القُربات محسوبة في محاسبة اليوم.
    «تزكية القلب»: رفّ كتب من data/wird.json (wabil وkt، ووصف الكتب في bk، والموضوعات في tp)، وكل مقطع يتحوّل إلى فائدة. */
 const SPR=[['adh','📿','الأذكار والدعاء'],['qrn','📖','القرآن والختمة'],['qlb','🤍','تزكية القلب'],['mws','🌙','مواسم الخيرات'],['qrb','✅','قُرباتي ومتابعتها']];
@@ -15552,13 +15565,13 @@ function sprTile(k){const now=Date.now(),L=grLogR(grD());try{
  if(k==='mws'){const s=msState(),a=s.act[0],u=s.up[0];return a?[a.s.sh||a.s.n,a.len>1?`اليوم ${msDayIdx(a)} من ${a.len}`:'اليوم',100]:u?[msDaysTxt(u.days),u.s.sh||u.s.n,Math.max(4,(60-u.days)*100/60)]:['—','',0]}
  const O=grSpOn(now),n=O.filter(x=>grSpDone(x,L)).length;return [O.length?n+' / '+O.length:'—','قُرباتك اليوم',O.length?n*100/O.length:0]}catch(e){return ['—','',0]}}
 function sprDash(){const now=Date.now(),L=grLogR(grD()),O=grSpOn(now),K=grKh();
- return `<div class="sec sprs"><span>🕌 الجانب الروحي</span><small>${esc(grHijAr(now))}</small></div>${prayerCard()}<div class="grtiles sprt">${SPR.map(([k,e,n])=>{const t=sprTile(k);return `<button class="grtile" data-act="spr_sec" data-p="${k}"><span class="grti">${e}</span><small>${n}</small><b>${esc(String(t[0]))}</b><em>${esc(t[1])}</em><i class="grtb"><i style="width:${Math.round(Math.max(0,Math.min(100,t[2])))}%"></i></i></button>`}).join('')}</div>
+ return `<div class="sec sprs"><span>💠 الروحانية</span><small>${esc(grHijAr(now))}</small></div>${prayerCard()}<div class="grtiles sprt">${SPR.map(([k,e,n])=>{const t=sprTile(k);return `<button class="grtile" data-act="spr_sec" data-p="${k}"><span class="grti">${e}</span><small>${n}</small><b>${esc(String(t[0]))}</b><em>${esc(t[1])}</em><i class="grtb"><i style="width:${Math.round(Math.max(0,Math.min(100,t[2])))}%"></i></i></button>`}).join('')}</div>
  ${mmTipCard()}${friCard()}${wirdCard()}<div class="card"><div class="grct"><b>✅ قُرباتي اليوم</b><button class="grlnk" data-act="spr_sec" data-p="qrb">الكل</button></div>${O.length?O.map(x=>grSpRow(x,L)).join(''):'<div class="spnote">اختر قُرباتك من «قُرباتي ومتابعتها».</div>'}${K?`<div class="grkh"><span>📖 الختمة: نصيب اليوم ${K.share} صفحة · قرأت ${K.today}</span><button class="btn g sm" data-act="gr_khlog">＋ سجّل صفحات</button></div>`:''}</div>`}
 function vSpr(){grSt();msState();return ({adh:sprAdh,qrn:sprQrn,qlb:sprQlb,mws:sprMws,qrb:sprQrb}[S.spSec]||sprDash)()}
 /* ——— الربط: القائمة، والصفحات، والمسارات القديمة ——— */
-PAGES.spr=['moon','الروحي'];MENU_IC['الجانب الروحي']='🕌';
-{const i=MENU.findIndex(x=>x[0]==='النمو الشخصي');MENU.splice(i<0?MENU.length:i,0,['الجانب الروحي',[['sp','','🕌','لوحة اليوم'],...SPR.map(([k,e,n])=>['sp',k,e,n])]]);const g=MENU.find(x=>x[0]==='النمو الشخصي');if(g){const j=g[1].findIndex(x=>x[0]==='gr'&&x[1]==='sp');if(j>=0)g[1].splice(j,1)}}
-{const _s=sdTitle;sdTitle=function(T){return S.tab==='spr'?'الجانب الروحي':_s(T)}}
+PAGES.spr=['spirit','الروحانية'];MENU_IC['الروحانية']='💠';
+{const i=MENU.findIndex(x=>x[0]==='النمو الشخصي');MENU.splice(i<0?MENU.length:i,0,['الروحانية',[['sp','','💠','لوحة اليوم'],...SPR.map(([k,e,n])=>['sp',k,e,n])]]);const g=MENU.find(x=>x[0]==='النمو الشخصي');if(g){const j=g[1].findIndex(x=>x[0]==='gr'&&x[1]==='sp');if(j>=0)g[1].splice(j,1)}}
+{const _s=sdTitle;sdTitle=function(T){return S.tab==='spr'?'الروحانية':_s(T)}}
 {const _g=A.gr_sec;A.gr_sec=function(d){if(d&&d.p==='sp'){sprGo('');return}return _g.apply(this,arguments)}}
 {const _g=A.gr_go;A.gr_go=function(d){if(d&&d.v==='sp'){sprGo('');return}return _g.apply(this,arguments)}}
 {const _g=A.drw_go;A.drw_go=function(d){if(d&&(d.k==='sp'||(d.k==='gr'&&d.v==='sp'))){drwClose();sprGo(d.k==='sp'?d.v:'');return}return _g.apply(this,arguments)}}
@@ -15566,9 +15579,9 @@ PAGES.spr=['moon','الروحي'];MENU_IC['الجانب الروحي']='🕌';
 let SPR_IN=false;
 [['prayerCard',()=>prayerCard,f=>{prayerCard=f}],['wirdCard',()=>wirdCard,f=>{wirdCard=f}],['friCard',()=>friCard,f=>{friCard=f}]].forEach(([n,g,s])=>{const o=g();s(function(){return SPR_IN?'':o.apply(this,arguments)})});
 function sprGrowCard(){const now=Date.now(),L=grLogR(grD()),O=grSpOn(now),n=O.filter(x=>grSpDone(x,L)).length,p=wirdPhase(now),c=wdN(p);let nx='';try{const l=prLoc(),T=prTimes(now,l.lat,l.lng,prMethodKey(l)),x=PR_NAMES.find(q=>q[0]!=='sunrise'&&T[q[0]]>now);nx=x?x[1]+' '+new Date(T[x[0]]).toLocaleTimeString('ar-AE',{hour:'numeric',minute:'2-digit'}):'الفجر غداً'}catch(e){}
- return `<button type="button" class="card sprgc" data-act="spr_sec" data-p=""><span class="spai">🕌</span><span class="spat"><b>الجانب الروحي</b><small>${nx?'الصلاة القادمة: '+nx+' · ':''}القُربات ${n} من ${O.length}${c.n?' · '+wirdS(p)[3]+(wdDone(p)?' ✓':' '+(c.r+c.s)+' من '+c.n):''}</small>${grBar(O.length?n*100/O.length:0)}</span><span class="sech">${ic('chev')}</span></button>`}
+ return `<button type="button" class="card sprgc" data-act="spr_sec" data-p=""><span class="spai">💠</span><span class="spat"><b>الروحانية</b><small>${nx?'الصلاة القادمة: '+nx+' · ':''}القُربات ${n} من ${O.length}${c.n?' · '+wirdS(p)[3]+(wdDone(p)?' ✓':' '+(c.r+c.s)+' من '+c.n):''}</small>${grBar(O.length?n*100/O.length:0)}</span><span class="sech">${ic('chev')}</span></button>`}
 {const _g=vGrow;vGrow=function(){if(S.grSec==='sp'){S.grSec='';S.tab='spr';S.spSec='';document.body.dataset.tab='spr';chrome();return vSpr()}if(S.grSec)return _g.apply(this,arguments);let h;SPR_IN=true;try{h=_g.apply(this,arguments)}finally{SPR_IN=false}
- h=h.replace(/<button class="grtile" data-act="gr_sec" data-p="sp">[\s\S]*?<\/button>/,'');const w=htCut(h,h.indexOf('<div class="card"><div class="grct"><b>📿 الجانب الروحي اليوم'));const c=sprGrowCard();if(w)h=h.slice(0,w[0])+h.slice(w[1]);
+ h=h.replace(/<button class="grtile" data-act="gr_sec" data-p="sp">[\s\S]*?<\/button>/,'');const w=htCut(h,h.indexOf('<div class="card"><div class="grct"><b>📿 الروحانية اليوم'));const c=sprGrowCard();if(w)h=h.slice(0,w[0])+h.slice(w[1]);
  const m='<div class="sec">🌱 النمو الشخصي</div>',q=h.indexOf(m);return q>=0?h.slice(0,q+m.length)+c+h.slice(q+m.length):c+h}}
 {const _p=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(/^spr/.test(g)){sprGo(g.slice(4));return}return _p(u)}}
 /* تحويل النص إلى فائدة: إن ظُلّل جزء من المقطع أُخذ وحده */

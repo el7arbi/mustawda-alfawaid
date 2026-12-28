@@ -78,7 +78,7 @@ function htCut(h,start){if(start<0)return null;let i=start,d=0;const re=/<(\/?)d
 const GRF_K='grFold';
 function grfGet(){try{return JSON.parse(localStorage.getItem(GRF_K)||'{}')}catch(e){return {}}}
 function grfKey(c){const k=[...c.classList].filter(x=>x!=='card'&&x!=='gfold').join('.');const t=(c.firstElementChild&&c.firstElementChild.textContent||'').replace(/[\d٠-٩%·\s]+/g,'').slice(0,14);return k+'|'+t}
-function grFoldApply(){if(!(S.tab==='grow'&&!S.grSec)&&!(S.tab==='spr'&&!S.spSec))return;const sec=[...document.querySelectorAll('.sec')].find(x=>/النمو الشخصي|الجانب الروحي/.test(x.textContent));if(!sec||!sec.parentElement)return;const F=grfGet();
+function grFoldApply(){if(!(S.tab==='grow'&&!S.grSec)&&!(S.tab==='spr'&&!S.spSec))return;const sec=[...document.querySelectorAll('.sec')].find(x=>/النمو الشخصي|الروحانية/.test(x.textContent));if(!sec||!sec.parentElement)return;const F=grfGet();
  [...sec.parentElement.children].forEach(c=>{if(!c.classList.contains('card')||c.tagName==='BUTTON'||c.dataset.gf||c.children.length<2)return;
   const k=grfKey(c);c.dataset.gf=k;const b=document.createElement('button');b.type='button';b.className='gfb';b.dataset.act='gr_fold';b.dataset.k=k;b.setAttribute('aria-label','اطوِ البطاقة أو وسّعها');c.insertBefore(b,c.firstChild);if(F[k])c.classList.add('gfold');b.setAttribute('aria-expanded',F[k]?'false':'true')})}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{grFoldApply()}catch(e){}return x}}
