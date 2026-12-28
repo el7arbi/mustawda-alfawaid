@@ -468,7 +468,7 @@ function matches(i){
  if(S.subjF&&!subjOf(i).includes(S.subjF))return false;
  if(S.formF&&i.form!==S.formF)return false;
  if(S.topicF&&!(i.topic===S.topicF||i.topic.startsWith(S.topicF+' >')||i.topic.startsWith(S.topicF+'>')))return false;
- if(S.q){const n=norm([i.text,i.source,i.author,i.topic,i.tags,i.subj,i.form,i.field,i.notebook,i.type].join(' '));return norm(S.q).split(/\s+/).every(w=>n.includes(w))}
+ if(S.q){const n=norm([i.title,i.text,i.source,i.author,i.topic,i.tags,i.subj,i.form,i.field,i.notebook,i.type].join(' '));return norm(S.q).split(/\s+/).every(w=>n.includes(w))}
  return true}
 
 /* الوضع الليلي في «تحرير صحفي» (v2.42) */

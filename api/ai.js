@@ -1146,13 +1146,23 @@ const LPSUM_SYS = `أنت مساعد تعلّم ليحيى الحربي، باح
 تلخّص له محاضرة أو حلقة أو برنامجاً تعليمياً من مادته هو: نقاطه التي دوّنها، أو نص مفرّغ للمحاضرة إن وُجد.
 القواعد: لا تضف معلومة ليست في المادة، ولا تنسب إلى المحاضر ما لم يقله. وإن كانت المادة قليلة فقل ذلك ولخّص ما فيها.
 أعد JSON فقط: {"sum":"ملخص في فقرة أو فقرتين","pts":["أهم الأفكار، من 3 إلى 8، كل فكرة جملة"],"terms":[{"t":"مصطلح","d":"تعريفه كما في المادة"}],"q":["سؤال مراجعة","…"],"next":"ما يحسن الانتباه إليه في المحاضرة القادمة إن ظهر في المادة، أو فارغ"}`;
+/* جواب انقطع أو فيه علامة تنصيص غير سليمة: يُؤخذ منه ما اكتمل بدل أن يضيع كله */
+function lpSumParse(text) {
+  const t = String(text || ''), m = t.match(/\{[\s\S]*\}/); if (m) { try { return JSON.parse(m[0]); } catch (e) { } }
+  const U = x => { try { return JSON.parse('"' + x.replace(/\r?\n/g, '\\n').replace(/\t/g, ' ') + '"'); } catch (e) { return x.replace(/\\n/g, '\n').replace(/\\"/g, '"'); } };
+  const STR = '"((?:[^"\\\\]|\\\\[\\s\\S])*)"', L = k => { const i = t.search(new RegExp('"' + k + '"\\s*:\\s*\\[')); if (i < 0) return []; const s = t.slice(t.indexOf('[', i) + 1), e = s.search(/"\s*\]/); return [...(e < 0 ? s : s.slice(0, e + 1)).matchAll(new RegExp(STR, 'g'))].map(x => U(x[1])); };
+  const s = t.match(new RegExp('"sum"\\s*:\\s*' + STR)); if (s) return { sum: U(s[1]), pts: L('pts'), q: L('q') };
+  return /[{}]/.test(t) ? {} : { sum: t.trim() };
+}
 async function lpsum(key, p) {
   const S = (v, n) => String(v == null ? '' : v).slice(0, n);
   const pts = (Array.isArray(p.pts) ? p.pts : []).slice(0, 120).map(x => '- ' + S(x, 600)).join('\n');
   const content = `البرنامج: ${S(p.prog, 200)}\nالتخصص: ${S(p.sh, 40)}\n${p.ep ? 'المحاضرة: ' + S(p.ep, 200) + '\n' : 'المطلوب: ملخص البرنامج كله\n'}\nنقاط يحيى:\n${pts || '(لا نقاط)'}\n\n${p.tx ? 'النص المفرّغ:\n' + S(p.tx, 60000) : ''}`;
-  const { text } = await claudeOnce(key, MAIN, LPSUM_SYS, content, 2200);
-  let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
+  const { text } = await claudeOnce(key, MAIN, LPSUM_SYS, content, 8000);
+  const j = lpSumParse(text);
   const A = (v, n, k) => (Array.isArray(v) ? v : []).slice(0, n).map(x => S(x, k)).filter(Boolean);
+  /* لا يُعاد ملخص فارغ أبداً: كان يُحفظ بعنوانه وحده (28 ديسمبر) */
+  if (!S(j.sum, 9).trim() && !A(j.pts, 10, 400).length) return { status: 502, body: { error: 'لم يصل الملخص كاملاً، أعد المحاولة' } };
   return { status: 200, body: { sum: S(j.sum, 2400), pts: A(j.pts, 10, 400), terms: (Array.isArray(j.terms) ? j.terms : []).slice(0, 10).map(x => ({ t: S(x && x.t, 80), d: S(x && x.d, 300) })).filter(x => x.t), q: A(j.q, 6, 300), next: S(j.next, 300) } };
 }
 

@@ -297,7 +297,7 @@ function tpfRow(){if(!S.fieldF||!S.nbF||!S.topicF||(S.fieldF===VAULT_LIB&&VAULT_
 function libFrom(){if(S.tab!=='lib')S.from={t:S.tab,y:window.scrollY}}
 function libBack(){
  const F=S.from,T={home:'الرئيسية',map:'المكتبات',studio:'الاستوديو',learn:'التعلّم',review:'المراجعة',cal:'التقويم'};
- let t='';if(S.inbox)t=F&&T[F.t]?'رجوع إلى '+T[F.t]:'كل الفوائد';else if(S.sciShow)t='كل الفوائد';else if(S.nbF&&S.topicF)t='رجوع إلى '+S.nbF;else if(F&&T[F.t])t='رجوع إلى '+T[F.t];else if(S.nbF)t='رجوع إلى '+S.fieldF;else if(S.fieldF||S.topicF)t='كل الفوائد';
+ let t='';if(S.inbox)t=F&&T[F.t]?'رجوع إلى '+T[F.t]:'كل الفوائد';else if(S.sciShow)t='كل الفوائد';else if(S.nbF&&S.topicF&&!(F&&F.tp===S.topicF))t='رجوع إلى '+S.nbF;else if(F&&T[F.t])t='رجوع إلى '+T[F.t];else if(S.nbF)t='رجوع إلى '+S.fieldF;else if(S.fieldF||S.topicF)t='كل الفوائد';
  return t?`<button class="lbk" data-act="lib_back"><span class="lbi">${ic('chev')}</span>${esc(t)}</button>`:'';
 }
 /* ---------- طرق العرض والإضافة من داخل المكان (v1.92) ---------- */

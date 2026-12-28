@@ -22,7 +22,7 @@ const LP_ORD=[['last','الأحدث'],['imp','الأهم'],['rate','الأعلى
 function lpOrdFn(a,b){const o=PREFS.lpOrd||'last',la=x=>((x.lp.last||{}).t||x.created);if(o==='imp')return lpImp(b)-lpImp(a)||la(b)-la(a);if(o==='rate')return (+b.lp.rate||0)-(+a.lp.rate||0)||la(b)-la(a);return la(b)-la(a)}
 function lpOrdChips(){const o=PREFS.lpOrd||'last';return `<div class="lpchips lpord"><small class="muted">رتّب:</small>${LP_ORD.map(([k,n])=>`<button class="chip ${o===k?'on':''}" data-act="lp_ord" data-v="${k}">${n}</button>`).join('')}</div>`}
 /* صف الأهمية والتقييم في صفحة البرنامج */
-function lpMetaRow(p){const L=p.lp,i=lpImp(p),live=L.kind==='live';
+function lpMetaRow(p){const L=p.lp,i=lpImp(p),live=L.kind==='live'||lpFin(p);/* الأهمية والتذكير للبرامج الجارية وحدها */
  return `<div class="lpmeta"><div class="lpmr"><span class="muted">التقييم</span>${lpStars(L.rate,'lp_rate',`data-id="${p.id}"`)}</div>
  ${live?'':`<div class="lpmr"><span class="muted">الأهمية</span><span class="lpchips">${[3,2,1].map(k=>`<button class="chip ${i===k?'on':''}" data-act="lp_imp" data-id="${p.id}" data-v="${k}">${LP_IMP[k][0]} ${LP_IMP[k][1]}</button>`).join('')}</span></div>
  <button class="lnk lpmute" data-act="lp_mute" data-id="${p.id}">${L.mute?'🔕 لا يذكّرك به التطبيق · فعّل التذكير':'🔔 يذكّرك به بعد '+(LP_IMP[i][2]===7?'أسبوع':LP_IMP[i][2]===2?'يومين':LP_IMP[i][2]+' أيام')+' بلا تقدّم · أوقفه'}</button>`}</div>`}

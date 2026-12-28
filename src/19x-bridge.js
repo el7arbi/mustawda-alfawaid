@@ -6,7 +6,7 @@ const LH_RX={rev:/مراجع|استذكار|تذكّر|تذكر|بطاق|أنك�
 function lhHab(k){try{const G=grSt(),id=((G.cfg||{}).lhab||{})[k];if(id==='none')return null;const rd=typeof rdHab==='function'?rdHab():null;return (id&&G.habits.find(h=>h.id===id&&!h.arch))||G.habits.find(h=>!h.arch&&(!rd||h.id!==rd.id)&&LH_RX[k].test(h.t||''))||null}catch(e){return null}}
 function lhToday(){const T=sod(),o={rd:0,rv:0,ep:0,wd:0,rvLeft:0};try{o.rd=rdDays()[rdDay()]||0}catch(e){}try{o.rv=srsStats().today}catch(e){}try{o.rvLeft=rvuParts().n}catch(e){}
  try{lpProgs().forEach(p=>lpEps(p).forEach(e=>{if(e.st==='done'&&+e.dt>=T)o.ep++}))}catch(e){}try{o.wd=auLogSum(T,T+DAY).w}catch(e){}return o}
-const lpComplete=p=>{const E=lpEps(p);return E.length>0&&lpDone(p)>=E.length};
+const lpComplete=p=>lpFin(p);
 /* المزامنة: تُسجَّل العادتان، وتُضاف خطوة «أكملت» إلى هدف البرنامج */
 function lhSync(){try{if(!PREFS.grow)return;const G=grSt(),now=Date.now(),on=new Set(grHabOn(now).map(h=>h.id)),L=grLog(grD()),T=lhToday();let ch=false;
   const mark=(k,ok)=>{const h=lhHab(k);if(h&&ok&&on.has(h.id)&&L.h[h.id]!==1&&L.h[h.id]!==-1){L.h[h.id]=1;ch=true}};
