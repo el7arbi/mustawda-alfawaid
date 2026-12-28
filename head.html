@@ -1873,6 +1873,15 @@ html[data-skin=ed] .mmit{border-radius:0}
 .mmit.tp{border-inline-start:4px solid #2F9E72}.mmft{gap:8px;margin-top:12px;flex-wrap:nowrap!important}.mmft .btn{flex:1 1 0;min-width:0;padding:10px 6px;font-size:14px;white-space:nowrap}
 .mmtp{border-inline-start:4px solid #2F9E72!important}.mmtp h3{font-size:17px;margin:8px 0 2px}.mmtp p{margin:0 0 6px;line-height:1.9}.mmtp>small{display:block;color:var(--muted);font-size:12px;line-height:1.75}.mmtb{gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}.mmtb .btn{padding:9px 16px;font-size:14px}.mmtb>span{font-size:12.5px;color:var(--muted)}.mmtp.dn h3::before{content:'✓ ';color:#2F9E72}
 html[data-skin=ed],html[data-skin=ink]{--sg:currentColor}
+/* 2.99: لون البطاقة المميزة يتبع المظهر (طلب يحيى): الكوكبة كحلية، والكناشة رقّ، وتحرير من أحمره وأسوده، والكلاسيكي من لونه المختار */
+html[data-skin=ed] .mscard{--msg:#C8102E;--msk:#1C1C1C;background:linear-gradient(155deg,color-mix(in srgb,#C8102E 11%,#fff),color-mix(in srgb,#C8102E 4%,#fff) 60%,#F4F4F2)!important;border-color:color-mix(in srgb,#C8102E 38%,transparent)!important;border-top:3px solid #C8102E!important}
+html[data-skin=ed][data-edn] .mscard{--msg:#FF4D5E;--msk:#F5F5F3;background:linear-gradient(155deg,#3A1A1F,#241719 60%,#1A1A1A)!important;border-color:#5A2A31!important;border-top:3px solid #FF4D5E!important}
+html[data-skin=classic] .mscard{--msg:var(--primary);--msk:color-mix(in srgb,var(--primary) 78%,var(--ink));background:linear-gradient(155deg,color-mix(in srgb,var(--primary) 18%,var(--surface)),color-mix(in srgb,var(--primary) 7%,var(--surface)) 62%,color-mix(in srgb,var(--primary) 12%,var(--surface)))!important;border-color:color-mix(in srgb,var(--primary) 36%,transparent)!important}
+html[data-skin=ed][data-edn] .cd.sl small{color:#3A3A38!important}
+/* 2.99: البطاقة الأساسية في كل صفحة: ألوان ما بداخلها على خلفية الكوكبة */
+html[data-skin=cosmos] .mscard.ftc,html[data-skin=cosmos][data-tod] .mscard.ftc{--surface:rgba(255,255,255,.08);--surface2:rgba(255,255,255,.06);--card:rgba(255,255,255,.08);--bg:#161736;--soft:rgba(125,211,252,.16);--primary-ink:#04101C}
+html[data-skin=cosmos][data-tod] .mscard.ftc .lnk,html[data-skin=cosmos][data-tod] .mscard.ftc a{color:#9FD8F7!important}
+html[data-skin=cosmos] .mscard.ftc .em{color:color-mix(in srgb,var(--ec,currentColor) 66%,#fff)}
 /* 2.98: بطاقة الصلاة بلون مواسم الخيرات، وتُطوى مع «زاد اليوم» ويبقى الأهم ظاهراً */
 .sdfsum:empty{display:none!important}.card.prc.sdfold>.prnx.prnx.prnx.prnx{display:flex!important;margin-bottom:0}.card.prc.sdfold .prhd small,.card.prc.sdfold .prhd .ib,.card.wird.sdfold .wdhd .ib{display:none}
 .card.prc .prhd,.card.wird[data-sdfk] .wdhd{padding-left:44px!important;min-height:36px}.card.prc>.sdfbt,.card.wird>.sdfbt{top:20px;left:14px;width:34px;height:34px}.card.sdfold.prc>.sdfbt,.card.sdfold.wird>.sdfbt{top:14px}
