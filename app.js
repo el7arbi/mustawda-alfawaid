@@ -2665,8 +2665,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.08';
+const APP_VER='3.09';
 const CHLOG=[
+['3.09','29 ديسمبر 2026','لوحة النمو الشخصي مرتبة بالأولوية',['بطاقة اليوم أولاً، ثم ما ينتظر قرارك، ثم أعمال اليوم، ثم أهدافك ومشاريعك، ثم أقسام النمو، ثم النصيحة.','بطاقة «الروحانية» خرجت من الصفحة لأن لها قسماً مستقلاً، وعدد القُربات باقٍ داخل بطاقة اليوم.','البطاقات الفارغة صارت بطاقة واحدة: ابدأ بخطوة واحدة.']],
 ['3.08','29 ديسمبر 2026','منجزات مشاريعك في النمو الشخصي',['🏆 بطاقة «منجزات مشاريعي» في لوحة النمو الشخصي: المهام التي أنجزتها في كل مشروع بتاريخها، والمس أي منجز لفتحه.','«قد يكون ملف كتابك» صار يطابق كلمات العنوان كاملة، فلا يقترح كتاباً آخر ولا ملفاً فارغاً.']],
 ['3.07','28 ديسمبر 2026','مخططات داخل الفوائد، وتسجيل الصلوات مع دخول وقتها',['📊 الفائدة تحمل مخططاً توضيحياً يُرسم بألوان المظهر، ويظهر في أعلاها، وبعد كشف الجواب في بطاقات المراجعة.','🕌 كل صلاة تُسجَّل وحدها عند دخول وقتها، ويُستدرك ما فات تسجيله حين لا تفتح التطبيق. المس الصلاة لإلغاء تسجيلها. ويُطفأ من ترس بطاقة الصلاة.','«🧹 نسخ الكتب المكررة» يعرض الكتب والأبحاث وحدها، ويترك ملفات العمل، وكل مجلد في اسمه «لا تُحذف».','سجلات النقل والحذف في مجلد التطبيق، لا في واجهة المكتبة. ويقبل التطبيق أن تكون الأقسام في واجهة المكتبة مباشرة.']],
 ['3.06','28 ديسمبر 2026','نسخة واحدة لكل كتاب، واختصار مكان نسخ المشاريع',['«🧹 نسخ الكتب المكررة»: ما يُحذف من مجلد مشروع أو دراسة يحل محله اختصار يفتح النسخة الباقية. والنسخ السائبة تُحذف وحدها.','الدورات بملفاتها ونسخة ملفات التطبيق لا تُمس.','قبل الحذف يُحفظ سجل في مكتبتك بما حُذف ومكانه، والمحذوف يبقى في سلة درايف 30 يوماً.']],
@@ -13448,7 +13449,7 @@ A.ms_go=()=>sprGo('mws');A.gr_day=()=>{if(isFri())sheetFri();else sprGo('qrb')};
 /* بعد حفظ الفائدة تُحدَّث علامة المقطع */
 {const _c=closeSheet;closeSheet=function(){const was=$('#sheet')&&$('#sheet').classList.contains('on'),r=_c.apply(this,arguments);if(was&&S.tab==='spr'&&S.spSec==='qlb')setTimeout(()=>{document.querySelectorAll('.qlit[data-q]').forEach(e=>{const x=qlbAll().find(q=>q.id===e.dataset.q),b=e.querySelector('[data-act=ql_fw]');if(x&&b)b.textContent=qlbFw(x)?'✓ في فوائدك':'💡 حوّلها إلى فائدة'})},350);return r}}
 /* 2.99: لون «مواسم الخيرات» لون البطاقة الأساسية في كل صفحة من الأقسام، بطاقة واحدة في الصفحة، ما عدا الرئيسية (طلب يحيى 28 ديسمبر 2026) */
-const FTC_SEL=['.sdhero','.rdhero','.lpres','.rvu','.srsst','.uhero','.fsalc','.fsal','.fnaccw','.plhero','.gshero','.gshab','.cmrep','.grcta.plent','.aucoach','.spad.now','.qltd','.cvg','.ibc'];
+const FTC_SEL=['.sdhero','.rdhero','.lpres','.rvu','.srsst','.uhero','.fsalc','.fsal','.fnaccw','.plhero','.gshero','.gshab','.grhero','.cmrep','.grcta.plent','.aucoach','.spad.now','.qltd','.cvg','.ibc'];
 function ftcApply(){if(S.tab==='home')return;const box=$('#app');if(!box||box.querySelector('.card.mscard'))return;
  let c=null;for(const s of FTC_SEL){c=[...box.querySelectorAll('.card'+s)].find(x=>!x.parentElement.closest('.card'));if(c)break}
  if(!c&&S.tab==='spr'&&(S.spSec==='qrn'||S.spSec==='qrb'))c=box.querySelector('.card');
@@ -14227,3 +14228,30 @@ function pdCard(){const P=pdList();if(!P.length)return '';const now=Date.now(),w
  ${P.map((p,k)=>`<details class="pdp" ${k?'':'open'}><summary><b>${esc(p.n)}</b><span>${pdN(p.L.length)}</span></summary>${p.L.slice(0,S.pdAll===p.n?200:4).map(i=>`<button type="button" class="pdr" data-act="open" data-id="${esc(i.id)}"><i>✓</i><span>${esc(pdT(i,p.n))}</span><small>${esc(pdDay(i.task.doneAt))}</small></button>`).join('')}${p.L.length>4&&S.pdAll!==p.n?`<button type="button" class="lnk pdm" data-act="pd_all" data-n="${esc(p.n)}">عرض الكل (${p.L.length})</button>`:''}</details>`).join('')}</div>`}
 {const _d=grDash;grDash=function(){const h=_d();let c='';try{c=pdCard()}catch(e){}if(!c)return h;const i=h.indexOf('<div class="card"><div class="grct"><b>🎯 أهدافي</b>');return i<0?h+c:h.slice(0,i)+c+h.slice(i)}}
 Object.assign(A,{pd_all:d=>{S.pdAll=d.n;render()}});
+/* ——— ترتيب لوحة النمو الشخصي بحسب الأولوية (طلب يحيى 29 ديسمبر 2026) ———
+   اليوم أولاً، ثم ما يحتاج قراراً، ثم أعمال اليوم، ثم الأهداف والمشاريع، ثم المسيرة والأقسام، ثم النصيحة.
+   بطاقة «الروحانية» لا تظهر هنا لأن لها قسماً مستقلاً، والقُربات باقية في نسبة اليوم فيُذكر عددها داخل بطاقة اليوم.
+   يعمل بعد كل من يضيف بطاقة إلى اللوحة، وأي بطاقة لا يعرفها يضعها في «أقسام النمو ومسيرتي» فلا تضيع. */
+const goHas=(e,t)=>{const b=e.querySelector('.grct b');return !!b&&b.textContent.includes(t)};
+const GO_G=[
+ ['now','',e=>e.matches('.plwarn,.cmcare,.cmnudge,.cmonb,.plent')||(e.matches('.grcta')&&e.dataset.p==='rev')],
+ ['day','أعمال اليوم',e=>e.matches('.cmt3,.lhc')||goHas(e,'عاداتي اليوم')||goHas(e,'صباحك')||goHas(e,'خاتمة يومك')],
+ ['aim','أهدافي ومشاريعي',e=>e.matches('.pdcd,.gsdash')||goHas(e,'أهدافي')],
+ ['way','أقسام النمو ومسيرتي',()=>true]];
+function goOrder(h){const T=document.createElement('template');T.innerHTML=h;const R=T.content,K=[...R.children],out=[];
+ const take=f=>{const i=K.findIndex(f);return i<0?null:K.splice(i,1)[0]};
+ take(e=>e.matches('.sec')&&e.textContent.includes('النمو الشخصي'));take(e=>e.matches('.sprgc'));
+ const hero=take(e=>e.matches('.grhero')),tip=take(e=>e.matches('.sdtip')),L=[];for(let e;e=take(x=>x.matches('.cmsimp'));)L.push(e);
+ if(hero){const now=Date.now(),sp=grSpOn(now),lg=grLogR(grD());if(sp.length){const a=document.createElement('button');a.type='button';a.className='gospl';a.dataset.act='gr_sec';a.dataset.p='sp';a.textContent=`منها القُربات ${sp.filter(x=>grSpDone(x,lg)).length} من ${sp.length} ›`;const s=hero.querySelector('small.muted');if(s)s.append(' · ',a)}}
+ const G={now:[],day:[],aim:[],way:[]};K.forEach(e=>G[GO_G.find(g=>g[2](e))[0]].push(e));
+ /* بلا عادة ولا هدف: بطاقتان فارغتان تصيران بطاقة واحدة بزرين */
+ const st=grSt(),eh=G.day.findIndex(e=>goHas(e,'عاداتي اليوم')),eg=G.aim.findIndex(e=>goHas(e,'أهدافي'));
+ if(!st.habits.length&&!st.goals.length&&eh>=0&&eg>=0){G.day.splice(eh,1);G.aim.splice(eg,1);const d=document.createElement('div');d.className='card goadd';d.innerHTML='<div class="grct"><b>🌱 ابدأ بخطوة واحدة</b></div><div class="row"><button class="btn g" data-act="gr_habnew">＋ عادة</button><button class="btn g" data-act="gr_goalnew">＋ هدف</button></div>';G.day.unshift(d)}
+ const rank=(A,f)=>A.sort((a,b)=>f(a)-f(b));
+ rank(G.now,e=>e.matches('.cmcare')?0:e.matches('.plwarn')?1:e.matches('.grcta:not(.plent)')?2:e.matches('.cmnudge')?3:e.matches('.cmonb')?4:5);
+ rank(G.day,e=>e.matches('.cmt3')?0:e.matches('.goadd')||goHas(e,'عاداتي اليوم')?1:e.matches('.lhc')?3:2);
+ rank(G.aim,e=>goHas(e,'أهدافي')?0:e.matches('.pdcd')?1:2);
+ rank(G.way,e=>e.matches('.grtiles')?0:e.matches('.grpath')?1:2);
+ if(hero)out.push(hero);GO_G.forEach(([k,t])=>{if(!G[k].length)return;if(t){const s=document.createElement('div');s.className='sec gosec';s.textContent=t;out.push(s)}out.push(...G[k])});
+ if(tip)out.push(tip);out.push(...L);const W=document.createElement('div');W.append(...out);return W.innerHTML}
+{const _g=vGrow;vGrow=function(){const h=_g.apply(this,arguments);if(S.grSec||S.tab==='spr'||!String(h).includes('grhero'))return h;try{return goOrder(h)}catch(e){return h}}}
