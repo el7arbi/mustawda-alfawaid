@@ -38,7 +38,7 @@ function sheetFinPay(){const P=finPayL(),F=finSet(),C=F.cur,amt=o=>o.cur&&o.cur!
 
 /* الالتزام التلقائي: يمضي موعده وحده، ويُربط بخصم البنك إن وُجد، وتُحذف الحركة المؤقتة إن ظهر الخصم الحقيقي بعدها */
 async function finAutoRun(){if(FIN.autoRun)return;FIN.autoRun=1;const t0=new Date().setHours(0,0,0,0),now=Date.now();let ch=0;
- const near=(y,v,t,w)=>y.kind==='out'&&y.src!=='ob'&&!(y.meta&&y.meta.ob)&&Math.abs(y.amount-v)<=Math.max(1,v*.01)&&Math.abs(y.ts-t)<=w;
+ const near=(y,v,t,w)=>y.kind==='out'&&y.src!=='ob'&&!(y.meta&&y.meta.ob)&&Math.abs(finTxA(y)-v)<=Math.max(1,v*.01)&&Math.abs(y.ts-t)<=w;
  try{for(const t of FIN.tx.filter(x=>x.meta&&x.meta.autob&&now-x.ts<25*DAY)){const m=FIN.tx.find(y=>near(y,t.amount,t.ts,7*DAY));if(!m)continue;
    if(await finDel('fin_tx',t.id)){FIN.tx=FIN.tx.filter(x=>x!==t);m.meta={...(m.meta||{}),ob:t.meta.ob};await finPut('fin_tx',m);ch++}}
   for(const o of FIN.ob.filter(o=>finDated(o)&&finObAuto(o)&&o.due<t0)){let g=0;

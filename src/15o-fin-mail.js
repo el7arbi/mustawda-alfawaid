@@ -5,7 +5,7 @@
 const FM_ST={new:['⏳','لم تُقرأ بعد'],parsed:['📖','قُرئت'],saved:['✅','حُفظت حركة'],dup:['🔗','مطابقة لحركة مسجلة'],review:['📥','للمراجعة'],notfin:['📭','ليست حركة مالية'],bill:['⚠️','مشكلة في الدفع'],ignored:['🙈','تجاهلتها'],error:['❌','تعذّرت قراءتها']};
 const FM={rows:[],busy:0};
 const fmUpd=(id,p)=>sb.from('fin_mail').update(Object.assign({handled:new Date().toISOString()},p)).eq('id',id).then(()=>{const r=FM.rows.find(x=>x.id===id);if(r)Object.assign(r,p)}).catch(()=>{});
-function fmTxMatch(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.filter(x=>x.kind===it.kind&&Math.abs(x.amount-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5&&!(x.meta&&x.meta.mail)).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0]||null}
+function fmTxMatch(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.filter(x=>x.kind===it.kind&&Math.abs(finTxA(x)-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5&&!(x.meta&&x.meta.mail)).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0]||null}
 function fmKnown(nm){const F=finSet(),k=finKeyOf({note:nm});if(!k)return '';const lr=(F.learn||{})[k];if(lr)return lr;const x=FIN.tx.find(t=>t.kind==='out'&&finKeyOf(t)===k&&t.cat!=='أخرى');return x?x.cat:''}
 async function fmHandle(row){const items=(row.items||[]).filter(it=>+it.amount>0);if(!items.length){await fmUpd(row.id,{status:'notfin'});return {nf:1}}
  const F=finSet();let sv=0,dp=0,rv=0;const txIds=[];

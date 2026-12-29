@@ -3,26 +3,32 @@ const FIN={tx:[],ob:[],loaded:false,loading:false,mo:'',ent:'',pv:null,sec:'dash
 const FIN_ENTS=[{id:'me',n:'مصاريفي الشخصية',e:'👤',k:'شخصي|مصاريفي|لي'},{id:'h1',n:'الزوجة الأولى (أم فاطمة)',e:'🏠',k:'البيت الأول|البيت الاول|بيت أم فاطمة|بيت ام فاطمة|أم فاطمة|ام فاطمة|فاطمة|الزوجة الأولى|الزوجة الاولى'},{id:'h2',n:'الزوجة الثانية (أم عبدالله)',e:'🏡',k:'البيت الثاني|بيت أم عبدالله|بيت ام عبدالله|أم عبدالله|ام عبدالله|ام عبد الله|أم عبد الله|عبدالله|الزوجة الثانية'}];
 const FIN_OUT=[['طعام ومطاعم','🍽','مطعم مطاعم غداء عشاء فطور قهوة كافيه كوفي طلبات talabat deliveroo ستاربكس مكدونالدز برجر بيتزا شاورما وجبة'],
  ['بقالة وسوبرماركت','🛒','بقالة سوبرماركت سوبر كارفور لولو تموينات خضار فواكه لحم دجاج خبز حليب مقاضي'],
- ['وقود ومواصلات','🚗','بنزين وقود ادنوك adnoc سالك تاكسي اوبر أوبر كريم careem باركينج مواقف صيانة غسيل سيارة دارب تأمين مخالفة'],
+ ['السيارة','🚙','سيارة السيارة سيارتي غسيل إطارات اطارات تواير زيت كراج تأمين مخالفة ملكية'],
+ ['وقود ومواصلات','🚗','بنزين وقود ادنوك adnoc سالك تاكسي اوبر أوبر كريم careem باركينج مواقف دارب'],
  ['كهرباء وماء','⚡','كهرباء ماء مياه طاقة taqa addc aadc أبوظبي للتوزيع العين للتوزيع تبريد مركزي تكييف'],
  ['اتصالات وإنترنت','📱','اتصالات etisalat دو du انترنت إنترنت جوال هاتف باقة شريحة واي فاي رصيد مكالمات شحن'],
  ['غاز','🔥','غاز اسطوانة أسطوانة'],
+ ['رسوم ومعاملات','🏛','إقامة اقامة تأشيرة تاشيرة هوية جواز تصديق معاملة تسهيل تم tamm محكمة'],
  ['فواتير وخدمات','💡','فاتورة خدمة خدمات بلدية رسوم'],
  ['سكن وإيجار','🏘','إيجار ايجار سكن عقار'],
+ ['أثاث وأجهزة منزلية','🛋','أثاث اثاث كنب سرير خزانة ثلاجة غسالة تلفزيون ستائر سجاد ايكيا ikea مفروشات'],
  ['تعليم','🎓','رسوم جامعة مدرسة كتب كتاب دورة تدريب دراسة'],
  ['صحة','🩺','صيدلية دواء طبيب مستشفى عيادة تحاليل أسنان'],
  ['ملابس وتسوق','🛍','ملابس أحذية احذية أمازون امازون نون تسوق عطر'],
- ['أبناء وأسرة','👨‍👩‍👧','أولاد اولاد بنات مصروف حضانة ألعاب العاب هدية هدايا عيدية'],
+ ['عناية شخصية','🧴','حلاق حلاقة صالون سبا عناية'],
+ ['هدايا ومناسبات','🎁','هدية هدايا عيدية عيادي مناسبة عرس حفلة ضيافة ورد'],
+ ['أبناء وأسرة','👨‍👩‍👧','أولاد اولاد بنات مصروف حضانة ألعاب العاب'],
  ['اشتراكات','🔁','اشتراك نتفليكس netflix سبوتيفاي spotify icloud آيكلاود جوجل google كلود claude chatgpt سحابة يوتيوب'],
  ['صدقات وزكاة','🤲','صدقة زكاة تبرع'],
- ['سفر','🧳','طيران فندق سفر تذكرة حجز'],
+ ['نزهة وسفر','🧳','نزهة رحلة سفر طيران فندق تذكرة حجز ترفيه سينما ملاهي مهرجان festival booking'],
  ['صيانة وإصلاحات','🔧','صيانة سباك كهربائي نجار إصلاح اصلاح تصليح مكيف فني دهان'],
  ['عمالة منزلية','🧹','خادمة الخادمة عاملة العاملة سائق السائق شغالة مربية'],
+ ['أقساط وتمويل','🏦','قسط أقساط اقساط قرض تمويل دين تمارا tamara صكوك'],
  ['أخرى','📦','']];
 const FIN_IN=[['راتب','💼','راتب معاش'],['دخل إضافي','💰','دخل مكافأة أرباح عمولة إيجار محاضرة استشارة'],['أخرى','📦','']];
 const FIN_OBK={bill:['فاتورة','💡'],rent:['إيجار','🏘'],chq:['شيك','🧾'],loan:['قسط أو دين','🏦'],sub:['اشتراك','🔁'],ess:['مصروف أساسي','🛒'],other:['أخرى','📌']};
 const FIN_FRQ={monthly:'شهرياً',yearly:'سنوياً',weekly:'أسبوعياً',once:'مرة واحدة'};
-const finSet=()=>{PREFS.fin=PREFS.fin||{};const f=PREFS.fin;f.ents=f.ents&&f.ents.length?f.ents:FIN_ENTS.map(x=>({...x}));if(!f.entV){f.ents.forEach(e=>{const d=FIN_ENTS.find(x=>x.id===e.id);if(d){if(['البيت الأول','البيت الثاني'].includes(e.n))e.n=d.n;e.k=d.k}});f.entV=1}f.bud=f.bud||{};f.cur=f.cur||'AED';f.acc=f.acc||[];f.rem=f.rem||{days:3,auto:false,push:false,cal:''};if(f.cats&&f.cats.length&&!FIN.catsOK){FIN.catsOK=1;finCatsSync()}return f};
+const finSet=()=>{PREFS.fin=PREFS.fin||{};const f=PREFS.fin;f.ents=f.ents&&f.ents.length?f.ents:FIN_ENTS.map(x=>({...x}));if(!f.entV){f.ents.forEach(e=>{const d=FIN_ENTS.find(x=>x.id===e.id);if(d){if(['البيت الأول','البيت الثاني'].includes(e.n))e.n=d.n;e.k=d.k}});f.entV=1}f.bud=f.bud||{};f.cur=f.cur||'AED';f.acc=f.acc||[];f.rem=f.rem||{days:3,auto:false,push:false,cal:''};if(!f.catV){f.catV=1;const o='سفر',n='نزهة وسفر';for(const k in f.bud)if(k.endsWith('|'+o)){f.bud[k.slice(0,-o.length)+n]=f.bud[k];delete f.bud[k]}for(const k in (f.learn||{}))if(f.learn[k]===o)f.learn[k]=n;(f.occ||[]).forEach(x=>{if(x&&x.cat===o)x.cat=n});for(const k in (f.hide||{}))f.hide[k]=f.hide[k].map(x=>x===o?n:x)}if(f.cats&&f.cats.length&&!FIN.catsOK){FIN.catsOK=1;finCatsSync()}return f};
 const finEnt=id=>(finSet().ents.find(e=>e.id===id)||{n:'غير محدد',e:'•'});
 const finCatE=(c,k)=>((k==='in'?FIN_IN:FIN_OUT).find(x=>x[0]===c)||['','📦'])[1];
 const finCalKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -218,7 +224,7 @@ function finBillHTML(){const L=finBills();if(!L.length)return '';
 /* ---------- الإدارة المالية: الالتقاط الآلي والذكاء (v2.09 · المرحلتان الثانية والثالثة) ---------- */
 FIN.rev=[];FIN.chat=[];FIN.inboxN=0;
 const finKeyOf=x=>String(x.note||x.merchant||x.cat||'').toLowerCase().replace(/[0-9٠-٩#*\-_.]+/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,3).join(' ');
-function finIsDup(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.some(x=>x.kind===it.kind&&Math.abs(x.amount-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5)}
+function finIsDup(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.some(x=>x.kind===it.kind&&Math.abs(finTxA(x)-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5)}
 function finRevAdd(items,src,accO){const F=finSet();let n=0;items.forEach(it=>{if(!(it.amount>0))return;const k=it.kind==='in'?FIN_IN:FIN_OUT;const lr=(F.learn||{})[finKeyOf({note:it.merchant||it.note})];let cat=k.some(c=>c[0]===it.cat)?it.cat:(it.kind==='in'?'دخل إضافي':'أخرى');if(lr&&k.some(c=>c[0]===lr))cat=lr;
  const dup=finIsDup(it)||FIN.rev.some(r=>r.kind===it.kind&&Math.abs(r.amount-it.amount)<0.011&&r.date===it.date);const ac=finAccMatch(it.card4)||(accO&&finAcc(accO));const nm=it.merchant||it.note||'',kk=finKeyOf({note:nm});const known=kk&&FIN.tx.some(x=>finKeyOf(x)===kk);const unk=it.kind==='out'&&!lr&&!known&&(!!it.unclear||!nm||cat==='أخرى');FIN.rev.push({rid:finUid(),date:it.date,amount:it.amount,kind:it.kind,cat,note:nm,card4:it.card4||'',acc:ac?ac.id:'',ent:ac?ac.ent:'',src,dup,unk:unk&&!dup,on:!dup});n++});return n}
 function finRevKeep(){const j=JSON.stringify(FIN.rev||[]);if(j===FIN.revJ)return;FIN.revJ=j;PREFS.finRev=JSON.parse(j);clearTimeout(FIN.revT);FIN.revT=setTimeout(()=>prefsSave(),800)}
@@ -492,7 +498,7 @@ function sheetFinAcc(id,bank){const F=finSet();const a=id?finAcc(id):{id:'',b:ba
  <p class="spnote" style="margin-top:10px">الرصيد تقديري: يبدأ مما تكتبه هنا، ثم يتحرك مع الحركات المسجّلة على هذا الحساب. حدّثه متى شئت.</p>`);
  const l=$('#ac_l4');if(l)l.oninput=()=>{l.value=finDigits(l.value).replace(/\D/g,'').slice(0,4)}}
 /* الالتزام: حقول أقل وخيارات بالنقر */
-const FIN_OBT=[['شيك الإيجار','chq','سكن وإيجار','once'],['إيجار','rent','سكن وإيجار','monthly'],['كهرباء وماء','bill','كهرباء وماء','monthly'],['إنترنت وجوال','bill','اتصالات وإنترنت','monthly'],['الغاز','bill','غاز','monthly'],['قسط','loan','أخرى','monthly'],['سداد البطاقة','loan','أخرى','monthly'],['رسوم المدرسة','ess','تعليم','yearly'],['مقاضي البيت','ess','بقالة وسوبرماركت','monthly'],['مصروف الأولاد','ess','أبناء وأسرة','monthly'],['راتب العاملة','ess','عمالة منزلية','monthly'],['اشتراك','sub','اشتراكات','monthly'],['تأمين','bill','وقود ومواصلات','yearly']];
+const FIN_OBT=[['شيك الإيجار','chq','سكن وإيجار','once'],['إيجار','rent','سكن وإيجار','monthly'],['كهرباء وماء','bill','كهرباء وماء','monthly'],['إنترنت وجوال','bill','اتصالات وإنترنت','monthly'],['الغاز','bill','غاز','monthly'],['قسط','loan','أقساط وتمويل','monthly'],['سداد البطاقة','loan','أخرى','monthly'],['رسوم المدرسة','ess','تعليم','yearly'],['مقاضي البيت','ess','بقالة وسوبرماركت','monthly'],['مصروف الأولاد','ess','أبناء وأسرة','monthly'],['راتب العاملة','ess','عمالة منزلية','monthly'],['اشتراك','sub','اشتراكات','monthly'],['تأمين','bill','وقود ومواصلات','yearly']];
 function sheetFinOb(id,pre){const F=finSet();const o=id?FIN.ob.find(t=>t.id===id):{title:'',amount:'',kind:'bill',freq:'monthly',due:Date.now()+3*864e5,remind:F.rem.days,ent:FIN.ent||F.ents[0].id,cat:'فواتير وخدمات',active:true,meta:{},...(pre||{})};if(!o)return;
  const d=new Date(o.due),loc=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),m=o.meta||{};const ch=(t,v,L)=>`<div class="chips">${L.map(([k,n])=>`<button type="button" class="chip ${String(v)===String(k)?'on':''}" data-act="chs" data-t="${t}" data-v="${k}">${n}</button>`).join('')}</div><input type="hidden" id="${t}" value="${esc(String(v))}">`;
  openSheet(`<div class="hd"><h2>📅 ${id?'تعديل التزام':'التزام جديد'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>

@@ -4,7 +4,7 @@
    ويعرض كل أمر بطاقةَ تأكيد، ولا يُنفَّذ شيء إلا بضغطته. */
 const QCK={task:['✅','مهمة'],remind:['🔔','تذكير'],event:['📅','موعد'],fin_ob:['🧾','التزام مالي'],fin_out:['💸','مصروف'],fin_in:['💰','دخل'],fw:['📚','فائدة'],idea:['💡','فكرة'],kh:['💭','خاطرة'],sum:['📝','ملخص'],note:['🗒️','ملاحظة']};
 const QC_NOTE=new Set(['fw','idea','kh','sum','note']),QC_FIN=new Set(['fin_ob','fin_out','fin_in']);
-const QC_OBK={bill:'فواتير وخدمات',rent:'سكن وإيجار',sub:'اشتراكات',loan:'أخرى',chq:'أخرى',ess:'أخرى',other:'أخرى'};
+const QC_OBK={bill:'فواتير وخدمات',rent:'سكن وإيجار',sub:'اشتراكات',loan:'أقساط وتمويل',chq:'أخرى',ess:'أخرى',other:'أخرى'};
 let QC={text:'',img:null,res:null,busy:'',ctx:null,pend:null,imgPath:''};let REC_TO=null;
 const qcPad=n=>String(n).padStart(2,'0');
 const qcYmd=d=>d.getFullYear()+'-'+qcPad(d.getMonth()+1)+'-'+qcPad(d.getDate());

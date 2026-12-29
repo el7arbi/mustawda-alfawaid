@@ -2321,6 +2321,11 @@ html.wide .sxt{position:absolute;top:14px;right:7px;left:7px;height:44px;padding
 .fgtq.hub{border-color:color-mix(in srgb,var(--ok) 60%,transparent);background:color-mix(in srgb,var(--ok) 12%,var(--surface))}.fgmt{margin-top:10px;padding:8px 10px;border-radius:12px;text-align:center;border:2px dashed color-mix(in srgb,var(--ok) 55%,transparent);font-size:13.5px}
 .fgchip{display:inline-block;margin-bottom:8px;padding:2px 10px;border-radius:20px;font-size:12px;color:var(--muted);border:1px solid var(--line)}.fgth{display:flex;flex-direction:column;align-items:center;justify-content:center}.fgth span{font-size:24px}.fgth small{font-size:10.5px}
 html[data-skin=ed] :is(.fig,.fgh,.fgn,.fgr,.fgop,.fgop span,.fgse span,.fgsq b,.fgmr.h b,.fgmr em,.fgtq,.fgmt,.fgyn){border-radius:0}
+/* لمن؟ بحسب البند */
+.who{margin-top:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--primary) 7%,transparent)}.whoh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;min-height:26px}.whoh small{font-size:13.5px;color:var(--muted)}.whoh i{font-style:normal;opacity:.9}.whoh .whom{color:var(--bad,#d64545);font-weight:700}.whoh .lnk,.whos .lnk,.whoall{font-size:13px}.who .chips{margin:0;gap:7px}.who.miss{outline:1.5px solid var(--bad,#d64545)}.whog{margin-top:9px}.whog>small{display:block;color:var(--muted);font-size:12.5px;margin-bottom:5px}.whob{margin-top:9px!important}.whos{display:flex;align-items:center;gap:12px}.whosh{display:flex;gap:10px;margin-top:10px}.whosh label{flex:1;min-width:0}.whosh small{display:block;color:var(--muted);font-size:12.5px;margin-bottom:3px}.whosh .f{margin:0;text-align:center;font-weight:600}.whoall{display:block;margin-top:9px}html[data-skin=ed] .who{border-radius:0}
+/* أي اشتراك؟ والنوع */
+.who+.who{margin-top:8px}
+.subbox .chip b{font-weight:600;opacity:.75;font-size:.92em}.subbox .subno{opacity:.4}.subbox .subt.sel{outline:1.5px solid var(--primary)}.subbox .subg{width:100%;margin-bottom:4px;white-space:normal;height:auto;min-height:42px}.subbox .subs{margin-top:10px;font-size:13.5px;color:var(--muted)}.subbox .subs.bad{color:var(--bad,#d64545)}
 /* ترتيب لوحة النمو */
 .gospl{border:0;background:none;padding:4px 0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.goadd .row{gap:8px}.goadd .row .btn{flex:1}.gosec{margin-top:24px}
 .gosec~.grtiles .grtile{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:center;min-height:0;padding:11px 12px}.gosec~.grtiles .grtile .grti{grid-row:1/3;margin:0}.gosec~.grtiles .grtile small{grid-column:2;margin:0;font-weight:600;color:var(--ink)}.gosec~.grtiles .grtile em{grid-column:2;margin:0;min-height:0}.gosec~.grtiles .grtile :is(b,.grtb){display:none}
@@ -5008,8 +5013,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.09';
+const APP_VER='3.10';
 const CHLOG=[
+['3.10','29 ديسمبر 2026','المصروفات: لكل بند قائمته الفرعية',['في «أضف مصروفات» تتبع خيارات «لمن؟» البند الذي تختاره: البيت الأول أو الثاني أو كلاهما للصيانة والكهرباء، ومعها «لي» للطعام والنزهة، وأسماء الأسرة للملابس والصحة والهدايا، والعاملون للعمالة المنزلية.','«كلا البيتين» يقسم المبلغ نصفين، ولك تعديل الحصتين قبل الحفظ، ويبقى تقرير كل بيت دقيقاً.','«النوع» لكل بند (اختياري): سباكة أو تكييف في الصيانة، وتأمين أو مخالفة في السيارة، وصيدلية أو أسنان في الصحة، وهكذا.','«اشتراكات»: تظهر اشتراكاتك المسجّلة بأسعارها ثم المنصات بحسب النوع، وتختار أكثر من واحد ما دام المبلغ يستوعب، ويقترح التطبيق الاشتراكات التي يساوي مجموعها المبلغ.','بنود جديدة: السيارة، ونزهة وسفر، وأثاث وأجهزة منزلية، ورسوم ومعاملات، وهدايا ومناسبات، وعناية شخصية، وأقساط وتمويل، ومعها «＋ بند جديد…» في آخر القائمة.','في أرشيف الفواتير صار «كهرباء وماء» مستقلاً عن «اتصالات وإنترنت».']],
 ['3.09','29 ديسمبر 2026','لوحة النمو الشخصي مرتبة بالأولوية',['بطاقة اليوم أولاً، ثم ما ينتظر قرارك، ثم أعمال اليوم، ثم أهدافك ومشاريعك، ثم أقسام النمو، ثم النصيحة.','بطاقة «الروحانية» خرجت من الصفحة لأن لها قسماً مستقلاً، وعدد القُربات باقٍ داخل بطاقة اليوم.','البطاقات الفارغة صارت بطاقة واحدة: ابدأ بخطوة واحدة.']],
 ['3.08','29 ديسمبر 2026','منجزات مشاريعك في النمو الشخصي',['🏆 بطاقة «منجزات مشاريعي» في لوحة النمو الشخصي: المهام التي أنجزتها في كل مشروع بتاريخها، والمس أي منجز لفتحه.','«قد يكون ملف كتابك» صار يطابق كلمات العنوان كاملة، فلا يقترح كتاباً آخر ولا ملفاً فارغاً.']],
 ['3.07','28 ديسمبر 2026','مخططات داخل الفوائد، وتسجيل الصلوات مع دخول وقتها',['📊 الفائدة تحمل مخططاً توضيحياً يُرسم بألوان المظهر، ويظهر في أعلاها، وبعد كشف الجواب في بطاقات المراجعة.','🕌 كل صلاة تُسجَّل وحدها عند دخول وقتها، ويُستدرك ما فات تسجيله حين لا تفتح التطبيق. المس الصلاة لإلغاء تسجيلها. ويُطفأ من ترس بطاقة الصلاة.','«🧹 نسخ الكتب المكررة» يعرض الكتب والأبحاث وحدها، ويترك ملفات العمل، وكل مجلد في اسمه «لا تُحذف».','سجلات النقل والحذف في مجلد التطبيق، لا في واجهة المكتبة. ويقبل التطبيق أن تكون الأقسام في واجهة المكتبة مباشرة.']],
@@ -8559,26 +8565,32 @@ const FIN={tx:[],ob:[],loaded:false,loading:false,mo:'',ent:'',pv:null,sec:'dash
 const FIN_ENTS=[{id:'me',n:'مصاريفي الشخصية',e:'👤',k:'شخصي|مصاريفي|لي'},{id:'h1',n:'الزوجة الأولى (أم فاطمة)',e:'🏠',k:'البيت الأول|البيت الاول|بيت أم فاطمة|بيت ام فاطمة|أم فاطمة|ام فاطمة|فاطمة|الزوجة الأولى|الزوجة الاولى'},{id:'h2',n:'الزوجة الثانية (أم عبدالله)',e:'🏡',k:'البيت الثاني|بيت أم عبدالله|بيت ام عبدالله|أم عبدالله|ام عبدالله|ام عبد الله|أم عبد الله|عبدالله|الزوجة الثانية'}];
 const FIN_OUT=[['طعام ومطاعم','🍽','مطعم مطاعم غداء عشاء فطور قهوة كافيه كوفي طلبات talabat deliveroo ستاربكس مكدونالدز برجر بيتزا شاورما وجبة'],
  ['بقالة وسوبرماركت','🛒','بقالة سوبرماركت سوبر كارفور لولو تموينات خضار فواكه لحم دجاج خبز حليب مقاضي'],
- ['وقود ومواصلات','🚗','بنزين وقود ادنوك adnoc سالك تاكسي اوبر أوبر كريم careem باركينج مواقف صيانة غسيل سيارة دارب تأمين مخالفة'],
+ ['السيارة','🚙','سيارة السيارة سيارتي غسيل إطارات اطارات تواير زيت كراج تأمين مخالفة ملكية'],
+ ['وقود ومواصلات','🚗','بنزين وقود ادنوك adnoc سالك تاكسي اوبر أوبر كريم careem باركينج مواقف دارب'],
  ['كهرباء وماء','⚡','كهرباء ماء مياه طاقة taqa addc aadc أبوظبي للتوزيع العين للتوزيع تبريد مركزي تكييف'],
  ['اتصالات وإنترنت','📱','اتصالات etisalat دو du انترنت إنترنت جوال هاتف باقة شريحة واي فاي رصيد مكالمات شحن'],
  ['غاز','🔥','غاز اسطوانة أسطوانة'],
+ ['رسوم ومعاملات','🏛','إقامة اقامة تأشيرة تاشيرة هوية جواز تصديق معاملة تسهيل تم tamm محكمة'],
  ['فواتير وخدمات','💡','فاتورة خدمة خدمات بلدية رسوم'],
  ['سكن وإيجار','🏘','إيجار ايجار سكن عقار'],
+ ['أثاث وأجهزة منزلية','🛋','أثاث اثاث كنب سرير خزانة ثلاجة غسالة تلفزيون ستائر سجاد ايكيا ikea مفروشات'],
  ['تعليم','🎓','رسوم جامعة مدرسة كتب كتاب دورة تدريب دراسة'],
  ['صحة','🩺','صيدلية دواء طبيب مستشفى عيادة تحاليل أسنان'],
  ['ملابس وتسوق','🛍','ملابس أحذية احذية أمازون امازون نون تسوق عطر'],
- ['أبناء وأسرة','👨‍👩‍👧','أولاد اولاد بنات مصروف حضانة ألعاب العاب هدية هدايا عيدية'],
+ ['عناية شخصية','🧴','حلاق حلاقة صالون سبا عناية'],
+ ['هدايا ومناسبات','🎁','هدية هدايا عيدية عيادي مناسبة عرس حفلة ضيافة ورد'],
+ ['أبناء وأسرة','👨‍👩‍👧','أولاد اولاد بنات مصروف حضانة ألعاب العاب'],
  ['اشتراكات','🔁','اشتراك نتفليكس netflix سبوتيفاي spotify icloud آيكلاود جوجل google كلود claude chatgpt سحابة يوتيوب'],
  ['صدقات وزكاة','🤲','صدقة زكاة تبرع'],
- ['سفر','🧳','طيران فندق سفر تذكرة حجز'],
+ ['نزهة وسفر','🧳','نزهة رحلة سفر طيران فندق تذكرة حجز ترفيه سينما ملاهي مهرجان festival booking'],
  ['صيانة وإصلاحات','🔧','صيانة سباك كهربائي نجار إصلاح اصلاح تصليح مكيف فني دهان'],
  ['عمالة منزلية','🧹','خادمة الخادمة عاملة العاملة سائق السائق شغالة مربية'],
+ ['أقساط وتمويل','🏦','قسط أقساط اقساط قرض تمويل دين تمارا tamara صكوك'],
  ['أخرى','📦','']];
 const FIN_IN=[['راتب','💼','راتب معاش'],['دخل إضافي','💰','دخل مكافأة أرباح عمولة إيجار محاضرة استشارة'],['أخرى','📦','']];
 const FIN_OBK={bill:['فاتورة','💡'],rent:['إيجار','🏘'],chq:['شيك','🧾'],loan:['قسط أو دين','🏦'],sub:['اشتراك','🔁'],ess:['مصروف أساسي','🛒'],other:['أخرى','📌']};
 const FIN_FRQ={monthly:'شهرياً',yearly:'سنوياً',weekly:'أسبوعياً',once:'مرة واحدة'};
-const finSet=()=>{PREFS.fin=PREFS.fin||{};const f=PREFS.fin;f.ents=f.ents&&f.ents.length?f.ents:FIN_ENTS.map(x=>({...x}));if(!f.entV){f.ents.forEach(e=>{const d=FIN_ENTS.find(x=>x.id===e.id);if(d){if(['البيت الأول','البيت الثاني'].includes(e.n))e.n=d.n;e.k=d.k}});f.entV=1}f.bud=f.bud||{};f.cur=f.cur||'AED';f.acc=f.acc||[];f.rem=f.rem||{days:3,auto:false,push:false,cal:''};if(f.cats&&f.cats.length&&!FIN.catsOK){FIN.catsOK=1;finCatsSync()}return f};
+const finSet=()=>{PREFS.fin=PREFS.fin||{};const f=PREFS.fin;f.ents=f.ents&&f.ents.length?f.ents:FIN_ENTS.map(x=>({...x}));if(!f.entV){f.ents.forEach(e=>{const d=FIN_ENTS.find(x=>x.id===e.id);if(d){if(['البيت الأول','البيت الثاني'].includes(e.n))e.n=d.n;e.k=d.k}});f.entV=1}f.bud=f.bud||{};f.cur=f.cur||'AED';f.acc=f.acc||[];f.rem=f.rem||{days:3,auto:false,push:false,cal:''};if(!f.catV){f.catV=1;const o='سفر',n='نزهة وسفر';for(const k in f.bud)if(k.endsWith('|'+o)){f.bud[k.slice(0,-o.length)+n]=f.bud[k];delete f.bud[k]}for(const k in (f.learn||{}))if(f.learn[k]===o)f.learn[k]=n;(f.occ||[]).forEach(x=>{if(x&&x.cat===o)x.cat=n});for(const k in (f.hide||{}))f.hide[k]=f.hide[k].map(x=>x===o?n:x)}if(f.cats&&f.cats.length&&!FIN.catsOK){FIN.catsOK=1;finCatsSync()}return f};
 const finEnt=id=>(finSet().ents.find(e=>e.id===id)||{n:'غير محدد',e:'•'});
 const finCatE=(c,k)=>((k==='in'?FIN_IN:FIN_OUT).find(x=>x[0]===c)||['','📦'])[1];
 const finCalKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -8774,7 +8786,7 @@ function finBillHTML(){const L=finBills();if(!L.length)return '';
 /* ---------- الإدارة المالية: الالتقاط الآلي والذكاء (v2.09 · المرحلتان الثانية والثالثة) ---------- */
 FIN.rev=[];FIN.chat=[];FIN.inboxN=0;
 const finKeyOf=x=>String(x.note||x.merchant||x.cat||'').toLowerCase().replace(/[0-9٠-٩#*\-_.]+/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,3).join(' ');
-function finIsDup(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.some(x=>x.kind===it.kind&&Math.abs(x.amount-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5)}
+function finIsDup(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.some(x=>x.kind===it.kind&&Math.abs(finTxA(x)-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5)}
 function finRevAdd(items,src,accO){const F=finSet();let n=0;items.forEach(it=>{if(!(it.amount>0))return;const k=it.kind==='in'?FIN_IN:FIN_OUT;const lr=(F.learn||{})[finKeyOf({note:it.merchant||it.note})];let cat=k.some(c=>c[0]===it.cat)?it.cat:(it.kind==='in'?'دخل إضافي':'أخرى');if(lr&&k.some(c=>c[0]===lr))cat=lr;
  const dup=finIsDup(it)||FIN.rev.some(r=>r.kind===it.kind&&Math.abs(r.amount-it.amount)<0.011&&r.date===it.date);const ac=finAccMatch(it.card4)||(accO&&finAcc(accO));const nm=it.merchant||it.note||'',kk=finKeyOf({note:nm});const known=kk&&FIN.tx.some(x=>finKeyOf(x)===kk);const unk=it.kind==='out'&&!lr&&!known&&(!!it.unclear||!nm||cat==='أخرى');FIN.rev.push({rid:finUid(),date:it.date,amount:it.amount,kind:it.kind,cat,note:nm,card4:it.card4||'',acc:ac?ac.id:'',ent:ac?ac.ent:'',src,dup,unk:unk&&!dup,on:!dup});n++});return n}
 function finRevKeep(){const j=JSON.stringify(FIN.rev||[]);if(j===FIN.revJ)return;FIN.revJ=j;PREFS.finRev=JSON.parse(j);clearTimeout(FIN.revT);FIN.revT=setTimeout(()=>prefsSave(),800)}
@@ -9048,7 +9060,7 @@ function sheetFinAcc(id,bank){const F=finSet();const a=id?finAcc(id):{id:'',b:ba
  <p class="spnote" style="margin-top:10px">الرصيد تقديري: يبدأ مما تكتبه هنا، ثم يتحرك مع الحركات المسجّلة على هذا الحساب. حدّثه متى شئت.</p>`);
  const l=$('#ac_l4');if(l)l.oninput=()=>{l.value=finDigits(l.value).replace(/\D/g,'').slice(0,4)}}
 /* الالتزام: حقول أقل وخيارات بالنقر */
-const FIN_OBT=[['شيك الإيجار','chq','سكن وإيجار','once'],['إيجار','rent','سكن وإيجار','monthly'],['كهرباء وماء','bill','كهرباء وماء','monthly'],['إنترنت وجوال','bill','اتصالات وإنترنت','monthly'],['الغاز','bill','غاز','monthly'],['قسط','loan','أخرى','monthly'],['سداد البطاقة','loan','أخرى','monthly'],['رسوم المدرسة','ess','تعليم','yearly'],['مقاضي البيت','ess','بقالة وسوبرماركت','monthly'],['مصروف الأولاد','ess','أبناء وأسرة','monthly'],['راتب العاملة','ess','عمالة منزلية','monthly'],['اشتراك','sub','اشتراكات','monthly'],['تأمين','bill','وقود ومواصلات','yearly']];
+const FIN_OBT=[['شيك الإيجار','chq','سكن وإيجار','once'],['إيجار','rent','سكن وإيجار','monthly'],['كهرباء وماء','bill','كهرباء وماء','monthly'],['إنترنت وجوال','bill','اتصالات وإنترنت','monthly'],['الغاز','bill','غاز','monthly'],['قسط','loan','أقساط وتمويل','monthly'],['سداد البطاقة','loan','أخرى','monthly'],['رسوم المدرسة','ess','تعليم','yearly'],['مقاضي البيت','ess','بقالة وسوبرماركت','monthly'],['مصروف الأولاد','ess','أبناء وأسرة','monthly'],['راتب العاملة','ess','عمالة منزلية','monthly'],['اشتراك','sub','اشتراكات','monthly'],['تأمين','bill','وقود ومواصلات','yearly']];
 function sheetFinOb(id,pre){const F=finSet();const o=id?FIN.ob.find(t=>t.id===id):{title:'',amount:'',kind:'bill',freq:'monthly',due:Date.now()+3*864e5,remind:F.rem.days,ent:FIN.ent||F.ents[0].id,cat:'فواتير وخدمات',active:true,meta:{},...(pre||{})};if(!o)return;
  const d=new Date(o.due),loc=new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),m=o.meta||{};const ch=(t,v,L)=>`<div class="chips">${L.map(([k,n])=>`<button type="button" class="chip ${String(v)===String(k)?'on':''}" data-act="chs" data-t="${t}" data-v="${k}">${n}</button>`).join('')}</div><input type="hidden" id="${t}" value="${esc(String(v))}">`;
  openSheet(`<div class="hd"><h2>📅 ${id?'تعديل التزام':'التزام جديد'}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -9535,9 +9547,9 @@ function finLinkCard(){const L=FIN.link;if(!L)return '';const H=finLinkHealth(L)
    كل فاتورة بطاقة مقفلة في «المكتبة الشخصية ← المالية والتركة ← الفواتير»، وفهرسها في PREFS.fin.invs.
    الصورة تُقصّ وتُقوَّم بزوايا يحدّدها الذكاء، ويُرفع تباينها، ويُفحص وضوحها قبل الحفظ. */
 const INV_TP='الفواتير';
-const INV_K=[['dev','أجهزة وإلكترونيات','📱'],['home','أثاث وتجهيز البيت','🛋'],['fix','صيانة وإصلاحات','🔧'],['edu','تعليم ودراسة','🎓'],['health','صحة وعلاج','🩺'],['travel','سفر','🧳'],['car','السيارة','🚗'],['bills','فواتير وخدمات','💡'],['cloth','ملابس','👕'],['gov','رسوم حكومية','🏛'],['oth','أخرى','📦']];
-const INV_FROM_CAT={'صيانة وإصلاحات':'fix','تعليم':'edu','صحة':'health','سفر':'travel','وقود ومواصلات':'car','فواتير وخدمات':'bills','كهرباء وماء':'bills','اتصالات وإنترنت':'bills','غاز':'bills','ملابس وتسوق':'cloth','سكن وإيجار':'home'};
-const INV_ASK_CATS=['صيانة وإصلاحات','تعليم','صحة','سفر','ملابس وتسوق','سكن وإيجار'];
+const INV_K=[['dev','أجهزة وإلكترونيات','💻'],['home','أثاث وتجهيز البيت','🛋'],['fix','صيانة وإصلاحات','🔧'],['edu','تعليم ودراسة','🎓'],['health','صحة وعلاج','🩺'],['travel','سفر','🧳'],['car','السيارة','🚗'],['power','كهرباء وماء','⚡'],['tel','اتصالات وإنترنت','📱'],['bills','فواتير وخدمات','💡'],['cloth','ملابس','👕'],['gov','رسوم حكومية','🏛'],['oth','أخرى','📦']];
+const INV_FROM_CAT={'السيارة':'car','أثاث وأجهزة منزلية':'home','رسوم ومعاملات':'gov','صيانة وإصلاحات':'fix','تعليم':'edu','صحة':'health','نزهة وسفر':'travel','وقود ومواصلات':'car','فواتير وخدمات':'bills','كهرباء وماء':'power','اتصالات وإنترنت':'tel','غاز':'bills','ملابس وتسوق':'cloth','سكن وإيجار':'home'};
+const INV_ASK_CATS=['السيارة','أثاث وأجهزة منزلية','صيانة وإصلاحات','تعليم','صحة','نزهة وسفر','ملابس وتسوق','سكن وإيجار'];
 const INV_SKIP_CATS=['عمالة منزلية','صدقات وزكاة','أبناء وأسرة','اشتراكات','طعام ومطاعم','بقالة وسوبرماركت'];
 function invK(k){return INV_K.find(x=>x[0]===k)||INV_K[INV_K.length-1]}
 function invIdx(){const F=finSet();if(!Array.isArray(F.invs))F.invs=[];return F.invs}
@@ -9999,7 +10011,7 @@ function fbxShots(T){const o={n:0,dup:0,rep:0,inn:0},used=new Set(FBX.rows.map(r
   const nm=String(x.merchant||'').trim(),ac=finAccMatch(x.tail),L=finOutFor(FIN.ent),ok=c=>c&&L.some(y=>y[0]===c);
   const kn=nm&&typeof fmKnown==='function'?fmKnown(nm):'',cat=ok(kn)?kn:ok(x.cat)&&x.cat!=='أخرى'?x.cat:fbxCat(nm);
   const r=fbxRow({cat,amount:+x.amount,note:nm||'خصم من البنك بلا اسم متجر',date:x.date||finToday(),time:x.time||'',src:'shot',sk,tail:x.tail||'',acc:ac?ac.id:'',nod:x.dated===false?1:0});
-  const t=fbxTs(r),d=FIN.tx.filter(y=>y.kind==='out'&&!used.has(y.id)&&Math.abs(y.amount-r.amount)<.011&&Math.abs(y.ts-t)<=1.5*864e5).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0];
+  const t=fbxTs(r),d=FIN.tx.filter(y=>y.kind==='out'&&!used.has(y.id)&&Math.abs(finTxA(y)-r.amount)<.011&&Math.abs(y.ts-t)<=1.5*864e5).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0];
   if(d){used.add(d.id);r.dup=1;r.dupId=d.id;r.dupN=d.note||d.cat;o.dup++}else o.n++;FBX.rows.push(r)});
  if(inn.length){o.inn=finRevAdd(inn,'shot');finRevKeep()}return o}
 function fbxTot(){const L=FBX.rows.filter(fbxOn);return {n:L.length,t:L.reduce((a,r)=>a+(+r.amount),0)}}
@@ -10014,8 +10026,7 @@ function sheetFbx(){const F=finSet(),PA=finPayAccs(),L=finOutFor(FBX.ent),{n,t}=
  <div class="sec"><span>القائمة</span><small>${FBX.rows.length}</small></div>
  <div id="fbx_l">${FBX.rows.length?FBX.rows.map(r=>r.dup?`<div class="fbxr dup" data-id="${r.id}"><div class="fbxdh"><bdi>${esc(r.note||r.cat)}</bdi><b><bdi dir="ltr">${finFmt(r.amount)}</bdi></b></div><div class="fbxdup"><span>🔗 مسجّل من قبل${r.dupN&&r.dupN!==r.note?': '+esc(r.dupN):''}، ولن يتكرر.</span><button type="button" class="lnk" data-act="fbx_undup" data-id="${r.id}">ليس مكرراً، أضفه</button></div></div>`:`<div class="fbxr" data-id="${r.id}"><select class="f" data-f="cat" data-id="${r.id}">${L.map(([nm,e])=>`<option value="${esc(nm)}" ${nm===r.cat?'selected':''}>${e} ${esc(nm)}</option>`).join('')}</select>
   <div class="fbxa"><div class="fnamt sm"><input inputmode="decimal" data-f="amount" data-id="${r.id}" value="${r.amount||''}" placeholder="0" aria-label="المبلغ"><span>${esc(F.cur==='AED'?'د.إ':F.cur)}</span></div><input class="f" data-f="note" data-id="${r.id}" value="${esc(r.note||'')}" placeholder="ملاحظة" dir="auto"><button type="button" class="ib fbxx" data-act="fbx_del" data-id="${r.id}" aria-label="احذف السطر">${ic('x')}</button></div>
-  <div class="fbxm"><input class="f" type="date" data-f="date" data-id="${r.id}" value="${esc(r.date)}">${!(r.mem&&finMem(r.mem))&&!(FBX.mem&&!r.ent)&&(r.ent||FBX.ent)!=='me'&&F.ents.find(e=>e.id===(r.ent||FBX.ent))?`<span class="bd fbxmb">${(F.ents.find(e=>e.id===(r.ent||FBX.ent))||{}).e||'🏠'} ${esc(finEntS(F.ents.find(e=>e.id===(r.ent||FBX.ent))))} <button type="button" class="lnk" data-act="fbx_rent" data-id="${r.id}" aria-label="اجعله لي">✕</button></span>`:''}${r.mem&&finMem(r.mem)?`<span class="bd fbxmb">${finRel(finMem(r.mem))[1]} ${esc(finMem(r.mem).n)}${r.ent&&r.ent!==FBX.ent?' · '+esc(finEntS(F.ents.find(e=>e.id===r.ent)||{})):''} <button type="button" class="lnk" data-act="fbx_rmem" data-id="${r.id}" aria-label="أزل الفرد">✕</button></span>`:''}${r.nod?'<span class="bd fbxwarn">⚠️ راجع التاريخ</span>':''}${r.tail?`<span class="bd">${r.acc&&finAcc(r.acc)?'🏦 '+finAccShort(finAcc(r.acc)):'حساب <bdi dir="ltr">•'+esc(r.tail)+'</bdi>'}</span>`:''}${r.D?'<span class="bd">🧾 فاتورة مرفقة</span>':`<button type="button" class="lnk fbxat" data-act="fbx_att" data-id="${r.id}" ${FBX.busy?'disabled':''} aria-label="أرفق الفاتورة">${r.src==='shot'?'📎':'📎 أرفق الفاتورة'}</button>`}</div></div>`).join(''):'<div class="muted" style="font-size:14px;padding:6px 0">لا شيء بعد. أضف بإحدى الطرق الثلاث.</div>'}</div>
- ${(()=>{const M=finMems();return M.length?`<label class="l">للفرد (اختياري)</label><div class="chips fbxmem"><button type="button" class="chip ${!FBX.mem?'on':''}" data-act="fbx_mem" data-m="">👤 لا أحد بعينه</button>${M.map(m=>`<button type="button" class="chip ${FBX.mem===m.id?'on':''}" data-act="fbx_mem" data-m="${m.id}">${finRel(m)[1]} ${esc(m.n)}</button>`).join('')}</div>`:''})()}
+  <div class="fbxm"><input class="f" type="date" data-f="date" data-id="${r.id}" value="${esc(r.date)}">${r.nod?'<span class="bd fbxwarn">⚠️ راجع التاريخ</span>':''}${r.tail?`<span class="bd">${r.acc&&finAcc(r.acc)?'🏦 '+finAccShort(finAcc(r.acc)):'حساب <bdi dir="ltr">•'+esc(r.tail)+'</bdi>'}</span>`:''}${r.D?'<span class="bd">🧾 فاتورة مرفقة</span>':`<button type="button" class="lnk fbxat" data-act="fbx_att" data-id="${r.id}" ${FBX.busy?'disabled':''} aria-label="أرفق الفاتورة">${r.src==='shot'?'📎':'📎 أرفق الفاتورة'}</button>`}</div>${whoBox(r)}</div>`).join(''):'<div class="muted" style="font-size:14px;padding:6px 0">لا شيء بعد. أضف بإحدى الطرق الثلاث.</div>'}</div>
  ${PA.length?`<label class="l">يُدفع من</label><select id="fbx_a" class="f"><option value="">—</option>${PA.map(a=>`<option value="${a.id}" ${a.id===FBX.acc?'selected':''}>${finAccShort(a)}</option>`).join('')}</select>`:''}
  <button class="btn w" style="margin-top:14px" id="fbx_sv" data-act="fbx_save" ${n?'':'disabled'}>${fbxBtnT()}</button>`);
  document.querySelectorAll('#fbx_l [data-f]').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='date'?'change':'input',()=>{const r=FBX.rows.find(x=>x.id===el.dataset.id);if(!r)return;const f=el.dataset.f;if(f==='date'&&r.nod){r.nod=0;const w=el.parentElement.querySelector('.fbxwarn');if(w)w.remove()}r[f]=f==='amount'?parseFloat(finDigits(el.value).replace(/,/g,''))||0:el.value;fbxBtn()}));
@@ -10041,7 +10052,7 @@ async function fbxAttach(id,f){const r=FBX.rows.find(x=>x.id===id);if(!r)return;
 /* حفظ الفاتورة في الأرشيف بلا نموذج، بعد تسجيل مصروفها (منطق inv_save نفسه) */
 async function invStoreD(D,v){if(!D||!sb||!user)return false;const blob=D.pdf?D.blob:(D.use==='orig'?D.orig:D.enh),ext=D.pdf?'pdf':'jpg',path=`${user.id}/inv/${uid()}.${ext}`;
  const {error}=await sb.storage.from('media').upload(path,blob,{contentType:D.pdf?'application/pdf':'image/jpeg',upsert:false,cacheControl:'31536000'});if(error)return false;
- const ai=D.ai&&!D.ai.err?D.ai:{},kind=ai.kind&&INV_K.some(k=>k[0]===ai.kind)?ai.kind:'oth',K=invK(kind),E=finEnt(v.ent),merchant=v.merchant||ai.merchant||'فاتورة',title=`فاتورة · ${merchant} · ${finFmt(v.amount)} · ${v.date}`;
+ const ai=D.ai&&!D.ai.err?D.ai:{},kind=ai.kind&&INV_K.some(k=>k[0]===ai.kind)?ai.kind:INV_FROM_CAT[v.cat]||'oth',K=invK(kind),E=finEnt(v.ent),merchant=v.merchant||ai.merchant||'فاتورة',title=`فاتورة · ${merchant} · ${finFmt(v.amount)} · ${v.date}`;
  const text=[`الجهة: ${merchant}`,`المبلغ: ${finFmt(v.amount)}${ai.vat?' (منها ضريبة '+finFmt(ai.vat)+')':''}`,`التاريخ: ${v.date}`,ai.no?`رقم الفاتورة: ${ai.no}`:'',`النوع: ${K[1]}`,`البيت: ${E.n}`,ai.pay?`الدفع: ${ai.pay}`:'','المصدر: إضافة مصروفات'].filter(Boolean).join('\n');
  const it=fix({title,text,field:VAULT_LIB,notebook:FIN_ARC_NB,topic:INV_TP,tags:'فاتورة،'+K[1],degree:'نص منقول',type:'أخرى',source_app:'maliyyati',source_ref:'inv:'+path,icon:'🧾',media:[{k:D.pdf?'pdf':'img',p:path,n:D.name||'',s:blob.size}]});Object.assign(it,{field:VAULT_LIB,notebook:FIN_ARC_NB,topic:INV_TP});S.items.push(it);save();
  const x=FIN.tx.find(t=>t.id===v.txId);invIdx().unshift({id:it.id,d:v.date,a:v.amount,m:merchant,k:kind,e:v.ent,no:ai.no||'',tx:x?x.id:'',p:path,pdf:!!D.pdf,at:Date.now()});
@@ -10049,8 +10060,12 @@ async function invStoreD(D,v){if(!D||!sb||!user)return false;const blob=D.pdf?D.
 async function fbxSave(){const L=FBX.rows.filter(fbxOn);if(!L.length)return;const b=$('#fbx_sv');if(b){b.disabled=true;b.textContent='يُسجَّل…'}
  const F=finSet();let n=0,t=0,inv=0,last=0;
  for(const r of L){const ts=fbxTs(r),ra=r.acc||FBX.acc;
-  const mm=r.mem||(!r.ent||r.ent===FBX.ent?FBX.mem:''),x={id:finUid(),ts,amount:+r.amount,cur:F.cur,kind:'out',cat:r.cat,ent:r.ent||FBX.ent,note:String(r.note||'').trim(),src:r.src||'batch',meta:{...(ra?{acc:ra}:{}),...(r.src==='shot'?{bank:1,...(r.tail?{card4:r.tail}:{})}:{}),...(mm?{mem:mm}:{}),...(r.occ?{occ:r.occ}:{}),...(r.cat==='تعليم'&&typeof eduClean==='function'&&eduClean(r.edu)?{edu:eduClean(r.edu)}:{})},created:Date.now()};
-  if(await finPut('fin_tx',x)){FIN.tx.unshift(x);n++;t+=x.amount;last=ts;if(r.D){try{if(await invStoreD(r.D,{amount:x.amount,merchant:x.note,date:r.date||finToday(),ent:x.ent,txId:x.id}))inv++}catch(e){}}FBX.rows=FBX.rows.filter(y=>y!==r)}}
+  const P=whoParts(r),g=P.length>1?finUid():'',tot=P.reduce((a,y)=>a+y.amount,0);let first=null;
+  for(let k=0;k<P.length;k++){const x={id:finUid(),ts,amount:P[k].amount,cur:F.cur,kind:'out',cat:r.cat,ent:P[k].ent,note:String(r.note||'').trim(),src:r.src||'batch',meta:{...(ra?{acc:ra}:{}),...(r.src==='shot'?{bank:1,...(r.tail?{card4:r.tail}:{})}:{}),...(P[k].mem?{mem:P[k].mem}:{}),...(tyClean(r.ty,r.cat)?{ty:tyClean(r.ty,r.cat)}:{}),...(r.cat==='اشتراكات'&&typeof subClean==='function'&&subClean(r.sb)?{subs:subClean(r.sb)}:{}),...(g?{split:{g,of:tot}}:{}),...(first&&first.meta.inv?{inv:first.meta.inv}:{}),...(r.occ&&!k?{occ:r.occ}:{}),...(r.cat==='تعليم'&&typeof eduClean==='function'&&eduClean(r.edu)?{edu:eduClean(r.edu)}:{})},created:Date.now()};
+   if(!await finPut('fin_tx',x)){if(k){r.both=0;r.ent=P[k].ent;r.amount=P[k].amount;r.D=null}break}
+   FIN.tx.unshift(x);if(!k)n++;t+=x.amount;last=ts;if(!k)first=x;
+   if(!k&&r.D){try{if(await invStoreD(r.D,{cat:r.cat,amount:tot,merchant:x.note,date:r.date||finToday(),ent:x.ent,txId:x.id}))inv++}catch(e){}}
+   if(k===P.length-1)FBX.rows=FBX.rows.filter(y=>y!==r)}}
  FIN.lastEnt=FBX.ent;FIN.lastAcc=FIN.lastAcc||{};FIN.lastAcc[FBX.ent]=FBX.acc||'';if(inv)prefsSave();if(last)FIN.mo=finMoKey(last);
  if(FBX.rows.some(fbxOn)){toast('تعذّر حفظ بعض السطور، أعد المحاولة');sheetFbx();render();return}
  closeSheet();render();toast('سُجّل '+(n===1?'مصروف':n+' مصروفات')+' · '+finFmt(t)+(inv?' · '+inv+' في أرشيف الفواتير':'')+' ✓');try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
@@ -10109,7 +10124,7 @@ function sheetFinPay(){const P=finPayL(),F=finSet(),C=F.cur,amt=o=>o.cur&&o.cur!
 
 /* الالتزام التلقائي: يمضي موعده وحده، ويُربط بخصم البنك إن وُجد، وتُحذف الحركة المؤقتة إن ظهر الخصم الحقيقي بعدها */
 async function finAutoRun(){if(FIN.autoRun)return;FIN.autoRun=1;const t0=new Date().setHours(0,0,0,0),now=Date.now();let ch=0;
- const near=(y,v,t,w)=>y.kind==='out'&&y.src!=='ob'&&!(y.meta&&y.meta.ob)&&Math.abs(y.amount-v)<=Math.max(1,v*.01)&&Math.abs(y.ts-t)<=w;
+ const near=(y,v,t,w)=>y.kind==='out'&&y.src!=='ob'&&!(y.meta&&y.meta.ob)&&Math.abs(finTxA(y)-v)<=Math.max(1,v*.01)&&Math.abs(y.ts-t)<=w;
  try{for(const t of FIN.tx.filter(x=>x.meta&&x.meta.autob&&now-x.ts<25*DAY)){const m=FIN.tx.find(y=>near(y,t.amount,t.ts,7*DAY));if(!m)continue;
    if(await finDel('fin_tx',t.id)){FIN.tx=FIN.tx.filter(x=>x!==t);m.meta={...(m.meta||{}),ob:t.meta.ob};await finPut('fin_tx',m);ch++}}
   for(const o of FIN.ob.filter(o=>finDated(o)&&finObAuto(o)&&o.due<t0)){let g=0;
@@ -10478,7 +10493,7 @@ Object.assign(A,{obl_paid:async d=>{const b=document.querySelector(`#sheet [data
 const FM_ST={new:['⏳','لم تُقرأ بعد'],parsed:['📖','قُرئت'],saved:['✅','حُفظت حركة'],dup:['🔗','مطابقة لحركة مسجلة'],review:['📥','للمراجعة'],notfin:['📭','ليست حركة مالية'],bill:['⚠️','مشكلة في الدفع'],ignored:['🙈','تجاهلتها'],error:['❌','تعذّرت قراءتها']};
 const FM={rows:[],busy:0};
 const fmUpd=(id,p)=>sb.from('fin_mail').update(Object.assign({handled:new Date().toISOString()},p)).eq('id',id).then(()=>{const r=FM.rows.find(x=>x.id===id);if(r)Object.assign(r,p)}).catch(()=>{});
-function fmTxMatch(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.filter(x=>x.kind===it.kind&&Math.abs(x.amount-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5&&!(x.meta&&x.meta.mail)).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0]||null}
+function fmTxMatch(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.filter(x=>x.kind===it.kind&&Math.abs(finTxA(x)-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5&&!(x.meta&&x.meta.mail)).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0]||null}
 function fmKnown(nm){const F=finSet(),k=finKeyOf({note:nm});if(!k)return '';const lr=(F.learn||{})[k];if(lr)return lr;const x=FIN.tx.find(t=>t.kind==='out'&&finKeyOf(t)===k&&t.cat!=='أخرى');return x?x.cat:''}
 async function fmHandle(row){const items=(row.items||[]).filter(it=>+it.amount>0);if(!items.length){await fmUpd(row.id,{status:'notfin'});return {nf:1}}
  const F=finSet();let sv=0,dp=0,rv=0;const txIds=[];
@@ -10535,6 +10550,157 @@ Object.assign(A,{
 /* المداخل: بطاقة الربط الآلي، وبطاقة المراجعة */
 {const _l=finLinkCard;finLinkCard=function(){const h=_l.apply(this,arguments);if(!h)return h;return h.replace(/<\/div>\s*$/,`<button type="button" class="btn g w fmbtn" data-act="fm_open">📨 ما وصل من البريد</button></div>`)}}
 {const _r=finRevHTML;finRevHTML=function(){const h=_r.apply(this,arguments);if(!h)return h;return h.replace('<small>من رسائلك أو بريدك أو الكشف. المكرر يُستبعد تلقائياً.</small>','<small>من رسائلك أو بريدك أو الكشف. <a data-act="fm_open">📨 كل ما وصل من البريد</a></small>')}}
+/* ——— «لمن؟» بحسب نوع المصروف (طلب يحيى 29 ديسمبر 2026) ———
+   كل سطر في «أضف مصروفات» يسأل عمّن صُرف له، والخيارات تتبع البند: البيوت للصيانة والكهرباء، والأفراد للملابس والصحة، والعاملون للعمالة المنزلية.
+   «كلا البيتين» (اختياره أ): حصتان قابلتان للتعديل، تُحفظان حركتين بينهما meta.split={g,of}. */
+const WHO_K={'أثاث وأجهزة منزلية':'h','هدايا ومناسبات':'p','عناية شخصية':'p','رسوم ومعاملات':'g','صيانة وإصلاحات':'h','كهرباء وماء':'h','غاز':'h','سكن وإيجار':'h','أبناء وأسرة':'f','ملابس وتسوق':'p','صحة':'g','عمالة منزلية':'w','تعليم':'edu'};
+const whoK=c=>WHO_K[c]||'x';
+const whoH=()=>finSet().ents.filter(e=>e.id!=='me');
+const whoHN=e=>'بيت '+finEntS(e);
+const whoWk=m=>m.r==='maid'||m.r==='drv';
+const whoV=r=>r.both?'both':r.mem&&finMem(r.mem)?'m:'+r.mem:r.ent?'e:'+r.ent:'';
+/* مبلغ الحركة كما خرج من البنك: المقسومة على بيتين تُطابَق بمجموعها مرة واحدة، فلا يكررها إشعار البنك أو البريد */
+function finTxA(x){const s=x.meta&&x.meta.split;if(!s)return x.amount;const L=FIN.tx.filter(y=>y.meta&&y.meta.split&&y.meta.split.g===s.g);return L[0]&&L[0].id!==x.id?NaN:L.reduce((a,y)=>a+(+y.amount),0)}
+/* آخر اختيار للجهة نفسها في البند نفسه */
+function whoLast(r){const k=finKeyOf({note:r.note});if(!k||k.length<3)return null;const x=FIN.tx.filter(y=>y.kind==='out'&&y.cat===r.cat&&finKeyOf(y)===k).sort((a,b)=>b.ts-a.ts)[0];if(!x)return null;
+ if(x.meta&&x.meta.split)return {both:1};return {ent:x.ent,mem:x.meta&&x.meta.mem&&finMem(x.meta.mem)?x.meta.mem:''}}
+/* h بيوت · x أنا والبيوت · p أنا والأسرة · g أنا والجميع ومعهم العاملون · f الأسرة · w العاملون */
+const whoIn=(r,v)=>{const k=whoK(r.cat);if(!v)return false;if(v==='both')return whoH().length>1&&k!=='w';if(v==='e:me')return 'xpg'.includes(k);if(v[0]==='e')return true;const m=finMem(v.slice(2));return !!m&&(k==='g'||(k==='w'?whoWk(m):(k==='p'||k==='f')&&!whoWk(m)))};
+/* يُحسب مرة لكل بند: ما اختاره يحيى يبقى، ثم آخر مرة، ثم الأصل */
+function whoInit(r){if(whoK(r.cat)==='edu')return;if(r.wc===r.cat)return;const had=r.wc!==undefined,v=whoV(r);r.wc=r.cat;r.sug=0;
+ if(v&&(!had||r.wp)&&(!had||whoIn(r,v)))return;delete r.ent;delete r.mem;r.both=0;r.wp=0;r.more=0;
+ const l=whoLast(r);if(l&&(l.both||l.mem||l.ent!=='me'||whoIn(r,'e:me'))){Object.assign(r,l);r.sug=1;return}
+ const k=whoK(r.cat),d=FBX.ent||'me';if(d!=='me'&&(k==='h'||k==='x'))r.ent=d;else if(k==='x')r.ent='me'}
+const whoNeed=r=>whoK(r.cat)!=='edu'&&!whoV(r);
+function whoSh(r){const t=Math.round((+r.amount||0)*100)/100;let a=r.shM?Math.min(t,Math.max(0,+r.sh||0)):Math.round(t*50)/100;a=Math.round(a*100)/100;return [a,Math.round((t-a)*100)/100]}
+function whoParts(r){if(r.both){const H=whoH(),S2=whoSh(r),P=[0,1].map(i=>({ent:H[i].id,amount:S2[i],mem:''})).filter(p=>p.amount>0);if(P.length)return P}
+ return [{ent:r.ent||'me',mem:r.mem||'',amount:+r.amount}]}
+function whoBox(r){const k=whoK(r.cat);if(k==='edu')return '';whoInit(r);const v=whoV(r),H=whoH(),M=finMems();
+ const c=(x,e,t)=>`<button type="button" class="chip ${v===x?'on':''}" data-act="who_set" data-id="${r.id}" data-v="${x}" aria-pressed="${v===x}">${e} ${esc(t)}</button>`;
+ const me=c('e:me','👤','لي'),hs=H.map(e=>c('e:'+e.id,e.e||'🏠',whoHN(e))).join('')+(H.length>1?c('both','🏘','كلا البيتين'):'');
+ const grp=(f,all)=>H.map(e=>{const L=M.filter(m=>m.ent===e.id&&f(m));return L.length||all?`<div class="whog"><small>${esc(whoHN(e))}</small><div class="chips">${L.map(m=>c('m:'+m.id,finRel(m)[1],m.n)).join('')}${all?c('e:'+e.id,'🏠','البيت كله'):''}</div></div>`:''}).join('');
+ const pp=m=>!whoWk(m);
+ const nm=()=>{if(v==='both')return '🏘 كلا البيتين';if(v[0]==='m'){const m=finMem(r.mem);return finRel(m)[1]+' '+esc(m.n)+(H.length>1&&finEnt(m.ent).n?' · '+esc(whoHN(finEnt(m.ent))):'')}return r.ent==='me'?'👤 لي':(finEnt(r.ent).e||'🏠')+' '+esc(whoHN(finEnt(r.ent)))};
+ let b='';const big=r.more||'pgfw'.includes(k),bo=H.length>1?`<div class="chips whob">${c('both','🏘','كلا البيتين')}</div>`:'';
+ if(v&&!r.op&&(big||!whoIn(r,v)))b=`<div class="whos"><span class="chip on">${nm()}</span><button type="button" class="lnk" data-act="who_op" data-id="${r.id}">تغيير</button></div>`;
+ else if(r.more)b=`<div class="chips">${me}${hs}</div>${grp(()=>true,0)}`;
+ else if(k==='h')b=`<div class="chips">${hs}</div>`;
+ else if(k==='w')b=grp(whoWk,1);
+ else if(k==='f')b=grp(pp,1)+bo;
+ else if(k==='g')b=`<div class="chips">${me}</div>${grp(()=>true,1)}${bo}`;
+ else if(k==='p')b=`<div class="chips">${me}</div>${grp(pp,1)}${bo}`;
+ else b=`<div class="chips">${me}${hs}</div>`;
+ const sh=r.both?whoSh(r):null,same=v&&r.wp?FBX.rows.filter(x=>x!==r&&!x.dup&&x.cat===r.cat&&!x.wp&&whoV(x)!==v).length:0;
+ return `<div class="who ${r.miss&&!v?'miss':''}" data-w="${r.id}"><div class="whoh"><small>لمن؟${r.sug&&v?' <i>كما في آخر مرة</i>':''}${r.miss&&!v?' <i class="whom">اختر قبل الحفظ</i>':''}</small>${!r.more&&(!v||r.op||!big)?`<button type="button" class="lnk" data-act="who_more" data-id="${r.id}">${k==='x'?'فرد محدد':'خيارات أخرى'}</button>`:''}</div>${b}
+ ${sh?`<div class="whosh">${[0,1].map(i=>`<label><small>${esc(whoHN(H[i]))}</small><input class="f" inputmode="decimal" dir="ltr" data-sh="${i}" data-id="${r.id}" value="${sh[i]}" aria-label="حصة ${esc(whoHN(H[i]))}"></label>`).join('')}</div>`:''}
+ ${same?`<button type="button" class="lnk whoall" data-act="who_all" data-id="${r.id}">طبّقه على بقية «${esc(r.cat)}» في القائمة (${same})</button>`:''}</div>`}
+function whoDraw(r){const el=document.querySelector(`#fbx_l .who[data-w="${r.id}"]`);if(!el)return sheetFbx();el.outerHTML=whoBox(r);whoBind(r)}
+function whoBind(r){document.querySelectorAll(`#fbx_l .who[data-w="${r.id}"] input[data-sh]`).forEach(i=>i.addEventListener('input',()=>{const t=+r.amount||0,n=Math.min(t,Math.max(0,parseFloat(finDigits(i.value).replace(/,/g,''))||0));r.shM=1;r.sh=i.dataset.sh==='0'?n:Math.round((t-n)*100)/100;const o=i.closest('.whosh').querySelector(`input[data-sh="${i.dataset.sh==='0'?1:0}"]`);if(o)o.value=Math.round((t-n)*100)/100}))}
+{const _s=sheetFbx;sheetFbx=function(){const o=_s.apply(this,arguments);FBX.rows.forEach(r=>{if(r.dup)return;whoBind(r);
+  const s=document.querySelector(`#fbx_l select[data-f=cat][data-id="${r.id}"]`);if(s&&!s.querySelector('[value=__new]'))s.insertAdjacentHTML('beforeend','<option value="__new">＋ بند جديد…</option>');if(s)s.addEventListener('change',()=>{if(s.value==='__new'){const n=(prompt('اسم البند الجديد')||'').trim().replace(/\s+/g,' ').slice(0,40);if(n&&n!=='__new'){if(!FIN_OUT.some(x=>x[0]===n)){const F=finSet();F.cats=F.cats||[];F.cats.push([n,'🏷','']);finCatsSync();prefsSave()}r.cat=n}fbxKeepVals();sheetFbx();return}r.cat=s.value;fbxKeepVals();sheetFbx()});
+  const a=document.querySelector(`#fbx_l input[data-f=amount][data-id="${r.id}"]`);if(a)a.addEventListener('input',()=>{if(!r.both)return;const v=whoSh(r);document.querySelectorAll(`#fbx_l .who[data-w="${r.id}"] input[data-sh]`).forEach((i,k)=>i.value=v[k])})});return o}}
+const whoRow=d=>FBX.rows.find(x=>x.id===d.id);
+function whoSet(r,v){r.both=0;delete r.mem;delete r.ent;r.shM=0;if(v==='both')r.both=1;else if(v[0]==='m'){const m=finMem(v.slice(2));r.mem=m.id;r.ent=m.ent}else r.ent=v.slice(2);r.wc=r.cat;r.wp=1;r.sug=0;r.op=0;r.miss=0}
+Object.assign(A,{
+ who_set:d=>{const r=whoRow(d);if(!r)return;whoSet(r,d.v);whoDraw(r)},
+ who_op:d=>{const r=whoRow(d);if(r){r.op=1;whoDraw(r)}},
+ who_more:d=>{const r=whoRow(d);if(r){r.more=1;r.op=1;whoDraw(r)}},
+ who_all:d=>{const r=whoRow(d);if(!r)return;const v=whoV(r);FBX.rows.forEach(x=>{if(x!==r&&!x.dup&&x.cat===r.cat&&!x.wp){whoSet(x,v);whoDraw(x)}});whoDraw(r)}});
+{const _v=A.fbx_save;A.fbx_save=function(){const L=FBX.rows.filter(fbxOn);L.forEach(whoInit);const N=L.filter(whoNeed);if(N.length){N.forEach(r=>{r.miss=1;whoDraw(r)});const el=document.querySelector(`#fbx_l .who[data-w="${N[0].id}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});toast(N.length===1?'حدّد لمن هذا المصروف':'حدّد لمن هذه المصروفات ('+N.length+')');return}return _v.apply(this,arguments)}}
+{const _t=finTxRow;finTxRow=function(x){const h=_t.apply(this,arguments),s=x.meta&&x.meta.split;return s?h.replace('</small></span><b class="fta',` · 🏘 حصة من ${finFmt(s.of,x.cur)}</small></span><b class="fta`):h}}
+/* ——— «أي اشتراك؟»: القائمة الفرعية لبند «اشتراكات» (طلب يحيى 29 ديسمبر 2026) ———
+   أولاً اشتراكاته المسجّلة في الالتزامات بأسعارها، ثم المنصات بحسب النوع. ويختار أكثر من واحد ما دام المبلغ يستوعب.
+   تُحفظ في meta.subs=[{n:الاسم, ob:معرّف الالتزام إن وُجد}] في حركة واحدة. */
+const SUB_CAT='اشتراكات';
+const SUB_T=[['ai','🤖','ذكاء اصطناعي',['ChatGPT','Claude','Gemini','Perplexity','Copilot','NotebookLM','Midjourney']],
+ ['tv','🎬','مشاهدة وترفيه',['Netflix','شاهد','YouTube Premium','Yango Play','Disney+','OSN+','Prime Video','Apple TV+','StarzPlay','TOD']],
+ ['aud','🎧','صوت وموسيقى',['Spotify','أنغامي','Apple Music','Audible','Storytel']],
+ ['st','☁️','تخزين وبرامج',['iCloud+','Google One','Microsoft 365','Dropbox','Notion','Zoom','Keeper','iLovePDF']],
+ ['des','🎨','تصميم ومونتاج',['Canva','Adobe','CapCut','Figma','Envato']],
+ ['soc','💬','تواصل وتوثيق',['Meta Verified','X Premium','Telegram Premium','Snapchat+','LinkedIn Premium']],
+ ['shop','🛍','تسوق وتوصيل',['Amazon Prime','noon One','طلبات برو','Careem Plus','Deliveroo Plus']],
+ ['lrn','📚','قراءة وتعلّم',['Kindle Unlimited','Coursera','Udemy','Duolingo','أبجد']],
+ ['club','🏋','عضويات ومزايا',['نادٍ رياضي','فزعة','إسعاد','The Entertainer']],
+ ['gm','🎮','ألعاب',['PlayStation Plus','Xbox Game Pass','Apple Arcade']]];
+const SUB_ST={};/* fa: إضافة مصروف واحد، tx: تعديل حركة */
+const subNew=()=>({L:[],t:''});
+const subGet=eid=>{if(eid==='fa'||eid==='tx')return SUB_ST[eid]=SUB_ST[eid]||subNew();const r=FBX.rows.find(x=>x.id===eid);return r?(r.sb=r.sb||subNew()):subNew()};
+const subAmt=eid=>{const v=eid==='fa'?($('#fa_a')||{}).value:eid==='tx'?($('#tx_a')||{}).value:(FBX.rows.find(x=>x.id===eid)||{}).amount;return parseFloat(finDigits(String(v||'')).replace(/,/g,''))||0};
+const subPrice=o=>Math.round(o.amount*(o.cur==='USD'&&finSet().cur!=='USD'?3.6725:1)*100)/100;
+const subMine=()=>FIN.ob.filter(o=>o.active&&o.kind==='sub').map(o=>({ob:o.id,n:o.title,p:subPrice(o)})).sort((a,b)=>a.n.localeCompare(b.n));
+const subSum=e=>{const M=subMine();return Math.round(e.L.reduce((a,x)=>{const m=M.find(y=>y.ob===x.ob);return a+(m?m.p:0)},0)*100)/100};
+const subFits=(e,p,amt)=>!e.L.length||!amt||!p||subSum(e)+p<=amt*1.01+.05;
+/* هل يساوي المبلغ مجموع اشتراكات مسجّلة؟ يُقترح أقل عدد منها، ولا يُقترح إن تعددت الاحتمالات */
+function subGuess(amt){const M=subMine().filter(m=>m.p>0&&m.p<=amt+.05).slice(0,18);if(!amt||!M.length)return null;let best=[],bn=4;
+ const go=(i,s,P)=>{if(P.length&&Math.abs(s-amt)<.06){if(P.length<bn){best=[P.slice()];bn=P.length}else if(P.length===bn)best.push(P.slice());return}if(P.length>=3)return;for(let k=i;k<M.length;k++)if(s+M[k].p<=amt+.05)go(k+1,s+M[k].p,P.concat(M[k]))};go(0,0,[]);return best.length===1?best[0]:null}
+function subBox(eid){const e=subGet(eid),amt=subAmt(eid),M=subMine(),on=x=>e.L.some(y=>x.ob?y.ob===x.ob:!y.ob&&y.n===x.n),sum=subSum(e),known=e.L.some(x=>x.ob),unk=e.L.some(x=>!x.ob);
+ const low=M.map(m=>m.n.toLowerCase()).join(' | '),T=SUB_T.find(t=>t[0]===e.t),G=e.L.length?null:subGuess(amt);
+ const extra=e.L.filter(x=>!x.ob&&!(T&&T[3].includes(x.n)));
+ const c=(x,p)=>{const o=on(x),ok=o||subFits(e,p,amt);return `<button type="button" class="chip ${o?'on':''} ${ok?'':'subno'}" data-act="sub_tg" data-eid="${eid}" data-n="${esc(x.n)}" data-ob="${x.ob||''}" aria-pressed="${o}">${esc(x.n)}${p?` <b><bdi dir="ltr">${p}</bdi></b>`:''}</button>`};
+ return `<div class="who subbox" data-eid="${eid}"><div class="whoh"><small>أي اشتراك؟ <i>يمكن اختيار أكثر من واحد</i></small></div>
+ ${G?`<button type="button" class="btn g subg" data-act="sub_g" data-eid="${eid}">✓ المبلغ يطابق: ${G.map(x=>esc(x.n)).join(' + ')}</button>`:''}
+ ${M.length?`<div class="whog"><small>اشتراكاتي المسجّلة</small><div class="chips">${M.map(m=>c(m,m.p)).join('')}</div></div>`:''}
+ <div class="whog"><small>منصات أخرى بحسب النوع</small><div class="chips">${SUB_T.map(([k,i,t])=>`<button type="button" class="chip subt ${e.t===k?'sel':''}" data-act="sub_t" data-eid="${eid}" data-v="${k}" aria-expanded="${e.t===k}">${i} ${t}</button>`).join('')}</div></div>
+ ${T?`<div class="whog subp"><small>${T[2]}</small><div class="chips">${T[3].filter(n=>!low.includes(n.toLowerCase())).map(n=>c({n},0)).join('')}<button type="button" class="chip" data-act="sub_new" data-eid="${eid}">＋ اسم آخر</button></div></div>`:''}
+ ${extra.length?`<div class="chips whob">${extra.map(x=>c(x,0)).join('')}</div>`:''}
+ ${e.L.length&&amt&&known?`<div class="subs ${sum>amt*1.01+.05?'bad':''}">المختار <b>${finFmt(sum)}</b> من <b>${finFmt(amt)}</b>${sum>amt*1.01+.05?' · أكثر من المبلغ':amt-sum>.05?` · ${unk?'والباقي لما اخترته بلا سعر مسجّل':'بقي '+finFmt(Math.round((amt-sum)*100)/100)}`:' · مطابق ✓'}</div>`:''}</div>`}
+const subClean=e=>e&&e.L.length?e.L.map(x=>x.ob?{n:x.n,ob:x.ob}:{n:x.n}):null;
+function subDraw(eid){const o=document.querySelector(`#sheet .subbox[data-eid="${eid}"]`);if(o)o.outerHTML=subBox(eid)}
+Object.assign(A,{
+ sub_tg:d=>{const e=subGet(d.eid),i=e.L.findIndex(y=>d.ob?y.ob===d.ob:!y.ob&&y.n===d.n);if(i>=0)e.L.splice(i,1);else{const m=d.ob&&subMine().find(x=>x.ob===d.ob);if(m&&!subFits(e,m.p,subAmt(d.eid))){toast('المبلغ لا يستوعب «'+m.n+'» مع ما اخترته');return}e.L.push(d.ob?{n:d.n,ob:d.ob}:{n:d.n})}subDraw(d.eid)},
+ sub_t:d=>{const e=subGet(d.eid);e.t=e.t===d.v?'':d.v;subDraw(d.eid)},
+ sub_g:d=>{const e=subGet(d.eid),G=subGuess(subAmt(d.eid));if(G)e.L=G.map(x=>({n:x.n,ob:x.ob}));subDraw(d.eid)},
+ sub_new:d=>{const n=(prompt('اسم المنصة أو الاشتراك')||'').trim().slice(0,40);if(!n)return;const e=subGet(d.eid);if(!e.L.some(x=>x.n===n))e.L.push({n});subDraw(d.eid)}});
+/* «أضف مصروفات»: لكل سطر اشتراك */
+{const _s=sheetFbx;sheetFbx=function(){const o=_s.apply(this,arguments);FBX.rows.forEach(r=>{if(r.dup||r.cat!==SUB_CAT)return;const w=document.querySelector(`#fbx_l .who[data-w="${r.id}"]`);if(!w)return;w.insertAdjacentHTML('afterend',subBox(r.id));
+  const a=document.querySelector(`#fbx_l input[data-f=amount][data-id="${r.id}"]`);a&&a.addEventListener('input',()=>subDraw(r.id))});return o}}
+/* إضافة مصروف واحد، ثم تعديل الحركة */
+{const _s=sheetFinAdd;sheetFinAdd=function(cat,kind){SUB_ST.fa=subNew();const r=_s.apply(this,arguments);if(cat===SUB_CAT&&kind!=='in'){const b=$('#sheet .fasave');b&&b.insertAdjacentHTML('beforebegin',subBox('fa'));const a=$('#fa_a');a&&a.addEventListener('input',()=>subDraw('fa'))}return r}}
+let SUB_PEND=null;
+{const _f=A.fa_save;A.fa_save=async function(){const ad=FIN.add;SUB_PEND=ad&&ad.cat===SUB_CAT?subClean(SUB_ST.fa):null;try{return await _f.apply(this,arguments)}finally{SUB_PEND=null}}}
+{const _p=finPut;finPut=function(t,x){if(SUB_PEND&&t==='fin_tx'&&x&&x.cat===SUB_CAT&&!(x.meta&&x.meta.subs)){x.meta={...(x.meta||{}),subs:SUB_PEND};SUB_PEND=null}return _p.apply(this,arguments)}}
+{const _s=sheetFinTx;sheetFinTx=function(id){const r=_s.apply(this,arguments),x=FIN.tx.find(t=>t.id===id);SUB_ST.tx={L:((x&&x.meta&&x.meta.subs)||[]).map(y=>({...y})),t:''};
+ const c=$('#tx_c'),put=()=>{const o=$('#sheet .subbox');if(c.value===SUB_CAT&&$('#tx_k').value==='out'){if(!o)c.insertAdjacentHTML('afterend',subBox('tx'))}else if(o)o.remove()};if(c){put();c.addEventListener('change',put);const k=$('#tx_k');k&&k.addEventListener('change',put);const a=$('#tx_a');a&&a.addEventListener('input',()=>subDraw('tx'))}return r}}
+{const _t=A.tx_save;A.tx_save=async function(d){const x=FIN.tx.find(t=>t.id===d.id);if(x){const c=$('#tx_c');x.meta={...(x.meta||{})};const L=c&&c.value===SUB_CAT?subClean(SUB_ST.tx):null;if(L)x.meta.subs=L;else delete x.meta.subs}return _t.apply(this,arguments)}}
+{const _t=finTxRow;finTxRow=function(x){const h=_t.apply(this,arguments),L=x.meta&&x.meta.subs;return L&&L.length?h.replace('</small></span><b class="fta',` · 🔁 ${L.map(y=>esc(y.n)).join('، ')}</small></span><b class="fta`):h}}
+/* ——— «النوع»: قائمة فرعية لكل صنف (طلب يحيى 29 ديسمبر 2026: «وهكذا في باقي الأصناف») ———
+   اختيارية، ويصح اختيار أكثر من نوع. تُحفظ في meta.ty=[الأنواع]. التعليم والاشتراكات لهما قائمتاهما. */
+const FIN_TY={'طعام ومطاعم':['مطعم','قهوة','توصيل','وجبة خفيفة'],
+ 'بقالة وسوبرماركت':['مقاضي البيت','خضار وفواكه','لحوم وأسماك','منظفات','مياه شرب'],
+ 'السيارة':['صيانة','غسيل','إطارات وزيت','تأمين','تجديد الملكية','مخالفة','قسط'],
+ 'وقود ومواصلات':['وقود','سالك أو درب','مواقف','أجرة'],
+ 'كهرباء وماء':['كهرباء','ماء','تبريد'],
+ 'اتصالات وإنترنت':['هاتف','إنترنت منزلي','رصيد','جهاز بالتقسيط'],
+ 'غاز':['أسطوانة','فاتورة الغاز'],
+ 'رسوم ومعاملات':['إقامة','هوية أو جواز','رخصة','محكمة وتصديقات','رسوم بنكية','بلدية'],
+ 'فواتير وخدمات':['نظافة','توصيل وشحن','خدمة منزلية'],
+ 'سكن وإيجار':['إيجار','قسط التمويل','رسوم خدمات','تأمين'],
+ 'أثاث وأجهزة منزلية':['أثاث','أجهزة كهربائية','مطبخ','ستائر ومفروشات','حديقة'],
+ 'صحة':['طبيب','صيدلية','أسنان','تحاليل وأشعة','نظارات','تأمين صحي'],
+ 'ملابس وتسوق':['ملابس','أحذية','إلكترونيات','عطور','مستلزمات'],
+ 'عناية شخصية':['حلاقة','صالون','مستحضرات'],
+ 'هدايا ومناسبات':['هدية','عيدية','زواج','مولود','ضيافة'],
+ 'أبناء وأسرة':['مصروف','حضانة','ألعاب','نقد للبيت'],
+ 'صدقات وزكاة':['صدقة','زكاة','كفالة','وقف'],
+ 'نزهة وسفر':['نزهة','ملاهٍ وفعاليات','تذاكر','فندق','تأشيرة','مصاريف الرحلة'],
+ 'صيانة وإصلاحات':['سباكة','كهرباء','تكييف','نجارة','دهان','أجهزة'],
+ 'أقساط وتمويل':['قرض','تمويل','تقسيط مشتريات','دين لشخص'],
+ 'عمالة منزلية':['راتب','مكافأة','تذكرة سفر','إقامة وفحص','مكتب استقدام','مستلزمات']};
+const TY_ST={fa:[],tx:[]};
+const tyGet=eid=>{if(TY_ST[eid])return TY_ST[eid];const r=FBX.rows.find(x=>x.id===eid);return r?(r.ty=r.ty||[]):[]};
+const tyClean=(L,cat)=>{const O=FIN_TY[cat]||[],R=(L||[]).filter(t=>O.includes(t));return R.length?R:null};
+function tyBox(eid,cat){const O=FIN_TY[cat];if(!O)return '';const L=tyGet(eid);return `<div class="who tybox" data-eid="${eid}"><div class="whoh"><small>النوع <i>(اختياري)</i></small></div><div class="chips">${O.map(t=>`<button type="button" class="chip ${L.includes(t)?'on':''}" data-act="ty_tg" data-eid="${eid}" data-v="${esc(t)}" aria-pressed="${L.includes(t)}">${esc(t)}</button>`).join('')}</div></div>`}
+Object.assign(A,{ty_tg:(d,el)=>{const L=tyGet(d.eid),i=L.indexOf(d.v);if(i>=0)L.splice(i,1);else L.push(d.v);el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',i<0)}});
+{const _s=sheetFbx;sheetFbx=function(){const o=_s.apply(this,arguments);FBX.rows.forEach(r=>{if(r.dup)return;const w=document.querySelector(`#fbx_l .who[data-w="${r.id}"]`);if(w)w.insertAdjacentHTML('afterend',tyBox(r.id,r.cat))});return o}}
+{const _s=sheetFinAdd;sheetFinAdd=function(cat,kind){TY_ST.fa=[];const r=_s.apply(this,arguments);if(kind!=='in'){const b=$('#sheet .fasave');b&&b.insertAdjacentHTML('beforebegin',tyBox('fa',cat))}return r}}
+/* تبديل البند في شاشة الإضافة المفردة يبدّل القائمتين: النوع والاشتراكات */
+{const _c=A.fa_cat;A.fa_cat=function(d){const r=_c.apply(this,arguments),b=$('#sheet .fasave');if(!b||!FIN.add)return r;TY_ST.fa=[];document.querySelectorAll('#sheet .tybox,#sheet .subbox').forEach(x=>x.remove());if(FIN.add.kind!=='in')b.insertAdjacentHTML('beforebegin',d.c===SUB_CAT?subBox('fa'):tyBox('fa',d.c));return r}}
+let TY_PEND=null;
+{const _f=A.fa_save;A.fa_save=async function(){const ad=FIN.add;TY_PEND=ad&&ad.kind!=='in'?tyClean(TY_ST.fa,ad.cat):null;try{return await _f.apply(this,arguments)}finally{TY_PEND=null}}}
+{const _p=finPut;finPut=function(t,x){if(TY_PEND&&t==='fin_tx'&&x&&!(x.meta&&x.meta.ty)){x.meta={...(x.meta||{}),ty:TY_PEND};TY_PEND=null}return _p.apply(this,arguments)}}
+{const _s=sheetFinTx;sheetFinTx=function(id){const r=_s.apply(this,arguments),x=FIN.tx.find(t=>t.id===id);TY_ST.tx=[...((x&&x.meta&&x.meta.ty)||[])];const c=$('#tx_c'),k=$('#tx_k'),put=()=>{document.querySelectorAll('#sheet .tybox').forEach(o=>o.remove());if(k.value==='out')c.insertAdjacentHTML('afterend',tyBox('tx',c.value))};if(c&&k){put();c.addEventListener('change',put);k.addEventListener('change',put)}return r}}
+{const _t=A.tx_save;A.tx_save=async function(d){const x=FIN.tx.find(t=>t.id===d.id);if(x){const c=$('#tx_c'),k=$('#tx_k');x.meta={...(x.meta||{})};const L=c&&k&&k.value==='out'?tyClean(TY_ST.tx,c.value):null;if(L)x.meta.ty=L;else delete x.meta.ty}return _t.apply(this,arguments)}}
+{const _t=finTxRow;finTxRow=function(x){const h=_t.apply(this,arguments),L=x.meta&&x.meta.ty;return L&&L.length?h.replace('</small></span><b class="fta',` · ${L.map(esc).join('، ')}</small></span><b class="fta`):h}}
 /* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
 let LED=null,LEDLP=null;
 function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}
@@ -13108,7 +13274,7 @@ Object.assign(A,{fz_go:()=>fzRun()});
    ويعرض كل أمر بطاقةَ تأكيد، ولا يُنفَّذ شيء إلا بضغطته. */
 const QCK={task:['✅','مهمة'],remind:['🔔','تذكير'],event:['📅','موعد'],fin_ob:['🧾','التزام مالي'],fin_out:['💸','مصروف'],fin_in:['💰','دخل'],fw:['📚','فائدة'],idea:['💡','فكرة'],kh:['💭','خاطرة'],sum:['📝','ملخص'],note:['🗒️','ملاحظة']};
 const QC_NOTE=new Set(['fw','idea','kh','sum','note']),QC_FIN=new Set(['fin_ob','fin_out','fin_in']);
-const QC_OBK={bill:'فواتير وخدمات',rent:'سكن وإيجار',sub:'اشتراكات',loan:'أخرى',chq:'أخرى',ess:'أخرى',other:'أخرى'};
+const QC_OBK={bill:'فواتير وخدمات',rent:'سكن وإيجار',sub:'اشتراكات',loan:'أقساط وتمويل',chq:'أخرى',ess:'أخرى',other:'أخرى'};
 let QC={text:'',img:null,res:null,busy:'',ctx:null,pend:null,imgPath:''};let REC_TO=null;
 const qcPad=n=>String(n).padStart(2,'0');
 const qcYmd=d=>d.getFullYear()+'-'+qcPad(d.getMonth()+1)+'-'+qcPad(d.getDate());
@@ -15489,14 +15655,15 @@ const HLP={
    ['التأكيد','لكل أمر بطاقة تراجعها وتعدّلها، ثم «نفّذ» أو «نفّذ الكل».']],
   warn:['الالتزام المالي يحتاج فتح قفل المالية.','التواريخ مثل «بكرة العصر» و«الأحد الجاي» تُحسب من وقت الكتابة، فراجعها قبل التنفيذ.'],
   hidden:['المواعيد والتذكيرات تذهب إلى تقويمك بتنبيه.','ما تشاركه من تطبيق آخر عبر «مشاركة مع معين المعرفة» يظهر هنا لتفهمه بضغطة.']},
- fin:{v:2,sec:'المالية',t:'الإدارة المالية',
+ fin:{v:3,sec:'المالية',t:'الإدارة المالية',
   steps:[
    ['أضف مصروفات','من بطاقة دورة الراتب: اكتب المصروفات في سطر، أو اخترها من البنود، أو أضفها من «📷 صورة» (فواتير أو لقطات إشعارات البنك)، ثم راجع القائمة واحفظها.'],
+   ['لمن المصروف؟','اختر البند أولاً، فتظهر تحته قائمته: البيوت للصيانة والكهرباء، والأفراد للملابس والهدايا، والعاملون للعمالة المنزلية. و«كلا البيتين» يقسم المبلغ نصفين، ولك تعديل الحصتين.'],
    ['الراتب','«🔋 نزل الراتب» يبدأ الدورة، ثم «✋ دفعات الراتب» تعرض ما تدفعه بنفسك، وأمام كل بند «✓ دفعت».'],
    ['الالتزامات','في «الالتزامات» ترى المستحق، وتضغط «✓ سدّدت» لما دفعته.'],
    ['البريد المالي','رسائل البنوك تُقرأ وحدها كل ساعة. والمعروف منها يُحفظ، والباقي يأتيك في المراجعة.']],
   warn:['المالية مقفلة بالرمز، ولا تُرسل بياناتها إلى الذكاء في النصائح.','وجود الشيك عندك دليل على أن قسطه مدفوع.'],
-  hidden:['لقطة واحدة من إشعارات البنك تُدخل كل ما فيها من حركات، ويمكنك اختيار عدة لقطات معاً. والمسجّل من قبل لا يُحفظ مرتين.','اسحب بطاقة «⚠️ يحتاج انتباهك» لتخفيها حتى الغد أو تحذفها.','الشريط العلوي للمالية تختار أزراره من ⚙ إعداد المالية.','التحويل بين حساباتك لا يُحسب دخلاً ولا مصروفاً.']},
+  hidden:['«＋ بند جديد…» في آخر قائمة البنود يضيف بنداً باسمك وأنت في الصفحة نفسها.','لقطة واحدة من إشعارات البنك تُدخل كل ما فيها من حركات، ويمكنك اختيار عدة لقطات معاً. والمسجّل من قبل لا يُحفظ مرتين.','اسحب بطاقة «⚠️ يحتاج انتباهك» لتخفيها حتى الغد أو تحذفها.','الشريط العلوي للمالية تختار أزراره من ⚙ إعداد المالية.','التحويل بين حساباتك لا يُحسب دخلاً ولا مصروفاً.']},
  rdadd:{v:1,sec:'التعلّم الذاتي',t:'إضافة كتاب وتعديله',
   steps:[
    ['ابحث أولاً','اكتب العنوان أو المؤلف في «ابحث عن الكتاب»، واختر النتيجة فتُملأ البيانات.'],
