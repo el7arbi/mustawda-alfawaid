@@ -57,4 +57,4 @@ Object.assign(A,{
 /* نص الإشعار للفاتورة المتغيّرة وللتحويل */
 {const _p=pushFin;pushFin=function(out,C,now){const n0=out.length;_p(out,C,now);for(let i=n0;i<out.length;i++){const m=/^c:ob(0?):([^:]+):/.exec(out[i].k||'');if(!m)continue;const o=FIN.ob.find(z=>String(z.id)===m[2]);if(!o)continue;
  const w=m[1]?'اليوم':'قريباً';if(o.meta&&o.meta.var){out[i].t='🧾 '+(C.det?o.title:'فاتورة')+' '+w;out[i].b='اكتب قيمتها أو صوّر الفاتورة أو الإيصال، والتطبيق يحسب'}
- else if(o.kind==='xfer'){out[i].t='↔️ '+(C.det?o.title:'تحويل بين حساباتك')+' '+w;out[i].b=C.det?'حوّل '+finFmt(o.amount,o.cur)+' ثم اضغط «حوّلت»':'افتح الإدارة المالية للتفاصيل'}}}}
+ else if(o.kind==='xfer'){out[i].t='↔️ '+(C.det?o.title:'تحويل بين حساباتك')+' '+w;out[i].b=C.det?obAsk(o)+(obCovers(o).length?' بتأكيدك يُسجَّل سداد '+obCovers(o).length+' من أقساطك':' ثم اضغط «حوّلت»'):'افتح الإدارة المالية للتفاصيل'}}}}
