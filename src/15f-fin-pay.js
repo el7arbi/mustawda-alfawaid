@@ -42,7 +42,7 @@ async function finAutoRun(){if(FIN.autoRun)return;FIN.autoRun=1;const t0=new Dat
  try{for(const t of FIN.tx.filter(x=>x.meta&&x.meta.autob&&now-x.ts<25*DAY)){const m=FIN.tx.find(y=>near(y,t.amount,t.ts,(t.meta.via?12:7)*DAY));if(!m)continue;
    if(await finDel('fin_tx',t.id)){FIN.tx=FIN.tx.filter(x=>x!==t);m.meta={...(m.meta||{}),ob:t.meta.ob};await finPut('fin_tx',m);ch++}}
   for(const o of FIN.ob.filter(o=>finDated(o)&&finObAuto(o)&&o.due<t0)){let g=0;
-   while(o.active&&o.due<t0&&g++<12){const m=FIN.tx.find(y=>near(y,o.amount,o.due,5*DAY));
+   while(o.active&&o.due<t0&&g++<12){const m=FIN.tx.find(y=>near(y,finAed(o.amount,o.cur),o.due,5*DAY));
     if(!m&&obAsked(o))break;
     if(m){m.meta={...(m.meta||{}),ob:o.id};await finPut('fin_tx',m)}
     else if(now-o.due<40*DAY){const tx={id:finUid(),ts:o.due,amount:o.amount,cur:o.cur,kind:'out',cat:o.cat,ent:o.ent,note:o.title,src:'ob',meta:{ob:o.id,autob:1,...(o.meta&&o.meta.acc?{acc:o.meta.acc}:{})},created:now};if(!(await finPut('fin_tx',tx)))break;FIN.tx.unshift(tx);if(o.kind==='loan'&&o.meta&&o.meta.bal)o.meta.bal=Math.max(0,o.meta.bal-o.amount)}

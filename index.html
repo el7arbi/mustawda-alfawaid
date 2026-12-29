@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="معين المعرفة">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F5F3EF;--surface:#fff;--surface2:#FAF8F5;--ink:#16151A;--muted:#6B6775;--line:#E8E4DD;--primary:#4338CA;--primary-ink:#fff;--soft:#EEEDFB;--accent:#E8590C;--ok:#15803D;--danger:#B91C1C;--shadow:0 1px 2px rgba(22,21,26,.05),0 8px 24px rgba(22,21,26,.06);--r:18px;--h1:#4338CA;--h2:#6D5EF5;--h3:#8F6BFF;--glow:rgba(67,56,202,.3);--hero-ink:#fff}
 [data-theme=dark]{--bg:#0E0D12;--surface:#17161D;--surface2:#1D1B25;--ink:#F2F0F7;--muted:#A19DAD;--line:#2A2833;--primary:#8B83FF;--primary-ink:#0E0D12;--soft:#232042;--accent:#FF8A4C;--ok:#4ADE80;--danger:#F87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
@@ -246,7 +246,7 @@ svg.i{width:22px;height:22px;fill:currentColor;stroke:none;flex:none}
 .set{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.set b{font-size:15.5px}.set small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sech{color:var(--muted);display:flex}.sech svg{width:18px;height:18px}
 .abt{text-align:center;padding:22px 16px}.abt .alogo{width:180px}
-.abn{font-size:22px;font-weight:700;margin-top:8px}.abs{color:var(--muted)}.abv{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+.abn{font-size:28px;line-height:1.7;font-weight:700;margin-top:6px}.abs{color:var(--muted);font-size:13.5px}.abv{display:inline-block;margin-top:10px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
 .abp{color:var(--ink);font-size:14.5px;line-height:1.95;margin-top:8px}.abl{margin:6px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.9}
 .abq{margin-top:12px;padding:10px 12px;border-inline-start:3px solid var(--primary);font-size:14.5px;color:var(--muted);line-height:1.8}.abh{text-align:left;color:var(--muted);font-size:13px;margin-top:6px}
 .chls{display:flex;flex-direction:column;gap:6px;margin-top:10px}.chg{border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-top:6px}.chg>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer}.chg>summary::-webkit-details-marker{display:none}.chg[open]>summary .sech svg{transform:rotate(-90deg)}.chg>.chls{margin:0 0 12px}.setver{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:12px 14px;margin-bottom:4px;border-radius:16px;border:1px solid var(--primary);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}.chl{border:1px solid var(--line);border-radius:14px;padding:0 12px}
@@ -286,68 +286,46 @@ details.c summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:15px}
 @media print{html,body{background:#fff!important}body>*:not(#printArea){display:none!important}#printArea{display:block;direction:rtl;font-family:'Noto Naskh Arabic',serif;font-size:15pt;color:#000;background:#fff}#printArea h1{font-size:22pt}#printArea h2{font-size:16pt;margin-top:18pt}.pi{margin:0 0 14pt;page-break-inside:avoid}.pi small{color:#555;font-size:10.5pt}}
 .brain{padding:10px 8px 12px;overflow:hidden;background:radial-gradient(80% 70% at 50% 45%,rgba(124,58,237,.16),transparent 70%),var(--surface)}
 .brain svg{width:100%;height:auto;display:block}
-.brain .outline path{fill:none;stroke:#fff;stroke-opacity:.62;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
-.brain .glowl path{stroke:#C4B5FD;stroke-opacity:.55;stroke-width:3}
-.brain .gyri path{fill:none;stroke:#fff;stroke-opacity:.26;stroke-width:.9;stroke-linecap:round}
-.brain .syn{stroke:#E0E7FF;stroke-opacity:.32;stroke-width:.7;stroke-dasharray:2 6;animation:syn 2.6s linear infinite}
-.brain .st{animation:tw var(--d) ease-in-out var(--l) infinite}
+.brain .syn{stroke:#E0E7FF;stroke-opacity:.42;stroke-width:.7;stroke-dasharray:2 4}
 .brain .big .st{filter:drop-shadow(0 0 3px #fff)}
-.brain .halo{opacity:.18;transform-box:fill-box;transform-origin:center;animation:fl 5s ease-in-out var(--l) infinite}
+.brain .halo{opacity:.2}
 .brain g.p{cursor:pointer}.brain g.p:hover .st,.brain g.p:active .st{transform-box:fill-box;transform-origin:center;transform:scale(1.8)}
 .brain .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
 .brain .lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);cursor:pointer}
 .brain .lg i{width:8px;height:8px;border-radius:50%}.brain .lg b{opacity:.6;font-weight:500}
-@keyframes tw{0%,100%{opacity:.3}40%{opacity:1}55%{opacity:.85}}
-@keyframes fl{0%,82%,100%{opacity:.12;transform:scale(1)}88%{opacity:.7;transform:scale(2.1)}94%{opacity:.25;transform:scale(1.3)}}
-@keyframes syn{to{stroke-dashoffset:-16}}
-.b-net .outline.soft path{fill:rgba(124,58,237,.05);stroke:#fff;stroke-opacity:.38;stroke-width:1}
-.b-net .mesh{stroke:#fff;stroke-opacity:.13;stroke-width:.55}.b-net .mesh.hot{stroke-opacity:.45;stroke-width:.7}
-.b-net .fire{stroke:#C4B5FD;stroke-opacity:.9;stroke-width:.9;stroke-dasharray:4 40;animation:fire 4s linear infinite}.b-net .fire.hot{stroke-opacity:1}
-.b-net .nd{fill:#fff;opacity:.55;animation:tw 4s ease-in-out infinite}.b-net .nd:nth-child(3n){animation-delay:-1.3s}.b-net .nd:nth-child(3n+1){animation-delay:-2.6s}
-@keyframes fire{from{stroke-dashoffset:44}to{stroke-dashoffset:0}}
-.b-threads .ctr path{fill:none;stroke:#BFDBFE;stroke-width:.9}.b-threads .ctr.ext path{stroke-opacity:.5}
-.b-threads .thr{fill:none;stroke-width:.9;stroke-opacity:.75;stroke-dasharray:60 6;animation:flow 3s linear infinite}
-.b-threads .tip{animation:tw 3s ease-in-out infinite}.b-threads .dust{opacity:.5;animation:tw 4s ease-in-out infinite}
-@keyframes flow{to{stroke-dashoffset:-66}}
-.b-neon{background:radial-gradient(70% 65% at 50% 45%,rgba(37,99,235,.35),transparent 70%),radial-gradient(120% 100% at 50% 50%,#0A1550 0%,#060B2E 70%)}
-.b-neon .nfill{fill:url(#nfg)}
-.b-neon .nglow path{fill:none;stroke:#22D3EE;stroke-width:4;stroke-opacity:.8}
-.b-neon .nline path{fill:none;stroke:#A5F3FC;stroke-width:1.3;stroke-linecap:round}
-.b-neon .ngy path{fill:none;stroke:#67E8F9;stroke-opacity:.7;stroke-width:1;stroke-linecap:round;filter:drop-shadow(0 0 1.5px #22D3EE)}
-.b-neon .ntip circle{fill:#CFFAFE;animation:tw 3.5s ease-in-out infinite}.b-neon .ntip circle:nth-child(2n){animation-delay:-1.7s}
-.b-neon .cir{fill:none;stroke:#3B5BFF;stroke-opacity:.55;stroke-width:1.1}.b-neon .cirn{fill:#8B5CF6;filter:drop-shadow(0 0 4px #A78BFA);animation:tw 4s ease-in-out infinite}
-.b-neon .pl{stroke:#93C5FD;stroke-opacity:.35;stroke-width:.6}.b-neon .pd{fill:#E0F2FE;opacity:.8;animation:tw 5s ease-in-out infinite}
-.b-neon g.p .st{stroke:#fff;stroke-width:.7;filter:drop-shadow(0 0 2.5px #fff)}
-.b-neon .syn{stroke:#FDE68A;stroke-opacity:.5}
-.brain[class*=b-glass]{background:radial-gradient(60% 55% at 50% 45%,rgba(29,78,216,.22),transparent 72%),#02040D}
-[class*=b-glass] .gfill{fill:url(#gfg)}
-[class*=b-glass] .gedge path{fill:none;stroke:#60A5FA;stroke-width:5;stroke-opacity:.45}
-[class*=b-glass] .gline path{fill:none;stroke:#BFDBFE;stroke-width:1.1;stroke-opacity:.85}
-[class*=b-glass] .globe path{fill:none;stroke:#60A5FA;stroke-width:6;stroke-opacity:.07}
-[class*=b-glass] .gw path{fill:none;stroke:#3B82F6;stroke-width:5;stroke-opacity:.35;stroke-linecap:round}
-[class*=b-glass] .gm path{fill:none;stroke:#93C5FD;stroke-width:1.6;stroke-opacity:.55;stroke-linecap:round}
-[class*=b-glass] .gh path{fill:none;stroke:#F0F9FF;stroke-width:.55;stroke-opacity:.7;stroke-linecap:round}
-[class*=b-glass] .pl{stroke:#93C5FD;stroke-opacity:.32;stroke-width:.55}[class*=b-glass] .pd{fill:#F8FAFC;opacity:.85;animation:tw 5s ease-in-out infinite}
-[class*=b-glass] .thru .pl{stroke:#BAE6FD;stroke-opacity:.28}
-.b-glass g.p .st,.b-glass3 g.p .st{fill:#fff;stroke:none;filter:drop-shadow(0 0 3px #93C5FD)}
-.b-glass2 g.p .st{stroke:#fff;stroke-width:.6;filter:drop-shadow(0 0 3px #fff)}
-[class*=b-glass] .syn{stroke:#E0F2FE;stroke-opacity:.45}
 .brain[class*=b-plexus]{background:radial-gradient(70% 60% at 50% 45%,rgba(14,165,233,.10),transparent 70%),#000}
 [class*=b-plexus] .px{stroke:#6FC3FF;stroke-width:.5}
-[class*=b-plexus] .fire{stroke:#E0F2FE;stroke-width:.8;stroke-dasharray:4 40;animation:fire 3.6s linear infinite}
-[class*=b-plexus] .pxd circle{fill:#BAE6FD}[class*=b-plexus] .pxd .tw{animation:tw 4.5s ease-in-out infinite}
+[class*=b-plexus] .pxd circle{fill:#BAE6FD}
 [class*=b-plexus] .halo2 circle{fill:#38BDF8;opacity:.55}
 [class*=b-plexus] .dust circle{fill:#E0F2FE;opacity:.35}
 [class*=b-plexus] g.p .st{stroke:#fff;stroke-width:.6;filter:drop-shadow(0 0 3px #fff)}
-.b-plexus g.p .st{fill:#E0F2FE}
-.brain.b-poly{background:radial-gradient(60% 60% at 50% 45%,rgba(34,211,238,.10),transparent 70%),#000}
-.b-poly .pe{stroke:#7DE8FF;stroke-width:.55;stroke-opacity:.6}
-.b-poly .pglow line{stroke:#22D3EE;stroke-width:1.6;stroke-opacity:.35}
-.b-poly .fire{stroke:#F0FDFF;stroke-width:.9;stroke-dasharray:4 30;animation:fire 3.2s linear infinite}
-.b-poly .pnodes circle{fill:#CFFAFE;filter:drop-shadow(0 0 2px #67E8F9)}.b-poly .pnodes .tw{animation:tw 4s ease-in-out infinite}
-.b-poly g.p .st{stroke:#fff;stroke-width:.6;filter:drop-shadow(0 0 3px #fff)}
-.b-poly .turn{transform-box:view-box;transform-origin:50% 50%;animation:turn 10s ease-in-out infinite alternate}
-@keyframes turn{0%{transform:perspective(600px) rotateY(-14deg)}100%{transform:perspective(600px) rotateY(14deg)}}
+.brain.b-poly{background:radial-gradient(70% 65% at 50% 38%,#16233F,#070C18 75%)}
+.b-poly path{fill:none;stroke-linecap:round}
+.b-poly .pback path{stroke:#A9B8D0;stroke-width:.45;stroke-opacity:.28}.b-poly .pback circle{fill:#A9B8D0;opacity:.35}
+.b-poly .pglow{stroke:#8FA6C8;stroke-width:1.3;stroke-opacity:.16}
+.b-poly .pmesh{stroke:url(#brg);stroke-width:.85}
+.b-poly .pnh circle{fill:#8FA6C8;opacity:.4}.b-poly .pnodes circle{fill:#fff}
+.b-poly .sig .sg{stroke:#FFE9A8}.b-poly .sig .sgw{stroke:#FFD15C}.b-poly .sig .sgb{stroke:#FFF3D0}
+.b-top .pmesh{stroke-width:.6;stroke-opacity:.72}.b-top .pol{stroke:#fff;stroke-width:1.5;stroke-linejoin:round}.b-top .phf{fill:#A9B8D0;fill-opacity:.07}.b-top .psu{stroke:#CFE0FF;stroke-width:2.6;stroke-opacity:.42;stroke-linejoin:round}.b-top .pbr{stroke:#FFD98A;stroke-width:1;stroke-opacity:.85}.b-top .pglow{stroke-width:3.4;stroke-opacity:.4}
+.b-poly g.p .st{stroke:#fff;stroke-width:.35}.b-poly g.p.big .st{stroke-width:.8}
+.brw{position:relative}.brain .brw .sig{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.sig path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sig .sg{stroke:#fff;stroke-width:1.7;stroke-dasharray:9 300;stroke-dashoffset:9;opacity:0;animation:sg var(--t) linear var(--w) infinite}
+.sig .sgw{stroke:#7DE8FF;stroke-width:5;stroke-dasharray:14 300;stroke-dashoffset:11.5;--o:.42}
+.sig .sgb{stroke:#EAFBFF;stroke-width:1.1;opacity:0;animation:sga var(--t) ease-out var(--w) infinite}
+.sig .sgc{fill:url(#sgf);opacity:0;animation:sga var(--t) ease-out var(--w) infinite}
+@keyframes sg{0%{stroke-dashoffset:9;opacity:0}8%{opacity:var(--o,1)}72%{opacity:var(--o,1)}78%,100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes sga{0%,72%{opacity:0}79%{opacity:.95}100%{opacity:0}}
+.sig .bz{opacity:.12;animation:brz var(--t) ease-in-out var(--w) infinite}.sig .bn{opacity:.1;animation:brn var(--t) ease-in-out var(--w) infinite}
+@keyframes brz{0%,100%{opacity:.12}50%{opacity:.5}}@keyframes brn{0%,100%{opacity:.1}50%{opacity:.85}}
+.brain .spz{cursor:pointer}.brain .spd{fill:#0B1220;stroke:#fff;stroke-width:.8;stroke-opacity:.75}.brain .spd.on{fill:#fff;stroke:#FFF1C2;stroke-width:1.1;stroke-opacity:1}
+.brk{padding:2px 14px 12px;font-size:13px;color:#A9B8CC;line-height:1.7}
+.brls{position:absolute;inset:0;pointer-events:none}.brl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:11.5px;font-weight:600;line-height:1.5;color:#fff;background:rgba(3,10,22,.8);border:1px solid var(--c);border-radius:999px;padding:1px 8px;opacity:0;animation:brl 18s ease-in-out var(--w) infinite}
+@keyframes brl{0%{opacity:0}4.5%,30%{opacity:1}34.5%,100%{opacity:0}}@media (min-width:700px){.brl{font-size:14px;padding:2px 11px}}
+@media (prefers-reduced-motion:reduce){.brl.g0{opacity:1}}
+.lgt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:#C9D6E8;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.lgt b{color:#fff}.lgt svg{width:17px;height:17px;transform:rotate(-90deg);transition:transform .2s}.lgb.on .lgt svg{transform:rotate(90deg)}
+.lgin{display:none}.lgb.on .lgin{display:block}
+.apw{display:grid;width:max-content;max-width:100%;margin:0 auto}.apsb{width:0;min-width:100%;text-align:justify;text-align-last:justify;white-space:nowrap;font-weight:300}
 @media (prefers-reduced-motion:reduce){.brain *{animation:none!important}}
 .nbs{margin-top:-2px}.it .m .ita{margin-inline-start:auto;gap:6px}.it .m .ita .qib{width:34px;height:34px;border-radius:10px}.it .m .ita .qib svg{width:17px;height:17px}.lbk{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 12px 7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.lbk .lbi{display:inline-flex}.lbk svg{width:18px;height:18px;transform:scaleX(-1)}.tr .nbk span:first-child{font-weight:600}
 
@@ -392,9 +370,9 @@ html[data-skin=cosmos] a.lnk{color:#7FE7FF}
 .ytbox .ytbtn .i{width:26px;height:26px;color:#fff}
 .ytbox .ytlbl{position:absolute;bottom:10px;right:12px;font:600 12px/1 system-ui;color:#fff;background:rgba(0,0,0,.55);padding:5px 8px;border-radius:6px}
 #lock{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:radial-gradient(120% 80% at 40% 30%,#1e286c 0%,#0e1238 45%,#04060f 100%);color:#eaf3ff;font-family:Alexandria,system-ui,sans-serif}
-#lock.on{display:grid}#lock .lkin{text-align:center;padding:24px;width:100%;max-width:360px}
-#lock .lklogo{width:200px;max-width:58vw;display:block;margin:0 auto 10px;filter:drop-shadow(0 8px 30px rgba(60,170,255,.35))}
-#lock .lkt{font-size:24px;font-weight:700}#lock .lks{color:#9fb3d9;margin-bottom:34px}
+#lock.on{display:grid}#lock .lkin{text-align:center;padding:24px 24px min(70px,8vh);width:100%;max-width:360px}
+#lock .lklogo{width:min(226px,64vw,32vh);display:block;margin:0 auto min(30px,3.2vh);filter:drop-shadow(0 8px 30px rgba(60,170,255,.35))}
+#lock .lkt{font-size:min(36px,9.4vw);font-weight:700;line-height:1.75}#lock .lks{color:#B7C8E8;font-size:min(17px,4.5vw);line-height:1.9;margin-bottom:30px}
 #lock .lkbtn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;border:1px solid rgba(127,231,255,.45);background:rgba(80,190,255,.14);color:#dff6ff;font:600 17px Alexandria,system-ui;cursor:pointer;box-shadow:0 0 30px rgba(80,190,255,.25)}
 #lock .lkbtn .i{color:#7FE7FF}
 #lock .lkm{min-height:22px;margin-top:16px;color:#9fb3d9;font-size:14px}#lock .lkpw{display:inline-block;margin-top:22px;color:#7d8fb3;font-size:13px}
@@ -1892,7 +1870,7 @@ html.wide.kbon:not(.rdon) .tabs,html.wide.shon:not(.rdon) .tabs{opacity:1!import
 html.wide .toast{bottom:28px;left:calc(50% - 43px)}
 /* 3.01: قاعدة الطي */
 .card.sdfold>.sdfkeep.sdfkeep.sdfkeep.sdfkeep{display:revert!important}.card.sdfold>.sdfkeep.btn.sdfkeep.sdfkeep{display:block!important}.sdfln{display:none;color:var(--muted);line-height:1.6;margin-top:4px}.card.sdfold>.sdfln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sdfbt::after{content:"";position:absolute;inset:-8px}.card.brain[data-sdfk].sdfold>svg:first-child{display:none}.card.brain[data-sdfk]>:first-child{padding-left:0}.card.brain.sdfold>.legend{padding-left:44px;min-height:32px}.card[data-sdfa]>b:first-child{display:block}
+.sdfbt::after{content:"";position:absolute;inset:-8px}.card.brain[data-sdfk].sdfold>.brw{display:none}.card.brain[data-sdfk]>:first-child{padding-left:0}.card.brain.sdfold>.lgb>.lgt{margin-top:0}.card[data-sdfa]>b:first-child{display:block}
 .card.qltd.sdfold .qltdb>span{display:none}.card.uhero.sdfold .uhp>:not(.uhh):not(.uhk):not(.uht):not(.uhcd):not(.uhbig){display:none}.card.uhero[data-sdfk]>:first-child{padding-left:0}.card.uhero[data-sdfk]{padding-top:46px}.mscard>.sdfbt{background:color-mix(in srgb,currentColor 10%,transparent)!important;color:inherit!important;border-color:color-mix(in srgb,currentColor 26%,transparent)!important}.mscard>.sdfbt svg.i{color:inherit!important}
 .sdfbt.secf{position:relative;top:auto;left:auto;flex:none;margin-inline-start:10px}.sec[data-fsk]>:first-child{flex:1}.sec .secn{display:none;font-weight:400;color:var(--muted);margin-inline-start:6px}.sec.secshut .secn{display:inline}.sechid{display:none!important}.sec.secshut .secf svg{transform:rotate(-90deg)}
 #fldbar{display:block;margin:0 0 6px;margin-inline-start:auto;padding:8px 4px;min-height:36px;font-size:13px;background:none;border:0;cursor:pointer}
@@ -2333,6 +2311,11 @@ html[data-skin=ed] :is(.fig,.fgh,.fgn,.fgr,.fgop,.fgop span,.fgse span,.fgsq b,.
 /* منجزات المشاريع */
 .pdp{border-top:1px dashed var(--line);padding:4px 0}.pdp:first-of-type{border-top:0}.pdp summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;cursor:pointer;list-style:none}.pdp summary::-webkit-details-marker{display:none}.pdp summary b{font-size:14.5px}.pdp summary>span{color:var(--muted);font-size:12.5px;white-space:nowrap}.pdp summary>span::after{content:'⌄';display:inline-block;margin-inline-start:7px;transition:transform .2s}.pdp[open] summary>span::after{transform:rotate(180deg)}.pdr{display:flex;align-items:baseline;gap:9px;width:100%;min-height:40px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;font-size:14px;line-height:1.65;text-align:start;cursor:pointer}.pdr>i{font-style:normal;color:var(--ok,#1f9d6b);font-weight:700}.pdr>span{flex:1;min-width:0}.pdr small{color:var(--muted);font-size:12px;white-space:nowrap}.pdm{padding:8px 0}
 .prrc{display:flex;align-items:center;justify-content:space-between;gap:12px}.prrc small{display:block}.prsw{flex:none;width:50px;height:30px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 14%,transparent);position:relative;cursor:pointer;padding:0}.prsw i{position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:inset-inline-start .15s}.prsw.on{background:var(--ok)}.prsw.on i{inset-inline-start:23px}
+#verc{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:24px;background:rgba(10,9,14,.5)}
+#verc .vcb{width:100%;max-width:340px;background:linear-gradient(var(--surface),var(--surface)),var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:22px 20px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+#verc img{height:54px;display:block;margin:0 auto 10px}#verc b{font-size:20px;display:block}#verc p{margin:6px 0 8px;font-size:16px}#verc small{display:block;color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:16px}#verc .btn{width:100%}#verc .lnk{margin-top:10px}
+html[data-skin=ed] #verc .vcb{border-radius:0}
+.fdq .fdpk{grid-column:1/-1;justify-self:center;margin-top:-2px;font-size:14px}
 </style>
 </head>
 <body>
@@ -2353,20 +2336,28 @@ const BIO_N=BIO_IS_AND?'بصمة اليد':BIO_IS_IOS?'بصمة الوجه':'ا�
 const KEY='mustawda_alfawaid_v3', OLD=['mustawda_alfawaid_v1','jami_alfawaid_v1'];
 const CFG=window.APP_CONFIG||{};
 const SHELVES=[
- {n:'الشريعة الإسلامية',c:'#34D399',nb:['المصطلحات والمفاهيم','الفقه وأصوله','الحديث النبوي','آثار الصحابة والسلف','التفسير والتدبر','الفتاوى','العقيدة والتوحيد','الأديان والتيارات الفكرية','الأدعية والأذكار']},
- {n:'الآداب والرقائق والحكمة',c:'#2DD4BF',nb:['المصطلحات والمفاهيم','الزهد والرقائق','الآداب والفضائل','الحِكم والأمثال','الشعر والأدب']},
- {n:'القانون',c:'#60A5FA',nb:['المصطلحات والمفاهيم','المدخل لدراسة القانون','المرافعات المدنية','التنفيذ','الأحوال الشخصية','الإثبات','القانون المدني','القانون العام والجنائي','الوساطة والصلح','الصياغة والمهارات القانونية','أحكام قضائية مختارة','فوائد قانونية عامة']},
- {n:'علم النفس',c:'#A78BFA',nb:['المصطلحات والمفاهيم','علم النفس العام','الصحة النفسية','الإرشاد والعلاج النفسي','العلاج الواقعي ونظرية الاختيار','علم نفس النمو']},
- {n:'الأسرة',c:'#FB7185',nb:['المصطلحات والمفاهيم','التوجيه الأسري','الإرشاد الزواجي والعلاقات','مبادئ جوتمان','تربية الأبناء','قضايا الأسرة والمجتمع','الإشراقات الأسرية في القرآن والسنة']},
- {n:'علم الاجتماع',c:'#22D3EE',nb:['المصطلحات والمفاهيم','علم الاجتماع العام','الظواهر الاجتماعية','دراسات وإحصائيات']},
- {n:'الفلسفة والفكر',c:'#818CF8',nb:['المصطلحات والمفاهيم','الفلسفة','الفكر والإصلاح','الإعصار الفكري','المعرفة والتفكير']},
- {n:'اللغة والبلاغة',c:'#FBBF24',nb:['المصطلحات والمفاهيم','النحو والصرف','البلاغة','المعاجم والفروق اللغوية']},
- {n:'التاريخ والسير والأعلام',c:'#D6A770',nb:['المصطلحات والمفاهيم','السيرة النبوية','الصحابة والتابعون','التاريخ الإسلامي','التاريخ العام والحضارات','تراجم الأعلام والشخصيات']},
- {n:'التنمية البشرية',c:'#FB923C',nb:['المصطلحات والمفاهيم','تطوير الذات','مهارات الحياة','القيادة والتخطيط','التدريب والكوتشنج','تمارين وتطبيقات']},
- {n:'الاقتصاد وإدارة الأعمال',c:'#A3E635',nb:['المصطلحات والمفاهيم','الإدارة','ريادة الأعمال','الاقتصاد والمال']},
- {n:'مكتبتي الخاصة',c:'#FDE68A',nb:['الملخصات','كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','أرشيف المنشورات','مقالاتي في سبستيك','الهوية والرؤية والمنهج','برنامج البيت السعيد','مجتمعاتي ومبادراتي','الكتب والرغبات المعرفية','روابط وبرامج']},
+ {n:'الشريعة الإسلامية',c:'#22C55E',nb:['المصطلحات والمفاهيم','الفقه وأصوله','الحديث النبوي','آثار الصحابة والسلف','التفسير والتدبر','الفتاوى','العقيدة والتوحيد','الأديان والتيارات الفكرية','الأدعية والأذكار']},
+ {n:'الآداب والرقائق والحكمة',c:'#00AA99',nb:['المصطلحات والمفاهيم','الزهد والرقائق','الآداب والفضائل','الحِكم والأمثال','الشعر والأدب']},
+ {n:'القانون',c:'#3B82F6',nb:['المصطلحات والمفاهيم','المدخل لدراسة القانون','المرافعات المدنية','التنفيذ','الأحوال الشخصية','الإثبات','القانون المدني','القانون العام والجنائي','الوساطة والصلح','الصياغة والمهارات القانونية','أحكام قضائية مختارة','فوائد قانونية عامة']},
+ {n:'علم النفس',c:'#A855F7',nb:['المصطلحات والمفاهيم','علم النفس العام','الصحة النفسية','الإرشاد والعلاج النفسي','العلاج الواقعي ونظرية الاختيار','علم نفس النمو']},
+ {n:'الأسرة',c:'#F43F5E',nb:['المصطلحات والمفاهيم','التوجيه الأسري','الإرشاد الزواجي والعلاقات','مبادئ جوتمان','تربية الأبناء','قضايا الأسرة والمجتمع','الإشراقات الأسرية في القرآن والسنة']},
+ {n:'علم الاجتماع',c:'#33DDFF',nb:['المصطلحات والمفاهيم','علم الاجتماع العام','الظواهر الاجتماعية','دراسات وإحصائيات']},
+ {n:'الفلسفة والفكر',c:'#EECCFF',nb:['المصطلحات والمفاهيم','الفلسفة','الفكر والإصلاح','الإعصار الفكري','المعرفة والتفكير']},
+ {n:'اللغة والبلاغة',c:'#FACC15',nb:['المصطلحات والمفاهيم','النحو والصرف','البلاغة','المعاجم والفروق اللغوية']},
+ {n:'التاريخ والسير والأعلام',c:'#996600',nb:['المصطلحات والمفاهيم','السيرة النبوية','الصحابة والتابعون','التاريخ الإسلامي','التاريخ العام والحضارات','تراجم الأعلام والشخصيات']},
+ {n:'التنمية البشرية',c:'#FF9922',nb:['المصطلحات والمفاهيم','تطوير الذات','مهارات الحياة','القيادة والتخطيط','التدريب والكوتشنج','تمارين وتطبيقات']},
+ {n:'الاقتصاد وإدارة الأعمال',c:'#AAEE00',nb:['المصطلحات والمفاهيم','الإدارة','ريادة الأعمال','الاقتصاد والمال']},
+ {n:'مكتبتي الخاصة',c:'#DDDDAA',nb:['الملخصات','كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','أرشيف المنشورات','مقالاتي في سبستيك','الهوية والرؤية والمنهج','برنامج البيت السعيد','مجتمعاتي ومبادراتي','الكتب والرغبات المعرفية','روابط وبرامج']},
  {n:'صندوق الأفكار',c:'#94A3B8',nb:['الأفكار السريعة','أفكار للمتابعة','للفرز','أفكار جديدة','خزنة الأفكار الإبداعية','تساؤلات','المهام']}];
 const DOMAINS=SHELVES;
+/* ألوان المكتبات (طلب يحيى 29 ديسمبر 2026): لا لون مكرر ولا متقارب. اختيرت العشرون معاً بأكبر تباعد بصري (CIEDE2000)،
+   وأقرب لونين بينهما 16.8 بعد أن كانا 7.1. واللون الذي يختاره يحيى بنفسه (libStyle) يُقدَّم عليها */
+const LIB_PAL={'صناعة العطور':'#FF66CC','المكتبة الشخصية':'#FFBBAA','قائمة الكتب':'#DD5511','المعارف العامة':'#227788','مداد التأليف':'#996688','البحث العلمي ومناهجه':'#999922','أكاديمية التعلّم الذاتي':'#557744'};
+/* ألوان مقترحة لمكتبة جديدة: أبعدها عن الألوان المستعملة الآن (مسافة OKLab) */
+function okl(h){const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);const l=Math.cbrt(.4122*r+.5363*g+.0815*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),z=Math.cbrt(.0883*r+.2817*g+.63*b);return [.2105*l+.7936*m-.0041*z,1.978*l-2.4286*m+.4506*z,.026*l+.7828*m-.8087*z]}
+function libFree(n){const D=(a,b)=>((a[0]-b[0])*.8)**2+(a[1]-b[1])**2+(a[2]-b[2])**2,U=SHELVES.map(d=>okl(d.c)),C=[],o=[],x=v=>Math.round(v).toString(16).padStart(2,'0').toUpperCase();
+ [[85,58],[55,42],[85,80]].forEach(([S1,L1])=>{for(let h=0;h<360;h+=12){const a=S1/100*Math.min(L1/100,1-L1/100),f=k=>{const q=(k+h/30)%12;return 255*(L1/100-a*Math.max(-1,Math.min(q-3,9-q,1)))};C.push('#'+x(f(0))+x(f(8))+x(f(4)))}});
+ while(o.length<n){let b=null,m=-1;C.forEach(c=>{const k=okl(c),v=Math.min(...U.map(u=>D(k,u)));if(v>m){m=v;b=c}});o.push(b);U.push(okl(b))}return o}
 /* ---------- رموز المكتبات والرفوف ---------- */
 const LIB_E={'الشريعة الإسلامية':'🕌','القانون':'⚖️','علم النفس':'🧠','الأسرة':'🏡','علم الاجتماع':'🌍','الفلسفة والفكر':'🦉','الآداب والرقائق والحكمة':'🌿','اللغة والبلاغة':'🖋️','التاريخ والسير والأعلام':'📜','التنمية البشرية':'🌱','الاقتصاد وإدارة الأعمال':'📈','مكتبتي الخاصة':'🗂️','صندوق الأفكار':'💡'};
 const SHELF_E={'الفقه وأصوله':'📗','الحديث النبوي':'📿','آثار الصحابة والسلف':'🕯️','التفسير والتدبر':'📖','الفتاوى':'🗣️','العقيدة والتوحيد':'✨','الأديان والتيارات الفكرية':'🧭','الأدعية والأذكار':'🤲','الزهد والرقائق':'🌙','الآداب والفضائل':'🌿','الحِكم والأمثال':'💎','الشعر والأدب':'🎼','السيرة النبوية':'🕋','الصحابة والتابعون':'🕯️','التاريخ الإسلامي':'🏺','التاريخ العام والحضارات':'🏛️','تراجم الأعلام والشخصيات':'👤','النحو والصرف':'🔤','البلاغة':'🖋️','المعاجم والفروق اللغوية':'📚',
@@ -2409,6 +2400,10 @@ const EN_MAP={'فوائد شرعية وفقهية':['الشريعة الإسلا
 const NB2LIB=(()=>{const m={};SHELVES.forEach(d=>d.nb.forEach(n=>m[n]=d.n));return m})();
 /* ---------- مكتبات ورفوف يضيفها المستخدم ---------- */
 setTimeout(()=>{try{document.documentElement.classList.toggle('jst',!!PREFS.just)}catch(e){}},0);
+/* عنوان التطبيق مشكولاً وعنوانه الفرعي (طلب يحيى 29 ديسمبر 2026)، في القفل والدخول و«عن التطبيق» */
+const APP_TT='مَعينُ المعرفةِ',APP_SB='عِلمٌ يُقيَّد، وأثرٌ يبقى';
+/* العنوان ومعه عبارته ممدودة بطول العنوان تماماً (طلب يحيى 29 ديسمبر 2026): خط رفيع ومسافات ومدّات */
+const appHd=(a,b)=>`<div class="apw"><div class="${a}">${APP_TT}</div><div class="${b} apsb" role="text" aria-label="${APP_SB}">عِلــــــــمٌ يُقيَّــــــــد، وأثــــــــرٌ يبقــــــــى</div></div>`;
 let PREFS=(()=>{try{return JSON.parse(localStorage.getItem('prefs')||'null')||{libs:[],shelves:{},subs:{}}}catch(e){return {libs:[],shelves:{},subs:{}}}})();
 const AUTH_LIB='مداد التأليف';const VAULT_LIB='المكتبة الشخصية',VAULT_OLD='الخزانة الخاصة',VAULT_SH=['ملفي الذاتي','اليوميات والامتنان','البيت','المالية والتركة','الصحة','خاص','المشتريات'];const VAULT={open:false,items:[],t:null};
 const isVault=i=>!!i&&(i.field===VAULT_OLD||(i.field===VAULT_LIB&&VAULT_SH.includes(i.notebook)));
@@ -2441,7 +2436,7 @@ async function vaultGo(){const p=$('#v_pin').value.trim(),m=$('#v_msg');if(!/^\d
  if(!(PREFS.vault&&PREFS.vault.h)){if(p!==$('#v_pin2').value.trim()){m.textContent='الرمزان غير متطابقين';return}const salt=crypto.getRandomValues(new Uint32Array(4)).join('-');PREFS.vault={s:salt,h:await pinHash(p,salt)};await prefsSave();closeSheet();vaultOpen();return}
  VAULT.tries=(VAULT.tries||0)+1;if(VAULT.tries>5&&Date.now()-(VAULT.last||0)<60000){m.textContent='محاولات كثيرة؛ انتظر دقيقة';return}VAULT.last=Date.now();
  if(await pinHash(p,PREFS.vault.s)===PREFS.vault.h){VAULT.tries=0;if(!PREFS.vault.n){PREFS.vault.n=p.length;prefsSave()}closeSheet();vaultOpen();waOffer()}else{m.textContent='الرمز غير صحيح';$('#v_pin').value=''}}
-function applyPrefs(){(PREFS.libs||[]).forEach(L=>{if(!SHELVES.some(d=>d.n===L.n))SHELVES.splice(SHELVES.length-1,0,{n:L.n,c:L.c||'#94A3B8',nb:[],custom:true});LIB_E[L.n]=L.e||'📁'});
+function applyPrefs(){(PREFS.libs||[]).forEach(L=>{if(!SHELVES.some(d=>d.n===L.n))SHELVES.splice(SHELVES.length-1,0,{n:L.n,c:LIB_PAL[L.n]||L.c||'#94A3B8',nb:[],custom:true});LIB_E[L.n]=L.e||'📁'});
  Object.entries(PREFS.shelves||{}).forEach(([lib,arr])=>{const d=SHELVES.find(x=>x.n===lib);if(d)(arr||[]).forEach(n=>{if(!d.nb.includes(n))d.nb.push(n);NB2LIB[n]=NB2LIB[n]||lib})});{const d=SHELVES.find(x=>x.n===VAULT_LIB);if(d)VAULT_SH.forEach(n=>{if(!d.nb.includes(n))d.nb.push(n)})}}
 const LIB_ORDER_DEF=['الشريعة الإسلامية','الآداب والرقائق والحكمة','البحث العلمي ومناهجه','الفلسفة والفكر','علم النفس','الأسرة','علم الاجتماع','القانون','اللغة والبلاغة','التاريخ والسير والأعلام','التنمية البشرية','الاقتصاد وإدارة الأعمال','المعارف العامة','صناعة العطور','مداد التأليف','قائمة الكتب','مكتبتي الخاصة','المكتبة الشخصية','صندوق الأفكار'];
 /* ترتيب المكتبات: ترتيبك المحفوظ أولاً، ثم المقترح، وما لم يُذكر يأتي قبل صندوق الأفكار */
@@ -2473,16 +2468,15 @@ async function prefsSave(){prPend(1);try{localStorage.setItem('prefs',JSON.strin
   const at=new Date().toISOString();const {error}=await sb.from('user_prefs').upsert({user_id:user.id,data:PREFS,updated_at:at});if(error)throw error;prAt(at);if(!prAgain)prPend(0)}
  catch(e){toast('حُفظ على هذا الجهاز، ويُرفع عند عودة الاتصال: '+(e.message||e))}
  finally{prBusy=false;if(prAgain){prAgain=false;prefsSave()}}}
-const LIB_COLS=['#F472B6','#F59E0B','#10B981','#38BDF8','#8B5CF6','#EF4444','#14B8A6','#E879F9'];
 function sheetNewLib(){openSheet(`<div class="hd"><h2>مكتبة جديدة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card"><label class="l" style="margin-top:0">اسم المكتبة</label><input id="nl_n" class="f" placeholder="مثل: التربية الإعلامية">
  <label class="l">رمزها</label><input id="nl_e" class="f" value="📁" style="width:90px;text-align:center;font-size:22px">
- <label class="l">لونها</label><div class="row" style="gap:10px;flex-wrap:wrap">${LIB_COLS.map((c,k)=>`<label style="cursor:pointer"><input type="radio" name="nl_c" value="${c}" ${k?'':'checked'} style="display:none"><i class="nlc" style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${c}"></i></label>`).join('')}</div>
+ <label class="l">لونها</label><div class="row" style="gap:10px;flex-wrap:wrap">${libFree(8).map((c,k)=>`<label style="cursor:pointer"><input type="radio" name="nl_c" value="${c}" ${k?'':'checked'} style="display:none"><i class="nlc" style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${c}"></i></label>`).join('')}</div>
  <label class="l">رفوفها (اختياري، رف في كل سطر)</label><textarea id="nl_s" class="f" style="min-height:90px;font-family:inherit;font-size:16px"></textarea>
  <button class="btn s w" style="width:100%;margin-top:14px" data-act="nl_save">إنشاء المكتبة</button></div>`);
  document.querySelectorAll('input[name=nl_c]').forEach(r=>{const up=()=>document.querySelectorAll('.nlc').forEach(i=>i.style.outline=i.previousElementSibling.checked?'3px solid #fff':'none');r.onchange=up;up()})}
 async function saveNewLib(){const n=$('#nl_n').value.trim();if(!n){toast('اكتب اسم المكتبة');return}if(SHELVES.some(d=>d.n===n)){toast('توجد مكتبة بهذا الاسم');return}
- const e=$('#nl_e').value.trim()||'📁',c=(document.querySelector('input[name=nl_c]:checked')||{}).value||LIB_COLS[0];
+ const e=$('#nl_e').value.trim()||'📁',c=(document.querySelector('input[name=nl_c]:checked')||{}).value||libFree(1)[0];
  const sh=[...new Set($('#nl_s').value.split('\n').map(x=>x.trim()).filter(Boolean))];
  PREFS.libs=(PREFS.libs||[]).concat([{n,e,c}]);if(sh.length){PREFS.shelves=PREFS.shelves||{};PREFS.shelves[n]=sh}
  applyPrefs();await prefsSave();closeSheet();const st=mapSt();if(!st.L.includes(n)){st.L.push(n);try{localStorage.setItem('mapst2',JSON.stringify(st))}catch(e){}}render();toast('أُنشئت مكتبة «'+n+'» ✓')}
@@ -2891,28 +2885,20 @@ function itemCard(i,term){
  ${i.fav?'<span style="color:var(--accent)">★</span>':''}${pendHas(i)?`<span class="bd pnb">⏳ بانتظار اعتمادك</span>`:''}${i.lab&&i.lab.no?`<span class="bd">🧪 #${i.lab.no} ${(LAB_ST[i.lab.st]||LAB_ST.new)[1]}</span>`:''}${S.selMode?'':`<span class="qna ita"><button class="qib more" data-act="it_more" data-id="${i.id}" aria-label="خيارات البطاقة" title="خيارات">⋯</button></span>`}</div>${pendBar(i)}</div></div>`}
 
 const BR_OUT='M70 160C40 140 40 90 75 70C95 40 140 28 180 32C225 28 275 42 300 75C322 100 325 140 305 162C296 172 281 176 268 172C240 182 200 186 165 182C130 190 95 185 70 160Z';
-const BR_EXT='<path d="M262 172C250 195 275 212 300 200C318 190 312 168 295 166"/><path d="M246 178C249 198 247 220 241 240M228 180C232 200 230 222 224 240"/>';
-const BR_GYRI='<path d="M110 140C150 130 190 128 235 120"/><path d="M190 36C182 70 196 95 182 128"/><path d="M85 85C100 75 115 95 130 80"/><path d="M78 118C95 106 110 126 128 112"/><path d="M118 58C134 50 150 70 166 58"/><path d="M150 100C160 92 170 108 168 118"/><path d="M210 55C225 48 240 65 255 55"/><path d="M212 88C230 80 246 100 266 90"/><path d="M272 66C286 78 292 98 303 108"/><path d="M128 162C150 154 170 172 190 160"/><path d="M200 152C220 146 236 162 256 150"/><path d="M276 132C290 124 300 142 312 136"/><path d="M272 186C284 182 296 192 306 186"/><path d="M95 75C105 62 120 70 128 60"/><path d="M140 45C150 52 160 40 172 46"/><path d="M225 40C235 50 248 38 262 48"/><path d="M280 55C288 66 300 62 306 76"/><path d="M68 135C80 128 90 140 102 132"/><path d="M92 165C104 158 114 172 126 165"/><path d="M230 172C240 165 252 175 262 168"/><path d="M150 78C160 70 172 84 184 76"/><path d="M240 105C252 98 262 112 276 104"/><path d="M286 152C296 148 304 158 314 152"/><path d="M205 125C215 118 226 132 236 126"/><path d="M118 96C124 104 136 100 140 110"/><path d="M60 100C70 96 72 108 82 104"/>';
-const BR_R={'الفلسفة والفكر':[140,62,26],'التنمية البشرية':[92,106,26],'الشريعة الإسلامية':[206,58,28],'القانون':[266,88,26],'علم النفس':[182,104,26],
- 'الأسرة':[128,146,24],'اللغة والبلاغة':[200,162,20],'الآداب والرقائق والحكمة':[250,50,14],'التاريخ والسير والأعلام':[86,150,16],'علم الاجتماع':[246,134,20],'الاقتصاد وإدارة الأعمال':[294,120,16],'مكتبتي الخاصة':[284,182,12],'صندوق الأفكار':[238,218,7]};
+/* مواضع المكتبات في الدماغ: لكل مكتبة موضع مستقل [x,y,نصف القطر]، والروحانية في القلب */
+const BR_SP=[187,108,17],BR_R={'الفلسفة والفكر':[150,83,18],'التنمية البشرية':[70,120,15],'الشريعة الإسلامية':[191,66,17],'القانون':[295,96,15],'علم النفس':[112,104,17],'الأسرة':[144,168,12],'اللغة والبلاغة':[185,174,14],'الآداب والرقائق والحكمة':[225,43,13],
+ 'التاريخ والسير والأعلام':[106,148,14],'علم الاجتماع':[258,119,17],'الاقتصاد وإدارة الأعمال':[293,142,14],'مكتبتي الخاصة':[270,180,15],'صندوق الأفكار':[226,176,13],'البحث العلمي ومناهجه':[119,52,14],'مداد التأليف':[161,39,12],'أكاديمية التعلّم الذاتي':[82,75,14],
+ 'المعارف العامة':[229,88,17],'قائمة الكتب':[149,127,17],'المكتبة الشخصية':[218,135,17],'صناعة العطور':[266,62,15]};
+/* «نصفا الدماغ» من أعلى (طلب يحيى 29 ديسمبر 2026): المكتبات موزعة بين النصفين توزيعاً موضوعياً لا تشريحياً، والروحانية في الجسر الذي يصلهما */
+const BT_SP=[160,158,12],BT_R={'مداد التأليف':[209,41,16],'البحث العلمي ومناهجه':[111,41,16],'الفلسفة والفكر':[251,76,15],'اللغة والبلاغة':[69,76,15],'صندوق الأفكار':[191,93,17],'القانون':[129,93,17],'الشريعة الإسلامية':[236,126,17],'علم الاجتماع':[84,126,17],'علم النفس':[188,148,13],'التاريخ والسير والأعلام':[132,148,13],'الآداب والرقائق والحكمة':[273,165,14],'المعارف العامة':[47,165,14],'الأسرة':[224,186,17],'أكاديمية التعلّم الذاتي':[96,186,17],'مكتبتي الخاصة':[189,225,15],'التنمية البشرية':[131,225,15],'المكتبة الشخصية':[266,220,15],'قائمة الكتب':[54,220,15],'صناعة العطور':[230,263,17],'الاقتصاد وإدارة الأعمال':[90,263,17]},
+ BT_POLY=[[174,20],[195,13],[208,20],[220,25],[232,27],[243,33],[250,44],[257,56],[266,65],[273,77],[276,92],[277,109],[281,125],[285,144],[291,168],[287,187],[286,204],[286,221],[279,234],[270,245],[264,257],[258,270],[248,278],[235,282],[223,288],[211,296],[196,299],[174,293],[173,280],[170,266],[172,252],[173,238],[170,224],[172,210],[173,196],[171,182],[172,168],[173,154],[171,140],[172,126],[173,112],[171,98],[172,84],[173,70],[171,56],[172,42]];
+const brGeo=st=>st==='top'?{R:BT_R,SP:BT_SP,P:[BT_POLY,BT_POLY.map(([x,y])=>[320-x,y])]}:{R:BR_R,SP:BR_SP,P:[BP_POLY]};
+// مكتبة جديدة لا موضع لها: أوسع فراغ متبقٍّ
+function brPos(n,g){g=g||brGeo();if(g.R[n])return g.R[n];const inn=(x,y)=>g.P.some(P=>[[0,0],[-9,0],[9,0],[0,-9],[0,9]].every(([a,b])=>inPoly(x+a,y+b,P)));let b=[238,218,7],m=0;const L=Object.values(g.R).concat([g.SP]);for(let x=24;x<316;x+=6)for(let y=24;y<294;y+=6){if(!inn(x,y))continue;const d=Math.min(...L.map(q=>Math.hypot(q[0]-x,q[1]-y)));if(d>m){m=d;b=[x,y,9]}}return g.R[n]=b}
+/* الروحانية في الدماغ: خلية لكل صلاة ولكل قربة مفعّلة اليوم، تمتلئ نوراً إذا أُدّيت */
+function brSpirit(){try{const L=grLogR(grD()),o=PR_NAMES.filter(x=>x[0]!=='sunrise').map(x=>!!(L.pr||{})[x[0]]);grSpOn(Date.now()).filter(x=>x.id!=='fard').slice(0,11).forEach(x=>o.push(grSpDone(x,L)));return o}catch(e){return []}}
 let BR_CTX=null;function brIn(x,y,sc){if(!BR_CTX){BR_CTX=document.createElement('canvas').getContext('2d');BR_CTX.P=new Path2D(BR_OUT)}const c=BR_CTX;c.setTransform(1,0,0,1,0,0);if(sc){c.translate(188,110);c.scale(sc,sc);c.translate(-188,-110)}return c.isPointInPath(c.P,x,y)}
-let BR_PE=null;function brPath(){if(!BR_PE){const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');BR_PE=document.createElementNS('http://www.w3.org/2000/svg','path');BR_PE.setAttribute('d',BR_OUT);sv.appendChild(BR_PE);document.body.appendChild(sv)}return BR_PE}
-function brFolds(rnd,f1,rings,amp,wl){const pe=brPath(),T=pe.getTotalLength(),out=[];
- rings.forEach((sc,ri)=>{const N=Math.round(150*sc)+30,ph=rnd()*6.28;let seg=[];const flush=()=>{if(seg.length>5){let d=`M${f1(seg[0][0])} ${f1(seg[0][1])}`;for(let i=1;i<seg.length-1;i++)d+=`Q${f1(seg[i][0])} ${f1(seg[i][1])} ${f1((seg[i][0]+seg[i+1][0])/2)} ${f1((seg[i][1]+seg[i+1][1])/2)}`;out.push(d)}seg=[]};
-  let gap=0;for(let i=0;i<=N;i++){const L=i/N*T,p=pe.getPointAtLength(L),q=pe.getPointAtLength((L+1)%T);
-   let x=188+(p.x-188)*sc,y=108+(p.y-108)*sc;const tx=(q.x-p.x)*sc,ty=(q.y-p.y)*sc,tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl;
-   const u=L*sc*6.283/wl+ph;const a=amp*(.55+.6*Math.abs(Math.sin(i*.045+ph*1.7+ri)))*(Math.sin(u)+.45*Math.sin(u*2.3+ri)+.25*Math.sin(u*.5+ph));x+=nx*a;y+=ny*a;
-   if(gap>0){gap--;continue}
-   if(rnd()<.045){flush();gap=1+Math.floor(rnd()*3);continue}
-   if(!brIn(x,y,.985)){flush();continue}seg.push([x,y])}flush()});return out}
 function brRnd(seed){let sd=seed;return()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648}}
-function brGyri(rnd,count,step,turn,nmin,nmax,f1){const out=[],tips=[];for(let c=0;c<count;c++){let x,y,t=0;do{x=55+rnd()*265;y=35+rnd()*150;t++}while(!brIn(x,y,.96)&&t<40);if(t>=40)continue;
- let a=rnd()*6.283;const P=[[x,y]];const n=nmin+Math.floor(rnd()*(nmax-nmin));for(let i=0;i<n;i++){a+=(rnd()-.5)*turn;const nx=x+Math.cos(a)*step,ny=y+Math.sin(a)*step*.88;if(!brIn(nx,ny,.95))break;x=nx;y=ny;P.push([x,y])}
- if(P.length<3)continue;let d=`M${f1(P[0][0])} ${f1(P[0][1])}`;for(let i=1;i<P.length-1;i++)d+=`Q${f1(P[i][0])} ${f1(P[i][1])} ${f1((P[i][0]+P[i+1][0])/2)} ${f1((P[i][1]+P[i+1][1])/2)}`;
- d+=`L${f1(P[P.length-1][0])} ${f1(P[P.length-1][1])}`;out.push(d);tips.push(P[P.length-1])}return {paths:out,tips}}
-function brPoly(rnd,n,s0,s1,inside,f1){const O=[];for(let k=0;k<n*6&&O.length<n;k++){const x=-20+rnd()*400,y=-10+rnd()*280;const inB=brIn(x,y,1.0);if((inside?true:!brIn(x,y,s0))&&brIn(x,y,s1)&&(inside||!inB))O.push([x,y])}
- let L='',E=new Set();O.forEach((a,ia)=>{O.map((b,ib)=>[ib,(a[0]-b[0])**2+(a[1]-b[1])**2]).filter(x=>x[0]!==ia).sort((p,q)=>p[1]-q[1]).slice(0,3).forEach(([ib,d2])=>{if(d2>4200)return;const k=Math.min(ia,ib)+'-'+Math.max(ia,ib);if(E.has(k))return;E.add(k);const b=O[ib];L+=`<line class="pl" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`})});
- return L+O.map(([x,y])=>`<circle class="pd" cx="${f1(x)}" cy="${f1(y)}" r="${(.9+rnd()*1.4).toFixed(1)}" style="animation-delay:-${(rnd()*5).toFixed(2)}s"/>`).join('')}
 // صورة جانبية تشريحية للدماغ: الفص الجبهي يساراً، الفص الصدغي أسفل، المخيخ وجذع الدماغ خلفاً
 const BP_POLY=[[62,150],[52,126],[50,102],[57,80],[72,60],[94,43],[122,31],[154,24],[190,21],[222,25],[252,33],[278,47],[298,65],[312,87],[318,111],[316,135],[307,153],[312,170],[307,188],[292,199],[272,201],[257,194],[250,201],[247,222],[241,244],[232,246],[229,224],[226,203],[214,192],[190,194],[164,190],[140,183],[120,180],[105,174],[97,163],[88,157],[74,157]];
 function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
@@ -2923,117 +2909,127 @@ function delaunay(P){const n=P.length,pts=P.concat([[-1e4,-1e4],[1e4,-1e4],[0,1e
   const ec={};bad.forEach(t=>[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([u,v])=>{const k=u<v?u+','+v:v+','+u;ec[k]=(ec[k]||0)+1}));
   T=keep;Object.entries(ec).forEach(([k,c])=>{if(c===1){const [u,v]=k.split(',').map(Number);T.push(cc(u,v,i))}})}
  return T.filter(t=>t[0]<n&&t[1]<n&&t[2]<n).map(t=>[t[0],t[1],t[2]])}
+/* الإشارات العصبية (طلب يحيى 29 ديسمبر 2026): الدماغ ثابت بلا دوران، ونبضات ضوء تسري على خيوط الشبكة من خلية إلى خلية،
+   وقد تتفرع إلى مسارين، ثم تضيء الخلية التي تصلها وخيوطها. V العقد [x,y]، وL وصلاتها [a,b]، وH عقد الفوائد (تبدأ منها أكثر الإشارات) */
+function brSig(V,L,H,hash,n,X){const G={};L.forEach(([a,b])=>{(G[a]=G[a]||[]).push(b);(G[b]=G[b]||[]).push(a)});
+ const K=Object.keys(G).map(Number);if(K.length<4)return '';const hs=(H||[]).filter(x=>G[x]),P=x=>V[x][0].toFixed(1)+' '+V[x][1].toFixed(1);let o='';
+ const walk=(W,dir,m,sd)=>{W=W.slice();let c=W[W.length-1];while(W.length<m){const nx=G[c].filter(x=>!W.includes(x));if(!nx.length)break;
+  const sc=x=>Math.cos(Math.atan2(V[x][1]-V[c][1],V[x][0]-V[c][0])-dir)+hash(sd+x)*.7;c=nx.sort((x,y)=>sc(y)-sc(x))[0];W.push(c)}return W};
+ const len=W=>W.reduce((a,x,k)=>k?a+Math.hypot(V[x][0]-V[W[k-1]][0],V[x][1]-V[W[k-1]][1]):0,0);
+ const put=(W,l1,ss,all)=>all.forEach(w=>{const d='M'+w.map(P).join('L'),pl=(100*len(w)/l1).toFixed(1),e=w[w.length-1];
+   o+=`<g ${ss}><path class="sg sgw" pathLength="${pl}" d="${d}"/><path class="sg" pathLength="${pl}" d="${d}"/>${pl>=88?`<path class="sgb" d="${G[e].map(x=>'M'+P(e)+'L'+P(x)).join('')}"/><circle class="sgc" cx="${V[e][0].toFixed(1)}" cy="${V[e][1].toFixed(1)}" r="8"/>`:''}</g>`});
+ for(let q=0;q<n;q++){const c=hs.length&&q%3?hs[Math.floor(hash('sh'+q)*hs.length)]:K[Math.floor(hash('sk'+q)*K.length)],dir=hash('sd'+q)*6.283,m=6+Math.floor(hash('sm'+q)*6);
+  const W=walk([c],dir,m,'st'+q);if(W.length<4)continue;const l1=len(W),T=Math.max(4.4,l1/14),ss=`style="--t:${T.toFixed(2)}s;--w:-${(hash('sl'+q)*T).toFixed(2)}s"`,all=[W];
+  /* فرع يشارك أول المسار ثم ينفصل: السرعة نفسها، فتبدو النبضة كأنها انقسمت */
+  if(q%2===0){const B=walk(W.slice(0,Math.ceil(W.length/2)),dir+(hash('sb'+q)<.5?1.25:-1.25),W.length,'sc'+q);if(B.length>3&&len(B)<=l1*1.02)all.push(B)}
+  put(W,l1,ss,all)}
+ /* إشارات تعبر من نصف إلى نصف: تبدأ في عمق أحدهما وتمر بالجسر وتنتهي في عمق الآخر */
+ (X||[]).forEach(([a,b],q)=>{if(q%2)[a,b]=[b,a];const da=V[a][0]>V[b][0]?0:Math.PI,z=(hash('xd'+q)-.5)*1.6,A=walk([b,a],da+z,7,'xa'+q),B=walk([a,b],Math.PI-da+z,7,'xb'+q),W=A.slice(1).reverse().concat(B.slice(1).filter(k=>!A.includes(k)));const l1=len(W),T=Math.max(5,l1/14);put(W,l1,`style="--t:${T.toFixed(2)}s;--w:-${(hash('xl'+q)*T).toFixed(2)}s"`,[W])});
+ return o}
+/* أسماء المكتبات على الدماغ (طلب يحيى 29 ديسمبر 2026): ثلاث مجموعات تتناوب، ولا يتقاطع اسمان في المجموعة الواحدة.
+   يسري التبديل من اليمين إلى اليسار، فلا تظهر الأسماء كلها معاً ولا تختفي كلها معاً */
+const BR_SH={'الآداب والرقائق والحكمة':'الآداب والرقائق','البحث العلمي ومناهجه':'البحث العلمي','الاقتصاد وإدارة الأعمال':'الاقتصاد','التاريخ والسير والأعلام':'التاريخ والسير','أكاديمية التعلّم الذاتي':'التعلّم الذاتي'},BR_LT=18;
+function brLabs(N,vb){const [vx,vy,vw,vh]=vb.split(' ').map(Number),W=330,k=W/vw,G=[[],[],[]];
+ const L=N.map(([n,x,y,c])=>{const t=BR_SH[n]||(n.length>18?n.split(' ').slice(0,2).join(' '):n),w=[...t.replace(/[\u064B-\u0652]/g,'')].length*6.4+18;return {t,c,w,x:Math.max(w/2+2,Math.min(W-w/2-2,(x-vx)*k)),y:(y-vy)*k}});
+ const hit=(a,b)=>Math.max(0,(a.w+b.w)/2+5-Math.abs(a.x-b.x))*Math.max(0,25-Math.abs(a.y-b.y));
+ L.slice().sort((a,b)=>b.w-a.w).forEach(l=>{const g=[0,1,2].map(q=>[G[q].reduce((s,o)=>s+hit(l,o),0),G[q].length,q]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0][2];G[g].push(l);l.g=g});
+ /* ما بقي متقاطعاً يُزاح قليلاً إلى أعلى أو أسفل */
+ for(let q=0;q<30;q++)G.forEach(A=>A.forEach((a,i)=>A.forEach((b,j)=>{if(j<=i||!hit(a,b))return;const d=(25.5-Math.abs(a.y-b.y))/2,u=a.y<=b.y?-1:1;a.y=Math.max(13,Math.min(vh*k-13,a.y+u*d));b.y=Math.max(13,Math.min(vh*k-13,b.y-u*d))})));
+ return `<div class="brls" aria-hidden="true">${L.map(l=>`<span class="brl g${l.g}" style="left:${(l.x/W*100).toFixed(1)}%;top:${(l.y/(vh*k)*100).toFixed(1)}%;--c:${l.c};--w:-${(BR_LT+3.4-l.g*BR_LT/3-(1-l.x/W)*2.5).toFixed(2)}s">${esc(l.t)}</span>`).join('')}</div>`}
+const brLgO=()=>{try{return localStorage.getItem('brLg')==='1'}catch(e){return false}};
+const BR_ST=[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['top','نصفا الدماغ']];
+const brSt=()=>{const s=localStorage.getItem('brain');return BR_ST.some(x=>x[0]===s)?s:'poly'};
 function vCons(){
  if(document.documentElement.dataset.skin!=='cosmos'||!S.items.length)return '';
- const st=localStorage.getItem('brain')||'poly';
+ const st=brSt(),GEO=brGeo(st),BR_SP=GEO.SP;
  const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967295};
  const f1=v=>v.toFixed(1);
- const big=i=>i.fav||i.idea||(i.links||[]).length>=2;
- const pool=S.items.slice().sort((x,y)=>(big(y)-big(x))||(y.created-x.created)).slice(0,180);
+ const big=i=>i.fav||i.idea||(i.links||[]).length>=2,NW=Date.now()-3*DAY,isN=i=>i.created>NW;
+ /* حصة لكل مكتبة تكبر بحجمها، فتظهر المكتبات كلها لا أكبرها وحدها؛ والجديد أولاً ثم الأهم */
+ const by={};S.items.forEach(i=>(by[i.field]=by[i.field]||[]).push(i));
+ const pool=Object.values(by).flatMap(L=>L.sort((x,y)=>(isN(y)-isN(x))||(big(y)-big(x))||(y.created-x.created)).slice(0,Math.round(4+Math.min(9,Math.sqrt(L.length)*.42))));
  const pos={},cnt={};
- pool.forEach(i=>{const [x0,y0,rm]=BR_R[i.field]||BR_R['صندوق الأفكار'];const k=cnt[i.field]=(cnt[i.field]||0)+1;
-  const r=Math.min(rm,5.2*Math.sqrt(k))*(.85+hash(i.id)*.3),a=k*2.39996+hash(i.field)*6.28;pos[i.id]=[x0+Math.cos(a)*r,y0+Math.sin(a)*r*.85]});
+ pool.forEach(i=>{const [x0,y0,rm]=brPos(i.field,GEO);const k=cnt[i.field]=(cnt[i.field]||0)+1;
+  const r=k===1?0:Math.min(rm,5.4*Math.sqrt(k-1))*(.88+hash(i.id)*.24),a=k*2.39996+hash(i.field)*6.28;pos[i.id]=[x0+Math.cos(a)*r,y0+Math.sin(a)*r*.88]});
  let syn='',done=new Set();pool.forEach(i=>(i.links||[]).forEach(l=>{const k=[i.id,l].sort().join();if(pos[l]&&!done.has(k)){done.add(k);
-  syn+=`<line class="syn" x1="${f1(pos[i.id][0])}" y1="${f1(pos[i.id][1])}" x2="${f1(pos[l][0])}" y2="${f1(pos[l][1])}" style="animation-delay:-${(hash(k)*3).toFixed(2)}s"/>`}}));
+  syn+=`<line class="syn" x1="${f1(pos[i.id][0])}" y1="${f1(pos[i.id][1])}" x2="${f1(pos[l][0])}" y2="${f1(pos[l][1])}"/>`}}));
  const used=SHELVES.filter(d=>S.items.some(i=>i.field===d.n));
- const grads=SHELVES.map((d,k)=>`<radialGradient id="rg${k}"><stop offset="0" stop-color="${d.c}" stop-opacity=".30"/><stop offset="1" stop-color="${d.c}" stop-opacity="0"/></radialGradient>`).join('');
- const glow=used.map(d=>{const [x,y,rm]=BR_R[d.n]||BR_R['صندوق الأفكار'];return `<circle cx="${x}" cy="${y}" r="${rm+14}" fill="url(#rg${SHELVES.indexOf(d)})"/>`}).join('');
- const stars=pool.map(i=>{const [x,y]=pos[i.id],b=big(i),c=dcol(i.field),r=b?2.6:1.6,d=(2.4+hash(i.id+'d')*3).toFixed(2),l=(-hash(i.id+'l')*5).toFixed(2);
-  return `<g class="p${b?' big':''}" data-act="open" data-id="${i.id}" style="--d:${d}s;--l:${l}s"><circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="transparent"/>${b?`<circle class="halo" cx="${f1(x)}" cy="${f1(y)}" r="${r*2.6}" fill="${c}"/>`:''}<circle class="st" cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${b?'#fff':c}" ${b?`stroke="${c}" stroke-width="1.2"`:''}/></g>`}).join('');
- const OUT=`<path d="${BR_OUT}"/>${BR_EXT}`;
- let art='',vb='20 18 320 236';
- if(st==='net'){
-  // شبكة عصبية: عقد زخرفية داخل الدماغ + نجوم الفوائد، كل عقدة تتصل بأقرب ثلاث
-  const N=[];for(let gx=48;gx<322;gx+=15)for(let gy=34;gy<188;gy+=13){const x=gx+(hash('x'+gx+gy)-.5)*11,y=gy+(hash('y'+gx+gy)-.5)*10;if(brIn(x,y))N.push({x,y,c:null})}
-  pool.forEach(i=>N.push({x:pos[i.id][0],y:pos[i.id][1],c:dcol(i.field)}));
-  const E=new Set();let lines='';
-  N.forEach((a,ia)=>{const nn=N.map((b,ib)=>[ib,(a.x-b.x)**2+(a.y-b.y)**2]).filter(x=>x[0]!==ia).sort((p,q)=>p[1]-q[1]).slice(0,3);
-   nn.forEach(([ib,d2])=>{if(d2>900)return;const k=ia<ib?ia+'-'+ib:ib+'-'+ia;if(E.has(k))return;E.add(k);const b=N[ib],col=a.c||b.c;
-    const fire=hash(k)<.08;lines+=`<line class="${fire?'fire':'mesh'}${col?' hot':''}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}"${col?` stroke="${col}"`:''}${fire?` style="animation-delay:-${(hash(k+'f')*4).toFixed(2)}s"`:''}/>`})});
-  const dots=N.filter(n=>!n.c).map(n=>`<circle class="nd" cx="${f1(n.x)}" cy="${f1(n.y)}" r="${(.7+hash(n.x+''+n.y)*.6).toFixed(2)}"/>`).join('');
-  art=`${glow}<g class="outline soft">${OUT}</g><g class="net">${lines}${dots}</g>`;
- }else if(st==='threads'){
-  vb='-6 -6 372 272';
-  // خيوط عصبية تخرج من كل مكتبة إلى خارج الدماغ، وطبقات خطوط كفافية، وغبار ملوّن حوله
-  let th='';used.forEach(d=>{const [x0,y0]=BR_R[d.n]||BR_R['صندوق الأفكار'];const n=S.items.filter(i=>i.field===d.n).length,m=Math.min(7,2+Math.ceil(n/3));
-   const base=Math.atan2(y0-112,x0-188)+(Math.abs(x0-188)+Math.abs(y0-112)<30?hash(d.n)*6.28:0);
-   for(let k=0;k<m;k++){const a=base+(k-(m-1)/2)*.32+(hash(d.n+k)-.5)*.2;let t=10;while(t<200&&brIn(x0+Math.cos(a)*t,y0+Math.sin(a)*t))t+=4;const L=t+16+hash(d.n+'L'+k)*46;
-    const ex=x0+Math.cos(a)*L,ey=y0+Math.sin(a)*L,px=-Math.sin(a),py=Math.cos(a),w=(hash(d.n+'w'+k)-.5)*26;
-    th+=`<path class="thr" d="M${f1(x0)} ${f1(y0)}C${f1(x0+Math.cos(a)*L*.35+px*w)} ${f1(y0+Math.sin(a)*L*.35+py*w)} ${f1(x0+Math.cos(a)*L*.7-px*w)} ${f1(y0+Math.sin(a)*L*.7-py*w)} ${f1(ex)} ${f1(ey)}" stroke="${d.c}" style="animation-delay:-${(hash(d.n+'t'+k)*3).toFixed(2)}s"/><circle cx="${f1(ex)}" cy="${f1(ey)}" r="1.9" fill="${d.c}" class="tip"/>`}});
-  const layers=[1,.955,.91,.865,.82].map((sc,k)=>`<g class="ctr" transform="translate(188 110) scale(${sc}) translate(-188 -110)" style="opacity:${(.6-k*.1).toFixed(2)}"><path d="${BR_OUT}"/></g>`).join('');
-  let dust='';const cols=used.map(d=>d.c);for(let k=0;k<160&&cols.length;k++){const x=-4+hash('dx'+k)*366,y=-4+hash('dy'+k)*262;if(brIn(x,y,1.0)||!brIn(x,y,1.28))continue;
-   dust+=`<rect class="dust" x="${f1(x)}" y="${f1(y)}" width="2.2" height="2.2" fill="${cols[k%cols.length]}" transform="rotate(${(hash('r'+k)*90).toFixed(0)} ${f1(x+1)} ${f1(y+1)})" style="animation-delay:-${(hash('a'+k)*4).toFixed(2)}s"/>`}
-  art=`${dust}${th}${glow}${layers}<g class="ctr ext">${BR_EXT}</g><g class="gyri">${BR_GYRI}</g>`;
- }else if(st==='poly'){
-  vb='30 8 300 250';const rnd=brRnd(271828),P=BP_POLY,V=[];
+ const grads=SHELVES.map((d,k)=>`<radialGradient id="rg${k}"><stop offset="0" stop-color="${d.c}" stop-opacity=".42"/><stop offset="1" stop-color="${d.c}" stop-opacity="0"/></radialGradient>`).join('');
+ const glow=used.map(d=>{const [x,y,rm]=brPos(d.n,GEO);return `<circle cx="${x}" cy="${y}" r="${rm+9}" fill="url(#rg${SHELVES.indexOf(d)})"/>`}).join('');
+ const stars=pool.map(i=>{const [x,y]=pos[i.id],b=big(i),c=dcol(i.field),r=b?2.6:1.6;
+  return `<g class="p${b?' big':''}" data-act="open" data-id="${i.id}"><circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="transparent"/>${b?`<circle class="halo" cx="${f1(x)}" cy="${f1(y)}" r="${r*2.6}" fill="${c}"/>`:''}<circle class="st" cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${c}"${b?' stroke="#fff" stroke-width=".9"':''}/></g>`}).join('');
+ /* الروحانية: خلايا بيضاء في وسط الدماغ */
+ const SP=brSpirit(),spn=SP.filter(Boolean).length,spv=SP.map((v,k)=>{const r=k?Math.min(BR_SP[2],5.4*Math.sqrt(k)):0,a=k*2.39996;return [BR_SP[0]+Math.cos(a)*r,BR_SP[1]+Math.sin(a)*r*.88,v]});
+ const spc=SP.length?`<g class="spz" data-act="br_sp"><circle cx="${BR_SP[0]}" cy="${BR_SP[1]}" r="${BR_SP[2]+4}" fill="transparent"/>${spv.map(q=>`<circle class="spd${q[2]?' on':''}" cx="${f1(q[0])}" cy="${f1(q[1])}" r="${q[2]?2.3:1.7}"/>`).join('')}</g>`:'';
+ /* الوميض الهادئ: خلايا ما أُضيف خلال ثلاثة أيام، وهالة لأكثر ثلاث مكتبات عملاً هذا الأسبوع، وهالة للروحانية بقدر ما أُنجز اليوم */
+ const wk=used.map(d=>[d,by[d.n].filter(i=>i.created>Date.now()-7*DAY).length]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]).slice(0,3);
+ const br=(k,t)=>`style="--t:${t}s;--w:-${(hash('br'+k)*t).toFixed(2)}s"`;
+ const pulse=wk.map(([d])=>{const [x,y,rm]=brPos(d.n,GEO);return `<circle class="bz" ${br(d.n,7)} cx="${x}" cy="${y}" r="${rm+11}" fill="url(#rz${SHELVES.indexOf(d)})"/>`}).join('')
+  +(spn?`<circle class="bz" ${br('sp',8)} cx="${BR_SP[0]}" cy="${BR_SP[1]}" r="${f1(BR_SP[2]+4+10*spn/SP.length)}" fill="url(#rzs)"/>`:'')
+  +Object.values(by).flatMap(L=>L.filter(i=>isN(i)&&pos[i.id]).slice(0,3)).slice(0,24).map(i=>`<circle class="bn" ${br(i.id,5)} cx="${f1(pos[i.id][0])}" cy="${f1(pos[i.id][1])}" r="6.5" fill="url(#rz${Math.max(0,SHELVES.findIndex(d=>d.n===i.field))})"/>`).join('');
+ const gz=(id,c)=>`<radialGradient id="${id}"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="${c}" stop-opacity=".8"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+ const gzz=used.map(d=>gz('rz'+SHELVES.indexOf(d),d.c)).join('')+gz('rzs','#FFF7DC');
+ let art='',sig='',vb='';const ED=k=>[...k].map(e=>e.split('-').map(Number));
+ if(st==='poly'){
+  vb='30 8 300 250';const P=BP_POLY;
+  const far=(V,x,y,d)=>V.every(v=>(v[0]-x)**2+(v[1]-y)**2>d);
+  const tri=(V,mx)=>{const E=new Set();delaunay(V).forEach(t=>{const cx=(V[t[0]][0]+V[t[1]][0]+V[t[2]][0])/3,cy=(V[t[0]][1]+V[t[1]][1]+V[t[2]][1])/3;
+   if(!inPoly(cx,cy,P)||![[0,1],[1,2],[2,0]].every(([a,b])=>Math.hypot(V[t[a]][0]-V[t[b]][0],V[t[a]][1]-V[t[b]][1])<mx))return;[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([a,b])=>E.add(a<b?a+'-'+b:b+'-'+a))});return E};
+  const seg=(V,E)=>ED(E).map(([a,b])=>`M${f1(V[a][0])} ${f1(V[a][1])}L${f1(V[b][0])} ${f1(V[b][1])}`).join('');
+  // الطبقة الخلفية: شبكة أخفت خلف الأولى تعطي عمقاً
+  const r2=brRnd(5417),Bk=[];for(let gx=58;gx<316;gx+=21)for(let gy=30;gy<236;gy+=18){const x=gx+(r2()-.5)*15,y=gy+(r2()-.5)*13;if(inPoly(x,y,P))Bk.push([x,y])}
+  const rnd=brRnd(271828),V=[];
   // عقد الحافة: تقسيم أضلاع المضلّع
   for(let i=0;i<P.length;i++){const [x0,y0]=P[i],[x1,y1]=P[(i+1)%P.length],L=Math.hypot(x1-x0,y1-y0),m=Math.max(1,Math.round(L/13));for(let k=0;k<m;k++)V.push([x0+(x1-x0)*k/m,y0+(y1-y0)*k/m])}
-  // عقد على الشقّ الجانبي وحدّ المخيخ لتظهر الفصوص
+  const ne=V.length;
+  // عقد على الشقّ الجانبي وحدّ المخيخ لتظهر الفصوص، والمخيخ أكثف
   [[104,156],[122,150],[142,145],[162,141],[182,137],[202,133],[222,129],[240,126],[258,186],[270,178],[284,170],[298,163]].forEach(q=>V.push(q));
-  for(let gx=56;gx<320;gx+=15)for(let gy=26;gy<246;gy+=13){const x=gx+(rnd()-.5)*9,y=gy+(rnd()-.5)*8;if(inPoly(x,y,P)&&V.every(v=>(v[0]-x)**2+(v[1]-y)**2>60))V.push([x,y])}
+  for(let gx=258;gx<308;gx+=9)for(let gy=172;gy<200;gy+=8){const x=gx+(rnd()-.5)*4,y=gy+(rnd()-.5)*4;if(inPoly(x,y,P)&&far(V,x,y,34))V.push([x,y])}
+  for(let gx=56;gx<320;gx+=15)for(let gy=26;gy<246;gy+=13){const x=gx+(rnd()-.5)*9,y=gy+(rnd()-.5)*8;if(inPoly(x,y,P)&&far(V,x,y,60))V.push([x,y])}
   const nb=V.length;pool.forEach(i=>{const [x,y]=pos[i.id];if(inPoly(x,y,P))V.push([x,y])});
-  const T=delaunay(V).filter(t=>{const cx=(V[t[0]][0]+V[t[1]][0]+V[t[2]][0])/3,cy=(V[t[0]][1]+V[t[1]][1]+V[t[2]][1])/3;return inPoly(cx,cy,P)&&[[0,1],[1,2],[2,0]].every(([a,b])=>Math.hypot(V[t[a]][0]-V[t[b]][0],V[t[a]][1]-V[t[b]][1])<34)});
-  const E=new Set();let ln='';T.forEach(t=>[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([a,b])=>{const k=a<b?a+'-'+b:b+'-'+a;if(E.has(k))return;E.add(k);const fire=hash(k)<.05;
-   ln+=`<line class="${fire?'fire':'pe'}" x1="${f1(V[a][0])}" y1="${f1(V[a][1])}" x2="${f1(V[b][0])}" y2="${f1(V[b][1])}"${fire?` style="animation-delay:-${(hash(k+'f')*4).toFixed(2)}s"`:''}/>`}));
-  const nd=V.slice(0,nb).map((v,k)=>`<circle cx="${f1(v[0])}" cy="${f1(v[1])}" r="${(k%7===0?1.9:1.25).toFixed(2)}" class="${k%4===0?'tw':''}" style="animation-delay:-${(hash('v'+k)*5).toFixed(2)}s"/>`).join('');
-  art=`<g class="pglow" filter="url(#bglow)">${ln}</g><g class="pmesh">${ln}</g><g class="pnodes">${nd}</g>${glow}`;
- }else if(st.startsWith('plexus')){
-  vb='-24 -14 408 288';const rnd=brRnd(st==='plexus2'?9001:31337),shape=st==='plexus2';
-  const N=[];let tries=0;const want=shape?380:430;while(N.length<want&&tries<9000){tries++;const x=-22+rnd()*404,y=-12+rnd()*284;const inB=brIn(x,y,1.0);
-   if(shape&&!inB&&rnd()>(brIn(x,y,1.2)?.10:.025))continue;N.push({x,y,r:rnd()<.1?1.7+rnd()*1.3:.5+rnd()*.75,c:null})}
-  if(shape){const pe=brPath(),T=pe.getTotalLength();for(let L=0;L<T;L+=6.5){const q=pe.getPointAtLength(L);N.push({x:q.x+(rnd()-.5)*2,y:q.y+(rnd()-.5)*2,r:rnd()<.15?1.6+rnd():.7+rnd()*.6,c:null})}}
-  pool.forEach(i=>N.push({x:pos[i.id][0],y:pos[i.id][1],r:0,c:dcol(i.field),ben:1}));
-  const E=new Set();let lines='';const dmax=shape?30:50;
-  N.forEach((a,ia)=>{N.map((b,ib)=>[ib,Math.hypot(a.x-b.x,a.y-b.y)]).filter(x=>x[0]!==ia).sort((p,q)=>p[1]-q[1]).slice(0,a.r>1.6||a.ben?8:(shape?5:6)).forEach(([ib,d])=>{if(d>dmax)return;const k=ia<ib?ia+'-'+ib:ib+'-'+ia;if(E.has(k))return;E.add(k);const b=N[ib];
-   const op=(.1+.6*(1-d/dmax)).toFixed(2),fire=hash(k)<.05,hot=a.ben||b.ben;
-   lines+=`<line class="${fire?'fire':'px'}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" style="opacity:${hot?Math.min(.9,+op+.2):op}${fire?`;animation-delay:-${(hash(k+'f')*4).toFixed(2)}s`:''}"/>`})});
+  const E=tri(V,34),d=seg(V,E);
+  sig=brSig(V,ED(E),V.map((v,k)=>k>=nb?k:-1).filter(k=>k>=0),hash,20);
+  const nd=(L,f)=>L.map((v,k)=>`<circle cx="${f1(v[0])}" cy="${f1(v[1])}" r="${f(k)}"/>`).join('');
+  const nr=k=>k<ne?'1.75':k%5===0?'2.1':'1.45';
+  art=`<g class="pback"><path d="${seg(Bk,tri(Bk,40))}"/>${nd(Bk,()=>'1')}</g><path class="pglow" filter="url(#bglow)" d="${d}"/><path class="pmesh" d="${d}"/><g class="pnh" filter="url(#bglow)">${nd(V.slice(0,nb),k=>k<ne||k%5===0?'3':'2.2')}</g><g class="pnodes">${nd(V.slice(0,nb),nr)}</g>${glow}`;
+ }else if(st==='top'){
+  vb='22 4 276 304';const V=[],EE=new Set(),bk=[],EB=new Set(),edge=new Set(),rnd=brRnd(161803);let nbs=[];
+  /* الأخاديد كما تُرى من أعلى: المركزي، والذي أمامه، والذي خلفه، والجبهي العلوي، وبين الجداري */
+  const SU=[[[178,150],[196,146],[212,136],[230,130],[248,118],[266,112]],[[190,118],[206,112],[222,104],[240,96],[256,90]],[[180,184],[198,178],[214,170],[232,164],[250,152],[272,146]],[[200,40],[204,58],[202,76],[200,94]],[[206,196],[212,212],[218,228],[214,246]],[[262,170],[268,186],[262,204],[252,220]]];
+  let ss='';GEO.P.forEach((P,side)=>{const mx=x=>side?320-x:x,o=V.length,U=[],far=(x,y,d)=>U.every(v=>(v[0]-x)**2+(v[1]-y)**2>d);
+   for(let i=0;i<P.length;i++){const [x0,y0]=P[i],[x1,y1]=P[(i+1)%P.length],m=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/14));for(let k=0;k<m;k++)U.push([x0+(x1-x0)*k/m,y0+(y1-y0)*k/m])}
+   const ne=U.length;SU.forEach(L=>{const Q=L.map(([x,y])=>[mx(x+4),y]);ss+='M'+Q.map(q=>f1(q[0])+' '+f1(q[1])).join('L');Q.forEach(q=>U.push(q))});
+   for(let gx=14;gx<310;gx+=15)for(let gy=12;gy<302;gy+=14){const x=gx+(rnd()-.5)*8,y=gy+(rnd()-.5)*8;if(inPoly(x,y,P)&&far(x,y,72))U.push([x,y])}
+   U.forEach((v,k)=>{if(k<ne)edge.add(o+k);nbs.push(o+k)});pool.forEach(i=>{const [x,y]=pos[i.id];if(inPoly(x,y,P))U.push([x,y])});
+   delaunay(U).forEach(t=>{const cx=(U[t[0]][0]+U[t[1]][0]+U[t[2]][0])/3,cy=(U[t[0]][1]+U[t[1]][1]+U[t[2]][1])/3;if(!inPoly(cx,cy,P)||![[0,1],[1,2],[2,0]].every(([a,b])=>Math.hypot(U[t[a]][0]-U[t[b]][0],U[t[a]][1]-U[t[b]][1])<36))return;[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([a,b])=>EE.add(o+Math.min(a,b)+'-'+(o+Math.max(a,b))))});
+   U.forEach(v=>V.push(v))});
+  /* الجسر العصبي (الجسم الثفني): ألياف تصل حافتي النصفين في الوسط */
+  const md=s=>[...edge].filter(k=>(s?V[k][0]<160&&V[k][0]>140:V[k][0]>160&&V[k][0]<180)&&V[k][1]>74&&V[k][1]<246).sort((a,b)=>V[a][1]-V[b][1]),mr=md(0),ml=md(1),X=[];
+  let br2='';mr.forEach((a,q)=>{const b=ml[q];if(b===undefined)return;X.push([a,b]);const y=V[a][1],c=(y-158)*.18;br2+=`M${f1(V[a][0])} ${f1(y)}Q160 ${f1(y-c)} ${f1(V[b][0])} ${f1(V[b][1])}`;const e=ml[q+1];if(e!==undefined)br2+=`M${f1(V[a][0])} ${f1(y)}L${f1(V[e][0])} ${f1(V[e][1])}`});
+  const E=ED(EE),d=E.map(([a,b])=>`M${f1(V[a][0])} ${f1(V[a][1])}L${f1(V[b][0])} ${f1(V[b][1])}`).join(''),ol=GEO.P.map(P=>'M'+P.map(q=>q.join(' ')).join('L')+'Z').join('');
+  sig=brSig(V,E.concat(X),[],hash,14,X.filter((x,q)=>q%2===0));
+  const nd=(f,r)=>nbs.filter(f).map(k=>`<circle cx="${f1(V[k][0])}" cy="${f1(V[k][1])}" r="${r(k)}"/>`).join('');
+  art=`<path class="pglow" filter="url(#bglow)" d="${ol}${br2}"/><path class="phf" d="${ol}"/><path class="psu" d="${ss}"/><path class="pmesh" d="${d}"/><path class="pol" d="${ol}"/><path class="pbr" d="${br2}"/><g class="pnodes">${nd(k=>1,k=>edge.has(k)?'1.7':'1.35')}</g>${glow}`;
+ }else{
+  vb='-24 -14 408 288';const rnd=brRnd(31337),N=[];let tries=0;
+  while(N.length<430&&tries<9000){tries++;const x=-22+rnd()*404,y=-12+rnd()*284;N.push({x,y,r:rnd()<.1?1.7+rnd()*1.3:.5+rnd()*.75})}
+  pool.forEach(i=>N.push({x:pos[i.id][0],y:pos[i.id][1],r:0,ben:1}));
+  const E=new Set();let lines='';const dmax=50;
+  N.forEach((a,ia)=>{N.map((b,ib)=>[ib,Math.hypot(a.x-b.x,a.y-b.y)]).filter(x=>x[0]!==ia).sort((p,q)=>p[1]-q[1]).slice(0,a.r>1.6||a.ben?8:6).forEach(([ib,d])=>{if(d>dmax)return;const k=ia<ib?ia+'-'+ib:ib+'-'+ia;if(E.has(k))return;E.add(k);const b=N[ib];
+   const op=(.1+.6*(1-d/dmax)).toFixed(2);lines+=`<line class="px" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" style="opacity:${a.ben||b.ben?Math.min(.9,+op+.2):op}"/>`})});
+  sig=brSig(N.map(n=>[n.x,n.y]),ED(E),N.map((n,k)=>n.ben?k:-1).filter(k=>k>=0),hash,20);
   const deco=N.filter(n=>!n.ben);
   const halo=deco.filter(n=>n.r>1.6).map(n=>`<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="${(n.r*2.8).toFixed(1)}"/>`).join('');
-  const dots=deco.map((n,k)=>`<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="${n.r.toFixed(2)}" class="${k%5===0?'tw':''}" style="animation-delay:-${(hash('n'+k)*5).toFixed(2)}s"/>`).join('');
+  const dots=deco.map(n=>`<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="${n.r.toFixed(2)}"/>`).join('');
   let dust='';for(let k=0;k<220;k++)dust+=`<circle cx="${f1(-24+rnd()*408)}" cy="${f1(-14+rnd()*288)}" r="${(.25+rnd()*.35).toFixed(2)}"/>`;
-  art=`<g class="dust">${dust}</g><g class="pxl">${lines}</g><g class="halo2" filter="url(#bglow)">${halo}</g><g class="pxd">${dots}</g>${shape?glow:''}`;
- }else if(st.startsWith('glass')){
-  vb='-24 -14 408 288';const rnd=brRnd(st==='glass2'?777:st==='glass3'?4242:2025);
-  const rings=st==='glass2'?[.9,.75,.6,.45,.3]:[.92,.8,.68,.56,.44,.32,.2];const gp=brFolds(rnd,f1,rings,st==='glass2'?8.5:6.5,st==='glass2'?34:26).map(d=>`<path d="${d}"/>`).join('');
-  const poly=st==='glass3'?brPoly(rnd,120,1.0,1.6,true,f1):brPoly(rnd,st==='glass2'?40:80,1.03,1.65,false,f1);
-  const cereb=[0,1,2,3,4,5].map(k=>`<path d="M${268+k*2} ${176+k*4.2}C${280+k} ${172+k*4.2} 296 ${174+k*4} ${306-k*1.5} ${172+k*4.6}"/>`).join('');
-  const big=`<path d="M110 140C150 130 190 128 235 120"/><path d="M190 36C182 70 196 95 182 128"/>`;
-  art=`<g class="polyg${st==='glass3'?' thru':''}">${st==='glass3'?'':poly}</g>
-  <path d="${BR_OUT}" class="gfill"/><g class="gedge" filter="url(#bglow)"><path d="${BR_OUT}"/>${BR_EXT}</g>
-  <g class="gw" filter="url(#bglow)">${gp}${big}${cereb}</g><g class="gm">${gp}${big}${cereb}</g><g class="gh">${gp}</g>
-  <g class="gline"><path d="${BR_OUT}"/>${BR_EXT}</g>${st==='glass3'?`<g class="polyg thru">${poly}</g>`:''}${st==='glass2'?glow:''}`;
- }else if(st==='neon'){
-  vb='-24 -14 408 288';
-  let sd=1234567;const rnd=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};
-  const edge=a=>{let t=0;while(t<220&&brIn(188+Math.cos(a)*t,110+Math.sin(a)*t*.75))t+=3;return [188+Math.cos(a)*t,110+Math.sin(a)*t*.75]};
-  // دوائر كهربائية في الخلفية
-  let circ='';for(let k=0;k<16;k++){const a=k/16*6.283+rnd()*.25;const [x0,y0]=edge(a);const hz=Math.abs(Math.cos(a))>.55;
-   const L1=18+rnd()*30,x1=hz?x0+Math.sign(Math.cos(a))*L1:x0,y1=hz?y0:y0+Math.sign(Math.sin(a))*L1;
-   const x2=hz?x1:x1+Math.sign(Math.cos(a)||1)*(14+rnd()*40),y2=hz?y1+Math.sign(Math.sin(a)||1)*(14+rnd()*36):y1;
-   const x3=hz?x2+Math.sign(Math.cos(a))*(16+rnd()*40):x2,y3=hz?y2:y2+Math.sign(Math.sin(a))*(14+rnd()*30);
-   circ+=`<path class="cir" d="M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}L${f1(x3)} ${f1(y3)}"/><circle class="cirn" cx="${f1(x3)}" cy="${f1(y3)}" r="2.6" style="animation-delay:-${(rnd()*4).toFixed(2)}s"/>`}
-  // شبكة مضلّعة حول الدماغ
-  const O=[];for(let k=0;k<260&&O.length<70;k++){const x=-20+rnd()*400,y=-10+rnd()*280;if(!brIn(x,y,1.03)&&brIn(x,y,1.55))O.push([x,y])}
-  let poly='',PE=new Set();O.forEach((a,ia)=>{O.map((b,ib)=>[ib,(a[0]-b[0])**2+(a[1]-b[1])**2]).filter(x=>x[0]!==ia).sort((p,q)=>p[1]-q[1]).slice(0,3).forEach(([ib,d2])=>{if(d2>3600)return;const k=Math.min(ia,ib)+'-'+Math.max(ia,ib);if(PE.has(k))return;PE.add(k);const b=O[ib];poly+=`<line class="pl" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`})});
-  poly+=O.map(([x,y],k)=>`<circle class="pd" cx="${f1(x)}" cy="${f1(y)}" r="${(1+rnd()*1.3).toFixed(1)}" style="animation-delay:-${(rnd()*5).toFixed(2)}s"/>`).join('');
-  // تلافيف مرسومة توليدياً داخل الدماغ
-  let gy='',tips='';for(let c=0;c<120;c++){let x,y,t=0;do{x=55+rnd()*265;y=35+rnd()*150;t++}while(!brIn(x,y,.96)&&t<40);if(t>=40)continue;
-   let a=rnd()*6.283;const P=[[x,y]];const n=6+Math.floor(rnd()*8);for(let i=0;i<n;i++){a+=(rnd()-.5)*1.35;const nx=x+Math.cos(a)*7,ny=y+Math.sin(a)*6.2;if(!brIn(nx,ny,.95))break;x=nx;y=ny;P.push([x,y])}
-   if(P.length<3)continue;let d=`M${f1(P[0][0])} ${f1(P[0][1])}`;for(let i=1;i<P.length-1;i++){d+=`Q${f1(P[i][0])} ${f1(P[i][1])} ${f1((P[i][0]+P[i+1][0])/2)} ${f1((P[i][1]+P[i+1][1])/2)}`}
-   d+=`L${f1(P[P.length-1][0])} ${f1(P[P.length-1][1])}`;gy+=`<path d="${d}"/>`;if(rnd()<.45)tips+=`<circle cx="${f1(P[P.length-1][0])}" cy="${f1(P[P.length-1][1])}" r=".9"/>`}
-  const cereb=[0,1,2,3,4,5].map(k=>`<path d="M${268+k*2} ${176+k*4.2}C${280+k} ${172+k*4.2} ${296} ${174+k*4} ${306-k*1.5} ${172+k*4.6}"/>`).join('');
-  const stem=[0,1,2,3,4,5,6,7].map(k=>`<path d="M${229-k*.6} ${188+k*6.5}L${246-k*.7} ${188+k*6.5}"/>`).join('');
-  art=`<g class="cirg">${circ}</g><g class="polyg">${poly}</g>
-  <path d="${BR_OUT}" class="nfill"/><g class="nglow" filter="url(#bglow)"><path d="${BR_OUT}"/>${BR_EXT}</g>
-  <g class="nline"><path d="${BR_OUT}"/>${BR_EXT}</g><g class="ngy">${gy}<path d="M110 140C150 130 190 128 235 120"/><path d="M190 36C182 70 196 95 182 128"/>${cereb}${stem}</g><g class="ntip">${tips}</g>${glow}`;
- }else{
-  art=`${glow}<g class="outline glowl" filter="url(#bglow)">${OUT}</g><g class="outline">${OUT}</g><g class="gyri">${BR_GYRI}</g>`;
+  art=`<g class="dust">${dust}</g><g class="pxl">${lines}</g><g class="halo2" filter="url(#bglow)">${halo}</g><g class="pxd">${dots}</g>`;
  }
  const legend=used.map(d=>`<span class="lg" data-act="domain" data-f="${esc(d.n)}"><i style="background:${d.c};box-shadow:0 0 8px ${d.c}"></i>${esc(d.n)} <b>${S.items.filter(i=>i.field===d.n).length}</b></span>`).join('');
+ /* الإشارات في رسم مستقل فوق الرسم الثابت، فلا يُعاد رسم الشبكة مع كل حركة */
  return `<div class="sec"><span>دماغ معرفتك</span><span style="font-size:12px;color:var(--muted)">${S.items.length} نجمة · ${done.size} وصلة</span></div>
- <div class="card brain b-${st}"><svg viewBox="${vb}" role="img" aria-label="خريطة الفوائد على شكل دماغ"><defs>${grads}<filter id="bglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><radialGradient id="gfg" cx="48%" cy="42%" r="62%"><stop offset="0" stop-color="#3B82F6" stop-opacity=".42"/><stop offset=".6" stop-color="#1D4ED8" stop-opacity=".22"/><stop offset="1" stop-color="#0B1B5C" stop-opacity=".08"/></radialGradient><radialGradient id="nfg" cx="45%" cy="45%" r="65%"><stop offset="0" stop-color="#2563EB" stop-opacity=".55"/><stop offset=".7" stop-color="#1E3A8A" stop-opacity=".35"/><stop offset="1" stop-color="#0B1B5C" stop-opacity=".2"/></radialGradient></defs>
- ${st==='poly'?`<g class="turn">${art}${syn}${stars}</g>`:art+syn+stars}</svg>
- <div class="legend">${legend}</div></div>`}
+ <div class="card brain ${st==='top'?'b-poly b-top':'b-'+st}"><div class="brw"><svg viewBox="${vb}" role="img" aria-label="خريطة الفوائد على شكل دماغ"><defs>${grads}<filter id="bglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="brg" gradientUnits="userSpaceOnUse" x1="110" y1="20" x2="240" y2="240"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#D5DEEC"/><stop offset="1" stop-color="#A9B8D0"/></linearGradient></defs>
+ ${art}${syn}${stars}${spc}</svg><svg class="sig" viewBox="${vb}" aria-hidden="true"><defs><radialGradient id="sgf"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#C5F4FF" stop-opacity=".75"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient>${gzz}</defs>${pulse}${sig}</svg>${brLabs(used.map(d=>[d.n,...brPos(d.n,GEO).slice(0,2),d.c]).concat(SP.length?[['الروحانية',BR_SP[0],BR_SP[1],'#FFF7DC']]:[]),vb)}</div>
+ <div class="lgb${brLgO()?' on':''}"><button type="button" class="lgt" data-act="br_lg" aria-expanded="${brLgO()}"><span>المكتبات <b>${used.length}</b></span>${ic('chev')}</button><div class="lgin"><div class="legend">${SP.length?`<span class="lg" data-act="br_sp"><i style="background:#fff;box-shadow:0 0 8px #FFF7DC"></i>الروحانية <b>${spn}/${SP.length}</b></span>`:''}${legend}</div>${pulse?`<div class="brk">✨ يومض بهدوء: الجديد في آخر 3 أيام، والأكثر عملاً هذا الأسبوع${spn?'، وما أدّيته اليوم من القُربات':''}</div>`:''}</div></div></div>`}
 
 /* ---------- بطاقة اليوم: التاريخ والمواعيد ---------- */
 const nf=(o,l='ar-AE-u-nu-latn')=>new Intl.DateTimeFormat(l,o);
@@ -3485,7 +3481,7 @@ function sheetEdItem(n){const {k,f}=ED,pr=edProt(k,f,n),custom=k!=='lib'||(PREFS
  openSheet(`<div class="hd"><h2>تعديل «${esc(n)}»</h2><button class="ib" data-act="ed_back">${ic('x')}</button></div><div class="card">
  <label class="l" style="margin-top:0">الاسم</label><input id="ed_n" class="f" value="${esc(n)}" ${canName?'':'disabled'}>${canName?'':`<div class="spnote">${pr?'قسم أساسي يعتمد عليه التطبيق، فيبقى اسمه.':'مكتبة أساسية في التطبيق، فيبقى اسمها؛ ويمكنك تغيير رمزها ولونها.'}</div>`}
  ${k!=='tp'?`<label class="l">الرمز</label><input id="ed_e" class="f" value="${esc(curE)}" style="width:90px;text-align:center;font-size:22px">`:''}
- ${k==='lib'?`<label class="l">اللون</label><div class="row" style="gap:10px;flex-wrap:wrap">${[...new Set([curC].concat(LIB_COLS,['#34D399','#60A5FA','#A78BFA','#FB7185','#FBBF24','#94A3B8']))].filter(Boolean).map(c=>`<label style="cursor:pointer"><input type="radio" name="ed_c" value="${c}" ${c===curC?'checked':''} style="display:none"><i class="nlc" style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${c}"></i></label>`).join('')}</div>`:''}
+ ${k==='lib'?`<label class="l">اللون</label><div class="row" style="gap:10px;flex-wrap:wrap">${[...new Set([curC].concat(libFree(11)))].filter(Boolean).map(c=>`<label style="cursor:pointer"><input type="radio" name="ed_c" value="${c}" ${c===curC?'checked':''} style="display:none"><i class="nlc" style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${c}"></i></label>`).join('')}</div>`:''}
  <button class="btn s w" style="width:100%;margin-top:14px" data-act="ed_save" data-n="${esc(n)}">حفظ</button></div>`);
  document.querySelectorAll('input[name=ed_c]').forEach(r=>{const up=()=>document.querySelectorAll('.nlc').forEach(i=>i.style.outline=i.previousElementSibling.checked?'3px solid #fff':'none');r.onchange=up;up()})}
 function renKeys(obj,fn){if(!obj)return obj;const o={};Object.entries(obj).forEach(([k,v])=>{o[fn(k)]=v});return o}
@@ -3604,7 +3600,7 @@ function chrome(){
  const t=(k,i,n)=>`<button class="tab ${(k==='cont'?sdIsCont():k==='studio'?(S.tab==='studio'&&!(tabsSel().includes('cont')&&sdIsCont())):S.tab===k)?'on':''}" data-act="tab" data-t="${k}">${ic(i)}<span>${n}</span></button>`;
  const TB=tabsSel().map(k=>t(k,PAGES[k][0],PAGES[k][1]));$('#tabs').innerHTML=TB[0]+TB[1]+`<button class="fab" data-act="new" aria-label="الالتقاط السريع">${ic('plus')}</button>`+TB[2]+TB[3];
 }
-function authView(){return `<div style="padding:30px 0 10px;text-align:center"><img class="alogo" src="logo-full.png" alt="يحيى الحربي"><div style="font-size:24px;font-weight:700;margin-top:6px">معين المعرفة</div><div style="color:var(--muted)">ومداد العقل</div></div>
+function authView(){return `<div style="padding:30px 0 10px;text-align:center"><img class="alogo" src="logo-full.png" alt="يحيى الحربي">${appHd('abn','abs')}</div>
  <div class="card"><label class="l" style="margin-top:0">البريد الإلكتروني</label><input id="a_email" class="f" type="email" dir="ltr" autocomplete="email" value="${esc((cachedUser()||{}).email||'')}">
  <label class="l">كلمة المرور</label><input id="a_pass" class="f" type="password" dir="ltr" autocomplete="current-password">
  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="login">دخول</button><button class="btn g" style="flex:1" data-act="signup">حساب جديد</button></div><div id="a_msg" style="display:none;margin-top:14px;padding:12px 14px;border:1px solid;border-radius:14px;font-size:14px;line-height:1.7"></div><div style="text-align:center;margin-top:12px"><a href="#" data-act="resend" style="color:var(--muted);font-size:13px">أعد إرسال رسالة التأكيد</a></div></div>
@@ -4033,7 +4029,7 @@ async function lockEnable(){
   localStorage.setItem('lockId',b64u(c.rawId));toast('فُعّلت '+BIO_N+' ✓');return true}
  catch(e){toast(e&&e.name==='NotAllowedError'?'أُلغي التفعيل':'تعذّر التفعيل: '+(e&&e.message||''));return false}}
 function lockShow(msg){let el=$('#lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}
- el.innerHTML=`<div class="lkin"><img src="logo-full.png" alt="يحيى الحربي" class="lklogo"><div class="lkt">معين المعرفة</div><div class="lks">ومداد العقل</div>
+ el.innerHTML=`<div class="lkin"><img src="logo-full.png" alt="يحيى الحربي" class="lklogo">${appHd('lkt','lks')}
  <button class="lkbtn" data-act="lk_go"><svg viewBox="0 0 24 24" class="i" style="width:30px;height:30px"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.5 1 3.5 1 5 0"/></svg><span>افتح ب${BIO_N}</span></button>
  <div id="lk_msg" class="lkm">${msg||''}</div><a href="#" class="lkpw" data-act="lk_pw">الدخول بكلمة المرور بدلاً من ذلك</a></div>`;el.classList.add('on');locked=true}
 function unlock(){locked=false;const el=$('#lock');if(el)el.classList.remove('on')}
@@ -5014,8 +5010,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.11';
+const APP_VER='3.12';
 const CHLOG=[
+['3.12','29 ديسمبر 2026','بطاقة تخبرك بالتحديث، وإشارات عصبية في الدماغ',['أول مرة تفتح فيها التطبيق بعد إصدار جديد تظهر بطاقة للعلم فقط، وتختفي بـ«حسناً»، ولا تعود إلا مع الإصدار الذي يليه.','دورة الراتب تبدأ من أول يوم نزوله، فلا يُطلب منك تسجيل الراتب مرتين إن عدّلت وقته.','«دماغ معرفتك» ثابت بلا دوران، وتسري بين خلاياه إشارات ضوئية تتفرع وتضيء الخلية التي تصلها. وأشكاله ثلاثة: المضلّع بشبكة فضية واضحة، والشبكة الكونية، و«نصفا الدماغ» من أعلى وبينهما جسر عصبي. تختار منها في الإعدادات.','في الدماغ وميض هادئ لما أضفته في آخر 3 أيام، ولأكثر ثلاث مكتبات عملاً هذا الأسبوع. وللروحانية موضعها في وسطه: خلية لكل صلاة وقربة، تمتلئ نوراً حين تؤديها.','أسماء المكتبات تظهر على الدماغ نفسه في ثلاث مجموعات تتناوب، والقائمة التي تحته تُطوى وتُفتح.','لكل مكتبة لون واضح لا يشبه غيره، وموضع مستقل في الدماغ. والمكتبة الجديدة تُقترح لها ألوان بعيدة عن الألوان المستعملة.','دفعات تابي في الدورة الواحدة سؤال واحد: «هل قمت بسداد دفعات تابي؟»، و«اختر» إن دفعت بعضها.','ما يُدفع بالدولار يُحوَّل إلى الدرهم في المجاميع، ويبقى أصله ظاهراً في سطره.','شعارك في شاشة القفل أكبر وأعلى، ومعه عنوان التطبيق أكبر، وتحته عبارته الجديدة: «عِلمٌ يُقيَّد، وأثرٌ يبقى».','عادت صفحة «عن التطبيق» وسجل التحديثات تفتح من الإعدادات.']],
 ['3.11','29 ديسمبر 2026','المسدَّد يختفي ولا يتكرر، وبند الترفيه',['بند مستقل «ترفيه وفعاليات» للمهرجانات والملاهي والسينما، ويبقى «نزهة وسفر» للرحلات.','أقساط السيارة والمنزل وبطاقات الائتمان صارت كلها أنواعاً في «أقساط وتمويل».','ما سدّدته يختفي من «المدفوعات حتى الراتب القادم» و«كل الالتزامات»، ويبقى في تبويب «✅ المسدّدة» وفي التقارير، ولا يعود إلا مع دورة الراتب التي يحين فيها موعده القادم.','إذا سجّلت سداد الالتزام نفسه مرة ثانية سألك التطبيق أولاً. و«↶» في «المسدّدة» يتراجع عن سداد سُجّل خطأً.','مع كل راتب يسألك التطبيق: هل حوّلت المبلغ إلى حسابك الآخر؟ وبتأكيدك يُسجَّل معه سداد الأقساط التي يغطيها، وتختارها من نموذج التحويل.','فواتير اتصالات ودو وطاقة التي تصل إلى بريدك تُربط بالتزامها، فتُكتب قيمتها فيه إن ذُكرت في الرسالة، ولا تُحسب مصروفاً حتى تدفعها.','سؤال لكل التزام في موعده: «هل قمت بسداد كذا؟» وجوابه «✓ نعم» أو «⏰ ذكّرني غداً». يشمل الأقساط التي تُستقطع وحدها، وأقساط الجامعة، وفواتير الخدمات، ومعه إشعار كل صباح حتى تجيب. ولا يُسأل عن الاشتراكات.','رسائل فشل الدفع في البريد صارت تظهر في «مشكلة في الدفع».']],
 ['3.10','29 ديسمبر 2026','المصروفات: لكل بند قائمته الفرعية',['في «أضف مصروفات» تتبع خيارات «لمن؟» البند الذي تختاره: البيت الأول أو الثاني أو كلاهما للصيانة والكهرباء، ومعها «لي» للطعام والنزهة، وأسماء الأسرة للملابس والصحة والهدايا، والعاملون للعمالة المنزلية.','«كلا البيتين» يقسم المبلغ نصفين، ولك تعديل الحصتين قبل الحفظ، ويبقى تقرير كل بيت دقيقاً.','«النوع» لكل بند (اختياري): سباكة أو تكييف في الصيانة، وتأمين أو مخالفة في السيارة، وصيدلية أو أسنان في الصحة، وهكذا.','«اشتراكات»: تظهر اشتراكاتك المسجّلة بأسعارها ثم المنصات بحسب النوع، وتختار أكثر من واحد ما دام المبلغ يستوعب، ويقترح التطبيق الاشتراكات التي يساوي مجموعها المبلغ.','بنود جديدة: السيارة، ونزهة وسفر، وأثاث وأجهزة منزلية، ورسوم ومعاملات، وهدايا ومناسبات، وعناية شخصية، وأقساط وتمويل، ومعها «＋ بند جديد…» في آخر القائمة.','في أرشيف الفواتير صار «كهرباء وماء» مستقلاً عن «اتصالات وإنترنت».']],
 ['3.09','29 ديسمبر 2026','لوحة النمو الشخصي مرتبة بالأولوية',['بطاقة اليوم أولاً، ثم ما ينتظر قرارك، ثم أعمال اليوم، ثم أهدافك ومشاريعك، ثم أقسام النمو، ثم النصيحة.','بطاقة «الروحانية» خرجت من الصفحة لأن لها قسماً مستقلاً، وعدد القُربات باقٍ داخل بطاقة اليوم.','البطاقات الفارغة صارت بطاقة واحدة: ابدأ بخطوة واحدة.']],
@@ -5223,8 +5220,8 @@ const CHLOG=[
  ['1.6','20 ديسمبر 2026','النقل من إيفرنوت',['رفوف القانون الجديدة، وحفظ عنوان الملاحظة ومصدر استيرادها، ومزامنة على دفعات.','رسائل الحساب بالعربية.']],
  ['1.0','19 ديسمبر 2026','الإصدار الأول',['التصميم الجديد، والمكتبات والرفوف، وقاعدة البيانات السحابية والمزامنة بين الأجهزة.']]];
 function aboutBody(){const n=(S.items||[]).length;
- const rel=(r,open)=>`<details class="chl" ${open?'open':''}><summary><span class="chv">${r[0]}</span><span class="cht"><b>${esc(r[2])}</b><small>${esc(r[1])}</small></span><span class="sech">${ic('chev')}</span></summary><ul>${r[3].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
- return `<div class="card abt"><img class="alogo" src="logo-full.png" alt="شعار يحيى الحربي"><div class="abn">معين المعرفة</div><div class="abs">ومداد العقل</div><div class="abv">الإصدار ${APP_VER}${n?' · في مكتبتك '+fawaidN(n):''}</div></div>
+ const rel=(r,open)=>`<details class="chl" ${open?'open':''}><summary><span class="chv">${r[0]}</span><span class="cht"><b>${esc(r[3]?r[2]:String(r[2]).split(/[:：.]/)[0].slice(0,70))}</b><small>${esc(r[1])}</small></span><span class="sech">${ic('chev')}</span></summary><ul>${(r[3]||[r[2]]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
+ return `<div class="card abt"><img class="alogo" src="logo-full.png" alt="شعار يحيى الحربي">${appHd('abn','abs')}<div class="abv">الإصدار ${APP_VER}${n?' · في مكتبتك '+fawaidN(n):''}</div></div>
  <div class="card"><b>فكرة التطبيق</b><div class="abp">«معين المعرفة» خزانةٌ شخصية لتقييد الفوائد: ما يُقرأ في كتاب، أو يُسمع في محاضرة، أو يُلتقط من تغريدة أو حكم قضائي أو خاطرة. يجمعها في مكتبات ورفوف واضحة، ويربط كل فائدة بمصدرها، ويعيدها إليك في مراجعة متباعدة حتى تثبت، ثم يعينك على نشرها حين تنضج.</div>
  <div class="abp">قام على قاعدة بسيطة: العلم صيدٌ والكتابة قيده. والغاية أن تبقى المعرفة حيّة يُرجع إليها ويُبنى عليها، لا أوراقًا متفرقة في الدفاتر.</div></div>
  <div class="card"><b>عن صاحب التطبيق</b><div class="abp"><b>يحيى عبدالله الحربي</b>، باحث ومستشار أسري من أبوظبي. يجمع في تكوينه بين الشريعة الإسلامية والقانون وعلم النفس، ويعمل في التوجيه الأسري والوساطة والصلح في منازعات الأسرة.</div>
@@ -5256,7 +5253,7 @@ function setSecBody(k){
  <div class="card"><b>🧭 الشريط السفلي</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">اختر الصفحات التي تظهر في الشريط السفلي وترتيبها.</div><button class="btn g" data-act="set_go" data-a="tabs_open" data-s="look" >تخصيص الشريط</button></div>
  <div class="card"><b>🎨 الرموز</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">الأيقونات والرسوم المستعملة في المكتبات والرفوف والبطاقات.</div><button class="btn g" data-act="set_go" data-a="as_open" data-s="look" >فتح الرموز</button></div>
  <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
- <div class="card"><b>شكل الدماغ</b><div class="chips" style="margin:10px 0 4px">${[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['plexus2','دماغ من الشبكة'],['glass','الزجاجي'],['glass2','الزجاجي الملوّن'],['glass3','الزجاجي الشبكي'],['neon','النيون الأزرق'],['net','الشبكة العصبية'],['threads','خيوط الأعصاب'],['glow','المضيء']].map(p=>`<span class="chip ${(localStorage.getItem('brain')||'poly')===p[0]?'on':''}" data-act="brainst" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
+ <div class="card"><b>شكل الدماغ</b><div class="chips" style="margin:10px 0 4px">${BR_ST.map(p=>`<span class="chip ${brSt()===p[0]?'on':''}" data-act="brainst" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
 `;
  if(k==='ntf')return pushSecBody();
  if(k==='study')return setStudyBody();
@@ -8599,7 +8596,7 @@ const finCatE=(c,k)=>((k==='in'?FIN_IN:FIN_OUT).find(x=>x[0]===c)||['','📦'])[
 const finCalKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 /* 2.52: الشهر المالي دورة من الراتب إلى الراتب (اختيار يحيى). تبدأ دورة راتب الشهر يوم نزوله الفعلي إن سُجّل مبكراً، وإلا يومه الثابت (28) */
 const finCycOn=()=>{const f=(PREFS.fin||{}),sl=f.sal;return !!(sl&&sl.net>0&&sl.cyc!==false)};
-function finCycStart(k){const sl=(PREFS.fin||{}).sal||{},g=(sl.got||{})[k];if(g)return g;const [y,m]=k.split('-').map(Number),last=new Date(y,m,0).getDate();return new Date(y,m-1,Math.min(+sl.day||28,last),0,0,0).getTime()}
+function finCycStart(k){const sl=(PREFS.fin||{}).sal||{},g=(sl.got||{})[k];if(g)return new Date(g).setHours(0,0,0,0);const [y,m]=k.split('-').map(Number),last=new Date(y,m,0).getDate();return new Date(y,m-1,Math.min(+sl.day||28,last),0,0,0).getTime()}
 const finMoKey=t=>{const k=finCalKey(t);if(!finCycOn())return k;return t>=finCycStart(k)?k:finMoShift(k,-1)};
 const finMoName=k=>{const [y,m]=k.split('-').map(Number);return ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][m-1]+' '+y};
 const finMoShift=(k,n)=>{const [y,m]=k.split('-').map(Number);const d=new Date(y,m-1+n,1);return finCalKey(d.getTime())};
@@ -9445,7 +9442,7 @@ function sheetFinSpec(st){const q=finSpecAsk();if(!q){toast('لا سؤال ال�
 function finSpecRow(){const q=finSpecAsk();if(!q)return '';return `<div class="fhr"><span>🗓️</span><span data-act="fn_spec"><b>هل توجد التزامات خاصة بهذا الشهر؟</b><small><em class="fhg">قبل الراتب</em> تُستقطع عند نزوله ${q.dd===0?'اليوم':q.dd===1?'غداً':'بعد يومين'}</small></span><button data-act="fn_spec">أجب</button></div>`}
 function finSalRow(){const q=finSalAsk();if(!q)return '';return `<div class="fhr"><span>💼</span><span data-act="fn_sal"><b>هل استلمت راتب ${esc(q.mo)}؟</b><small><em class="fhg">الراتب</em> ${finFmt(q.net)}</small></span><button data-act="fn_sal_yes" data-q="1">✓ نعم</button></div>`}
 function finDueRow(o){const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(o.due).setHours(0,0,0,0))/864e5);const a=o.meta&&o.meta.acc&&finAcc(o.meta.acc);
- return `<div class="fdq" id="fdq_${o.id}"><span class="fdqi">${(FIN_OBK[o.kind]||FIN_OBK.other)[1]}</span><span class="fdqt"><b>${esc(obAsk(o))}</b><small>${o.kind==='xfer'&&obCovers(o).length?'يغطي: '+obCovers(o).map(c=>esc(c.title.replace(/\s*\([^)]*\)\s*$/,''))).join('، '):d<0?'موعده '+esc(finDay(o.due)):d>0?'مستحق منذ '+(d===1?'أمس':d===2?'يومين':d<=10?d+' أيام':d+' يوماً'):'مستحق اليوم'}${a?' · من '+esc(finAccName(a).replace(/\s*\([^)]*\)\s*$/,''))+(a.l4?' •'+esc(a.l4):''):''}</small></span>${o.kind==='xfer'||!(+o.amount>0)?'':`<b class="fdqa">${finFmt(o.amount,o.cur)}</b>`}<span class="fdqb"><button class="fdy" data-act="fn_due_yes" data-id="${o.id}">✓ نعم</button><button class="fdn" data-act="fn_due_no" data-id="${o.id}">⏰ ذكّرني غداً</button></span></div>`}
+ return `<div class="fdq" id="fdq_${o.id}"><span class="fdqi">${(FIN_OBK[o.kind]||FIN_OBK.other)[1]}</span><span class="fdqt"><b>${esc(obAsk(o))}</b><small>${o.kind==='xfer'&&obCovers(o).length?'يغطي: '+obCovers(o).map(c=>esc(c.title.replace(/\s*\([^)]*\)\s*$/,''))).join('، '):d<0?'موعده '+esc(finDay(o.due)):d>0?'مستحق منذ '+(d===1?'أمس':d===2?'يومين':d<=10?d+' أيام':d+' يوماً'):'مستحق اليوم'}${o.grp?' · '+finNDf(o.L.length)+' في هذه الدورة':''}${a?' · من '+esc(finAccName(a).replace(/\s*\([^)]*\)\s*$/,''))+(a.l4?' •'+esc(a.l4):''):''}</small></span>${o.kind==='xfer'||!(+o.amount>0)?'':`<b class="fdqa">${finFmt(o.amount,o.cur)}</b>`}<span class="fdqb"><button class="fdy" data-act="fn_due_yes" data-id="${o.id}">✓ نعم</button><button class="fdn" data-act="fn_due_no" data-id="${o.id}">⏰ ذكّرني غداً</button></span>${o.grp?`<button type="button" class="lnk fdpk" data-act="fn_due_pick" data-k="${esc(o.grp)}">دفعت بعضها؟ اختر</button>`:''}</div>`}
 function finDueCard(){const L=finDueNow();if(!L.length)return '';const k=new Date().toDateString();if(localStorage.getItem('finDueAsk')!==k&&!document.documentElement.classList.contains('shon')){localStorage.setItem('finDueAsk',k);setTimeout(()=>{if(S.tab==='fin'&&finDueNow().length)sheetFinDue()},450)}
  const tot=L.reduce((a,o)=>a+(o.cur&&o.cur!==finSet().cur?0:o.amount),0);
  return `<button class="card fdqc" data-act="fn_due"><span class="fdqci">💳</span><span><b>${L.length===1?esc(obAsk(L[0])):'هل سدّدت '+L.length+' دفعات مستحقة؟'}</b><small>${finFmt(tot)} · اضغط لتأكيدها بنقرة</small></span><span class="fqc">‹</span></button>`}
@@ -10134,7 +10131,7 @@ async function finAutoRun(){if(FIN.autoRun)return;FIN.autoRun=1;const t0=new Dat
  try{for(const t of FIN.tx.filter(x=>x.meta&&x.meta.autob&&now-x.ts<25*DAY)){const m=FIN.tx.find(y=>near(y,t.amount,t.ts,(t.meta.via?12:7)*DAY));if(!m)continue;
    if(await finDel('fin_tx',t.id)){FIN.tx=FIN.tx.filter(x=>x!==t);m.meta={...(m.meta||{}),ob:t.meta.ob};await finPut('fin_tx',m);ch++}}
   for(const o of FIN.ob.filter(o=>finDated(o)&&finObAuto(o)&&o.due<t0)){let g=0;
-   while(o.active&&o.due<t0&&g++<12){const m=FIN.tx.find(y=>near(y,o.amount,o.due,5*DAY));
+   while(o.active&&o.due<t0&&g++<12){const m=FIN.tx.find(y=>near(y,finAed(o.amount,o.cur),o.due,5*DAY));
     if(!m&&obAsked(o))break;
     if(m){m.meta={...(m.meta||{}),ob:o.id};await finPut('fin_tx',m)}
     else if(now-o.due<40*DAY){const tx={id:finUid(),ts:o.due,amount:o.amount,cur:o.cur,kind:'out',cat:o.cat,ent:o.ent,note:o.title,src:'ob',meta:{ob:o.id,autob:1,...(o.meta&&o.meta.acc?{acc:o.meta.acc}:{})},created:now};if(!(await finPut('fin_tx',tx)))break;FIN.tx.unshift(tx);if(o.kind==='loan'&&o.meta&&o.meta.bal)o.meta.bal=Math.max(0,o.meta.bal-o.amount)}
@@ -10818,6 +10815,30 @@ A.fn_due_all=async()=>{let n=0;for(const o of finDueNow().filter(o=>!obVarOpen(o
  /* التزامات يوم واحد: إشعار واحد إن زادت على اثنين */
  {const G={};for(let i=n0;i<out.length;i++)if(/^c:ob0:/.test(out[i].k))(G[out[i].at]=G[out[i].at]||[]).push(out[i]);Object.values(G).filter(g=>g.length>2).forEach(g=>{const T=g.map(x=>{const o=FIN.ob.find(z=>x.k.includes(':'+z.id+':'));return String(o&&o.title||'').replace(/\s*\([^)]*\)\s*$/,'')});g.forEach(x=>out.splice(out.indexOf(x),1));out.push({k:'c:ob0:day:'+g[0].at,cat:'fin',at:g[0].at,exp:g[0].exp,t:det?'💳 '+g.length+' التزامات تنتظر جوابك اليوم':'💰 لديك '+g.length+' التزامات مستحقة اليوم',b:det?T.slice(0,4).join('، ')+(T.length>4?'…':''):'افتح الإدارة المالية وأجب عنها',u:'/?go=fin'})})}
  try{const f=FIN.ent;FIN.ent='';const L=finAskL(false);FIN.ent=f;if(!L.length)return;for(let i=1;i<=5;i++){const at=pushAt(now+i*DAY,9);out.push({k:'c:obq:'+ymd(at),cat:'fin',at,exp:pushAt(at,23,59),t:det?(L.length===1?'💳 '+obAsk(L[0]):'💳 '+(L.length===2?'التزامان ينتظران':L.length+' التزامات تنتظر')+' جوابك'):'💰 لديك التزام ينتظر جوابك',b:det?(L.length===1?(+L[0].amount>0?finFmt(L[0].amount,L[0].cur)+' · ':'')+'نعم، أو ذكّرني غداً':L.slice(0,4).map(o=>String(o.title||'').replace(/\s*\([^)]*\)\s*$/,'')).join('، ')):'افتح الإدارة المالية للتفاصيل',u:'/?go=fin'})}}catch(e){}}}
+/* ——— 3.12: دفعات تابي سؤال واحد، والدولار يُحوَّل ———
+   يدفع يحيى دفعات تابي كلها مرة واحدة بعد الراتب، فتُجمع التزاماتها («تابي: …») التي تحين في دورة الراتب نفسها في سؤال واحد من أول موعد فيها.
+   «نعم» يسجّل سداد كل واحد منها، و«اختر» يعرضها منفردة لمن دفع بعضها. */
+const FX_USD=3.6725;
+function finAed(v,c){return c==='USD'&&finSet().cur==='AED'?Math.round(v*FX_USD*100)/100:v}
+const obGrpK=o=>{const m=o&&o.kind==='loan'&&/^\s*(تابي|تمارا)\s*:/.exec(o.title||'');return m?m[1]:''};
+const obGrpL=k=>{let b=0;try{b=+finCycEnd()}catch(e){}return finScope(FIN.ob).filter(o=>obGrpK(o)===k&&finDated(o)&&o.due<=b&&!obCov(o)).sort((x,y)=>x.due-y.due)};
+const obGrpOpen=k=>FIN.grpO&&FIN.grpO.k===k&&Date.now()-FIN.grpO.t<6e5;
+{const _a=finAskL;finAskL=function(snz){const L=_a.apply(this,arguments),z=snz===false?{}:finSnz(),td=new Date().toDateString(),R=[],sn={};
+ L.forEach(o=>{const k=obGrpK(o);if(!k){R.push(o);return}if(sn[k])return;sn[k]=1;const G=obGrpL(k);if(G.length<2){R.push(o);return}
+  if(obGrpOpen(k)){R.push(...G.filter(x=>z[x.id]!==td));return}
+  const id='grp_'+(k==='تابي'?'tabby':'tamara');if(z[id]===td)return;
+  R.push({id,grp:k,L:G.map(x=>x.id),title:'دفعات '+k,amount:Math.round(G.reduce((a,x)=>a+x.amount,0)*100)/100,cur:G[0].cur,ent:G[0].ent,cat:G[0].cat,kind:'loan',freq:'once',due:G[0].due,active:true,remind:0,meta:{acc:G[0].meta&&G[0].meta.acc}})});return R}}
+{const _p=A.fn_ob_paid;A.fn_ob_paid=async function(d){const m=/^grp_(tabby|tamara)$/.exec(d.id||'');if(!m)return _p.apply(this,arguments);
+ let n=0;for(const o of obGrpL(m[1]==='tabby'?'تابي':'تمارا'))if(await _p.call(this,{...d,id:o.id,q:1}))n++;return n}}
+Object.assign(A,{fn_due_pick:d=>{FIN.grpO={k:d.k,t:Date.now()};sheetFinDue()}});
+/* إشعار المجموعة من أول دفعة فيها وحده */
+{const _p=pushFin;pushFin=function(out,C,now){const n0=out.length;_p.apply(this,arguments);const skip=new Set();try{['تابي','تمارا'].forEach(k=>{
+  const S2=FIN.ob.filter(o=>obGrpK(o)===k&&finDated(o)).sort((a,b)=>a.due-b.due);if(S2.length>1)S2.slice(1).forEach(o=>{if(o.due-S2[0].due<31*DAY)skip.add(String(o.id))})})}catch(e){}
+ for(let i=out.length-1;i>=n0;i--){const m=/^c:ob0?:([^:]+):/.exec(out[i].k||'');if(m&&skip.has(m[1]))out.splice(i,1)}}}
+/* الدولار: تُحفظ الحركة بالدرهم، وأصلها في meta.fx، فتصح المجاميع كلها. وما سُجّل قبل ذلك يُحوَّل مرة واحدة */
+{const _p=finPut;finPut=function(t,x){if(t==='fin_tx'&&x&&x.cur==='USD'&&finSet().cur==='AED'&&+x.amount>0){x.meta={...(x.meta||{}),fx:{c:'USD',a:+x.amount}};x.amount=finAed(+x.amount,'USD');x.cur='AED'}return _p.apply(this,arguments)}}
+{const _l=finAfterLoad;finAfterLoad=function(){const L=FIN.tx.filter(x=>x.cur==='USD');if(L.length&&finSet().cur==='AED')L.forEach(x=>finPut('fin_tx',x));return _l.apply(this,arguments)}}
+{const _t=finTxRow;finTxRow=function(x){const h=_t.apply(this,arguments),f=x.meta&&x.meta.fx;return f?h.replace('</small></span><b class="fta',` · <bdi>${f.a} ${f.c==='USD'?'دولاراً':esc(f.c)}</bdi></small></span><b class="fta`):h}}
 /* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
 let LED=null,LEDLP=null;
 function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}
@@ -11890,6 +11911,8 @@ function grJrNew(k){if(!VAULT.open){toast('افتح الرفوف الخاصة ب
 
 /* ——— الإجراءات ——— */
 Object.assign(A,{
+ br_lg:(d,el)=>{const b=el.closest('.lgb'),o=b.classList.toggle('on');el.setAttribute('aria-expanded',o);try{localStorage.setItem('brLg',o?'1':'0')}catch(e){}},
+ br_sp:()=>A.gr_go({v:'sp'}),
  gr_sec:d=>{S.grSec=d.p||'';render();window.scrollTo(0,0)},
  gr_go:d=>{closeSheet();S.grSec=d.v||'';A.tab({t:'grow'})},
  gr_mood:d=>{const L=grLog();L.m=+L.m===+d.v?0:+d.v;grSave();render()},
@@ -16269,14 +16292,14 @@ const FLD_EX=[
  ['.lpeps,.lpc','لها طيّها الخاص أو هي سطر واحد']];
 /* الجزء الأساسي لكل بطاقة: محدِّد يبقى ظاهراً، أو دالة تعطي سطراً. وما ليس هنا يبقى عنوانه وأول سطر من محتواه */
 const FLD_KEEP=[
- ['.rvu','.rvugo'],['.uhero',()=>''],['.rdweek',()=>''],['.rdtip','b'],['.tsbcard','.btn.w'],['.mmtp','h3'],['.brain','.legend'],['.audaily',c=>(c.querySelector('.audr')||{}).innerText],
+ ['.rvu','.rvugo'],['.uhero',()=>''],['.rdweek',()=>''],['.rdtip','b'],['.tsbcard','.btn.w'],['.mmtp','h3'],['.brain','.lgb'],['.audaily',c=>(c.querySelector('.audr')||{}).innerText],
  ['.mscard:has(>.mshr)','.mshr'],
  [':scope:has(>.deck)','.deck.on'],
  [':scope:has(>.grrow)',c=>{const r=[...c.querySelectorAll('.grrow')];return r.filter(x=>x.classList.contains('ok')).length+' من '+r.length+' اليوم'}],
  [':scope:has(>.qbm)',c=>{const n=c.querySelectorAll('.qbm').length;return n+(n>10?' قُربة':' قُربات')}]];
 const fldEx=c=>FLD_EX.some(([s])=>c.matches(s))||/^🔒/.test((c.textContent||'').trim());
 const fldPage=()=>[S.tab,S.lnSec,S.stSec,S.spSec,S.grSec,S.unSec].filter(Boolean).join('.');
-const fldName=c=>{const k=[...c.classList].filter(x=>!/^(card|mscard|ftc|sdfold|gfold|ok|on|off|now|near|late|c)$/.test(x)&&!/^b-/.test(x)).join('.');return k||String(c.firstElementChild&&c.firstElementChild.textContent||'').replace(/[\d٠-٩%·\s]+/g,'').slice(0,16)};
+const fldName=c=>{if(c.classList.contains('pwtd'))return 'pwtd';const k=[...c.classList].filter(x=>!/^(card|mscard|ftc|sdfold|gfold|ok|on|off|now|near|late|c)$/.test(x)&&!/^b-/.test(x)).join('.');return k||String(c.firstElementChild&&c.firstElementChild.textContent||'').replace(/[\d٠-٩%·\s]+/g,'').slice(0,16)};
 /* أول سطر مفيد بعد العنوان */
 function fldLine(c){const a=[...c.children].slice(1).filter(x=>!x.matches('label,select,input,textarea,button,svg,.sdfbt,.row,.sdfsum'));for(const x of a){const t=(x.children.length>1&&!x.matches('p,small,span')?[...x.children].map(y=>String(y.innerText||'').replace(/\s+/g,' ').trim()).filter(Boolean).join(' · '):String(x.innerText||'')).replace(/\s+/g,' ').trim();if(t.length>2)return t.slice(0,140)}return ''}
 function fldCards(root){const N={},F=sdfGet();let G=null;
@@ -16882,5 +16905,20 @@ function goOrder(h){const T=document.createElement('template');T.innerHTML=h;con
  if(hero)out.push(hero);GO_G.forEach(([k,t])=>{if(!G[k].length)return;if(t){const s=document.createElement('div');s.className='sec gosec';s.textContent=t;out.push(s)}out.push(...G[k])});
  if(tip)out.push(tip);out.push(...L);const W=document.createElement('div');W.append(...out);return W.innerHTML}
 {const _g=vGrow;vGrow=function(){const h=_g.apply(this,arguments);if(S.grSec||S.tab==='spr'||!String(h).includes('grhero'))return h;try{return goOrder(h)}catch(e){return h}}}
+/* ——— بطاقة التحديث (طلب يحيى 29 ديسمبر 2026) ———
+   أول مرة يُفتح فيها التطبيق بعد إصدار جديد تظهر بطاقة للعلم فقط، وزرها «حسناً». لا تعود إلا مع الإصدار الذي يليه.
+   محفوظة على الجهاز (localStorage verSeen)، فتظهر مرة على كل جهاز. والجهاز الجديد لا تظهر له، ولا مع نسخة أقدم فُتحت دون اتصال. */
+const VC_HAD=(()=>{try{return !!localStorage.getItem('prefs')}catch(e){return false}})();
+const vcNew=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);return x[0]!==y[0]?x[0]>y[0]:(x[1]||0)>(y[1]||0)};
+const vcSeen=v=>{try{if(v===undefined)return localStorage.getItem('verSeen')||'';localStorage.setItem('verSeen',v)}catch(e){return APP_VER}};
+function vcDue(){const s=vcSeen();if(!s){if(VC_HAD)return true;vcSeen(APP_VER);return false}return vcNew(APP_VER,s)}
+function vcShow(){if(document.getElementById('verc'))return;const e=document.createElement('div');e.id='verc';
+ e.innerHTML=`<div class="vcb" role="dialog" aria-modal="true" aria-labelledby="vc_t"><img src="quill-sm.png" alt=""><b id="vc_t">تم تحديث التطبيق</b><p>يعمل الآن بالإصدار <bdi>${APP_VER}</bdi></p><small>${esc(CHLOG[0][2])}</small><button type="button" class="btn w" data-act="vc_ok">حسناً</button><button type="button" class="lnk" data-act="vc_more">ما الجديد؟</button></div>`;
+ document.body.appendChild(e);const b=e.querySelector('.btn');if(b)b.focus({preventScroll:true})}
+const vcHide=()=>{vcSeen(APP_VER);const e=document.getElementById('verc');if(e)e.remove()};
+Object.assign(A,{vc_ok:()=>vcHide(),vc_more:()=>{vcHide();try{closeSheet()}catch(e){}A.set_sec?A.set_sec({p:'about'}):0}});
+/* تنتظر الدخول وفتح قفل الوجه، ولا تقاطع نافذة مفتوحة ولا كتابة */
+if(vcDue()){const iv=setInterval(()=>{if(!user||locked||document.documentElement.classList.contains('shon'))return;const l=document.getElementById('lock');if(l&&l.classList.contains('on'))return;
+ const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;clearInterval(iv);vcShow()},900)}
 
 </script></body></html>

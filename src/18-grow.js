@@ -207,6 +207,8 @@ function grJrNew(k){if(!VAULT.open){toast('افتح الرفوف الخاصة ب
 
 /* ——— الإجراءات ——— */
 Object.assign(A,{
+ br_lg:(d,el)=>{const b=el.closest('.lgb'),o=b.classList.toggle('on');el.setAttribute('aria-expanded',o);try{localStorage.setItem('brLg',o?'1':'0')}catch(e){}},
+ br_sp:()=>A.gr_go({v:'sp'}),
  gr_sec:d=>{S.grSec=d.p||'';render();window.scrollTo(0,0)},
  gr_go:d=>{closeSheet();S.grSec=d.v||'';A.tab({t:'grow'})},
  gr_mood:d=>{const L=grLog();L.m=+L.m===+d.v?0:+d.v;grSave();render()},

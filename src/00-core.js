@@ -4,20 +4,28 @@ const BIO_N=BIO_IS_AND?'بصمة اليد':BIO_IS_IOS?'بصمة الوجه':'ا�
 const KEY='mustawda_alfawaid_v3', OLD=['mustawda_alfawaid_v1','jami_alfawaid_v1'];
 const CFG=window.APP_CONFIG||{};
 const SHELVES=[
- {n:'الشريعة الإسلامية',c:'#34D399',nb:['المصطلحات والمفاهيم','الفقه وأصوله','الحديث النبوي','آثار الصحابة والسلف','التفسير والتدبر','الفتاوى','العقيدة والتوحيد','الأديان والتيارات الفكرية','الأدعية والأذكار']},
- {n:'الآداب والرقائق والحكمة',c:'#2DD4BF',nb:['المصطلحات والمفاهيم','الزهد والرقائق','الآداب والفضائل','الحِكم والأمثال','الشعر والأدب']},
- {n:'القانون',c:'#60A5FA',nb:['المصطلحات والمفاهيم','المدخل لدراسة القانون','المرافعات المدنية','التنفيذ','الأحوال الشخصية','الإثبات','القانون المدني','القانون العام والجنائي','الوساطة والصلح','الصياغة والمهارات القانونية','أحكام قضائية مختارة','فوائد قانونية عامة']},
- {n:'علم النفس',c:'#A78BFA',nb:['المصطلحات والمفاهيم','علم النفس العام','الصحة النفسية','الإرشاد والعلاج النفسي','العلاج الواقعي ونظرية الاختيار','علم نفس النمو']},
- {n:'الأسرة',c:'#FB7185',nb:['المصطلحات والمفاهيم','التوجيه الأسري','الإرشاد الزواجي والعلاقات','مبادئ جوتمان','تربية الأبناء','قضايا الأسرة والمجتمع','الإشراقات الأسرية في القرآن والسنة']},
- {n:'علم الاجتماع',c:'#22D3EE',nb:['المصطلحات والمفاهيم','علم الاجتماع العام','الظواهر الاجتماعية','دراسات وإحصائيات']},
- {n:'الفلسفة والفكر',c:'#818CF8',nb:['المصطلحات والمفاهيم','الفلسفة','الفكر والإصلاح','الإعصار الفكري','المعرفة والتفكير']},
- {n:'اللغة والبلاغة',c:'#FBBF24',nb:['المصطلحات والمفاهيم','النحو والصرف','البلاغة','المعاجم والفروق اللغوية']},
- {n:'التاريخ والسير والأعلام',c:'#D6A770',nb:['المصطلحات والمفاهيم','السيرة النبوية','الصحابة والتابعون','التاريخ الإسلامي','التاريخ العام والحضارات','تراجم الأعلام والشخصيات']},
- {n:'التنمية البشرية',c:'#FB923C',nb:['المصطلحات والمفاهيم','تطوير الذات','مهارات الحياة','القيادة والتخطيط','التدريب والكوتشنج','تمارين وتطبيقات']},
- {n:'الاقتصاد وإدارة الأعمال',c:'#A3E635',nb:['المصطلحات والمفاهيم','الإدارة','ريادة الأعمال','الاقتصاد والمال']},
- {n:'مكتبتي الخاصة',c:'#FDE68A',nb:['الملخصات','كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','أرشيف المنشورات','مقالاتي في سبستيك','الهوية والرؤية والمنهج','برنامج البيت السعيد','مجتمعاتي ومبادراتي','الكتب والرغبات المعرفية','روابط وبرامج']},
+ {n:'الشريعة الإسلامية',c:'#22C55E',nb:['المصطلحات والمفاهيم','الفقه وأصوله','الحديث النبوي','آثار الصحابة والسلف','التفسير والتدبر','الفتاوى','العقيدة والتوحيد','الأديان والتيارات الفكرية','الأدعية والأذكار']},
+ {n:'الآداب والرقائق والحكمة',c:'#00AA99',nb:['المصطلحات والمفاهيم','الزهد والرقائق','الآداب والفضائل','الحِكم والأمثال','الشعر والأدب']},
+ {n:'القانون',c:'#3B82F6',nb:['المصطلحات والمفاهيم','المدخل لدراسة القانون','المرافعات المدنية','التنفيذ','الأحوال الشخصية','الإثبات','القانون المدني','القانون العام والجنائي','الوساطة والصلح','الصياغة والمهارات القانونية','أحكام قضائية مختارة','فوائد قانونية عامة']},
+ {n:'علم النفس',c:'#A855F7',nb:['المصطلحات والمفاهيم','علم النفس العام','الصحة النفسية','الإرشاد والعلاج النفسي','العلاج الواقعي ونظرية الاختيار','علم نفس النمو']},
+ {n:'الأسرة',c:'#F43F5E',nb:['المصطلحات والمفاهيم','التوجيه الأسري','الإرشاد الزواجي والعلاقات','مبادئ جوتمان','تربية الأبناء','قضايا الأسرة والمجتمع','الإشراقات الأسرية في القرآن والسنة']},
+ {n:'علم الاجتماع',c:'#33DDFF',nb:['المصطلحات والمفاهيم','علم الاجتماع العام','الظواهر الاجتماعية','دراسات وإحصائيات']},
+ {n:'الفلسفة والفكر',c:'#EECCFF',nb:['المصطلحات والمفاهيم','الفلسفة','الفكر والإصلاح','الإعصار الفكري','المعرفة والتفكير']},
+ {n:'اللغة والبلاغة',c:'#FACC15',nb:['المصطلحات والمفاهيم','النحو والصرف','البلاغة','المعاجم والفروق اللغوية']},
+ {n:'التاريخ والسير والأعلام',c:'#996600',nb:['المصطلحات والمفاهيم','السيرة النبوية','الصحابة والتابعون','التاريخ الإسلامي','التاريخ العام والحضارات','تراجم الأعلام والشخصيات']},
+ {n:'التنمية البشرية',c:'#FF9922',nb:['المصطلحات والمفاهيم','تطوير الذات','مهارات الحياة','القيادة والتخطيط','التدريب والكوتشنج','تمارين وتطبيقات']},
+ {n:'الاقتصاد وإدارة الأعمال',c:'#AAEE00',nb:['المصطلحات والمفاهيم','الإدارة','ريادة الأعمال','الاقتصاد والمال']},
+ {n:'مكتبتي الخاصة',c:'#DDDDAA',nb:['الملخصات','كتاباتي ومقالاتي','مؤلفاتي وأبحاثي','تغريداتي','منشوراتي في إنستغرام','أرشيف المنشورات','مقالاتي في سبستيك','الهوية والرؤية والمنهج','برنامج البيت السعيد','مجتمعاتي ومبادراتي','الكتب والرغبات المعرفية','روابط وبرامج']},
  {n:'صندوق الأفكار',c:'#94A3B8',nb:['الأفكار السريعة','أفكار للمتابعة','للفرز','أفكار جديدة','خزنة الأفكار الإبداعية','تساؤلات','المهام']}];
 const DOMAINS=SHELVES;
+/* ألوان المكتبات (طلب يحيى 29 ديسمبر 2026): لا لون مكرر ولا متقارب. اختيرت العشرون معاً بأكبر تباعد بصري (CIEDE2000)،
+   وأقرب لونين بينهما 16.8 بعد أن كانا 7.1. واللون الذي يختاره يحيى بنفسه (libStyle) يُقدَّم عليها */
+const LIB_PAL={'صناعة العطور':'#FF66CC','المكتبة الشخصية':'#FFBBAA','قائمة الكتب':'#DD5511','المعارف العامة':'#227788','مداد التأليف':'#996688','البحث العلمي ومناهجه':'#999922','أكاديمية التعلّم الذاتي':'#557744'};
+/* ألوان مقترحة لمكتبة جديدة: أبعدها عن الألوان المستعملة الآن (مسافة OKLab) */
+function okl(h){const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);const l=Math.cbrt(.4122*r+.5363*g+.0815*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),z=Math.cbrt(.0883*r+.2817*g+.63*b);return [.2105*l+.7936*m-.0041*z,1.978*l-2.4286*m+.4506*z,.026*l+.7828*m-.8087*z]}
+function libFree(n){const D=(a,b)=>((a[0]-b[0])*.8)**2+(a[1]-b[1])**2+(a[2]-b[2])**2,U=SHELVES.map(d=>okl(d.c)),C=[],o=[],x=v=>Math.round(v).toString(16).padStart(2,'0').toUpperCase();
+ [[85,58],[55,42],[85,80]].forEach(([S1,L1])=>{for(let h=0;h<360;h+=12){const a=S1/100*Math.min(L1/100,1-L1/100),f=k=>{const q=(k+h/30)%12;return 255*(L1/100-a*Math.max(-1,Math.min(q-3,9-q,1)))};C.push('#'+x(f(0))+x(f(8))+x(f(4)))}});
+ while(o.length<n){let b=null,m=-1;C.forEach(c=>{const k=okl(c),v=Math.min(...U.map(u=>D(k,u)));if(v>m){m=v;b=c}});o.push(b);U.push(okl(b))}return o}
 /* ---------- رموز المكتبات والرفوف ---------- */
 const LIB_E={'الشريعة الإسلامية':'🕌','القانون':'⚖️','علم النفس':'🧠','الأسرة':'🏡','علم الاجتماع':'🌍','الفلسفة والفكر':'🦉','الآداب والرقائق والحكمة':'🌿','اللغة والبلاغة':'🖋️','التاريخ والسير والأعلام':'📜','التنمية البشرية':'🌱','الاقتصاد وإدارة الأعمال':'📈','مكتبتي الخاصة':'🗂️','صندوق الأفكار':'💡'};
 const SHELF_E={'الفقه وأصوله':'📗','الحديث النبوي':'📿','آثار الصحابة والسلف':'🕯️','التفسير والتدبر':'📖','الفتاوى':'🗣️','العقيدة والتوحيد':'✨','الأديان والتيارات الفكرية':'🧭','الأدعية والأذكار':'🤲','الزهد والرقائق':'🌙','الآداب والفضائل':'🌿','الحِكم والأمثال':'💎','الشعر والأدب':'🎼','السيرة النبوية':'🕋','الصحابة والتابعون':'🕯️','التاريخ الإسلامي':'🏺','التاريخ العام والحضارات':'🏛️','تراجم الأعلام والشخصيات':'👤','النحو والصرف':'🔤','البلاغة':'🖋️','المعاجم والفروق اللغوية':'📚',
@@ -60,6 +68,10 @@ const EN_MAP={'فوائد شرعية وفقهية':['الشريعة الإسلا
 const NB2LIB=(()=>{const m={};SHELVES.forEach(d=>d.nb.forEach(n=>m[n]=d.n));return m})();
 /* ---------- مكتبات ورفوف يضيفها المستخدم ---------- */
 setTimeout(()=>{try{document.documentElement.classList.toggle('jst',!!PREFS.just)}catch(e){}},0);
+/* عنوان التطبيق مشكولاً وعنوانه الفرعي (طلب يحيى 29 ديسمبر 2026)، في القفل والدخول و«عن التطبيق» */
+const APP_TT='مَعينُ المعرفةِ',APP_SB='عِلمٌ يُقيَّد، وأثرٌ يبقى';
+/* العنوان ومعه عبارته ممدودة بطول العنوان تماماً (طلب يحيى 29 ديسمبر 2026): خط رفيع ومسافات ومدّات */
+const appHd=(a,b)=>`<div class="apw"><div class="${a}">${APP_TT}</div><div class="${b} apsb" role="text" aria-label="${APP_SB}">عِلــــــــمٌ يُقيَّــــــــد، وأثــــــــرٌ يبقــــــــى</div></div>`;
 let PREFS=(()=>{try{return JSON.parse(localStorage.getItem('prefs')||'null')||{libs:[],shelves:{},subs:{}}}catch(e){return {libs:[],shelves:{},subs:{}}}})();
 const AUTH_LIB='مداد التأليف';const VAULT_LIB='المكتبة الشخصية',VAULT_OLD='الخزانة الخاصة',VAULT_SH=['ملفي الذاتي','اليوميات والامتنان','البيت','المالية والتركة','الصحة','خاص','المشتريات'];const VAULT={open:false,items:[],t:null};
 const isVault=i=>!!i&&(i.field===VAULT_OLD||(i.field===VAULT_LIB&&VAULT_SH.includes(i.notebook)));
@@ -92,7 +104,7 @@ async function vaultGo(){const p=$('#v_pin').value.trim(),m=$('#v_msg');if(!/^\d
  if(!(PREFS.vault&&PREFS.vault.h)){if(p!==$('#v_pin2').value.trim()){m.textContent='الرمزان غير متطابقين';return}const salt=crypto.getRandomValues(new Uint32Array(4)).join('-');PREFS.vault={s:salt,h:await pinHash(p,salt)};await prefsSave();closeSheet();vaultOpen();return}
  VAULT.tries=(VAULT.tries||0)+1;if(VAULT.tries>5&&Date.now()-(VAULT.last||0)<60000){m.textContent='محاولات كثيرة؛ انتظر دقيقة';return}VAULT.last=Date.now();
  if(await pinHash(p,PREFS.vault.s)===PREFS.vault.h){VAULT.tries=0;if(!PREFS.vault.n){PREFS.vault.n=p.length;prefsSave()}closeSheet();vaultOpen();waOffer()}else{m.textContent='الرمز غير صحيح';$('#v_pin').value=''}}
-function applyPrefs(){(PREFS.libs||[]).forEach(L=>{if(!SHELVES.some(d=>d.n===L.n))SHELVES.splice(SHELVES.length-1,0,{n:L.n,c:L.c||'#94A3B8',nb:[],custom:true});LIB_E[L.n]=L.e||'📁'});
+function applyPrefs(){(PREFS.libs||[]).forEach(L=>{if(!SHELVES.some(d=>d.n===L.n))SHELVES.splice(SHELVES.length-1,0,{n:L.n,c:LIB_PAL[L.n]||L.c||'#94A3B8',nb:[],custom:true});LIB_E[L.n]=L.e||'📁'});
  Object.entries(PREFS.shelves||{}).forEach(([lib,arr])=>{const d=SHELVES.find(x=>x.n===lib);if(d)(arr||[]).forEach(n=>{if(!d.nb.includes(n))d.nb.push(n);NB2LIB[n]=NB2LIB[n]||lib})});{const d=SHELVES.find(x=>x.n===VAULT_LIB);if(d)VAULT_SH.forEach(n=>{if(!d.nb.includes(n))d.nb.push(n)})}}
 const LIB_ORDER_DEF=['الشريعة الإسلامية','الآداب والرقائق والحكمة','البحث العلمي ومناهجه','الفلسفة والفكر','علم النفس','الأسرة','علم الاجتماع','القانون','اللغة والبلاغة','التاريخ والسير والأعلام','التنمية البشرية','الاقتصاد وإدارة الأعمال','المعارف العامة','صناعة العطور','مداد التأليف','قائمة الكتب','مكتبتي الخاصة','المكتبة الشخصية','صندوق الأفكار'];
 /* ترتيب المكتبات: ترتيبك المحفوظ أولاً، ثم المقترح، وما لم يُذكر يأتي قبل صندوق الأفكار */
@@ -124,16 +136,15 @@ async function prefsSave(){prPend(1);try{localStorage.setItem('prefs',JSON.strin
   const at=new Date().toISOString();const {error}=await sb.from('user_prefs').upsert({user_id:user.id,data:PREFS,updated_at:at});if(error)throw error;prAt(at);if(!prAgain)prPend(0)}
  catch(e){toast('حُفظ على هذا الجهاز، ويُرفع عند عودة الاتصال: '+(e.message||e))}
  finally{prBusy=false;if(prAgain){prAgain=false;prefsSave()}}}
-const LIB_COLS=['#F472B6','#F59E0B','#10B981','#38BDF8','#8B5CF6','#EF4444','#14B8A6','#E879F9'];
 function sheetNewLib(){openSheet(`<div class="hd"><h2>مكتبة جديدة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card"><label class="l" style="margin-top:0">اسم المكتبة</label><input id="nl_n" class="f" placeholder="مثل: التربية الإعلامية">
  <label class="l">رمزها</label><input id="nl_e" class="f" value="📁" style="width:90px;text-align:center;font-size:22px">
- <label class="l">لونها</label><div class="row" style="gap:10px;flex-wrap:wrap">${LIB_COLS.map((c,k)=>`<label style="cursor:pointer"><input type="radio" name="nl_c" value="${c}" ${k?'':'checked'} style="display:none"><i class="nlc" style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${c}"></i></label>`).join('')}</div>
+ <label class="l">لونها</label><div class="row" style="gap:10px;flex-wrap:wrap">${libFree(8).map((c,k)=>`<label style="cursor:pointer"><input type="radio" name="nl_c" value="${c}" ${k?'':'checked'} style="display:none"><i class="nlc" style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${c}"></i></label>`).join('')}</div>
  <label class="l">رفوفها (اختياري، رف في كل سطر)</label><textarea id="nl_s" class="f" style="min-height:90px;font-family:inherit;font-size:16px"></textarea>
  <button class="btn s w" style="width:100%;margin-top:14px" data-act="nl_save">إنشاء المكتبة</button></div>`);
  document.querySelectorAll('input[name=nl_c]').forEach(r=>{const up=()=>document.querySelectorAll('.nlc').forEach(i=>i.style.outline=i.previousElementSibling.checked?'3px solid #fff':'none');r.onchange=up;up()})}
 async function saveNewLib(){const n=$('#nl_n').value.trim();if(!n){toast('اكتب اسم المكتبة');return}if(SHELVES.some(d=>d.n===n)){toast('توجد مكتبة بهذا الاسم');return}
- const e=$('#nl_e').value.trim()||'📁',c=(document.querySelector('input[name=nl_c]:checked')||{}).value||LIB_COLS[0];
+ const e=$('#nl_e').value.trim()||'📁',c=(document.querySelector('input[name=nl_c]:checked')||{}).value||libFree(1)[0];
  const sh=[...new Set($('#nl_s').value.split('\n').map(x=>x.trim()).filter(Boolean))];
  PREFS.libs=(PREFS.libs||[]).concat([{n,e,c}]);if(sh.length){PREFS.shelves=PREFS.shelves||{};PREFS.shelves[n]=sh}
  applyPrefs();await prefsSave();closeSheet();const st=mapSt();if(!st.L.includes(n)){st.L.push(n);try{localStorage.setItem('mapst2',JSON.stringify(st))}catch(e){}}render();toast('أُنشئت مكتبة «'+n+'» ✓')}

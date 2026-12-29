@@ -413,7 +413,7 @@ async function lockEnable(){
   localStorage.setItem('lockId',b64u(c.rawId));toast('فُعّلت '+BIO_N+' ✓');return true}
  catch(e){toast(e&&e.name==='NotAllowedError'?'أُلغي التفعيل':'تعذّر التفعيل: '+(e&&e.message||''));return false}}
 function lockShow(msg){let el=$('#lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}
- el.innerHTML=`<div class="lkin"><img src="logo-full.png" alt="يحيى الحربي" class="lklogo"><div class="lkt">معين المعرفة</div><div class="lks">ومداد العقل</div>
+ el.innerHTML=`<div class="lkin"><img src="logo-full.png" alt="يحيى الحربي" class="lklogo">${appHd('lkt','lks')}
  <button class="lkbtn" data-act="lk_go"><svg viewBox="0 0 24 24" class="i" style="width:30px;height:30px"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.5 1 3.5 1 5 0"/></svg><span>افتح ب${BIO_N}</span></button>
  <div id="lk_msg" class="lkm">${msg||''}</div><a href="#" class="lkpw" data-act="lk_pw">الدخول بكلمة المرور بدلاً من ذلك</a></div>`;el.classList.add('on');locked=true}
 function unlock(){locked=false;const el=$('#lock');if(el)el.classList.remove('on')}

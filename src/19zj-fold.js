@@ -13,14 +13,14 @@ const FLD_EX=[
  ['.lpeps,.lpc','لها طيّها الخاص أو هي سطر واحد']];
 /* الجزء الأساسي لكل بطاقة: محدِّد يبقى ظاهراً، أو دالة تعطي سطراً. وما ليس هنا يبقى عنوانه وأول سطر من محتواه */
 const FLD_KEEP=[
- ['.rvu','.rvugo'],['.uhero',()=>''],['.rdweek',()=>''],['.rdtip','b'],['.tsbcard','.btn.w'],['.mmtp','h3'],['.brain','.legend'],['.audaily',c=>(c.querySelector('.audr')||{}).innerText],
+ ['.rvu','.rvugo'],['.uhero',()=>''],['.rdweek',()=>''],['.rdtip','b'],['.tsbcard','.btn.w'],['.mmtp','h3'],['.brain','.lgb'],['.audaily',c=>(c.querySelector('.audr')||{}).innerText],
  ['.mscard:has(>.mshr)','.mshr'],
  [':scope:has(>.deck)','.deck.on'],
  [':scope:has(>.grrow)',c=>{const r=[...c.querySelectorAll('.grrow')];return r.filter(x=>x.classList.contains('ok')).length+' من '+r.length+' اليوم'}],
  [':scope:has(>.qbm)',c=>{const n=c.querySelectorAll('.qbm').length;return n+(n>10?' قُربة':' قُربات')}]];
 const fldEx=c=>FLD_EX.some(([s])=>c.matches(s))||/^🔒/.test((c.textContent||'').trim());
 const fldPage=()=>[S.tab,S.lnSec,S.stSec,S.spSec,S.grSec,S.unSec].filter(Boolean).join('.');
-const fldName=c=>{const k=[...c.classList].filter(x=>!/^(card|mscard|ftc|sdfold|gfold|ok|on|off|now|near|late|c)$/.test(x)&&!/^b-/.test(x)).join('.');return k||String(c.firstElementChild&&c.firstElementChild.textContent||'').replace(/[\d٠-٩%·\s]+/g,'').slice(0,16)};
+const fldName=c=>{if(c.classList.contains('pwtd'))return 'pwtd';const k=[...c.classList].filter(x=>!/^(card|mscard|ftc|sdfold|gfold|ok|on|off|now|near|late|c)$/.test(x)&&!/^b-/.test(x)).join('.');return k||String(c.firstElementChild&&c.firstElementChild.textContent||'').replace(/[\d٠-٩%·\s]+/g,'').slice(0,16)};
 /* أول سطر مفيد بعد العنوان */
 function fldLine(c){const a=[...c.children].slice(1).filter(x=>!x.matches('label,select,input,textarea,button,svg,.sdfbt,.row,.sdfsum'));for(const x of a){const t=(x.children.length>1&&!x.matches('p,small,span')?[...x.children].map(y=>String(y.innerText||'').replace(/\s+/g,' ').trim()).filter(Boolean).join(' · '):String(x.innerText||'')).replace(/\s+/g,' ').trim();if(t.length>2)return t.slice(0,140)}return ''}
 function fldCards(root){const N={},F=sdfGet();let G=null;

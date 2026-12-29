@@ -12,28 +12,20 @@ function itemCard(i,term){
  ${i.fav?'<span style="color:var(--accent)">★</span>':''}${pendHas(i)?`<span class="bd pnb">⏳ بانتظار اعتمادك</span>`:''}${i.lab&&i.lab.no?`<span class="bd">🧪 #${i.lab.no} ${(LAB_ST[i.lab.st]||LAB_ST.new)[1]}</span>`:''}${S.selMode?'':`<span class="qna ita"><button class="qib more" data-act="it_more" data-id="${i.id}" aria-label="خيارات البطاقة" title="خيارات">⋯</button></span>`}</div>${pendBar(i)}</div></div>`}
 
 const BR_OUT='M70 160C40 140 40 90 75 70C95 40 140 28 180 32C225 28 275 42 300 75C322 100 325 140 305 162C296 172 281 176 268 172C240 182 200 186 165 182C130 190 95 185 70 160Z';
-const BR_EXT='<path d="M262 172C250 195 275 212 300 200C318 190 312 168 295 166"/><path d="M246 178C249 198 247 220 241 240M228 180C232 200 230 222 224 240"/>';
-const BR_GYRI='<path d="M110 140C150 130 190 128 235 120"/><path d="M190 36C182 70 196 95 182 128"/><path d="M85 85C100 75 115 95 130 80"/><path d="M78 118C95 106 110 126 128 112"/><path d="M118 58C134 50 150 70 166 58"/><path d="M150 100C160 92 170 108 168 118"/><path d="M210 55C225 48 240 65 255 55"/><path d="M212 88C230 80 246 100 266 90"/><path d="M272 66C286 78 292 98 303 108"/><path d="M128 162C150 154 170 172 190 160"/><path d="M200 152C220 146 236 162 256 150"/><path d="M276 132C290 124 300 142 312 136"/><path d="M272 186C284 182 296 192 306 186"/><path d="M95 75C105 62 120 70 128 60"/><path d="M140 45C150 52 160 40 172 46"/><path d="M225 40C235 50 248 38 262 48"/><path d="M280 55C288 66 300 62 306 76"/><path d="M68 135C80 128 90 140 102 132"/><path d="M92 165C104 158 114 172 126 165"/><path d="M230 172C240 165 252 175 262 168"/><path d="M150 78C160 70 172 84 184 76"/><path d="M240 105C252 98 262 112 276 104"/><path d="M286 152C296 148 304 158 314 152"/><path d="M205 125C215 118 226 132 236 126"/><path d="M118 96C124 104 136 100 140 110"/><path d="M60 100C70 96 72 108 82 104"/>';
-const BR_R={'الفلسفة والفكر':[140,62,26],'التنمية البشرية':[92,106,26],'الشريعة الإسلامية':[206,58,28],'القانون':[266,88,26],'علم النفس':[182,104,26],
- 'الأسرة':[128,146,24],'اللغة والبلاغة':[200,162,20],'الآداب والرقائق والحكمة':[250,50,14],'التاريخ والسير والأعلام':[86,150,16],'علم الاجتماع':[246,134,20],'الاقتصاد وإدارة الأعمال':[294,120,16],'مكتبتي الخاصة':[284,182,12],'صندوق الأفكار':[238,218,7]};
+/* مواضع المكتبات في الدماغ: لكل مكتبة موضع مستقل [x,y,نصف القطر]، والروحانية في القلب */
+const BR_SP=[187,108,17],BR_R={'الفلسفة والفكر':[150,83,18],'التنمية البشرية':[70,120,15],'الشريعة الإسلامية':[191,66,17],'القانون':[295,96,15],'علم النفس':[112,104,17],'الأسرة':[144,168,12],'اللغة والبلاغة':[185,174,14],'الآداب والرقائق والحكمة':[225,43,13],
+ 'التاريخ والسير والأعلام':[106,148,14],'علم الاجتماع':[258,119,17],'الاقتصاد وإدارة الأعمال':[293,142,14],'مكتبتي الخاصة':[270,180,15],'صندوق الأفكار':[226,176,13],'البحث العلمي ومناهجه':[119,52,14],'مداد التأليف':[161,39,12],'أكاديمية التعلّم الذاتي':[82,75,14],
+ 'المعارف العامة':[229,88,17],'قائمة الكتب':[149,127,17],'المكتبة الشخصية':[218,135,17],'صناعة العطور':[266,62,15]};
+/* «نصفا الدماغ» من أعلى (طلب يحيى 29 ديسمبر 2026): المكتبات موزعة بين النصفين توزيعاً موضوعياً لا تشريحياً، والروحانية في الجسر الذي يصلهما */
+const BT_SP=[160,158,12],BT_R={'مداد التأليف':[209,41,16],'البحث العلمي ومناهجه':[111,41,16],'الفلسفة والفكر':[251,76,15],'اللغة والبلاغة':[69,76,15],'صندوق الأفكار':[191,93,17],'القانون':[129,93,17],'الشريعة الإسلامية':[236,126,17],'علم الاجتماع':[84,126,17],'علم النفس':[188,148,13],'التاريخ والسير والأعلام':[132,148,13],'الآداب والرقائق والحكمة':[273,165,14],'المعارف العامة':[47,165,14],'الأسرة':[224,186,17],'أكاديمية التعلّم الذاتي':[96,186,17],'مكتبتي الخاصة':[189,225,15],'التنمية البشرية':[131,225,15],'المكتبة الشخصية':[266,220,15],'قائمة الكتب':[54,220,15],'صناعة العطور':[230,263,17],'الاقتصاد وإدارة الأعمال':[90,263,17]},
+ BT_POLY=[[174,20],[195,13],[208,20],[220,25],[232,27],[243,33],[250,44],[257,56],[266,65],[273,77],[276,92],[277,109],[281,125],[285,144],[291,168],[287,187],[286,204],[286,221],[279,234],[270,245],[264,257],[258,270],[248,278],[235,282],[223,288],[211,296],[196,299],[174,293],[173,280],[170,266],[172,252],[173,238],[170,224],[172,210],[173,196],[171,182],[172,168],[173,154],[171,140],[172,126],[173,112],[171,98],[172,84],[173,70],[171,56],[172,42]];
+const brGeo=st=>st==='top'?{R:BT_R,SP:BT_SP,P:[BT_POLY,BT_POLY.map(([x,y])=>[320-x,y])]}:{R:BR_R,SP:BR_SP,P:[BP_POLY]};
+// مكتبة جديدة لا موضع لها: أوسع فراغ متبقٍّ
+function brPos(n,g){g=g||brGeo();if(g.R[n])return g.R[n];const inn=(x,y)=>g.P.some(P=>[[0,0],[-9,0],[9,0],[0,-9],[0,9]].every(([a,b])=>inPoly(x+a,y+b,P)));let b=[238,218,7],m=0;const L=Object.values(g.R).concat([g.SP]);for(let x=24;x<316;x+=6)for(let y=24;y<294;y+=6){if(!inn(x,y))continue;const d=Math.min(...L.map(q=>Math.hypot(q[0]-x,q[1]-y)));if(d>m){m=d;b=[x,y,9]}}return g.R[n]=b}
+/* الروحانية في الدماغ: خلية لكل صلاة ولكل قربة مفعّلة اليوم، تمتلئ نوراً إذا أُدّيت */
+function brSpirit(){try{const L=grLogR(grD()),o=PR_NAMES.filter(x=>x[0]!=='sunrise').map(x=>!!(L.pr||{})[x[0]]);grSpOn(Date.now()).filter(x=>x.id!=='fard').slice(0,11).forEach(x=>o.push(grSpDone(x,L)));return o}catch(e){return []}}
 let BR_CTX=null;function brIn(x,y,sc){if(!BR_CTX){BR_CTX=document.createElement('canvas').getContext('2d');BR_CTX.P=new Path2D(BR_OUT)}const c=BR_CTX;c.setTransform(1,0,0,1,0,0);if(sc){c.translate(188,110);c.scale(sc,sc);c.translate(-188,-110)}return c.isPointInPath(c.P,x,y)}
-let BR_PE=null;function brPath(){if(!BR_PE){const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');BR_PE=document.createElementNS('http://www.w3.org/2000/svg','path');BR_PE.setAttribute('d',BR_OUT);sv.appendChild(BR_PE);document.body.appendChild(sv)}return BR_PE}
-function brFolds(rnd,f1,rings,amp,wl){const pe=brPath(),T=pe.getTotalLength(),out=[];
- rings.forEach((sc,ri)=>{const N=Math.round(150*sc)+30,ph=rnd()*6.28;let seg=[];const flush=()=>{if(seg.length>5){let d=`M${f1(seg[0][0])} ${f1(seg[0][1])}`;for(let i=1;i<seg.length-1;i++)d+=`Q${f1(seg[i][0])} ${f1(seg[i][1])} ${f1((seg[i][0]+seg[i+1][0])/2)} ${f1((seg[i][1]+seg[i+1][1])/2)}`;out.push(d)}seg=[]};
-  let gap=0;for(let i=0;i<=N;i++){const L=i/N*T,p=pe.getPointAtLength(L),q=pe.getPointAtLength((L+1)%T);
-   let x=188+(p.x-188)*sc,y=108+(p.y-108)*sc;const tx=(q.x-p.x)*sc,ty=(q.y-p.y)*sc,tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl;
-   const u=L*sc*6.283/wl+ph;const a=amp*(.55+.6*Math.abs(Math.sin(i*.045+ph*1.7+ri)))*(Math.sin(u)+.45*Math.sin(u*2.3+ri)+.25*Math.sin(u*.5+ph));x+=nx*a;y+=ny*a;
-   if(gap>0){gap--;continue}
-   if(rnd()<.045){flush();gap=1+Math.floor(rnd()*3);continue}
-   if(!brIn(x,y,.985)){flush();continue}seg.push([x,y])}flush()});return out}
 function brRnd(seed){let sd=seed;return()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648}}
-function brGyri(rnd,count,step,turn,nmin,nmax,f1){const out=[],tips=[];for(let c=0;c<count;c++){let x,y,t=0;do{x=55+rnd()*265;y=35+rnd()*150;t++}while(!brIn(x,y,.96)&&t<40);if(t>=40)continue;
- let a=rnd()*6.283;const P=[[x,y]];const n=nmin+Math.floor(rnd()*(nmax-nmin));for(let i=0;i<n;i++){a+=(rnd()-.5)*turn;const nx=x+Math.cos(a)*step,ny=y+Math.sin(a)*step*.88;if(!brIn(nx,ny,.95))break;x=nx;y=ny;P.push([x,y])}
- if(P.length<3)continue;let d=`M${f1(P[0][0])} ${f1(P[0][1])}`;for(let i=1;i<P.length-1;i++)d+=`Q${f1(P[i][0])} ${f1(P[i][1])} ${f1((P[i][0]+P[i+1][0])/2)} ${f1((P[i][1]+P[i+1][1])/2)}`;
- d+=`L${f1(P[P.length-1][0])} ${f1(P[P.length-1][1])}`;out.push(d);tips.push(P[P.length-1])}return {paths:out,tips}}
-function brPoly(rnd,n,s0,s1,inside,f1){const O=[];for(let k=0;k<n*6&&O.length<n;k++){const x=-20+rnd()*400,y=-10+rnd()*280;const inB=brIn(x,y,1.0);if((inside?true:!brIn(x,y,s0))&&brIn(x,y,s1)&&(inside||!inB))O.push([x,y])}
- let L='',E=new Set();O.forEach((a,ia)=>{O.map((b,ib)=>[ib,(a[0]-b[0])**2+(a[1]-b[1])**2]).filter(x=>x[0]!==ia).sort((p,q)=>p[1]-q[1]).slice(0,3).forEach(([ib,d2])=>{if(d2>4200)return;const k=Math.min(ia,ib)+'-'+Math.max(ia,ib);if(E.has(k))return;E.add(k);const b=O[ib];L+=`<line class="pl" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`})});
- return L+O.map(([x,y])=>`<circle class="pd" cx="${f1(x)}" cy="${f1(y)}" r="${(.9+rnd()*1.4).toFixed(1)}" style="animation-delay:-${(rnd()*5).toFixed(2)}s"/>`).join('')}
 // صورة جانبية تشريحية للدماغ: الفص الجبهي يساراً، الفص الصدغي أسفل، المخيخ وجذع الدماغ خلفاً
 const BP_POLY=[[62,150],[52,126],[50,102],[57,80],[72,60],[94,43],[122,31],[154,24],[190,21],[222,25],[252,33],[278,47],[298,65],[312,87],[318,111],[316,135],[307,153],[312,170],[307,188],[292,199],[272,201],[257,194],[250,201],[247,222],[241,244],[232,246],[229,224],[226,203],[214,192],[190,194],[164,190],[140,183],[120,180],[105,174],[97,163],[88,157],[74,157]];
 function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
@@ -44,117 +36,127 @@ function delaunay(P){const n=P.length,pts=P.concat([[-1e4,-1e4],[1e4,-1e4],[0,1e
   const ec={};bad.forEach(t=>[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([u,v])=>{const k=u<v?u+','+v:v+','+u;ec[k]=(ec[k]||0)+1}));
   T=keep;Object.entries(ec).forEach(([k,c])=>{if(c===1){const [u,v]=k.split(',').map(Number);T.push(cc(u,v,i))}})}
  return T.filter(t=>t[0]<n&&t[1]<n&&t[2]<n).map(t=>[t[0],t[1],t[2]])}
+/* الإشارات العصبية (طلب يحيى 29 ديسمبر 2026): الدماغ ثابت بلا دوران، ونبضات ضوء تسري على خيوط الشبكة من خلية إلى خلية،
+   وقد تتفرع إلى مسارين، ثم تضيء الخلية التي تصلها وخيوطها. V العقد [x,y]، وL وصلاتها [a,b]، وH عقد الفوائد (تبدأ منها أكثر الإشارات) */
+function brSig(V,L,H,hash,n,X){const G={};L.forEach(([a,b])=>{(G[a]=G[a]||[]).push(b);(G[b]=G[b]||[]).push(a)});
+ const K=Object.keys(G).map(Number);if(K.length<4)return '';const hs=(H||[]).filter(x=>G[x]),P=x=>V[x][0].toFixed(1)+' '+V[x][1].toFixed(1);let o='';
+ const walk=(W,dir,m,sd)=>{W=W.slice();let c=W[W.length-1];while(W.length<m){const nx=G[c].filter(x=>!W.includes(x));if(!nx.length)break;
+  const sc=x=>Math.cos(Math.atan2(V[x][1]-V[c][1],V[x][0]-V[c][0])-dir)+hash(sd+x)*.7;c=nx.sort((x,y)=>sc(y)-sc(x))[0];W.push(c)}return W};
+ const len=W=>W.reduce((a,x,k)=>k?a+Math.hypot(V[x][0]-V[W[k-1]][0],V[x][1]-V[W[k-1]][1]):0,0);
+ const put=(W,l1,ss,all)=>all.forEach(w=>{const d='M'+w.map(P).join('L'),pl=(100*len(w)/l1).toFixed(1),e=w[w.length-1];
+   o+=`<g ${ss}><path class="sg sgw" pathLength="${pl}" d="${d}"/><path class="sg" pathLength="${pl}" d="${d}"/>${pl>=88?`<path class="sgb" d="${G[e].map(x=>'M'+P(e)+'L'+P(x)).join('')}"/><circle class="sgc" cx="${V[e][0].toFixed(1)}" cy="${V[e][1].toFixed(1)}" r="8"/>`:''}</g>`});
+ for(let q=0;q<n;q++){const c=hs.length&&q%3?hs[Math.floor(hash('sh'+q)*hs.length)]:K[Math.floor(hash('sk'+q)*K.length)],dir=hash('sd'+q)*6.283,m=6+Math.floor(hash('sm'+q)*6);
+  const W=walk([c],dir,m,'st'+q);if(W.length<4)continue;const l1=len(W),T=Math.max(4.4,l1/14),ss=`style="--t:${T.toFixed(2)}s;--w:-${(hash('sl'+q)*T).toFixed(2)}s"`,all=[W];
+  /* فرع يشارك أول المسار ثم ينفصل: السرعة نفسها، فتبدو النبضة كأنها انقسمت */
+  if(q%2===0){const B=walk(W.slice(0,Math.ceil(W.length/2)),dir+(hash('sb'+q)<.5?1.25:-1.25),W.length,'sc'+q);if(B.length>3&&len(B)<=l1*1.02)all.push(B)}
+  put(W,l1,ss,all)}
+ /* إشارات تعبر من نصف إلى نصف: تبدأ في عمق أحدهما وتمر بالجسر وتنتهي في عمق الآخر */
+ (X||[]).forEach(([a,b],q)=>{if(q%2)[a,b]=[b,a];const da=V[a][0]>V[b][0]?0:Math.PI,z=(hash('xd'+q)-.5)*1.6,A=walk([b,a],da+z,7,'xa'+q),B=walk([a,b],Math.PI-da+z,7,'xb'+q),W=A.slice(1).reverse().concat(B.slice(1).filter(k=>!A.includes(k)));const l1=len(W),T=Math.max(5,l1/14);put(W,l1,`style="--t:${T.toFixed(2)}s;--w:-${(hash('xl'+q)*T).toFixed(2)}s"`,[W])});
+ return o}
+/* أسماء المكتبات على الدماغ (طلب يحيى 29 ديسمبر 2026): ثلاث مجموعات تتناوب، ولا يتقاطع اسمان في المجموعة الواحدة.
+   يسري التبديل من اليمين إلى اليسار، فلا تظهر الأسماء كلها معاً ولا تختفي كلها معاً */
+const BR_SH={'الآداب والرقائق والحكمة':'الآداب والرقائق','البحث العلمي ومناهجه':'البحث العلمي','الاقتصاد وإدارة الأعمال':'الاقتصاد','التاريخ والسير والأعلام':'التاريخ والسير','أكاديمية التعلّم الذاتي':'التعلّم الذاتي'},BR_LT=18;
+function brLabs(N,vb){const [vx,vy,vw,vh]=vb.split(' ').map(Number),W=330,k=W/vw,G=[[],[],[]];
+ const L=N.map(([n,x,y,c])=>{const t=BR_SH[n]||(n.length>18?n.split(' ').slice(0,2).join(' '):n),w=[...t.replace(/[\u064B-\u0652]/g,'')].length*6.4+18;return {t,c,w,x:Math.max(w/2+2,Math.min(W-w/2-2,(x-vx)*k)),y:(y-vy)*k}});
+ const hit=(a,b)=>Math.max(0,(a.w+b.w)/2+5-Math.abs(a.x-b.x))*Math.max(0,25-Math.abs(a.y-b.y));
+ L.slice().sort((a,b)=>b.w-a.w).forEach(l=>{const g=[0,1,2].map(q=>[G[q].reduce((s,o)=>s+hit(l,o),0),G[q].length,q]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0][2];G[g].push(l);l.g=g});
+ /* ما بقي متقاطعاً يُزاح قليلاً إلى أعلى أو أسفل */
+ for(let q=0;q<30;q++)G.forEach(A=>A.forEach((a,i)=>A.forEach((b,j)=>{if(j<=i||!hit(a,b))return;const d=(25.5-Math.abs(a.y-b.y))/2,u=a.y<=b.y?-1:1;a.y=Math.max(13,Math.min(vh*k-13,a.y+u*d));b.y=Math.max(13,Math.min(vh*k-13,b.y-u*d))})));
+ return `<div class="brls" aria-hidden="true">${L.map(l=>`<span class="brl g${l.g}" style="left:${(l.x/W*100).toFixed(1)}%;top:${(l.y/(vh*k)*100).toFixed(1)}%;--c:${l.c};--w:-${(BR_LT+3.4-l.g*BR_LT/3-(1-l.x/W)*2.5).toFixed(2)}s">${esc(l.t)}</span>`).join('')}</div>`}
+const brLgO=()=>{try{return localStorage.getItem('brLg')==='1'}catch(e){return false}};
+const BR_ST=[['poly','الدماغ المضلّع'],['plexus','الشبكة الكونية'],['top','نصفا الدماغ']];
+const brSt=()=>{const s=localStorage.getItem('brain');return BR_ST.some(x=>x[0]===s)?s:'poly'};
 function vCons(){
  if(document.documentElement.dataset.skin!=='cosmos'||!S.items.length)return '';
- const st=localStorage.getItem('brain')||'poly';
+ const st=brSt(),GEO=brGeo(st),BR_SP=GEO.SP;
  const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967295};
  const f1=v=>v.toFixed(1);
- const big=i=>i.fav||i.idea||(i.links||[]).length>=2;
- const pool=S.items.slice().sort((x,y)=>(big(y)-big(x))||(y.created-x.created)).slice(0,180);
+ const big=i=>i.fav||i.idea||(i.links||[]).length>=2,NW=Date.now()-3*DAY,isN=i=>i.created>NW;
+ /* حصة لكل مكتبة تكبر بحجمها، فتظهر المكتبات كلها لا أكبرها وحدها؛ والجديد أولاً ثم الأهم */
+ const by={};S.items.forEach(i=>(by[i.field]=by[i.field]||[]).push(i));
+ const pool=Object.values(by).flatMap(L=>L.sort((x,y)=>(isN(y)-isN(x))||(big(y)-big(x))||(y.created-x.created)).slice(0,Math.round(4+Math.min(9,Math.sqrt(L.length)*.42))));
  const pos={},cnt={};
- pool.forEach(i=>{const [x0,y0,rm]=BR_R[i.field]||BR_R['صندوق الأفكار'];const k=cnt[i.field]=(cnt[i.field]||0)+1;
-  const r=Math.min(rm,5.2*Math.sqrt(k))*(.85+hash(i.id)*.3),a=k*2.39996+hash(i.field)*6.28;pos[i.id]=[x0+Math.cos(a)*r,y0+Math.sin(a)*r*.85]});
+ pool.forEach(i=>{const [x0,y0,rm]=brPos(i.field,GEO);const k=cnt[i.field]=(cnt[i.field]||0)+1;
+  const r=k===1?0:Math.min(rm,5.4*Math.sqrt(k-1))*(.88+hash(i.id)*.24),a=k*2.39996+hash(i.field)*6.28;pos[i.id]=[x0+Math.cos(a)*r,y0+Math.sin(a)*r*.88]});
  let syn='',done=new Set();pool.forEach(i=>(i.links||[]).forEach(l=>{const k=[i.id,l].sort().join();if(pos[l]&&!done.has(k)){done.add(k);
-  syn+=`<line class="syn" x1="${f1(pos[i.id][0])}" y1="${f1(pos[i.id][1])}" x2="${f1(pos[l][0])}" y2="${f1(pos[l][1])}" style="animation-delay:-${(hash(k)*3).toFixed(2)}s"/>`}}));
+  syn+=`<line class="syn" x1="${f1(pos[i.id][0])}" y1="${f1(pos[i.id][1])}" x2="${f1(pos[l][0])}" y2="${f1(pos[l][1])}"/>`}}));
  const used=SHELVES.filter(d=>S.items.some(i=>i.field===d.n));
- const grads=SHELVES.map((d,k)=>`<radialGradient id="rg${k}"><stop offset="0" stop-color="${d.c}" stop-opacity=".30"/><stop offset="1" stop-color="${d.c}" stop-opacity="0"/></radialGradient>`).join('');
- const glow=used.map(d=>{const [x,y,rm]=BR_R[d.n]||BR_R['صندوق الأفكار'];return `<circle cx="${x}" cy="${y}" r="${rm+14}" fill="url(#rg${SHELVES.indexOf(d)})"/>`}).join('');
- const stars=pool.map(i=>{const [x,y]=pos[i.id],b=big(i),c=dcol(i.field),r=b?2.6:1.6,d=(2.4+hash(i.id+'d')*3).toFixed(2),l=(-hash(i.id+'l')*5).toFixed(2);
-  return `<g class="p${b?' big':''}" data-act="open" data-id="${i.id}" style="--d:${d}s;--l:${l}s"><circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="transparent"/>${b?`<circle class="halo" cx="${f1(x)}" cy="${f1(y)}" r="${r*2.6}" fill="${c}"/>`:''}<circle class="st" cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${b?'#fff':c}" ${b?`stroke="${c}" stroke-width="1.2"`:''}/></g>`}).join('');
- const OUT=`<path d="${BR_OUT}"/>${BR_EXT}`;
- let art='',vb='20 18 320 236';
- if(st==='net'){
-  // شبكة عصبية: عقد زخرفية داخل الدماغ + نجوم الفوائد، كل عقدة تتصل بأقرب ثلاث
-  const N=[];for(let gx=48;gx<322;gx+=15)for(let gy=34;gy<188;gy+=13){const x=gx+(hash('x'+gx+gy)-.5)*11,y=gy+(hash('y'+gx+gy)-.5)*10;if(brIn(x,y))N.push({x,y,c:null})}
-  pool.forEach(i=>N.push({x:pos[i.id][0],y:pos[i.id][1],c:dcol(i.field)}));
-  const E=new Set();let lines='';
-  N.forEach((a,ia)=>{const nn=N.map((b,ib)=>[ib,(a.x-b.x)**2+(a.y-b.y)**2]).filter(x=>x[0]!==ia).sort((p,q)=>p[1]-q[1]).slice(0,3);
-   nn.forEach(([ib,d2])=>{if(d2>900)return;const k=ia<ib?ia+'-'+ib:ib+'-'+ia;if(E.has(k))return;E.add(k);const b=N[ib],col=a.c||b.c;
-    const fire=hash(k)<.08;lines+=`<line class="${fire?'fire':'mesh'}${col?' hot':''}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}"${col?` stroke="${col}"`:''}${fire?` style="animation-delay:-${(hash(k+'f')*4).toFixed(2)}s"`:''}/>`})});
-  const dots=N.filter(n=>!n.c).map(n=>`<circle class="nd" cx="${f1(n.x)}" cy="${f1(n.y)}" r="${(.7+hash(n.x+''+n.y)*.6).toFixed(2)}"/>`).join('');
-  art=`${glow}<g class="outline soft">${OUT}</g><g class="net">${lines}${dots}</g>`;
- }else if(st==='threads'){
-  vb='-6 -6 372 272';
-  // خيوط عصبية تخرج من كل مكتبة إلى خارج الدماغ، وطبقات خطوط كفافية، وغبار ملوّن حوله
-  let th='';used.forEach(d=>{const [x0,y0]=BR_R[d.n]||BR_R['صندوق الأفكار'];const n=S.items.filter(i=>i.field===d.n).length,m=Math.min(7,2+Math.ceil(n/3));
-   const base=Math.atan2(y0-112,x0-188)+(Math.abs(x0-188)+Math.abs(y0-112)<30?hash(d.n)*6.28:0);
-   for(let k=0;k<m;k++){const a=base+(k-(m-1)/2)*.32+(hash(d.n+k)-.5)*.2;let t=10;while(t<200&&brIn(x0+Math.cos(a)*t,y0+Math.sin(a)*t))t+=4;const L=t+16+hash(d.n+'L'+k)*46;
-    const ex=x0+Math.cos(a)*L,ey=y0+Math.sin(a)*L,px=-Math.sin(a),py=Math.cos(a),w=(hash(d.n+'w'+k)-.5)*26;
-    th+=`<path class="thr" d="M${f1(x0)} ${f1(y0)}C${f1(x0+Math.cos(a)*L*.35+px*w)} ${f1(y0+Math.sin(a)*L*.35+py*w)} ${f1(x0+Math.cos(a)*L*.7-px*w)} ${f1(y0+Math.sin(a)*L*.7-py*w)} ${f1(ex)} ${f1(ey)}" stroke="${d.c}" style="animation-delay:-${(hash(d.n+'t'+k)*3).toFixed(2)}s"/><circle cx="${f1(ex)}" cy="${f1(ey)}" r="1.9" fill="${d.c}" class="tip"/>`}});
-  const layers=[1,.955,.91,.865,.82].map((sc,k)=>`<g class="ctr" transform="translate(188 110) scale(${sc}) translate(-188 -110)" style="opacity:${(.6-k*.1).toFixed(2)}"><path d="${BR_OUT}"/></g>`).join('');
-  let dust='';const cols=used.map(d=>d.c);for(let k=0;k<160&&cols.length;k++){const x=-4+hash('dx'+k)*366,y=-4+hash('dy'+k)*262;if(brIn(x,y,1.0)||!brIn(x,y,1.28))continue;
-   dust+=`<rect class="dust" x="${f1(x)}" y="${f1(y)}" width="2.2" height="2.2" fill="${cols[k%cols.length]}" transform="rotate(${(hash('r'+k)*90).toFixed(0)} ${f1(x+1)} ${f1(y+1)})" style="animation-delay:-${(hash('a'+k)*4).toFixed(2)}s"/>`}
-  art=`${dust}${th}${glow}${layers}<g class="ctr ext">${BR_EXT}</g><g class="gyri">${BR_GYRI}</g>`;
- }else if(st==='poly'){
-  vb='30 8 300 250';const rnd=brRnd(271828),P=BP_POLY,V=[];
+ const grads=SHELVES.map((d,k)=>`<radialGradient id="rg${k}"><stop offset="0" stop-color="${d.c}" stop-opacity=".42"/><stop offset="1" stop-color="${d.c}" stop-opacity="0"/></radialGradient>`).join('');
+ const glow=used.map(d=>{const [x,y,rm]=brPos(d.n,GEO);return `<circle cx="${x}" cy="${y}" r="${rm+9}" fill="url(#rg${SHELVES.indexOf(d)})"/>`}).join('');
+ const stars=pool.map(i=>{const [x,y]=pos[i.id],b=big(i),c=dcol(i.field),r=b?2.6:1.6;
+  return `<g class="p${b?' big':''}" data-act="open" data-id="${i.id}"><circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="transparent"/>${b?`<circle class="halo" cx="${f1(x)}" cy="${f1(y)}" r="${r*2.6}" fill="${c}"/>`:''}<circle class="st" cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${c}"${b?' stroke="#fff" stroke-width=".9"':''}/></g>`}).join('');
+ /* الروحانية: خلايا بيضاء في وسط الدماغ */
+ const SP=brSpirit(),spn=SP.filter(Boolean).length,spv=SP.map((v,k)=>{const r=k?Math.min(BR_SP[2],5.4*Math.sqrt(k)):0,a=k*2.39996;return [BR_SP[0]+Math.cos(a)*r,BR_SP[1]+Math.sin(a)*r*.88,v]});
+ const spc=SP.length?`<g class="spz" data-act="br_sp"><circle cx="${BR_SP[0]}" cy="${BR_SP[1]}" r="${BR_SP[2]+4}" fill="transparent"/>${spv.map(q=>`<circle class="spd${q[2]?' on':''}" cx="${f1(q[0])}" cy="${f1(q[1])}" r="${q[2]?2.3:1.7}"/>`).join('')}</g>`:'';
+ /* الوميض الهادئ: خلايا ما أُضيف خلال ثلاثة أيام، وهالة لأكثر ثلاث مكتبات عملاً هذا الأسبوع، وهالة للروحانية بقدر ما أُنجز اليوم */
+ const wk=used.map(d=>[d,by[d.n].filter(i=>i.created>Date.now()-7*DAY).length]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]).slice(0,3);
+ const br=(k,t)=>`style="--t:${t}s;--w:-${(hash('br'+k)*t).toFixed(2)}s"`;
+ const pulse=wk.map(([d])=>{const [x,y,rm]=brPos(d.n,GEO);return `<circle class="bz" ${br(d.n,7)} cx="${x}" cy="${y}" r="${rm+11}" fill="url(#rz${SHELVES.indexOf(d)})"/>`}).join('')
+  +(spn?`<circle class="bz" ${br('sp',8)} cx="${BR_SP[0]}" cy="${BR_SP[1]}" r="${f1(BR_SP[2]+4+10*spn/SP.length)}" fill="url(#rzs)"/>`:'')
+  +Object.values(by).flatMap(L=>L.filter(i=>isN(i)&&pos[i.id]).slice(0,3)).slice(0,24).map(i=>`<circle class="bn" ${br(i.id,5)} cx="${f1(pos[i.id][0])}" cy="${f1(pos[i.id][1])}" r="6.5" fill="url(#rz${Math.max(0,SHELVES.findIndex(d=>d.n===i.field))})"/>`).join('');
+ const gz=(id,c)=>`<radialGradient id="${id}"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="${c}" stop-opacity=".8"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+ const gzz=used.map(d=>gz('rz'+SHELVES.indexOf(d),d.c)).join('')+gz('rzs','#FFF7DC');
+ let art='',sig='',vb='';const ED=k=>[...k].map(e=>e.split('-').map(Number));
+ if(st==='poly'){
+  vb='30 8 300 250';const P=BP_POLY;
+  const far=(V,x,y,d)=>V.every(v=>(v[0]-x)**2+(v[1]-y)**2>d);
+  const tri=(V,mx)=>{const E=new Set();delaunay(V).forEach(t=>{const cx=(V[t[0]][0]+V[t[1]][0]+V[t[2]][0])/3,cy=(V[t[0]][1]+V[t[1]][1]+V[t[2]][1])/3;
+   if(!inPoly(cx,cy,P)||![[0,1],[1,2],[2,0]].every(([a,b])=>Math.hypot(V[t[a]][0]-V[t[b]][0],V[t[a]][1]-V[t[b]][1])<mx))return;[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([a,b])=>E.add(a<b?a+'-'+b:b+'-'+a))});return E};
+  const seg=(V,E)=>ED(E).map(([a,b])=>`M${f1(V[a][0])} ${f1(V[a][1])}L${f1(V[b][0])} ${f1(V[b][1])}`).join('');
+  // الطبقة الخلفية: شبكة أخفت خلف الأولى تعطي عمقاً
+  const r2=brRnd(5417),Bk=[];for(let gx=58;gx<316;gx+=21)for(let gy=30;gy<236;gy+=18){const x=gx+(r2()-.5)*15,y=gy+(r2()-.5)*13;if(inPoly(x,y,P))Bk.push([x,y])}
+  const rnd=brRnd(271828),V=[];
   // عقد الحافة: تقسيم أضلاع المضلّع
   for(let i=0;i<P.length;i++){const [x0,y0]=P[i],[x1,y1]=P[(i+1)%P.length],L=Math.hypot(x1-x0,y1-y0),m=Math.max(1,Math.round(L/13));for(let k=0;k<m;k++)V.push([x0+(x1-x0)*k/m,y0+(y1-y0)*k/m])}
-  // عقد على الشقّ الجانبي وحدّ المخيخ لتظهر الفصوص
+  const ne=V.length;
+  // عقد على الشقّ الجانبي وحدّ المخيخ لتظهر الفصوص، والمخيخ أكثف
   [[104,156],[122,150],[142,145],[162,141],[182,137],[202,133],[222,129],[240,126],[258,186],[270,178],[284,170],[298,163]].forEach(q=>V.push(q));
-  for(let gx=56;gx<320;gx+=15)for(let gy=26;gy<246;gy+=13){const x=gx+(rnd()-.5)*9,y=gy+(rnd()-.5)*8;if(inPoly(x,y,P)&&V.every(v=>(v[0]-x)**2+(v[1]-y)**2>60))V.push([x,y])}
+  for(let gx=258;gx<308;gx+=9)for(let gy=172;gy<200;gy+=8){const x=gx+(rnd()-.5)*4,y=gy+(rnd()-.5)*4;if(inPoly(x,y,P)&&far(V,x,y,34))V.push([x,y])}
+  for(let gx=56;gx<320;gx+=15)for(let gy=26;gy<246;gy+=13){const x=gx+(rnd()-.5)*9,y=gy+(rnd()-.5)*8;if(inPoly(x,y,P)&&far(V,x,y,60))V.push([x,y])}
   const nb=V.length;pool.forEach(i=>{const [x,y]=pos[i.id];if(inPoly(x,y,P))V.push([x,y])});
-  const T=delaunay(V).filter(t=>{const cx=(V[t[0]][0]+V[t[1]][0]+V[t[2]][0])/3,cy=(V[t[0]][1]+V[t[1]][1]+V[t[2]][1])/3;return inPoly(cx,cy,P)&&[[0,1],[1,2],[2,0]].every(([a,b])=>Math.hypot(V[t[a]][0]-V[t[b]][0],V[t[a]][1]-V[t[b]][1])<34)});
-  const E=new Set();let ln='';T.forEach(t=>[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([a,b])=>{const k=a<b?a+'-'+b:b+'-'+a;if(E.has(k))return;E.add(k);const fire=hash(k)<.05;
-   ln+=`<line class="${fire?'fire':'pe'}" x1="${f1(V[a][0])}" y1="${f1(V[a][1])}" x2="${f1(V[b][0])}" y2="${f1(V[b][1])}"${fire?` style="animation-delay:-${(hash(k+'f')*4).toFixed(2)}s"`:''}/>`}));
-  const nd=V.slice(0,nb).map((v,k)=>`<circle cx="${f1(v[0])}" cy="${f1(v[1])}" r="${(k%7===0?1.9:1.25).toFixed(2)}" class="${k%4===0?'tw':''}" style="animation-delay:-${(hash('v'+k)*5).toFixed(2)}s"/>`).join('');
-  art=`<g class="pglow" filter="url(#bglow)">${ln}</g><g class="pmesh">${ln}</g><g class="pnodes">${nd}</g>${glow}`;
- }else if(st.startsWith('plexus')){
-  vb='-24 -14 408 288';const rnd=brRnd(st==='plexus2'?9001:31337),shape=st==='plexus2';
-  const N=[];let tries=0;const want=shape?380:430;while(N.length<want&&tries<9000){tries++;const x=-22+rnd()*404,y=-12+rnd()*284;const inB=brIn(x,y,1.0);
-   if(shape&&!inB&&rnd()>(brIn(x,y,1.2)?.10:.025))continue;N.push({x,y,r:rnd()<.1?1.7+rnd()*1.3:.5+rnd()*.75,c:null})}
-  if(shape){const pe=brPath(),T=pe.getTotalLength();for(let L=0;L<T;L+=6.5){const q=pe.getPointAtLength(L);N.push({x:q.x+(rnd()-.5)*2,y:q.y+(rnd()-.5)*2,r:rnd()<.15?1.6+rnd():.7+rnd()*.6,c:null})}}
-  pool.forEach(i=>N.push({x:pos[i.id][0],y:pos[i.id][1],r:0,c:dcol(i.field),ben:1}));
-  const E=new Set();let lines='';const dmax=shape?30:50;
-  N.forEach((a,ia)=>{N.map((b,ib)=>[ib,Math.hypot(a.x-b.x,a.y-b.y)]).filter(x=>x[0]!==ia).sort((p,q)=>p[1]-q[1]).slice(0,a.r>1.6||a.ben?8:(shape?5:6)).forEach(([ib,d])=>{if(d>dmax)return;const k=ia<ib?ia+'-'+ib:ib+'-'+ia;if(E.has(k))return;E.add(k);const b=N[ib];
-   const op=(.1+.6*(1-d/dmax)).toFixed(2),fire=hash(k)<.05,hot=a.ben||b.ben;
-   lines+=`<line class="${fire?'fire':'px'}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" style="opacity:${hot?Math.min(.9,+op+.2):op}${fire?`;animation-delay:-${(hash(k+'f')*4).toFixed(2)}s`:''}"/>`})});
+  const E=tri(V,34),d=seg(V,E);
+  sig=brSig(V,ED(E),V.map((v,k)=>k>=nb?k:-1).filter(k=>k>=0),hash,20);
+  const nd=(L,f)=>L.map((v,k)=>`<circle cx="${f1(v[0])}" cy="${f1(v[1])}" r="${f(k)}"/>`).join('');
+  const nr=k=>k<ne?'1.75':k%5===0?'2.1':'1.45';
+  art=`<g class="pback"><path d="${seg(Bk,tri(Bk,40))}"/>${nd(Bk,()=>'1')}</g><path class="pglow" filter="url(#bglow)" d="${d}"/><path class="pmesh" d="${d}"/><g class="pnh" filter="url(#bglow)">${nd(V.slice(0,nb),k=>k<ne||k%5===0?'3':'2.2')}</g><g class="pnodes">${nd(V.slice(0,nb),nr)}</g>${glow}`;
+ }else if(st==='top'){
+  vb='22 4 276 304';const V=[],EE=new Set(),bk=[],EB=new Set(),edge=new Set(),rnd=brRnd(161803);let nbs=[];
+  /* الأخاديد كما تُرى من أعلى: المركزي، والذي أمامه، والذي خلفه، والجبهي العلوي، وبين الجداري */
+  const SU=[[[178,150],[196,146],[212,136],[230,130],[248,118],[266,112]],[[190,118],[206,112],[222,104],[240,96],[256,90]],[[180,184],[198,178],[214,170],[232,164],[250,152],[272,146]],[[200,40],[204,58],[202,76],[200,94]],[[206,196],[212,212],[218,228],[214,246]],[[262,170],[268,186],[262,204],[252,220]]];
+  let ss='';GEO.P.forEach((P,side)=>{const mx=x=>side?320-x:x,o=V.length,U=[],far=(x,y,d)=>U.every(v=>(v[0]-x)**2+(v[1]-y)**2>d);
+   for(let i=0;i<P.length;i++){const [x0,y0]=P[i],[x1,y1]=P[(i+1)%P.length],m=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/14));for(let k=0;k<m;k++)U.push([x0+(x1-x0)*k/m,y0+(y1-y0)*k/m])}
+   const ne=U.length;SU.forEach(L=>{const Q=L.map(([x,y])=>[mx(x+4),y]);ss+='M'+Q.map(q=>f1(q[0])+' '+f1(q[1])).join('L');Q.forEach(q=>U.push(q))});
+   for(let gx=14;gx<310;gx+=15)for(let gy=12;gy<302;gy+=14){const x=gx+(rnd()-.5)*8,y=gy+(rnd()-.5)*8;if(inPoly(x,y,P)&&far(x,y,72))U.push([x,y])}
+   U.forEach((v,k)=>{if(k<ne)edge.add(o+k);nbs.push(o+k)});pool.forEach(i=>{const [x,y]=pos[i.id];if(inPoly(x,y,P))U.push([x,y])});
+   delaunay(U).forEach(t=>{const cx=(U[t[0]][0]+U[t[1]][0]+U[t[2]][0])/3,cy=(U[t[0]][1]+U[t[1]][1]+U[t[2]][1])/3;if(!inPoly(cx,cy,P)||![[0,1],[1,2],[2,0]].every(([a,b])=>Math.hypot(U[t[a]][0]-U[t[b]][0],U[t[a]][1]-U[t[b]][1])<36))return;[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([a,b])=>EE.add(o+Math.min(a,b)+'-'+(o+Math.max(a,b))))});
+   U.forEach(v=>V.push(v))});
+  /* الجسر العصبي (الجسم الثفني): ألياف تصل حافتي النصفين في الوسط */
+  const md=s=>[...edge].filter(k=>(s?V[k][0]<160&&V[k][0]>140:V[k][0]>160&&V[k][0]<180)&&V[k][1]>74&&V[k][1]<246).sort((a,b)=>V[a][1]-V[b][1]),mr=md(0),ml=md(1),X=[];
+  let br2='';mr.forEach((a,q)=>{const b=ml[q];if(b===undefined)return;X.push([a,b]);const y=V[a][1],c=(y-158)*.18;br2+=`M${f1(V[a][0])} ${f1(y)}Q160 ${f1(y-c)} ${f1(V[b][0])} ${f1(V[b][1])}`;const e=ml[q+1];if(e!==undefined)br2+=`M${f1(V[a][0])} ${f1(y)}L${f1(V[e][0])} ${f1(V[e][1])}`});
+  const E=ED(EE),d=E.map(([a,b])=>`M${f1(V[a][0])} ${f1(V[a][1])}L${f1(V[b][0])} ${f1(V[b][1])}`).join(''),ol=GEO.P.map(P=>'M'+P.map(q=>q.join(' ')).join('L')+'Z').join('');
+  sig=brSig(V,E.concat(X),[],hash,14,X.filter((x,q)=>q%2===0));
+  const nd=(f,r)=>nbs.filter(f).map(k=>`<circle cx="${f1(V[k][0])}" cy="${f1(V[k][1])}" r="${r(k)}"/>`).join('');
+  art=`<path class="pglow" filter="url(#bglow)" d="${ol}${br2}"/><path class="phf" d="${ol}"/><path class="psu" d="${ss}"/><path class="pmesh" d="${d}"/><path class="pol" d="${ol}"/><path class="pbr" d="${br2}"/><g class="pnodes">${nd(k=>1,k=>edge.has(k)?'1.7':'1.35')}</g>${glow}`;
+ }else{
+  vb='-24 -14 408 288';const rnd=brRnd(31337),N=[];let tries=0;
+  while(N.length<430&&tries<9000){tries++;const x=-22+rnd()*404,y=-12+rnd()*284;N.push({x,y,r:rnd()<.1?1.7+rnd()*1.3:.5+rnd()*.75})}
+  pool.forEach(i=>N.push({x:pos[i.id][0],y:pos[i.id][1],r:0,ben:1}));
+  const E=new Set();let lines='';const dmax=50;
+  N.forEach((a,ia)=>{N.map((b,ib)=>[ib,Math.hypot(a.x-b.x,a.y-b.y)]).filter(x=>x[0]!==ia).sort((p,q)=>p[1]-q[1]).slice(0,a.r>1.6||a.ben?8:6).forEach(([ib,d])=>{if(d>dmax)return;const k=ia<ib?ia+'-'+ib:ib+'-'+ia;if(E.has(k))return;E.add(k);const b=N[ib];
+   const op=(.1+.6*(1-d/dmax)).toFixed(2);lines+=`<line class="px" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" style="opacity:${a.ben||b.ben?Math.min(.9,+op+.2):op}"/>`})});
+  sig=brSig(N.map(n=>[n.x,n.y]),ED(E),N.map((n,k)=>n.ben?k:-1).filter(k=>k>=0),hash,20);
   const deco=N.filter(n=>!n.ben);
   const halo=deco.filter(n=>n.r>1.6).map(n=>`<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="${(n.r*2.8).toFixed(1)}"/>`).join('');
-  const dots=deco.map((n,k)=>`<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="${n.r.toFixed(2)}" class="${k%5===0?'tw':''}" style="animation-delay:-${(hash('n'+k)*5).toFixed(2)}s"/>`).join('');
+  const dots=deco.map(n=>`<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="${n.r.toFixed(2)}"/>`).join('');
   let dust='';for(let k=0;k<220;k++)dust+=`<circle cx="${f1(-24+rnd()*408)}" cy="${f1(-14+rnd()*288)}" r="${(.25+rnd()*.35).toFixed(2)}"/>`;
-  art=`<g class="dust">${dust}</g><g class="pxl">${lines}</g><g class="halo2" filter="url(#bglow)">${halo}</g><g class="pxd">${dots}</g>${shape?glow:''}`;
- }else if(st.startsWith('glass')){
-  vb='-24 -14 408 288';const rnd=brRnd(st==='glass2'?777:st==='glass3'?4242:2025);
-  const rings=st==='glass2'?[.9,.75,.6,.45,.3]:[.92,.8,.68,.56,.44,.32,.2];const gp=brFolds(rnd,f1,rings,st==='glass2'?8.5:6.5,st==='glass2'?34:26).map(d=>`<path d="${d}"/>`).join('');
-  const poly=st==='glass3'?brPoly(rnd,120,1.0,1.6,true,f1):brPoly(rnd,st==='glass2'?40:80,1.03,1.65,false,f1);
-  const cereb=[0,1,2,3,4,5].map(k=>`<path d="M${268+k*2} ${176+k*4.2}C${280+k} ${172+k*4.2} 296 ${174+k*4} ${306-k*1.5} ${172+k*4.6}"/>`).join('');
-  const big=`<path d="M110 140C150 130 190 128 235 120"/><path d="M190 36C182 70 196 95 182 128"/>`;
-  art=`<g class="polyg${st==='glass3'?' thru':''}">${st==='glass3'?'':poly}</g>
-  <path d="${BR_OUT}" class="gfill"/><g class="gedge" filter="url(#bglow)"><path d="${BR_OUT}"/>${BR_EXT}</g>
-  <g class="gw" filter="url(#bglow)">${gp}${big}${cereb}</g><g class="gm">${gp}${big}${cereb}</g><g class="gh">${gp}</g>
-  <g class="gline"><path d="${BR_OUT}"/>${BR_EXT}</g>${st==='glass3'?`<g class="polyg thru">${poly}</g>`:''}${st==='glass2'?glow:''}`;
- }else if(st==='neon'){
-  vb='-24 -14 408 288';
-  let sd=1234567;const rnd=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};
-  const edge=a=>{let t=0;while(t<220&&brIn(188+Math.cos(a)*t,110+Math.sin(a)*t*.75))t+=3;return [188+Math.cos(a)*t,110+Math.sin(a)*t*.75]};
-  // دوائر كهربائية في الخلفية
-  let circ='';for(let k=0;k<16;k++){const a=k/16*6.283+rnd()*.25;const [x0,y0]=edge(a);const hz=Math.abs(Math.cos(a))>.55;
-   const L1=18+rnd()*30,x1=hz?x0+Math.sign(Math.cos(a))*L1:x0,y1=hz?y0:y0+Math.sign(Math.sin(a))*L1;
-   const x2=hz?x1:x1+Math.sign(Math.cos(a)||1)*(14+rnd()*40),y2=hz?y1+Math.sign(Math.sin(a)||1)*(14+rnd()*36):y1;
-   const x3=hz?x2+Math.sign(Math.cos(a))*(16+rnd()*40):x2,y3=hz?y2:y2+Math.sign(Math.sin(a))*(14+rnd()*30);
-   circ+=`<path class="cir" d="M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}L${f1(x3)} ${f1(y3)}"/><circle class="cirn" cx="${f1(x3)}" cy="${f1(y3)}" r="2.6" style="animation-delay:-${(rnd()*4).toFixed(2)}s"/>`}
-  // شبكة مضلّعة حول الدماغ
-  const O=[];for(let k=0;k<260&&O.length<70;k++){const x=-20+rnd()*400,y=-10+rnd()*280;if(!brIn(x,y,1.03)&&brIn(x,y,1.55))O.push([x,y])}
-  let poly='',PE=new Set();O.forEach((a,ia)=>{O.map((b,ib)=>[ib,(a[0]-b[0])**2+(a[1]-b[1])**2]).filter(x=>x[0]!==ia).sort((p,q)=>p[1]-q[1]).slice(0,3).forEach(([ib,d2])=>{if(d2>3600)return;const k=Math.min(ia,ib)+'-'+Math.max(ia,ib);if(PE.has(k))return;PE.add(k);const b=O[ib];poly+=`<line class="pl" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`})});
-  poly+=O.map(([x,y],k)=>`<circle class="pd" cx="${f1(x)}" cy="${f1(y)}" r="${(1+rnd()*1.3).toFixed(1)}" style="animation-delay:-${(rnd()*5).toFixed(2)}s"/>`).join('');
-  // تلافيف مرسومة توليدياً داخل الدماغ
-  let gy='',tips='';for(let c=0;c<120;c++){let x,y,t=0;do{x=55+rnd()*265;y=35+rnd()*150;t++}while(!brIn(x,y,.96)&&t<40);if(t>=40)continue;
-   let a=rnd()*6.283;const P=[[x,y]];const n=6+Math.floor(rnd()*8);for(let i=0;i<n;i++){a+=(rnd()-.5)*1.35;const nx=x+Math.cos(a)*7,ny=y+Math.sin(a)*6.2;if(!brIn(nx,ny,.95))break;x=nx;y=ny;P.push([x,y])}
-   if(P.length<3)continue;let d=`M${f1(P[0][0])} ${f1(P[0][1])}`;for(let i=1;i<P.length-1;i++){d+=`Q${f1(P[i][0])} ${f1(P[i][1])} ${f1((P[i][0]+P[i+1][0])/2)} ${f1((P[i][1]+P[i+1][1])/2)}`}
-   d+=`L${f1(P[P.length-1][0])} ${f1(P[P.length-1][1])}`;gy+=`<path d="${d}"/>`;if(rnd()<.45)tips+=`<circle cx="${f1(P[P.length-1][0])}" cy="${f1(P[P.length-1][1])}" r=".9"/>`}
-  const cereb=[0,1,2,3,4,5].map(k=>`<path d="M${268+k*2} ${176+k*4.2}C${280+k} ${172+k*4.2} ${296} ${174+k*4} ${306-k*1.5} ${172+k*4.6}"/>`).join('');
-  const stem=[0,1,2,3,4,5,6,7].map(k=>`<path d="M${229-k*.6} ${188+k*6.5}L${246-k*.7} ${188+k*6.5}"/>`).join('');
-  art=`<g class="cirg">${circ}</g><g class="polyg">${poly}</g>
-  <path d="${BR_OUT}" class="nfill"/><g class="nglow" filter="url(#bglow)"><path d="${BR_OUT}"/>${BR_EXT}</g>
-  <g class="nline"><path d="${BR_OUT}"/>${BR_EXT}</g><g class="ngy">${gy}<path d="M110 140C150 130 190 128 235 120"/><path d="M190 36C182 70 196 95 182 128"/>${cereb}${stem}</g><g class="ntip">${tips}</g>${glow}`;
- }else{
-  art=`${glow}<g class="outline glowl" filter="url(#bglow)">${OUT}</g><g class="outline">${OUT}</g><g class="gyri">${BR_GYRI}</g>`;
+  art=`<g class="dust">${dust}</g><g class="pxl">${lines}</g><g class="halo2" filter="url(#bglow)">${halo}</g><g class="pxd">${dots}</g>`;
  }
  const legend=used.map(d=>`<span class="lg" data-act="domain" data-f="${esc(d.n)}"><i style="background:${d.c};box-shadow:0 0 8px ${d.c}"></i>${esc(d.n)} <b>${S.items.filter(i=>i.field===d.n).length}</b></span>`).join('');
+ /* الإشارات في رسم مستقل فوق الرسم الثابت، فلا يُعاد رسم الشبكة مع كل حركة */
  return `<div class="sec"><span>دماغ معرفتك</span><span style="font-size:12px;color:var(--muted)">${S.items.length} نجمة · ${done.size} وصلة</span></div>
- <div class="card brain b-${st}"><svg viewBox="${vb}" role="img" aria-label="خريطة الفوائد على شكل دماغ"><defs>${grads}<filter id="bglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><radialGradient id="gfg" cx="48%" cy="42%" r="62%"><stop offset="0" stop-color="#3B82F6" stop-opacity=".42"/><stop offset=".6" stop-color="#1D4ED8" stop-opacity=".22"/><stop offset="1" stop-color="#0B1B5C" stop-opacity=".08"/></radialGradient><radialGradient id="nfg" cx="45%" cy="45%" r="65%"><stop offset="0" stop-color="#2563EB" stop-opacity=".55"/><stop offset=".7" stop-color="#1E3A8A" stop-opacity=".35"/><stop offset="1" stop-color="#0B1B5C" stop-opacity=".2"/></radialGradient></defs>
- ${st==='poly'?`<g class="turn">${art}${syn}${stars}</g>`:art+syn+stars}</svg>
- <div class="legend">${legend}</div></div>`}
+ <div class="card brain ${st==='top'?'b-poly b-top':'b-'+st}"><div class="brw"><svg viewBox="${vb}" role="img" aria-label="خريطة الفوائد على شكل دماغ"><defs>${grads}<filter id="bglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><linearGradient id="brg" gradientUnits="userSpaceOnUse" x1="110" y1="20" x2="240" y2="240"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#D5DEEC"/><stop offset="1" stop-color="#A9B8D0"/></linearGradient></defs>
+ ${art}${syn}${stars}${spc}</svg><svg class="sig" viewBox="${vb}" aria-hidden="true"><defs><radialGradient id="sgf"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#C5F4FF" stop-opacity=".75"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient>${gzz}</defs>${pulse}${sig}</svg>${brLabs(used.map(d=>[d.n,...brPos(d.n,GEO).slice(0,2),d.c]).concat(SP.length?[['الروحانية',BR_SP[0],BR_SP[1],'#FFF7DC']]:[]),vb)}</div>
+ <div class="lgb${brLgO()?' on':''}"><button type="button" class="lgt" data-act="br_lg" aria-expanded="${brLgO()}"><span>المكتبات <b>${used.length}</b></span>${ic('chev')}</button><div class="lgin"><div class="legend">${SP.length?`<span class="lg" data-act="br_sp"><i style="background:#fff;box-shadow:0 0 8px #FFF7DC"></i>الروحانية <b>${spn}/${SP.length}</b></span>`:''}${legend}</div>${pulse?`<div class="brk">✨ يومض بهدوء: الجديد في آخر 3 أيام، والأكثر عملاً هذا الأسبوع${spn?'، وما أدّيته اليوم من القُربات':''}</div>`:''}</div></div></div>`}
 
 /* ---------- بطاقة اليوم: التاريخ والمواعيد ---------- */
 const nf=(o,l='ar-AE-u-nu-latn')=>new Intl.DateTimeFormat(l,o);
