@@ -62,6 +62,7 @@ sheetFinOut=function(){fbxOpen()};
 const FBX={rows:[],tab:'w',busy:0,n:0};
 function fbxCat(label){const t=String(label||'').trim();if(!t)return 'أخرى';const F=finSet(),L=finOutFor(FIN.ent);
  try{const lr=(F.learn||{})[finKeyOf({note:t})];if(lr&&L.some(c=>c[0]===lr))return lr}catch(e){}
+ if(finInst(t)&&L.some(c=>c[0]==='أقساط وتمويل'))return 'أقساط وتمويل';
  const w=t.toLowerCase().split(/\s+/).filter(x=>x.length>1);
  const hit=L.find(c=>c[0]===t||c[0].split(' و')[0]===t)||L.find(c=>w.some(x=>c[0].includes(x)||(' '+(c[2]||'').toLowerCase()+' ').includes(' '+x+' ')))||L.find(c=>w.some(x=>(c[2]||'').toLowerCase().includes(x)));
  return hit?hit[0]:'أخرى'}

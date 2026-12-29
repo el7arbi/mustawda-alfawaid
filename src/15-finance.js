@@ -20,7 +20,8 @@ const FIN_OUT=[['طعام ومطاعم','🍽','مطعم مطاعم غداء ع�
  ['أبناء وأسرة','👨‍👩‍👧','أولاد اولاد بنات مصروف حضانة ألعاب العاب'],
  ['اشتراكات','🔁','اشتراك نتفليكس netflix سبوتيفاي spotify icloud آيكلاود جوجل google كلود claude chatgpt سحابة يوتيوب'],
  ['صدقات وزكاة','🤲','صدقة زكاة تبرع'],
- ['نزهة وسفر','🧳','نزهة رحلة سفر طيران فندق تذكرة حجز ترفيه سينما ملاهي مهرجان festival booking'],
+ ['ترفيه وفعاليات','🎟','ترفيه سينما ملاهي مهرجان festival فعالية معرض نادي'],
+ ['نزهة وسفر','🧳','نزهة رحلة سفر طيران فندق تذكرة حجز booking'],
  ['صيانة وإصلاحات','🔧','صيانة سباك كهربائي نجار إصلاح اصلاح تصليح مكيف فني دهان'],
  ['عمالة منزلية','🧹','خادمة الخادمة عاملة العاملة سائق السائق شغالة مربية'],
  ['أقساط وتمويل','🏦','قسط أقساط اقساط قرض تمويل دين تمارا tamara صكوك'],
@@ -43,13 +44,15 @@ const finAmt=(n,k,c)=>`<bdi dir="ltr">${k==='in'?'+':'−'}${(Math.round((+n||0)
 const finDay=t=>new Date(t).toLocaleDateString('ar-AE-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
 const finUid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const finDigits=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,',');
+/* القسط مع القروض أياً كان موضوعه (قاعدة يحيى 29 ديسمبر 2026)، عدا أقساط الدراسة */
+const finInst=t=>/(^|\s)(ال)?(قسط|أقساط|اقساط|قرض)(\s|$)/.test(t)&&!/مدرس|جامع|دراس/.test(t)&&FIN_OUT.some(x=>x[0]==='أقساط وتمويل');
 function finParse(raw){let s=finDigits(raw).trim();if(!s)return null;
  const m=s.match(/(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?/);if(!m)return {err:'اكتب المبلغ مع الوصف، مثل: بنزين 120'};
  const amount=parseFloat(m[1].replace(/,/g,'')+(m[2]?'.'+m[2]:''));let rest=(s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)).replace(/درهم|دراهم|د\.إ|aed|AED/g,' ');
  const low=' '+rest.toLowerCase()+' ';const kind=/راتب|معاش|دخل|استلمت|إيداع|ايداع|مكافأة|مكافاة|أرباح/.test(low)?'in':'out';
  let ts=Date.now();if(/أمس|امس/.test(low)){ts-=864e5;rest=rest.replace(/أمس|امس/,' ')}
  const F=finSet();let ent=FIN.lastEnt||F.ents[0].id;{const al=[];F.ents.forEach(e=>{[e.n,finEntS(e)].concat(String(e.k||'').split('|')).forEach(w=>{w=String(w||'').trim();if(w.length>1)al.push([w,e.id])})});al.sort((a,b)=>b[0].length-a[0].length);for(const [w,id] of al){if(low.includes(' '+w.toLowerCase())||low.includes(w.toLowerCase()+' ')&&w.length>3){ent=id;rest=rest.replace(w,' ');break}}}
- const L=kind==='in'?FIN_IN:FIN_OUT;let cat='أخرى';for(const [c,,kw] of L){if(kw&&kw.split(' ').some(w=>w&&low.includes(w.toLowerCase()))){cat=c;break}}
+ const L=kind==='in'?FIN_IN:FIN_OUT;let cat='أخرى';for(const [c,,kw] of L){if(kw&&kw.split(' ').some(w=>w&&low.includes(w.toLowerCase()))){cat=c;break}}if(kind==='out'&&finInst(low))cat='أقساط وتمويل';
  const note=rest.replace(/\s+/g,' ').trim().replace(/^لل/,'ال').replace(/^ل(?=[^ل])/,'');const lr=(F.learn||{})[finKeyOf({note})];if(lr&&L.some(x=>x[0]===lr))cat=lr;
  let mem='';for(const m of (F.mem||[])){if(m.n&&m.n.length>1&&(' '+low+' ').includes(m.n.toLowerCase())){mem=m.id;ent=m.ent;if((m.r==='maid'||m.r==='drv')&&cat==='أخرى')cat='عمالة منزلية';break}}
  return {amount,kind,cat,ent,ts,note,mem}}
