@@ -33,7 +33,7 @@ function sheetFinPay(){const P=finPayL(),F=finSet(),C=F.cur,amt=o=>o.cur&&o.cur!
  ${n?`<div class="fpp"><div><b>دفعت ${P.done.length} من ${n}</b><span>${left?'بقي '+finFmt(left):'أنهيتها كلها 🎉'}</span></div><i><em style="width:${pc}%"></em></i></div>`:''}
  ${P.me.length?`<div class="card fpl">${P.me.map(row).join('')}</div>`:`<div class="emp"><div class="emi">✅</div><b>${n?'لا دفعات باقية من هذا الراتب':'لا دفعات تدفعها بنفسك في هذه الدورة'}</b></div>`}
  ${P.done.length?`<details class="srcd fpdn"><summary>✓ دفعتها (${P.done.length})</summary>${P.done.map(x=>`<div class="kv"><span>${ent(x.ent)} ${esc(x.note||x.cat)}</span><b>${finFmt(x.amount,x.cur)}</b></div>`).join('')}</details>`:''}
- ${P.au.length?`<div class="sec"><span>🏦 تُستقطع وحدها في هذه الدورة</span></div><div class="card fpau">${P.au.map(o=>`<div class="kv" data-act="fn_ob_ed" data-id="${o.id}"><span>${ent(o.ent)} ${esc(o.title)} <small class="muted">${esc(finDay(o.due))}</small></span><b>${finFmt(o.amount,o.cur)}</b></div>`).join('')}<small class="muted">لا يذكّرك بها التطبيق، ويطابقها مع خصم البنك حين يظهر.</small></div>`:''}
+ ${P.au.length?`<div class="sec"><span>🏦 تُستقطع وحدها في هذه الدورة</span></div><div class="card fpau">${P.au.map(o=>`<div class="kv" data-act="fn_ob_ed" data-id="${o.id}"><span>${ent(o.ent)} ${esc(o.title)} <small class="muted">${esc(finDay(o.due))}</small></span><b>${finFmt(o.amount,o.cur)}</b></div>`).join('')}<small class="muted">تُطابَق مع خصم البنك حين يظهر، وإلا سألك التطبيق عنها يوم موعدها.</small></div>`:''}
  <button class="btn g w" style="margin-top:12px" data-act="fn_ob_new">＋ دفعة أو التزام آخر</button>`)}
 
 /* الالتزام التلقائي: يمضي موعده وحده، ويُربط بخصم البنك إن وُجد، وتُحذف الحركة المؤقتة إن ظهر الخصم الحقيقي بعدها */
@@ -43,6 +43,7 @@ async function finAutoRun(){if(FIN.autoRun)return;FIN.autoRun=1;const t0=new Dat
    if(await finDel('fin_tx',t.id)){FIN.tx=FIN.tx.filter(x=>x!==t);m.meta={...(m.meta||{}),ob:t.meta.ob};await finPut('fin_tx',m);ch++}}
   for(const o of FIN.ob.filter(o=>finDated(o)&&finObAuto(o)&&o.due<t0)){let g=0;
    while(o.active&&o.due<t0&&g++<12){const m=FIN.tx.find(y=>near(y,o.amount,o.due,5*DAY));
+    if(!m&&obAsked(o))break;
     if(m){m.meta={...(m.meta||{}),ob:o.id};await finPut('fin_tx',m)}
     else if(now-o.due<40*DAY){const tx={id:finUid(),ts:o.due,amount:o.amount,cur:o.cur,kind:'out',cat:o.cat,ent:o.ent,note:o.title,src:'ob',meta:{ob:o.id,autob:1,...(o.meta&&o.meta.acc?{acc:o.meta.acc}:{})},created:now};if(!(await finPut('fin_tx',tx)))break;FIN.tx.unshift(tx);if(o.kind==='loan'&&o.meta&&o.meta.bal)o.meta.bal=Math.max(0,o.meta.bal-o.amount)}
     const nx=finAdv(o),r={...o,due:nx||o.due,active:!!nx};if(!(await finPut('fin_ob',r)))break;Object.assign(o,r);ch++}}}catch(e){console.warn('finAutoRun',e)}
@@ -52,7 +53,7 @@ async function finAutoRun(){if(FIN.autoRun)return;FIN.autoRun=1;const t0=new Dat
 /* نموذج الالتزام: طريقة الدفع */
 {const _o=sheetFinOb;sheetFinOb=function(id,pre){_o(id,pre);const r=$('#ob_r');if(!r)return;const o=id?FIN.ob.find(t=>t.id===id):null,set=!!(o&&o.meta&&o.meta.pay);
  const v=o?(finObAuto(o)?'auto':'me'):'me';
- r.insertAdjacentHTML('afterend',`<div class="sec"><span>طريقة الدفع</span></div><div class="chips obpay">${[['auto','🏦 يُستقطع تلقائياً'],['me','✋ أدفعه بنفسي']].map(([k,n])=>`<button type="button" class="chip ${v===k?'on':''}" data-act="chs" data-t="ob_p" data-v="${k}">${n}</button>`).join('')}</div><input type="hidden" id="ob_p" value="${set?v:''}" data-def="${v}"><small class="muted obpn">التلقائي لا يُسأل عنه «هل سدّدت؟» ولا يُذكَّر به.</small>`);
+ r.insertAdjacentHTML('afterend',`<div class="sec"><span>طريقة الدفع</span></div><div class="chips obpay">${[['auto','🏦 يُستقطع تلقائياً'],['me','✋ أدفعه بنفسي']].map(([k,n])=>`<button type="button" class="chip ${v===k?'on':''}" data-act="chs" data-t="ob_p" data-v="${k}">${n}</button>`).join('')}</div><input type="hidden" id="ob_p" value="${set?v:''}" data-def="${v}"><small class="muted obpn">التلقائي يُؤكَّد بنفسه إن ظهر خصمه من البنك، وإلا سألك التطبيق عنه يوم موعده.</small>`);
  const k=$('#ob_k');if(k&&!set)k.addEventListener('change',()=>{const p=$('#ob_p');if(!p||p.dataset.t)return;const d=FIN_AUTOK.includes(k.value)?'auto':'me';document.querySelectorAll('.obpay .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===d));p.dataset.def=d});
  document.querySelectorAll('.obpay .chip').forEach(b=>b.addEventListener('click',()=>{const p=$('#ob_p');if(p)p.dataset.t='1'}))}}
 {const _s=A.ob_save;A.ob_save=async d=>{const p=$('#ob_p');if(p&&!p.value)p.value=p.dataset.def||'';return _s(d)}}
@@ -71,7 +72,7 @@ function sheetFinXin(){sheetFinAdd('مكافأة','in');if(FIN.add)FIN.add.src='
 
 /* الإشعارات: لا تذكير بالتلقائي (عدا تنبيه رصيد الشيك)، وتأكيد الراتب، وتذكير الدفعات من نزول الراتب حتى تُنهى */
 {const _p=pushFin;pushFin=function(out,C,now){const n0=out.length;_p(out,C,now);
- for(let i=out.length-1;i>=n0;i--){const m=/^c:ob0?:([^:]+):/.exec(out[i].k||'');if(!m)continue;const o=FIN.ob.find(z=>String(z.id)===m[1]);if(o&&finObAuto(o)&&o.kind!=='chq')out.splice(i,1)}
+ for(let i=out.length-1;i>=n0;i--){const m=/^c:ob0?:([^:]+):/.exec(out[i].k||'');if(!m)continue;const o=FIN.ob.find(z=>String(z.id)===m[1]);if(o&&!obAsked(o))out.splice(i,1)}
  try{const sl=finSet().sal,det=!!C.det;if(!(sl&&sl.net>0&&finCycOn()))return;const k=finMoKey(now),a=finCycStart(k),P=finPayL(),got=finSalGot(k);
   if(!got){const at=pushAt(a,9);if(now-at<3*DAY)out.push({k:'c:salask:'+k,cat:'fin',at:Math.max(at,now),exp:a+4*DAY,t:'🔋 هل نزل راتب '+finMoN(k)+'؟',b:'بدأت الدورة بالمبلغ المتوقَّع. أكّده أو عدّله بنقرة',u:'/?go=fin'})}
   if(!P.me.length)return;const st=got?((FIN.tx.find(x=>finIsSal(x)&&(x.ent||'me')==='me'&&x.ts>=a&&x.ts<P.b)||{}).ts||a):pushAt(a,9),left=P.me.reduce((s,o)=>s+(o.cur&&o.cur!==finSet().cur?0:o.amount),0);

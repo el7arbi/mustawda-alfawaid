@@ -27,10 +27,10 @@ FIN_HUBS.ob.tabs.splice(2,0,['paid','✅ المسدّدة',()=>sheetFinPaid()]);
 /* حساب القرض نفسه ينقص بالسداد ويزيد بالتراجع */
 function obCard(o,v){const c=o.meta&&o.meta.card&&finAcc(o.meta.card);if(!c||c.bal==null)return;const b=finAccBal(c);c.bal=Math.max(0,Math.round(((b==null?0:b)+v)*100)/100);c.bts=Date.now();prefsSave()}
 const obCovers=o=>((o.meta&&o.meta.covers)||[]).map(id=>FIN.ob.find(x=>x.id===id)).filter(Boolean);
-const obAsk=o=>{if(o.kind!=='xfer')return 'هل سدّدت «'+o.title+'»؟';const t=o.meta&&o.meta.to&&finAcc(o.meta.to);return 'هل حوّلت '+finFmt(o.amount,o.cur)+(t?' إلى حسابك في '+(t.b==='other'?finAccName(t):finBank(t.b)[1]):' («'+o.title+'»)')+'؟'};
+let obAsk=o=>{if(o.kind!=='xfer')return 'هل سدّدت «'+o.title+'»؟';const t=o.meta&&o.meta.to&&finAcc(o.meta.to);return 'هل حوّلت '+finFmt(o.amount,o.cur)+(t?' إلى حسابك في '+(t.b==='other'?finAccName(t):finBank(t.b)[1]):' («'+o.title+'»)')+'؟'};
 async function finCover(){if(FIN.covRun)return 0;FIN.covRun=1;let n=0;try{const a=+finCycStart(finMoKey(Date.now()));
  for(const o of FIN.ob.filter(x=>x.kind==='xfer'&&obCovers(x).length)){const x=obLastTx(o);if(!x||x.kind!=='tr'||x.meta.cov||x.ts<a)continue;let ok=1;
-  for(const c of obCovers(o)){if(!finDated(c)||c.due<x.ts-3*DAY||c.due>x.ts+12*DAY)continue;
+  for(const c of obCovers(o)){if(!finDated(c)||c.due<x.ts-25*DAY||c.due>x.ts+12*DAY)continue;
    const tx={id:finUid(),ts:x.ts,amount:c.amount,cur:c.cur,kind:'out',cat:c.cat,ent:c.ent,note:c.title,src:'ob',meta:{ob:c.id,autob:1,via:x.id,due:c.due,acc:(c.meta&&c.meta.acc)||o.meta.to},created:Date.now()};
    if(!(await finPut('fin_tx',tx))){ok=0;break}FIN.tx.unshift(tx);const m={...(c.meta||{})};if(c.kind==='loan'&&m.bal)m.bal=Math.max(0,Math.round((m.bal-c.amount)*100)/100);
    const nx=finAdv(c),r={...c,due:nx||c.due,active:!!nx,meta:m};if(!(await finPut('fin_ob',r))){ok=0;break}Object.assign(c,r);obCard(c,-c.amount);n++}
