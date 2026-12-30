@@ -5132,7 +5132,7 @@ const SET_SECS=[
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
 const APP_VER='3.24';
 const CHLOG=[
-['3.24','30 ديسمبر 2026','فئات العمر في تدوين الفائدة، والتصفية بها',['في «اقرأ ودوّن» تختار فئة عمر أو أكثر: قبل الولادة حتى سنتين، و2–4، و4–6، و7–9، و10–12، و13 فأكثر، أو «عام» لما يصلح للجميع.','الخانة نفسها في بطاقة أي فائدة تربوية، لتعديل عمر ما دوّنته من قبل.','التصفية بالعمر من «⚲ تصفية» في المكتبة، ومن «المادة بحسب العمر» في صفحة مشروع التأليف.']],
+['3.24','30 ديسمبر 2026','فئات العمر في تدوين الفائدة، والتصفية بها',['الفئات السبع: من قبل الزواج إلى الحمل، ومن الحمل إلى الولادة، ومن الولادة إلى الفطام، ومن 2 حتى 6، ومن 7 حتى 10، ومن 11 حتى البلوغ، ومن البلوغ حتى الرشد. ومعها «عام» لما يصلح للجميع.','في «اقرأ ودوّن» تختار فئة أو أكثر، ومعها «التحديد الأدق» لعمر أضيق مثل 4 إلى 6.','في المهمة تحدد عمر فوائدها مرة، فيُملأ وحده في كل تدوين.','الخانة نفسها في بطاقة أي فائدة تربوية، لتعديل عمر ما دوّنته من قبل.','التصفية بالعمر من «⚲ تصفية» في المكتبة، ومن «المادة بحسب العمر» في صفحة مشروع التأليف.']],
 ['3.23','30 ديسمبر 2026','المستشار المالي يردّ أو يخبرك بالسبب',['إن لم يكتمل جواب المستشار يعيد التطبيق الطلب وحده، ثم يظهر السبب مع زر «أعد المحاولة» بدل رد فارغ.','إذا أُقفلت المالية وأنت تكتب، أو خرجت من التطبيق والمستشار يكتب رده، تبقى المحادثة محفوظة وتظهر بعد فتح القفل.','بند واحد «ترفيه وسفر» يجمع «ترفيه وفعاليات» و«نزهة وسفر»، وفيه نوع «فندق». وحركاتك السابقة تظهر فيه.','في الشاشة العريضة صار «سند» فوق زر الإضافة، ولا يغطيه.']],
 ['3.22','30 ديسمبر 2026','درس الفقه بشكله الجديد، وعناوين تلخّص الفكرة',['عنوان الفائدة صار ملخصاً لفكرتها، ونصها يبقى كاملاً. وأُصلحت الفوائد المستوردة من aNote التي صار أول سطر منها عنواناً ونقص من النص.','مكتباتك المضافة ورفوفك الخاصة لا تنتقل إلى «صندوق الأفكار» إذا فُتح التطبيق على جهاز جديد.','درس السبت أُعيدت كتابته: «أقسام الماء وأحكامها»، كل قسم بتعريفه وحكمه ودليله ومثاله.','قسم «الربط بالأصول والقواعد» يبيّن كيف استُنبط الحكم، وفيه «استنبط بنفسك» بجواب مخفي، والزائد مطوي تحت «للتوسع».','مصادر الدرس روابط تفتح صفحاتها في الشاملة. وبقية الدروس روابطها تفتح ملف الكتاب في درايف.']],
 ['3.21','30 ديسمبر 2026','صورة للدخل الإضافي، ولكل صفحة مساعدها',['«＋ دخل إضافي» يقبل الصورة: صوّر الحوالة أو إيصال الإيداع أو الشيك، فيُملأ المبلغ والمصدر والتاريخ والحساب، ثم تراجعها وتسجّل. ولا تُحفظ الصورة.','نافذة المساعد تعرض مساعد القسم المفتوح وحده: المستشار المالي في المالية، والمعلم في التعلّم، وهكذا.','أسماء المساعدين جميعاً في نافذة «سند» في الرئيسية. ومن انتقل منها إلى مساعد وجد في أعلى نافذته «↩ ارجع إلى سند».','«عبارات التشجيع» صارت في الإعدادات ← «الإشعارات»، وفيها قسمان يُطويان: «التحفيز» و«إشعارات التطبيق».']],
@@ -17467,24 +17467,24 @@ function tkOpenBtns(i){const r=tkRd(i)||{},b=r.b&&rdB(r.b),has=b&&(rdHasRaw()[b.
  if(r.u)L.push(lk(r.u,/shamela\.ws/.test(r.u)?'📖 افتح الموضع في الشاملة':'📖 افتح رابط القراءة',has?'g':''));
  else if(!has&&/^https?:/.test(src.pdf||''))L.push(lk(src.pdf,'📖 افتح ملف الكتاب',''));
  if(b&&!L.length)L.push(`<button type="button" class="btn g" data-act="rd_open" data-id="${esc(b.id)}">📗 صفحة الكتاب في «قراءاتي»</button>`);return L.join('')}
-function sheetTkRd(id,o){o=o||{};const i=S.items.find(x=>x.id===id);if(!i)return;const r=tkRd(i)||{},b=r.b&&rdB(r.b),D=tkDr()[id]||{},F=tkFw(i),pg=o.p||D.p||'',ag=ageOf(D.a!=null?D.a:F.length?F[F.length-1].tags:''),ageOn=tkAgeOn(i)||!!ag.length;
+function sheetTkRd(id,o){o=o||{};const i=S.items.find(x=>x.id===id);if(!i)return;const r=tkRd(i)||{},b=r.b&&rdB(r.b),D=tkDr()[id]||{},F=tkFw(i),pg=o.p||D.p||'',tA=ageOf((i.task.ages||[]).join('،')),ag=D.a!=null?ageOf(D.a):tA.length?tA:ageOf(F.length?F[F.length-1].tags:''),af=D.af!=null?D.af:D.a&&!D.a.split(/[،,]/).every(x=>AGES.some(a=>a[0]===x.trim()))?ageFx(D.a):'',ageOn=tkAgeOn(i)||!!ag.length;
  const body=String(i.text||'').split(/\n\s*\*{0,2}صيغة تدوين/)[0].trim(),L=F.length?`<details class="card tkfw" ${o.saved?'open':''}><summary><b>💡 دوّنت ${tkFN(F.length)}</b></summary>${F.map(x=>`<button type="button" class="pdr" data-act="open" data-id="${esc(x.id)}"><i>${(x.ref||{}).page?esc(String(x.ref.page)):'•'}</i><span>${esc(x.title||autoTitle(x.text))}</span></button>`).join('')}</details>`:'';
  openSheet(`<div class="hd"><h2>📖 اقرأ ودوّن</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card tkbk"><b>${esc(b?b.t:i.title||'')}</b><small>${esc([b&&b.aut,r.v?'ج'+r.v:'',tkRange(r)].filter(Boolean).join(' · '))}</small><div class="tkob">${tkOpenBtns(i)}</div>${body?`<details class="tkq"><summary>المطلوب وأسئلة القراءة</summary><div>${mdView(body,i.id)}</div></details>`:''}</div>
  ${o.saved?'<div class="tkok">✓ حُفظت الفائدة. اكتب التالية أو أغلق.</div>':''}
  <div class="card tkfm" data-id="${esc(id)}"><label class="l" for="tk_x" style="margin-top:0">النص</label><textarea id="tk_x" class="f" rows="4" placeholder="انقل النص كما هو من الكتاب">${esc(D.x||'')}</textarea>
  <div class="tkpp two2"><div><label class="l" for="tk_p">الصفحة</label><input id="tk_p" class="f" inputmode="numeric" value="${esc(pg)}" placeholder="${esc(r.p1?tkRange(r).replace('ص ',''):'')}"></div></div>
- ${ageOn?ageBox('tk_a',ag):''}
+ ${ageOn?ageBox('tk_a',ag,af):''}
  <label class="l" for="tk_c">تعليقك</label><textarea id="tk_c" class="f" rows="2" placeholder="ما فهمته، أو كيف تطبّقه (اختياري)">${esc(D.c||'')}</textarea>
  <small class="tkwr" id="tk_w" hidden></small><button type="button" class="btn w" data-act="tk_save" data-id="${esc(id)}">💾 احفظ الفائدة</button></div>
  ${L}${i.task.st==='done'?'<div class="tkok">✓ هذه المهمة منجزة</div>':`<button type="button" class="btn g w" data-act="tk_done" data-id="${esc(id)}">✓ أنجزت القراءة</button>`}`);
  $('#sheet').onchange=null;$('#sheet').scrollTop=0;const fm=$('#sheet .tkfm');fm.addEventListener('input',()=>tkKeep(i))}
-function tkKeep(i){const g=k=>($('#tk_'+k)||{}).value||'',v={x:g('x'),p:g('p'),c:g('c'),a:$('#tk_a')?g('a'):null},r=tkRd(i)||{},p=tkPg(v.p),w=$('#tk_w');tkDrSet(i.id,v.x.trim()||v.c.trim()?v:null);
+function tkKeep(i){const g=k=>($('#tk_'+k)||{}).value||'',v={x:g('x'),p:g('p'),c:g('c'),a:$('#tk_a')?g('a'):null,af:g('af')},r=tkRd(i)||{},p=tkPg(v.p),w=$('#tk_w');tkDrSet(i.id,v.x.trim()||v.c.trim()?v:null);
  if(w){const out=p&&r.p1&&!tkIn(r,p);w.hidden=!out;w.textContent=out?'هذه الصفحة خارج نطاق المهمة ('+tkRange(r)+')، ويمكنك الحفظ.':''}}
-function tkSave(id){const i=S.items.find(x=>x.id===id);if(!i)return;const x=($('#tk_x')||{}).value.trim(),p=arDig(($('#tk_p')||{}).value.trim()),c=($('#tk_c')||{}).value.trim(),ag=ageOf(($('#tk_a')||{}).value),r=tkRd(i)||{},b=r.b&&rdB(r.b);
+function tkSave(id){const i=S.items.find(x=>x.id===id);if(!i)return;const x=($('#tk_x')||{}).value.trim(),p=arDig(($('#tk_p')||{}).value.trim()),c=($('#tk_c')||{}).value.trim(),ag=ageOf(($('#tk_a')||{}).value),af=ageFx(($('#tk_af')||{}).value),r=tkRd(i)||{},b=r.b&&rdB(r.b);
  if(!x){toast('اكتب النص أولاً');$('#tk_x').focus();return}if(!p){toast('اكتب رقم الصفحة للتوثيق');$('#tk_p').focus();return}
  let ref={author:b?b.aut||'':'',title:b?b.t:'',page:p};if(r.v)ref.vol=String(r.v);if(b)try{ref=rdEdMerge(ref,b)||ref}catch(e){}
- if(b&&rdEnsureSub(b))prefsSave();const lg=b?refLegacy('كتاب',ref):{author:'',source:'',volume:'ص '+p},tg=String(i.tags||'').split(/[,،]/).map(t=>t.trim()).filter(t=>t&&t!=='قراءة');ag.forEach(a=>tg.push('العمر: '+a));
+ if(b&&rdEnsureSub(b))prefsSave();const lg=b?refLegacy('كتاب',ref):{author:'',source:'',volume:'ص '+p},tg=String(i.tags||'').split(/[,،]/).map(t=>t.trim()).filter(t=>t&&t!=='قراءة'&&!/^(العمر|التحديد الأدق)\s*:/.test(t));ag.forEach(a=>tg.push('العمر: '+a));if(af)tg.push('التحديد الأدق: '+af);
  const n=fix(Object.assign({text:x+(c?'\n\n**تعليقي:** '+c:''),title:autoTitle(x),type:'كتاب',degree:'نص منقول',nat:'fw',tags:tg.join('، '),links:[id],ref:b?ref:null,src_state:'local'},lg,b?{field:LP_LIB,notebook:LP_BKS,topic:b.top||rdTop(b)}:{field:BOX_LIB,notebook:SORT_SH}));
  n.sources=[{id:uid(),at:Date.now(),kind:'book',title:lg.source||i.title||'',author:lg.author||'',work:lg.volume||'',url:r.u||'',origin:'user',status:'verified'}];
  S.items.push(n);i.links=[...new Set([...(i.links||[]),n.id])];if(i.task.st==='todo')i.task.st='doing';
@@ -18390,32 +18390,38 @@ window.addEventListener('resize',()=>{const V=DCV;if(!V.pdf)return;clearTimeout(
 try{HLP.prog.v=4;HLP.prog.steps.push(['ملفات الدورة','بطاقة «📚 ملفات الدورة» تجمع ما في مجلد الدورة من PDF وWord وعروض. اضغط الملف لتقرأه هنا، و«⋯» لتلخيصه أو نقله إلى وحدته. وما كان في مجلد آخر فأضفه من «＋ أضف».']);
  HLP.prog.warn.push('Word وبوربوينت يظهر نصهما هنا بلا صور. والأصل بشكله الكامل من زر «الأصل في درايف».');
  HLP.prog.hidden.push('حدّد نصاً في الملف ثم اضغط «💡 من المحدد»، فتُحفظ الفائدة باسم الملف ورقم الصفحة.','في الحلقة تظهر ملفات وحدتها، فتقرأ الورقة والمقطع مفتوح.')}catch(e){}
-/* ——— 3.24: العمر في تدوين الفائدة (طلب يحيى 30 ديسمبر 2026): فئة أو أكثر، و«عام» لما يصلح للجميع، والتصفية بأي فئة ———
-   تُحفظ كل فئة وسماً مستقلاً («العمر: 4-6»)، فتبقى الفوائد السابقة كما هي. والصيغ القديمة («4 إلى 6» و«كل الأعمار») تُفهم دون تغييرها. */
-/* الفئتان الأوليان بطلب يحيى في اليوم نفسه. من بلغ الرابعة في «4–6»، فحد «2–4» العددي ينتهي قبلها */
-const AGES=[['قبل الولادة حتى سنتين','قبل الولادة حتى سنتين',0,1],['2-4','2–4',2,3],['4-6','4–6',4,6],['7-9','7–9',7,9],['10-12','10–12',10,12],['13 فأكثر','13 فأكثر',13,99],['عام','عام',0,0]],AGE_ALL='عام',AGE_RX=/(?:^|[،,])\s*العمر\s*:\s*([^،,]+)/g;
+/* ——— 3.24: الفئات العمرية السبع (قرار يحيى 30 ديسمبر 2026، «سجل الجسر بين معين وغراس» غ1-19): فئة أو أكثر، و«عام» لما يصلح للجميع، والتصفية بأي فئة ———
+   تُحفظ كل فئة وسماً مستقلاً («العمر: من 2 حتى 6»)، والأضيق منها في وسم «التحديد الأدق: …»، و«عام» بصيغته المحفوظة «كل الأعمار».
+   والقيم القديمة («4-6» و«13 فأكثر») في المسودات تُحوَّل إلى فئتها. وحدّا البلوغ والرشد تقريبيان لهذا التحويل وحده. */
+const AGE_ALL='كل الأعمار',AGES=[['من قبل الزواج إلى الحمل (للوالدين)','',-1,-1],['من الحمل إلى الولادة','',-1,-1],['من الولادة إلى الفطام','',0,1],['من 2 حتى 6','',2,6],['من 7 حتى 10','',7,10],['من 11 حتى البلوغ','',11,14],['من البلوغ حتى الرشد','',15,99],[AGE_ALL,'عام',-1,-1]].map(a=>[a[0],a[1]||a[0],a[2],a[3]]),AGE_RX=/(?:^|[،,])\s*العمر\s*:\s*([^،,]+)/g,AGE_FX=/(?:^|[،,])\s*التحديد الأدق\s*:\s*([^،,]+)/;
 const ageN=k=>(AGES.find(a=>a[0]===k)||[k,k])[1];
 /* من قيمة واحدة أو من وسوم الفائدة كلها إلى الفئات */
 function ageOf(t){t=arDig(String(t||''));const V=/العمر\s*:/.test(t)?[...t.matchAll(AGE_RX)].map(m=>m[1]):t.split(/[،,]/),S0=new Set();
  V.forEach(v=>{v=v.trim();if(!v)return;if(/^(عام|عامة|كل الأعمار|جميع الأعمار|للجميع|الجميع)$/.test(v)){S0.add(AGE_ALL);return}
-  const x=AGES.find(a=>a[0]===v.replace(/\s*[–—]\s*/g,'-'));if(x){S0.add(x[0]);return}
+  const x=AGES.find(a=>a[0]===v.replace(/\s+/g,' '));if(x){S0.add(x[0]);return}
   let m=v.match(/(\d+)\s*(?:-|–|—|إلى|حتى)\s*(\d+)/),lo,hi;if(m){lo=+m[1];hi=+m[2]}else if(m=v.match(/(\d+)\s*(فأكثر|فما فوق|\+)?/)){lo=+m[1];hi=m[2]?99:lo}else return;
-  AGES.forEach(a=>{if(a[3]&&a[2]<=hi&&a[3]>=lo)S0.add(a[0])})});return AGES.map(a=>a[0]).filter(k=>S0.has(k))}
+  AGES.forEach(a=>{if(a[3]>=0&&a[2]<=hi&&a[3]>=lo)S0.add(a[0])})});return AGES.map(a=>a[0]).filter(k=>S0.has(k))}
+const ageFine=t=>(String(t||'').match(AGE_FX)||[])[1]?.trim()||'',ageFx=v=>String(v||'').replace(/[،,]+/g,'؛').replace(/\s+/g,' ').trim();
+/* وسوم الفائدة بلا وسوم العمر المفهومة، ثم الفئات المختارة. وما لا يُفهم من صيغ العمر يبقى كما كُتب */
 const agesI=i=>/العمر/.test(i.tags||'')?ageOf(i.tags):[];
 /* ما يصلح للجميع يظهر مع كل فئة، واختيار «عام» يعرضه وحده */
 const ageHit=(i,k)=>{const A0=agesI(i);return A0.includes(k)||(k!==AGE_ALL&&A0.includes(AGE_ALL))};
-function ageBox(id,on){return `<div class="agbx"><label class="l">العمر <small class="muted">(فئة أو أكثر)</small></label><input type="hidden" id="${id}" value="${esc(on.join('، '))}"><div class="chips tkag">${AGES.map(a=>`<button type="button" class="chip ${on.includes(a[0])?'on':''}" data-act="age_tg" data-for="${id}" data-v="${a[0]}" aria-pressed="${on.includes(a[0])}">${a[1]}</button>`).join('')}</div></div>`}
+function ageBox(id,on,fine){return `<div class="agbx"><label class="l">العمر <small class="muted">(فئة أو أكثر)</small></label><input type="hidden" id="${id}" value="${esc(on.join('، '))}"><div class="chips tkag">${AGES.map(a=>`<button type="button" class="chip ${on.includes(a[0])?'on':''}" data-act="age_tg" data-for="${id}" data-v="${a[0]}" aria-pressed="${on.includes(a[0])}">${a[1]}</button>`).join('')}</div>${fine==null?'':`<label class="l" for="${id}f">التحديد الأدق <small class="muted">(اختياري)</small></label><input id="${id}f" class="f" value="${esc(fine)}" placeholder="مثل: 4 إلى 6">`}</div>`}
 function ageFlt(L){const c={};L.forEach(i=>AGES.forEach(a=>{if(ageHit(i,a[0]))c[a[0]]=(c[a[0]]||0)+1}));if(!Object.keys(c).length&&!S.ageF)return '';
  return `<div class="sec"><span>العمر</span></div><div class="chips"><button type="button" class="chip ${!S.ageF?'on':''}" data-act="flt_set" data-k="age" data-v="">الكل</button>${AGES.map(a=>`<button type="button" class="chip ${S.ageF===a[0]?'on':''}" data-act="flt_set" data-k="age" data-v="${a[0]}">${a[1]} <small>${c[a[0]]||0}</small></button>`).join('')}</div>${c[AGE_ALL]?'<small class="muted">كل فئة معها ما وُسم بـ«عام».</small>':''}`}
 /* في بطاقة الفائدة: الفئات تُكتب في خانة الوسوم نفسها */
-const ageOnRx=/العمر\s*:|غراس|غِراس|تربية|الأبناء|الأطفال/;
-function ageCap(){const t=$('#c_tags');if(!t)return;const g=k=>($('#'+k)||{}).value||'',on=ageOnRx.test([t.value,g('c_notebook'),g('c_topic')].join('،')),b=$('#sheet .agbx');if(!on){if(b)b.remove();return}const h=ageBox('c_age',/العمر/.test(t.value)?ageOf(t.value):[]);if(b)b.outerHTML=h;else t.insertAdjacentHTML('afterend',h)}
+const ageOnRx=/العمر\s*:|غراس|غِراس|تربية|التربوي|الأبناء|الأطفال|الطفل/;
+let AGE_PRJ='';
+function ageCap(){const t=$('#c_tags');if(!t)return;const g=k=>($('#'+k)||{}).value||'',on=ageOnRx.test([t.value,g('c_notebook'),g('c_topic'),AGE_PRJ].join('،')),b=$('#c_age')&&$('#c_age').closest('.agbx');if(!on){if(b)b.remove();return}const h=ageBox('c_age',/العمر/.test(t.value)?ageOf(t.value):[],ageFine(t.value));if(b)b.outerHTML=h;else t.insertAdjacentHTML('afterend',h);const fx=$('#c_agef');if(fx)fx.addEventListener('input',()=>{const v=ageFx(fx.value);t.value=t.value.split(/[،,]/).map(x=>x.trim()).filter(x=>x&&!/^التحديد الأدق\s*:/.test(x)).concat(v?['التحديد الأدق: '+v]:[]).join('، ')})}
 function ageTags(tags,on){const T=String(tags||'').split(/[،,]/).map(x=>x.trim()).filter(x=>x&&!(/^العمر\s*:/.test(x)&&ageOf(x).length));return T.concat(on.map(a=>'العمر: '+a)).join('، ')}
-{const f=sheetCapture;sheetCapture=function(id){const r=f.apply(this,arguments);try{const i=id&&S.items.find(x=>x.id===id);if(!(i&&natOf(i)==='task')){ageCap();['c_tags','c_notebook','c_topic'].forEach(k=>{const e=$('#'+k);if(e)e.addEventListener('change',ageCap)})}}catch(e){}return r}}
+{const f=sheetCapture;sheetCapture=function(id){const r=f.apply(this,arguments);try{const i=id&&S.items.find(x=>x.id===id);AGE_PRJ=i&&natOf(i)!=='task'?prjOfItem(i).map(x=>x.p.p).join('،'):'';if(!(i&&natOf(i)==='task')){ageCap();['c_tags','c_notebook','c_topic'].forEach(k=>{const e=$('#'+k);if(e)e.addEventListener('change',ageCap)})}}catch(e){}return r}}
 Object.assign(A,{flt_age:d=>{S.ageF=d.v||'';render()},pr_age:d=>{S.prAge=S.prAge===d.v?'':d.v;S.prAgeN=0;render()},pr_agem:()=>{S.prAgeN=1;render()},
  age_tg:d=>{const e=document.getElementById(d.for);if(!e)return;let L=ageOf(e.value);L=L.includes(d.v)?L.filter(x=>x!==d.v):d.v===AGE_ALL?[AGE_ALL]:L.filter(x=>x!==AGE_ALL).concat(d.v);L=ageOf(L.join('،'));e.value=L.join('، ');
   e.closest('.agbx').querySelectorAll('.chip').forEach(c=>{const o=L.includes(c.dataset.v);c.classList.toggle('on',o);c.setAttribute('aria-pressed',o)});
   if(d.for==='c_age'){const t=$('#c_tags');if(t){t.value=ageTags(t.value,L);t.dispatchEvent(new Event('input',{bubbles:true}))}}else e.dispatchEvent(new Event('input',{bubbles:true}))}});
+/* في المهمة: فئات العمر التي يبدأ بها التدوين منها (task.ages) */
+{const f=tskFields;tskFields=function(t){let h=f.apply(this,arguments);try{t=t||{};const L=ageOf((t.ages||[]).join('،'));h+=`<details class="tked agtk" ${L.length?'open':''}><summary>👶 عمر الفوائد <small>${L.length?esc(L.map(ageN).join('، ')):'لمهام القراءة التربوية'}</small></summary>${ageBox('c_tages',L)}</details>`}catch(e){}return h}}
+{const f=readTask;readTask=function(){const t=f.apply(this,arguments),e=$('#c_tages');if(e){const L=ageOf(e.value);if(L.length)t.ages=L;else delete t.ages}return t}}
 /* في صفحة مشروع التأليف: المادة بحسب العمر، ومنها المرشّحة عبر الكتب المربوطة */
 {const v=vAuth;vAuth=function(){let h=v.apply(this,arguments);try{const pr=AU.k&&auCur();if(!pr)return h;const M=auMat(pr).filter(i=>agesI(i).length);if(!M.length)return h;const c={};M.forEach(i=>AGES.forEach(a=>{if(ageHit(i,a[0]))c[a[0]]=(c[a[0]]||0)+1}));
   const dir=new Set(auSt(pr.k).mat||[]),k=S.prAge||'',L=k?M.filter(i=>ageHit(i,k)):M,N=S.prAgeN?L.length:8;
