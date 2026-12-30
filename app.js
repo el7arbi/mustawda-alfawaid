@@ -78,7 +78,7 @@ const isVault=i=>!!i&&(i.field===VAULT_OLD||((i.field===VAULT_LIB||i.field==='ص
 async function pinHash(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'|'+pin+'|moeen-vault'));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function vaultArm(){clearTimeout(VAULT.t);VAULT.t=setTimeout(()=>vaultLock(true),5*60000)}
 function vaultOpen(){VAULT.open=true;const ids=new Set(S.items.map(i=>i.id));VAULT.items.forEach(i=>{if(!ids.has(i.id))S.items.push(i)});vaultArm();const st=mapSt();if(!st.L.includes(VAULT_LIB)){st.L.push(VAULT_LIB);mapSave(st)}render();toast('فُتحت الرفوف الخاصة 🔓')}
-function vaultLock(auto){if(!VAULT.open)return;VAULT.open=false;try{FIN.tx=[];FIN.ob=[];FIN.loaded=false;FIN.pv=null;FIN.rev=[];FIN.chat=[];FIN.pulled=0;FIN.inboxN=0}catch(e){}clearTimeout(VAULT.t);VAULT.items=S.items.filter(isVault).concat(VAULT.items.filter(v=>!S.items.some(i=>i.id===v.id)));S.items=S.items.filter(i=>!isVault(i));
+function vaultLock(auto){if(!VAULT.open)return;VAULT.open=false;try{FIN.tx=[];FIN.ob=[];FIN.loaded=false;FIN.pv=null;FIN.rev=[];/* 3.23: محادثة المستشار تبقى في الذاكرة خلف القفل حتى لا يضيع رد لم يصل بعد، وتُمسح عند الخروج من الحساب وإغلاق التطبيق */FIN.pulled=0;FIN.inboxN=0}catch(e){}clearTimeout(VAULT.t);VAULT.items=S.items.filter(isVault).concat(VAULT.items.filter(v=>!S.items.some(i=>i.id===v.id)));S.items=S.items.filter(i=>!isVault(i));
  const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('on'))closeSheet();render();if(auto)toast('أُقفلت الرفوف الخاصة تلقائياً 🔒')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)vaultLock(false)});
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(VAULT.open)vaultArm()},{passive:true}));
@@ -376,7 +376,7 @@ async function login(signup){
 }
 function authMsg(t,err){const el=$('#a_msg');if(el){el.textContent=t;el.style.display='block';el.style.borderColor=err?'#f87171':'#34d399'}else toast(t)}
 async function resendConf(){const email=$('#a_email').value.trim();if(!email){authMsg('اكتب بريدك أولاً',true);return}const r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin}});authMsg(r.error?(/rate|security/i.test(r.error.message)?'انتظر دقيقة ثم أعد المحاولة.':r.error.message):'أُعيد إرسال رسالة التأكيد إلى '+email+'.',!!r.error)}
-async function logout(){/* تسجيل الخروج يمسح بيانات النمو والإعدادات من الجهاز بعد رفع ما لم يُرفع، ويبقيها إن تعذّر الرفع حتى لا تضيع (v2.48) */try{if(prPend())await prefsSave()}catch(e){}await sb.auth.signOut();if(!prPend()){try{['prefs','prefsAt'].forEach(k=>localStorage.removeItem(k))}catch(e){}PREFS={libs:[],shelves:{},subs:{}}}user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
+async function logout(){/* تسجيل الخروج يمسح بيانات النمو والإعدادات من الجهاز بعد رفع ما لم يُرفع، ويبقيها إن تعذّر الرفع حتى لا تضيع (v2.48) */try{if(prPend())await prefsSave()}catch(e){}await sb.auth.signOut();try{vaultLock(false);FIN.chat=[];ASTS.draft.fin=''}catch(e){}if(!prPend()){try{['prefs','prefsAt'].forEach(k=>localStorage.removeItem(k))}catch(e){}PREFS={libs:[],shelves:{},subs:{}}}user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
 /* ---------- AI (via /api/ai) ---------- */
 async function probeAI(){try{const r=await fetch('/api/ai');const j=await r.json();S.aiOn=!!(j&&j.configured&&cloud&&user)}catch(e){S.aiOn=false}}
 /* إذا خرج التطبيق إلى الخلفية أثناء طلب الذكاء قطع iOS الاتصال («Load failed»)؛ نعيد المحاولة تلقائياً عند العودة */
@@ -2690,8 +2690,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.22';
+const APP_VER='3.23';
 const CHLOG=[
+['3.23','30 ديسمبر 2026','المستشار المالي يردّ أو يخبرك بالسبب',['إن لم يكتمل جواب المستشار يعيد التطبيق الطلب وحده، ثم يظهر السبب مع زر «أعد المحاولة» بدل رد فارغ.','إذا أُقفلت المالية وأنت تكتب، أو خرجت من التطبيق والمستشار يكتب رده، تبقى المحادثة محفوظة وتظهر بعد فتح القفل.','أُضيف نوع «فندق» إلى بند «ترفيه وفعاليات»، وهو باقٍ في «نزهة وسفر».']],
 ['3.22','30 ديسمبر 2026','درس الفقه بشكله الجديد، وعناوين تلخّص الفكرة',['عنوان الفائدة صار ملخصاً لفكرتها، ونصها يبقى كاملاً. وأُصلحت الفوائد المستوردة من aNote التي صار أول سطر منها عنواناً ونقص من النص.','مكتباتك المضافة ورفوفك الخاصة لا تنتقل إلى «صندوق الأفكار» إذا فُتح التطبيق على جهاز جديد.','درس السبت أُعيدت كتابته: «أقسام الماء وأحكامها»، كل قسم بتعريفه وحكمه ودليله ومثاله.','قسم «الربط بالأصول والقواعد» يبيّن كيف استُنبط الحكم، وفيه «استنبط بنفسك» بجواب مخفي، والزائد مطوي تحت «للتوسع».','مصادر الدرس روابط تفتح صفحاتها في الشاملة. وبقية الدروس روابطها تفتح ملف الكتاب في درايف.']],
 ['3.21','30 ديسمبر 2026','صورة للدخل الإضافي، ولكل صفحة مساعدها',['«＋ دخل إضافي» يقبل الصورة: صوّر الحوالة أو إيصال الإيداع أو الشيك، فيُملأ المبلغ والمصدر والتاريخ والحساب، ثم تراجعها وتسجّل. ولا تُحفظ الصورة.','نافذة المساعد تعرض مساعد القسم المفتوح وحده: المستشار المالي في المالية، والمعلم في التعلّم، وهكذا.','أسماء المساعدين جميعاً في نافذة «سند» في الرئيسية. ومن انتقل منها إلى مساعد وجد في أعلى نافذته «↩ ارجع إلى سند».','«عبارات التشجيع» صارت في الإعدادات ← «الإشعارات»، وفيها قسمان يُطويان: «التحفيز» و«إشعارات التطبيق».']],
 ['3.20','30 ديسمبر 2026','المبلغ بعملته، والإضافة في صفحة واحدة، وملفات الدورة',['«أضف مصروفات» صفحة واحدة: تكتب وتضيف الصورة في المكان نفسه، والبنود تحتهما لمن أراد الاختيار. والتزام جديد كذلك: اكتبه أو صوّره في النموذج نفسه.','المبلغ بعملته: «9.99 دولار» يُحسب 36.69 درهم ويبقى أصله ظاهراً، من الكتابة أو الصورة أو سعر الاشتراك الذي تختاره. وبجانب كل مبلغ زر «د.إ ⇄ $». والالتزامات بالدولار صارت تدخل في مجاميعك.','بطاقة «📚 ملفات الدورة»: ما في مجلد الدورة من PDF وWord وعروض يُجمع وحده عند الاستيراد، مرتباً بوحداته. والدورات التي أضفتها من قبل تُجمع ملفاتها بضغطة.','ما كان في مجلد آخر تضيفه من «＋ أضف»: ملفاً ملفاً، أو المجلد كله. ويعمل ذلك مع أي برنامج تعليمي، لا دورات درايف وحدها.','اقرأ الملف داخل التطبيق ويحفظ موضعك. PDF بصفحاته كما هي، وWord وبوربوينت نصهما، والأصل بصوره يُفتح في درايف.','حدّد نصاً في الملف واحفظه فائدةً، فيُكتب مصدرها وحده: الدورة، واسم الملف، ورقم الصفحة أو الشريحة.','«✨ لخّصه» لأي ملف، ويُحفظ ملخصه في مواد البرنامج ومجلده بالمكتبة.','في الحلقة تظهر ملفات وحدتها، فتقرأ الورقة والمقطع يعمل.','المكتبة الإلكترونية تفهم التقسيم الجديد في درايف: مجلد للكتب ومجلد للدورات والوسائط بالأقسام نفسها.']],
@@ -6648,7 +6649,7 @@ function finActs2(){Object.assign(A,{
  adv_month:()=>{if(!S.aiOn)return;sheetFinAdv();const q=$('#fc_q');if(q){q.value='راجع لي '+finMoName(FIN.mo)+': أين ذهب المال مقارنة بالشهر السابق، وما ثلاث خطوات عملية للتوفير، وهل هناك مدفوعات قادمة تحتاج استعداداً؟';A.adv_send()}},
  adv_q:d=>{const q=$('#fc_q');if(q){q.value=d.q;A.adv_send()}},
  adv_send:async()=>{const q=$('#fc_q'),t=(q&&q.value||'').trim();if(!t)return;FIN.chat.push({r:'u',t});q.value='';sheetFinAdv();const l=$('#fc_l');if(l){l.insertAdjacentHTML('beforeend','<div class="fcm a wait">يفكّر في أرقامك…</div>');l.scrollTop=l.scrollHeight}
-  try{const r=await aiJ('finadv',{q:t,ctx:finCtx(),hist:FIN.chat.slice(-7,-1)});FIN.chat.push({r:'a',t:r.text||'—'})}catch(e){FIN.chat.push({r:'a',t:'تعذّر الرد: '+(e.message||e)})}if($('#fc_l'))sheetFinAdv()},
+  try{const r=await aiJ('finadv',{q:t,ctx:finCtx(),hist:FIN.chat.slice(-7,-1)});FIN.chat.push({r:'a',t:r.text||'لم يكتمل الجواب. أعد المحاولة.'})}catch(e){FIN.chat.push({r:'a',t:'تعذّر الرد: '+(e.message||e)})}if($('#fc_l'))sheetFinAdv()},
  fn_rep:()=>sheetFinRep(),
  rp_csv:()=>{const k=$('#rp_k').value,L=finRepRows(k);if(!L.length){toast('لا حركات في هذه الفترة');return}const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const csv='\ufeff'+['التاريخ,النوع,المبلغ,العملة,البند,الجهة,الوصف,المصدر'].concat(L.map(x=>[new Date(x.ts).toISOString().slice(0,10),x.kind==='in'?'دخل':'مصروف',x.amount,x.cur,x.cat,finEnt(x.ent).n,x.note,x.src].map(q).join(','))).join('\n');
@@ -8389,7 +8390,7 @@ const FIN_TY={'طعام ومطاعم':['غداء','عشاء','إفطار','وج�
  'هدايا ومناسبات':['هدية','عيدية','زواج','مولود','ضيافة'],
  'أبناء وأسرة':['مصروف','حضانة','ألعاب','نقد للبيت'],
  'صدقات وزكاة':['صدقة','زكاة','كفالة','وقف'],
- 'ترفيه وفعاليات':['مهرجان','ملاهٍ','سينما','معرض','نادٍ','ألعاب'],
+ 'ترفيه وفعاليات':['مهرجان','ملاهٍ','سينما','معرض','نادٍ','ألعاب','فندق'],
  'نزهة وسفر':['نزهة','تذاكر','فندق','تأشيرة','مصاريف الرحلة'],
  'صيانة وإصلاحات':['سباكة','كهرباء','تكييف','نجارة','دهان','أجهزة'],
  'أقساط وتمويل':['قسط السيارة','تمويل المنزل','قرض شخصي','بطاقة ائتمان','تقسيط مشتريات','دين لشخص'],
@@ -15393,11 +15394,11 @@ async function astCtx(k,q){const L=[];let ids=[];
  return {t:L.filter(Boolean).join('\n\n'),ids}}
 /* ——— الإرسال ——— */
 async function astSend(k,q,rq0){q=String(q||'').trim();if(!q||ASTS.busy[k])return;if(!S.aiOn){toast('فعّل الذكاء من الإعدادات أولاً');return}
- if(k==='fin'&&!(VAULT.open&&FIN.loaded)){sheetAst('fin');return}
+ if(k==='fin'&&!(VAULT.open&&FIN.loaded)){/* 3.23: أُقفلت المالية أثناء الكتابة: تبقى الرسالة ويُخبر بها */ASTS.draft.fin=q;sheetAst('fin');toast('أُقفلت المالية قبل الإرسال. افتحها، ورسالتك محفوظة');return}
  /* ضيق شديد في الكلام: وضع العناية القائم في الكوتش، من أي مساعد */
  if(GC_RISK.test(q)){const G=gsG();G.coach={kind:'build',gid:'',msgs:[{r:'u',t:q}],stage:'G',done:false,care:true,at:Date.now()};ASTS.draft[k]='';grSave();gcAsk(false);return}
  const C=astL(k),hist=C.slice(-8).map(m=>({r:m.r,t:m.t}));C.push({r:'u',t:q});const rq=rq0||astRAdd(k,q),bySnd=!!(rq&&rq.by==='snd');ASTS.draft[k]='';ASTS.busy[k]=1;astPaint(k);let a;
- try{if(k==='fin'){const r=await aiJ('finadv',{q,ctx:finCtx(),hist:hist.slice(-6)});a={r:'a',t:r.text||'—',go:r.snd&&!bySnd?[{c:'to_snd',q}]:[]}}
+ try{if(k==='fin'){const r=await aiJ('finadv',{q,ctx:finCtx(),hist:hist.slice(-6)});if(!String(r.text||'').trim())throw new Error('لم يكتمل الجواب');a={r:'a',t:r.text,go:r.snd&&!bySnd?[{c:'to_snd',q}]:[]}}
   else if(k==='lib'){const r=await retrieve(q,16);if(!r.L.length)a={r:'a',t:'لم أجد في مكتبتك فوائد قريبة من هذا السؤال. جرّب كلمات أخرى.',go:bySnd?[]:[{c:'to_snd',q}]};else a={r:'a',t:await ai('ask',{q,items:r.L.map(i=>({h:i.title||'',t:bodyNoTitle(i).replace(/\s+/g,' ').slice(0,1200)}))}),ids:r.L.map(i=>i.id)}}
   else{const X=await astCtx(k,q),r=await aiJ('asst',{k,q,hist,ctx:X.t,now:qcNow().now,tools:astTools(k).filter(t=>!(bySnd&&t[0]==='to_snd')).map(t=>[t[0],t[2],t[3]])});a={r:'a',t:r.text,go:r.go||[],src:r.src||[],ids:X.ids}}}
  catch(e){a={r:'a',t:'تعذّر الرد: '+(e.message||e),er:1,q}}
@@ -15424,7 +15425,7 @@ function astHop(h){const n=AST[h.to].n,o=h.st==='run',t=h.to==='snd'?(o?'أوص�
 const astTxt=m=>{const ids=m.ids||[];return mdLite(m.t).replace(/\[(\d{1,2})\]/g,(x,n)=>{const i=ids[+n-1];return i&&S.items.some(y=>y.id===i)?`<a class="astc" data-act="open" data-id="${i}" aria-label="افتح الفائدة ${n}">${n}</a>`:x})};
 function astMsg(k,m,i){if(m.r!=='a')return `${m.fr&&AST[m.fr]?`<small class="astfr">أوصله ${esc(AST[m.fr].n)}</small>`:''}<div class="fcm u">${esc(m.t)}</div>`;
  return `<div class="fcm a">${astTxt(m)}${(m.src||[]).length?`<div class="asts"><small>المصادر</small>${m.src.map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`).join('')}</div>`:''}</div>${(m.hops||[]).map(astHop).join('')}${m.er?`<div class="astg"><button type="button" class="btn g sm" data-act="ast_re" data-i="${i}">↻ أعد المحاولة</button></div>`:''}${(m.go||[]).length?`<div class="astg">${m.go.map((g,j)=>{const t=astTools(k).find(x=>x[0]===g.c);return t?`<button type="button" class="btn g sm" data-act="ast_go" data-i="${i}" data-j="${j}">${t[1]} ${k==='snd'&&AST[g.c]?'وجّهه إلى ':''}${esc(t[2])}</button>`:''}).join('')}</div>`:''}`}
-function astList(k){const C=astL(k);if(k==='fin'&&!(VAULT.open&&FIN.loaded))return `<div class="card astlk"><b>🔒 المالية مقفلة</b><small>يفتحها رمزك، ولا يرى المستشار شيئاً قبل ذلك.</small><button type="button" class="btn w" data-act="ast_fin">افتح المالية</button></div>`;
+function astList(k){const C=astL(k);if(k==='fin'&&!(VAULT.open&&FIN.loaded))return `<div class="card astlk"><b>🔒 المالية مقفلة</b><small>${ASTS.draft.fin?'رسالتك محفوظة، وتظهر هنا بعد الفتح.':ASTS.busy.fin?'المستشار يكتب رده، ويظهر هنا بعد الفتح.':C.length?'محادثتك محفوظة، وتظهر هنا بعد الفتح.':'يفتحها رمزك، ولا يرى المستشار شيئاً قبل ذلك.'}</small><button type="button" class="btn w" data-act="ast_fin">افتح المالية</button></div>`;
  return (C.length?C.map((m,i)=>astMsg(k,m,i)).join(''):k==='snd'?'':`<div class="asth"><span>${AST[k].e}</span><p>${esc(AST[k].d)}</p></div>`)+(ASTS.busy[k]?`<div class="fcm a wait"><span class="elbsp"></span>${k==='lib'?'يبحث في فوائدك…':k==='fin'?'يقرأ أرقامك…':'يفكّر…'}</div>`:'')}
 function astPaint(k){const w=$('#ast_l');if(!w||ASTS.k!==k||!$('#sheet').classList.contains('on'))return false;w.innerHTML=astList(k);const s=$('#ast_sg');if(s)s.hidden=!!astL(k).length;const b=$('#ast_go'),t=$('#ast_q');if(b)b.disabled=!!ASTS.busy[k];if(t&&t.value!==(ASTS.draft[k]||''))t.value=ASTS.draft[k]||'';const n=$('#ast_new');if(n)n.hidden=!astL(k).length;const u=w.querySelectorAll('.fcm.u'),l=u[u.length-1];if(l)l.scrollIntoView({block:'start',behavior:'smooth'});return true}
 /* 3.21 (ملاحظة يحيى 30 ديسمبر): لكل صفحة مساعد قسمها وحده. شريط المساعدين في سند فقط، ومن انتقل منه أو من رد عند غيره يجد رابط الرجوع */

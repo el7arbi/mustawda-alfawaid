@@ -394,7 +394,7 @@ function finActs2(){Object.assign(A,{
  adv_month:()=>{if(!S.aiOn)return;sheetFinAdv();const q=$('#fc_q');if(q){q.value='راجع لي '+finMoName(FIN.mo)+': أين ذهب المال مقارنة بالشهر السابق، وما ثلاث خطوات عملية للتوفير، وهل هناك مدفوعات قادمة تحتاج استعداداً؟';A.adv_send()}},
  adv_q:d=>{const q=$('#fc_q');if(q){q.value=d.q;A.adv_send()}},
  adv_send:async()=>{const q=$('#fc_q'),t=(q&&q.value||'').trim();if(!t)return;FIN.chat.push({r:'u',t});q.value='';sheetFinAdv();const l=$('#fc_l');if(l){l.insertAdjacentHTML('beforeend','<div class="fcm a wait">يفكّر في أرقامك…</div>');l.scrollTop=l.scrollHeight}
-  try{const r=await aiJ('finadv',{q:t,ctx:finCtx(),hist:FIN.chat.slice(-7,-1)});FIN.chat.push({r:'a',t:r.text||'—'})}catch(e){FIN.chat.push({r:'a',t:'تعذّر الرد: '+(e.message||e)})}if($('#fc_l'))sheetFinAdv()},
+  try{const r=await aiJ('finadv',{q:t,ctx:finCtx(),hist:FIN.chat.slice(-7,-1)});FIN.chat.push({r:'a',t:r.text||'لم يكتمل الجواب. أعد المحاولة.'})}catch(e){FIN.chat.push({r:'a',t:'تعذّر الرد: '+(e.message||e)})}if($('#fc_l'))sheetFinAdv()},
  fn_rep:()=>sheetFinRep(),
  rp_csv:()=>{const k=$('#rp_k').value,L=finRepRows(k);if(!L.length){toast('لا حركات في هذه الفترة');return}const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const csv='\ufeff'+['التاريخ,النوع,المبلغ,العملة,البند,الجهة,الوصف,المصدر'].concat(L.map(x=>[new Date(x.ts).toISOString().slice(0,10),x.kind==='in'?'دخل':'مصروف',x.amount,x.cur,x.cat,finEnt(x.ent).n,x.note,x.src].map(q).join(','))).join('\n');

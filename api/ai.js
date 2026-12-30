@@ -615,7 +615,9 @@ const TPL_SYS = `أنت تحلّل بطاقات مجلد واحد في مكتب�
 1) الأقسام: هيكل البطاقة بالترتيب، كل قسم في سطر بصيغته كما تظهر في البطاقات (عنوان، خط عريض، نقاط…) مع وصف موجز لما يوضع فيه بين قوسين.
 2) الأسلوب: سطران أو ثلاثة عن الطول التقريبي ومستوى اللغة وطريقة الكتابة والرموز إن وُجدت.
 لا تضف أقساماً غير موجودة في البطاقات، ولا تكتب مقدمة ولا خاتمة. أعد القالب نصاً مجرداً فقط.`;
-async function claudeOnce(key, model, system, content, max_tokens, tools) {
+// 3.23: قد يستنفد النموذج حد الجواب قبل أن يكتب شيئاً، فيعود النص فارغاً. يُعاد الطلب مرة بحد أوسع
+async function claudeOnce(key, model, system, content, max_tokens, tools, again) {
+  let stop = '';
   let messages = [{ role: 'user', content }]; const seen = new Map(); let text = '';
   for (let turn = 0; turn < 5; turn++) {
     const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -624,8 +626,9 @@ async function claudeOnce(key, model, system, content, max_tokens, tools) {
     if (!r.ok) { const m = (j.error && j.error.message) || 'upstream'; throw Object.assign(new Error(/web.?search/i.test(m) ? 'البحث في الويب غير مفعّل لمفتاح Claude' : m), { status: 502 }); }
     for (const b of j.content || []) if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(x => x.url && seen.set(x.url.replace(/[#?].*$/, '').replace(/\/$/, ''), x.title || ''));
     if (j.stop_reason === 'pause_turn') { messages = messages.concat([{ role: 'assistant', content: j.content }]); continue; }
-    text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''); break;
+    text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''); stop = j.stop_reason || ''; break;
   }
+  if (!text.trim() && stop === 'max_tokens' && !again) return claudeOnce(key, model, system, content, Math.min(16000, Math.max(6000, max_tokens * 3)), tools, true);
   return { text, seen };
 }
 const hcSamples = a => (Array.isArray(a) ? a : []).slice(0, 6).map((x, n) => `—— بطاقة (${n + 1}) ——\nالعنوان: ${String(x.title || '').slice(0, 200)}\n${String(x.text || '').slice(0, 2600)}`).join('\n\n');
@@ -698,7 +701,8 @@ async function finadv(key, p) {
   const q = String(p.q || '').trim().slice(0, 1500); if (!q) return { status: 400, body: { error: 'اكتب سؤالك' } };
   const ctx = JSON.stringify(p.ctx || {}).slice(0, 40000);
   const hist = (Array.isArray(p.hist) ? p.hist : []).slice(-6).map(h => (h.r === 'a' ? 'المستشار: ' : 'يحيى: ') + String(h.t || '').slice(0, 1500)).join('\n');
-  const { text } = await claudeOnce(key, MAIN, FINADV_SYS, `بياناتي المالية (ملخصة):\n${ctx}\n\n${hist ? 'ما سبق من الحوار:\n' + hist + '\n\n' : ''}سؤالي: ${q}`, 2500);
+  const { text } = await claudeOnce(key, MAIN, FINADV_SYS, `بياناتي المالية (ملخصة):\n${ctx}\n\n${hist ? 'ما سبق من الحوار:\n' + hist + '\n\n' : ''}سؤالي: ${q}`, 6000);
+  if (!String(text || '').trim()) return { status: 502, body: { error: 'لم يكتمل الجواب. أعد المحاولة' } };
   const t = String(text || ''), snd = t.includes('<<SND>>');
   return { status: 200, body: Object.assign({ text: t.replace(/<<SND>>/g, '').trim() }, snd ? { snd: 1 } : {}) };
 }
