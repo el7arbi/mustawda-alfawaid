@@ -41,7 +41,7 @@ function auCurPr(){const W=auW(),P=auProjects();return P.find(p=>p.k===W.cur)||P
 const auSpec=sh=>String(sh||'').replace(/^(المؤلفات|مؤلفات)\s*/,'').trim()||sh;
 function auCurSel(pr){const P=auProjects();if(!P.length)return '';return `<button type="button" class="aucurb" data-act="auc_list"><span>📚 قائمة المشاريع</span><b>${pr?esc(pr.p):'اختر مشروعاً'}</b><small>${pr?esc(auSpec(pr.sh)):''} · ${P.length} ${P.length<=10?'مشاريع':'مشروعاً'} ▾</small></button>`}
 function sheetAuList(){const P=auProjects(),pr=auCurPr(),by={};P.forEach(p=>(by[p.sh]=by[p.sh]||[]).push(p));const E=Object.entries(by);
- openSheet(`<div class="hd"><h2>📚 قائمة المشاريع</h2><button class="ib" data-act="close">${ic('x')}</button></div><small class="muted">مرتبة بحسب التخصص. اختر المشروع الذي يتابعه الكوتش وتُحفظ فيه جلساتك.</small>
+ openSheet(`<div class="hd"><h2>📚 قائمة المشاريع</h2><button class="ib" data-act="close">${ic('x')}</button></div><small class="muted">مرتبة بحسب التخصص. اختر المشروع الذي يتابعه المعلم وتُحفظ فيه جلساتك.</small>
  <div class="lpchips auspc"><button type="button" class="chip ${!S.auSpec?'on':''}" data-act="auc_spec" data-v="">الكل</button>${E.map(([sh,L])=>`<button type="button" class="chip ${S.auSpec===sh?'on':''}" data-act="auc_spec" data-v="${esc(sh)}">${esc(auSpec(sh))} (${L.length})</button>`).join('')}</div>
  ${E.filter(([sh])=>!S.auSpec||S.auSpec===sh).map(([sh,L])=>`<div class="sec"><span>${esc(auSpec(sh))}</span><small>${L.length}</small></div><div class="card aulst">${L.map(p=>`<button type="button" class="aulr ${pr&&p.k===pr.k?'on':''}" data-act="auc_cur" data-k="${esc(p.k)}"><span>${pr&&p.k===pr.k?'✓':''}</span><b>${esc(p.p)}</b><small>${AU_ST[auSt(p.k).stage]||''}</small></button>`).join('')}</div>`).join('')}`)}
 /* زاد الكاتب اليومي */
@@ -57,12 +57,12 @@ function auDailyCard(){const D=auDaily();return `<div class="card audaily"><div 
  <div class="audr"><span>🛠</span><div><b>مهارة اليوم: ${esc(D.sk[0])}</b><p>${esc(D.sk[1])}</p><p class="audrl">تمرين عشر دقائق: ${esc(D.drill)}</p></div></div></div>`}
 /* لوحة الكوتش */
 function auCoachCard(){const W=auW(),pr=auCurPr(),P=auProjects(),w0=auWk0(),wk=auLogSum(w0,w0+7*DAY),pc=Math.min(100,Math.round(wk.w*100/W.tgt)),st=auStreak(),today=W.log[ymd(Date.now())];const R=W.rep;
- return `<div class="card aucoach"><div class="grct"><b>🧑‍🏫 كوتش التأليف</b><button class="grlnk" data-act="auc_set">⚙ الإعداد</button></div>
+ return `<div class="card aucoach"><div class="grct"><b>🎓 المعلم الذكي · التأليف</b><button class="grlnk" data-act="auc_set">⚙ الإعداد</button></div>
  ${auCurSel(pr)}
  <div class="auwk"><div><small>كلمات هذا الأسبوع</small><b><bdi dir="ltr">${wk.w.toLocaleString('en-US')} / ${W.tgt.toLocaleString('en-US')}</bdi></b></div><div><small>جلسات</small><b>${wk.n}</b></div><div><small>أيام متتالية</small><b>${st}</b></div></div><i class="grtb"><i style="width:${pc}%"></i></i>
  <small class="muted">${W.on?'⏰ جلستك اليومية '+esc(W.hm)+(W.ifthen?' · '+esc(W.ifthen):''):'التذكير اليومي مطفأ'}${today&&today.w?' · كتبت اليوم '+today.w+' كلمة ✓':''}</small>
  <button class="btn w augo" data-act="auc_sess">✍️ ابدأ جلسة ${W.mins} دقيقة</button>
- <div class="row" style="gap:6px;margin-top:6px"><button class="btn g" style="flex:1" data-act="auc_rev" ${S.auCBusy?'disabled':''}>${S.auCBusy?'يقرأ أسبوعك…':'🧑‍🏫 راجع أسبوعي'}</button><button class="btn g" style="flex:1" data-act="auc_ask">💬 اسأل الكوتش</button></div>
+ <div class="row" style="gap:6px;margin-top:6px"><button class="btn g" style="flex:1" data-act="auc_rev" ${S.auCBusy?'disabled':''}>${S.auCBusy?'يقرأ أسبوعك…':'🧑‍🏫 راجع أسبوعي'}</button><button class="btn g" style="flex:1" data-act="auc_ask">💬 اسأل المعلم</button></div>
  ${R&&R.summary?`<div class="aurep"><small class="muted">آخر مراجعة ${esc(relT(R.at))}</small><p>${esc(R.summary)}</p>${(R.next||[]).length?`<b>للأسبوع القادم:</b>${R.next.map(x=>`<p>• ${esc(x)}</p>`).join('')}`:''}${R.skill?`<p class="audrl">مهارة الأسبوع: ${esc(R.skill)}</p>`:''}<button class="lnk" data-act="auc_repv">اعرض المراجعة كاملة ›</button></div>`:''}
  ${W.goal&&grSt().goals.some(g=>g.id===W.goal&&g.st!=='drop')?'<small class="muted">🎯 مربوط بخطتك الشخصية في مجال «علمي»</small>':`<button class="lnk" data-act="auc_goal">🎯 اربط هدف الكتابة بخطتي الشخصية</button>`}</div>`}
 function auBalCard(){const w0=auWk0(),B=auBal(w0,w0+7*DAY),P=auBal(w0-7*DAY,w0),cons=B.eps+B.fw,prod=B.words,lowNow=cons>=5&&prod<300,lowPrev=(P.eps+P.fw)>=5&&P.words<300;
@@ -73,7 +73,7 @@ function auBalCard(){const w0=auWk0(),B=auBal(w0,w0+7*DAY),P=auBal(w0-7*DAY,w0),
  <small class="${lowNow&&lowPrev?'auwarn':'muted'}">${lowNow&&lowPrev?'⚠️ أسبوعان والميزان مائل إلى التعلّم. اجعل جلسة الكتابة اليوم قبل أي درس، أو اكتب فقرة من آخر درس سمعته.':lowNow?'الميزان مائل إلى التعلّم هذا الأسبوع. فقرة واحدة من آخر درس تعيده.':prod?'أحسنت، الإنتاج حاضر هذا الأسبوع.':'لم تكتب هذا الأسبوع بعد. ربع ساعة تكفي للبداية.'}</small></div>`}
 function auPickCard(){const W=auW(),K=W.pick;const L=K&&K.items||[];
  return `<div class="card aupick"><div class="grct"><b>🧩 من فوائدك إلى منتج</b><button class="grlnk" data-act="auc_pick" ${S.auPBusy?'disabled':''}>${S.auPBusy?'يختار…':L.length?'↻ اختر غيرها':'اختر لي'}</button></div>
- ${L.length?L.map((x,j)=>`<div class="aupk"><b>${esc(x.kind)} · ${esc(x.t)}</b><p>${esc(x.angle||'')}</p><small class="muted">${x.ids.map(id=>{const i=S.items.find(y=>y.id===id);return i?'«'+esc((i.title||autoTitle(i.text)).slice(0,60))+'»':''}).filter(Boolean).join('، ')}</small><button class="btn g sm" data-act="auc_pkgo" data-j="${j}">✍️ ابدأ مسودة</button></div>`).join(''):`<small class="muted">كل أسبوع يختار لك الكوتش ثلاث مجموعات من فوائدك الأخيرة تصلح لمقال أو منشور أو فقرة في مشروعك.</small>`}</div>`}
+ ${L.length?L.map((x,j)=>`<div class="aupk"><b>${esc(x.kind)} · ${esc(x.t)}</b><p>${esc(x.angle||'')}</p><small class="muted">${x.ids.map(id=>{const i=S.items.find(y=>y.id===id);return i?'«'+esc((i.title||autoTitle(i.text)).slice(0,60))+'»':''}).filter(Boolean).join('، ')}</small><button class="btn g sm" data-act="auc_pkgo" data-j="${j}">✍️ ابدأ مسودة</button></div>`).join(''):`<small class="muted">كل أسبوع يختار لك المعلم ثلاث مجموعات من فوائدك الأخيرة تصلح لمقال أو منشور أو فقرة في مشروعك.</small>`}</div>`}
 function auDash(){setTimeout(()=>{auDailyAI(false);const W=auW();if(S.aiOn&&(!W.pick||Date.now()-(W.pick.at||0)>7*DAY)&&!S.auPBusy&&auPool().length>=5)auPick(false)},900);return auCoachCard()+auDailyCard()+auBalCard()+auPickCard()}
 {const _v=vAuth;vAuth=function(){const h=_v();if(AU.k){const W=auW();return h.replace('<div class="labg au">',`<button class="btn w augo" data-act="auc_sess" data-k="${esc(AU.k)}" style="margin:0 0 10px">✍️ جلسة كتابة ${W.mins} دقيقة في هذا المشروع</button><div class="labg au">`)}return auDash()+h}}
 /* جلسة الكتابة */
@@ -109,9 +109,9 @@ function sheetAuRep(){const R=auW().rep;if(!R)return;openSheet(`<div class="hd">
  ${R.concern?`<div class="card"><b>⚠️ ما يحتاج انتباهك</b><p>${esc(R.concern)}</p></div>`:''}
  ${(R.next||[]).length?`<div class="card"><b>🎯 خطوات الأسبوع القادم</b>${R.next.map(x=>`<p>• ${esc(x)}</p>`).join('')}</div>`:''}
  ${R.skill?`<div class="card"><b>🛠 مهارة الأسبوع</b><p>${esc(R.skill)}</p></div>`:''}`)}
-function sheetAuAsk(){const A1=S.auAns;openSheet(`<div class="hd"><h2>💬 اسأل كوتش التأليف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+function sheetAuAsk(){const A1=S.auAns;openSheet(`<div class="hd"><h2>💬 اسأل المعلم الذكي عن كتابتك</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <textarea id="auq" class="f" rows="3" placeholder="مثال: كيف أبدأ الفصل الثاني وأنا لم أكمل جمع المادة؟">${A1?esc(A1.q):''}</textarea><button class="btn w" data-act="auc_qgo" ${S.auCBusy?'disabled':''}>${S.auCBusy?'يفكّر…':'أرسل'}</button>
- ${A1&&A1.a?`<div class="card aurep"><p style="white-space:pre-wrap">${esc(A1.a)}</p></div>`:''}<small class="muted">يرى الكوتش مشاريعك ومراحلها وسجل جلساتك وميزان أسبوعك، ولا يرى نصوص فوائدك الخاصة ولا يومياتك.</small>`)}
+ ${A1&&A1.a?`<div class="card aurep"><p style="white-space:pre-wrap">${esc(A1.a)}</p></div>`:''}<small class="muted">يرى المعلم مشاريعك ومراحلها وسجل جلساتك وميزان أسبوعك، ولا يرى نصوص فوائدك الخاصة ولا يومياتك.</small>`)}
 /* من الفوائد إلى منتج */
 async function auPick(force){if(!S.aiOn){if(force)toast('فعّل الذكاء من الإعدادات');return}if(S.auPBusy)return;const L=auPool().slice(-40);if(L.length<3){if(force)toast('قيّد فوائد أكثر أولاً');return}S.auPBusy=1;if(S.stSec==='auth')render();
  try{const pr=auCurPr(),j=await aiJ('aupick',{cur:pr?pr.p:'',fw:L.map(i=>({id:i.id,t:(i.title||autoTitle(i.text)).slice(0,150),x:itxt(i).slice(0,200)}))});const W=auW();W.pick={at:Date.now(),items:j.pieces||[]};await prefsSave()}catch(e){if(force)toast('تعذّر: '+(e.message||e))}S.auPBusy=0;if(S.stSec==='auth')render()}
@@ -120,14 +120,14 @@ function auPickGo(j){const W=auW(),x=(W.pick&&W.pick.items||[])[+j];if(!x)return
  if(!base){const out='# '+x.t+'\n\nالزاوية: '+(x.angle||'')+'\n\nمن فوائدي:\n'+F.map(i=>'- '+(i.title||autoTitle(i.text))+(srcLine(i)?' ('+srcLine(i)+')':'')).join('\n')+'\n\n';try{localStorage.setItem('auSess',out)}catch(e){}}
  auSessOpen({seed})}
 /* الإعداد وهدف الخطة */
-function sheetAuSet(){const W=auW();openSheet(`<div class="hd"><h2>⚙ إعداد كوتش التأليف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+function sheetAuSet(){const W=auW();openSheet(`<div class="hd"><h2>⚙ إعداد المعلم الذكي · التأليف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <label class="l">هدف الكلمات الأسبوعي</label><input id="aut_t" class="f" type="number" min="100" step="100" inputmode="numeric" value="${W.tgt}">
  <label class="l">مدة الجلسة (دقائق)</label><input id="aut_m" class="f" type="number" min="5" max="120" inputmode="numeric" value="${W.mins}">
  <label class="l">موعد الجلسة اليومية</label><input id="aut_h" class="f" type="time" dir="ltr" value="${esc(W.hm)}">
  <label class="l">خطة «إذا… فسأفعل» ${typeof plI==='function'?plI('habit'):''}</label><input id="aut_i" class="f" maxlength="140" placeholder="إذا صلّيت الفجر، كتبت 25 دقيقة قبل أن أفتح أي درس" value="${esc(W.ifthen||'')}">
  <label class="gsck"><input type="checkbox" id="aut_o" ${W.on?'checked':''}> ذكّرني بإشعار في موعد الجلسة إن لم أكتب بعد</label>
  <button class="btn w" data-act="auc_setsave">✓ احفظ</button>`)}
-function auGoal(){const W=auW(),pr=auCurPr(),G=grSt();const g={id:uid(),t:'أكتب '+W.tgt.toLocaleString('en-US')+' كلمة كل أسبوع'+(pr?' في «'+pr.p+'»':''),area:'📚 علمي',st:'act',created:new Date().toISOString(),steps:[{t:'جلسة كتابة '+W.mins+' دقيقة في '+W.hm}],why:'أن أنتقل من التعلّم والاكتناز إلى التأليف والإنتاج',measure:'كلمات أسبوعياً (من كوتش التأليف)'};G.goals.push(g);W.goal=g.id;grSave();prefsSave();render();toast('🎯 أُضيف الهدف إلى خطتك في مجال «علمي»')}
+function auGoal(){const W=auW(),pr=auCurPr(),G=grSt();const g={id:uid(),t:'أكتب '+W.tgt.toLocaleString('en-US')+' كلمة كل أسبوع'+(pr?' في «'+pr.p+'»':''),area:'📚 علمي',st:'act',created:new Date().toISOString(),steps:[{t:'جلسة كتابة '+W.mins+' دقيقة في '+W.hm}],why:'أن أنتقل من التعلّم والاكتناز إلى التأليف والإنتاج',measure:'كلمات أسبوعياً (من ركن التأليف)'};G.goals.push(g);W.goal=g.id;grSave();prefsSave();render();toast('🎯 أُضيف الهدف إلى خطتك في مجال «علمي»')}
 /* الإشعار اليومي */
 {const _gp=growPush;growPush=function(out,now){_gp(out,now);try{const W=auW();if(!W.on)return;const [h,m]=String(W.hm).split(':').map(Number);for(let i=0;i<3;i++){const t=now+i*DAY,d=ymd(t),x=W.log[d];if(x&&(x.w||x.m))continue;const at=pushAt(t,h||0,m||0);if(at<now-600e3)continue;out.push({k:'c:auw:'+d,cat:'imp',at,exp:at+4*3600e3,t:'✍️ موعد جلسة الكتابة',b:W.ifthen||('ربع ساعة من الكتابة قبل أي تعلّم جديد'),u:'/?go=auth'})}}catch(e){}}}
 {const _pg=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(g==='auth'){S.tab='studio';S.stSec='auth';AU.k='';render();return}return _pg(u)}}

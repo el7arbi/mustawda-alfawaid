@@ -1,5 +1,5 @@
 /* 2.72: الحزمتان 1 و2 من مراجعة ركن التأليف (اعتمدها يحيى 26 ديسمبر 2026).
-   1) بيت واحد للتأليف: أدوات المشروع كلها في صفحة المشروع، وعدّاد كتابة واحد يجمع جلسات الكوتش وجلسات الرسالة في صفحة الدكتوراه.
+   1) بيت واحد للتأليف: أدوات المشروع كلها في صفحة المشروع، وعدّاد كتابة واحد يجمع جلسات المعلم وجلسات الرسالة في صفحة الدكتوراه.
    2) أنواع الكتابة السبعة المعتمدة (مستند «أنواع الكتابة في كوتش التأليف»): لكل مشروع نوع أساسي ونوع مساعد،
       وتنبيهات أسلوب تُفحص على الجهاز دون إرسال النص، ونصائح موثّقة لكل نوع، ودرس قصير لكل نوع،
       ومراجعة الذكاء تُرسل معايير النوع مع النص عند الطلب فقط. */
@@ -107,7 +107,7 @@ function awResHTML(R){if(!R)return '<small class="muted">حدّد نوع الك�
  if(!R.A.length)return `<div class="awsk ok"><b>✓ لا تنبيهات على أسلوب «${esc(R.t.n)}»</b><small>الفحص آلي على الجهاز؛ والمراجعة الأعمق بالذكاء عند الطلب.</small></div>`;
  return R.A.map(a=>`<div class="awsk"><b>⚠️ ${esc(a.t)} <small>(${a.n})</small></b>${a.ex.map(e=>`<q>${esc(e)}</q>`).join('')}<small>${esc(a.tip)}</small></div>`).join('')}
 /* بطاقة النوع في صفحة المشروع */
-function awCard(pr){const {t,t2,st}=awOf(pr.k);if(!t){const g=awT(awGuess(pr));return `<div class="card awt"><div class="grct"><b>✒️ نوع الكتابة</b></div><small class="muted">لم يُحدَّد بعد${g?'. المقترح لهذا المشروع: '+esc(g.e+' '+g.n):''}. بالنوع يعرف الكوتش أسلوب مشروعك فينبّهك حين تبتعد عنه.</small><button class="btn w" style="margin-top:8px" data-act="awt_set">حدّد النوع</button></div>`}
+function awCard(pr){const {t,t2,st}=awOf(pr.k);if(!t){const g=awT(awGuess(pr));return `<div class="card awt"><div class="grct"><b>✒️ نوع الكتابة</b></div><small class="muted">لم يُحدَّد بعد${g?'. المقترح لهذا المشروع: '+esc(g.e+' '+g.n):''}. بالنوع يعرف المعلم أسلوب مشروعك فينبّهك حين تبتعد عنه.</small><button class="btn w" style="margin-top:8px" data-act="awt_set">حدّد النوع</button></div>`}
  const sub=t.id==='essay'?(st.wk==='o'?' · موضوعية':' · ذاتية'):'',ex=[st.wp,st.ws].filter(Boolean).join(' · ');
  return `<div class="card awt"><div class="grct"><b>✒️ نوع الكتابة</b><button class="grlnk" data-act="awt_set">تعديل</button></div>
  <div class="awtc"><span>${t.e}</span><div><b>${esc(t.n+sub)}${t2?` <small>+ ${esc(t2.n)}</small>`:''}</b><small>${esc(t.sty)}</small>${ex?`<small>${esc(ex)}</small>`:''}</div></div>
@@ -134,7 +134,7 @@ function sheetAwLesson(id){const t=awT(id);if(!t)return;
  openSheet(`<div class="hd"><h2>${t.e} درس «${esc(t.n)}»</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <p class="gsp">${esc(t.sty)}</p>
  <div class="card"><b>السمات</b>${t.crit.split(/[،.]\s*و?/).map(s=>s.trim()).filter(s=>s.length>3).map(s=>`<p>• ${esc(s)}</p>`).join('')}</div>
- <div class="card"><b>ما ينبّه عليه الكوتش</b>${[...t.r,...(t.rs?[...t.rs.s,...t.rs.o]:[])].map(r=>AW_R[r]).filter(Boolean).map(r=>`<p>• ${esc(r.t)}: <small class="muted">${esc(r.tip)}</small></p>`).join('')}</div>
+ <div class="card"><b>ما ينبّه عليه المعلم</b>${[...t.r,...(t.rs?[...t.rs.s,...t.rs.o]:[])].map(r=>AW_R[r]).filter(Boolean).map(r=>`<p>• ${esc(r.t)}: <small class="muted">${esc(r.tip)}</small></p>`).join('')}</div>
  <div class="card"><b>نصائح موثّقة</b>${t.tips.map(x=>`<p><b>${esc(x[0])}.</b> ${esc(x[1])}<br><small class="muted">${esc(x[2])}</small></p>`).join('')}</div>
  <div class="austep"><b>تمرين</b><p>${esc(t.ex)}</p><button class="btn w augo" data-act="auc_sess" data-seed="${esc(t.ex)}">✍️ ابدأ جلسة بهذا التمرين</button></div>`)}
 function sheetAwLessons(){openSheet(`<div class="hd"><h2>📘 دروس أنواع الكتابة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -162,7 +162,7 @@ const awPhdSess=()=>(PREFS.study&&PREFS.study.sess||[]).filter(s=>s.k==='write')
 {const _pm=phdWeekMin;phdWeekMin=function(k,ref){let m=_pm.apply(this,arguments);if(k==='write'){try{const W=auW(),w0=sod()-((new Date().getDay()+1)%7)*DAY,P=auProjects().filter(p=>/الدكتوراه/.test(p.p)).map(p=>p.k);(W.sl||[]).forEach(s=>{if(s.s>=w0&&P.includes(s.k))m+=+s.m||0})}catch(e){}}return Math.round(m)}}
 {const _c=auCoachCard;auCoachCard=function(){let h=_c.apply(this,arguments);try{const w0=auWk0(),wk=auLogSum(w0,w0+7*DAY);
  h=h.replace(/ كلمة هذا الأسبوع"/,` كلمة · ${wk.m} دقيقة هذا الأسبوع"`).replace('<div class="auwk">','<div class="auwk auwk4">').replace('<div><small>جلسات</small>',`<div><small>دقائق</small><b>${wk.m}</b></div><div><small>جلسات</small>`)
-  .replace('<button class="btn w augo" data-act="auc_sess">','<small class="muted awun">عدّاد واحد يجمع جلسات الكوتش وجلسات الرسالة في صفحة الدكتوراه.</small><button class="btn w augo" data-act="auc_sess">')}catch(e){}return h}}
+  .replace('<button class="btn w augo" data-act="auc_sess">','<small class="muted awun">عدّاد واحد يجمع جلسات المعلم وجلسات الرسالة في صفحة الدكتوراه.</small><button class="btn w augo" data-act="auc_sess">')}catch(e){}return h}}
 /* النصيحة اليومية بحسب نوع المشروع الحالي، وسياق الكوتش */
 {const _dl=auDaily;auDaily=function(){const D=_dl.apply(this,arguments);try{const pr=auCurPr(),t=pr&&awOf(pr.k).t,n=auDOY();if(t&&n%3!==0)D.tip=t.tips[n%t.tips.length]}catch(e){}return D}}
 {const _cx=auCtx;auCtx=function(){const c=_cx.apply(this,arguments);try{const P=auProjects();(c.projects||[]).forEach(x=>{const p=P.find(y=>y.p===x.p);const t=p&&awOf(p.k).t;if(t)x.wtype=t.n})}catch(e){}return c}}

@@ -30,7 +30,7 @@ function sheetRdSes(id){const b=rdB(id);if(!b)return;const T=S.rdT,m=rdMth(b.met
   <div class="card rdsh"><div class="rdshb">${rdCov(b,'sm')}<span><b>${esc(b.t)}</b><small>${b.pg?'ص '+(+b.cur||0)+' من '+b.pg:esc(b.aut||'')}</small></span></div>
   <label class="l">وضع المؤقّت</label><div class="rdseg">${RD_MODES.map(([k,n])=>`<label><input type="radio" name="rd_mode" value="${k}" ${md===k?'checked':''}><span>${n}</span></label>`).join('')}</div>
   <label class="l">❓ سؤالي قبل القراءة</label><textarea id="rd_pq" class="f" rows="2" placeholder="ما الذي تريد أن تعرفه من هذه الجلسة؟"></textarea>
-  ${S.aiOn?`<button class="btn ai w" style="width:100%;margin-top:6px" data-act="rd_pre" data-id="${id}">🧭 اقترح الكوتش تقنية وسؤالاً</button><div id="rd_pro"></div>`:''}
+  ${S.aiOn?`<button class="btn ai w" style="width:100%;margin-top:6px" data-act="rd_pre" data-id="${id}">🧭 اقترح المعلم تقنية وسؤالاً</button><div id="rd_pro"></div>`:''}
   ${m?`<div class="rdmt sm"><span>${m[1]}</span><p>${esc(m[4])}</p></div>`:''}
   <button class="btn w" style="width:100%;margin-top:12px" data-act="rd_go" data-id="${id}">▶ ابدأ</button></div>`);return}
  const ph0=rdPhase();
@@ -47,7 +47,7 @@ function sheetRdEnd(){const T=S.rdT;if(!T)return;const b=rdB(T.bid);if(!b){S.rdT
  ${T.pq?`<div class="rdpq">❓ سؤالك: ${esc(T.pq)}</div>`:''}
  <label class="l">🧠 استرجع: اكتب أهم ما بقي في ذهنك دون النظر في الكتاب</label><textarea id="rd_rc" class="f" rows="5" placeholder="${T.pq?'وأجب عن سؤالك…':'ثلاث أفكار أو أكثر بكلماتك…'}"></textarea>
  <small class="muted">الاسترجاع بعد القراءة من أقوى طرق التثبيت. ارجع بعد كتابته إلى الكتاب لتصحح.</small>
- ${S.aiOn?`<button class="btn ai w" style="width:100%;margin-top:8px" data-act="rd_post">🧭 تعليق الكوتش على استرجاعي</button><div id="rd_po"></div>`:''}
+ ${S.aiOn?`<button class="btn ai w" style="width:100%;margin-top:8px" data-act="rd_post">🧭 تعليق المعلم على استرجاعي</button><div id="rd_po"></div>`:''}
  <button class="btn w" style="width:100%;margin-top:12px" data-act="rd_save">حفظ الجلسة</button>
  <button class="btn g w" style="width:100%;margin-top:8px" data-act="rd_save" data-fw="1">حفظ واجعل الاسترجاع فائدة</button>
  <button class="lnk" style="display:block;margin:10px auto 0" data-act="rd_discard">تجاهل هذه الجلسة</button></div>`)}
@@ -96,14 +96,14 @@ function sheetRdFin(id){const b=rdB(id);if(!b)return;S.rdFin={rate:b.rate||0,val
  <b>🎓 قيمته العلمية</b><div class="rdstars v" id="rd_fv">${[1,2,3,4,5].map(n=>`<button data-act="rd_fst" data-k="val" data-n="${n}" class="${S.rdFin.val>=n?'on':''}">◆</button>`).join('')}</div>
  ${RD_FINQ.map(([k,q])=>`<label class="l">${q}</label><textarea id="rd_f_${k}" class="f" rows="2">${esc(rf[k]||'')}</textarea>`).join('')}
  <label class="l">مراجعتي النقدية (اختياري)</label><textarea id="rd_rev" class="f" rows="3" placeholder="ما أحسن فيه المؤلف، وما أخذته عليه">${esc(b.rev||'')}</textarea>
- ${S.aiOn?`<button class="btn ai w" style="width:100%;margin-top:8px" data-act="rd_fincoach" data-id="${id}">🧭 أسئلة الكوتش وخلاصة مقترحة من فوائدك</button><div id="rd_fco"></div>`:''}
+ ${S.aiOn?`<button class="btn ai w" style="width:100%;margin-top:8px" data-act="rd_fincoach" data-id="${id}">🧭 أسئلة المعلم وخلاصة مقترحة من فوائدك</button><div id="rd_fco"></div>`:''}
  <button class="btn w" style="width:100%;margin-top:12px" data-act="rd_finsave" data-id="${id}">حفظ</button>
  <button class="btn g w" style="width:100%;margin-top:8px" data-act="rd_finsave" data-id="${id}" data-fw="1">حفظ واجعل الخلاصة فائدة</button></div>`)}
 /* الكوتش */
 async function rdCoach(k,b,extra){return await aiJ('rdcoach',Object.assign({k,book:b?rdCoachBook(b):null,ses:b?rdCoachSes(b):[],fw:b?rdCoachFw(b):[],want:rdSt().b.filter(x=>x.st==='want').map(x=>x.t)},extra||{}))}
 function sheetRdDisc(id){const b=rdB(id);if(!b)return;const H=b.disc||[];
  openSheet(`<div class="hd"><h2>💬 ناقش الكتاب</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <div class="card rddisc"><small class="muted">حاور الكوتش في فكرة أو فصل من «${esc(b.t)}». يسألك أسئلة أدلر ومفاتيح النقد ليدفعك إلى التحليل.</small>
+ <div class="card rddisc"><small class="muted">حاور المعلم في فكرة أو فصل من «${esc(b.t)}». يسألك أسئلة أدلر ومفاتيح النقد ليدفعك إلى التحليل.</small>
  <div class="rdmsgs">${H.length?H.map(m=>`<div class="rdmsg ${m.r}">${esc(m.t)}</div>`).join(''):'<div class="rdmsg a">ما الفكرة أو الفصل الذي تريد أن نتحاور فيه؟ اكتب ما فهمته منه بكلماتك.</div>'}</div>
  <textarea id="rd_dq" class="f" rows="3" placeholder="اكتب فكرتك أو سؤالك…"></textarea><div class="row" style="gap:8px;margin-top:8px"><button class="btn ai" style="flex:1" data-act="rd_dsend" data-id="${id}">إرسال</button>${H.length?`<button class="btn g" data-act="rd_dclr" data-id="${id}">محادثة جديدة</button>`:''}</div></div>`);
  const ms=$('.rdmsgs');if(ms)ms.scrollTop=ms.scrollHeight}
@@ -170,9 +170,9 @@ Object.assign(A,{
  rd_tal:()=>{const L=rdSt().b.filter(b=>b.auk);if(L.length){S.rdTab='all';S.rdSpec='';render();toast('الكتب المربوطة بالتأليف: '+L.map(b=>b.t).slice(0,4).join('، '))}else toast('اربط كتاباً بمشروع تأليف من صفحته، أو اختر له غرض «تأليفية»')},
  rd_grow:()=>{if(rdHab()){S.grSec='';A.tab({t:'grow'})}else sheetRdCfg()},
  rd_aumat:d=>{const b=rdB(d.id);if(!b||!b.auk)return;const st=auSt(b.auk),ids=rdItems(b).map(i=>i.id);const before=(st.mat||[]).length;st.mat=[...new Set((st.mat||[]).concat(ids))];if(st.stage<2)st.stage=2;prefsSave();toast('✓ أُضيفت '+(st.mat.length-before)+' فائدة إلى مادة المشروع');render()},
- rd_pre:async d=>{const b=rdB(d.id),o=$('#rd_pro');if(!b||!o)return;o.innerHTML='<small class="muted">يفكّر الكوتش…</small>';try{const j=await rdCoach('pre',b);S.rdTech=j.tech||'';o.innerHTML=`<div class="rdco"><b>🧭 ${esc(j.tech||'')}</b><p>${esc(j.why||'')}</p></div>`;if(j.q&&$('#rd_pq')&&!$('#rd_pq').value.trim())$('#rd_pq').value=j.q}catch(e){o.innerHTML='<small class="muted">تعذّر: '+esc(e.message||e)+'</small>'}},
- rd_post:async()=>{const T=S.rdT,b=T&&rdB(T.bid),o=$('#rd_po');if(!b||!o)return;o.innerHTML='<small class="muted">يقرأ الكوتش استرجاعك…</small>';try{const j=await rdCoach('post',b,{rc:($('#rd_rc').value||'').trim(),pq:T.pq||''});o.innerHTML=`<div class="rdco"><p>${esc(j.a||'')}</p>${j.rq?`<b>🧠 ${esc(j.rq)}</b>`:''}${j.lq?`<b>🔗 ${esc(j.lq)}</b>`:''}</div>`}catch(e){o.innerHTML='<small class="muted">تعذّر: '+esc(e.message||e)+'</small>'}},
- rd_fincoach:async d=>{const b=rdB(d.id),o=$('#rd_fco');if(!b||!o)return;o.innerHTML='<small class="muted">يقرأ الكوتش فوائدك…</small>';try{const j=await rdCoach('fin',b);o.innerHTML=`<div class="rdco">${(j.qs||[]).map(q=>`<b>❓ ${esc(q)}</b>`).join('')}${j.sum?`<small>خلاصة مقترحة من فوائدك</small><p>${esc(j.sum)}</p><button class="lnk" data-act="rd_usesum">ضعها في خانة الخلاصة</button>`:''}${j.next?`<small>بعده</small><p>${esc(Array.isArray(j.next)?j.next.join(' · '):j.next)}</p>`:''}</div>`;S.rdSum=j.sum||''}catch(e){o.innerHTML='<small class="muted">تعذّر: '+esc(e.message||e)+'</small>'}},
+ rd_pre:async d=>{const b=rdB(d.id),o=$('#rd_pro');if(!b||!o)return;o.innerHTML='<small class="muted">يفكّر المعلم…</small>';try{const j=await rdCoach('pre',b);S.rdTech=j.tech||'';o.innerHTML=`<div class="rdco"><b>🧭 ${esc(j.tech||'')}</b><p>${esc(j.why||'')}</p></div>`;if(j.q&&$('#rd_pq')&&!$('#rd_pq').value.trim())$('#rd_pq').value=j.q}catch(e){o.innerHTML='<small class="muted">تعذّر: '+esc(e.message||e)+'</small>'}},
+ rd_post:async()=>{const T=S.rdT,b=T&&rdB(T.bid),o=$('#rd_po');if(!b||!o)return;o.innerHTML='<small class="muted">يقرأ المعلم استرجاعك…</small>';try{const j=await rdCoach('post',b,{rc:($('#rd_rc').value||'').trim(),pq:T.pq||''});o.innerHTML=`<div class="rdco"><p>${esc(j.a||'')}</p>${j.rq?`<b>🧠 ${esc(j.rq)}</b>`:''}${j.lq?`<b>🔗 ${esc(j.lq)}</b>`:''}</div>`}catch(e){o.innerHTML='<small class="muted">تعذّر: '+esc(e.message||e)+'</small>'}},
+ rd_fincoach:async d=>{const b=rdB(d.id),o=$('#rd_fco');if(!b||!o)return;o.innerHTML='<small class="muted">يقرأ المعلم فوائدك…</small>';try{const j=await rdCoach('fin',b);o.innerHTML=`<div class="rdco">${(j.qs||[]).map(q=>`<b>❓ ${esc(q)}</b>`).join('')}${j.sum?`<small>خلاصة مقترحة من فوائدك</small><p>${esc(j.sum)}</p><button class="lnk" data-act="rd_usesum">ضعها في خانة الخلاصة</button>`:''}${j.next?`<small>بعده</small><p>${esc(Array.isArray(j.next)?j.next.join(' · '):j.next)}</p>`:''}</div>`;S.rdSum=j.sum||''}catch(e){o.innerHTML='<small class="muted">تعذّر: '+esc(e.message||e)+'</small>'}},
  rd_usesum:()=>{const t=$('#rd_f_sum');if(t&&S.rdSum)t.value=S.rdSum},
  rd_disc:d=>sheetRdDisc(d.id),
  rd_dsend:async d=>{const b=rdB(d.id),q=(($('#rd_dq')||{}).value||'').trim();if(!b||!q)return;const H=b.disc=b.disc||[];H.push({r:'u',t:q});const el=$('[data-act=rd_dsend]');if(el){el.disabled=true;el.textContent='يفكّر…'}
@@ -211,7 +211,7 @@ function rdHome(){const R=rdSt(),now=R.b.filter(b=>b.st==='now').sort((a,b)=>(Ma
  <button class="btn ${rdRunFor(b.id)?'s':''} rdhmb" data-act="rd_ses" data-id="${b.id}">${rdRunFor(b.id)?'⏱ <span data-rdclk>'+rdClk()+'</span>':'▶'}</button></div>`}
 {const _h=hbBody;hbBody=function(k){if(k==='rd')return rdHome();return _h.apply(this,arguments)}}
 /* لافتة في رفّ «الكتب والملخصات» */
-{const _s=shView;shView=function(l){const h=_s.apply(this,arguments);if(S.fieldF===LP_LIB&&S.nbF===LP_BKS){const R=rdSt();return `<button class="card rdban" data-act="rd_go2"><span>📖</span><span><b>قراءاتي</b><small>${R.b.filter(b=>b.st==='now').length} أقرؤها الآن · ${R.b.filter(b=>b.st==='done').length} منتهية · الجلسات والأهداف والكوتش</small></span>${ic('chev')}</button>`+h}return h}}
+{const _s=shView;shView=function(l){const h=_s.apply(this,arguments);if(S.fieldF===LP_LIB&&S.nbF===LP_BKS){const R=rdSt();return `<button class="card rdban" data-act="rd_go2"><span>📖</span><span><b>قراءاتي</b><small>${R.b.filter(b=>b.st==='now').length} أقرؤها الآن · ${R.b.filter(b=>b.st==='done').length} منتهية · الجلسات والأهداف والمعلم</small></span>${ic('chev')}</button>`+h}return h}}
 /* نطاق البطاقات لكتاب بعينه */
 {const _s=scopeSel;scopeSel=function(id,val){const h=_s.apply(this,arguments);if(val&&String(val).startsWith('tp:')&&!h.includes(`value="${esc(val)}"`)){const n=S.items.filter(i=>i.topic===val.slice(3)||String(i.topic||'').startsWith(val.slice(3)+' >')).length;return h.replace(/(<select[^>]*>)/,`$1<option value="${esc(val)}" selected>📘 ${esc(val.slice(3).split('>').pop().trim())} (${n})</option>`)}return h}}
 /* كوتش التأليف يرى القراءة التأليفية */

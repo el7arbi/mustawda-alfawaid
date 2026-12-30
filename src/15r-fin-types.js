@@ -1,6 +1,6 @@
 /* ——— «النوع»: قائمة فرعية لكل صنف (طلب يحيى 29 ديسمبر 2026: «وهكذا في باقي الأصناف») ———
    اختيارية، ويصح اختيار أكثر من نوع. تُحفظ في meta.ty=[الأنواع]. التعليم والاشتراكات لهما قائمتاهما. */
-const FIN_TY={'طعام ومطاعم':['مطعم','قهوة','توصيل','وجبة خفيفة'],
+const FIN_TY={'طعام ومطاعم':['غداء','عشاء','إفطار','وجبة خفيفة','مشروب ساخن','حلو'],
  'بقالة وسوبرماركت':['مقاضي البيت','خضار وفواكه','لحوم وأسماك','منظفات','مياه شرب'],
  'السيارة':['صيانة','غسيل','إطارات وزيت','تأمين','تجديد الملكية','مخالفة'],
  'وقود ومواصلات':['وقود','سالك أو درب','مواقف','أجرة'],
@@ -22,10 +22,12 @@ const FIN_TY={'طعام ومطاعم':['مطعم','قهوة','توصيل','وج�
  'صيانة وإصلاحات':['سباكة','كهرباء','تكييف','نجارة','دهان','أجهزة'],
  'أقساط وتمويل':['قسط السيارة','تمويل المنزل','قرض شخصي','بطاقة ائتمان','تقسيط مشتريات','دين لشخص'],
  'عمالة منزلية':['راتب','مكافأة','تذكرة سفر','إقامة وفحص','مكتب استقدام','مستلزمات']};
+/* أنواع سابقة (قبل 3.16): تبقى في الحركات المسجّلة بها، ولا تُعرض للجديد */
+const FIN_TY_OLD={'طعام ومطاعم':['مطعم','قهوة','توصيل']};
 const TY_ST={fa:[],tx:[]};
 const tyGet=eid=>{if(TY_ST[eid])return TY_ST[eid];const r=FBX.rows.find(x=>x.id===eid);return r?(r.ty=r.ty||[]):[]};
-const tyClean=(L,cat)=>{const O=FIN_TY[cat]||[],R=(L||[]).filter(t=>O.includes(t));return R.length?R:null};
-function tyBox(eid,cat){const O=FIN_TY[cat];if(!O)return '';const L=tyGet(eid);return `<div class="who tybox" data-eid="${eid}"><div class="whoh"><small>النوع <i>(اختياري)</i></small></div><div class="chips">${O.map(t=>`<button type="button" class="chip ${L.includes(t)?'on':''}" data-act="ty_tg" data-eid="${eid}" data-v="${esc(t)}" aria-pressed="${L.includes(t)}">${esc(t)}</button>`).join('')}</div></div>`}
+const tyClean=(L,cat)=>{const O=(FIN_TY[cat]||[]).concat(FIN_TY_OLD[cat]||[]),R=(L||[]).filter(t=>O.includes(t));return R.length?R:null};
+function tyBox(eid,cat){const O0=FIN_TY[cat];if(!O0)return '';const L=tyGet(eid),O=O0.concat((FIN_TY_OLD[cat]||[]).filter(t=>L.includes(t)));return `<div class="who tybox" data-eid="${eid}"><div class="whoh"><small>النوع <i>(اختياري)</i></small></div><div class="chips">${O.map(t=>`<button type="button" class="chip ${L.includes(t)?'on':''}" data-act="ty_tg" data-eid="${eid}" data-v="${esc(t)}" aria-pressed="${L.includes(t)}">${esc(t)}</button>`).join('')}</div></div>`}
 Object.assign(A,{ty_tg:(d,el)=>{const L=tyGet(d.eid),i=L.indexOf(d.v);if(i>=0)L.splice(i,1);else L.push(d.v);el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',i<0)}});
 {const _s=sheetFbx;sheetFbx=function(){const o=_s.apply(this,arguments);FBX.rows.forEach(r=>{if(r.dup)return;const w=document.querySelector(`#fbx_l .who[data-w="${r.id}"]`);if(w)w.insertAdjacentHTML('afterend',tyBox(r.id,r.cat))});return o}}
 {const _s=sheetFinAdd;sheetFinAdd=function(cat,kind){TY_ST.fa=[];const r=_s.apply(this,arguments);if(kind!=='in'){const b=$('#sheet .fasave');b&&b.insertAdjacentHTML('beforebegin',tyBox('fa',cat))}return r}}

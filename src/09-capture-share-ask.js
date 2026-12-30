@@ -119,7 +119,7 @@ function askMeta(){if(EMB_ON===null){embProbe().then(()=>{const m=$('#ask_meta')
  const P=askPool().length,miss=EMB?embMissing().length:P;
  return miss>60?`فهرس المعنى: ${P-miss} من ${P}${embBusy?' — يُبنى تلقائياً في الخلفية…':''}. <a data-act="emb_build" style="cursor:pointer;color:var(--primary)">${embBusy?'':'ابنِ الفهرس الآن'}</a> (مجاني ضمن حصة Voyage، ويُحفظ في هذا الجهاز)`:`البحث بالمعنى مُفعّل ✓ (${P-miss} فائدة مفهرسة)`}
 function sheetAsk(){embLoad().then(()=>{const m=$('#ask_meta');if(m)m.innerHTML=askMeta()});
- openSheet(`<div class="hd"><h2>💬 اسأل مكتبتك</h2><button class="ib" data-act="close">${ic('x')}</button></div>
+ openSheet(`<div class="hd"><h2>📚 أمين المكتبة الذكي</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <textarea id="ask_q" class="f" rows="3" style="width:100%" placeholder="مثال: ما الذي جمعته عن العناد عند الأطفال؟">${esc(S.askQ||'')}</textarea>
  <div class="two" style="margin-top:8px">${S.aiOn?`<button class="btn ai" data-act="ask_go">${ic('spark')} أجبني من فوائدي</button>`:''}<button class="btn s" data-act="ask_find">🔎 اعرض الفوائد فقط</button></div>
  <div id="ask_meta" class="muted" style="margin:8px 0;font-size:13px">${askMeta()}</div>

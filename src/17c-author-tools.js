@@ -2,7 +2,7 @@
    أ) مراجعة المسودة: تحسين «مراجعة المشرف» نفسها (مسودة من المشروع أو نص ملصق، وتركيز، ونوع النص)،
    ب) بناء المخطط: تحسين «الخطة والفهرس» نفسها (مقصد التأليف، والقارئ، والوعد، والفكرة المركزية)،
    ج) خطة الإنجاز بمواعيد (auplan)، د) جلسة «أنا عالق» (austuck).
-   أ وب أداة واحدة في الكوتش وفي صفحة المشروع، فلا تكرار. */
+   أ وب أداة واحدة في المعلم وفي صفحة المشروع، فلا تكرار. */
 const AU_PURP=['اختراع معدوم','جمع مفترق','تكميل ناقص','تفصيل مجمل','تهذيب مطوّل','ترتيب مخلّط','تعيين مبهم','تبيين خطأ'];
 const AU_KIND=['كتاب علمي','كتاب ثقافي للقارئ العام','بحث محكّم','رسالة جامعية','كتيب أو دليل عملي','سلسلة مقالات'];
 const auDt=d=>{try{return new Date(d+'T12:00').toLocaleDateString('ar-AE-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
@@ -62,11 +62,11 @@ function sheetAuTL(pr){if(!pr)return;const W=auW(),T=auTL(pr.k),td=ymd(Date.now(
   <button class="btn g w" style="margin-top:8px" data-act="auc_tlnew">🔄 أعد بناء الخطة</button>`);return}
  const P=auPace(),dl=T&&T.dl||ymd(Date.now()+90*DAY);
  openSheet(`<div class="hd"><h2>🗓 خطة الإنجاز</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <small class="muted">يقسّم الكوتش «${esc(pr.p)}» (المرحلة: ${AU_ST[st.stage]}${st.plan?'، وفيه '+(st.plan.chapters||[]).length+' فصول':''}) إلى محطات بمواعيد، على سرعتك الفعلية لا على الأمنية، مع هامش قبل الموعد.</small>
+ <small class="muted">يقسّم المعلم «${esc(pr.p)}» (المرحلة: ${AU_ST[st.stage]}${st.plan?'، وفيه '+(st.plan.chapters||[]).length+' فصول':''}) إلى محطات بمواعيد، على سرعتك الفعلية لا على الأمنية، مع هامش قبل الموعد.</small>
  <label class="l">موعد التسليم</label><input class="f" type="date" id="autl_d" dir="ltr" min="${td}" value="${esc(dl)}">
  <div class="row" style="gap:8px"><div style="flex:1"><label class="l">جلسات في الأسبوع</label><input class="f" type="number" id="autl_s" min="1" max="14" inputmode="numeric" value="${T&&T.spw||5}"></div><div style="flex:1"><label class="l">مدة الجلسة (دقائق)</label><input class="f" type="number" id="autl_m" min="10" max="240" inputmode="numeric" value="${T&&T.mins||W.mins}"></div></div>
  <label class="l">الحجم المتوقع بالكلمات (اختياري)</label><input class="f" type="number" id="autl_w" min="0" inputmode="numeric" placeholder="مثلاً 60000" value="${T&&T.total||''}">
- <label class="l">ملاحظة للكوتش (اختياري)</label><input class="f" id="autl_n" maxlength="300" placeholder="مثلاً: لقاء المشرف في فبراير" value="${esc(T&&T.note||'')}">
+ <label class="l">ملاحظة للمعلم (اختياري)</label><input class="f" id="autl_n" maxlength="300" placeholder="مثلاً: لقاء المشرف في فبراير" value="${esc(T&&T.note||'')}">
  <small class="muted">سرعتك في آخر أربعة أسابيع: <bdi dir="ltr">${P.w.toLocaleString('en-US')}</bdi> كلمة و${P.n} جلسة في الأسبوع.</small>
  <button class="btn ai w" style="width:100%;margin-top:12px" id="autl_go" data-act="auc_tlgo" ${S.auTLBusy?'disabled':''}>${S.auTLBusy?'يبني الخطة…':ic('spark')+' ابنِ الخطة'}</button>`)}
 async function auTLGo(){const pr=auCurPr();if(!pr)return;if(!S.aiOn){toast('فعّل الذكاء الاصطناعي من الإعدادات');return}if(S.auTLBusy)return;
@@ -80,7 +80,7 @@ async function auTLGo(){const pr=auCurPr();if(!pr)return;if(!S.aiOn){toast('فع
 /* د) أنا عالق */
 function sheetAuStk(){const pr=auCurPr();if(!pr)return;const K=S.auStk=S.auStk&&S.auStk.k===pr.k?S.auStk:{k:pr.k,msgs:[{r:'c',t:'يا يحيى، ما الذي يوقفك الآن؟ صِفه في جملة كما يخطر لك، ولو كان «لا أعرف من أين أبدأ».'}],step:''};
  openSheet(`<div class="hd"><h2>🆘 أنا عالق</h2><button class="ib" data-act="close">${ic('x')}</button></div>
- <small class="muted">حوار قصير مع الكوتش في «${esc(pr.p)}»: يشخّص سبب التعثّر، ثم يعطيك خطوة تبدأ الآن في عشر دقائق.</small>
+ <small class="muted">حوار قصير مع المعلم في «${esc(pr.p)}»: يشخّص سبب التعثّر، ثم يعطيك خطوة تبدأ الآن في عشر دقائق.</small>
  <div class="austk">${K.msgs.map(m=>`<div class="aum ${m.r}">${esc(m.t)}</div>`).join('')}${K.busy?'<div class="aum c">… يكتب</div>':''}</div>
  ${K.step?`<div class="austep"><b>خطوتك الآن (10 دقائق):</b><p>${esc(K.step)}</p><button class="btn w augo" data-act="auc_stkgo">✍️ ابدأ الآن 10 دقائق</button></div>`:''}
  <textarea class="f" id="austk_q" rows="2" maxlength="800" placeholder="اكتب هنا…"></textarea>
@@ -89,7 +89,7 @@ function sheetAuStk(){const pr=auCurPr();if(!pr)return;const K=S.auStk=S.auStk&&
 async function auStkSend(){const pr=auCurPr(),K=S.auStk;if(!pr||!K||K.busy)return;if(!S.aiOn){toast('فعّل الذكاء الاصطناعي من الإعدادات');return}const q=(($('#austk_q')||{}).value||'').trim();if(!q){toast('اكتب ما يوقفك');return}
  K.msgs.push({r:'u',t:q});K.busy=1;sheetAuStk();
  try{const st=auSt(pr.k),w0=auWk0(),j=await aiJ('austuck',{p:pr.p,stage:AU_ST[st.stage],chapters:(st.plan&&st.plan.chapters||[]).map(c=>c.t),week:auLogSum(w0,w0+7*DAY).w,msgs:K.msgs});K.msgs.push({r:'c',t:j.a||'…'});if(j.step)K.step=j.step}
- catch(e){K.msgs.push({r:'c',t:'تعذّر الوصول إلى الكوتش: '+(e.message||e)})}
+ catch(e){K.msgs.push({r:'c',t:'تعذّر الوصول إلى المعلم: '+(e.message||e)})}
  K.busy=0;if($('#sheet .austk'))sheetAuStk()}
 
 Object.assign(A,{

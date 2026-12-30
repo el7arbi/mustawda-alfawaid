@@ -31,7 +31,7 @@ finTools=function(){const T=finAccTot(),g=(t,L)=>`<div class="sec"><span>${t}</s
  return `<button type="button" class="card fnaccw" data-act="fn_sec" data-s="acc"><span class="fnai0">🏦</span><span class="fnat"><b>حساباتي</b><small>${T.n?T.n+' '+(T.n<=10&&T.n>=3?'حسابات وبطاقات':'حساباً وبطاقة'):'أضف حساباتك وبطاقاتك'}</small></span>${T.n?`<span class="fnab"><small>الأرصدة</small><b>${finFmt(T.has)}</b>${T.owe?`<small>المستحق ${finFmt(T.owe)}</small>`:''}</span>`:''}<i>›</i></button>
  ${g('📥 التسجيل',[['rc_pick','📷','صوّر إيصالاً','يقرأ المبلغ والمتجر'],['st_pick','📄','استورد كشفاً','PDF أو Excel أو صورة'],['fn_link','🔗','الربط الآلي','رسائل البنك والبريد']])}
  ${g('🗂 التنظيم',[['fn_rem','🔔','التذكيرات','التقويم والإشعارات'],['fn_mem','👨‍👩‍👧','الأفراد','الأسرة والعاملات'],['fn_cats','🏷','البنود','إضافة وإخفاء'],['fn_occm','📌','المصروفات العارضة','غير الدائمة وغير الرسمية']])}
- ${g('🧭 المعرفة والقرار',[['fn_adv','💬','المستشار','اسأل عن مالك'],['fn_zakat','🕌','الزكاة','حاسبة النصاب'],['fn_aecb','📈','تقريري الائتماني','الاتحاد للمعلومات الائتمانية']])}`};
+ ${g('🧭 المعرفة والقرار',[['fn_adv','💼','المستشار المالي الذكي','اسأل عن مالك'],['fn_zakat','🕌','الزكاة','حاسبة النصاب'],['fn_aecb','📈','تقريري الائتماني','الاتحاد للمعلومات الائتمانية']])}`};
 
 /* صفحة الحساب: كشوفه */
 {const _a=sheetFinAcc;sheetFinAcc=function(id,bank){_a(id,bank);if(!id)return;const a=finAcc(id);const b=document.querySelector('#sheet [data-act=acc_save]');if(!a||!b)return;

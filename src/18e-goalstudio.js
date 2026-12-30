@@ -164,7 +164,7 @@ function sheetGc(){const C=gcSess();if(!C)return;const K=GC_K[C.kind]||GC_K.buil
    <div class="row" style="gap:8px;margin-top:8px"><button class="btn" style="flex:1" data-act="gc_accept">✓ اعتمده</button><button class="btn g" style="flex:1" data-act="gc_toWiz">✏️ راجعه في المعالج</button></div></div>`;
   const V=C.res.vis;if(V)res=`<div class="card gcres"><b>📋 كما صاغها الكوتش</b>${V.vision?`<div class="kv"><span>الرؤية</span><span>${esc(V.vision)}</span></div>`:''}${V.mission?`<div class="kv"><span>الرسالة</span><span>${esc(V.mission)}</span></div>`:''}${(V.values||[]).map(x=>`<div class="kv"><span>${esc(x.v)}</span><span>${esc(x.b||'')}</span></div>`).join('')}${(V.roles||[]).length?`<div class="kv"><span>الأدوار</span><span>${V.roles.map(esc).join('، ')}</span></div>`:''}<button class="btn w" data-act="vs_acceptc">✓ اعتمدها في صفحة الرؤية</button></div>`;
   if(R&&R.length)res=`<div class="card gcres"><b>📋 خلاصة المتابعة</b>${R.map(r=>{const gg=grSt().goals.find(x=>x.id===r.id);return gg?`<div class="kv"><span>${esc(gg.t)}</span><span>${r.p}% · بذل ${r.best}/10${r.next?'<br>التالي: '+esc(r.next):''}</span></div>`:''}).join('')}<button class="btn w" data-act="gc_saverev">✓ احفظها في متابعة أهدافي</button></div>`}
- openSheet(`<div class="hd"><h2>🧑‍🏫 الكوتش · ${K[0]} ${K[1]}</h2><button class="ib" data-act="close">${ic('x')}</button></div>${gsGrowPills(C.stage||'G')}
+ openSheet(`<div class="hd"><h2>🌱 الكوتش الذكي · ${K[0]} ${K[1]}</h2><button class="ib" data-act="close">${ic('x')}</button></div>${gsGrowPills(C.stage||'G')}
  <div class="gcw" id="gc_w">${bub}${C.busy?'<div class="gcb c gcwait"><p>…</p></div>':''}</div>${res}${C.done&&typeof cmPendCard==='function'?cmPendCard():''}
  ${!C.done&&last&&!C.busy?`${(last.opts||[]).length&&!C.care?`<div class="gcopts">${last.opts.map((o,i)=>`<button type="button" class="chip" data-act="gc_opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`:''}
  <div class="gcin"><textarea id="gc_t" class="f" placeholder="اكتب جوابك…"></textarea><button class="btn" data-act="gc_send" aria-label="أرسل">${ic('chev')}</button></div>
@@ -177,7 +177,7 @@ function gcGoalApply(r){const G=grSt();let g=r.id?G.goals.find(x=>x.id===r.id):n
  else{g=Object.assign({id:uid(),st:'act',created:new Date().toISOString(),steps:[...new Set(steps)].map(t=>({t,done:false}))},f);G.goals.unshift(g)}return g}
 /* بطاقة الكوتش في لوحة النمو */
 {const _d=grDash;grDash=function(){const h=_d(),G=gsG(),A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop'),due=A1.filter(gsChkDue).length,C=G.coach,open=C&&!C.done&&C.msgs&&C.msgs.length&&Date.now()-(C.at||0)<3*DAY;
- const card=`<section class="card gsdash"><div class="grct"><b>🧑‍🏫 الكوتش</b><small class="muted">على نموذج GROW</small></div>
+ const card=`<section class="card gsdash"><div class="grct"><b>🌱 الكوتش الذكي</b><small class="muted">على نموذج GROW</small></div>
   ${open?`<button class="grrow" data-act="gc_resume"><span class="gri">💬</span><span class="grt"><b>أكمل جلستك: ${esc((GC_K[C.kind]||GC_K.build)[1])}</b><small>${C.msgs.filter(m=>m.r==='u').length} إجابة حتى الآن</small></span></button>`:''}
   <div class="gsdq"><button class="btn g" data-act="gc_start" data-k="build">🎯 هدف جديد</button><button class="btn g ${due?'gsdueb':''}" data-act="gc_start" data-k="review">📈 متابعة${due?' · '+due:''}</button><button class="btn g" data-act="gc_stuckpick">🧱 عالق</button></div></section>`;
  const i=h.indexOf('<!--grT-->');return i<0?h:h.slice(0,i)+card+h.slice(i)}}
