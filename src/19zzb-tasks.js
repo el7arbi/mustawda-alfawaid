@@ -4,7 +4,7 @@
    وar المجال، وsrc الأصل الذي أُنشئت منه {k النوع، id، n، t العنوان}.
    ربط المهمة بمشروع لا يدخل مادته (mat)، فلا يقرؤها الذكاء في الخطة ولا المسودة.
    وما يُدوَّن من مهمة قراءة يُربط بها في links، ومنه العدد الظاهر على المهمة. */
-const BOX_LIB='صندوق الأفكار',TK_AGES=['4-6','7-9','10-12','13 فأكثر'];
+const BOX_LIB='صندوق الأفكار';
 const isTk=i=>natOf(i)==='task',tkInBox=i=>i.field===BOX_LIB&&i.notebook===TASK_NB&&isTk(i);
 const tkAll=()=>S.items.filter(i=>isTk(i)&&!isVault(i)),tkOpenL=()=>tkAll().filter(i=>(i.task||{}).st!=='done');
 const tkPrjs=i=>((i.task||{}).prj||[]).filter(Boolean),tkPName=k=>String(k).split('|').slice(1).join('|')||String(k);
@@ -81,25 +81,24 @@ function tkOpenBtns(i){const r=tkRd(i)||{},b=r.b&&rdB(r.b),has=b&&(rdHasRaw()[b.
  if(r.u)L.push(lk(r.u,/shamela\.ws/.test(r.u)?'📖 افتح الموضع في الشاملة':'📖 افتح رابط القراءة',has?'g':''));
  else if(!has&&/^https?:/.test(src.pdf||''))L.push(lk(src.pdf,'📖 افتح ملف الكتاب',''));
  if(b&&!L.length)L.push(`<button type="button" class="btn g" data-act="rd_open" data-id="${esc(b.id)}">📗 صفحة الكتاب في «قراءاتي»</button>`);return L.join('')}
-function sheetTkRd(id,o){o=o||{};const i=S.items.find(x=>x.id===id);if(!i)return;const r=tkRd(i)||{},b=r.b&&rdB(r.b),D=tkDr()[id]||{},F=tkFw(i),pg=o.p||D.p||'',ag=D.a!=null?D.a:(F.length?(String(F[F.length-1].tags||'').match(/العمر:\s*([^،,]+)/)||[])[1]||'':''),ageOn=tkAgeOn(i)||!!D.a;
+function sheetTkRd(id,o){o=o||{};const i=S.items.find(x=>x.id===id);if(!i)return;const r=tkRd(i)||{},b=r.b&&rdB(r.b),D=tkDr()[id]||{},F=tkFw(i),pg=o.p||D.p||'',ag=ageOf(D.a!=null?D.a:F.length?F[F.length-1].tags:''),ageOn=tkAgeOn(i)||!!ag.length;
  const body=String(i.text||'').split(/\n\s*\*{0,2}صيغة تدوين/)[0].trim(),L=F.length?`<details class="card tkfw" ${o.saved?'open':''}><summary><b>💡 دوّنت ${tkFN(F.length)}</b></summary>${F.map(x=>`<button type="button" class="pdr" data-act="open" data-id="${esc(x.id)}"><i>${(x.ref||{}).page?esc(String(x.ref.page)):'•'}</i><span>${esc(x.title||autoTitle(x.text))}</span></button>`).join('')}</details>`:'';
  openSheet(`<div class="hd"><h2>📖 اقرأ ودوّن</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  <div class="card tkbk"><b>${esc(b?b.t:i.title||'')}</b><small>${esc([b&&b.aut,r.v?'ج'+r.v:'',tkRange(r)].filter(Boolean).join(' · '))}</small><div class="tkob">${tkOpenBtns(i)}</div>${body?`<details class="tkq"><summary>المطلوب وأسئلة القراءة</summary><div>${mdView(body,i.id)}</div></details>`:''}</div>
  ${o.saved?'<div class="tkok">✓ حُفظت الفائدة. اكتب التالية أو أغلق.</div>':''}
  <div class="card tkfm" data-id="${esc(id)}"><label class="l" for="tk_x" style="margin-top:0">النص</label><textarea id="tk_x" class="f" rows="4" placeholder="انقل النص كما هو من الكتاب">${esc(D.x||'')}</textarea>
- <div class="tkpp two2"><div><label class="l" for="tk_p">الصفحة</label><input id="tk_p" class="f" inputmode="numeric" value="${esc(pg)}" placeholder="${esc(r.p1?tkRange(r).replace('ص ',''):'')}"></div>${ageOn?`<div><label class="l" for="tk_a">العمر</label><input id="tk_a" class="f" value="${esc(ag)}" placeholder="مثل: 4-6"></div>`:''}</div>
- ${ageOn?`<div class="chips tkag">${TK_AGES.map(a=>`<button type="button" class="chip ${a===ag?'on':''}" data-act="tk_age" data-v="${a}">${a}</button>`).join('')}</div>`:''}
+ <div class="tkpp two2"><div><label class="l" for="tk_p">الصفحة</label><input id="tk_p" class="f" inputmode="numeric" value="${esc(pg)}" placeholder="${esc(r.p1?tkRange(r).replace('ص ',''):'')}"></div></div>
+ ${ageOn?ageBox('tk_a',ag):''}
  <label class="l" for="tk_c">تعليقك</label><textarea id="tk_c" class="f" rows="2" placeholder="ما فهمته، أو كيف تطبّقه (اختياري)">${esc(D.c||'')}</textarea>
  <small class="tkwr" id="tk_w" hidden></small><button type="button" class="btn w" data-act="tk_save" data-id="${esc(id)}">💾 احفظ الفائدة</button></div>
  ${L}${i.task.st==='done'?'<div class="tkok">✓ هذه المهمة منجزة</div>':`<button type="button" class="btn g w" data-act="tk_done" data-id="${esc(id)}">✓ أنجزت القراءة</button>`}`);
  $('#sheet').onchange=null;$('#sheet').scrollTop=0;const fm=$('#sheet .tkfm');fm.addEventListener('input',()=>tkKeep(i))}
 function tkKeep(i){const g=k=>($('#tk_'+k)||{}).value||'',v={x:g('x'),p:g('p'),c:g('c'),a:$('#tk_a')?g('a'):null},r=tkRd(i)||{},p=tkPg(v.p),w=$('#tk_w');tkDrSet(i.id,v.x.trim()||v.c.trim()?v:null);
- document.querySelectorAll('.tkag .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===String(v.a||'').trim()));
  if(w){const out=p&&r.p1&&!tkIn(r,p);w.hidden=!out;w.textContent=out?'هذه الصفحة خارج نطاق المهمة ('+tkRange(r)+')، ويمكنك الحفظ.':''}}
-function tkSave(id){const i=S.items.find(x=>x.id===id);if(!i)return;const x=($('#tk_x')||{}).value.trim(),p=arDig(($('#tk_p')||{}).value.trim()),c=($('#tk_c')||{}).value.trim(),a=(($('#tk_a')||{}).value||'').trim(),r=tkRd(i)||{},b=r.b&&rdB(r.b);
+function tkSave(id){const i=S.items.find(x=>x.id===id);if(!i)return;const x=($('#tk_x')||{}).value.trim(),p=arDig(($('#tk_p')||{}).value.trim()),c=($('#tk_c')||{}).value.trim(),ag=ageOf(($('#tk_a')||{}).value),r=tkRd(i)||{},b=r.b&&rdB(r.b);
  if(!x){toast('اكتب النص أولاً');$('#tk_x').focus();return}if(!p){toast('اكتب رقم الصفحة للتوثيق');$('#tk_p').focus();return}
  let ref={author:b?b.aut||'':'',title:b?b.t:'',page:p};if(r.v)ref.vol=String(r.v);if(b)try{ref=rdEdMerge(ref,b)||ref}catch(e){}
- if(b&&rdEnsureSub(b))prefsSave();const lg=b?refLegacy('كتاب',ref):{author:'',source:'',volume:'ص '+p},tg=String(i.tags||'').split(/[,،]/).map(t=>t.trim()).filter(t=>t&&t!=='قراءة');if(a)tg.push('العمر: '+a);
+ if(b&&rdEnsureSub(b))prefsSave();const lg=b?refLegacy('كتاب',ref):{author:'',source:'',volume:'ص '+p},tg=String(i.tags||'').split(/[,،]/).map(t=>t.trim()).filter(t=>t&&t!=='قراءة');ag.forEach(a=>tg.push('العمر: '+a));
  const n=fix(Object.assign({text:x+(c?'\n\n**تعليقي:** '+c:''),title:autoTitle(x),type:'كتاب',degree:'نص منقول',nat:'fw',tags:tg.join('، '),links:[id],ref:b?ref:null,src_state:'local'},lg,b?{field:LP_LIB,notebook:LP_BKS,topic:b.top||rdTop(b)}:{field:BOX_LIB,notebook:SORT_SH}));
  n.sources=[{id:uid(),at:Date.now(),kind:'book',title:lg.source||i.title||'',author:lg.author||'',work:lg.volume||'',url:r.u||'',origin:'user',status:'verified'}];
  S.items.push(n);i.links=[...new Set([...(i.links||[]),n.id])];if(i.task.st==='todo')i.task.st='doing';
@@ -110,7 +109,7 @@ Object.assign(A,{tk_go:()=>{closeSheet();navPush();A.tab({t:'tsk'});window.scrol
  tk_ara:()=>{if(tkArAdd(prompt('اسم المجال الجديد')||''))sheetTkAr()},tk_arn:d=>{const a=(PREFS.tkAr||[]).find(x=>x.k===d.k),n=a&&(prompt('اسم المجال',a.n)||'').trim();if(!n)return;a.n=n.slice(0,40);prefsSave();sheetTkAr();tkBehind()},
  tk_arx:d=>{const a=(PREFS.tkAr||[]).find(x=>x.k===d.k);if(!a||!confirm('حذف مجال «'+a.n+'»؟ تبقى مهامه بلا مجال.'))return;PREFS.tkAr=PREFS.tkAr.filter(x=>x!==a);tkAll().forEach(i=>{if((i.task||{}).ar===a.k)delete i.task.ar});prefsSave();save();sheetTkAr();tkBehind()},
  tk_addn:()=>tkAddNew(),tk_mk:d=>tkMake(d),tk_src:d=>tkGoSrc(d.id),tsk_new:()=>sheetTkNew({}),tk_all:d=>{S.tkAll=d.k;S.tkDn=1;render()},
- tk_rd:d=>sheetTkRd(d.id),tk_save:d=>tkSave(d.id),tk_age:d=>{const e=$('#tk_a');if(!e)return;e.value=e.value.trim()===d.v?'':d.v;e.dispatchEvent(new Event('input',{bubbles:true}))},
+ tk_rd:d=>sheetTkRd(d.id),tk_save:d=>tkSave(d.id),
  tk_done:d=>{const f=$('#tk_x');if(f&&f.value.trim()&&!confirm('لديك نص لم يُحفظ. هل تنهي المهمة؟ سيبقى النص هنا.'))return;closeSheet();A.tsk_st({id:d.id,k:'done',from:'list'})},
  tk_read:d=>{const i=S.items.find(x=>x.id===d.id),r=i&&tkRd(i);if(!r)return;closeSheet();A.rd_read({id:r.b,v:r.v});S.tkRd=i.id}});
 /* في القارئ: «فائدة من عندي» تفتح تدوين المهمة إن فُتح الكتاب منها */

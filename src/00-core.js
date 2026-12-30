@@ -481,6 +481,7 @@ function matches(i){
  if(S.fieldF&&i.field!==S.fieldF)return false;
  if(S.nbF&&i.notebook!==S.nbF)return false;
  if(S.stF&&stageOf(i)!==S.stF)return false;
+ if(S.ageF&&!ageHit(i,S.ageF))return false;
  if(S.subjF&&!subjOf(i).includes(S.subjF))return false;
  if(S.formF&&i.form!==S.formF)return false;
  if(S.topicF&&!(i.topic===S.topicF||i.topic.startsWith(S.topicF+' >')||i.topic.startsWith(S.topicF+'>')))return false;

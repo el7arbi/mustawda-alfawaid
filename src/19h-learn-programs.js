@@ -449,7 +449,7 @@ Object.assign(A,{
   if(!n){toast('لم يُحفظ شيء');return}save();S.lpX=null;toast('✓ حُفظت '+n+' فائدة مستقلة في أماكنها');sheetLpEp(d.id,d.n)}});
 /* ——— v2.50: مكتبة «أكاديمية التعلّم الذاتي» شجرةً قابلة للطي (طلب يحيى) ———
    الرفوف ثم المجلدات ثم مجلداتها الفرعية ثم البطاقات، وكلها مطوية في الأساس، ويُذكر ما فتحته أثناء الجلسة. */
-const lpTreeOn=()=>S.tab==='lib'&&S.fieldF===LP_LIB&&!S.q&&!S.inbox&&!S.sciShow&&!S.favV&&!S.topicF&&!S.formF&&!S.stF;
+const lpTreeOn=()=>S.tab==='lib'&&S.fieldF===LP_LIB&&!S.q&&!S.inbox&&!S.sciShow&&!S.favV&&!S.topicF&&!S.formF&&!S.stF&&!S.ageF;
 S.lpTO=S.lpTO||{};
 const lpArN=(n,a1,a2,a3,a4)=>n===1?'1 '+a1:n===2?a2:n<=10?n+' '+a3:n+' '+a4;
 function lpTreeNode(nb,path,name,items,depth){const k=nb+'|'+path,kids={},here=[];
