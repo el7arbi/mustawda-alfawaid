@@ -1055,6 +1055,37 @@ async function qcap(key, p) {
   return { status: 200, body: { items } };
 }
 
+// السكرتير الذكي في صفحة المهام (3.14): جملة من يحيى تصير مهمة أو أكثر بموعدها ومجالها وربطها. الربط بأرقام القوائم المرسلة وحدها، ولا يُحفظ شيء إلا بموافقته
+const TKSEC_SYS = `أنت سكرتير يحيى الحربي في صفحة «المهام» من تطبيقه «معين المعرفة». يكتب جملة أو سطراً كيفما اتفق، بالفصحى أو العامية، وعليك أن تفهم ما يريد إنجازه وترتبه مهمة، ليراجعها قبل الحفظ. لا تخاطبه، أعد JSON فقط.
+القواعد:
+- t: عنوان المهمة يبدأ بمصدر أو فعل واضح (3 إلى 10 كلمات)، مثل «الاتصال بالمشرف بشأن الباب الأول». لا تضع فيه الموعد.
+- d: تفاصيل ذكرها يحيى ولا يتسع لها العنوان، بكلماته. فإن عدّد خطوات فاكتب كل خطوة في سطر يبدأ بـ"- [ ] ". وإن لم يذكر شيئاً زائداً فاترك d فارغاً. لا تضف خطوة ولا معلومة لم يقلها.
+- when: من «الآن» وجدول الأيام المعطى، بصيغة YYYY-MM-DDTHH:MM إن ذكر ساعة، أو YYYY-MM-DD إن ذكر يوماً فقط، أو "" إن لم يذكر وقتاً. «بكرة» = الغد. «الصبح» دون ساعة = 09:00، «الظهر» = 13:00، «العصر» = 16:00، «المغرب» = 18:00، «الليل» = 21:00. «نهاية الأسبوع» = الجمعة. لا تجعل موعداً في الماضي.
+- cal: true إن طلب التذكير أو التنبيه أو الإضافة إلى التقويم وذكر وقتاً، وإلا false.
+- ar: مفتاح المجال الأنسب من قائمة المجالات، أو "" إن لم يتضح.
+- link: رمز واحد من قائمة الربط (مثل P3 أو B1 أو C2) إن كان كلامه يشير إليه بوضوح، بالاسم أو بما لا يحتمل غيره. إن شككت بين اثنين أو لم تجده فاترك link فارغاً واذكر ذلك في nt. لا تخترع رمزاً.
+- p1 وp2: صفحات القراءة إن ذكرها، وإلا 0. لا تخمّن صفحات من اسم الباب.
+- nt: ملاحظة قصيرة ليحيى إن بقي شيء غامض أو لم يوجد ما ذكره في القوائم، وإلا "".
+- افصل إلى أكثر من مهمة فقط إن كانت الأعمال مستقلة حقاً. لا تخترع مهمة.
+أعد: {"items":[{"t":"","d":"","when":"","cal":false,"ar":"","link":"","p1":0,"p2":0,"nt":""}]}`;
+async function tksec(key, p) {
+  const t = String(p.text || '').trim().slice(0, 3000);
+  if (t.length < 3) return { status: 400, body: { error: 'اكتب ما تريد إنجازه' } };
+  const S1 = (a, n) => (Array.isArray(a) ? a : []).slice(0, n).map(x => [String(x[0] || '').slice(0, 24), String(x[1] || '').replace(/\s+/g, ' ').slice(0, 120)]).filter(x => x[0] && x[1]);
+  const ars = S1(p.ars, 40), links = S1(p.links, 160);
+  const content = `الآن: ${String(p.now || '').slice(0, 60)}\nالأيام القادمة: ${String(p.days || '').slice(0, 500)}\n\nالمجالات (المفتاح = الاسم):\n${ars.map(x => x.join(' = ')).join('\n')}\n\nقائمة الربط (الرمز = الاسم):\n${links.map(x => x.join(' = ')).join('\n') || '(فارغة)'}\n\nما كتبه يحيى:\n«${t}»`;
+  const { text } = await claudeOnce(key, MAIN, TKSEC_SYS, content, 2000);
+  let j = null; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : null; } catch (e) { j = null; }
+  if (!j || !Array.isArray(j.items)) return { status: 502, body: { error: 'لم أفهم الرد، أعد المحاولة' } };
+  const A = new Set(ars.map(x => x[0])), L = new Set(links.map(x => x[0])), pg = v => { const n = Math.floor(+v || 0); return n > 0 && n < 20000 ? n : 0; };
+  const items = j.items.slice(0, 8).map(x => {
+    let p1 = pg(x.p1), p2 = pg(x.p2); if (!p1) p1 = p2; if (!p2) p2 = p1; if (p1 > p2) [p1, p2] = [p2, p1];
+    const when = /^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(String(x.when || '')) ? String(x.when) : '';
+    return { t: String(x.t || '').trim().slice(0, 140), d: String(x.d || '').trim().slice(0, 2000), when, cal: !!x.cal && !!when, ar: A.has(x.ar) ? x.ar : '', link: L.has(x.link) ? x.link : '', p1, p2, nt: String(x.nt || '').trim().slice(0, 200) };
+  }).filter(x => x.t);
+  return { status: 200, body: { items } };
+}
+
 /* ——— الكوتش الذكي في النمو الشخصي (v2.47): جلسات مبنية على نموذج GROW ——— */
 /* 2.56: مرجعية الخبرة المشتركة لكوتش النمو الشخصي والخطة الشخصية (طلب يحيى 25 ديسمبر 2026) */
 const GR_EXPERT = `خبرتك: أنت كوتش حياة ونمو شخصي معتمد بخبرة طويلة، تجمع علم النفس الإيجابي وعلم تغيير السلوك وأدبيات التدريب المهني، وتنطلق من قيم يحيى المسلم ومقاصده. تعمل بهذه الأصول ولا تستعرضها:
@@ -1623,6 +1654,7 @@ module.exports = async (req, res) => {
     if (mode === 'herecard') { const o = await herecard(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'shelftopics') { const o = await shelftopics(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'qcap') { const o = await qcap(key, payload); return res.status(o.status).json(o.body); }
+    if (mode === 'tksec') { const o = await tksec(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'greport') { const o = await greport(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'gstep') { const o = await gstep(key, payload); return res.status(o.status).json(o.body); }
     if (mode === 'gcoach') { const o = await gcoach(key, payload); return res.status(o.status).json(o.body); }

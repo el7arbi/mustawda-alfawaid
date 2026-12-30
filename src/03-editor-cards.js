@@ -222,7 +222,7 @@ function saveCapture(lab){
  // روابط ثنائية الاتجاه
  const me=editId||S.items[S.items.length-1].id;
  d.links.forEach(id=>{const o=S.items.find(i=>i.id===id);if(o&&!o.links.includes(me))o.links.push(me)});
- save();closeSheet();const nm=nat==='fw'?'الفائدة':NAT[nat][1];toast(editId?'حُدّثت '+nm:'حُفظت '+nm+' ✓');if(S.tab==='spr'){}else if(S.tab==='home'||S.tab==='lib'||S.tab==='inbox')render();else{S.tab='lib';render()}
+ save();closeSheet();const nm=nat==='fw'?'الفائدة':NAT[nat][1];toast(editId?'حُدّثت '+nm:'حُفظت '+nm+' ✓');if(S.tab==='spr'){}else if(nat==='task'||S.tab==='tsk'||S.tab==='home'||S.tab==='lib'||S.tab==='inbox')render();else{S.tab='lib';render()}
  const sv=S.items.find(x=>x.id===savedId);
  if(wantCal&&sv)tskCal(sv).then(()=>toast('أُضيفت إلى تقويمك ✓')).catch(e=>toast('تعذّر التقويم: '+e.message));
  if(lab&&sv){sheetItem(savedId);labQuick(savedId)}

@@ -219,9 +219,9 @@ function vAuth(){
 const auCur=()=>auProjects().find(x=>x.k===AU.k);
 const auIdea=pr=>auItems(pr).filter(i=>!/>/.test(i.topic||'')).map(itxt).join('\n\n').slice(0,6000);
 function auSave(pr,step,title,text){const it=fix({id:uid(),text,title,field:AUTH_LIB,notebook:pr.sh,topic:pr.p+' > '+AU_SUB[step],degree:'فكرة | خاطرة',type:'أخرى',stage:'raw'});S.items.push(it);save();return it}
-const auPool=()=>askPool().filter(i=>i.field!==AUTH_LIB);
+const auPool=()=>askPool().filter(i=>i.field!==AUTH_LIB&&natOf(i)!=='task');
 function auMat(pr){const st=auSt(pr.k);return (st.mat||[]).map(id=>S.items.find(i=>i.id===id)).filter(Boolean)}
-async function auRetrieve(q,n){const r=await retrieve(q,n+20);return r.L.filter(i=>i.field!==AUTH_LIB).slice(0,n)}
+async function auRetrieve(q,n){const r=await retrieve(q,n+20);return r.L.filter(i=>i.field!==AUTH_LIB&&natOf(i)!=='task').slice(0,n)}
 function numbered(L,each){return L.map((i,k)=>({n:k+1,i,t:itxt(i).slice(0,each||1100),c:srcLine(i)||''}))}
 function withNotes(text,ex){const used=new Set();const t=String(text).replace(/\[(\d{1,3})\]/g,(m,d)=>{const e=ex[+d-1];if(!e)return m;used.add(+d);return '⁽'+d+'⁾'});
  const notes=[...used].sort((a,b)=>a-b).map(n=>{const e=ex[n-1];return `(${n}) ${e.c||'فائدة من مكتبتي: '+(e.i.title||autoTitle(e.i.text))}`});return notes.length?t+'\n\n———\nالحواشي:\n'+notes.join('\n'):t}

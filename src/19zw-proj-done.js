@@ -1,7 +1,9 @@
 /* ——— منجزات المشاريع في «النمو الشخصي» (طلب يحيى 27 ديسمبر 2026، واختياره أ) ———
    المصدر: المهام المنجزة في «المهام» التي عليها وسم مشروع. أول وسم هو اسم المشروع. لا يكتب هذا الملف شيئاً في البيانات، ولا يدخل في نسبة اليوم. */
+/* المشروع المربوط بالمهمة مقدَّم (3.14)، ويبقى أول وسم للمهام القديمة */
+const pdPrj=i=>{const k=((i.task||{}).prj||[])[0];return k?String(k).split('|').slice(1).join('|'):''};
 const pdTag=i=>String(i.tags||'').split(/[,،]/)[0].replace(/^#/,'').trim();
-function pdList(){const M={};S.items.forEach(i=>{if(natOf(i)!=='task'||!i.task||i.task.st!=='done'||!i.task.doneAt||isVault(i))return;const t=pdTag(i);if(!t)return;(M[t]=M[t]||[]).push(i)});
+function pdList(){const M={};S.items.forEach(i=>{if(natOf(i)!=='task'||!i.task||i.task.st!=='done'||!i.task.doneAt||isVault(i))return;const t=pdPrj(i)||pdTag(i);if(!t)return;(M[t]=M[t]||[]).push(i)});
  return Object.entries(M).map(([n,L])=>({n,L:L.sort((a,b)=>b.task.doneAt-a.task.doneAt)})).sort((a,b)=>b.L[0].task.doneAt-a.L[0].task.doneAt)}
 const pdN=n=>lpCn(n,'منجز واحد','منجزان','منجزات','منجزاً');
 /* العنوان بلا اسم المشروع المكرر في أوله */
