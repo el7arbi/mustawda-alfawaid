@@ -2307,6 +2307,13 @@ html.wide .astt{top:68px;right:7px;left:7px;max-width:none;height:auto;min-heigh
 .elbh img.elbv{width:92px;aspect-ratio:16/9;object-fit:cover;background:#000}.elbmb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.elbmh{font-size:16px;margin:18px 0 4px}
 .elbq2{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);line-height:1.7}.elbqt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.elbqt small{color:var(--muted)}.elbq2>small{display:block;margin-top:6px}.elbq2.hi .elbqt b{color:color-mix(in srgb,var(--danger) 60%,var(--ink))}
 .ndr.bp0{border-top:0;padding-top:0}.bpd summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted)}.bpi{border-top:1px dashed var(--line);padding:8px 0;line-height:1.6;overflow-wrap:anywhere}.bpi b{font-weight:600}.bpi small{display:block;color:var(--muted)}
+/* التطبيق المثبَّت على الآيباد والآيفون (iOS 26 فأحدث): النظام يضع ضباباً متدرجاً على أعلى الشاشة، ولا يرفعه إلا إن وجد عنصراً ثابتاً معتماً بعرض الشاشة وارتفاعه فوق 10 بكسل عند حافتها العليا.
+   فالشريط العلوي هنا معتم بلا backdrop-filter، ومعه #sbb: شريط لا يُرى (background-clip:text) فوق كل النوافذ ليبقى الشرط قائماً، ومن لونه يأخذ النظام لون شريط الساعة. لا يُعاد الشفاف إلى الشريط العلوي هنا */
+#sbb{display:none}
+html.iosa{--sbc:var(--bg)}html.iosa[data-skin=cosmos]{--sbc:#0B0F22}html.iosa[data-skin=cosmos][data-tod=day]{--sbc:#EEF4FF}html.iosa[data-skin=cosmos][data-tod=dusk]{--sbc:#26243D}html.iosa[data-skin=ink]{--sbc:#EFE5CC}html.iosa[data-skin=ed]{--sbc:#fff}html.iosa[data-skin=ed][data-edn]{--sbc:#171717}
+html.iosa[data-skin] #top.top,html.iosa #top.top{background:var(--sbc);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.iosa #sbb{display:block;position:fixed;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top));z-index:2147483000;background-color:var(--sbc);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.iosa.rdon{--sbc:var(--surface)}html.iosa:has(#lock.on){--sbc:#0E1238}
 /* 3.07 المخطط التوضيحي في الفائدة */
 .fig{margin:12px 0 14px;padding:14px 12px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--primary) 6%,var(--surface));color:var(--ink);font-size:14.5px;line-height:1.65;--fa:var(--primary);--fb:var(--accent)}
 .fig figcaption{margin-top:10px;padding-top:9px;border-top:1px dashed color-mix(in srgb,var(--ink) 20%,transparent);font-size:13px;color:var(--muted);text-align:center}
@@ -2400,7 +2407,7 @@ html[data-skin=ed] :is(.acdo,.acde,.acdidea,.acdan,.acdx,.acdme,.acdd){border-ra
 </head>
 <body>
 <div id="wm" aria-hidden="true"></div>
-<div id="top" class="top"></div>
+<div id="sbb" aria-hidden="true"></div><div id="top" class="top"></div>
 <div class="wrap" id="app"></div>
 <div class="tabs"><div class="in" id="tabs"></div></div>
 <div class="ov" id="ov"></div>

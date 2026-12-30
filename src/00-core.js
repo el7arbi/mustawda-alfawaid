@@ -235,7 +235,7 @@ let _pt=null,IDB_OK=false;
 function persistLocal(arr){const a=(arr||S.items).filter(i=>!isVault(i));clearTimeout(_pt);_pt=setTimeout(async()=>{try{await IDBK.set(KEY,JSON.parse(JSON.stringify(a)));IDB_OK=true;try{localStorage.removeItem(KEY)}catch(e){}}catch(e){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(x){}}},350)}
 async function loadIDB(){try{const d=await IDBK.get(KEY);if(Array.isArray(d)&&d.length){IDB_OK=true;const all=d.map(fix);VAULT.items=VAULT.items.concat(all.filter(isVault));S.items=all.filter(i=>!isVault(i))}else if(S.items.length)persistLocal()}catch(e){}}
 loadLocal();
-document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';if(localStorage.getItem('edDark')==='1')document.documentElement.dataset.edn='1';
+/* مثبَّت على شاشة الآيفون أو الآيباد: انظر #sbb في head.html */if(navigator.standalone===true)document.documentElement.classList.add('iosa');document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';if(localStorage.getItem('edDark')==='1')document.documentElement.dataset.edn='1';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
 document.documentElement.dataset.theme=S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'');
 /* ---------- time-of-day looks for cosmos: day / dusk / night ---------- */

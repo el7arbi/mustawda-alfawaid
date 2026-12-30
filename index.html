@@ -2307,6 +2307,13 @@ html.wide .astt{top:68px;right:7px;left:7px;max-width:none;height:auto;min-heigh
 .elbh img.elbv{width:92px;aspect-ratio:16/9;object-fit:cover;background:#000}.elbmb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.elbmh{font-size:16px;margin:18px 0 4px}
 .elbq2{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);line-height:1.7}.elbqt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.elbqt small{color:var(--muted)}.elbq2>small{display:block;margin-top:6px}.elbq2.hi .elbqt b{color:color-mix(in srgb,var(--danger) 60%,var(--ink))}
 .ndr.bp0{border-top:0;padding-top:0}.bpd summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted)}.bpi{border-top:1px dashed var(--line);padding:8px 0;line-height:1.6;overflow-wrap:anywhere}.bpi b{font-weight:600}.bpi small{display:block;color:var(--muted)}
+/* التطبيق المثبَّت على الآيباد والآيفون (iOS 26 فأحدث): النظام يضع ضباباً متدرجاً على أعلى الشاشة، ولا يرفعه إلا إن وجد عنصراً ثابتاً معتماً بعرض الشاشة وارتفاعه فوق 10 بكسل عند حافتها العليا.
+   فالشريط العلوي هنا معتم بلا backdrop-filter، ومعه #sbb: شريط لا يُرى (background-clip:text) فوق كل النوافذ ليبقى الشرط قائماً، ومن لونه يأخذ النظام لون شريط الساعة. لا يُعاد الشفاف إلى الشريط العلوي هنا */
+#sbb{display:none}
+html.iosa{--sbc:var(--bg)}html.iosa[data-skin=cosmos]{--sbc:#0B0F22}html.iosa[data-skin=cosmos][data-tod=day]{--sbc:#EEF4FF}html.iosa[data-skin=cosmos][data-tod=dusk]{--sbc:#26243D}html.iosa[data-skin=ink]{--sbc:#EFE5CC}html.iosa[data-skin=ed]{--sbc:#fff}html.iosa[data-skin=ed][data-edn]{--sbc:#171717}
+html.iosa[data-skin] #top.top,html.iosa #top.top{background:var(--sbc);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.iosa #sbb{display:block;position:fixed;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top));z-index:2147483000;background-color:var(--sbc);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.iosa.rdon{--sbc:var(--surface)}html.iosa:has(#lock.on){--sbc:#0E1238}
 /* 3.07 المخطط التوضيحي في الفائدة */
 .fig{margin:12px 0 14px;padding:14px 12px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--primary) 6%,var(--surface));color:var(--ink);font-size:14.5px;line-height:1.65;--fa:var(--primary);--fb:var(--accent)}
 .fig figcaption{margin-top:10px;padding-top:9px;border-top:1px dashed color-mix(in srgb,var(--ink) 20%,transparent);font-size:13px;color:var(--muted);text-align:center}
@@ -2400,7 +2407,7 @@ html[data-skin=ed] :is(.acdo,.acde,.acdidea,.acdan,.acdx,.acdme,.acdd){border-ra
 </head>
 <body>
 <div id="wm" aria-hidden="true"></div>
-<div id="top" class="top"></div>
+<div id="sbb" aria-hidden="true"></div><div id="top" class="top"></div>
 <div class="wrap" id="app"></div>
 <div class="tabs"><div class="in" id="tabs"></div></div>
 <div class="ov" id="ov"></div>
@@ -2647,7 +2654,7 @@ let _pt=null,IDB_OK=false;
 function persistLocal(arr){const a=(arr||S.items).filter(i=>!isVault(i));clearTimeout(_pt);_pt=setTimeout(async()=>{try{await IDBK.set(KEY,JSON.parse(JSON.stringify(a)));IDB_OK=true;try{localStorage.removeItem(KEY)}catch(e){}}catch(e){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(x){}}},350)}
 async function loadIDB(){try{const d=await IDBK.get(KEY);if(Array.isArray(d)&&d.length){IDB_OK=true;const all=d.map(fix);VAULT.items=VAULT.items.concat(all.filter(isVault));S.items=all.filter(i=>!isVault(i))}else if(S.items.length)persistLocal()}catch(e){}}
 loadLocal();
-document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';if(localStorage.getItem('edDark')==='1')document.documentElement.dataset.edn='1';
+/* مثبَّت على شاشة الآيفون أو الآيباد: انظر #sbb في head.html */if(navigator.standalone===true)document.documentElement.classList.add('iosa');document.documentElement.dataset.skin=localStorage.getItem('skin')||'cosmos';if(localStorage.getItem('edDark')==='1')document.documentElement.dataset.edn='1';
 document.documentElement.dataset.pal=localStorage.getItem('pal')||'indigo';
 document.documentElement.dataset.theme=S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'');
 /* ---------- time-of-day looks for cosmos: day / dusk / night ---------- */
@@ -5094,8 +5101,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.18';
+const APP_VER='3.19';
 const CHLOG=[
+['3.19','30 ديسمبر 2026','الشريط العلوي صار واضحاً على الآيباد',['كان نظام الآيباد يضع ضباباً على أعلى التطبيق، فيُخفي وضوح الشعار والأزرار. صار الشريط العلوي معتماً في التطبيق المثبَّت على الآيباد والآيفون، في التصاميم كلها.']],
 ['3.18','30 ديسمبر 2026','دوراتك من درايف داخل التطبيق، ومنها مقاطع MKV',['«📁 من درايف» في برامجي التعليمية: اختر مجلد دورة، فتصير مقاطعه المرئية والصوتية حلقات مرتبة. والمجلد الذي فيه عدة دورات تُضاف دوراته كلها مرة واحدة.','المقطع يعمل داخل الحلقة ويُستأنف من موضعه، ومعه السرعة وزرّا الرجوع والتقدّم. وحفظ نقطة لا يقطعه. والملف يبقى مكانه في درايف.','مقاطع MKV: إن لم يقرأها جهازك بدّل التطبيق غلافها أثناء المشاهدة، بلا تحويل مسبق. وإن تعذّر ذلك ظهر السبب ومعه زر يفتحها في درايف.','فرز الوارد في «مكتبتي الإلكترونية» صار يشمل المقاطع: تكتب عنوان المقطع وتختار قسمه، ثم تعتمد نقله.','«مكتبتي الإلكترونية» تعرض المساحة المتبقية في حسابك.']],
 ['3.17','30 ديسمبر 2026','رمز جديد للذكاء ولسند: النجوم اللامعة',['النجوم اللامعة صارت رمز سند، ورمز الذكاء في كل أزرار التطبيق، بدل البوصلة والعصا السحرية. وبقيت العصا أيقونة الاستوديو.']],
 ['3.16','30 ديسمبر 2026','«سند» يتابع أقسامك، ومعه مساعد ذكي في كل قسم',['«سند» في الصفحة الرئيسية: يجمع أهم ما يحتاج انتباهك من الأقسام كلها، ويعرض حال كل قسم، ويحوّل طلبك إلى المساعد المناسب. ورقمه على الزر عدد العاجل.','يتابع سند كل ما تطلبه من المساعدين، مباشرة أو عن طريقه، ويعرض حال كل طلب. وإن طلبت من مساعد ما ليس من قسمه أوصله إلى سند، فيرسله إلى المختص أو يجيبك بنفسه.','إشعار صباحي واحد من سند بما عليك في يومك. تغيّر وقته أو توقفه من بطاقته.','في بقية الصفحات زر «✨» فوق الشريط السفلي، يحمل اسم مساعد القسم المفتوح: المستشار المالي الذكي، والمعلم الذكي للقراءة والتعلّم والتأليف، والمصمم الذكي للاستوديو والنشر، والسكرتير الذكي، وأمين المكتبة، والمرشد الجامعي، والكوتش، والدليل في الروحانية.','يعرف بيانات قسمه وحده، ويجيبك كتابةً، ويقترح أداة تفتحها بلمسة. ولا ينفّذ شيئاً بنفسه. وتنتقل بين المساعدين من أعلى النافذة.','المستشار المالي لا يعمل إلا بعد فتح القفل، ومحادثته لا تُحفظ. والرفوف الخاصة واليوميات لا يراها أي مساعد.','الأدوات الذكية السابقة باقية في أماكنها بالأسماء الجديدة: «كوتش القراءة» و«كوتش التأليف» صارا «المعلم الذكي».','إضافة برنامج تعليمي: الاسم أولاً، وسؤال المنتج قبل الحفظ، ويمكن اختيار أكثر من تخصص للبرنامج، والأساسي منها فيه مجلده.','إصلاح: نقاط الياء كانت تُقص في حقول الكتابة.','أنواع الطعام في المصروفات: غداء، وعشاء، وإفطار، ووجبة خفيفة، ومشروب ساخن، وحلو. وما سجّلته من قبل يبقى بنوعه.']],
