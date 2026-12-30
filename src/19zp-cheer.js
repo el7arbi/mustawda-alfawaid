@@ -48,8 +48,11 @@ chAfter('ph_actdone',(d,el)=>!!(((phdOf(uniSelP()).meets.find(y=>y.id===d.m)||{}
 /* انتهاء المراجعة والبطاقات والاختبار: تُحسب مرة كل نصف دقيقة، لأن الصفحة قد تُرسم أكثر من مرة */
 {let t0=0;const _m=markStudyDay;markStudyDay=function(){const r=_m.apply(this,arguments);if(Date.now()-t0>30e3){t0=Date.now();setTimeout(()=>cheer('learn'),500)}return r}}
 /* الإعدادات */
-/* 3.21 (ملاحظة يحيى): كانت بنداً مستقلاً، فصارت في أول «الإشعارات»، لأنها رسالة تظهر في كل الأقسام لا في النمو وحده */
-{const x=SET_SECS.find(x=>x[0]==='ntf');if(x){x[2]='الإشعارات والتشجيع';const o=x[3];x[3]=()=>o()+' · التشجيع '+(chOn()?'يظهر':'متوقف')}}
+/* 3.21 (ملاحظة يحيى): كانت بنداً مستقلاً، فصارت في «الإشعارات»، وفيها قسمان يُطويان: التحفيز، وإشعارات التطبيق */
+{const x=SET_SECS.find(x=>x[0]==='ntf');if(x){const o=x[3];x[3]=()=>o()+' · التحفيز '+(chOn()?'يظهر':'متوقف')}}
+const ntFold=()=>{try{return JSON.parse(localStorage.getItem('ntFold')||'{}')||{}}catch(e){return {}}};
+const ntSec=(k,t,h)=>`<details class="ntsec" data-k="${k}" ${ntFold()[k]?'':'open'}><summary>${t}</summary>${h}</details>`;
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('ntsec'))return;const F=ntFold();if(d.open)delete F[d.dataset.k];else F[d.dataset.k]=1;try{localStorage.setItem('ntFold',JSON.stringify(F))}catch(x){}},true);
 const chCard=()=>`<div class="card" id="ch_card"><b>🌿 عبارات التشجيع</b><div class="muted" style="font-size:14px;line-height:1.8;margin:4px 0 10px">عبارة ونصيحة قصيرة داخل التطبيق كلما أتممت عملاً في أي قسم، ومصدرها تحتها إن كانت من دراسة أو حديث.</div><div class="chips"><button type="button" class="chip ${chOn()?'on':''}" data-act="ch_set" data-v="1">تظهر</button><button type="button" class="chip ${chOn()?'':'on'}" data-act="ch_set" data-v="0">متوقفة</button>${chOn()?'<button type="button" class="lnk" data-act="ch_try">أرني مثالاً</button>':''}</div></div>`;
-{const _b=setSecBody;setSecBody=function(k){const r=_b.apply(this,arguments);return k==='ntf'?chCard()+'<div class="sec"><span>🔔 إشعارات الهاتف</span></div>'+r:r}}
+{const _b=setSecBody;setSecBody=function(k){const r=_b.apply(this,arguments);return k==='ntf'?ntSec('ch','🌿 التحفيز',chCard())+ntSec('ap','🔔 إشعارات التطبيق',r):r}}
 Object.assign(A,{ch_set:async d=>{PREFS.cheerOff=d.v==='1'?0:1;await prefsSave();const c=$('#ch_card');if(c)c.outerHTML=chCard()},ch_try:()=>{const K=Object.keys(CHX);cheer(K[Math.floor(Math.random()*K.length)])}});
