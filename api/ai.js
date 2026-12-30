@@ -639,7 +639,34 @@ const FINX_SYS = `أنت مستخرج حركات مالية دقيق. تقرأ �
 - card4: آخر أربعة أرقام للبطاقة أو الحساب إن ظهرت فقط، ولا تنقل أي رقم كامل لحساب أو بطاقة.
 - unclear: true إذا لم يتضح من الحركة لمن دُفع المبلغ أو لماذا (رمز مرجعي فقط، تحويل بلا اسم، اسم تاجر غير مفهوم، خصم مباشر مجهول).
 - إن غاب التاريخ فاستعمل تاريخ اليوم المعطى. لا تخترع حركة غير موجودة.`;
+// 3.21: صورة دخل إضافي (حوالة، أو إيصال إيداع، أو شيك باسمه)
+const FINC_SYS = `تقرأ صورة تثبت مالاً يدخل على رجل يعيش في الإمارات: طلب حوالة هو المستفيد منه، أو إشعار إيداع، أو تحويل وارد، أو شيك باسمه، أو إيصال مكافأة. استخرج منها الدخل فقط، ولا تخترع شيئاً ليس فيها.
+- amount المبلغ بالأرقام، وراجعه بالمكتوب بالحروف. cur العملة كما في الصورة بلا تحويل (AED أو USD أو غيرهما).
+- date تاريخ العملية المكتوب في الصورة، وترتيب التاريخ في الإمارات يوم ثم شهر ثم سنة. وإن لم يظهر فاتركه فارغاً.
+- payer مصدر المال: اسم المحوِّل أو الجهة، مختصراً. وإن كان الحساب المحوِّل حساب تركة أو ورثة (Inheritance أو Estate) فاكتب «تركة» ثم الاسم بالعربية كما يُنطق.
+- cat واحد من القائمة المعطاة حرفياً: التركة والميراث → ورث، والمكافأة والحافز → مكافأة، والمحاضرة أو التدريب أو الاستشارة → عمل إضافي، والهدية → هدية، وإلا فـ«دخل إضافي».
+- bank رمز البنك الذي يدخل فيه المال (بنك المستفيد لا بنك المحوِّل) من هذه الرموز: enbd, fab, adcb, adib, dib, ei, mashreq, rak, cbd, hilal, sib, ajman, nbf, uab, wio, liv, ruya, hsbc, sc, citi. وإلا فارغ.
+- l4 آخر 4 أرقام فقط من حساب المستفيد أو آيبانه. لا تُعد رقم حساب أو آيبان أو هوية كاملاً أبداً، ولا رقم حساب المحوِّل.
+- st: req إن كانت الصورة طلب تحويل أو شيكاً لم يُصرف بعد، وdone إن أثبتت أن المبلغ وصل.
+- fee: true إن ظهر أن الرسوم على المستفيد (Beneficiary أو BEN).
+- dir: out إن كانت الصورة لمبلغ دفعه هو (شراء أو سداد)، وإلا in.
+- note كلمة أو كلمتان إن كان في الصورة غرض واضح مفيد، وإلا فارغ. لا تنقل رموز البنك الإدارية.
+أجب بـ JSON فقط:
+{"items":[{"amount":0,"cur":"AED","date":"YYYY-MM-DD أو فارغ","payer":"","cat":"","bank":"","l4":"","st":"req","fee":false,"dir":"in","note":""}]}`;
+async function finInc(key, p) {
+  const img = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
+  if (!img || img.length > 6000000) return { status: 400, body: { error: 'الصورة كبيرة أو فارغة' } };
+  const cats = (Array.isArray(p.cats) ? p.cats : []).slice(0, 12).map(c => String(c).slice(0, 40));
+  const content = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } }, { type: 'text', text: 'اليوم: ' + String(p.today || '').slice(0, 10) + '\nالبنود: ' + cats.join('، ') + '\nاستخرج الدخل من الصورة.' }];
+  const { text } = await claudeOnce(key, MAIN, FINC_SYS, content, 1500);
+  let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { return { status: 502, body: { error: 'أعد التصوير بإضاءة أوضح' } }; }
+  // لا يخرج رقم طويل في نص حر، ولو أخطأ النموذج
+  const cl = (s, n) => String(s || '').replace(/[A-Z]{0,2}[\d\u0660-\u0669][\d\u0660-\u0669\s-]{7,}/g, '').trim().slice(0, n);
+  const items = (Array.isArray(j.items) ? j.items : []).map(x => ({ amount: Math.abs(+String(x.amount || 0).replace(/,/g, '') || 0), cur: String(x.cur || 'AED').slice(0, 5), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : '', payer: cl(x.payer, 80), cat: cats.includes(x.cat) ? x.cat : 'دخل إضافي', bank: String(x.bank || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 10), l4: String(x.l4 || '').replace(/\D/g, '').slice(-4), st: x.st === 'done' ? 'done' : x.st === 'req' ? 'req' : '', fee: !!x.fee, dir: x.dir === 'out' ? 'out' : 'in', note: cl(x.note, 60) })).filter(x => x.amount > 0).slice(0, 6);
+  return { status: 200, body: { items } };
+}
 async function finx(key, p) {
+  if (p.kind === 'income') return finInc(key, p);
   const cats = (Array.isArray(p.cats) ? p.cats : []).slice(0, 45).join('، ');
   const today = String(p.today || new Date().toISOString().slice(0, 10)).slice(0, 10);
   const head = `اليوم: ${today}\nالبنود المتاحة للمصروف: ${cats}\nبنود الدخل: راتب، دخل إضافي، أخرى\nالنوع: ${p.kind === 'receipt' ? 'صورة إيصال (غالباً حركة واحدة)' : p.kind === 'stmt' ? 'كشف حساب (حركات كثيرة)' : 'رسائل بنكية'}`;

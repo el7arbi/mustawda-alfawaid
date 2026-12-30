@@ -2682,8 +2682,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.20';
+const APP_VER='3.21';
 const CHLOG=[
+['3.21','30 ديسمبر 2026','صورة للدخل الإضافي، ولكل صفحة مساعدها',['«＋ دخل إضافي» يقبل الصورة: صوّر الحوالة أو إيصال الإيداع أو الشيك، فيُملأ المبلغ والمصدر والتاريخ والحساب، ثم تراجعها وتسجّل. ولا تُحفظ الصورة.','نافذة المساعد تعرض مساعد القسم المفتوح وحده: المستشار المالي في المالية، والمعلم في التعلّم، وهكذا.','أسماء المساعدين جميعاً في نافذة «سند» في الرئيسية. ومن انتقل منها إلى مساعد وجد في أعلى نافذته «↩ ارجع إلى سند».','«عبارات التشجيع» صارت في الإعدادات ← «الإشعارات والتشجيع»، بدل بند مستقل.']],
 ['3.20','30 ديسمبر 2026','المبلغ بعملته، والإضافة في صفحة واحدة، وملفات الدورة',['«أضف مصروفات» صفحة واحدة: تكتب وتضيف الصورة في المكان نفسه، والبنود تحتهما لمن أراد الاختيار. والتزام جديد كذلك: اكتبه أو صوّره في النموذج نفسه.','المبلغ بعملته: «9.99 دولار» يُحسب 36.69 درهم ويبقى أصله ظاهراً، من الكتابة أو الصورة أو سعر الاشتراك الذي تختاره. وبجانب كل مبلغ زر «د.إ ⇄ $». والالتزامات بالدولار صارت تدخل في مجاميعك.','بطاقة «📚 ملفات الدورة»: ما في مجلد الدورة من PDF وWord وعروض يُجمع وحده عند الاستيراد، مرتباً بوحداته. والدورات التي أضفتها من قبل تُجمع ملفاتها بضغطة.','ما كان في مجلد آخر تضيفه من «＋ أضف»: ملفاً ملفاً، أو المجلد كله. ويعمل ذلك مع أي برنامج تعليمي، لا دورات درايف وحدها.','اقرأ الملف داخل التطبيق ويحفظ موضعك. PDF بصفحاته كما هي، وWord وبوربوينت نصهما، والأصل بصوره يُفتح في درايف.','حدّد نصاً في الملف واحفظه فائدةً، فيُكتب مصدرها وحده: الدورة، واسم الملف، ورقم الصفحة أو الشريحة.','«✨ لخّصه» لأي ملف، ويُحفظ ملخصه في مواد البرنامج ومجلده بالمكتبة.','في الحلقة تظهر ملفات وحدتها، فتقرأ الورقة والمقطع يعمل.','المكتبة الإلكترونية تفهم التقسيم الجديد في درايف: مجلد للكتب ومجلد للدورات والوسائط بالأقسام نفسها.']],
 ['3.19','30 ديسمبر 2026','الشريط العلوي صار واضحاً على الآيباد',['كان نظام الآيباد يضع ضباباً على أعلى التطبيق، فيُخفي وضوح الشعار والأزرار. صار الشريط العلوي معتماً في التطبيق المثبَّت على الآيباد والآيفون، في التصاميم كلها.']],
 ['3.18','30 ديسمبر 2026','دوراتك من درايف داخل التطبيق، ومنها مقاطع MKV',['«📁 من درايف» في برامجي التعليمية: اختر مجلد دورة، فتصير مقاطعه المرئية والصوتية حلقات مرتبة. والمجلد الذي فيه عدة دورات تُضاف دوراته كلها مرة واحدة.','المقطع يعمل داخل الحلقة ويُستأنف من موضعه، ومعه السرعة وزرّا الرجوع والتقدّم. وحفظ نقطة لا يقطعه. والملف يبقى مكانه في درايف.','مقاطع MKV: إن لم يقرأها جهازك بدّل التطبيق غلافها أثناء المشاهدة، بلا تحويل مسبق. وإن تعذّر ذلك ظهر السبب ومعه زر يفتحها في درايف.','فرز الوارد في «مكتبتي الإلكترونية» صار يشمل المقاطع: تكتب عنوان المقطع وتختار قسمه، ثم تعتمد نقله.','«مكتبتي الإلكترونية» تعرض المساحة المتبقية في حسابك.']],
@@ -8583,6 +8584,36 @@ async function obPhoto(f){const T=obTyped();FIN.obx=null;FIN.obForm=T;await finO
 Object.assign(A,{ob_cam:()=>{if(!S.aiOn){toast('قراءة الصورة تحتاج تفعيل الذكاء من الإعدادات');return}const f=$('#ob_f1');if(f)f.click()}});
 /* ما سُجّل قبل 3.20 بسعر الدولار نفسه على أنه درهم: يُصحَّح مرة واحدة إن كان مربوطاً باشتراك مسعّر بالدولار */
 {const _l=finAfterLoad;finAfterLoad=function(){try{if(finSet().cur==='AED')FIN.tx.forEach(x=>{const s=x.meta&&x.meta.subs;if(x.kind!=='out'||x.cur==='USD'||!s||s.length!==1||!s[0].ob||x.meta.fx||x.meta.split||!(x.created<1798761600000))return;const o=FIN.ob.find(y=>y.id===s[0].ob);if(o&&o.cur==='USD'&&Math.abs(o.amount-x.amount)<.011){x.cur='USD';finPut('fin_tx',x)}})}catch(e){}return _l.apply(this,arguments)}}
+/* ——— 3.21: صورة للدخل الإضافي (طلب يحيى 30 ديسمبر 2026) ———
+   يصوّر الحوالة أو الإيصال أو الشيك الذي باسمه، فتُملأ حقول النموذج المفتوح نفسه، وما كتبه بيده لا يُمس. لا تُحفظ الصورة، ولا يُقرأ من رقم الحساب إلا آخر أربعة. */
+const XIN_BK=s=>{s=String(s||'').toLowerCase();if(!s)return '';const b=FIN_BANKS.find(b=>b[0]!=='other'&&b[0]!=='cash'&&(s===b[0]||s.includes(b[1].toLowerCase())||(b[4]&&s===b[4].toLowerCase())));return b?b[0]:''};
+/* الحساب: بآخر أربعة أرقام، وإلا فبالبنك إن كان له فيه حساب واحد. وإن تعددت حساباته فيه اختير الجاري مع التنبيه */
+function xinAcc(it){const m=it.l4&&finAccMatch(it.l4);if(m)return {a:m,sure:1};const k=XIN_BK(it.bank),L=k?finPayAccs().filter(a=>a.b===k&&!finOwe(a)):[];return {a:L.find(a=>a.t==='cur')||L[0]||null,sure:0,n:L.length}}
+const xinSay=(h,c)=>{const s=$('#xin_h');if(s){s.innerHTML=h;s.className='xinh '+(c||'muted')}};
+const XIN_H=()=>S.aiOn?'صوّر الحوالة أو الإيصال أو الشيك فتُملأ الحقول. ولا تُحفظ الصورة.':'قراءة الصورة تحتاج تفعيل الذكاء من الإعدادات.';
+async function xinPhoto(f){const ad=FIN.add,b=document.querySelector('#sheet [data-act=xin_cam]');if(!ad)return;if(b)b.disabled=true;xinSay('<span class="elbsp"></span> يقرأ الصورة…');const live=()=>FIN.add===ad&&!!$('#fa_a');
+ try{const img=await imgToJpeg(f),r=await aiJ('finx',{kind:'income',img,cats:FIN_IN.map(c=>c[0]).filter(c=>c!=='راتب'),today:finToday()}),it=(r.items||[])[0];if(!live())return;
+  if(!it){xinSay('لم أجد مبلغاً واضحاً. أعد التصوير بإضاءة أوضح، أو اكتب المبلغ.','neg');return}
+  if(it.dir==='out'){xinSay('يبدو أن هذا مبلغ خرج منك، ومكانه «أضف مصروفات». لم أملأ شيئاً.','neg');return}
+  const W=[],P=ad.ph||{},em=(e,k)=>!e.value.trim()||e.value===P[k],a=$('#fa_a'),n=$('#fa_n'),d=$('#fa_dt'),c=curN(it.cur);
+  if(em(a,'a')){a.value='';if(c==='AED'||c==='USD'){a.value=it.amount;CU.fa=c==='USD'?'USD':'';cuDraw('fa')}else W.push('المبلغ في الصورة <bdi dir="ltr">'+it.amount+' '+esc(c)+'</bdi>، فاكتبه بالدرهم كما وصلك.')}
+  if(!ad.catT){const cb=[...document.querySelectorAll('#sheet .fqin [data-c]')].find(x=>x.dataset.c===it.cat);if(cb)cb.click();ad.catT=0}
+  if(n&&em(n,'n'))n.value=[it.payer,it.note].filter(Boolean).join(' · ').slice(0,120);
+  if(d&&em(d,'d')&&!ad.day&&it.date&&it.date!==finToday()){d.value=it.date;d.dispatchEvent(new Event('change'))}
+  ad.ph={a:a.value,n:n?n.value:'',d:d?d.value:''};
+  const m=xinAcc(it);if(m.a&&!ad.accT){A.fa_set({k:'acc',v:m.a.id});ad.accT=0}
+  if(it.l4&&!m.sure)W.push('رقم الحساب في الصورة ينتهي بـ <bdi dir="ltr">'+esc(it.l4)+'</bdi>، وليس بين حساباتك المسجّلة. راجع «إلى».');
+  if(it.st==='req')W.push('هذه صورة طلب تحويل. سجّله حين يصلك المبلغ.');
+  if(it.fee)W.push('الرسوم على المستفيد، فقد يصلك أقل بقليل.');
+  if(it.date&&finIsDup({kind:'in',amount:finAed(it.amount,c==='USD'?'USD':''),date:it.date}))W.push('يبدو أنه مسجّل من قبل.');
+  if((r.items||[]).length>1)W.push('في الصورة أكثر من مبلغ، وهذا أولها.');
+  xinSay('✓ قُرئت الصورة'+(d&&d.value?'، وتاريخها '+esc(finDay(new Date(d.value+'T12:00').getTime())):'')+'. راجع الحقول ثم سجّل.'+W.map(w=>'<span class="xw">⚠️ '+w+'</span>').join(''),'ok')}
+ catch(e){if(live())xinSay('تعذّرت قراءة الصورة: '+esc(e.message||String(e)),'neg')}
+ finally{if(b)b.disabled=false}}
+{const _x=sheetFinXin;sheetFinXin=function(){_x.apply(this,arguments);const h=$('#sheet .hd');if(!h||!FIN.add)return;h.insertAdjacentHTML('afterend',`<div class="obph"><button type="button" class="btn g" data-act="xin_cam">📷 صورة</button><small class="xinh muted" id="xin_h">${XIN_H()}</small></div><input type="file" id="xin_f" accept="image/*" hidden>`);
+ const f=$('#xin_f');f.onchange=()=>{const x=(f.files||[])[0];f.value='';if(x)xinPhoto(x)};
+ const q=$('#sheet .fqin');q&&q.addEventListener('click',e=>{if(e.target.closest('[data-c]')&&FIN.add)FIN.add.catT=1});const p=$('#fa_pp_acc');p&&p.addEventListener('click',e=>{if(e.target.closest('[data-act=fa_set]')&&FIN.add)FIN.add.accT=1})}}
+Object.assign(A,{xin_cam:()=>{if(!S.aiOn){toast('قراءة الصورة تحتاج تفعيل الذكاء من الإعدادات');return}const f=$('#xin_f');if(f)f.click()}});
 /* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
 let LED=null,LEDLP=null;
 function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}
@@ -13551,12 +13582,13 @@ const HLP={
    ['التأكيد','لكل أمر بطاقة تراجعها وتعدّلها، ثم «نفّذ» أو «نفّذ الكل».']],
   warn:['الالتزام المالي يحتاج فتح قفل المالية.','التواريخ مثل «بكرة العصر» و«الأحد الجاي» تُحسب من وقت الكتابة، فراجعها قبل التنفيذ.'],
   hidden:['المواعيد والتذكيرات تذهب إلى تقويمك بتنبيه.','ما تشاركه من تطبيق آخر عبر «مشاركة مع معين المعرفة» يظهر هنا لتفهمه بضغطة.']},
- fin:{v:5,sec:'المالية',t:'الإدارة المالية',
+ fin:{v:6,sec:'المالية',t:'الإدارة المالية',
   steps:[
    ['أضف مصروفات','من بطاقة دورة الراتب صفحة واحدة: اكتب المصروفات، أو أضف «📷 صورة» (فواتير أو لقطات إشعارات البنك)، أو افتح البنود واختر، ثم راجع القائمة واحفظها.'],
    ['العملة','اكتب «9.99 دولار» فيحسبها التطبيق بالدرهم. ولكل مبلغ زر «د.إ ⇄ $» بجانبه. والاشتراك المسجّل يأتي بسعره وعملته حين تختاره.'],
    ['لمن المصروف؟','اختر البند أولاً، فتظهر تحته قائمته: البيوت للصيانة والكهرباء، والأفراد للملابس والهدايا، والعاملون للعمالة المنزلية. و«كلا البيتين» يقسم المبلغ نصفين، ولك تعديل الحصتين.'],
    ['الراتب','«🔋 نزل الراتب» يبدأ الدورة، ثم «✋ دفعات الراتب» تعرض ما تدفعه بنفسك، وأمام كل بند «✓ دفعت».'],
+   ['دخل إضافي','«＋ دخل إضافي» للورث والمكافأة ونحوهما: اكتب المبلغ، أو «📷 صورة» للحوالة أو الإيصال أو الشيك فتُملأ الحقول وتراجعها. ولا يدخل في حسبة دورة الراتب.'],
    ['الالتزامات','في «الالتزامات» ترى المستحق، وتضغط «✓ سدّدت» لما دفعته، فينتقل إلى «✅ المسدّدة» ولا يعود إلا مع دورة الراتب التي يحين فيها موعده. وإن أخطأت فاضغط «↶» هناك.'],
    ['البريد المالي','رسائل البنوك تُقرأ وحدها كل ساعة. والمعروف منها يُحفظ، والباقي يأتيك في المراجعة.']],
   warn:['المالية مقفلة بالرمز، ولا تُرسل بياناتها إلى الذكاء في النصائح.','وجود الشيك عندك دليل على أن قسطه مدفوع.'],
@@ -14418,9 +14450,11 @@ chAfter('ph_actdone',(d,el)=>!!(((phdOf(uniSelP()).meets.find(y=>y.id===d.m)||{}
 /* انتهاء المراجعة والبطاقات والاختبار: تُحسب مرة كل نصف دقيقة، لأن الصفحة قد تُرسم أكثر من مرة */
 {let t0=0;const _m=markStudyDay;markStudyDay=function(){const r=_m.apply(this,arguments);if(Date.now()-t0>30e3){t0=Date.now();setTimeout(()=>cheer('learn'),500)}return r}}
 /* الإعدادات */
-{const i=SET_SECS.findIndex(x=>x[0]==='ntf');SET_SECS.splice(i<0?SET_SECS.length:i+1,0,['chset','🌿','عبارات التشجيع',()=>chOn()?'تظهر عند إتمام الأعمال':'متوقفة','sys'])}
-{const _b=setSecBody;setSecBody=function(k){if(k!=='chset')return _b.apply(this,arguments);return `<div class="card"><b>🌿 عبارات التشجيع</b><div class="muted" style="font-size:14px;line-height:1.8;margin:4px 0 10px">عبارة قصيرة ونصيحة تعينك على الاستمرار، كلما أتممت عملاً في أي قسم. وما كان من النصائح مبنياً على دراسة أو حديث كُتب مصدره تحته.</div><div class="chips"><button type="button" class="chip ${chOn()?'on':''}" data-act="ch_set" data-v="1">تظهر</button><button type="button" class="chip ${chOn()?'':'on'}" data-act="ch_set" data-v="0">متوقفة</button></div>${chOn()?'<button type="button" class="btn g" style="margin-top:10px" data-act="ch_try">أرني مثالاً</button>':''}</div>`}}
-Object.assign(A,{ch_set:async d=>{PREFS.cheerOff=d.v==='1'?0:1;await prefsSave();setRefresh('chset')},ch_try:()=>{const K=Object.keys(CHX);cheer(K[Math.floor(Math.random()*K.length)])}});
+/* 3.21 (ملاحظة يحيى): كانت بنداً مستقلاً، فصارت في أول «الإشعارات»، لأنها رسالة تظهر في كل الأقسام لا في النمو وحده */
+{const x=SET_SECS.find(x=>x[0]==='ntf');if(x){x[2]='الإشعارات والتشجيع';const o=x[3];x[3]=()=>o()+' · التشجيع '+(chOn()?'يظهر':'متوقف')}}
+const chCard=()=>`<div class="card" id="ch_card"><b>🌿 عبارات التشجيع</b><div class="muted" style="font-size:14px;line-height:1.8;margin:4px 0 10px">عبارة ونصيحة قصيرة داخل التطبيق كلما أتممت عملاً في أي قسم، ومصدرها تحتها إن كانت من دراسة أو حديث.</div><div class="chips"><button type="button" class="chip ${chOn()?'on':''}" data-act="ch_set" data-v="1">تظهر</button><button type="button" class="chip ${chOn()?'':'on'}" data-act="ch_set" data-v="0">متوقفة</button>${chOn()?'<button type="button" class="lnk" data-act="ch_try">أرني مثالاً</button>':''}</div></div>`;
+{const _b=setSecBody;setSecBody=function(k){const r=_b.apply(this,arguments);return k==='ntf'?chCard()+'<div class="sec"><span>🔔 إشعارات الهاتف</span></div>'+r:r}}
+Object.assign(A,{ch_set:async d=>{PREFS.cheerOff=d.v==='1'?0:1;await prefsSave();const c=$('#ch_card');if(c)c.outerHTML=chCard()},ch_try:()=>{const K=Object.keys(CHX);cheer(K[Math.floor(Math.random()*K.length)])}});
 /* ——— كتاب على جهاز آخر (سؤال يحيى، 28 ديسمبر 2026) ———
    ملف PDF يُحفظ على كل جهاز وحده. فإن لم يكن للكتاب ملف على هذا الجهاز ولا ربط بدرايف، يقترح التطبيق ملفه من درايف كله بعنوانه، ومعه بحث في درايف كله. */
 const BKF={sug:[],q:'',busy:0};
@@ -15367,9 +15401,10 @@ function astMsg(k,m,i){if(m.r!=='a')return `${m.fr&&AST[m.fr]?`<small class="ast
 function astList(k){const C=astL(k);if(k==='fin'&&!(VAULT.open&&FIN.loaded))return `<div class="card astlk"><b>🔒 المالية مقفلة</b><small>يفتحها رمزك، ولا يرى المستشار شيئاً قبل ذلك.</small><button type="button" class="btn w" data-act="ast_fin">افتح المالية</button></div>`;
  return (C.length?C.map((m,i)=>astMsg(k,m,i)).join(''):k==='snd'?'':`<div class="asth"><span>${AST[k].e}</span><p>${esc(AST[k].d)}</p></div>`)+(ASTS.busy[k]?`<div class="fcm a wait"><span class="elbsp"></span>${k==='lib'?'يبحث في فوائدك…':k==='fin'?'يقرأ أرقامك…':'يفكّر…'}</div>`:'')}
 function astPaint(k){const w=$('#ast_l');if(!w||ASTS.k!==k||!$('#sheet').classList.contains('on'))return false;w.innerHTML=astList(k);const s=$('#ast_sg');if(s)s.hidden=!!astL(k).length;const b=$('#ast_go'),t=$('#ast_q');if(b)b.disabled=!!ASTS.busy[k];if(t&&t.value!==(ASTS.draft[k]||''))t.value=ASTS.draft[k]||'';const n=$('#ast_new');if(n)n.hidden=!astL(k).length;const u=w.querySelectorAll('.fcm.u'),l=u[u.length-1];if(l)l.scrollIntoView({block:'start',behavior:'smooth'});return true}
-function sheetAst(k){k=AST[k]?k:astKey();ASTS.k=k;astRSeen(k);const X=AST[k],lk=k==='fin'&&!(VAULT.open&&FIN.loaded);
+/* 3.21 (ملاحظة يحيى 30 ديسمبر): لكل صفحة مساعد قسمها وحده. شريط المساعدين في سند فقط، ومن انتقل منه أو من رد عند غيره يجد رابط الرجوع */
+function sheetAst(k,bk){k=AST[k]?k:astKey();if(bk!==undefined)ASTS.bk=AST[bk]&&bk!==k?bk:'';else if(ASTS.k!==k||!$('#ast_l')||!$('#sheet').classList.contains('on'))ASTS.bk='';ASTS.k=k;astRSeen(k);const X=AST[k],lk=k==='fin'&&!(VAULT.open&&FIN.loaded);
  openSheet(`<div class="hd"><h2>${X.e} ${esc(X.n)}</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
- <div class="scroll astw" role="tablist" aria-label="المساعدون">${AST_ORD.map(a=>`<button type="button" role="tab" aria-selected="${a===k}" class="chip ${a===k?'on':''}" data-act="ast_sw" data-k="${a}">${AST[a].e} ${esc(AST[a].s)}</button>`).join('')}</div>
+ ${k==='snd'?`<div class="scroll astw" role="tablist" aria-label="المساعدون">${AST_ORD.map(a=>`<button type="button" role="tab" aria-selected="${a===k}" class="chip ${a===k?'on':''}" data-act="ast_sw" data-k="${a}">${AST[a].e} ${esc(AST[a].s)}</button>`).join('')}</div>`:ASTS.bk?`<button type="button" class="lnk sndbk" data-act="ast_bk">↩ ارجع إلى ${esc(AST[ASTS.bk].n)}</button>`:''}
  ${S.aiOn?'':'<p class="spnote">الذكاء متوقف. فعّله من الإعدادات ليعمل المساعد، والأدوات أدناه تعمل بدونه.</p>'}
  ${k==='snd'?`<div id="snd_top" ${astL(k).length?'hidden':''}>${sndTop()}</div>${astL(k).length?'<button type="button" class="lnk sndbk" data-act="snd_top">↑ ما يحتاج انتباهك</button>':''}`:''}<div class="fnchat astl" id="ast_l">${astList(k)}</div>
  ${lk?'':`<div class="chips astq" id="ast_sg" ${astL(k).length?'hidden':''}>${X.q.map(q=>`<button type="button" class="chip" data-act="ast_ex" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
@@ -15384,7 +15419,7 @@ async function astStt(blob,type,dur){const k=ASTS.k,h=t=>{const e=$('#ast_h');if
  catch(e){h('');toast('تعذّر التفريغ: '+(e.message||e))}finally{try{await sb.storage.from('media').remove([path])}catch(x){}}}
 const astRun=(t,q)=>{closeSheet();setTimeout(()=>{try{t[4](q)}catch(e){toast('تعذّر فتح الأداة: '+(e.message||e))}},260)};
 Object.assign(A,{
- ast_open:d=>sheetAst((d&&d.k)||astKey()),ast_sw:d=>sheetAst(d.k),
+ ast_open:d=>sheetAst((d&&d.k)||astKey(),''),ast_sw:d=>sheetAst(d.k,d.k===ASTS.bk?'':ASTS.k),ast_bk:()=>sheetAst(ASTS.bk||astKey(),''),
  ast_send:()=>{const e=$('#ast_q');if(!e)return;const q=e.value.trim();if(q.length<2){e.focus();return}astSend(ASTS.k,q)},
  ast_ex:d=>{const e=$('#ast_q');if(/سأكتبها لك|اشرح لي مفهوماً/.test(d.q)&&e){ASTS.draft[ASTS.k]=e.value=/اشرح/.test(d.q)?'اشرح لي مفهوم ':'حسّن نص هذه البطاقة: ';e.focus();return}astSend(ASTS.k,d.q)},
  ast_re:d=>{const C=astL(ASTS.k),m=C[+d.i];if(!m||!m.er||ASTS.busy[ASTS.k])return;C.splice(+d.i-1,2);const e=AST_R.find(r=>r.id===m.rid);if(e){e.st='run';e.t=Date.now()}astSend(ASTS.k,m.q,e)},
@@ -15403,7 +15438,7 @@ function astTab(){const t=document.querySelector('.tabs');if(!t)return;let b=t.q
 A.fn_adv=()=>{if(!S.aiOn){toast('المستشار المالي الذكي يحتاج تفعيل الذكاء');return}sheetAst('fin')};
 A.adv_month=()=>{if(!S.aiOn)return;sheetAst('fin');const q='راجع لي '+finMoName(FIN.mo)+': أين ذهب المال مقارنة بالشهر السابق، وما ثلاث خطوات عملية للتوفير؟';astSend('fin',q)};
 /* ——— طريقة الاستخدام ——— */
-HLP.ast={v:1,sec:'التنظيم',t:'المساعدون الأذكياء',steps:[['افتحه من أي صفحة','الزر «✨» فوق الشريط السفلي يحمل اسم مساعد القسم المفتوح: المستشار المالي في المالية، والمعلم في القراءة والتعلّم والتأليف، والمصمم في الاستوديو والنشر، وهكذا.'],['اسأله أو كلّفه','اكتب أو «سجّل»، أو المس سؤالاً جاهزاً. ويعرف بيانات قسمه، فلا تحتاج إلى شرحها.'],['نفّذ من الرد','يقترح تحت رده أداة تفتحها بلمسة، مثل «أضف مهمة» أو «منشورات الأسبوع». ولا ينفّذ شيئاً بنفسه.'],['لكلٍّ عمله','إن طلبت من مساعد ما ليس من قسمه أوصله إلى «سند»، فيتأكد منه ويرسله إلى المختص، أو يجيبك بنفسه إن لم يكن له مختص. ويظهر لك الحال تحت الرد.'],['انتقل بينهم','الأسماء في أعلى النافذة تنقلك إلى أي مساعد دون مغادرة صفحتك.']],
+HLP.ast={v:2,sec:'التنظيم',t:'المساعدون الأذكياء',steps:[['افتحه من أي صفحة','الزر «✨» فوق الشريط السفلي يحمل اسم مساعد القسم المفتوح: المستشار المالي في المالية، والمعلم في القراءة والتعلّم والتأليف، والمصمم في الاستوديو والنشر، وهكذا.'],['اسأله أو كلّفه','اكتب أو «سجّل»، أو المس سؤالاً جاهزاً. ويعرف بيانات قسمه، فلا تحتاج إلى شرحها.'],['نفّذ من الرد','يقترح تحت رده أداة تفتحها بلمسة، مثل «أضف مهمة» أو «منشورات الأسبوع». ولا ينفّذ شيئاً بنفسه.'],['لكلٍّ عمله','إن طلبت من مساعد ما ليس من قسمه أوصله إلى «سند»، فيتأكد منه ويرسله إلى المختص، أو يجيبك بنفسه إن لم يكن له مختص. ويظهر لك الحال تحت الرد.'],['انتقل بينهم من «سند»','كل صفحة تفتح مساعد قسمها وحده. وإن أردت غيره فافتح «سند» من الرئيسية، ففي أعلى نافذته أسماء المساعدين جميعاً، ومنه ترجع بضغطة.']],
  warn:['كل مساعد يرى بيانات قسمه وحده. المالية لا يراها غير مستشارها وبعد فتح القفل. والرفوف الخاصة واليوميات خارجهم جميعاً.','الدليل الذكي في الروحانية لا يفتي، وينقل من نصوص التطبيق بمصادرها.','المعلم يبحث في الويب حين تطلب مصدراً. وما قاله من معرفته العامة يحتاج إلى توثيق قبل أن تنقله.'],
  hidden:['الأرقام في الرد تفتح الفائدة التي بُني عليها.','المحادثات محفوظة على هذا الجهاز وحده، إلا المالية والكوتش فلا تُحفظان. و«↺ محادثة جديدة» تمحوها.','«الأدوات» الذكية القديمة باقية في أماكنها بالأسماء نفسها.']};
 HLP_ORDER.push('ast');{const _s=sheetAst;sheetAst=function(){const r=_s.apply(this,arguments);try{hlpInSheet(ASTS.k==='snd'?'snd':'ast')}catch(e){}return r}}
