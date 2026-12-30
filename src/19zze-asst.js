@@ -41,7 +41,7 @@ function astRSeen(k){let c=0;AST_R.forEach(r=>{if(r.k===k&&r.st==='ok'&&!r.seen)
 /* المسار (طلب يحيى 30 ديسمبر): المساعد لا يجيب عمّا ليس من عمله، بل يوصله إلى سند، فيتأكد سند ويرسله إلى المختص، أو يجيب بنفسه إن لم يكن له مختص */
 const AST_JOB={tsk:'المهام والمواعيد وترتيب اليوم',learn:'القراءة والتعلّم والتأليف',studio:'المنشورات والتصميم',lib:'ما جمعه في مكتبة فوائده',fin:'المال والمصروف والالتزامات',uni:'الجامعة والمشرف',grow:'الأهداف والعادات',spr:'الأذكار والقربات'};
 const astTo=(k,by)=>q=>{q=String(q||'').trim();sheetAst(k);if(!q)return;if(k==='fin'&&!(VAULT.open&&FIN.loaded)){ASTS.draft.fin=q;return}ASTS.by=by||'';astSend(k,q);ASTS.by=''};
-const astTools=k=>k==='snd'?AST.snd.t:AST[k].t.concat([['to_snd','🧭','أرسله إلى سند','ما ليس من عمل هذا القسم. q: الطلب كاملاً',q=>{sheetAst('snd');astHand(k,{},q,AST_MEM.includes(k)?null:AST_R.filter(r=>r.k===k&&r.go==='to_snd').pop())}]]);
+const astTools=k=>k==='snd'?AST.snd.t:AST[k].t.concat([['to_snd','✨','أرسله إلى سند','ما ليس من عمل هذا القسم. q: الطلب كاملاً',q=>{sheetAst('snd');astHand(k,{},q,AST_MEM.includes(k)?null:AST_R.filter(r=>r.k===k&&r.go==='to_snd').pop())}]]);
 /* ——— أدوات تحتاج نصاً ——— */
 function astTask(q){q=String(q||'').trim();if(q)tksKeep(q);A.tab({t:'tsk'});window.scrollTo(0,0);setTimeout(()=>{const e=$('#tk_sx');if(e&&q)tksGo();else if(e)e.focus()},450)}
 function astUni(q,th){const L=uniProgs(),p=L.find(x=>!!x.thesis===!!th)||uniSelP()||L[0];if(!p){toast('أضف برنامجك الدراسي أولاً');return}q=String(q||'').trim();if(q)uaAsk(p,q);else{A.tab({t:'uni'});setTimeout(()=>{const e=$('#ua_q');if(e){e.focus();e.scrollIntoView({block:'center'})}},400)}}

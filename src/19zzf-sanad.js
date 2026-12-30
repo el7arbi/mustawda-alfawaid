@@ -4,7 +4,7 @@
    الخصوصية: لا يرى من المالية إلا العدد (وهو نفسه في الوارد)، ولا يرى اليوميات والرفوف الخاصة. */
 const SND_BY={st:'uni',lib:'lib',me:'tsk',fin:'fin',grow:'grow',lp:'learn',au:'learn'};
 const sndGo=k=>astTo(k,'snd');
-AST.snd={e:'🧭',n:'سند',s:'سند',d:'المسؤول عن المساعدين جميعاً: يتابع أقسامك، ويعرض عليك المهم، ويحوّل طلبك إلى صاحبه.',ph:'اطلب من سند، وهو يحوّله إلى المساعد المناسب…',q:['أعطني موجز يومي','بماذا أبدأ الآن؟','ما الذي أهملته هذا الأسبوع؟'],
+AST.snd={e:'✨',n:'سند',s:'سند',d:'المسؤول عن المساعدين جميعاً: يتابع أقسامك، ويعرض عليك المهم، ويحوّل طلبك إلى صاحبه.',ph:'اطلب من سند، وهو يحوّله إلى المساعد المناسب…',q:['أعطني موجز يومي','بماذا أبدأ الآن؟','ما الذي أهملته هذا الأسبوع؟'],
  t:Object.entries(AST_JOB).map(([k,w])=>[k,AST[k].e,AST[k].n,w+'. q: طلب يحيى كاملاً كما يفهمه هذا المساعد وحده',sndGo(k)]).concat([['task','✅','أضف مهمة','يحوّل جملة إلى مهمة. q: الجملة كاملة بموعدها',q=>astTask(q)]])};
 AST_ORD.unshift('snd');
 {const _k=astKey;astKey=()=>S.tab==='home'?'snd':_k()}
@@ -74,7 +74,7 @@ function sndPush(out,now){const C=sndCfg();if(!C.on||sndCare())return;const [h,m
   astTry(()=>{const u=allTasks().filter(x=>tkOpen(x.t)&&tkDue(x.t)>=d0&&tkDue(x.t)<d1).length,s=sessionsOn(d0).length;if(u)P.push(u+' من الواجبات والاختبارات');if(s)P.push(s===1?'محاضرة واحدة':s+' محاضرات')});
   astTry(()=>{const a=acdAll().find(x=>x.lp.d===ymd(d0)&&['new','run'].includes(acdState(x)));if(a)P.push('درس: '+a.title.slice(0,50))});
   if(l&&i<2)P.push(l+' متأخرة');
-  if(P.length)out.push({k:'c:snd:'+ymd(d0),cat:'imp',at,exp:at+6*36e5,t:'🧭 سند: موجز يومك',b:P.join(' · '),u:'/?go=snd'})}}
+  if(P.length)out.push({k:'c:snd:'+ymd(d0),cat:'imp',at,exp:at+6*36e5,t:'✨ سند: موجز يومك',b:P.join(' · '),u:'/?go=snd'})}}
 {const _g=growPush;growPush=function(out,now){_g.apply(this,arguments);try{sndPush(out,now)}catch(e){}}}
 {const _p=pushGo;pushGo=function(u){let g='';try{g=new URL(u,location.href).searchParams.get('go')||''}catch(e){}if(g!=='snd')return _p.apply(this,arguments);A.tab({t:'home'});setTimeout(()=>sheetAst('snd'),200)}}
 

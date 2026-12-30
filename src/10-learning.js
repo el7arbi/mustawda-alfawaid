@@ -1,6 +1,6 @@
 // ===================== المرحلة الثالثة: التعلّم والتذكّر (1.68) =====================
 // ---------- القائمة الجانبية والشريط القابل للتخصيص ----------
-const PAGES={home:['home','الرئيسية'],lib:['notes','فوائدي'],map:['map','المكتبات'],studio:['spark','الاستوديو'],learn:['grad','التعلّم'],cal:['cal','التقويم'],review:['play','المراجعة'],inbox:['inbox','الوارد'],fin:['wallet','مالية'],uni:['grad','دراستي'],grow:['sprout','النمو'],libd:['lib','المكتبة'],cont:['share','المحتوى']};
+const PAGES={home:['home','الرئيسية'],lib:['notes','فوائدي'],map:['map','المكتبات'],studio:['wand','الاستوديو'],learn:['grad','التعلّم'],cal:['cal','التقويم'],review:['play','المراجعة'],inbox:['inbox','الوارد'],fin:['wallet','مالية'],uni:['grad','دراستي'],grow:['sprout','النمو'],libd:['lib','المكتبة'],cont:['share','المحتوى']};
 const TABS_DEF=['home','lib','studio','learn'];
 const tabsSel=()=>{const t=(PREFS.tabs||[]).filter(k=>PAGES[k]);return t.length===4?t:TABS_DEF};
 const FIN_MAP=[['dash','🏠','اللوحة المالية'],['tx','🧾','الحركات'],['!fh_ob','📅','الالتزامات'],['!fh_bud','📊','الميزانية والتقارير'],['!fh_goal','🎯','الأهداف والرغبات'],['tools','🧰','الأدوات']];
