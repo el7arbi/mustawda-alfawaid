@@ -769,6 +769,7 @@ const INVX_SYS = `تقرأ صورة فاتورة شراء أو إيصال أو �
 أعد JSON وحده:
 {"merchant":"اسم الجهة أو المتجر كما في الفاتورة","date":"YYYY-MM-DD","amount":0,"cur":"AED","vat":0,"inv_no":"رقم الفاتورة إن وُجد","kind":"أحد المفاتيح المرفقة","items":"ملخص المشتريات في سطر واحد","pay":"طريقة الدفع إن ذُكرت (نقد، بطاقة تنتهي بـ…)","readable":true,"issues":"","corners":[[0,0],[1,0],[1,1],[0,1]]}
 - amount: المبلغ الإجمالي المدفوع شاملاً الضريبة. لا تخترع ما لا تراه: اترك النص فارغاً والرقم 0.
+- cur: رمز عملة amount كما في الصورة (USD للدولار الأمريكي وعلامة $، وAED للدرهم، وSAR وEUR وغيرها). لا تحوّل المبلغ بنفسك. وإن ظهر المبلغ بالدولار ومعه المخصوم بالدرهم فخذ المخصوم بالدرهم. وإن لم تظهر عملة فـ AED.
 - لا تنقل رقم بطاقة كاملاً، بل آخر 4 أرقام فقط.
 - readable=false إن كانت الصورة مهتزة أو معتمة أو مقصوصة الأطراف، أو تعذّرت قراءة المبلغ أو التاريخ أو اسم الجهة بثقة. واذكر السبب في issues بجملة قصيرة.
 - corners: للصور فقط، زوايا ورقة الفاتورة الأربع بالترتيب (أعلى اليسار، أعلى اليمين، أسفل اليمين، أسفل اليسار) كنِسَب من عرض الصورة وارتفاعها بين 0 و1. إن كانت الفاتورة تملأ الصورة أو كانت لقطة شاشة أو PDF فأعد null.`;
@@ -776,6 +777,7 @@ const OBX_SYS = `تقرأ صورة شيك أو عدة شيكات، أو فاتو
 - الشيكات: كل شيك التزام مستقل. التاريخ هو المكتوب على الشيك (يوم/شهر/سنة بالترتيب الإماراتي)، والمبلغ بالأرقام (وراجعه بالمكتوب بالحروف)، والمستفيد من سطر «ادفعوا لأمر». kind = chq.
 - الفاتورة أو المطالبة: المبلغ المستحق وتاريخ الاستحقاق (إن لم يظهر فاترك date فارغاً). kind = bill أو loan للأقساط أو sub للاشتراكات أو rent للإيجار.
 - إيصال يثبت دفعاً تم: ضع paid=true.
+- cur عملة المبلغ كما في الصورة بلا تحويل (USD للدولار وعلامة $، وAED للدرهم).
 - الحساب البنكي: أعد آخر 4 أرقام فقط من رقم الحساب في l4، ولا تُعد رقم الحساب كاملاً ولا الآيبان ولا رقم الهوية أبداً. bank اسم البنك المختصر.
 - title عنوان عربي قصير مثل «شيك جامعة العين» أو «فاتورة كهرباء».
 - cat البند من قائمة البنود المعطاة حرفياً بحسب الجهة (الجامعة والمدارس → تعليم، الإيجار → سكن وإيجار…).
@@ -929,10 +931,10 @@ const INVM_SYS = INVX_SYS + `
 قبل الاستخراج حدّد نوع المستند في الحقل doc:
 - "invoice": فاتورة أو إيصال أو تأكيد عملية واحدة. املأ الحقول السابقة، واجعل txs قائمة فارغة.
 - "txs": لقطة شاشة أو صفحة فيها حركات مالية لا فاتورة، مثل إشعارات تطبيق البنك أو رسائله أو قائمة العمليات، ولو ظهرت فيها حركة واحدة. اجعل amount صفراً وcorners فارغاً (null)، واستخرج كل حركة في txs.
-أضف إلى JSON: "doc":"invoice|txs","txs":[{"date":"YYYY-MM-DD","time":"HH:MM","amount":0,"kind":"out|in","merchant":"","cat":"","tail":"","dated":true}]
+أضف إلى JSON: "doc":"invoice|txs","txs":[{"date":"YYYY-MM-DD","time":"HH:MM","amount":0,"cur":"AED","kind":"out|in","merchant":"","cat":"","tail":"","dated":true}]
 قواعد txs:
 - كل إشعار حركة مستقلة، ولو تكرر المتجر أو المبلغ. رتّبها كما تظهر، ولا تترك حركة ظاهرة، ولا تكمل إشعاراً مقصوصاً لا يظهر مبلغه.
-- amount مبلغ الحركة نفسها. الرصيد المتاح (Avl Bal أو available balance) ليس حركة فتجاهله.
+- amount مبلغ الحركة نفسها، وcur عملته كما ظهرت بلا تحويل. وإن ظهر بالدرهم أيضاً فخذ الدرهم. الرصيد المتاح (Avl Bal أو available balance) ليس حركة فتجاهله.
 - kind: out للخصم والشراء والسحب والتحويل الصادر والرسوم، وin للإيداع والراتب والاسترداد. وتجاهل رموز التحقق والعمليات المرفوضة والإعلانات.
 - date من عنوان اليوم الذي تقع الحركة تحته. وإن لم يظهر لها يوم فاستعمل تاريخ اليوم واجعل dated=false. وtime بصيغة 24 ساعة إن ظهر، وإلا فارغ. ساعة الهاتف أعلى الشاشة ليست وقت حركة.
 - merchant: اسم المتجر وحده، بلا رقم هاتف ولا مدينة ولا رمز دولة، وصحّح المسافات التي يكسرها البنك (مثل RESTAURAAB U DHABI: RESTAURANT ثم ABU DHABI). وإن لم يظهر متجر فاتركه فارغاً.
@@ -955,7 +957,7 @@ async function invx(key, p) {
   const { text } = await claudeOnce(key, MAIN, multi ? INVM_SYS : INVX_SYS, content, multi ? 6000 : 1200);
   let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { return { status: 502, body: { error: 'تعذّرت قراءة الفاتورة' } }; }
   const today = /^\d{4}-\d{2}-\d{2}$/.test(p.today || '') ? p.today : new Date().toISOString().slice(0, 10);
-  const txs = multi && j.doc === 'txs' && Array.isArray(j.txs) ? j.txs.map(x => { const d = /^\d{4}-\d{2}-\d{2}$/.test(x.date || ''); return { date: d ? x.date : today, dated: d && x.dated !== false, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time || '') ? x.time : '', amount: Math.abs(+String(x.amount || 0).replace(/,/g, '') || 0), kind: x.kind === 'in' ? 'in' : 'out', merchant: String(x.merchant || '').replace(/\d{5,}/g, '').replace(/\s+/g, ' ').trim().slice(0, 80), cat: mcats.includes(x.cat) ? x.cat : 'أخرى', tail: String(x.tail || '').replace(/\D/g, '').slice(-4) }; }).filter(x => x.amount > 0).slice(0, 80) : [];
+  const txs = multi && j.doc === 'txs' && Array.isArray(j.txs) ? j.txs.map(x => { const d = /^\d{4}-\d{2}-\d{2}$/.test(x.date || ''); return { date: d ? x.date : today, dated: d && x.dated !== false, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time || '') ? x.time : '', amount: Math.abs(+String(x.amount || 0).replace(/,/g, '') || 0), cur: String(x.cur || 'AED').slice(0, 5), kind: x.kind === 'in' ? 'in' : 'out', merchant: String(x.merchant || '').replace(/\d{5,}/g, '').replace(/\s+/g, ' ').trim().slice(0, 80), cat: mcats.includes(x.cat) ? x.cat : 'أخرى', tail: String(x.tail || '').replace(/\D/g, '').slice(-4) }; }).filter(x => x.amount > 0).slice(0, 80) : [];
   let corners = null;
   if (Array.isArray(j.corners) && j.corners.length === 4 && j.corners.every(c => Array.isArray(c) && c.length === 2 && c.every(v => typeof v === 'number' && v >= -0.05 && v <= 1.05))) corners = j.corners.map(c => c.map(v => Math.min(1, Math.max(0, v))));
   return { status: 200, body: { merchant: String(j.merchant || '').slice(0, 80), date: /^\d{4}-\d{2}-\d{2}$/.test(j.date || '') ? j.date : '', amount: Math.abs(+j.amount || 0), cur: String(j.cur || 'AED').slice(0, 5), vat: Math.abs(+j.vat || 0), inv_no: String(j.inv_no || '').slice(0, 40), kind: String(j.kind || '').slice(0, 20), items: String(j.items || '').slice(0, 200), pay: String(j.pay || '').replace(/\d{5,}/g, m => '••' + m.slice(-4)).slice(0, 60), readable: j.readable !== false, issues: String(j.issues || '').slice(0, 160), corners, ...(multi ? { doc: j.doc === 'txs' ? 'txs' : 'invoice', txs } : {}) } };

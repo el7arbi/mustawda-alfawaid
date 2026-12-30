@@ -15,9 +15,9 @@ const SUB_T=[['ai','🤖','ذكاء اصطناعي',['ChatGPT','Claude','Gemini'
 const SUB_ST={};/* fa: إضافة مصروف واحد، tx: تعديل حركة */
 const subNew=()=>({L:[],t:''});
 const subGet=eid=>{if(eid==='fa'||eid==='tx')return SUB_ST[eid]=SUB_ST[eid]||subNew();const r=FBX.rows.find(x=>x.id===eid);return r?(r.sb=r.sb||subNew()):subNew()};
-const subAmt=eid=>{const v=eid==='fa'?($('#fa_a')||{}).value:eid==='tx'?($('#tx_a')||{}).value:(FBX.rows.find(x=>x.id===eid)||{}).amount;return parseFloat(finDigits(String(v||'')).replace(/,/g,''))||0};
+const subAmt=eid=>{const v=eid==='fa'?($('#fa_a')||{}).value:eid==='tx'?($('#tx_a')||{}).value:(FBX.rows.find(x=>x.id===eid)||{}).amount;const r=eid!=='fa'&&eid!=='tx'&&FBX.rows.find(x=>x.id===eid);if(r)return r.av==='sub'?0:rAed(r);return finAed(parseFloat(finDigits(String(v||'')).replace(/,/g,''))||0,CU[eid])};
 const subPrice=o=>Math.round(o.amount*(o.cur==='USD'&&finSet().cur!=='USD'?3.6725:1)*100)/100;
-const subMine=()=>FIN.ob.filter(o=>o.active&&o.kind==='sub').map(o=>({ob:o.id,n:o.title,p:subPrice(o)})).sort((a,b)=>a.n.localeCompare(b.n));
+const subMine=()=>FIN.ob.filter(o=>o.active&&o.kind==='sub').map(o=>({ob:o.id,n:o.title,p:subPrice(o),a:+o.amount,c:o.cur==='USD'?'USD':''})).sort((a,b)=>a.n.localeCompare(b.n));
 const subSum=e=>{const M=subMine();return Math.round(e.L.reduce((a,x)=>{const m=M.find(y=>y.ob===x.ob);return a+(m?m.p:0)},0)*100)/100};
 const subFits=(e,p,amt)=>!e.L.length||!amt||!p||subSum(e)+p<=amt*1.01+.05;
 /* هل يساوي المبلغ مجموع اشتراكات مسجّلة؟ يُقترح أقل عدد منها، ولا يُقترح إن تعددت الاحتمالات */
@@ -37,9 +37,9 @@ function subBox(eid){const e=subGet(eid),amt=subAmt(eid),M=subMine(),on=x=>e.L.s
 const subClean=e=>e&&e.L.length?e.L.map(x=>x.ob?{n:x.n,ob:x.ob}:{n:x.n}):null;
 function subDraw(eid){const o=document.querySelector(`#sheet .subbox[data-eid="${eid}"]`);if(o)o.outerHTML=subBox(eid)}
 Object.assign(A,{
- sub_tg:d=>{const e=subGet(d.eid),i=e.L.findIndex(y=>d.ob?y.ob===d.ob:!y.ob&&y.n===d.n);if(i>=0)e.L.splice(i,1);else{const m=d.ob&&subMine().find(x=>x.ob===d.ob);if(m&&!subFits(e,m.p,subAmt(d.eid))){toast('المبلغ لا يستوعب «'+m.n+'» مع ما اخترته');return}e.L.push(d.ob?{n:d.n,ob:d.ob}:{n:d.n})}subDraw(d.eid)},
+ sub_tg:d=>{const e=subGet(d.eid),i=e.L.findIndex(y=>d.ob?y.ob===d.ob:!y.ob&&y.n===d.n);if(i>=0)e.L.splice(i,1);else{const m=d.ob&&subMine().find(x=>x.ob===d.ob);if(m&&!subFits(e,m.p,subAmt(d.eid))){toast('المبلغ لا يستوعب «'+m.n+'» مع ما اخترته');return}e.L.push(d.ob?{n:d.n,ob:d.ob}:{n:d.n})}subSync(d.eid);subDraw(d.eid)},
  sub_t:d=>{const e=subGet(d.eid);e.t=e.t===d.v?'':d.v;subDraw(d.eid)},
- sub_g:d=>{const e=subGet(d.eid),G=subGuess(subAmt(d.eid));if(G)e.L=G.map(x=>({n:x.n,ob:x.ob}));subDraw(d.eid)},
+ sub_g:d=>{const e=subGet(d.eid),G=subGuess(subAmt(d.eid));if(G)e.L=G.map(x=>({n:x.n,ob:x.ob}));subSync(d.eid);subDraw(d.eid)},
  sub_new:d=>{const n=(prompt('اسم المنصة أو الاشتراك')||'').trim().slice(0,40);if(!n)return;const e=subGet(d.eid);if(!e.L.some(x=>x.n===n))e.L.push({n});subDraw(d.eid)}});
 /* «أضف مصروفات»: لكل سطر اشتراك */
 {const _s=sheetFbx;sheetFbx=function(){const o=_s.apply(this,arguments);FBX.rows.forEach(r=>{if(r.dup||r.cat!==SUB_CAT)return;const w=document.querySelector(`#fbx_l .who[data-w="${r.id}"]`);if(!w)return;w.insertAdjacentHTML('afterend',subBox(r.id));

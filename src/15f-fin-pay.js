@@ -25,7 +25,7 @@ function finPayL(){const k=finMoKey(Date.now()),a=finCycStart(k),b=finCycStart(f
  const L=FIN.ob.filter(o=>finDated(o)&&o.due<b).sort((x,y)=>x.due-y.due),me=L.filter(o=>!finObAuto(o)),au=L.filter(finObAuto);
  const done=FIN.tx.filter(x=>x.kind==='out'&&x.src==='ob'&&x.meta&&x.meta.ob&&!x.meta.autob&&x.ts>=a&&x.ts<b).filter(x=>{const o=FIN.ob.find(z=>z.id===x.meta.ob);return !o||!finObAuto(o)});
  return {k,a,b,me,au,done}}
-function sheetFinPay(){const P=finPayL(),F=finSet(),C=F.cur,amt=o=>o.cur&&o.cur!==C?0:o.amount,left=P.me.filter(o=>o.kind!=='xfer').reduce((s,o)=>s+amt(o),0),n=P.me.length+P.done.length,pc=n?Math.round(P.done.length*100/n):100;
+function sheetFinPay(){const P=finPayL(),F=finSet(),C=F.cur,amt=o=>obAed(o),left=P.me.filter(o=>o.kind!=='xfer').reduce((s,o)=>s+amt(o),0),n=P.me.length+P.done.length,pc=n?Math.round(P.done.length*100/n):100;
  const ent=id=>(F.ents.find(e=>e.id===id)||{e:'📌'}).e,t0=new Date().setHours(0,0,0,0);
  const row=o=>{const d=Math.floor((t0-new Date(o.due).setHours(0,0,0,0))/DAY);return `<div class="fpr"><span class="fpri">${ent(o.ent)}</span><span class="fprt" data-act="fn_ob_ed" data-id="${o.id}"><b>${esc(o.title)}</b><small class="${d>0?'neg':''}">${finFmt(o.amount,o.cur)} · ${d>0?'متأخرة '+(d===1?'يوماً':d+' أيام'):d===0?'اليوم':esc(finDay(o.due))}</small></span><button type="button" class="btn s fpok" data-act="fpay_ok" data-id="${o.id}">${o.kind==='xfer'?'↔️ حوّلت':o.meta&&o.meta.var?'🧾 ادفع':'✓ دفعت'}</button></div>`};
  openSheet(`<div class="hd"><h2>✋ دفعات راتب ${esc(finMoN(P.k))}</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -75,7 +75,7 @@ function sheetFinXin(){sheetFinAdd('مكافأة','in');if(FIN.add)FIN.add.src='
  for(let i=out.length-1;i>=n0;i--){const m=/^c:ob0?:([^:]+):/.exec(out[i].k||'');if(!m)continue;const o=FIN.ob.find(z=>String(z.id)===m[1]);if(o&&!obAsked(o))out.splice(i,1)}
  try{const sl=finSet().sal,det=!!C.det;if(!(sl&&sl.net>0&&finCycOn()))return;const k=finMoKey(now),a=finCycStart(k),P=finPayL(),got=finSalGot(k);
   if(!got){const at=pushAt(a,9);if(now-at<3*DAY)out.push({k:'c:salask:'+k,cat:'fin',at:Math.max(at,now),exp:a+4*DAY,t:'🔋 هل نزل راتب '+finMoN(k)+'؟',b:'بدأت الدورة بالمبلغ المتوقَّع. أكّده أو عدّله بنقرة',u:'/?go=fin'})}
-  if(!P.me.length)return;const st=got?((FIN.tx.find(x=>finIsSal(x)&&(x.ent||'me')==='me'&&x.ts>=a&&x.ts<P.b)||{}).ts||a):pushAt(a,9),left=P.me.reduce((s,o)=>s+(o.cur&&o.cur!==finSet().cur?0:o.amount),0);
+  if(!P.me.length)return;const st=got?((FIN.tx.find(x=>finIsSal(x)&&(x.ent||'me')==='me'&&x.ts>=a&&x.ts<P.b)||{}).ts||a):pushAt(a,9),left=P.me.reduce((s,o)=>s+obAed(o),0);
   for(let i=0;i<6;i++){const at=i?pushAt(st+i*2*DAY,20):st+3*60e3;if(at>=P.b||at<now-3600e3)continue;
    out.push({k:'c:salpay:'+k+':'+i,cat:'fin',at:Math.max(at,now),exp:P.b,t:i?'✋ بقيت دفعات من راتب '+finMoN(k):'✋ نزل الراتب: دفعاتك هذا الشهر',b:det?finNDf(P.me.length)+' تدفعها بنفسك بمبلغ '+finFmt(left):'لديك دفعات تدفعها بنفسك من هذا الراتب',u:'/?go=fin'})}}catch(e){}}}
 

@@ -2,6 +2,7 @@
    يدفع يحيى دفعات تابي كلها مرة واحدة بعد الراتب، فتُجمع التزاماتها («تابي: …») التي تحين في دورة الراتب نفسها في سؤال واحد من أول موعد فيها.
    «نعم» يسجّل سداد كل واحد منها، و«اختر» يعرضها منفردة لمن دفع بعضها. */
 const FX_USD=3.6725;
+const obAed=o=>finAed(+o.amount||0,o.cur);
 function finAed(v,c){return c==='USD'&&finSet().cur==='AED'?Math.round(v*FX_USD*100)/100:v}
 const obGrpK=o=>{const m=o&&o.kind==='loan'&&/^\s*(تابي|تمارا)\s*:/.exec(o.title||'');return m?m[1]:''};
 const obGrpL=k=>{let b=0;try{b=+finCycEnd()}catch(e){}return finScope(FIN.ob).filter(o=>obGrpK(o)===k&&finDated(o)&&o.due<=b&&!obCov(o)).sort((x,y)=>x.due-y.due)};
