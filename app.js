@@ -2692,7 +2692,7 @@ const SET_SECS=[
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
 const APP_VER='3.23';
 const CHLOG=[
-['3.23','30 ديسمبر 2026','المستشار المالي يردّ أو يخبرك بالسبب',['إن لم يكتمل جواب المستشار يعيد التطبيق الطلب وحده، ثم يظهر السبب مع زر «أعد المحاولة» بدل رد فارغ.','إذا أُقفلت المالية وأنت تكتب، أو خرجت من التطبيق والمستشار يكتب رده، تبقى المحادثة محفوظة وتظهر بعد فتح القفل.','أُضيف نوع «فندق» إلى بند «ترفيه وفعاليات»، وهو باقٍ في «نزهة وسفر».']],
+['3.23','30 ديسمبر 2026','المستشار المالي يردّ أو يخبرك بالسبب',['إن لم يكتمل جواب المستشار يعيد التطبيق الطلب وحده، ثم يظهر السبب مع زر «أعد المحاولة» بدل رد فارغ.','إذا أُقفلت المالية وأنت تكتب، أو خرجت من التطبيق والمستشار يكتب رده، تبقى المحادثة محفوظة وتظهر بعد فتح القفل.','بند واحد «ترفيه وسفر» يجمع «ترفيه وفعاليات» و«نزهة وسفر»، وفيه نوع «فندق». وحركاتك السابقة تظهر فيه.','في الشاشة العريضة صار «سند» فوق زر الإضافة، ولا يغطيه.']],
 ['3.22','30 ديسمبر 2026','درس الفقه بشكله الجديد، وعناوين تلخّص الفكرة',['عنوان الفائدة صار ملخصاً لفكرتها، ونصها يبقى كاملاً. وأُصلحت الفوائد المستوردة من aNote التي صار أول سطر منها عنواناً ونقص من النص.','مكتباتك المضافة ورفوفك الخاصة لا تنتقل إلى «صندوق الأفكار» إذا فُتح التطبيق على جهاز جديد.','درس السبت أُعيدت كتابته: «أقسام الماء وأحكامها»، كل قسم بتعريفه وحكمه ودليله ومثاله.','قسم «الربط بالأصول والقواعد» يبيّن كيف استُنبط الحكم، وفيه «استنبط بنفسك» بجواب مخفي، والزائد مطوي تحت «للتوسع».','مصادر الدرس روابط تفتح صفحاتها في الشاملة. وبقية الدروس روابطها تفتح ملف الكتاب في درايف.']],
 ['3.21','30 ديسمبر 2026','صورة للدخل الإضافي، ولكل صفحة مساعدها',['«＋ دخل إضافي» يقبل الصورة: صوّر الحوالة أو إيصال الإيداع أو الشيك، فيُملأ المبلغ والمصدر والتاريخ والحساب، ثم تراجعها وتسجّل. ولا تُحفظ الصورة.','نافذة المساعد تعرض مساعد القسم المفتوح وحده: المستشار المالي في المالية، والمعلم في التعلّم، وهكذا.','أسماء المساعدين جميعاً في نافذة «سند» في الرئيسية. ومن انتقل منها إلى مساعد وجد في أعلى نافذته «↩ ارجع إلى سند».','«عبارات التشجيع» صارت في الإعدادات ← «الإشعارات»، وفيها قسمان يُطويان: «التحفيز» و«إشعارات التطبيق».']],
 ['3.20','30 ديسمبر 2026','المبلغ بعملته، والإضافة في صفحة واحدة، وملفات الدورة',['«أضف مصروفات» صفحة واحدة: تكتب وتضيف الصورة في المكان نفسه، والبنود تحتهما لمن أراد الاختيار. والتزام جديد كذلك: اكتبه أو صوّره في النموذج نفسه.','المبلغ بعملته: «9.99 دولار» يُحسب 36.69 درهم ويبقى أصله ظاهراً، من الكتابة أو الصورة أو سعر الاشتراك الذي تختاره. وبجانب كل مبلغ زر «د.إ ⇄ $». والالتزامات بالدولار صارت تدخل في مجاميعك.','بطاقة «📚 ملفات الدورة»: ما في مجلد الدورة من PDF وWord وعروض يُجمع وحده عند الاستيراد، مرتباً بوحداته. والدورات التي أضفتها من قبل تُجمع ملفاتها بضغطة.','ما كان في مجلد آخر تضيفه من «＋ أضف»: ملفاً ملفاً، أو المجلد كله. ويعمل ذلك مع أي برنامج تعليمي، لا دورات درايف وحدها.','اقرأ الملف داخل التطبيق ويحفظ موضعك. PDF بصفحاته كما هي، وWord وبوربوينت نصهما، والأصل بصوره يُفتح في درايف.','حدّد نصاً في الملف واحفظه فائدةً، فيُكتب مصدرها وحده: الدورة، واسم الملف، ورقم الصفحة أو الشريحة.','«✨ لخّصه» لأي ملف، ويُحفظ ملخصه في مواد البرنامج ومجلده بالمكتبة.','في الحلقة تظهر ملفات وحدتها، فتقرأ الورقة والمقطع يعمل.','المكتبة الإلكترونية تفهم التقسيم الجديد في درايف: مجلد للكتب ومجلد للدورات والوسائط بالأقسام نفسها.']],
@@ -6275,8 +6275,7 @@ const FIN_OUT=[['طعام ومطاعم','🍽','مطعم مطاعم غداء ع�
  ['أبناء وأسرة','👨‍👩‍👧','أولاد اولاد بنات مصروف حضانة ألعاب العاب'],
  ['اشتراكات','🔁','اشتراك نتفليكس netflix سبوتيفاي spotify icloud آيكلاود جوجل google كلود claude chatgpt سحابة يوتيوب'],
  ['صدقات وزكاة','🤲','صدقة زكاة تبرع'],
- ['ترفيه وفعاليات','🎟','ترفيه سينما ملاهي مهرجان festival فعالية معرض نادي'],
- ['نزهة وسفر','🧳','نزهة رحلة سفر طيران فندق تذكرة حجز booking'],
+ ['ترفيه وسفر','🧳','ترفيه سينما ملاهي مهرجان festival فعالية معرض نادي نزهة رحلة سفر طيران فندق تذكرة حجز booking'],
  ['صيانة وإصلاحات','🔧','صيانة سباك كهربائي نجار إصلاح اصلاح تصليح مكيف فني دهان'],
  ['عمالة منزلية','🧹','خادمة الخادمة عاملة العاملة سائق السائق شغالة مربية'],
  ['أقساط وتمويل','🏦','قسط أقساط اقساط قرض تمويل دين تمارا tamara صكوك'],
@@ -6284,7 +6283,9 @@ const FIN_OUT=[['طعام ومطاعم','🍽','مطعم مطاعم غداء ع�
 const FIN_IN=[['راتب','💼','راتب معاش'],['دخل إضافي','💰','دخل مكافأة أرباح عمولة إيجار محاضرة استشارة'],['أخرى','📦','']];
 const FIN_OBK={bill:['فاتورة','💡'],rent:['إيجار','🏘'],chq:['شيك','🧾'],loan:['قسط أو دين','🏦'],sub:['اشتراك','🔁'],ess:['مصروف أساسي','🛒'],other:['أخرى','📌']};
 const FIN_FRQ={monthly:'شهرياً',yearly:'سنوياً',weekly:'أسبوعياً',once:'مرة واحدة'};
-const finSet=()=>{PREFS.fin=PREFS.fin||{};const f=PREFS.fin;f.ents=f.ents&&f.ents.length?f.ents:FIN_ENTS.map(x=>({...x}));if(!f.entV){f.ents.forEach(e=>{const d=FIN_ENTS.find(x=>x.id===e.id);if(d){if(['البيت الأول','البيت الثاني'].includes(e.n))e.n=d.n;e.k=d.k}});f.entV=1}f.bud=f.bud||{};f.cur=f.cur||'AED';f.acc=f.acc||[];f.rem=f.rem||{days:3,auto:false,push:false,cal:''};if(!f.catV){f.catV=1;const o='سفر',n='نزهة وسفر';for(const k in f.bud)if(k.endsWith('|'+o)){f.bud[k.slice(0,-o.length)+n]=f.bud[k];delete f.bud[k]}for(const k in (f.learn||{}))if(f.learn[k]===o)f.learn[k]=n;(f.occ||[]).forEach(x=>{if(x&&x.cat===o)x.cat=n});for(const k in (f.hide||{}))f.hide[k]=f.hide[k].map(x=>x===o?n:x)}if(f.cats&&f.cats.length&&!FIN.catsOK){FIN.catsOK=1;finCatsSync()}return f};
+/* 3.23 (رأي يحيى 30 ديسمبر): «ترفيه وفعاليات» و«نزهة وسفر» بند واحد «ترفيه وسفر». الحركات القديمة تُقرأ بالاسم الجديد */
+const FIN_CAT_OLD={'سفر':'ترفيه وسفر','نزهة وسفر':'ترفيه وسفر','ترفيه وفعاليات':'ترفيه وسفر'},finCatN=c=>FIN_CAT_OLD[c]||c;
+const finSet=()=>{PREFS.fin=PREFS.fin||{};const f=PREFS.fin;f.ents=f.ents&&f.ents.length?f.ents:FIN_ENTS.map(x=>({...x}));if(!f.entV){f.ents.forEach(e=>{const d=FIN_ENTS.find(x=>x.id===e.id);if(d){if(['البيت الأول','البيت الثاني'].includes(e.n))e.n=d.n;e.k=d.k}});f.entV=1}f.bud=f.bud||{};f.cur=f.cur||'AED';f.acc=f.acc||[];f.rem=f.rem||{days:3,auto:false,push:false,cal:''};if((f.catV||0)<2){f.catV=2;for(const k in f.bud){const p=k.lastIndexOf('|'),n=finCatN(k.slice(p+1));if(p>=0&&n!==k.slice(p+1)){const nk=k.slice(0,p+1)+n;f.bud[nk]=(+f.bud[nk]||0)+(+f.bud[k]||0);delete f.bud[k]}}for(const k in (f.learn||{}))f.learn[k]=finCatN(f.learn[k]);(f.occ||[]).forEach(x=>{if(x)x.cat=finCatN(x.cat)});for(const k in (f.hide||{}))f.hide[k]=[...new Set(f.hide[k].map(finCatN))]}if(f.cats&&f.cats.length&&!FIN.catsOK){FIN.catsOK=1;finCatsSync()}return f};
 const finEnt=id=>(finSet().ents.find(e=>e.id===id)||{n:'غير محدد',e:'•'});
 const finCatE=(c,k)=>((k==='in'?FIN_IN:FIN_OUT).find(x=>x[0]===c)||['','📦'])[1];
 const finCalKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
@@ -6313,9 +6314,9 @@ function finParse(raw){let s=finDigits(raw).trim();if(!s)return null;
  return {amount:finAed(amount,cur),kind,cat,ent,ts,note,mem,...(cur?{fx:{c:cur,a:amount}}:{})}}
 async function finLoad(force){if(!VAULT.open||!cloud||!user||FIN.loading)return;if(FIN.loaded&&!force)return;FIN.loading=true;
  try{const since=Date.now()-400*864e5;const [a,b]=await Promise.all([sb.from('fin_tx').select('*').gte('ts',since).order('ts',{ascending:false}).limit(5000),sb.from('fin_ob').select('*')]);
-  if(a.error||b.error)throw (a.error||b.error);FIN.tx=(a.data||[]).map(r=>({...r,amount:+r.amount}));FIN.ob=(b.data||[]).map(r=>({...r,amount:+r.amount}));FIN.loaded=true;setTimeout(finAfterLoad,300);if(FIN.after){const f=FIN.after;FIN.after='';setTimeout(()=>{if(S.tab==='fin'&&A[f])A[f]({})},350)}}
+  if(a.error||b.error)throw (a.error||b.error);FIN.tx=(a.data||[]).map(r=>({...r,cat:finCatN(r.cat),amount:+r.amount}));FIN.ob=(b.data||[]).map(r=>({...r,cat:finCatN(r.cat),amount:+r.amount}));FIN.loaded=true;setTimeout(finAfterLoad,300);if(FIN.after){const f=FIN.after;FIN.after='';setTimeout(()=>{if(S.tab==='fin'&&A[f])A[f]({})},350)}}
  catch(e){toast('تعذّر تحميل البيانات المالية: '+(e.message||e))}FIN.loading=false;if(S.tab==='fin')render()}
-async function finPut(tb,r){r.updated=Date.now();r.user_id=user.id;const {error}=await sb.from(tb).upsert(r);if(error){toast('تعذّر الحفظ: '+error.message);return false}return true}
+async function finPut(tb,r){if(r.cat)r.cat=finCatN(r.cat);r.updated=Date.now();r.user_id=user.id;const {error}=await sb.from(tb).upsert(r);if(error){toast('تعذّر الحفظ: '+error.message);return false}return true}
 async function finDel(tb,id){const {error}=await sb.from(tb).delete().eq('id',id);if(error){toast('تعذّر الحذف: '+error.message);return false}return true}
 function finAdv(o){const d=new Date(o.due);if(o.freq==='monthly')d.setMonth(d.getMonth()+1);else if(o.freq==='yearly')d.setFullYear(d.getFullYear()+1);else if(o.freq==='weekly')d.setDate(d.getDate()+7);else return null;return d.getTime()}
 function finScope(L){return FIN.ent?L.filter(x=>x.ent===FIN.ent):L}
@@ -6486,7 +6487,7 @@ function finIsDup(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx
 function finRevAdd(items,src,accO){const F=finSet();let n=0;items.forEach(it=>{if(!(it.amount>0))return;const k=it.kind==='in'?FIN_IN:FIN_OUT;const lr=(F.learn||{})[finKeyOf({note:it.merchant||it.note})];let cat=k.some(c=>c[0]===it.cat)?it.cat:(it.kind==='in'?'دخل إضافي':'أخرى');if(lr&&k.some(c=>c[0]===lr))cat=lr;
  const dup=finIsDup(it)||FIN.rev.some(r=>r.kind===it.kind&&Math.abs(r.amount-it.amount)<0.011&&r.date===it.date);const ac=finAccMatch(it.card4)||(accO&&finAcc(accO));const nm=it.merchant||it.note||'',kk=finKeyOf({note:nm});const known=kk&&FIN.tx.some(x=>finKeyOf(x)===kk);const unk=it.kind==='out'&&!lr&&!known&&(!!it.unclear||!nm||cat==='أخرى');FIN.rev.push({rid:finUid(),date:it.date,amount:it.amount,kind:it.kind,cat,note:nm,card4:it.card4||'',acc:ac?ac.id:'',ent:ac?ac.ent:'',src,dup,unk:unk&&!dup,on:!dup});n++});return n}
 function finRevKeep(){const j=JSON.stringify(FIN.rev||[]);if(j===FIN.revJ)return;FIN.revJ=j;PREFS.finRev=JSON.parse(j);clearTimeout(FIN.revT);FIN.revT=setTimeout(()=>prefsSave(),800)}
-function finRevLoad(){if(!FIN.rev.length&&Array.isArray(PREFS.finRev)&&PREFS.finRev.length){FIN.rev=PREFS.finRev.map(r=>({...r}));FIN.revJ=JSON.stringify(FIN.rev)}}
+function finRevLoad(){if(!FIN.rev.length&&Array.isArray(PREFS.finRev)&&PREFS.finRev.length){FIN.rev=PREFS.finRev.map(r=>({...r,cat:finCatN(r.cat)}));FIN.revJ=JSON.stringify(FIN.rev)}}
 const FIN_MONEY=/(AED|د\.?إ|درهم|USD|\$|SAR|ر\.?س|EUR|€|GBP|£)\s*[0-9٠-٩]|[0-9٠-٩][0-9٠-٩.,]*\s*(AED|د\.?إ|درهم|USD|SAR|EUR|GBP|دولار|ريال)/i;
 async function finInboxPull(){if(!VAULT.open||!cloud||!user)return;await finBillPull();if(!S.aiOn){try{const {count}=await sb.from('fin_inbox').select('id',{count:'exact',head:true});FIN.inboxN=count||0}catch(e){}return}try{const {data,error}=await sb.from('fin_inbox').select('*').order('id').limit(60);if(error||!data||!data.length){FIN.inboxN=0;return}
  FIN.inboxN=data.length;const keep=data.filter(r=>r.src==='sms'||FIN_MONEY.test(r.text||''));if(!keep.length){await sb.from('fin_inbox').delete().in('id',data.map(x=>x.id));FIN.inboxN=0;return}const text=keep.map((r,i)=>`--- رسالة ${i+1} (${r.src}) ---\n${r.text}`).join('\n\n');
@@ -7243,8 +7244,8 @@ function finLinkCard(){const L=FIN.link;if(!L)return '';const H=finLinkHealth(L)
    الصورة تُقصّ وتُقوَّم بزوايا يحدّدها الذكاء، ويُرفع تباينها، ويُفحص وضوحها قبل الحفظ. */
 const INV_TP='الفواتير';
 const INV_K=[['dev','أجهزة وإلكترونيات','💻'],['home','أثاث وتجهيز البيت','🛋'],['fix','صيانة وإصلاحات','🔧'],['edu','تعليم ودراسة','🎓'],['health','صحة وعلاج','🩺'],['travel','سفر','🧳'],['car','السيارة','🚗'],['power','كهرباء وماء','⚡'],['tel','اتصالات وإنترنت','📱'],['bills','فواتير وخدمات','💡'],['cloth','ملابس','👕'],['gov','رسوم حكومية','🏛'],['oth','أخرى','📦']];
-const INV_FROM_CAT={'السيارة':'car','أثاث وأجهزة منزلية':'home','رسوم ومعاملات':'gov','صيانة وإصلاحات':'fix','تعليم':'edu','صحة':'health','نزهة وسفر':'travel','وقود ومواصلات':'car','فواتير وخدمات':'bills','كهرباء وماء':'power','اتصالات وإنترنت':'tel','غاز':'bills','ملابس وتسوق':'cloth','سكن وإيجار':'home'};
-const INV_ASK_CATS=['السيارة','أثاث وأجهزة منزلية','صيانة وإصلاحات','تعليم','صحة','نزهة وسفر','ملابس وتسوق','سكن وإيجار'];
+const INV_FROM_CAT={'السيارة':'car','أثاث وأجهزة منزلية':'home','رسوم ومعاملات':'gov','صيانة وإصلاحات':'fix','تعليم':'edu','صحة':'health','ترفيه وسفر':'travel','وقود ومواصلات':'car','فواتير وخدمات':'bills','كهرباء وماء':'power','اتصالات وإنترنت':'tel','غاز':'bills','ملابس وتسوق':'cloth','سكن وإيجار':'home'};
+const INV_ASK_CATS=['السيارة','أثاث وأجهزة منزلية','صيانة وإصلاحات','تعليم','صحة','ترفيه وسفر','ملابس وتسوق','سكن وإيجار'];
 const INV_SKIP_CATS=['عمالة منزلية','صدقات وزكاة','أبناء وأسرة','اشتراكات','طعام ومطاعم','بقالة وسوبرماركت'];
 function invK(k){return INV_K.find(x=>x[0]===k)||INV_K[INV_K.length-1]}
 function invIdx(){const F=finSet();if(!Array.isArray(F.invs))F.invs=[];return F.invs}
@@ -8390,8 +8391,7 @@ const FIN_TY={'طعام ومطاعم':['غداء','عشاء','إفطار','وج�
  'هدايا ومناسبات':['هدية','عيدية','زواج','مولود','ضيافة'],
  'أبناء وأسرة':['مصروف','حضانة','ألعاب','نقد للبيت'],
  'صدقات وزكاة':['صدقة','زكاة','كفالة','وقف'],
- 'ترفيه وفعاليات':['مهرجان','ملاهٍ','سينما','معرض','نادٍ','ألعاب','فندق'],
- 'نزهة وسفر':['نزهة','تذاكر','فندق','تأشيرة','مصاريف الرحلة'],
+ 'ترفيه وسفر':['نزهة','فندق','سينما','ملاهٍ','مهرجان','معرض','نادٍ','ألعاب','تذاكر','تأشيرة','مصاريف الرحلة'],
  'صيانة وإصلاحات':['سباكة','كهرباء','تكييف','نجارة','دهان','أجهزة'],
  'أقساط وتمويل':['قسط السيارة','تمويل المنزل','قرض شخصي','بطاقة ائتمان','تقسيط مشتريات','دين لشخص'],
  'عمالة منزلية':['راتب','مكافأة','تذكرة سفر','إقامة وفحص','مكتب استقدام','مستلزمات']};
