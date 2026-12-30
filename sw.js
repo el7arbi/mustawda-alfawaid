@@ -1,7 +1,13 @@
-const C='mustawda-v225';
+const C='mustawda-v226';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(['./','index.html','manifest.json','icon-192.png','quill-sm.png','quill.png','logo-full.png','name-ar.png','img/cu-law.png','img/ic-anote.png','img/ic-evernote.png','data/wird.json'].map(u=>c.add(u).catch(()=>0)))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
+/* مقاطع درايف (3.18): المشغّل يطلب ./drv/<معرّف الملف>، فيُقرأ من درايف الجزء المطلوب وحده. رمز الدخول يُسأل عنه من الصفحة كل مرة، ولا يُحفظ هنا */
+const dvTok=async id=>{let c=id&&await clients.get(id);if(!c)c=(await clients.matchAll({type:'window'})).find(x=>x.visibilityState==='visible');if(!c)return '';return new Promise(ok=>{const m=new MessageChannel(),t=setTimeout(()=>ok(''),4000);m.port1.onmessage=e=>{clearTimeout(t);ok((e.data&&e.data.t)||'')};c.postMessage({dvt:1},[m.port2])})};
+async function dvGet(e,u){const id=u.pathname.split('/drv/')[1],n=+u.searchParams.get('s')||0,ty=u.searchParams.get('m')||'video/mp4';if(!/^[\w-]{10,}$/.test(id)||!n)return new Response('',{status:400});
+ const tk=await dvTok(e.clientId);if(!tk)return new Response('',{status:401});const m=(e.request.headers.get('range')||'bytes=0-').match(/bytes=(\d+)-(\d*)/)||[0,'0',''],a=+m[1],b=Math.min(m[2]?+m[2]:n-1,n-1);if(a>=n)return new Response('',{status:416,headers:{'content-range':'bytes */'+n}});
+ const r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media&supportsAllDrives=true',{headers:{Authorization:'Bearer '+tk,Range:'bytes='+a+'-'+b},signal:e.request.signal});if(!r.ok)return new Response('',{status:r.status});if(r.status!==206&&a>0)return new Response('',{status:502});
+ return new Response(r.body,{status:206,headers:{'content-type':ty,'accept-ranges':'bytes','content-range':'bytes '+a+'-'+b+'/'+n,'content-length':String(b-a+1),'cache-control':'no-store'}})}
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin===location.origin&&/\/drv\/[\w-]+$/.test(u.pathname)){e.respondWith(dvGet(e,u).catch(()=>new Response('',{status:502})));return}if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
  e.respondWith(fetch(e.request).then(r=>{if(r.ok&&r.type==='basic'){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match(e.request)))});
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():''}}
  e.waitUntil(self.registration.showNotification(d.title||'معين المعرفة',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,renotify:!!d.tag,dir:'rtl',lang:'ar',data:{url:d.url||'./'}}))});
