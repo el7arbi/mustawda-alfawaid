@@ -59,7 +59,7 @@ async function anbScan(file){ANB.file=file;ANB.notes=[];ANB.folders={};const st=
  for(const e of ns){k++;if(k%40===0){say(`قراءة الملاحظات… ${k} / ${ns.length}`);await new Promise(r=>setTimeout(r,0))}
   try{const d=nska(await zipRead(file,e));const media=Object.keys(d).filter(x=>/^NOTE_4[5-9]_/.test(x)&&d[x] instanceof Uint8Array);
    const rich=String(d.NOTE_33||'');const order=[...rich.matchAll(/filename='([^']+)'/g)].map(m=>m[1]);media.sort((a,b)=>{const ia=order.findIndex(f=>a.endsWith(f)),ib=order.findIndex(f=>b.endsWith(f));return (ia<0?99:ia)-(ib<0?99:ib)});
-   let title=String(d.NOTE_36||'').trim();if(/^untitled(\s*\(\d+\))?$/i.test(title))title='';let text=anbClean(rich||d.NOTE_32);const fl=text.split('\n')[0];if(title&&anbSk(fl)===anbSk(title))text=text.split('\n').slice(1).join('\n').trim();
+   let title=String(d.NOTE_36||'').trim();if(/^untitled(\s*\(\d+\))?$/i.test(title))title='';let text=anbClean(rich||d.NOTE_32);const fl=text.split('\n')[0];/* 3.22: سطر هو جملة من النص يبقى فيه، ولا يُحذف لأنه صار عنواناً */if(title&&ttlHead(title)&&anbSk(fl)===anbSk(title))text=text.split('\n').slice(1).join('\n').trim();
    ANB.notes.push({e,uuid:d.NOTE_39||('x'+e.lho),folder:ANB.folders[d.NOTE_42]||'بلا دفتر',title,text,created:d.NOTE_8?Math.round(d.NOTE_8*1000):Date.now(),media:media.map(x=>({key:x,size:d[x].length}))})}catch(x){console.warn(x)}}
  say('مطابقة مع فوائدك الحالية…');await new Promise(r=>setTimeout(r,0));const I=anbIndex();const seen=new Set();const ids=new Set(S.items.map(i=>i.id).concat(VAULT.items.map(i=>i.id)));
  ANB.notes.forEach(n=>{n.id='an-'+String(n.uuid).toLowerCase();const s=anbSk(n.text)||('T'+anbSk(n.title));if(ids.has(n.id)){n.dup=n.id;return}if(s.length>3&&seen.has(s)){n.inner=true;return}seen.add(s);n.dup=anbDup(I,n.text,n.title)});
@@ -180,7 +180,7 @@ function sheetEdItem(n){const {k,f}=ED,pr=edProt(k,f,n),custom=k!=='lib'||(PREFS
 function renKeys(obj,fn){if(!obj)return obj;const o={};Object.entries(obj).forEach(([k,v])=>{o[fn(k)]=v});return o}
 function edRename(n,to){const {k,f,nb}=ED;if(!to||to===n)return true;
  if(k==='lib'){if(SHELVES.some(d=>d.n===to)){toast('توجد مكتبة بهذا الاسم');return false}
-  S.items.forEach(i=>{if(i.field===n)i.field=to});const d=SHELVES.find(x=>x.n===n);if(d)d.n=to;(PREFS.libs||[]).forEach(L=>{if(L.n===n)L.n=to});LIB_E[to]=LIB_E[n];
+  S.items.forEach(i=>{if(i.field===n)i.field=to});const d=SHELVES.find(x=>x.n===n);if(d)d.n=to;(PREFS.libs||[]).forEach(L=>{if(L.n===n){L.n=to;PREFS.libGone=[...new Set((PREFS.libGone||[]).filter(x=>x!==to).concat([n]))]}});LIB_E[to]=LIB_E[n];
   if(PREFS.shelves&&PREFS.shelves[n]){PREFS.shelves[to]=PREFS.shelves[n];delete PREFS.shelves[n]}
   const fk=x=>x.startsWith(n+'|')?to+x.slice(n.length):x;PREFS.subs=renKeys(PREFS.subs,fk);PREFS.shelfImg=renKeys(PREFS.shelfImg,fk);PREFS.tpOrder=renKeys(PREFS.tpOrder,fk);PREFS.nbOrder=renKeys(PREFS.nbOrder,x=>x===n?to:x);PREFS.nbDel=renKeys(PREFS.nbDel,x=>x===n?to:x);
   if(PREFS.libOrder)PREFS.libOrder=PREFS.libOrder.map(x=>x===n?to:x);if(PREFS.libStyle&&PREFS.libStyle[n]){PREFS.libStyle[to]=PREFS.libStyle[n];delete PREFS.libStyle[n]}libOrderApply()}
@@ -207,7 +207,7 @@ function sheetEdDel(n){const {k,f,nb}=ED,c=edCount(k,f,nb,n);const libs=SHELVES.
  const ls=$('#ed_tl'),ns=$('#ed_tn');if(ls&&ns){const fill=()=>{const L=nbNames(ls.value).filter(x=>!(ls.value===f&&k==='nb'&&x===n)&&!(ls.value===VAULT_LIB));const def=ls.value==='صندوق الأفكار'?SORT_SH:L[0];ns.innerHTML=(L.length?L:[SORT_SH]).map(x=>`<option ${x===def?'selected':''}>${esc(x)}</option>`).join('')};ls.onchange=fill;fill()}}
 function edDelete(n){const {k,f,nb}=ED;const tl=($('#ed_tl')||{}).value,tn=($('#ed_tn')||{}).value,tt=$('#ed_tt')?$('#ed_tt').value:null;let moved=0;
  if(k==='lib'){S.items.forEach(i=>{if(i.field===n){i.field=tl||'صندوق الأفكار';i.notebook=tn||SORT_SH;moved++}});
-  if((PREFS.libs||[]).some(L=>L.n===n))PREFS.libs=PREFS.libs.filter(L=>L.n!==n);else{PREFS.libDel=[...new Set((PREFS.libDel||[]).concat([n]))]}
+  if((PREFS.libs||[]).some(L=>L.n===n)){PREFS.libs=PREFS.libs.filter(L=>L.n!==n);PREFS.libGone=[...new Set((PREFS.libGone||[]).concat([n]))]}else{PREFS.libDel=[...new Set((PREFS.libDel||[]).concat([n]))]}
   const k2=SHELVES.findIndex(d=>d.n===n);if(k2>=0)SHELVES.splice(k2,1);if(PREFS.libOrder)PREFS.libOrder=PREFS.libOrder.filter(x=>x!==n);
   const dropK=o=>{if(o)Object.keys(o).forEach(x=>{if(x.startsWith(n+'|'))delete o[x]})};dropK(PREFS.subs);dropK(PREFS.shelfImg);dropK(PREFS.tpOrder);if(PREFS.shelves)delete PREFS.shelves[n];if(PREFS.nbOrder)delete PREFS.nbOrder[n];if(S.fieldF===n){S.fieldF='';S.nbF='';S.topicF=''}}
  else if(k==='nb'){S.items.forEach(i=>{if(i.field===f&&i.notebook===n){i.field=tl||'صندوق الأفكار';i.notebook=tn||SORT_SH;moved++}});

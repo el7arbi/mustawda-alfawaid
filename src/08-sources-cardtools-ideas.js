@@ -395,17 +395,20 @@ const sciBtn=()=>{if(!S.aiOn||!cloud||!user)return '';const n=sciCand().length;i
 Object.assign(A,{sci_open:()=>sheetSci(),sci_run:d=>sciRun(d.k),sci_stop:()=>{sciStop=true;toast('يتوقف بعد الصور الجارية')}});
 /* ---------- عناوين ملخِّصة بالذكاء ---------- */
 const firstLine=t=>(String(t||'').split('\n').map(x=>x.trim()).find(Boolean)||'');
-const ttlNeed=i=>{if(isVault(i)||isBio(i))return false;const t=String(i.text||'').replace(YTRE,'').trim();if(t.length<40)return false;const h=nrm(i.title||'').replace(/…$/,'');if(!h)return true;
+/* 3.22: عنوان هو جملة قُطعت من النص (استيراد aNote): يعاد إلى أول النص قبل تبديله، فلا ينقص المضمون */
+const ttlCut=i=>i.source_app==='anote'&&!isVault(i)&&i.field!==BOOKS_LIB&&!!i.title&&!ttlHead(i.title)&&!nrm(i.text).includes(nrm(i.title).slice(0,25));
+const ttlKeep=i=>{if(ttlCut(i))i.text=ttlClean(i.title)+'\n'+String(i.text||'')};
+const ttlNeed=(i,min)=>{if(isVault(i)||isBio(i))return false;if(ttlCut(i))return true;const t=String(i.text||'').replace(YTRE,'').trim();if(t.length<(min||40))return false;const h=nrm(i.title||'').replace(/…$/,'');if(!h)return true;
  const f=nrm(firstLine(t));return f===h||(h.length>=8&&f.startsWith(h))||nrm(autoTitle(t))===h};
 let ttlBusy=false,ttlStop=false,ttlDone=0,ttlN=0,ttlAdd=0;
-async function ttlOne(id){const i=S.items.find(x=>x.id===id);if(!i||!S.aiOn)return;try{const j=parseJSON(await ai('title',{text:i.text}));if(j&&j.title&&ttlNeed(i)){i.title=String(j.title).replace(/^["«“]|["»”]$/g,'').trim();save();if(S.tab!=='home')render()}}catch(e){}}
+async function ttlOne(id){const i=S.items.find(x=>x.id===id);if(!i||!S.aiOn)return;try{const j=parseJSON(await ai('title',{text:i.text}));if(j&&j.title&&ttlNeed(i,20)){ttlKeep(i);i.title=String(j.title).replace(/^["«“]|["»”]$/g,'').trim();save();if(S.tab!=='home')render()}}catch(e){}}
 async function ttlRun(){if(ttlBusy)return;const L=S.items.filter(ttlNeed);if(!L.length){toast('كل العناوين ملخِّصة');return}
  if(!confirm('سيكتب الذكاء الخفيف عنواناً يلخّص فكرة '+L.length+' فائدة بدل أول سطر منها، دفعات من 20. يبقى أول سطر في نص الفائدة كما هو. الكلفة التقريبية '+Math.max(1,Math.ceil(L.length*0.0008))+' دولار. متابعة؟'))return;
  ttlBusy=true;ttlStop=false;ttlDone=0;ttlAdd=0;ttlN=L.length;const B=[];for(let k=0;k<L.length;k+=20)B.push(L.slice(k,k+20));setRefresh('libs');let bi=0,fatal='';
  await Promise.all([0,1,2].map(async()=>{while(bi<B.length&&!ttlStop&&!fatal){const G=B[bi++];
   try{const o=parseJSON(await ai('titles',{items:G.map((i,k)=>({c:String(k+1),h:i.title||'',t:String(i.text).replace(YTRE,'').replace(/\s+/g,' ').slice(0,1200)}))}))||{};
    const got=new Map((o.r||[]).map(x=>[String(x.c),String(x.t||'').replace(/^["«“]|["»”]$/g,'').trim()]));
-   G.forEach((i,k)=>{const t=got.get(String(k+1));if(t&&t.length>=4&&nrm(t)!==nrm(i.title||'')){pendAdd(i,'ttl',{ot:i.title||''});i.title=t;ttlAdd++}})}
+   G.forEach((i,k)=>{const t=got.get(String(k+1));if(t&&t.length>=4&&nrm(t)!==nrm(i.title||'')){pendAdd(i,'ttl',{ot:i.title||''});ttlKeep(i);i.title=t;ttlAdd++}})}
   catch(e){if(/credit|balance|401|403|not configured/i.test(e.message||''))fatal=e.message;console.warn('ttl',e)}
   ttlDone+=G.length;save();const b=$('#ttl_btn');if(b)b.textContent='عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف'}}));
  ttlBusy=false;setRefresh('libs');toast(fatal?'توقف: '+fatal:ttlStop?'أُوقف — يكمل من حيث توقف':'اكتمل: تغيّر عنوان '+ttlAdd+' فائدة ✓')}

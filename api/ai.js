@@ -1670,7 +1670,7 @@ const acdRefs = t => { const s = acdDig(t), out = new Set(); for (const m of s.m
 const acdUnv = (o, src) => { const have = new Set(acdDig(src).match(/\d+/g) || []); return [...acdRefs(JSON.stringify(o))].filter(n => !have.has(n)); };
 async function acd(key, p) {
   const kind = ['re', 'iss', 'say'].includes(p.kind) ? p.kind : ''; if (!kind) return { status: 400, body: { error: 'طلب غير معروف' } };
-  const tx = lpS(p.tx, 9000).trim(); if (tx.length < 40) return { status: 400, body: { error: 'لا نص للدرس' } };
+  const tx = lpS(p.tx, 16000).trim(); if (tx.length < 40) return { status: 400, body: { error: 'لا نص للدرس' } };
   const pts = (Array.isArray(p.pts) ? p.pts : []).slice(0, 8).map(x => '- ' + lpS(x, 300)).join('\n');
   const msgs = (Array.isArray(p.msgs) ? p.msgs : []).slice(-8).map(m => (m && m.r === 'u' ? 'يحيى: ' : 'المعلم: ') + lpS(m && m.x, 2000)).join('\n');
   const mine = kind === 'iss' ? msgs : kind === 'say' ? lpS(p.ans, 4000).trim() : '';

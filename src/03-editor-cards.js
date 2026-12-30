@@ -269,7 +269,10 @@ function mapSave(o){try{localStorage.setItem('mapst2',JSON.stringify(o))}catch(e
 let capIcon='',capIconManual=false,tashUndo=null;
 const stripTash=t=>String(t||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
 const nrm=t=>stripTash(t).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]/gu,'');
-function bodyNoTitle(i){const t=String(i.text||'');if(!i.title)return t;const lines=t.split('\n');const k=lines.findIndex(x=>x.trim());if(k>=0&&nrm(lines[k])&&(nrm(lines[k])===nrm(i.title)||nrm(lines[k]).startsWith(nrm(i.title).replace(/…$/,''))&&nrm(lines[k]).length-nrm(i.title).length<4)){return lines.slice(k+1).join('\n').trim()||t}return t}
+/* 3.22: العنوان عبارة قصيرة لا جملة من النص. فالسطر الأول لا يُخفى من النص إلا إذا كان عنواناً حقيقياً */
+const ttlClean=t=>String(t||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();
+const ttlHead=t=>{const s=ttlClean(t);return !!s&&s.split(/\s+/).length<=9&&!/[.،؛:"”»!…]$/.test(s)&&!/^["“«]/.test(s)&&!/^[0-9٠-٩]+\s*[-–.)]/.test(s)};
+function bodyNoTitle(i){const t=String(i.text||'');if(!i.title||!ttlHead(i.title))return t;const lines=t.split('\n');const k=lines.findIndex(x=>x.trim());if(k>=0&&nrm(lines[k])&&(nrm(lines[k])===nrm(i.title)||nrm(lines[k]).startsWith(nrm(i.title).replace(/…$/,''))&&nrm(lines[k]).length-nrm(i.title).length<4)){return lines.slice(k+1).join('\n').trim()||t}return t}
 
 /* ---------- المصادر الأصيلة ---------- */
 const LAWS=[

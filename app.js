@@ -74,7 +74,7 @@ const APP_TT='مَعينُ المعرفةِ',APP_SB='عِلمٌ يُقيَّد،
 const appHd=(a,b)=>`<div class="apw"><div class="${a}">${APP_TT}</div><div class="${b} apsb" role="text" aria-label="${APP_SB}">عِلــــــــمٌ يُقيَّــــــــد، وأثــــــــرٌ يبقــــــــى</div></div>`;
 let PREFS=(()=>{try{return JSON.parse(localStorage.getItem('prefs')||'null')||{libs:[],shelves:{},subs:{}}}catch(e){return {libs:[],shelves:{},subs:{}}}})();
 const AUTH_LIB='مداد التأليف';const VAULT_LIB='المكتبة الشخصية',VAULT_OLD='الخزانة الخاصة',VAULT_SH=['ملفي الذاتي','اليوميات والامتنان','البيت','المالية والتركة','الصحة','خاص','المشتريات'];const VAULT={open:false,items:[],t:null};
-const isVault=i=>!!i&&(i.field===VAULT_OLD||(i.field===VAULT_LIB&&VAULT_SH.includes(i.notebook)));
+const isVault=i=>!!i&&(i.field===VAULT_OLD||((i.field===VAULT_LIB||i.field==='صندوق الأفكار')&&VAULT_SH.includes(i.notebook)));
 async function pinHash(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'|'+pin+'|moeen-vault'));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function vaultArm(){clearTimeout(VAULT.t);VAULT.t=setTimeout(()=>vaultLock(true),5*60000)}
 function vaultOpen(){VAULT.open=true;const ids=new Set(S.items.map(i=>i.id));VAULT.items.forEach(i=>{if(!ids.has(i.id))S.items.push(i)});vaultArm();const st=mapSt();if(!st.L.includes(VAULT_LIB)){st.L.push(VAULT_LIB);mapSave(st)}render();toast('فُتحت الرفوف الخاصة 🔓')}
@@ -121,7 +121,8 @@ applyPrefs();applyEdits();libOrderApply();
    - عند الرفع: إن تغيّرت السحابة من جهاز آخر منذ آخر مزامنة جُلبت ودُمجت قبل الرفع.
    - الدمج: الكائنات تُدمج مفتاحاً مفتاحاً (فسجل الأيام والعادات يجتمع من الجهازين)، وعند التعارض تغلب نسخة هذا الجهاز، والقوائم تؤخذ من هذا الجهاز كما هي. */
 const prIsObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
-function prefsMerge(base,over){if(!prIsObj(base)||!prIsObj(over))return over===undefined?base:over;const o=Object.assign({},base);Object.keys(over).forEach(k=>{o[k]=prIsObj(base[k])&&prIsObj(over[k])?prefsMerge(base[k],over[k]):over[k]});return o}
+function prefsMerge(base,over){if(!prIsObj(base)||!prIsObj(over))return over===undefined?base:over;const o=Object.assign({},base);Object.keys(over).forEach(k=>{o[k]=prIsObj(base[k])&&prIsObj(over[k])?prefsMerge(base[k],over[k]):over[k]});
+ if(Array.isArray(base.libs)&&Array.isArray(over.libs)){const gone=new Set([].concat(base.libGone||[],over.libGone||[]));o.libs=over.libs.concat(base.libs.filter(L=>L&&!over.libs.some(x=>x.n===L.n))).filter(L=>L&&!gone.has(L.n));if(gone.size)o.libGone=[...gone]}return o}
 const prPend=v=>{try{if(v===undefined)return localStorage.getItem('prefsPend')==='1';v?localStorage.setItem('prefsPend','1'):localStorage.removeItem('prefsPend')}catch(e){return false}};
 const prAt=v=>{try{if(v===undefined)return localStorage.getItem('prefsAt')||'';localStorage.setItem('prefsAt',v)}catch(e){return ''}};
 function prefsApplyAll(){try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs();applyEdits();libOrderApply()}
@@ -146,7 +147,7 @@ function sheetNewLib(){openSheet(`<div class="hd"><h2>مكتبة جديدة</h2>
 async function saveNewLib(){const n=$('#nl_n').value.trim();if(!n){toast('اكتب اسم المكتبة');return}if(SHELVES.some(d=>d.n===n)){toast('توجد مكتبة بهذا الاسم');return}
  const e=$('#nl_e').value.trim()||'📁',c=(document.querySelector('input[name=nl_c]:checked')||{}).value||libFree(1)[0];
  const sh=[...new Set($('#nl_s').value.split('\n').map(x=>x.trim()).filter(Boolean))];
- PREFS.libs=(PREFS.libs||[]).concat([{n,e,c}]);if(sh.length){PREFS.shelves=PREFS.shelves||{};PREFS.shelves[n]=sh}
+ PREFS.libs=(PREFS.libs||[]).concat([{n,e,c}]);if(PREFS.libGone)PREFS.libGone=PREFS.libGone.filter(x=>x!==n);if(sh.length){PREFS.shelves=PREFS.shelves||{};PREFS.shelves[n]=sh}
  applyPrefs();await prefsSave();closeSheet();const st=mapSt();if(!st.L.includes(n)){st.L.push(n);try{localStorage.setItem('mapst2',JSON.stringify(st))}catch(e){}}render();toast('أُنشئت مكتبة «'+n+'» ✓')}
 /* عند الحذف: يبقى المجلد ولو فرغ، وتبقى صورة واجهة الرف (v1.94) */
 function delUsed(id){const i=S.items.find(x=>x.id===id);if(i&&i.topic&&i.field){const f=i.field,nb=i.notebook||'',t=String(i.topic).trim();
@@ -225,7 +226,11 @@ let S={deck:(()=>{try{return localStorage.getItem('deck')||''}catch(e){return ''
 function loadLocal(){let d=[];try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!d){for(const k of OLD){try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.length){d=o;break}}catch(e){}}}
  S.items=(d||[]).map(fix);VAULT.items=S.items.filter(isVault);S.items=S.items.filter(i=>!isVault(i));if(VAULT.items.length){try{localStorage.setItem(KEY,JSON.stringify(S.items))}catch(e){}}}
-const fix=i=>{if(i&&i.field==='الأسرة'&&i.notebook==='إشراقات أسرية في القرآن')i.notebook='الإشراقات الأسرية في القرآن والسنة';if(i&&(i.degree==='خاطرتي'||i.degree==='خاطرة وفكرة'))i.degree='فكرة | خاطرة';if(i&&i.field==='صندوق الأفكار'&&i.notebook==='ملاحظات سريعة')i.notebook='الأفكار السريعة';const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'فكرة | خاطرة',source:'',author:'',volume:'',topic:'',tags:'',subj:'',form:'',links:[],sources:[],src_state:'',bio:null,ref:null,fu:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
+/* 3.22 (30 ديسمبر 2026): جهاز فُتح بقائمة مكتبات فارغة حفظها فوق القائمة، فانتقلت بطاقات المكتبات المضافة والرفوف الخاصة إلى صندوق الأفكار.
+   فصارت البطاقة تعيد مكتبتها إن غابت ولا تُنقل منها، والرف الخاص لا يكون إلا في المكتبة الشخصية، ودمج القائمة يجمع المكتبات (prefsMerge) */
+const LIB_E0={'المعارف العامة':'🧭','المكتبة الشخصية':'🗂️','صناعة العطور':'🧴','قائمة الكتب':'📚','مداد التأليف':'✒️','البحث العلمي ومناهجه':'🔬','أكاديمية التعلّم الذاتي':'🎓'};
+function libHeal(n){if(!n||n===VAULT_OLD||(PREFS.libGone||[]).includes(n))return;PREFS.libs=PREFS.libs||[];if(!PREFS.libs.some(L=>L.n===n))PREFS.libs.push({n,e:LIB_E0[n]||LIB_E[n]||'📁',c:LIB_PAL[n]||'#94A3B8'});applyPrefs();try{libOrderApply()}catch(e){}}
+const fix=i=>{if(i&&i.field==='الأسرة'&&i.notebook==='إشراقات أسرية في القرآن')i.notebook='الإشراقات الأسرية في القرآن والسنة';if(i&&(i.degree==='خاطرتي'||i.degree==='خاطرة وفكرة'))i.degree='فكرة | خاطرة';if(i&&i.field==='صندوق الأفكار'&&i.notebook==='ملاحظات سريعة')i.notebook='الأفكار السريعة';const o=Object.assign({id:uid(),text:'',type:'أخرى',field:'صندوق الأفكار',notebook:'',title:'',source_app:'',source_ref:null,media:[],icon:'',degree:'فكرة | خاطرة',source:'',author:'',volume:'',topic:'',tags:'',subj:'',form:'',links:[],sources:[],src_state:'',bio:null,ref:null,fu:null,idea:false,fav:false,created:Date.now(),next:0,step:0,srs:'new',ease:2.5,ivl:0,reps:0,lapses:0,fst:null,lst:null},i);if(o.field==='صندوق الأفكار'&&VAULT_SH.includes(o.notebook))o.field=VAULT_LIB;if(!SHELVES.some(d=>d.n===o.field)&&!OLDF[o.field])libHeal(o.field);if(!SHELVES.some(d=>d.n===o.field)){if(o.notebook&&EN_MAP[o.notebook]){const [f,nb,sub]=EN_MAP[o.notebook];o.field=f;o.notebook=nb;if(sub&&sub!=='*'&&!o.topic)o.topic=sub}else if(o.notebook&&NB2LIB[o.notebook])o.field=NB2LIB[o.notebook];else if(OLDF[o.field]){const [f,nb]=OLDF[o.field];o.field=f;if(!o.notebook||!shelf(f).nb.includes(o.notebook))o.notebook=nb||o.notebook}else o.field='صندوق الأفكار'}o.notebook=o.notebook||'';if(!o.title&&o.text)o.title=autoTitle(o.text);if(!o.icon)o.icon=suggestIcon(o);return o};
 
 /* ---------- تخزين محلي في IndexedDB ---------- */
 const IDBK={db:null,open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('moeen',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
@@ -1038,7 +1043,7 @@ async function anbScan(file){ANB.file=file;ANB.notes=[];ANB.folders={};const st=
  for(const e of ns){k++;if(k%40===0){say(`قراءة الملاحظات… ${k} / ${ns.length}`);await new Promise(r=>setTimeout(r,0))}
   try{const d=nska(await zipRead(file,e));const media=Object.keys(d).filter(x=>/^NOTE_4[5-9]_/.test(x)&&d[x] instanceof Uint8Array);
    const rich=String(d.NOTE_33||'');const order=[...rich.matchAll(/filename='([^']+)'/g)].map(m=>m[1]);media.sort((a,b)=>{const ia=order.findIndex(f=>a.endsWith(f)),ib=order.findIndex(f=>b.endsWith(f));return (ia<0?99:ia)-(ib<0?99:ib)});
-   let title=String(d.NOTE_36||'').trim();if(/^untitled(\s*\(\d+\))?$/i.test(title))title='';let text=anbClean(rich||d.NOTE_32);const fl=text.split('\n')[0];if(title&&anbSk(fl)===anbSk(title))text=text.split('\n').slice(1).join('\n').trim();
+   let title=String(d.NOTE_36||'').trim();if(/^untitled(\s*\(\d+\))?$/i.test(title))title='';let text=anbClean(rich||d.NOTE_32);const fl=text.split('\n')[0];/* 3.22: سطر هو جملة من النص يبقى فيه، ولا يُحذف لأنه صار عنواناً */if(title&&ttlHead(title)&&anbSk(fl)===anbSk(title))text=text.split('\n').slice(1).join('\n').trim();
    ANB.notes.push({e,uuid:d.NOTE_39||('x'+e.lho),folder:ANB.folders[d.NOTE_42]||'بلا دفتر',title,text,created:d.NOTE_8?Math.round(d.NOTE_8*1000):Date.now(),media:media.map(x=>({key:x,size:d[x].length}))})}catch(x){console.warn(x)}}
  say('مطابقة مع فوائدك الحالية…');await new Promise(r=>setTimeout(r,0));const I=anbIndex();const seen=new Set();const ids=new Set(S.items.map(i=>i.id).concat(VAULT.items.map(i=>i.id)));
  ANB.notes.forEach(n=>{n.id='an-'+String(n.uuid).toLowerCase();const s=anbSk(n.text)||('T'+anbSk(n.title));if(ids.has(n.id)){n.dup=n.id;return}if(s.length>3&&seen.has(s)){n.inner=true;return}seen.add(s);n.dup=anbDup(I,n.text,n.title)});
@@ -1159,7 +1164,7 @@ function sheetEdItem(n){const {k,f}=ED,pr=edProt(k,f,n),custom=k!=='lib'||(PREFS
 function renKeys(obj,fn){if(!obj)return obj;const o={};Object.entries(obj).forEach(([k,v])=>{o[fn(k)]=v});return o}
 function edRename(n,to){const {k,f,nb}=ED;if(!to||to===n)return true;
  if(k==='lib'){if(SHELVES.some(d=>d.n===to)){toast('توجد مكتبة بهذا الاسم');return false}
-  S.items.forEach(i=>{if(i.field===n)i.field=to});const d=SHELVES.find(x=>x.n===n);if(d)d.n=to;(PREFS.libs||[]).forEach(L=>{if(L.n===n)L.n=to});LIB_E[to]=LIB_E[n];
+  S.items.forEach(i=>{if(i.field===n)i.field=to});const d=SHELVES.find(x=>x.n===n);if(d)d.n=to;(PREFS.libs||[]).forEach(L=>{if(L.n===n){L.n=to;PREFS.libGone=[...new Set((PREFS.libGone||[]).filter(x=>x!==to).concat([n]))]}});LIB_E[to]=LIB_E[n];
   if(PREFS.shelves&&PREFS.shelves[n]){PREFS.shelves[to]=PREFS.shelves[n];delete PREFS.shelves[n]}
   const fk=x=>x.startsWith(n+'|')?to+x.slice(n.length):x;PREFS.subs=renKeys(PREFS.subs,fk);PREFS.shelfImg=renKeys(PREFS.shelfImg,fk);PREFS.tpOrder=renKeys(PREFS.tpOrder,fk);PREFS.nbOrder=renKeys(PREFS.nbOrder,x=>x===n?to:x);PREFS.nbDel=renKeys(PREFS.nbDel,x=>x===n?to:x);
   if(PREFS.libOrder)PREFS.libOrder=PREFS.libOrder.map(x=>x===n?to:x);if(PREFS.libStyle&&PREFS.libStyle[n]){PREFS.libStyle[to]=PREFS.libStyle[n];delete PREFS.libStyle[n]}libOrderApply()}
@@ -1186,7 +1191,7 @@ function sheetEdDel(n){const {k,f,nb}=ED,c=edCount(k,f,nb,n);const libs=SHELVES.
  const ls=$('#ed_tl'),ns=$('#ed_tn');if(ls&&ns){const fill=()=>{const L=nbNames(ls.value).filter(x=>!(ls.value===f&&k==='nb'&&x===n)&&!(ls.value===VAULT_LIB));const def=ls.value==='صندوق الأفكار'?SORT_SH:L[0];ns.innerHTML=(L.length?L:[SORT_SH]).map(x=>`<option ${x===def?'selected':''}>${esc(x)}</option>`).join('')};ls.onchange=fill;fill()}}
 function edDelete(n){const {k,f,nb}=ED;const tl=($('#ed_tl')||{}).value,tn=($('#ed_tn')||{}).value,tt=$('#ed_tt')?$('#ed_tt').value:null;let moved=0;
  if(k==='lib'){S.items.forEach(i=>{if(i.field===n){i.field=tl||'صندوق الأفكار';i.notebook=tn||SORT_SH;moved++}});
-  if((PREFS.libs||[]).some(L=>L.n===n))PREFS.libs=PREFS.libs.filter(L=>L.n!==n);else{PREFS.libDel=[...new Set((PREFS.libDel||[]).concat([n]))]}
+  if((PREFS.libs||[]).some(L=>L.n===n)){PREFS.libs=PREFS.libs.filter(L=>L.n!==n);PREFS.libGone=[...new Set((PREFS.libGone||[]).concat([n]))]}else{PREFS.libDel=[...new Set((PREFS.libDel||[]).concat([n]))]}
   const k2=SHELVES.findIndex(d=>d.n===n);if(k2>=0)SHELVES.splice(k2,1);if(PREFS.libOrder)PREFS.libOrder=PREFS.libOrder.filter(x=>x!==n);
   const dropK=o=>{if(o)Object.keys(o).forEach(x=>{if(x.startsWith(n+'|'))delete o[x]})};dropK(PREFS.subs);dropK(PREFS.shelfImg);dropK(PREFS.tpOrder);if(PREFS.shelves)delete PREFS.shelves[n];if(PREFS.nbOrder)delete PREFS.nbOrder[n];if(S.fieldF===n){S.fieldF='';S.nbF='';S.topicF=''}}
  else if(k==='nb'){S.items.forEach(i=>{if(i.field===f&&i.notebook===n){i.field=tl||'صندوق الأفكار';i.notebook=tn||SORT_SH;moved++}});
@@ -1557,7 +1562,10 @@ function mapSave(o){try{localStorage.setItem('mapst2',JSON.stringify(o))}catch(e
 let capIcon='',capIconManual=false,tashUndo=null;
 const stripTash=t=>String(t||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
 const nrm=t=>stripTash(t).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]/gu,'');
-function bodyNoTitle(i){const t=String(i.text||'');if(!i.title)return t;const lines=t.split('\n');const k=lines.findIndex(x=>x.trim());if(k>=0&&nrm(lines[k])&&(nrm(lines[k])===nrm(i.title)||nrm(lines[k]).startsWith(nrm(i.title).replace(/…$/,''))&&nrm(lines[k]).length-nrm(i.title).length<4)){return lines.slice(k+1).join('\n').trim()||t}return t}
+/* 3.22: العنوان عبارة قصيرة لا جملة من النص. فالسطر الأول لا يُخفى من النص إلا إذا كان عنواناً حقيقياً */
+const ttlClean=t=>String(t||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();
+const ttlHead=t=>{const s=ttlClean(t);return !!s&&s.split(/\s+/).length<=9&&!/[.،؛:"”»!…]$/.test(s)&&!/^["“«]/.test(s)&&!/^[0-9٠-٩]+\s*[-–.)]/.test(s)};
+function bodyNoTitle(i){const t=String(i.text||'');if(!i.title||!ttlHead(i.title))return t;const lines=t.split('\n');const k=lines.findIndex(x=>x.trim());if(k>=0&&nrm(lines[k])&&(nrm(lines[k])===nrm(i.title)||nrm(lines[k]).startsWith(nrm(i.title).replace(/…$/,''))&&nrm(lines[k]).length-nrm(i.title).length<4)){return lines.slice(k+1).join('\n').trim()||t}return t}
 
 /* ---------- المصادر الأصيلة ---------- */
 const LAWS=[
@@ -2682,8 +2690,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.21';
+const APP_VER='3.22';
 const CHLOG=[
+['3.22','30 ديسمبر 2026','درس الفقه بشكله الجديد، وعناوين تلخّص الفكرة',['عنوان الفائدة صار ملخصاً لفكرتها، ونصها يبقى كاملاً. وأُصلحت الفوائد المستوردة من aNote التي صار أول سطر منها عنواناً ونقص من النص.','مكتباتك المضافة ورفوفك الخاصة لا تنتقل إلى «صندوق الأفكار» إذا فُتح التطبيق على جهاز جديد.','درس السبت أُعيدت كتابته: «أقسام الماء وأحكامها»، كل قسم بتعريفه وحكمه ودليله ومثاله.','قسم «الربط بالأصول والقواعد» يبيّن كيف استُنبط الحكم، وفيه «استنبط بنفسك» بجواب مخفي، والزائد مطوي تحت «للتوسع».','مصادر الدرس روابط تفتح صفحاتها في الشاملة. وبقية الدروس روابطها تفتح ملف الكتاب في درايف.']],
 ['3.21','30 ديسمبر 2026','صورة للدخل الإضافي، ولكل صفحة مساعدها',['«＋ دخل إضافي» يقبل الصورة: صوّر الحوالة أو إيصال الإيداع أو الشيك، فيُملأ المبلغ والمصدر والتاريخ والحساب، ثم تراجعها وتسجّل. ولا تُحفظ الصورة.','نافذة المساعد تعرض مساعد القسم المفتوح وحده: المستشار المالي في المالية، والمعلم في التعلّم، وهكذا.','أسماء المساعدين جميعاً في نافذة «سند» في الرئيسية. ومن انتقل منها إلى مساعد وجد في أعلى نافذته «↩ ارجع إلى سند».','«عبارات التشجيع» صارت في الإعدادات ← «الإشعارات»، وفيها قسمان يُطويان: «التحفيز» و«إشعارات التطبيق».']],
 ['3.20','30 ديسمبر 2026','المبلغ بعملته، والإضافة في صفحة واحدة، وملفات الدورة',['«أضف مصروفات» صفحة واحدة: تكتب وتضيف الصورة في المكان نفسه، والبنود تحتهما لمن أراد الاختيار. والتزام جديد كذلك: اكتبه أو صوّره في النموذج نفسه.','المبلغ بعملته: «9.99 دولار» يُحسب 36.69 درهم ويبقى أصله ظاهراً، من الكتابة أو الصورة أو سعر الاشتراك الذي تختاره. وبجانب كل مبلغ زر «د.إ ⇄ $». والالتزامات بالدولار صارت تدخل في مجاميعك.','بطاقة «📚 ملفات الدورة»: ما في مجلد الدورة من PDF وWord وعروض يُجمع وحده عند الاستيراد، مرتباً بوحداته. والدورات التي أضفتها من قبل تُجمع ملفاتها بضغطة.','ما كان في مجلد آخر تضيفه من «＋ أضف»: ملفاً ملفاً، أو المجلد كله. ويعمل ذلك مع أي برنامج تعليمي، لا دورات درايف وحدها.','اقرأ الملف داخل التطبيق ويحفظ موضعك. PDF بصفحاته كما هي، وWord وبوربوينت نصهما، والأصل بصوره يُفتح في درايف.','حدّد نصاً في الملف واحفظه فائدةً، فيُكتب مصدرها وحده: الدورة، واسم الملف، ورقم الصفحة أو الشريحة.','«✨ لخّصه» لأي ملف، ويُحفظ ملخصه في مواد البرنامج ومجلده بالمكتبة.','في الحلقة تظهر ملفات وحدتها، فتقرأ الورقة والمقطع يعمل.','المكتبة الإلكترونية تفهم التقسيم الجديد في درايف: مجلد للكتب ومجلد للدورات والوسائط بالأقسام نفسها.']],
 ['3.19','30 ديسمبر 2026','الشريط العلوي صار واضحاً على الآيباد',['كان نظام الآيباد يضع ضباباً على أعلى التطبيق، فيُخفي وضوح الشعار والأزرار. صار الشريط العلوي معتماً في التطبيق المثبَّت على الآيباد والآيفون، في التصاميم كلها.']],
@@ -3923,17 +3932,20 @@ const sciBtn=()=>{if(!S.aiOn||!cloud||!user)return '';const n=sciCand().length;i
 Object.assign(A,{sci_open:()=>sheetSci(),sci_run:d=>sciRun(d.k),sci_stop:()=>{sciStop=true;toast('يتوقف بعد الصور الجارية')}});
 /* ---------- عناوين ملخِّصة بالذكاء ---------- */
 const firstLine=t=>(String(t||'').split('\n').map(x=>x.trim()).find(Boolean)||'');
-const ttlNeed=i=>{if(isVault(i)||isBio(i))return false;const t=String(i.text||'').replace(YTRE,'').trim();if(t.length<40)return false;const h=nrm(i.title||'').replace(/…$/,'');if(!h)return true;
+/* 3.22: عنوان هو جملة قُطعت من النص (استيراد aNote): يعاد إلى أول النص قبل تبديله، فلا ينقص المضمون */
+const ttlCut=i=>i.source_app==='anote'&&!isVault(i)&&i.field!==BOOKS_LIB&&!!i.title&&!ttlHead(i.title)&&!nrm(i.text).includes(nrm(i.title).slice(0,25));
+const ttlKeep=i=>{if(ttlCut(i))i.text=ttlClean(i.title)+'\n'+String(i.text||'')};
+const ttlNeed=(i,min)=>{if(isVault(i)||isBio(i))return false;if(ttlCut(i))return true;const t=String(i.text||'').replace(YTRE,'').trim();if(t.length<(min||40))return false;const h=nrm(i.title||'').replace(/…$/,'');if(!h)return true;
  const f=nrm(firstLine(t));return f===h||(h.length>=8&&f.startsWith(h))||nrm(autoTitle(t))===h};
 let ttlBusy=false,ttlStop=false,ttlDone=0,ttlN=0,ttlAdd=0;
-async function ttlOne(id){const i=S.items.find(x=>x.id===id);if(!i||!S.aiOn)return;try{const j=parseJSON(await ai('title',{text:i.text}));if(j&&j.title&&ttlNeed(i)){i.title=String(j.title).replace(/^["«“]|["»”]$/g,'').trim();save();if(S.tab!=='home')render()}}catch(e){}}
+async function ttlOne(id){const i=S.items.find(x=>x.id===id);if(!i||!S.aiOn)return;try{const j=parseJSON(await ai('title',{text:i.text}));if(j&&j.title&&ttlNeed(i,20)){ttlKeep(i);i.title=String(j.title).replace(/^["«“]|["»”]$/g,'').trim();save();if(S.tab!=='home')render()}}catch(e){}}
 async function ttlRun(){if(ttlBusy)return;const L=S.items.filter(ttlNeed);if(!L.length){toast('كل العناوين ملخِّصة');return}
  if(!confirm('سيكتب الذكاء الخفيف عنواناً يلخّص فكرة '+L.length+' فائدة بدل أول سطر منها، دفعات من 20. يبقى أول سطر في نص الفائدة كما هو. الكلفة التقريبية '+Math.max(1,Math.ceil(L.length*0.0008))+' دولار. متابعة؟'))return;
  ttlBusy=true;ttlStop=false;ttlDone=0;ttlAdd=0;ttlN=L.length;const B=[];for(let k=0;k<L.length;k+=20)B.push(L.slice(k,k+20));setRefresh('libs');let bi=0,fatal='';
  await Promise.all([0,1,2].map(async()=>{while(bi<B.length&&!ttlStop&&!fatal){const G=B[bi++];
   try{const o=parseJSON(await ai('titles',{items:G.map((i,k)=>({c:String(k+1),h:i.title||'',t:String(i.text).replace(YTRE,'').replace(/\s+/g,' ').slice(0,1200)}))}))||{};
    const got=new Map((o.r||[]).map(x=>[String(x.c),String(x.t||'').replace(/^["«“]|["»”]$/g,'').trim()]));
-   G.forEach((i,k)=>{const t=got.get(String(k+1));if(t&&t.length>=4&&nrm(t)!==nrm(i.title||'')){pendAdd(i,'ttl',{ot:i.title||''});i.title=t;ttlAdd++}})}
+   G.forEach((i,k)=>{const t=got.get(String(k+1));if(t&&t.length>=4&&nrm(t)!==nrm(i.title||'')){pendAdd(i,'ttl',{ot:i.title||''});ttlKeep(i);i.title=t;ttlAdd++}})}
   catch(e){if(/credit|balance|401|403|not configured/i.test(e.message||''))fatal=e.message;console.warn('ttl',e)}
   ttlDone+=G.length;save();const b=$('#ttl_btn');if(b)b.textContent='عناوين ملخِّصة… '+ttlDone+'/'+ttlN+' · اضغط للإيقاف'}}));
  ttlBusy=false;setRefresh('libs');toast(fatal?'توقف: '+fatal:ttlStop?'أُوقف — يكمل من حيث توقف':'اكتمل: تغيّر عنوان '+ttlAdd+' فائدة ✓')}
@@ -14722,6 +14734,7 @@ if(vcDue()){const iv=setInterval(()=>{if(!user||locked||document.documentElement
    درس لكل يوم من السبت إلى الخميس، ومراجعة الجمعة. المواصفات في وثيقة المشروع «مواصفات بناء الأكاديمية اليومية».
    - الدرس بطاقة في مكتبة «أكاديمية التعلّم الذاتي» ← «المنهج الأسبوعي» (صف في fawaid)، ومضمونه في العمود lp بنوع acd. فلا نص درس ولا سؤال في هذه الشيفرة، لأن المستودع عام.
    - lp: {k:'acd', d:'YYYY-MM-DD', sp, mj, e, bk, no, idea, exp:[{h,l:[[ب,ن]],p}], exm:{h,l|tb}, rel, ap:{q,a}, say, pts:[], qz:[{lv,q,o:[]}], src:[]}، والخيار الأول هو الصحيح ويُخلط عند العرض.
+   - قسم الربط في الدروس الشرعية (3.22، قرار يحيى 30 ديسمبر): lnk:{h, r:[{h,s,l:[[ب,ن]]}], mt, q, a, mo:{h,l}}، وفيه «استنبط بنفسك» بجواب مخفي، والزائد مطوي. والمصدر الثالث في src اسم مجموعته: [ن, رابط, المجموعة]، والمجموعة الأولى وحدها مفتوحة.
    - المحاولات: cur (الجارية)، وtr (المنتهية)، وiss (الإشكالات)، وrex (الشروح المعادة)، وnts (الملاحظات)، وst (new|run|ok|rev)، وdue (يوم العودة).
    - لا تدخل الدروس مراجعة الفوائد (srs='susp')، ولا منشورات الأسبوع. */
 const ACD_SH='المنهج الأسبوعي',ACD_OK=.8;
@@ -14755,16 +14768,19 @@ function acdTouch(i){if(acdState(i)==='new')i.lp.st='run'}
 let ACD_T=0;function acdSave(now){clearTimeout(ACD_T);if(now)save();else ACD_T=setTimeout(()=>save(),1200)}
 window.addEventListener('pagehide',()=>{if(ACD_T){clearTimeout(ACD_T);ACD_T=0;try{save()}catch(e){}}});
 /* الدرس نصاً: لبحث المكتبة وللذكاء */
+const acdSrG=L=>{const G=[];(L||[]).forEach(x=>{const g=x[2]||'',e=G.find(y=>y[0]===g);e?e[1].push(x):G.push([g,[x]])});return G};
+const acdLkT=(k,noq)=>k?[[k.h].concat((k.r||[]).map(x=>x.h+(x.s?' ('+x.s+')':'')+'\n'+x.l.map(([b,t])=>'- '+b+' '+t).join('\n')),k.mt?['أين تلتقي القاعدتان؟ '+k.mt]:[],k.q&&!noq?['استنبط بنفسك: '+k.q]:[],k.mo?[k.mo.h+'\n'+k.mo.l.map(([b,t])=>'- '+b+' '+t).join('\n')]:[]).join('\n\n')]:[];
 function acdText(i,noq){const L=i.lp,R=a=>(a||[]).map(([b,t])=>'- '+(b?b+' ':'')+t).join('\n');
- return ['الفكرة: '+(L.idea||'')].concat((L.exp||[]).map(x=>x.h+(x.p?'\n'+x.p:'')+(x.l&&x.l.length?'\n'+R(x.l):'')),L.exm?[L.exm.h+'\n'+(L.exm.tb?L.exm.tb.map(r=>'- '+r.join(' | ')).join('\n'):R(L.exm.l))]:[],L.rel?['صلة بعلم آخر (إضافة): '+L.rel]:[],noq?[]:['طبّق: '+((L.ap||{}).q||'')],(L.src||[]).length?['المصدر: '+L.src.map(x=>x[0]).join(' ')]:[]).join('\n\n')}
+ return ['الفكرة: '+(L.idea||'')].concat((L.exp||[]).map(x=>x.h+(x.p?'\n'+x.p:'')+(x.l&&x.l.length?'\n'+R(x.l):'')),L.exm?[L.exm.h+'\n'+(L.exm.tb?L.exm.tb.map(r=>'- '+r.join(' | ')).join('\n'):R(L.exm.l))]:[],L.rel?['صلة بعلم آخر (إضافة): '+L.rel]:[],acdLkT(L.lnk,noq),noq?[]:['طبّق: '+((L.ap||{}).q||'')],(L.src||[]).length?['المصدر: '+acdSrG(L.src).map(([g,a])=>(g?g+': ':'')+a.map(x=>x[0]).join(g?'؛ ':' ')).join('\n')]:[]).join('\n\n')}
 /* ملاحظته على الشرح (my): تبقى مع الدرس في كل محاولاته، ويجدها بحث المكتبة. ولا تدخل acdText، لأن الذكاء يقيس على نص الدرس وحده */
 const acdMy=i=>String(i.lp.my||'').trim();
 function acdTx(i){const m=acdMy(i);i.text=acdText(i)+(m?'\n\nملاحظتي: '+m:'')}
 /* النص المشكول كله (آية أو حديث) بخط النسخ */
-const acdH=t=>esc(t).replace(/\n+/g,'<br>').replace(/\(إضافة\)/g,'<i class="acdad">إضافة</i>').replace(/«[^»]*»/g,m=>(m.match(/[\u064B-\u0652]/g)||[]).length>7?`<span class="acdnx">${m}</span>`:m);
+const acdH=t=>esc(t).replace(/\n+/g,'<br>').replace(/\(إضافة\)/g,'<i class="acdad">إضافة</i>').replace(/«[^»]*»|﴿[^﴾]*﴾/g,m=>(m.match(/[\u064B-\u0652]/g)||[]).length>7?`<span class="acdnx">${m}</span>`:m);
 /* رف «المنهج الأسبوعي» ومجلداته، مرة واحدة حين توجد دروس */
 function acdShelf(){if(cloud&&user&&!PULLED)return;const A0=acdAll();if(!A0.length||!PREFS)return;let ch=false;const E=A0.filter(i=>!String(i.text||'').trim());if(E.length){E.forEach(acdTx);acdSave()}PREFS.shelves=PREFS.shelves||{};const c=PREFS.shelves[LP_LIB]||[];if(!c.includes(ACD_SH)){PREFS.shelves[LP_LIB]=c.concat([ACD_SH]);ch=true}
- PREFS.subs=PREFS.subs||{};const k=LP_LIB+'|'+ACD_SH,L=PREFS.subs[k]=PREFS.subs[k]||[];A0.forEach(i=>{const s=String(i.topic||'').split('>').map(x=>x.trim()).filter(Boolean);s.forEach((_,n)=>{const p=s.slice(0,n+1).join(' > ');if(!L.includes(p)){L.push(p);ch=true}})});if(ch){applyPrefs();prefsSave()}}
+ PREFS.subs=PREFS.subs||{};const k=LP_LIB+'|'+ACD_SH,L=PREFS.subs[k]=PREFS.subs[k]||[];A0.forEach(i=>{const s=String(i.topic||'').split('>').map(x=>x.trim()).filter(Boolean);s.forEach((_,n)=>{const p=s.slice(0,n+1).join(' > ');if(!L.includes(p)){L.push(p);ch=true}})});/* 3.22: «الفقه» صار «الفقه وأصوله»، فلا يبقى مجلده القديم فارغاً */const o='الشريعة الإسلامية > الفقه',n=L.indexOf(o);if(n>=0&&L.includes(o+' وأصوله')&&!A0.some(i=>i.topic===o)){L.splice(L.indexOf(o+' وأصوله'),1);L.splice(L.indexOf(o),1,o+' وأصوله');ch=true}
+ if(ch){applyPrefs();prefsSave()}}
 try{SHELF_E[ACD_SH]=SHELF_E[ACD_SH]||'🗓'}catch(e){}
 {const _e=lpEnsure;lpEnsure=function(){const r=_e.apply(this,arguments);try{acdShelf()}catch(e){}return r}}
 
@@ -14799,24 +14815,31 @@ const acdMicB=(id,k)=>`<button type="button" class="btn g acdmic" data-act="acd_
 const acdTa=(i,k,v,ph)=>`<textarea class="f acdf" rows="3" data-id="${i.id}" data-k="${k}" placeholder="${ph}" aria-label="${ph}">${esc(v||'')}</textarea><div class="acder" aria-live="polite"></div>`;
 const acdBusy=(i,k)=>S.acdB&&S.acdB[i.id+k];
 const acdWait=t=>`<div class="acdw" role="status"><i></i>${t}</div>`;
-const acdUl=a=>`<ul class="acdul">${a.map(([b,t])=>`<li>${b?`<b>${acdH(b)}</b> `:''}${acdH(t)}</li>`).join('')}</ul>`;
+const acdAnB=(i,k,on,a,t)=>on?`<div class="acdan"><b>${t}</b><p class="acdp">${acdH(a||'')}</p></div>`:`<div class="row acdrw">${acdMicB(i.id,k)}<button type="button" class="btn" data-act="acd_ans" data-id="${i.id}" data-k="${k}">أظهر الجواب</button></div>`;
+const acdUl=(a,g)=>`<${g||'ul'} class="acdul">${a.map(([b,t])=>`<li>${b?`<b>${acdH(b)}</b> `:''}${acdH(t)}</li>`).join('')}</${g||'ul'}>`;
 const acdCd=(i,k,t,sum,b,x)=>`<div class="card acds ${x||''}" id="acd_${k}" data-sdfk="acd:${i.id}:${k}" data-sdfd="1" data-sdfs="${esc(sum||'')}"><div class="acdh"><b>${t}</b></div>${b}</div>`;
 const acdMyB=i=>`<div class="acdbx acdmy"><b>📝 ملاحظاتي على الشرح</b>${acdTa(i,'my',i.lp.my,'اكتب ملاحظة أو تعليقاً ترجع إليه لاحقاً')}<div class="row acdrw">${acdMicB(i.id,'my')}<small class="muted">تُحفظ وأنت تكتب</small></div></div>`;
 const ACD_P={
  exp:i=>(i.lp.exp||[]).map((x,n)=>acdCd(i,'exp'+n,acdH(x.h),(x.l&&x.l[0]||[''])[0]||x.p,(x.p?`<p class="acdp">${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${acdH(x.p)}</a>`:acdH(x.p)}</p>`:'')+(x.l?acdUl(x.l):'')+(n===i.lp.exp.length-1?acdMyB(i):''))).join(''),
  exm:i=>{const x=i.lp.exm;if(!x)return '';return acdCd(i,'exm',acdH(x.h),x.tb?x.tb.length-1+' أمثلة':x.l.map(y=>String(y[0]).replace(/:$/,'')).join('، '),x.tb?`<table class="acdtb"><thead><tr>${x.tb[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${x.tb.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:acdUl(x.l))},
  rel:i=>i.lp.rel?acdCd(i,'rel','صلة بعلم آخر <i class="acdad">إضافة</i>',i.lp.rel,`<p class="acdp">${acdH(i.lp.rel)}</p>`):'',
+ lnk:i=>{const k=i.lp.lnk;if(!k)return '';const r=acdPeek(i);return acdCd(i,'lnk',acdH(k.h),(k.r||[]).map(x=>String(x.h).replace(/^[^:]*:\s*/,'')).join('، '),
+  (k.r||[]).map(x=>`<div class="acdlk"><b>${acdH(x.h)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}${acdUl(x.l,'ol')}</div>`).join('')+(k.mt?`<p class="acdp acdmt"><b>أين تلتقي القاعدتان؟</b> ${acdH(k.mt)}</p>`:'')
+  +(k.q?`<div class="acdbx"><b>استنبط بنفسك</b><p class="acdp acdq">${acdH(k.q)}</p>${acdTa(i,'inf',r.inf,'إجابتك قبل أن ترى جواب الاستنباط')}${acdAnB(i,'inf',r.infS,k.a,'جواب الاستنباط')}</div>`:'')
+  +(k.mo?`<details class="acdx acdmo" ${S.acdMo===i.id?'open':''}><summary>${acdH(k.mo.h)}</summary>${k.mo.l.map(([b,t])=>`<p class="acdp"><b>${acdH(b)}</b> ${acdH(t)}</p>`).join('')}</details>`:''))},
  clr:i=>{const L=i.lp,r=acdPeek(i),X=L.rex||[],I=L.iss||[],op=S.acdIs===i.id;
   return acdCd(i,'clr','هل اتضح؟',r.clr?'مفهوم':I.some(q=>q.st!=='ok')?'إشكال مفتوح':'بانتظار جوابك',`<div class="acd3"><button type="button" class="btn g ${r.clr?'on':''}" data-act="acd_ok" data-id="${i.id}" aria-pressed="${r.clr?'true':'false'}">✅ مفهوم</button><button type="button" class="btn g" data-act="acd_re" data-id="${i.id}" ${acdBusy(i,'re')?'disabled':''}>🔄 أعد الشرح</button><button type="button" class="btn g ${op?'on':''}" data-act="acd_iso" data-id="${i.id}" aria-expanded="${op?'true':'false'}">✍️ عندي إشكال</button></div>
   ${op?`<div class="acdbx"><small class="muted">اكتب ما أشكل عليك، أو معلومة عندك تتعارض مع الدرس.</small>${acdTa(i,'isd',L.isd,'ما الذي أشكل عليك؟')}<div class="row acdrw">${acdMicB(i.id,'isd')}<button type="button" class="btn" data-act="acd_iss" data-id="${i.id}">أرسل</button></div></div>`:''}
   ${acdBusy(i,'re')?acdWait('يعيد الشرح بطريقة أخرى…'):''}
   ${X.slice().reverse().map((x,n)=>`<details class="acdx" ${n?'':'open'}><summary>شرح آخر${X.length>1?' '+(X.length-n):''}</summary><p class="acdp">${acdH(x.x)}</p>${x.ex?`<p class="acdp"><b>مثال:</b> ${acdH(x.ex)}</p>`:''}${acdChk(x)}${acdWarn(x)}</details>`).join('')}
   ${I.map(q=>acdIssue(i,q)).join('')}`)},
- ap:i=>{const r=acdPeek(i),a=i.lp.ap||{};return acdCd(i,'ap','طبّق',r.apS?'أجبت عنه':'موقف ينتظر إجابتك',`<p class="acdp acdq">${acdH(a.q||'')}</p>${acdTa(i,'ap',r.ap,'إجابتك قبل أن ترى الجواب')}${r.apS?`<div class="acdan"><b>الجواب</b><p class="acdp">${acdH(a.a||'')}</p></div>`:`<div class="row acdrw">${acdMicB(i.id,'ap')}<button type="button" class="btn" data-act="acd_ans" data-id="${i.id}">أظهر الجواب</button></div>`}`)},
+ ap:i=>{const r=acdPeek(i),a=i.lp.ap||{};return acdCd(i,'ap','طبّق',r.apS?'أجبت عنه':'موقف ينتظر إجابتك',`<p class="acdp acdq">${acdH(a.q||'')}</p>${acdTa(i,'ap',r.ap,'إجابتك قبل أن ترى الجواب')}${acdAnB(i,'ap',r.apS,a.a,'الجواب')}`)},
  say:i=>{const r=acdPeek(i),F=r.fb,li=(t,a,c)=>a&&a.length?`<div class="acdfb ${c}"><b>${t}</b><ul>${a.map(x=>`<li>${acdH(x)}</li>`).join('')}</ul></div>`:'';
   return acdCd(i,'say','اشرح بلغتك',F?'قورن شرحك بالدرس':r.say?'كتبت شرحك':'بانتظار شرحك',`<p class="acdp acdq">${acdH(i.lp.say||'')}</p>${acdTa(i,'say',r.say,'اشرح ما فهمته دون الرجوع إلى الدرس')}<div class="row acdrw">${acdMicB(i.id,'say')}<button type="button" class="btn" data-act="acd_cmp" data-id="${i.id}" ${acdBusy(i,'say')?'disabled':''}>${F?'قارنه من جديد':'قارن شرحي بالدرس'}</button></div>${acdBusy(i,'say')?acdWait('يقارن شرحك بنقاط الدرس…'):F?li('أصبت في',F.ok,'ok')+li('فاتك',F.miss,'ms')+li('التبس عليك',F.mix,'mx')+(F.next?`<p class="acdp">${acdH(F.next)}</p>`:'')+acdWarn(F):''}`)},
  qz:i=>acdQuiz(i),
- src:i=>(i.lp.src||[]).length?`<p class="acdsrc" id="acd_src"><b>المصدر:</b> ${i.lp.src.map(([t,u])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)).join(' ')}</p>`:''};
+ src:i=>(i.lp.src||[]).some(x=>x[2])?acdSrc(i):(i.lp.src||[]).length?`<p class="acdsrc" id="acd_src"><b>المصدر:</b> ${i.lp.src.map(([t,u])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)).join(' ')}</p>`:''};
+/* مصادر الدرس مجموعات، وكل رابط يفتح صفحته في الشاملة */
+const acdSrc=i=>{const G=acdSrG(i.lp.src);return acdCd(i,'src','المصادر، وللتوسع في المسألة',lpCn(i.lp.src.length,'رابط واحد','رابطان','روابط','رابطاً'),(i.lp.src.every(x=>/^https:\/\/shamela\.ws\//.test(x[1]||''))?`<small class="muted acdsn">كل رابط يفتح الصفحة نفسها في الشاملة.</small>`:'')+G.map(([g,a],n)=>`<details class="acdx acdsg" ${n?'':'open'}><summary>${esc(g||'المصدر')} <small>${a.length}</small></summary>${a.map(([t,u])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:`<p class="acdp">${esc(t)}</p>`).join('')}</details>`).join(''))};
 const acdWarn=x=>x&&x.unv?`<p class="acdwn">⚠️ في هذا الرد رقم لم يرد في الدرس، فتحقق منه قبل اعتماده.</p>`:'';
 const acdChk=x=>x&&x.q?`<details class="acdck"><summary>للتأكد: ${acdH(x.q)}</summary><p class="acdp">${acdH(x.a||'')}</p></details>`:'';
 function acdIssue(i,q){const b=acdBusy(i,'is'+q.id),lm=q.m[q.m.length-1],fail=!b&&lm&&lm.r==='u',ok=q.st==='ok';
@@ -14834,10 +14857,10 @@ function acdQuiz(i){const L=i.lp,c=L.cur&&L.cur.qz,t=acdLast(i),bk=acdBack(i),n=
  const m=bk&&t?(t.miss||[]).length:n;
  return acdCd(i,'qz','الاختبار',acdQn(m),`<p class="acdp">${bk?'اليوم نعود إلى ما فاتك: '+acdQn(m)+'.':acdQn(n)+' قصيرة. أربع إجابات صحيحة من خمس تعني الإتقان، وما دونها يعيد الدرس إليك غداً بما فاتك.'}</p><button type="button" class="btn w" data-act="acd_qs" data-id="${i.id}">${bk?'ابدأ أسئلة المراجعة':'ابدأ الاختبار'}</button>`)}
 function acdPage(i){const L=i.lp,bk=acdBack(i);
- return `<div class="card acdtop" data-fldx="1"><div class="acdt"><span class="acde">${L.e||'📘'}</span><div><small>${acdLbl(L.d)}</small>${acdSp(i)}<b class="acdttl acdtt">${esc(i.title)}</b>${acdChip(i)}</div></div><p class="acdidea"><small>الفكرة في جملة</small>${acdH(L.idea||'')}</p></div>${bk?ACD_P.qz(i):''}${['exp','exm','rel','clr','ap','say'].concat(bk?[]:['qz'],['src']).map(k=>ACD_P[k](i)).join('')}`}
+ return `<div class="card acdtop" data-fldx="1"><div class="acdt"><span class="acde">${L.e||'📘'}</span><div><small>${acdLbl(L.d)}</small>${acdSp(i)}<b class="acdttl acdtt">${esc(i.title)}</b>${acdChip(i)}</div></div><p class="acdidea"><small>الفكرة في جملة</small>${acdH(L.idea||'')}</p></div>${bk?ACD_P.qz(i):''}${['exp','exm','rel','lnk','clr','ap','say'].concat(bk?[]:['qz'],['src']).map(k=>ACD_P[k](i)).join('')}`}
 /* يعيد رسم جزء واحد، فلا يقفز موضع القراءة ولا يضيع المكتوب */
 function acdPaint(id,k){const i=acdGet(id);if(!i||S.tab!=='learn'||S.lnSec!=='acd'||S.acd!==id)return;const e=document.getElementById('acd_'+k);if(!e){render();return}const a=document.activeElement,kf=a&&a.classList&&a.classList.contains('acdf')&&e.contains(a)?[a.dataset.k,a.selectionStart]:null;
- const w=document.createElement('div');w.innerHTML=ACD_P[k](i);const n=w.firstElementChild;if(!n)return;e.replaceWith(n);fldApply();if(kf){const t=n.querySelector(`.acdf[data-k="${kf[0]}"]`);if(t){t.focus({preventScroll:true});try{t.setSelectionRange(kf[1],kf[1])}catch(x){}}}
+ const w=document.createElement('div');const mo=e.querySelector('.acdmo');if(mo)S.acdMo=mo.open?id:'';w.innerHTML=ACD_P[k](i);const n=w.firstElementChild;if(!n)return;e.replaceWith(n);fldApply();if(kf){const t=n.querySelector(`.acdf[data-k="${kf[0]}"]`);if(t){t.focus({preventScroll:true});try{t.setSelectionRange(kf[1],kf[1])}catch(x){}}}
  const s=document.querySelector('.acdtop .acdst');if(s){const x=document.createElement('div');x.innerHTML=acdChip(i);s.replaceWith(x.firstElementChild)}}
 const acdGo=k=>requestAnimationFrame(()=>{const e=document.getElementById('acd_'+k);if(e)e.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 
@@ -14852,8 +14875,8 @@ function acdWeek(w){const W=acdAll().filter(i=>acdWk(i.lp.d)===w);if(!W.length)r
  +cd('my','ملاحظاتي على الشرح',Y.length?lpCn(Y.length,'ملاحظة واحدة','ملاحظتان','ملاحظات','ملاحظة'):'لا شيء',Y.length?Y.map(i=>`<div class="acdwq"><small>${i.lp.e||''} ${esc(i.lp.mj)}</small><p class="acdp">${acdH(acdMy(i))}</p><button type="button" class="lnk" data-act="acd_open" data-id="${i.id}">افتح الدرس ›</button></div>`).join(''):'<p class="acdp">لم تكتب ملاحظة على شرح هذا الأسبوع.</p>')
  +cd('nt','رأيك في الدروس',N.length?lpCn(N.length,'ملاحظة واحدة','ملاحظتان','ملاحظات','ملاحظة'):'لا شيء',N.length?N.map(({i,x})=>`<div class="acdwq"><small>${i.lp.e||''} ${esc(i.lp.mj)}</small><p class="acdp">${acdH(x.x)}</p></div>`).join(''):'<p class="acdp">لم تكتب رأيك بعد.</p>')
  +`<button type="button" class="btn g w" data-act="acd_cp" data-w="${w}">${ic('copy')} انسخ ملخص الأسبوع لدردشة المنهج</button>`}
-function acdWkText(w){const W=acdAll().filter(i=>acdWk(i.lp.d)===w);return 'ملخص أسبوع الأكاديمية اليومية ('+acdLbl(w)+')\n\n'+W.map(i=>{const L=i.lp,T=(L.tr||[]).map(t=>t.n+'/'+t.of).join(' ثم ');const cur=acdPeek(i);
- return ['■ '+L.mj+': '+i.title,'الحال: '+ACD_ST[acdState(i)][1]+(T?' · النتيجة '+T:''),(L.tr||[]).length&&(L.tr[0].miss||[]).length?'فاته أولاً: '+L.tr[0].miss.map(k=>L.qz[k].q).join(' | '):'',cur.ap?'إجابة «طبّق»: '+cur.ap:'',cur.say?'شرحه: '+cur.say:'',cur.fb&&(cur.fb.miss||[]).length?'فاته في الشرح: '+cur.fb.miss.join(' | '):''].concat((L.iss||[]).map(q=>'إشكال ('+(q.st==='ok'?'اتضح':'مفتوح')+'): '+q.m.filter(m=>m.r==='u').map(m=>m.x).join(' ثم ')),acdMy(i)?['ملاحظته على الشرح: '+acdMy(i)]:[],(L.nts||[]).map(x=>'رأيه في الدرس: '+x.x)).filter(Boolean).join('\n')}).join('\n\n')}
+function acdWkText(w){const W=acdAll().filter(i=>acdWk(i.lp.d)===w);return 'ملخص أسبوع الأكاديمية اليومية ('+acdLbl(w)+')\n\n'+W.map(i=>{const L=i.lp,T=(L.tr||[]).map(t=>t.n+'/'+t.of).join(' ثم ');const cur=acdPeek(i),G=k=>[cur].concat((L.tr||[]).slice().reverse()).map(x=>String(x[k]||'').trim()).find(Boolean)||'';
+ return ['■ '+L.mj+': '+i.title,'الحال: '+ACD_ST[acdState(i)][1]+(T?' · النتيجة '+T:''),(L.tr||[]).length&&(L.tr[0].miss||[]).length?'فاته أولاً: '+L.tr[0].miss.map(k=>L.qz[k].q).join(' | '):'',G('inf')?'إجابة «استنبط بنفسك»: '+G('inf'):'',G('ap')?'إجابة «طبّق»: '+G('ap'):'',G('say')?'شرحه: '+G('say'):'',cur.fb&&(cur.fb.miss||[]).length?'فاته في الشرح: '+cur.fb.miss.join(' | '):''].concat((L.iss||[]).map(q=>'إشكال ('+(q.st==='ok'?'اتضح':'مفتوح')+'): '+q.m.filter(m=>m.r==='u').map(m=>m.x).join(' ثم ')),acdMy(i)?['ملاحظته على الشرح: '+acdMy(i)]:[],(L.nts||[]).map(x=>'رأيه في الدرس: '+x.x)).filter(Boolean).join('\n')}).join('\n\n')}
 
 function acdView(){const w=String(S.acd||'').startsWith('wk:')?S.acd.slice(3):'',i=!w&&S.acd?acdGet(S.acd):null;
  return `<div class="sthd"><button class="ib" data-act="${w||i?'acd_idx':'ln_sec'}" data-p="" aria-label="رجوع">${ic('chev')}</button><h2>${w?'مراجعة الجمعة':i?esc(i.lp.mj):'الأكاديمية اليومية'}</h2></div>${w?acdWeek(w):i?acdPage(i):acdIndex()}`}
@@ -14904,7 +14927,7 @@ Object.assign(A,{
  acd_rty:d=>acdIssAsk(d.id,d.q),
  acd_rpl:d=>{const i=acdGet(d.id),q=i&&(i.lp.iss||[]).find(x=>x.id===d.q),x=q&&String(q.dr||'').trim();if(!q)return;if(!x){acdNeed(d.id,'r:'+d.q,'اكتب ردّك أولاً');return}q.m.push({r:'u',x,t:Date.now()});q.dr='';acdSave(1);return acdIssAsk(d.id,d.q)},
  acd_isk:d=>{const i=acdGet(d.id),q=i&&(i.lp.iss||[]).find(x=>x.id===d.q);if(!q)return;q.st='ok';acdSave(1);acdPaint(d.id,'clr')},
- acd_ans:d=>{const i=acdGet(d.id);if(!i)return;const r=acdRec(i);if(!String(r.ap||'').trim()&&!S.acdSk){S.acdSk=1;acdNeed(d.id,'ap','اكتب إجابتك أولاً ولو بكلمة، أو اضغط مرة أخرى لإظهار الجواب');return}S.acdSk=0;r.apS=1;acdTouch(i);acdSave(1);acdPaint(d.id,'ap')},
+ acd_ans:d=>{const i=acdGet(d.id);if(!i)return;const r=acdRec(i),k=d.k==='inf'?'inf':'ap',p=k==='inf'?'lnk':'ap';if(!String(r[k]||'').trim()&&S.acdSk!==k){S.acdSk=k;acdNeed(d.id,k,'اكتب إجابتك أولاً ولو بكلمة، أو اضغط مرة أخرى لإظهار الجواب');return}S.acdSk=0;r[k+'S']=1;acdTouch(i);acdSave(1);acdPaint(d.id,p)},
  acd_cmp:async d=>{const i=acdGet(d.id);if(!i)return;const x=String(acdPeek(i).say||'').trim();if(x.length<12){acdNeed(d.id,'say','اكتب جملة أو جملتين أولاً');return}if(!S.aiOn){toast('الذكاء غير متاح الآن. شرحك محفوظ');return}const j=await acdAI(i,'say','say',{kind:'say',q:i.lp.say,ans:x}),n=acdGet(d.id);if(j&&n){acdRec(n).fb={t:Date.now(),ok:j.ok,miss:j.miss,mix:j.mix,next:j.next,unv:j.unv?1:0};acdSave(1)}acdPaint(d.id,'say')},
  acd_qs:d=>{const i=acdGet(d.id);if(!i)return;const L=i.lp,t=acdLast(i),bk=acdBack(i),q=bk&&t&&(t.miss||[]).length?t.miss.slice():L.qz.map((_,k)=>k),r=L.cur||(L.cur={t:Date.now()}),o={};q.forEach(k=>o[k]=acdShuf(L.qz[k].o.length));r.qz={q,o,a:{},k:0};acdTouch(i);acdSave(1);acdPaint(d.id,'qz');acdGo('qz')},
  acd_pick:d=>{const i=acdGet(d.id),z=i&&i.lp.cur&&i.lp.cur.qz;if(!z)return;const k=z.q[z.k];if(z.a[k]!==undefined)return;z.a[k]=+d.o;acdSave();acdPaint(d.id,'qz')},
@@ -14914,8 +14937,8 @@ Object.assign(A,{
  acd_mic:d=>{if(ACD_M&&ACD_M.w)return;if(REC){if(ACD_M)qnRec();return}if(!cloud||!user){toast('تحويل الصوت إلى نص يحتاج إلى تسجيل الدخول');return}ACD_M={id:d.id,k:d.k,t:Date.now()};REC_TO=acdStt;Promise.resolve(qnRec()).then(()=>{if(!REC){ACD_M=null;REC_TO=null;acdMicUI();return}ACD_M.t=Date.now();REC.mr.addEventListener('stop',()=>setTimeout(()=>{if(ACD_M&&!ACD_M.w){clearInterval(ACD_M.tm);ACD_M=null;REC_TO=null;acdMicUI()}},60));ACD_M.tm=setInterval(acdMicUI,500);acdMicUI()})}});
 
 /* طريقة الاستخدام */
-HLP.acd={v:1,sec:'التعلّم الذاتي',t:'الأكاديمية اليومية',
- steps:[['درس اليوم','بطاقته في أعلى «التعلّم الذاتي» وتتغير كل يوم. والحروف السبعة أسفلها أيام الأسبوع، تضغط أي يوم لتفتح درسه.'],['علامة !','بجانب اسم الدرس، تعرض الكتاب ومؤلفه ونبذة عنهما ومستوى الكتاب: مبتدئ أو متوسط أو متقدم.'],['اقرأ ثم تأكد','بعد الشرح والأمثلة اختر: «مفهوم»، أو «أعد الشرح» لشرح بطريقة أخرى، أو «عندي إشكال» لتكتب ما أشكل عليك أو معلومة تتعارض مع الدرس.'],['ملاحظاتي على الشرح','مربع في آخر الشرح تكتب فيه ما تريد الرجوع إليه، أو تضغط «سجّل» وتقوله بصوتك فيصير نصاً. يبقى مع الدرس، ويظهر في مراجعة الجمعة وفي بحث المكتبة.'],['طبّق','اكتب إجابتك عن الموقف أولاً، ثم أظهر الجواب.'],['اشرح بلغتك','كتابةً أو بصوتك، ثم «قارن شرحي بالدرس»: يبيّن ما أصبت فيه، وما فاتك، وما التبس عليك.'],['الاختبار','خمسة أسئلة. أربع إجابات صحيحة فأكثر إتقان، وما دونها يعيد الدرس غداً بما فاتك وحده.'],['الجمعة','مراجعة الأسبوع: المواقف، وما لم يُتقن، والإشكالات، وملاحظاتك، ورأيك في الدروس.']],
+HLP.acd={v:2,sec:'التعلّم الذاتي',t:'الأكاديمية اليومية',
+ steps:[['درس اليوم','بطاقته في أعلى «التعلّم الذاتي» وتتغير كل يوم. والحروف السبعة أسفلها أيام الأسبوع، تضغط أي يوم لتفتح درسه.'],['علامة !','بجانب اسم الدرس، تعرض الكتاب ومؤلفه ونبذة عنهما ومستوى الكتاب: مبتدئ أو متوسط أو متقدم.'],['اقرأ ثم تأكد','بعد الشرح والأمثلة اختر: «مفهوم»، أو «أعد الشرح» لشرح بطريقة أخرى، أو «عندي إشكال» لتكتب ما أشكل عليك أو معلومة تتعارض مع الدرس.'],['ملاحظاتي على الشرح','مربع في آخر الشرح تكتب فيه ما تريد الرجوع إليه، أو تضغط «سجّل» وتقوله بصوتك فيصير نصاً. يبقى مع الدرس، ويظهر في مراجعة الجمعة وفي بحث المكتبة.'],['الربط بالأصول والقواعد','في درس الفقه وأصوله: كيف خرج الحكم من الدليل بقاعدة أصولية، وكيف طُبّقت القاعدة الفقهية. ومعه «استنبط بنفسك» بجواب مخفي، والزائد تحت «للتوسع».'],['طبّق','اكتب إجابتك عن الموقف أولاً، ثم أظهر الجواب.'],['المصادر','في آخر الدرس. رابط درس الفقه يفتح الصفحة نفسها في الشاملة، وما ليس فيها يفتح ملف الكتاب في درايف.'],['اشرح بلغتك','كتابةً أو بصوتك، ثم «قارن شرحي بالدرس»: يبيّن ما أصبت فيه، وما فاتك، وما التبس عليك.'],['الاختبار','خمسة أسئلة. أربع إجابات صحيحة فأكثر إتقان، وما دونها يعيد الدرس غداً بما فاتك وحده.'],['الجمعة','مراجعة الأسبوع: المواقف، وما لم يُتقن، والإشكالات، وملاحظاتك، ورأيك في الدروس.']],
  warn:['كلمة «إضافة» تعني أن المعلومة ليست من الكتاب المقرر.','رد الذكاء مبني على نص الدرس وحده. وإن ورد فيه رقم ليس في الدرس نبّهك التطبيق إليه.'],
  hidden:['ما تكتبه يُحفظ وأنت تكتب، ولو خرجت من الصفحة أو توقفت في منتصف الاختبار.','في آخر مراجعة الجمعة زر ينسخ ملخص الأسبوع لتلصقه في دردشة المنهج.','الدروس في المكتبة أيضاً: «أكاديمية التعلّم الذاتي» ثم «المنهج الأسبوعي».']};
 HLP_ORDER.unshift('acd');{const _k=hlpKey;hlpKey=function(){if(S.tab==='learn'&&S.lnSec==='acd')return 'acd';return _k()}}
