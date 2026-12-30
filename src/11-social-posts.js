@@ -17,7 +17,7 @@ function pwPil(i){if(i.lab&&i.lab.no){const d=(i.lab.dom||'')+' '+(i.lab.typ||''
  if(/زوج|أسر|طلاق|الأبناء|أبناء|تربية|الوالدين|بيت/.test(t))return 'fam';if(/نفس|مشاعر|عاطف|قلق|ضغوط|الذات/.test(t))return 'psy';return 'val'}
 const pwBody=i=>mdPlain(bodyNoTitle(i)).replace(YTRE,'').trim();
 const PW_ARC='أرشيف المنشورات';
-const pwOk=i=>!isVault(i)&&i.notebook!==PW_ARC&&i.source_app!=='pubw'&&!pendHas(i)&&!inSort(i)&&natOf(i)!=='task'&&!isBio(i)&&!(PREFS.pubUsed||[]).includes(i.id)&&!(PREFS.pubNo||[]).includes(i.id)&&(i.field!=='صندوق الأفكار'||!!(i.lab&&i.lab.pubq))&&pwBody(i).length>=60&&pwBody(i).length<=2500;
+const pwOk=i=>!isVault(i)&&!(i.lp&&i.lp.k==='acd')&&i.notebook!==PW_ARC&&i.source_app!=='pubw'&&!pendHas(i)&&!inSort(i)&&natOf(i)!=='task'&&!isBio(i)&&!(PREFS.pubUsed||[]).includes(i.id)&&!(PREFS.pubNo||[]).includes(i.id)&&(i.field!=='صندوق الأفكار'||!!(i.lab&&i.lab.pubq))&&pwBody(i).length>=60&&pwBody(i).length<=2500;
 function pwScore(i){return (i.lab&&i.lab.pubq?100:0)+(i.stage==='ready'?40:i.stage==='verified'?25:0)+(i.fav?20:0)+(srcLine(i)?10:0)+(isMine(i)?8:0)+Math.random()*15}
 function pwPick(p,used){const C=S.items.filter(i=>!used.has(i.id)&&pwPil(i)===p&&pwOk(i)).map(i=>[pwScore(i),i]).sort((a,b)=>b[0]-a[0]);return C.length?C[0][1]:null}
 const pwCur=()=>{const w=PREFS.pubw;return w&&w.k===dayKey(pwSat())?w:null};
