@@ -41,7 +41,7 @@ function lnHubBar(h){return `<div class="lnhub" role="tablist">${h.m.map(([k,e,n
   const L=keep.filter(x=>!hide.has(x[0])).map(x=>{const y=x.slice();if(ren[y[0]])y[2]=ren[y[0]];if(sum[y[0]]){const f=sum[y[0]];y[3]=()=>{try{return f()}catch(e){return ''}}}return y});
   LN_SECS.length=0;L.forEach(x=>LN_SECS.push(x));let h;try{h=_v.apply(this,arguments)}finally{LN_SECS.length=0;keep.forEach(x=>LN_SECS.push(x))}return h}
  let h=_v.apply(this,arguments);const hub=lnHubOf(k);
- if(hub&&!(k==='prog'&&S.lpId)&&!S.cs&&!S.mz&&!S.qz&&!S.cz){const bar=lnHubBar(hub);
+ if(hub&&!(k==='prog'&&(S.lpId||S.mht||S.trk))&&!S.cs&&!S.mz&&!S.qz&&!S.cz){const bar=lnHubBar(hub);
   if(h.startsWith('<div class="sthd">')){const e=h.indexOf('</div>')+6;h=h.slice(0,e).replace(/<h2>[\s\S]*?<\/h2>/,`<h2>${hub.e} ${hub.t}</h2>`)+bar+h.slice(e)}else h=bar+h}
  return h}}
 /* القائمة الجانبية: سبعة عناصر */
