@@ -2695,7 +2695,7 @@ const SET_SECS=[
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
 const APP_VER='3.34';
 const CHLOG=[
-['3.34','31 ديسمبر 2026','أرسل ملف PDF من واتساب إلى معين مباشرة',['ثلاث طرق من زر المشاركة دون تطبيق «الملفات»: اختصار «PDF إلى معين»، وتطبيق Google Drive، والبريد إلى نفسك.','كل صفحة تطلب ملف PDF تعرض ما وصل من هاتفك، وملفات درايف مع البحث: كشف الحساب، والشهادات، وملفات المساق والرسالة، ومواد البرامج، والكتب.','الخطوات في الإعدادات ← الربط بالخدمات، وفي أدوات PDF، وعند إضافة كتاب.']],
+['3.34','31 ديسمبر 2026','أرسل ملف PDF من واتساب إلى معين مباشرة',['طريقتان من زر المشاركة دون تطبيق «الملفات»: تطبيق Google Drive بلا إعداد، واختصار «PDF إلى معين».','كل صفحة تطلب ملف PDF تعرض ما وصل من هاتفك، وملفات درايف مع البحث: كشف الحساب، والشهادات، وملفات المساق والرسالة، ومواد البرامج، والكتب.','الخطوات في الإعدادات ← الربط بالخدمات، وفي أدوات PDF، وعند إضافة كتاب.']],
 ['3.33','31 ديسمبر 2026','أدوات PDF تفتح ملفاتك من درايف مباشرة',['زر «من مكتبتي في درايف» في أدوات PDF: يختار الملف داخل التطبيق دون تطبيق «الملفات».','إصلاح: كتابة «1-3، 7» على الآيفون، إذ كانت لوحة الأرقام بلا شرطة ولا فاصلة.','إصلاح: الملف المجهّز من «ملفاتي» كان يضيع عند اختيار الأداة، وأرقام الصفحات كانت تضيع بعد الخطأ.','على الآيفون يفتح زر التنزيل نافذة المشاركة، فتحفظ الناتج أو ترسله.']],
 ['3.32','31 ديسمبر 2026','كشف الحساب يُقرأ كاملاً، وسداد البطاقة بالمبلغ الذي تختاره',['«استورد كشفاً» يقبل ملف PDF أو صور الصفحات كلها معاً، ولا يضيع إن خرجت من التطبيق أو أُقفلت المالية.','يطابق الكشف مع المسجَّل: يعرض الناقص، والتحويل المسجّل مصروفاً، والقسط الذي لم يخصمه البنك بعد، ثم يحدّث الرصيد.','بطاقات الائتمان: السداد الكامل، أو الحد الأدنى، أو مبلغ آخر، مع الباقي وموعده.','التحويل بين حساباتك من رسائل البنك لا يُحسب مصروفاً.','إصلاح: دخل سُجّل من صورة كان يُحفظ ثانية من رسالة البنك.']],
 ['3.31','31 ديسمبر 2026','مقاطع الإعلان خارج المحاضرات، وملف كل محاضرة تحتها',['مقطع الإعلان أو الترويج لا يُحسب محاضرة. تجده في «ملفات ومقاطع إضافية»، وتشغّله منها.','أي مقطع آخر تنقله بنفسك من نافذة المحاضرة، وتعيده متى شئت.','إصلاح: ملف «المحاضرة الأولى» لم يكن يظهر تحت محاضرته إن كُتب اسمه على جهاز ماك.','تحت كل محاضرة: هل لها فيديو وصوت، أم أحدهما.','إصلاح: زرّا «ارفع صورة» و«أزلها» في غلاف البرنامج الجديد لم يكونا يعملان.']],
@@ -16932,8 +16932,8 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='lab_in')lbxKe
 /* ما يُكتب يبقى ولو أُعيد رسم الصفحة أثناء الكتابة */
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='lo_rng')lbxKeep()});
 /* ——— 3.34: إضافة PDF من الهاتف بلا نافذة «الملفات» (طلب يحيى 31 ديسمبر 2026: «فعل الطرق الممكنة كلها») ———
-   أ) اختصار «PDF إلى معين» من زر المشاركة: يطلب من الخادم رابط رفع مؤقتاً برمز خاص به (لا تُحفظ إلا بصمته)، ثم يرفع الملف إلى مخزن انتظار خاص (pdfin).
-   ب) تطبيق Google Drive.  ج) البريد إلى نفسه، ينقله سكربت في حساب يحيى.
+   ب) اختصار «PDF إلى معين» من زر المشاركة: يطلب من الخادم رابط رفع مؤقتاً برمز خاص به (لا تُحفظ إلا بصمته)، ثم يرفع الملف إلى مخزن انتظار خاص (pdfin).
+   أ) تطبيق Google Drive، ثم «من درايف» داخل معين. وطريقة البريد أُلغيت بموافقة يحيى (لا حاجة إلى صلاحية Gmail).
    ما يصل بالاختصار ينتظر حتى يختار يحيى مكانه: «وارد الكتب» للكتب، أو أي صفحة تطلب ملفاً (19zzw). لا يُنقل وحده إلى الكتب، فقد يكون كشف حساب أو شهادة.
    وعند الحفظ في درايف يُتحقق من حجم الملف، ثم تُحذف النسخة العابرة. */
 const PDI={L:[],at:0,on:null,busy:0};
@@ -16965,23 +16965,22 @@ function sheetPdi(){const U=pdiUsed();openSheet(`<div class="hd"><h2>📄 ملف
  ${PDI.L.length?`<div class="card pdil">${PDI.L.map(f=>`<div class="pdir"><div class="stx"><b>${esc(f.n)}</b><small>${fmtSize(f.s)}${U.includes(f.k)?' · ✓ استُعمل':''}</small></div><div class="pdia"><button type="button" class="btn g" data-act="pdi_save" data-k="${esc(f.k)}">📥 وارد الكتب</button><button type="button" class="btn g" data-act="pdi_lab" data-k="${esc(f.k)}">✂️ أدوات PDF</button><button type="button" class="ib" data-act="pdi_del" data-k="${esc(f.k)}" aria-label="حذف">${ic('trash')}</button></div></div>`).join('')}</div><p class="spnote">وفي أي صفحة تطلب ملفاً (كشف حساب، أو شهادة، أو مادة برنامج) تجد هذه الملفات في نافذة الاختيار.</p>`:'<div class="emp"><b>لا ملفات تنتظر</b></div>'}
  <button class="btn g w" data-act="pdi_help">📲 طرق إضافة PDF من الهاتف</button>`)}
 const pdiUrl=()=>CFG.SUPABASE_URL+'/functions/v1/pdf-in';
-/* صفحة الطرق الثلاث */
-function sheetPdiHelp(tok){const cp=(v,t)=>`<button type="button" class="btn g pdic" data-act="sh_cp" data-v="${esc(v)}">${t}</button>`,mail=(user&&user.email)||'بريدك';
+/* صفحة الطريقتين. درايف أولاً: لاحظ يحيى (31 ديسمبر) أن الخلل لا يظهر في تطبيق درايف نفسه، ويظهر في درايف من داخل «الملفات» */
+function sheetPdiHelp(tok){const cp=(v,t)=>`<button type="button" class="btn g pdic" data-act="sh_cp" data-v="${esc(v)}">${t}</button>`;
  openSheet(`<div class="hd"><h2>📲 إضافة PDF من الهاتف</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
- <p class="spnote">تبدأ كلها من زر المشاركة في واتساب أو غيره، دون تطبيق «الملفات». ثم تختار الملف من داخل معين في أي صفحة تطلب PDF.</p>
+ <p class="spnote">تبدآن من زر المشاركة في واتساب أو غيره، دون تطبيق «الملفات». ثم تختار الملف من داخل معين في أي صفحة تطلب PDF.</p>
  ${tok?`<div class="card pdik"><b>رمزك السري</b><small>يظهر الآن مرة واحدة. ضعه في الاختصار، ولا ترسله لأحد ولا في أي محادثة.</small><code>${esc(tok)}</code>${cp(tok,'نسخ الرمز')}</div>`:''}
- <details class="obg pd pdis" ${tok||PDI.on===false?'open':''}><summary class="obgh"><span>أ) اختصار «PDF إلى معين»</span><small>${PDI.on?'✓ له رمز':'يُعدّ مرة واحدة'} ⌄</small></summary>
+ <details class="obg pd pdis" ${tok?'':'open'}><summary class="obgh"><span>أ) تطبيق Google Drive</span><small>بلا إعداد ⌄</small></summary>
+  <ol><li>من واتساب: افتح الملف ← مشاركة ← Drive، واحفظه في أي مجلد. والكتب في «📥 وارد الكتب».</li><li>في معين: من أي صفحة تطلب PDF اضغط «من درايف»، والأحدث أولاً.</li></ol>
+  <p>لا تفتح درايف من داخل «ملفات الهاتف»، فهو يمر بتطبيق «الملفات» وقد يتعطل مثله.</p></details>
+ <details class="obg pd pdis" ${tok?'open':''}><summary class="obgh"><span>ب) اختصار «PDF إلى معين»</span><small>${PDI.on?'✓ له رمز':'يُعدّ مرة واحدة'} ⌄</small></summary>
   <p>بعد الإعداد: مشاركة ← «PDF إلى معين». حتى 50 ميغابايت للملف.</p>
   <button type="button" class="btn ${PDI.on?'g':''} w" data-act="pdi_new">${PDI.on?'أنشئ رمزاً جديداً (يُبطل القديم)':'🔑 أنشئ رمز الاختصار'}</button>
   <ol><li>افتح تطبيق «الاختصارات» ← ＋ ← سمِّه «PDF إلى معين».</li>
   <li>اضغط ⓘ ← فعّل «إظهار في ورقة المشاركة»، واترك من الأنواع «ملفات PDF» و«الملفات» فقط.</li>
   <li>أضف الإجراء «الحصول على محتويات عنوان URL» <small>(Get Contents of URL)</small>، وضع العنوان: ${cp(pdiUrl(),'نسخ العنوان')}<br>ثم «إظهار المزيد»: الطريقة <b>POST</b>، ونص الطلب <b>JSON</b>، وأضف حقلين نصيين:<br><code>t</code> قيمته رمزك السري.<br><code>n</code> قيمته المتغير «مدخل الاختصار»، ثم اضغط المتغير نفسه واختر «الاسم».</li>
   <li>أضف الإجراء نفسه مرة ثانية، وضع في خانة العنوان المتغير الناتج من الإجراء الأول («محتويات عنوان URL»). ثم الطريقة <b>PUT</b>، ونص الطلب <b>ملف</b>، واختر له «مدخل الاختصار».</li>
-  <li>أضف «إظهار الإشعار» واكتب: وصل إلى معين ✓</li></ol></details>
- <details class="obg pd pdis"><summary class="obgh"><span>ب) تطبيق Google Drive</span><small>بلا إعداد ⌄</small></summary>
-  <ol><li>من واتساب: اضغط على الملف مطولاً ← مشاركة ← Drive.</li><li>اختر المجلد: «مكتبة يحيى الحربي الإلكترونية ← 📥 وارد الكتب»، ثم احفظ.</li><li>في معين: قراءاتي ← أضف كتاب PDF ← من Google Drive، أو أدوات PDF ← من مكتبتي في درايف.</li></ol></details>
- <details class="obg pd pdis"><summary class="obgh"><span>ج) البريد</span><small>خلال نحو 10 دقائق ⌄</small></summary>
-  <ol><li>مشاركة ← Gmail، وأرسل الملف من بريدك إلى بريدك نفسه: ${cp(mail,'نسخ البريد')}</li><li>يُنقل المرفق إلى «وارد الكتب» وحده، وتبقى رسالتك كما هي.</li></ol><p>حتى 25 ميغابايت للرسالة.</p></details>`)}
+  <li>أضف «إظهار الإشعار» واكتب: وصل إلى معين ✓</li></ol></details>`)}
 async function pdiProbe(){if(PDI.on!==null||!cloud||!user)return;try{const {data,error}=await sb.rpc('pdf_token_on');if(!error)PDI.on=!!data}catch(e){}}
 Object.assign(A,{
  pdi_open:()=>sheetPdi(),pdi_help:async()=>{await pdiProbe();sheetPdiHelp('')},
@@ -16991,11 +16990,11 @@ Object.assign(A,{
  pdi_new:async()=>{if(PDI.on&&!confirm('الرمز الجديد يُبطل القديم، فيتوقف الاختصار حتى تضع فيه الرمز الجديد. متابعة؟'))return;
   try{const tok=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join(''),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tok)))].map(x=>x.toString(16).padStart(2,'0')).join('');const {error}=await sb.rpc('pdf_token_set',{p_hash:h});if(error)throw error;PDI.on=true;sheetPdiHelp(tok)}catch(e){toast('تعذّر إنشاء الرمز: '+(e.message||e))}}});
 /* أبوابها: أدوات PDF، واختيار ملف الكتاب، وإعدادات الخدمات */
-const pdiLnk='<button type="button" class="lnk pdiln" data-act="pdi_help">📲 لا يفتح الهاتف ملفاتك؟ طرق أخرى للإضافة</button>';
+const pdiLnk='<button type="button" class="lnk pdiln" data-act="pdi_help">📲 لا يفتح الهاتف ملفاتك؟ طريقتان أخريان للإضافة</button>';
 {const _p=labPicker;labPicker=function(acc){const h=_p.apply(this,arguments);return /pdf/.test(acc)?h.replace(/(<button type="button" class="btn g w lbxd"[\s\S]*?<\/button>)/,'$1'+pdiLnk):h}}
 {const _v=vLabTools;vLabTools=function(){return (S.stSec==='pdf'?pdiBar():'')+_v.apply(this,arguments)}}
 {const _s=sheetRdSrc;sheetRdSrc=function(id,k){const r=_s.apply(this,arguments);if(k==='pdf'){const b=document.querySelector('#sheet .rdsrc');if(b)b.insertAdjacentHTML('afterend',pdiLnk)}return r}}
-{const _c=shareSetCard;shareSetCard=function(){return _c.apply(this,arguments)+'<div class="card"><b>📄 إضافة PDF من الهاتف</b><div class="muted" style="font-size:14px;line-height:1.8;margin:4px 0 10px">ثلاث طرق من زر المشاركة، دون تطبيق «الملفات».</div><button type="button" class="btn g w" data-act="pdi_help">الطرق وخطواتها</button></div>'}}
+{const _c=shareSetCard;shareSetCard=function(){return _c.apply(this,arguments)+'<div class="card"><b>📄 إضافة PDF من الهاتف</b><div class="muted" style="font-size:14px;line-height:1.8;margin:4px 0 10px">طريقتان من زر المشاركة، دون تطبيق «الملفات».</div><button type="button" class="btn g w" data-act="pdi_help">الطرق وخطواتها</button></div>'}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>pdiLoad(),2500)});setTimeout(()=>pdiLoad(),6000);setInterval(()=>{if(!document.hidden)pdiLoad()},12e4);
 /* ——— 3.34: نافذة اختيار واحدة لكل صفحة تطلب PDF (سؤال يحيى 31 ديسمبر 2026: «هل هذه الطرق صالحة في كل الصفحات؟») ———
    أي حقل ملفات يقبل PDF يعرض أولاً: ما وصل من الهاتف، ودرايف، ثم نافذة الهاتف المعتادة. الملف المختار يُسلَّم للحقل نفسه، فتعمل الصفحة كما هي.
@@ -17021,7 +17020,7 @@ Object.assign(A,{
  fpk_in:async d=>{if(FPK.busy)return;FPK.busy=1;const f=PDI.L.find(x=>x.k===d.k);try{fpkBox('📄 يجهّز الملف',`<p class="spnote">${esc(f.n)}</p>`);const b=await pdiBlob(d.k);pdiMark(d.k);fpkGive(new File([b],f.n+'.pdf',{type:'application/pdf'}))}catch(e){toast(e.message||String(e));if($('#fpk'))fpkMain()}FPK.busy=0},
  fpk_drv:async()=>{try{await dAuth()}catch(e){toast(e.message||'لم يكتمل الربط بدرايف');return}if(!DRV.full){toast('امنح التطبيق إذن درايف الكامل عند الربط');return}
   fpkBox('📁 من درايف',`<div class="searchbar">${ic('search')}<input id="fpk_q" type="search" placeholder="ابحث باسم الملف"></div><div class="fpkl">${fpkList()}</div><button type="button" class="btn g w" data-act="fpk_back">رجوع</button>`);
-  try{await elLoad(Date.now()-EL.t>6e4);FPK.L=EL.F.slice().sort((a,b)=>a.at<b.at?1:-1)}catch(e){toast('تعذّر: '+(e.message||e));FPK.L=[]}const l=$('#fpk .fpkl');if(l)l.innerHTML=fpkList()},
+  try{await elLoad(true);FPK.L=EL.F.slice().sort((a,b)=>a.at<b.at?1:-1)}catch(e){toast('تعذّر: '+(e.message||e));FPK.L=[]}const l=$('#fpk .fpkl');if(l)l.innerHTML=fpkList()},
  fpk_get:async d=>{const f=(FPK.L||[]).find(x=>x.id===d.k);if(!f||FPK.busy)return;FPK.busy=1;fpkBox('📄 ينزّل من درايف',`<p class="spnote">${esc(f.name)}${f.size?' · '+fmtSize(f.size):''}</p>`);
   try{const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media&supportsAllDrives=true',{headers:dh()});if(r.status===401){DRV.tok=null;throw new Error('انتهت جلسة درايف، أعد المحاولة')}if(!r.ok)throw new Error('درايف '+r.status);const b=await r.blob();if($('#fpk'))fpkGive(new File([b],f.name,{type:'application/pdf'}))}catch(e){toast('تعذّر: '+(e.message||e));if($('#fpk'))fpkMain()}FPK.busy=0}});
 {const _h=A.pdi_help;A.pdi_help=function(){fpkClose();return _h.apply(this,arguments)}}
