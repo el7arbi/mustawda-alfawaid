@@ -39,7 +39,7 @@ function avHeal(){let n=0;lpProgs().forEach(p=>{if(p.lp.src==='drv')n+=avPair(p)
 {const f=lpCheckNew;lpCheckNew=async function(p){const r=await f.apply(this,arguments);if(p&&lpDrvFolder(p.lp.url)){const n=avPair(p);if(n){prefsSave();save();return Math.max(0,r-n)}}return r}}
 /* التبويب والعلامة */
 const avTabs=(x)=>`<div class="seg avt" role="group" aria-label="نوع التشغيل">${[['v','🎬 الفيديو'],['a','🎧 الصوت']].map(([k,n])=>`<button type="button" class="${avSel()===k?'on':''}" data-act="av_k" data-k="${k}" aria-pressed="${avSel()===k}" ${x||''}>${n}</button>`).join('')}</div>`;
-const avTag=(p,e)=>{if(e.ua||!avHas(p))return '';const k=avKind(e);return k?` <small class="avtg">${k==='a'?'🎧 صوت فقط':'🎬 فيديو فقط'}</small>`:''};
+const avTag=(p,e)=>{if(e.ua)return ' <small class="avtg">🎬 فيديو · 🎧 صوت</small>';if(!avHas(p))return '';const k=avKind(e);return k?` <small class="avtg">${k==='a'?'🎧 صوت فقط':'🎬 فيديو فقط'}</small>`:''};
 /* ——— ملف كل محاضرة ——— */
 const AV_L='(?:المحاضره|المحاضرة|محاضره|محاضرة|الدرس|درس|اليوم|يوم|الحلقه|الحلقة|حلقه|حلقة|اللقاء|لقاء|الجلسه|الجلسة|جلسه|جلسة|المجلس|مجلس|lecture|lesson|day|session)';
 const avNo=(t,w)=>{const s=dvSk(String(t||'').replace(/\.(pdf|docx?|pptx?|ppsx?|xlsx?|rtf|txt|png|jpe?g|webp|gif|heic|heif|bmp)$/i,'')).replace(/[()[\]:،,._-]+/g,' ').replace(/\s+/g,' '),m=s.match(new RegExp('(?:^|\\s)'+AV_L+'\\s+(?:رقم\\s+)?0*(\\d{1,3})(?=\\s|$)','i'))||(w?s.match(/^0*(\d{1,3})(?=\s)/):null);return m?+m[1]:0};

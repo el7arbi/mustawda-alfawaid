@@ -2693,8 +2693,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.30';
+const APP_VER='3.31';
 const CHLOG=[
+['3.31','31 ديسمبر 2026','مقاطع الإعلان خارج المحاضرات، وملف كل محاضرة تحتها',['مقطع الإعلان أو الترويج لا يُحسب محاضرة. تجده في «ملفات ومقاطع إضافية»، وتشغّله منها.','أي مقطع آخر تنقله بنفسك من نافذة المحاضرة، وتعيده متى شئت.','إصلاح: ملف «المحاضرة الأولى» لم يكن يظهر تحت محاضرته إن كُتب اسمه على جهاز ماك.','تحت كل محاضرة: هل لها فيديو وصوت، أم أحدهما.','إصلاح: زرّا «ارفع صورة» و«أزلها» في غلاف البرنامج الجديد لم يكونا يعملان.']],
 ['3.30','31 ديسمبر 2026','البرنامج الفرعي من درايف يدخل في برنامجه التكويني',['إصلاح: «＋ جديد» في صفحة البرنامج التكويني ثم «درايف» كان يضيف الدورة مستقلة.','إن كانت الدورة مضافة مستقلة ومجلدها داخل مجلد البرنامج، يعرض عليك التطبيق ضمّها بزر.','الاختيار من درايف يبدأ من مجلد البرنامج نفسه.']],
 ['3.29','31 ديسمبر 2026','المحاضرة واحدة بصوتها وفيديوها وملفها، وغلاف من صور الدورة',['إن كان للمحاضرة ملف صوت وملف فيديو صارت محاضرة واحدة، وتختار من التبويب «الفيديو» أو «الصوت». فالعدد صحيح، وموضعك وملاحظاتك في مكان واحد.','صور مجلد الدورة تدخل «ملفات الدورة» وتُعرض هنا، ويُقرأ نصها.','ملف كل محاضرة يظهر تحتها.','للبرنامج التكويني ملفاته، ويذكر لك المجلد الفارغ، ويعرض عليك إضافة ما استجد.','زر «🖼 الغلاف»: من صور الدورة أو من PDF أو من جهازك أو تصميم Claude، مع قصّ الصورة.']],
 ['3.28','31 ديسمبر 2026','اربط فوائدك بالنظريات، وتابع مسائل البحث، وأضف برامجك من زر واحد',['مربعان اختياريان في التدوين وفي تعديل الفائدة: «النظريات»، و«أصول التربية والنظرة الشرعية». ويظهران في البطاقة قسمين مطويين.','تكتب محاولتك أولاً، ثم «✨ اقترح ربطاً» بمصدره، أو «🔍 اختبر ربطي». وما تقبله يُحفظ منسوباً إلى Claude.','«＋ مسألة للبحث» في بطاقة أي فائدة، ولكل مسألة حالة ومجال وأولوية، ومنها تنشئ مهمة قراءة.','«راجع تدويني» يشير إلى بطاقة تستحق الربط، اقتراحاً لا نقصاً.','زر «＋ إضافة» واحد في «برامجي التعليمية» يفتح النموذج مباشرة، ونوعه في أعلاه: دورة أو سلسلة، أو مقاطع لشخص، أو برنامج تكويني. ودرايف ضمن «مصدر المادة».','إصلاح: آخر سطر في قائمة منقّطة لا يُحذف عند تعديل فائدة لها مصدر.']],
@@ -15785,7 +15786,8 @@ try{HLP.prog.v=3;HLP.prog.steps.push(['دورة من درايف','من «📁 م
    البيانات في lp: docs=[{id,n,t,sz,u,x,p}] (u الوحدة، وx أضافه يحيى من خارج المجلد، وp موضع الوقوف)، وdd مجلدات أضافها، وdq ما أزاله فلا يعود وحده. */
 const DC_G='application/vnd.google-apps.',DC_O='application/vnd.openxmlformats-officedocument.';
 const DC_Q="mimeType='application/pdf' or mimeType contains '"+DC_O+"' or mimeType='application/msword' or mimeType='application/vnd.ms-powerpoint' or mimeType='application/vnd.ms-excel' or mimeType='"+DC_G+"document' or mimeType='"+DC_G+"presentation' or mimeType='"+DC_G+"spreadsheet' or mimeType='text/plain' or mimeType='application/rtf' or mimeType='text/rtf' or mimeType contains 'image/'";
-const DC_K={pdf:['PDF','pdf'],docx:['Word','doc'],pptx:['عرض','ppt'],gdoc:['Google','doc'],gsl:['عرض','ppt'],txt:['نص','txt'],doc:['Word','doc'],ppt:['عرض','ppt'],xls:['Excel','xls'],rtf:['نص','txt'],img:['صورة','img']};
+const DC_K={pdf:['PDF','pdf'],docx:['Word','doc'],pptx:['عرض','ppt'],gdoc:['Google','doc'],gsl:['عرض','ppt'],txt:['نص','txt'],doc:['Word','doc'],ppt:['عرض','ppt'],xls:['Excel','xls'],rtf:['نص','txt'],img:['صورة','img'],vid:['مقطع','ppt'],aud:['صوت','doc']};
+const dcVid=d=>d.t==='vid'||d.t==='aud';/* مقطع إضافي (19zzt) */
 const dcKind=t=>{t=String(t||'');return t==='application/pdf'?'pdf':t===DC_O+'wordprocessingml.document'?'docx':t===DC_O+'presentationml.presentation'?'pptx':t.startsWith(DC_O)&&/presentation/.test(t)?'ppt':t.startsWith(DC_O)&&/sheet/.test(t)?'xls':t.startsWith(DC_O)?'doc':t===DC_G+'document'?'gdoc':t===DC_G+'presentation'?'gsl':t===DC_G+'spreadsheet'?'xls':t==='application/msword'?'doc':t==='application/vnd.ms-powerpoint'?'ppt':t==='application/vnd.ms-excel'?'xls':t==='text/plain'?'txt':/\/rtf$/.test(t)?'rtf':/^image\/(png|jpe?g|webp|gif|hei[cf]|bmp|avif)$/.test(t)?'img':''};
 const dcIn=k=>['pdf','docx','pptx','gdoc','gsl','txt','img'].includes(k),dcPdf=k=>k==='pdf'||k==='gdoc'||k==='gsl';
 const dcCn=(n,acc)=>lpCn(n,acc?'ملفاً واحداً':'ملف واحد',acc?'ملفين':'ملفان','ملفات','ملفاً');
@@ -15802,13 +15804,13 @@ const dcFid=p=>lpDrvFolder(p.lp.url);
 async function dcScan(p){const L=[],f=dcFid(p);if(f){const E=dcOwn(p,await dvScan(f));L.push(...dcRows(E.docs,p.lp.cut||0))}for(const g of p.lp.dd||[]){const E=await dvScan(g.id).catch(()=>null);if(E)L.push(...dcRows(E.docs.map(d=>Object.assign({},d,{U:[{n:g.n}].concat(d.U)})),0))}return L}
 /* ما لم يختره يحيى من مجلدات عند الاستيراد (sk) لا يعود عند البحث عن الجديد، لا مقاطعه ولا ملفاته */
 const dcOwn=(p,E)=>{const K=p.lp.sk||[];if(!K.length)return E;const o=f=>!f.U[0]||!K.includes(f.U[0].id),R=E.filter(o);R.docs=E.docs.filter(o);R.top=E.top;return R};
-const dcSort=(a,b)=>dvCmp(a.n,b.n);
+const dcSort=(a,b)=>dvCmp(dcClean(a.n),dcClean(b.n));
 function dcGroups(p){const G={};dcL(p).forEach(d=>(G[d.u||'']=G[d.u||'']||[]).push(d));return Object.keys(G).sort((a,b)=>!a?-1:!b?1:dvCmp(a,b)).map(u=>[u,G[u].sort(dcSort)])}
 const dcGet=(pid,id)=>{const p=dcP(pid);return [p,p&&dcL(p).find(d=>d.id===id)]};
 const dcNotes=(pid,id)=>S.items.filter(i=>i.lp&&i.lp.k==='note'&&i.lp.pid===pid&&i.lp.doc===id);
 
 /* ═══ البطاقة ═══ */
-function dcRow(p,d){const ep=p.lp.k==='prog'&&avDocMap(p)[d.id],N=dcNotes(p.id,d.id),s=N.some(x=>x.lp.mat),f=N.filter(x=>!x.lp.mat).length,K=DC_K[d.t]||['ملف','txt'],m=[ep?'مع المحاضرة '+ep:'',d.sz?dcSz(d.sz):'',d.p>1&&dcIn(d.t)?'وقفت عند '+(d.t==='pptx'?'شريحة ':'ص ')+d.p:'',f?lpCn(f,'فائدة','فائدتان','فوائد','فائدة'):'',s?'✓ لُخّص':'',dcIn(d.t)?'':'يُفتح في درايف'].filter(Boolean).join(' · ');
+function dcRow(p,d){const ep=p.lp.k==='prog'&&avDocMap(p)[d.id],N=dcNotes(p.id,d.id),s=N.some(x=>x.lp.mat),f=N.filter(x=>!x.lp.mat).length,K=DC_K[d.t]||['ملف','txt'],m=[ep?'مع المحاضرة '+ep:'',dcVid(d)&&d.d?lpT(d.d):'',d.sz?dcSz(d.sz):'',d.p>1&&dcIn(d.t)?'وقفت عند '+(d.t==='pptx'?'شريحة ':'ص ')+d.p:'',f?lpCn(f,'فائدة','فائدتان','فوائد','فائدة'):'',s?'✓ لُخّص':'',dcIn(d.t)||dcVid(d)?'':'يُفتح في درايف'].filter(Boolean).join(' · ');
  return `<div class="dcr" data-s="${esc(norm(d.n))}"><button type="button" class="dcb" data-act="dc_open" data-p="${p.id}" data-id="${esc(d.id)}"><i class="dct k-${K[1]}">${K[0]}</i><span><b>${esc(dcClean(d.n))}</b>${m?`<small>${esc(m)}</small>`:''}</span></button><button type="button" class="ib dcm" data-act="dc_more" data-p="${p.id}" data-id="${esc(d.id)}" aria-label="خيارات الملف">⋯</button></div>`}
 function lpDocsHTML(p){const L=p.lp,f=dcFid(p);
  if(L.docs==null&&f&&DCP.w[f]){const w=DCP.w[f];dcMerge(p,w.L);if(w.cut)L.cut=1;if(w.sk.length)L.sk=w.sk;L.dcv=2;delete DCP.w[f];setTimeout(save,0)}
@@ -15816,10 +15818,10 @@ function lpDocsHTML(p){const L=p.lp,f=dcFid(p);
  if((L.docs==null||old&&(f||tk))&&!b&&dReady()&&DRV.full&&!DCP.sc[p.id]){DCP.sc[p.id]=1;setTimeout(()=>dcRefresh(p.id,1),50)}
  const G=dcGroups(p),one=G.length===1&&!G[0][0],op=S.dcO=S.dcO||{};
  const last=D.filter(d=>d.at).sort((a,b)=>b.at-a.at)[0];
- return `<div class="card lpdocs" data-sdfk="lp:docs" data-sdfd="1" data-sdfs="${esc(D.length?(last?'آخر ما فتحته: '+dcClean(last.n):dcCn(D.length)):b?'يقرأ المجلد…':'لا ملفات بعد')}"><div class="grct"><b>📚 ${tk?'ملفات البرنامج':'ملفات الدورة'}${D.length?` (${D.length})`:''}</b><button type="button" class="btn g" data-act="dc_add" data-p="${p.id}">＋ أضف</button></div>
+ return `<div class="card lpdocs" data-sdfk="lp:docs" data-sdfd="1" data-sdfs="${esc(D.length?(last?'آخر ما فتحته: '+dcClean(last.n):dcCn(D.length)):b?'يقرأ المجلد…':'لا ملفات بعد')}"><div class="grct"><b>📚 ${D.some(dcVid)?'ملفات ومقاطع إضافية':tk?'ملفات البرنامج':'ملفات الدورة'}${D.length?` (${D.length})`:''}</b><button type="button" class="btn g" data-act="dc_add" data-p="${p.id}">＋ أضف</button></div>
  ${b?`<small class="muted dcw"><span class="elbsp"></span> يقرأ مجلد الدورة…</small>`:''}
  ${D.length>12?`<input class="f dcq" type="search" placeholder="ابحث في أسماء الملفات" aria-label="ابحث في أسماء الملفات">`:''}
- ${D.length?one?G[0][1].map(d=>dcRow(p,d)).join(''):G.map(([u,A2])=>{const k=p.id+'|'+u,o=k in op?op[k]:D.length<=8;return `<details class="dcg" data-dcg="${esc(k)}"${o?' open':''}><summary><b>${esc(u||'ملفات عامة')}</b><small>${dcCn(A2.length)}</small></summary>${A2.map(d=>dcRow(p,d)).join('')}${u&&A2.some(d=>d.x)?`<button type="button" class="lnk dcgx" data-act="dc_gdel" data-p="${p.id}" data-u="${esc(u)}">أزل هذه المجموعة من الدورة</button>`:''}</details>`}).join('')
+ ${D.length?one?G[0][1].map(d=>dcRow(p,d)).join(''):G.map(([u,A2])=>{const k=p.id+'|'+u,o=k in op?op[k]:D.length<=8;return `<details class="dcg" data-dcg="${esc(k)}"${o?' open':''}><summary><b>${esc(u||'ملفات عامة')}</b><small>${A2.every(dcVid)?dvClip(A2.length):dcCn(A2.length)}</small></summary>${A2.map(d=>dcRow(p,d)).join('')}${u&&A2.some(d=>d.x)?`<button type="button" class="lnk dcgx" data-act="dc_gdel" data-p="${p.id}" data-u="${esc(u)}">أزل هذه المجموعة من الدورة</button>`:''}</details>`}).join('')
   :b?'':L.docs==null?`<small class="muted">قد يكون في ${tk?'المجلد الرئيسي':'مجلد الدورة'} ملفات أو عروض أو صور. اجمعها لتقرأها من هنا.</small><button type="button" class="btn g w dcgo" data-act="dc_scan" data-p="${p.id}">🔎 اجمع ملفات المجلد</button>`:'<small class="muted">لا ملفات في مجلد '+(tk?'البرنامج':'الدورة')+'. وإن كانت في مجلد آخر فاضغط «＋ أضف».</small>'}
  ${(D.length||tk&&L.docs)&&(f||(L.dd||[]).length)&&!b?`<button type="button" class="lnk dcre" data-act="dc_scan" data-p="${p.id}">${tk?'↻ ابحث عن الجديد في المجلد':old&&f?'🖼 اجمع صور المجلد أيضاً':'↻ ابحث عن ملفات جديدة'}</button>`:''}</div>`}
 /* البرنامج الذي ليس من درايف ولا ملفات له: سطر واحد بدل بطاقة فارغة */
@@ -15870,7 +15872,7 @@ function dcClose(keep){const V=DCV;if(!V.d)return;V.id++;dcPos(1);if(V.io)V.io.d
 function dcPos(sv){const V=DCV,d=V.d;if(!d||!V.n)return;if(d.p!==V.pg||sv){d.p=V.pg;d.at=Date.now();clearTimeout(V.t);if(sv)save();else V.t=setTimeout(()=>save(),5000)}}
 const dcZk=t=>dcPdf(t)?'':t==='img'?'i':'t';
 const dcLbl=d=>d.t==='pptx'?'شريحة ':'ص ';
-async function dcOpen(pid,id){const [p,d]=dcGet(pid,id);if(!d)return;if(!dcIn(d.t)){d.at=Date.now();save();window.open(dcOrig(d),'_blank','noopener');return}
+async function dcOpen(pid,id){const [p,d]=dcGet(pid,id);if(!d)return;if(dcVid(d)){ltxPlay(p,d);return}if(!dcIn(d.t)){d.at=Date.now();save();window.open(dcOrig(d),'_blank','noopener');return}
  if(!dReady())try{await dAuth()}catch(e){toast(e.message||'لم يكتمل الربط بدرايف');return}
  dcClose(1);const V=DCV,me=++V.id;Object.assign(V,{p,d,pdf:null,n:0,pg:1,im:null,z:+localStorage.getItem('dcZ'+dcZk(d.t))||1});
  const el=document.createElement('div');el.id='dcv';el.className='rdr dcv';el.setAttribute('role','dialog');el.setAttribute('aria-label',dcClean(d.n));document.documentElement.classList.add('dcon');
@@ -15933,7 +15935,7 @@ const dcFw=()=>{const V=DCV,t=($('#dc_t')||{}).value||'';if(!t.trim()){toast('ا
 /* ═══ خيارات الملف ═══ */
 function sheetDcMore(p,d){const N=dcNotes(p.id,d.id),us=[...new Set(dcL(p).map(x=>x.u).concat((trkIs(p)?[]:lpEps(p)).map(e=>{const m=String(e.t||'').split(' — ');return m.length>1?m[0]:''})).filter(Boolean))].sort(dvCmp),sm=!trkIs(p)&&dcIn(d.t),am=trkIs(p)?{}:avDocMap(p);
  openSheet(`<div class="hd"><h2>${esc(dcClean(d.n))}</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div><small class="muted">${esc([(DC_K[d.t]||['ملف'])[0],d.sz?dcSz(d.sz):'',p.title].filter(Boolean).join(' · '))}</small>
- <div class="dcac">${dcIn(d.t)?`<button type="button" class="btn w" data-act="dc_open" data-p="${p.id}" data-id="${esc(d.id)}">${d.t==='img'?'🖼 اعرضها هنا':'📖 اقرأه هنا'}</button>${d.t==='img'||d.t==='pdf'?`<button type="button" class="btn g w" data-act="dc_cov" data-p="${p.id}" data-id="${esc(d.id)}">🖼 اجعلها غلافاً</button>`:''}`:''}<a class="btn ${dcIn(d.t)?'g ':''}w" href="${esc(dcOrig(d))}" target="_blank" rel="noopener">↗ افتح الأصل في درايف</a>${sm?`<button type="button" class="btn g w" data-act="dc_sum" data-p="${p.id}" data-id="${esc(d.id)}">✨ لخّصه</button>`:''}</div>
+ <div class="dcac">${dcVid(d)?`<button type="button" class="btn w" data-act="dc_open" data-p="${p.id}" data-id="${esc(d.id)}">▶ شغّله هنا</button>${trkIs(p)?'':`<button type="button" class="btn g w" data-act="ltx_in" data-p="${p.id}" data-id="${esc(d.id)}">↩ اجعله محاضرة</button>`}`:''}${dcIn(d.t)?`<button type="button" class="btn w" data-act="dc_open" data-p="${p.id}" data-id="${esc(d.id)}">${d.t==='img'?'🖼 اعرضها هنا':'📖 اقرأه هنا'}</button>${d.t==='img'||d.t==='pdf'?`<button type="button" class="btn g w" data-act="dc_cov" data-p="${p.id}" data-id="${esc(d.id)}">🖼 اجعلها غلافاً</button>`:''}`:''}<a class="btn ${dcIn(d.t)||dcVid(d)?'g ':''}w" href="${esc(dcOrig(d))}" target="_blank" rel="noopener">↗ افتح الأصل في درايف</a>${sm?`<button type="button" class="btn g w" data-act="dc_sum" data-p="${p.id}" data-id="${esc(d.id)}">✨ لخّصه</button>`:''}</div>
  <label class="l" for="dc_u">مكانه في الدورة</label><select id="dc_u" class="f" data-p="${p.id}" data-id="${esc(d.id)}"><option value="">ملفات عامة</option>${us.map(u=>`<option ${u===d.u?'selected':''}>${esc(u)}</option>`).join('')}</select>${!trkIs(p)&&lpEps(p).length&&lpEps(p).length<300?`<label class="l" for="dc_e">يظهر مع محاضرة</label><select id="dc_e" class="f" data-p="${p.id}" data-id="${esc(d.id)}"><option value="0">لا يخص محاضرة</option>${lpEps(p).map(e=>`<option value="${e.n}" ${am[d.id]===+e.n?'selected':''}>${esc(lpEpLbl(p,e))}</option>`).join('')}</select>`:''}
  ${N.length?`<label class="l">ما أخذته منه</label><div class="dcnl">${N.map(x=>`<button type="button" class="dvrow" data-act="open" data-id="${x.id}"><i>${x.lp.mat?'✨':'💡'}</i><span><b>${esc(x.title||String(x.text||'').slice(0,60))}</b>${x.volume?`<small>${esc(x.volume)}</small>`:''}</span><em>‹</em></button>`).join('')}</div>`:''}
  <button type="button" class="lnk dcx" data-act="dc_del" data-p="${p.id}" data-id="${esc(d.id)}">أزله من الدورة (يبقى في درايف)</button>`)}
@@ -16569,7 +16571,7 @@ function avHeal(){let n=0;lpProgs().forEach(p=>{if(p.lp.src==='drv')n+=avPair(p)
 {const f=lpCheckNew;lpCheckNew=async function(p){const r=await f.apply(this,arguments);if(p&&lpDrvFolder(p.lp.url)){const n=avPair(p);if(n){prefsSave();save();return Math.max(0,r-n)}}return r}}
 /* التبويب والعلامة */
 const avTabs=(x)=>`<div class="seg avt" role="group" aria-label="نوع التشغيل">${[['v','🎬 الفيديو'],['a','🎧 الصوت']].map(([k,n])=>`<button type="button" class="${avSel()===k?'on':''}" data-act="av_k" data-k="${k}" aria-pressed="${avSel()===k}" ${x||''}>${n}</button>`).join('')}</div>`;
-const avTag=(p,e)=>{if(e.ua||!avHas(p))return '';const k=avKind(e);return k?` <small class="avtg">${k==='a'?'🎧 صوت فقط':'🎬 فيديو فقط'}</small>`:''};
+const avTag=(p,e)=>{if(e.ua)return ' <small class="avtg">🎬 فيديو · 🎧 صوت</small>';if(!avHas(p))return '';const k=avKind(e);return k?` <small class="avtg">${k==='a'?'🎧 صوت فقط':'🎬 فيديو فقط'}</small>`:''};
 /* ——— ملف كل محاضرة ——— */
 const AV_L='(?:المحاضره|المحاضرة|محاضره|محاضرة|الدرس|درس|اليوم|يوم|الحلقه|الحلقة|حلقه|حلقة|اللقاء|لقاء|الجلسه|الجلسة|جلسه|جلسة|المجلس|مجلس|lecture|lesson|day|session)';
 const avNo=(t,w)=>{const s=dvSk(String(t||'').replace(/\.(pdf|docx?|pptx?|ppsx?|xlsx?|rtf|txt|png|jpe?g|webp|gif|heic|heif|bmp)$/i,'')).replace(/[()[\]:،,._-]+/g,' ').replace(/\s+/g,' '),m=s.match(new RegExp('(?:^|\\s)'+AV_L+'\\s+(?:رقم\\s+)?0*(\\d{1,3})(?=\\s|$)','i'))||(w?s.match(/^0*(\d{1,3})(?=\s)/):null);return m?+m[1]:0};
@@ -16655,3 +16657,40 @@ function dvParIn(pr){if(!pr)return;const s=$('#sheet.on #lp_par')||$('#lp_par');
 {const f=sheetLpNew;sheetLpNew=function(id){const r=f.apply(this,arguments);try{const c=id&&$('#sheet .lpcovf');if(c){const l=c.previousElementSibling;let n=c.nextElementSibling;while(n&&n.id!=='lp_recw'){const x=n.nextElementSibling;if(n.tagName==='SMALL'||n.id==='lp_cst')n.style.display='none';n=x}c.style.display='none';if(l&&l.tagName==='LABEL')l.style.display='none'}}catch(e){}return r}}
 try{HLP.prog.v=5;HLP.prog.steps.push(['الصوت والفيديو','إن كان للمحاضرة ملف صوت وملف فيديو صارت محاضرة واحدة. اختر من التبويب «الفيديو» أو «الصوت»، ويبقى اختيارك وموضعك.'],['الغلاف','من «🖼 الغلاف» في صفحة البرنامج: صورة من مجلده، أو أول صفحة من PDF، أو صورة من جهازك، أو تصميم Claude.']);
  HLP.prog.hidden.push('ملف المحاضرة يظهر تحتها إن كان رقمها في اسمه، مثل «المحاضرة الأولى». وإن أخطأ التطبيق فصحّحه من «⋯» عند الملف.','إن جُمع صوت وفيديو لا يتبعان محاضرة واحدة فافتحها واضغط «افصل الصوت عن الفيديو».')}catch(e){}
+/* ——— 3.31: المقاطع الإضافية، وأسماء ملفات ماك (ملاحظتا يحيى، 31 ديسمبر 2026) ———
+   ١) مقطع الإعلان أو الترويج ليس محاضرة: لا يُعدّ في التقدّم، ومكانه بطاقة «ملفات ومقاطع إضافية»، ويُشغَّل منها.
+      يُعرف من اسمه وقِصَره، ولا يُنقل وحده ما عليه نقاط أو مهمة. وليحيى نقل أي مقطع بيده في الاتجاهين، وما أعاده محاضرةً (lp.xk) لا يُنقل ثانية.
+      يُحفظ مع ملفات الدورة: docs={id,n,t:'vid'|'aud',sz,d,u}.
+   ٢) أجهزة ماك تكتب الهمزة منفصلة عن حرفها، فلا تُعرف «الأولى» ولا يُربط الملف بمحاضرته. تُوحَّد الكتابة عند القراءة من درايف، ويُصلح ما حُفظ من قبل. */
+const LTX_U='مقاطع إضافية';
+const nfc=t=>String(t||'').normalize('NFC');
+const LTX_R=/(^|[^\p{L}])(ال)?(اعلان|اعلاني|اعلانيه|ترويج|ترويجي|ترويجيه|برومو|تشويقي|تشويقيه|دعائي|promo|trailer|teaser)(?=$|[^\p{L}])/iu,LTX_S=/(^|[^\p{L}])((مقطع|فيديو|كليب)\s+(ال)?(اعلان|ترويج|تشويق|دعائ)|(اعلان|برومو)\s+(ال)?(برنامج|دوره|سلسله|دبلوم|محاضر)|برومو|promo|trailer|teaser)/iu;
+/* المدة تفصل بين إعلان الدورة ومحاضرة عنوانها «الإعلان»: عشر دقائق فأقل. فإن جُهلت المدة لزم لفظ صريح */
+const ltxAd=(t,d)=>{const s=norm(nfc(t));return +d>0?+d<=600&&LTX_R.test(s):LTX_S.test(s)};
+const ltxBusy=(p,e)=>lpNotes(p.id,e.n).length>0||S.items.some(i=>{const s=i.task&&i.task.src;return s&&s.k==='lpe'&&s.id===p.id&&+s.n===+e.n});
+const ltxDocs=e=>[[e.u,e.k||(e.ua?'v':avKind(e))||'v'],[e.ua,'a']].map(([u,k])=>({id:lpDrvFile(u),k})).filter(x=>x.id).map((x,i)=>({id:x.id,n:e.t||'مقطع',t:x.k==='a'?'aud':'vid',sz:0,d:+e.d||0,u:LTX_U,ep:0}));
+/* من المحاضرات إلى المقاطع الإضافية */
+function ltxOut(p,L){L=L.filter(e=>lpDrvFile(e.u));if(!L.length)return 0;const N=new Set(L.map(e=>+e.n)),lt=p.lp.last&&N.has(+p.lp.last.n);p.lp.docs=dcL(p);const H=new Set(p.lp.docs.map(d=>d.id));L.forEach(e=>ltxDocs(e).forEach(d=>{if(!H.has(d.id)){H.add(d.id);p.lp.docs.push(d)}}));if(p.lp.dq)p.lp.dq=p.lp.dq.filter(i=>!L.some(e=>i===lpDrvFile(e.u)||i===lpDrvFile(e.ua)));
+ if(lt)delete p.lp.last;avRe(p,()=>{L.forEach(e=>lpEps(p).splice(lpEps(p).indexOf(e),1));return new Map()});if(p.lp.nw){const c=lpEps(p).filter(e=>e.nw).length;if(c)p.lp.nw.c=c;else delete p.lp.nw}AV.dm=null;return L.length}
+function ltxAuto(p){if(!p||p.lp.kind==='live'||!(p.lp.src==='drv'||dcFid(p)))return 0;const X=new Set(p.lp.xk||[]),L=lpEps(p).filter(e=>{const id=lpDrvFile(e.u);return id&&!X.has(id)&&ltxAd(String(e.t||'').split(' — ').pop(),e.d)&&!ltxBusy(p,e)});return L.length&&L.length<lpEps(p).length?ltxOut(p,L):0}
+/* ومن المقاطع الإضافية إلى المحاضرات، في آخرها */
+function ltxIn(p,d){p.lp.docs=dcL(p).filter(x=>x!==d);p.lp.xk=[...new Set((p.lp.xk||[]).concat([d.id]))].slice(-200);const e={n:0,t:nfc(d.n),u:dvUrl(d.id),au:'',g:'',d:+d.d||0,pd:'',k:d.t==='aud'?'a':'v'};avRe(p,()=>{lpEps(p).push(e);return new Map()});if(lpSeries(p))lpSub(lpNoteTopic(p,e));AV.dm=null;return e}
+/* كل موضع يجمع الصوت والفيديو يفرز المقاطع الإضافية بعده */
+{const f=avPair;avPair=function(p){const n=f.apply(this,arguments);return n+ltxAuto(p)}}
+/* ما فُرز أو أُزيل لا يعود محاضرةً عند البحث عن مقاطع جديدة */
+{const f=lpFetchList;lpFetchList=async function(p){const r=await f.apply(this,arguments);if(!r||!lpDrvFolder(p.lp.url))return r;const H=new Set(dcL(p).filter(dcVid).map(d=>d.id).concat(p.lp.dq||[]));return r.filter(x=>!H.has(lpDrvFile(x.u)))}}
+/* إصلاح ما حُفظ بهمزة منفصلة: أسماء الملفات والعناوين، وتتبعها مجلدات المكتبة */
+function ltxNfc(p){let n=0;(p.lp.docs||[]).forEach(d=>['n','u'].forEach(k=>{if(d[k]&&d[k]!==nfc(d[k])){d[k]=nfc(d[k]);n++}}));if(!trkIs(p)&&lpEps(p).some(e=>e.t&&e.t!==nfc(e.t))){avRe(p,()=>{lpEps(p).forEach(e=>{if(e.t)e.t=nfc(e.t)});return new Map()});n++}if(n)AV.dm=null;return n}
+{const f=avHeal;avHeal=function(){let n=0;lpProgs().concat(trkAll()).forEach(p=>{n+=ltxNfc(p)});const r=f.apply(this,arguments);if(n&&!r){prefsSave();save()}return n+r}}
+{const f=dvKids;dvKids=async function(){const L=await f.apply(this,arguments);L.forEach(x=>{x.n=nfc(x.n)});return L}}
+/* إعلان البرنامج التكويني في مجلده الرئيسي، خارج مجلدات دوراته */
+{const f=trkScan;trkScan=async function(t){const n=await f.apply(this,arguments);if(!dcFid(t))return n;const K=await dvKids(dcFid(t)).catch(()=>[]);return n+dcMerge(t,K.filter(x=>!x.dir&&!x.dc&&ltxAd(dvClean(x.n),x.d)).map(x=>({id:x.id,n:dvClean(x.n),t:/^audio/.test(x.t)?'aud':'vid',sz:x.sz||0,d:x.d||0,u:LTX_U})))}}
+/* تشغيله: المشغّل نفسه، بلا موضع محفوظ ولا تقدّم */
+function ltxPlay(p,d){d.at=Date.now();save();openSheet(`<div class="hd"><h2>${d.t==='aud'?'🎧':'🎬'} ${esc(dcClean(d.n))}</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div><small class="muted">${esc([LTX_U,d.d?lpT(d.d):'',p.title].filter(Boolean).join(' · '))}</small><div id="lp_dv" class="lpdv"></div>${trkIs(p)?'':`<small class="muted">لا يُحسب من محاضرات البرنامج.</small> <button type="button" class="lnk" data-act="ltx_in" data-p="${p.id}" data-id="${esc(d.id)}">↩ اجعله محاضرة</button>`}`);dvMount(p,{n:-1},d.id,dReady())}
+/* في نافذة المحاضرة: نقلها باليد */
+{const f=sheetLpEp;sheetLpEp=function(pid,n){const r=f.apply(this,arguments);try{const p=lpGet(pid),e=p&&lpEps(p).find(x=>+x.n===+n),b=document.querySelector('#sheet [data-act=lp_epedit]');if(e&&b&&lpDrvFile(e.u)&&lpEps(p).length>1)b.insertAdjacentHTML('afterend',`<button type="button" class="lnk avlk" data-act="ltx_out" data-id="${pid}" data-n="${n}">📎 ليست محاضرة، انقلها إلى المقاطع الإضافية</button>`)}catch(x){}return r}}
+Object.assign(A,{
+ ltx_out:d=>{const p=lpGet(d.id),e=p&&lpEps(p).find(x=>+x.n===+d.n);if(!e)return;if(ltxBusy(p,e)){toast('عليها نقاط أو مهمة، فتبقى محاضرة');return}dvStop();if(p.lp.xk)p.lp.xk=p.lp.xk.filter(i=>i!==lpDrvFile(e.u));ltxOut(p,[e]);prefsSave();save();closeSheet();render();toast('✓ نُقلت إلى «ملفات ومقاطع إضافية»، ولم تعد تُحسب من المحاضرات')},
+ ltx_in:d=>{const [p,x]=dcGet(d.p,d.id);if(!x||trkIs(p))return;dvStop();const e=ltxIn(p,x);prefsSave();save();closeSheet();render();toast('✓ صار المحاضرة '+e.n)},
+ lp_covup:()=>{const f=$('#lp_covf');if(f)f.click()},lp_covrm:()=>lpCovSet('')});
+try{HLP.prog.v=(HLP.prog.v||1)+1;HLP.prog.steps.push(['المقاطع الإضافية','مقطع الإعلان أو الترويج لا يُحسب محاضرة. تجده في بطاقة «ملفات ومقاطع إضافية» وتشغّله منها. ولنقل غيره افتح المحاضرة واضغط «ليست محاضرة».'])}catch(e){}
