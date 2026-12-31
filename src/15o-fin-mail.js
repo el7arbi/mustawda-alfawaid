@@ -5,14 +5,14 @@
 const FM_ST={new:['⏳','لم تُقرأ بعد'],parsed:['📖','قُرئت'],saved:['✅','حُفظت حركة'],dup:['🔗','مطابقة لحركة مسجلة'],review:['📥','للمراجعة'],notfin:['📭','ليست حركة مالية'],bill:['⚠️','مشكلة في الدفع'],ignored:['🙈','تجاهلتها'],error:['❌','تعذّرت قراءتها']};
 const FM={rows:[],busy:0};
 const fmUpd=(id,p)=>sb.from('fin_mail').update(Object.assign({handled:new Date().toISOString()},p)).eq('id',id).then(()=>{const r=FM.rows.find(x=>x.id===id);if(r)Object.assign(r,p)}).catch(()=>{});
-function fmTxMatch(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.filter(x=>x.kind===it.kind&&Math.abs(finTxA(x)-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5&&!(x.meta&&x.meta.mail)).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0]||null}
+function fmTxMatch(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.filter(x=>x.kind===(it.own?'tr':it.kind)&&Math.abs(finTxA(x)-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5&&!(x.meta&&x.meta.mail)).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0]||null}
 function fmKnown(nm){const F=finSet(),k=finKeyOf({note:nm});if(!k)return '';const lr=(F.learn||{})[k];if(lr)return lr;const x=FIN.tx.find(t=>t.kind==='out'&&finKeyOf(t)===k&&t.cat!=='أخرى');return x?x.cat:''}
 async function fmHandle(row){const items=(row.items||[]).filter(it=>+it.amount>0);if(!items.length){await fmUpd(row.id,{status:'notfin'});return {nf:1}}
  const F=finSet();let sv=0,dp=0,rv=0;const txIds=[];
  for(const it of items){const m=fmTxMatch(it);
   if(m){m.meta={...(m.meta||{}),mail:row.id,bank:1};await finPut('fin_tx',m);dp++;continue}
   const nm=it.merchant||it.note||'',kc=it.kind==='out'?fmKnown(nm):'',ac=finAccMatch(it.card4);
-  if(kc&&ac&&!it.unclear){const tx={id:finUid(),ts:new Date(it.date+'T12:00').getTime(),amount:+it.amount,cur:F.cur,kind:it.kind,cat:kc,ent:ac.ent||'me',note:nm,src:'mail',meta:{acc:ac.id,card4:it.card4,mail:row.id},created:Date.now()};if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);txIds.push(tx.id);sv++;continue}}
+  if(kc&&ac&&!it.unclear&&!it.own){const tx={id:finUid(),ts:new Date(it.date+'T12:00').getTime(),amount:+it.amount,cur:F.cur,kind:it.kind,cat:kc,ent:ac.ent||'me',note:nm,src:'mail',meta:{acc:ac.id,card4:it.card4,mail:row.id},created:Date.now()};if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);txIds.push(tx.id);sv++;continue}}
   const n0=FIN.rev.length;finRevAdd([it],'mail');for(let i=n0;i<FIN.rev.length;i++){FIN.rev[i].mid=row.id;if(FIN.rev[i].dup){FIN.rev[i].dup=false;FIN.rev[i].on=true}}rv++}
  finRevKeep();await fmUpd(row.id,{status:rv?'review':sv?'saved':'dup',tx:txIds.length?txIds:null,note:[sv?'حُفظت '+sv:'',dp?'مطابقة '+dp:'',rv?'للمراجعة '+rv:''].filter(Boolean).join(' · ')});return {sv,dp,rv}}
 /* يحل محل القراءة القديمة من fin_inbox */

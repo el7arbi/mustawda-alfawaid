@@ -634,8 +634,9 @@ async function claudeOnce(key, model, system, content, max_tokens, tools, again)
 const hcSamples = a => (Array.isArray(a) ? a : []).slice(0, 6).map((x, n) => `—— بطاقة (${n + 1}) ——\nالعنوان: ${String(x.title || '').slice(0, 200)}\n${String(x.text || '').slice(0, 2600)}`).join('\n\n');
 // ---------- ماليّتي: استخراج الحركات، والمستشار، وسعر الذهب ----------
 const FINX_SYS = `أنت مستخرج حركات مالية دقيق. تقرأ رسائل البنك النصية أو رسائل البريد أو صور الإيصالات أو كشوف الحسابات، وتستخرج منها الحركات المالية فقط.
-أعد JSON وحده بهذا الشكل: {"items":[{"date":"YYYY-MM-DD","amount":0,"kind":"out|in","merchant":"","cat":"","card4":"","note":"","unclear":false}]}
+أعد JSON وحده بهذا الشكل: {"items":[{"date":"YYYY-MM-DD","amount":0,"kind":"out|in","merchant":"","cat":"","card4":"","note":"","unclear":false,"own":false,"bk":""}]}
 القواعد:
+- own: true إن كان تحويلاً بين حسابين للشخص نفسه: اسم المستفيد هو اسم صاحب الرسالة، أو كُتب OWN ACCOUNT. وbk رمز بنك الطرف الآخر إن ظهر: enbd, fab, adcb, adib, dib, ei, mashreq, rak, cbd, hilal, sib, ajman, nbf, uab, wio, liv, ruya. وإلا فارغ.
 - amount رقم موجب بلا عملة. kind: out للشراء والسحب والخصم والتحويل الصادر والرسوم، وin للإيداع والراتب والتحويل الوارد والاسترداد.
 - تجاهل رسائل رموز التحقق (OTP) والإعلانات والعروض والتنبيهات التي لا تتضمن حركة فعلية، وتجاهل الرصيد المتاح فلا تجعله حركة.
 - cat: اختر من القائمة المعطاة فقط، وإن لم يتضح فـ«أخرى». merchant: اسم المتجر أو الجهة إن ظهر.
@@ -668,8 +669,40 @@ async function finInc(key, p) {
   const items = (Array.isArray(j.items) ? j.items : []).map(x => ({ amount: Math.abs(+String(x.amount || 0).replace(/,/g, '') || 0), cur: String(x.cur || 'AED').slice(0, 5), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : '', payer: cl(x.payer, 80), cat: cats.includes(x.cat) ? x.cat : 'دخل إضافي', bank: String(x.bank || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 10), l4: String(x.l4 || '').replace(/\D/g, '').slice(-4), st: x.st === 'done' ? 'done' : x.st === 'req' ? 'req' : '', fee: !!x.fee, dir: x.dir === 'out' ? 'out' : 'in', note: cl(x.note, 60) })).filter(x => x.amount > 0).slice(0, 6);
   return { status: 200, body: { items } };
 }
+// 3.32: صفحة واحدة من كشف حساب (نص أو صورة)
+const BANK_SYS = `تقرأ صفحة واحدة من كشف حساب بنكي أو كشف بطاقة ائتمان في الإمارات، وتنقل حركاتها كما هي بترتيبها، سطراً سطراً، ولا تخترع ولا تجمع ولا تترك حركة.
+أعد JSON وحده: {"l4":"","open":null,"close":null,"items":[{"d":"YYYY-MM-DD","a":0,"dir":"out|in","b":null,"t":"","m":"","cat":"","c4":"","x":""}]}
+- l4 آخر أربعة أرقام من رقم حساب الكشف أو بطاقته إن ظهر في الصفحة. open الرصيد المنقول (Brought Forward أو Opening) إن ظهر، وليس حركة. close الرصيد الختامي إن كُتب صراحة.
+- d تاريخ الحركة في عمود التاريخ، وترتيبه في الإمارات يوم/شهر/سنة. a المبلغ موجباً من عمود المدين أو الدائن بدقة الفلس. b الرصيد بعد الحركة في عمود الرصيد، سالباً إن كان Dr أو أمامه سالب، وnull إن لم يوجد عمود رصيد.
+- dir: out للمدين، وin للدائن.
+- t نوع الحركة: buy شراء ببطاقة، own تحويل بين حسابات الشخص نفسه (OWN ACCOUNT TRANSFER أو اسم صاحب الحساب نفسه)، card سداد بطاقة ائتمان (CC NO)، inst استقطاع قسط أو تمويل (DDR أو DDS أو Installment)، ret ردّ خصم أو استقطاع مرتجع (Return)، fee رسوم أو ضريبة عليها، sal راتب، cash سحب أو إيداع نقدي، in وارد من غيره، out تحويل أو خصم آخر.
+- m اسم المتجر أو الجهة وحده، واضحاً بلا أرقام مرجعية ولا مدينة ولا رقم بطاقة. وفي الاستقطاع اسم البنك أو الجهة، وفي الرسوم نوعها بالعربية.
+- cat من قائمة البنود المعطاة حرفياً، وإلا «أخرى». c4 آخر أربعة أرقام من البطاقة المذكورة في السطر إن ظهرت.
+- x كلمة أو كلمتان بالعربية عند الحاجة، وإلا فارغ. لا تنقل أي رقم حساب أو بطاقة أو آيبان أو رقم مرجعي كاملاً.
+- صفحة بلا حركات (شروط وملاحظات): items فارغة.`;
+async function finBank(key, p) {
+  const cats = (Array.isArray(p.cats) ? p.cats : []).slice(0, 45).map(c => String(c).slice(0, 40)), today = String(p.today || '').slice(0, 10), head = `اليوم: ${today}\nالبنود: ${cats.join('، ')}`;
+  let content;
+  if (p.img) {
+    const img = String(p.img).replace(/^data:image\/\w+;base64,/, '');
+    if (img.length > 6000000) return { status: 400, body: { error: 'الصورة كبيرة' } };
+    content = [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } }, { type: 'text', text: head + '\nانقل حركات الصفحة.' }];
+  } else {
+    const t = String(p.text || '').slice(0, 24000);
+    if (t.trim().length < 4) return { status: 400, body: { error: 'لا نص' } };
+    content = head + '\n\nنص الصفحة:\n' + t;
+  }
+  const { text } = await claudeOnce(key, MAIN, BANK_SYS, content, 8000);
+  let j; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { return { status: 502, body: { error: 'لم تُقرأ الصفحة، أعد المحاولة' } }; }
+  const cl = (s, n) => String(s || '').replace(/[A-Z]{0,2}[\d\u0660-\u0669][\d\u0660-\u0669\s-]{7,}/g, '').trim().slice(0, n), l4 = s => String(s || '').replace(/\D/g, '').slice(-4);
+  const num = v => { if (v === null || v === undefined || v === '') return null; const n = +String(v).replace(/,/g, ''); return Number.isFinite(n) ? Math.round(n * 100) / 100 : null; };
+  const T = ['buy', 'own', 'card', 'inst', 'ret', 'fee', 'sal', 'cash', 'in', 'out'];
+  const items = (Array.isArray(j.items) ? j.items : []).map(x => ({ d: String(x.d || '').slice(0, 10), a: Math.abs(num(x.a) || 0), dir: x.dir === 'in' ? 'in' : 'out', b: num(x.b), t: T.includes(x.t) ? x.t : x.dir === 'in' ? 'in' : 'out', m: cl(x.m, 80), cat: cats.includes(x.cat) ? x.cat : 'أخرى', c4: l4(x.c4), x: cl(x.x, 60) })).filter(x => x.a > 0 && /^\d{4}-\d{2}-\d{2}$/.test(x.d)).slice(0, 120);
+  return { status: 200, body: { l4: l4(j.l4), open: num(j.open), close: num(j.close), items } };
+}
 async function finx(key, p) {
   if (p.kind === 'income') return finInc(key, p);
+  if (p.kind === 'bank') return finBank(key, p);
   const cats = (Array.isArray(p.cats) ? p.cats : []).slice(0, 45).join('، ');
   const today = String(p.today || new Date().toISOString().slice(0, 10)).slice(0, 10);
   const head = `اليوم: ${today}\nالبنود المتاحة للمصروف: ${cats}\nبنود الدخل: راتب، دخل إضافي، أخرى\nالنوع: ${p.kind === 'receipt' ? 'صورة إيصال (غالباً حركة واحدة)' : p.kind === 'stmt' ? 'كشف حساب (حركات كثيرة)' : 'رسائل بنكية'}`;
@@ -686,7 +719,7 @@ async function finx(key, p) {
   const model = p.kind === 'sms' ? LIGHT : MAIN;
   const { text } = await claudeOnce(key, model, FINX_SYS, content, p.kind === 'stmt' ? 8000 : 2000);
   let j = {}; try { j = JSON.parse(String(text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); } catch (e) { j = { items: [] }; }
-  const items = (Array.isArray(j.items) ? j.items : []).map(x => ({ date: String(x.date || today).slice(0, 10), amount: Math.abs(+x.amount || 0), kind: x.kind === 'in' ? 'in' : 'out', merchant: String(x.merchant || '').slice(0, 80), cat: String(x.cat || 'أخرى').slice(0, 40), card4: String(x.card4 || '').replace(/\D/g, '').slice(-4), note: String(x.note || '').slice(0, 120), unclear: !!x.unclear })).filter(x => x.amount > 0).slice(0, 400);
+  const items = (Array.isArray(j.items) ? j.items : []).map(x => ({ date: String(x.date || today).slice(0, 10), amount: Math.abs(+x.amount || 0), kind: x.kind === 'in' ? 'in' : 'out', merchant: String(x.merchant || '').slice(0, 80), cat: String(x.cat || 'أخرى').slice(0, 40), card4: String(x.card4 || '').replace(/\D/g, '').slice(-4), note: String(x.note || '').slice(0, 120), unclear: !!x.unclear, own: x.own === true, bk: String(x.bk || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 10) })).filter(x => x.amount > 0).slice(0, 400);
   return { status: 200, body: { items } };
 }
 const FINADV_SYS = `أنت مستشار مالي شخصي عربي لرجل يعيش في الإمارات، تجيبه من بياناته المرفقة وحدها، بلغة عربية فصحى واضحة ومباشرة ومحترمة.
