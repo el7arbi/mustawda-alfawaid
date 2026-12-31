@@ -18,7 +18,7 @@ function sndAll(){const R=[],now=Date.now(),add=(k,p,ic,t,s,by,f)=>R.push({k,p,i
   const T=S.items.filter(i=>!isVault(i)&&tskOpen(i)&&!tskLate(i)&&i.task.due&&dayKey(i.task.due)===dayKey(now));if(T.length)add('today',2,'✅',T.length===1?'مهمة اليوم':'مهام اليوم: '+T.length,T.slice(0,2).map(nm).join('، '),'tsk',()=>A.tab({t:'tsk'}))});
  astTry(()=>ntDueAll().forEach(x=>add('nt:'+x.k,x.ty==='err'?1:x.ty==='warn'?2:3,x.e,x.t,x.s,'uni',()=>A.nt_go({p:x.p,id:x.k}))));
  astTry(()=>ibxRows().forEach(r=>{if(r.cat==='me'&&/^مهام/.test(r.lab))return;add('ibx:'+r.cat+':'+r.lab.replace(/[\d٠-٩]+/g,''),r.pri,r.ic,r.lab+(r.v!=null&&!/[\d٠-٩]/.test(r.lab)?': '+r.v:''),'',/منشور|نشر/.test(r.lab)?'studio':/مراجعة اليوم|تقرأ|قراء/.test(r.lab)?'learn':SND_BY[r.cat]||'',()=>{const f=A[r.act];if(f)f({k:r.k||''})})}));
- astTry(()=>{const N=acdNow();if(N.les.some(i=>['new','run'].includes(acdState(i))))add('acd',3,'📘','درس اليوم في الأكاديمية',N.les[0].title,'learn',()=>{S.lnSec='acd';A.tab({t:'learn'})})});
+ astTry(()=>{const N=acdNow();if(N.les.some(i=>['new','run'].includes(acdState(i))))add('acd',3,'📘','درس اليوم في الأكاديمية',(N.les.find(i=>['new','run'].includes(acdState(i)))||N.les[0]).title,'learn',()=>{S.lnSec='acd';A.tab({t:'learn'})})});
  AST_R.forEach(r=>{const s=astRSt(r)[0];if(s==='new'||s==='err')add('req:'+r.id,2,AST[r.k].e,s==='new'?'رد لم تقرأه':'طلب لم يكتمل',r.q,r.k,()=>sheetAst(r.k))});
  return R.sort((a,b)=>a.p-b.p)}
 /* المؤجَّل يختفي حتى موعده، وفي وقت العناية يبقى العاجل وحده */

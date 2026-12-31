@@ -30,6 +30,8 @@ const acdState=i=>i.lp.st||'new';
 /* المحاولة الجارية، أو آخر محاولة انتهت لعرض ما كُتب فيها */
 const acdLast=i=>(i.lp.tr||[])[(i.lp.tr||[]).length-1]||null;
 const acdBack=i=>acdState(i)==='rev'&&(i.lp.due||'')<=acdDay();
+/* انتهى يومه: أُتقن، أو أنهاه يحيى ولم يحن موعد عودته */
+const acdDn=i=>acdState(i)==='ok'||(!!i.lp.fin&&!!acdLast(i)&&i.lp.fin>=acdLast(i).dt&&!acdBack(i)&&!(i.lp.cur&&i.lp.cur.qz));
 function acdRec(i){const L=i.lp;if(L.cur)return L.cur;const t=acdLast(i);if(t&&!acdBack(i))return t;return L.cur={t:Date.now()}}
 const acdPeek=i=>i.lp.cur||(acdBack(i)?{}:acdLast(i))||{};
 function acdTouch(i){if(acdState(i)==='new')i.lp.st='run'}
@@ -56,12 +58,12 @@ try{SHELF_E[ACD_SH]=SHELF_E[ACD_SH]||'🗓'}catch(e){}
 function acdNow(){const d=acdDay(),L=acdAll(),wk=acdWk(d),W=L.filter(i=>acdWk(i.lp.d)===wk);
  return {d,L,W,wk,les:L.filter(i=>i.lp.d===d),back:L.filter(i=>acdBack(i)&&i.lp.d!==d),late:L.filter(i=>i.lp.d<d&&['new','run'].includes(acdState(i))),fri:acdWd(d)===5&&W.length>0,next:L.find(i=>i.lp.d>d)||null}}
 const acdChip=i=>{const s=acdState(i);return `<span class="acdst ${s}">${ACD_ST[s][0]} ${ACD_ST[s][1]}</span>`};
-function acdStrip(W,wk,d){return `<div class="acdwk">${[0,1,2,3,4,5,6].map(n=>{const x=acdPlus(wk,n),i=W.find(y=>y.lp.d===x),f=n===6,s=i?acdState(i):f?'fri':'none',c=ACD_D[acdWd(x)],t=acdLbl(x,{day:undefined,month:undefined});
- return `<button type="button" class="acdd ${s} ${x===d?'now':''}" ${i?`data-act="acd_open" data-id="${i.id}"`:f&&W.length?`data-act="acd_wk" data-w="${wk}"`:'disabled'} aria-label="${t}${i?'، '+esc(i.lp.mj)+'، '+ACD_ST[s][1]:f?'، مراجعة الأسبوع':''}"><small>${c}</small><i>${i?ACD_ST[s][0]:f?'📋':'·'}</i></button>`}).join('')}</div>`}
+function acdStrip(W,wk,d){return `<div class="acdwk">${[0,1,2,3,4,5,6].map(n=>{const x=acdPlus(wk,n),Q=W.filter(y=>y.lp.d===x),i=Q.find(y=>!acdDn(y))||Q[0],f=n===6,s=i?(Q.length>1&&acdState(i)==='new'&&Q.some(y=>acdState(y)!=='new')?'run':acdState(i)):f?'fri':'none',c=ACD_D[acdWd(x)],t=acdLbl(x,{day:undefined,month:undefined});
+ return `<button type="button" class="acdd ${s} ${x===d?'now':''}" ${i?`data-act="acd_open" data-id="${i.id}"`:f&&W.length?`data-act="acd_wk" data-w="${wk}"`:'disabled'} aria-label="${t}${i?'، '+esc(Q.map(y=>y.lp.mj).join('، '))+'، '+ACD_ST[s][1]:f?'، مراجعة الأسبوع':''}"><small>${c}</small><i>${i?ACD_ST[s][0]:f?'📋':'·'}</i></button>`}).join('')}</div>`}
 const acdQn=n=>lpCn(n,'سؤال واحد','سؤالان','أسئلة','سؤالاً');
 const acdRow=(i,sub)=>`<button type="button" class="acdr" data-act="acd_open" data-id="${i.id}"><span class="acdri">${i.lp.e||'📘'}</span><span class="acdrt"><b>${esc(i.title)}</b><small>${sub}${acdMy(i)?' · 📝 ملاحظة':''}</small></span>${ic('chev')}</button>`;
 /* بطاقة «درس اليوم» في أعلى واجهة التعلّم الذاتي، وفي أعلى صفحة الأكاديمية */
-function acdCard(inPage){const N=acdNow();if(!N.L.length)return '';const i=N.les.find(x=>acdState(x)!=='ok')||N.les[0];let h='',sum='';
+function acdCard(inPage){const N=acdNow();if(!N.L.length)return '';const i=N.les.find(x=>!acdDn(x))||N.les[0];let h='',sum='';
  if(i){const s=acdState(i);sum=i.lp.mj+': '+ACD_ST[s][1];
   h=`<div class="acdt"><span class="acde">${i.lp.e||'📘'}</span><div>${acdSp(i)}<b class="acdtt">${esc(i.title)}</b>${acdChip(i)}</div></div><button type="button" class="btn w" data-act="acd_open" data-id="${i.id}">${s==='new'?'ابدأ الدرس':s==='run'?'أكمل الدرس':'افتح الدرس'}</button>`}
  else if(N.fri){const ok=N.W.filter(x=>acdState(x)==='ok').length;sum='مراجعة الأسبوع';
@@ -104,7 +106,7 @@ const ACD_P={
  ap:i=>{const r=acdPeek(i),a=i.lp.ap||{};return acdCd(i,'ap','طبّق',r.apS?'أجبت عنه':'موقف ينتظر إجابتك',`<p class="acdp acdq">${acdH(a.q||'')}</p>${acdTa(i,'ap',r.ap,'إجابتك قبل أن ترى الجواب')}${acdAnB(i,'ap',r.apS,a.a,'الجواب')}`)},
  say:i=>{const r=acdPeek(i),F=r.fb,li=(t,a,c)=>a&&a.length?`<div class="acdfb ${c}"><b>${t}</b><ul>${a.map(x=>`<li>${acdH(x)}</li>`).join('')}</ul></div>`:'';
   return acdCd(i,'say','اشرح بلغتك',F?'قورن شرحك بالدرس':r.say?'كتبت شرحك':'بانتظار شرحك',`<p class="acdp acdq">${acdH(i.lp.say||'')}</p>${acdTa(i,'say',r.say,'اشرح ما فهمته دون الرجوع إلى الدرس')}<div class="row acdrw">${acdMicB(i.id,'say')}<button type="button" class="btn" data-act="acd_cmp" data-id="${i.id}" ${acdBusy(i,'say')?'disabled':''}>${F?'قارنه من جديد':'قارن شرحي بالدرس'}</button></div>${acdBusy(i,'say')?acdWait('يقارن شرحك بنقاط الدرس…'):F?li('أصبت في',F.ok,'ok')+li('فاتك',F.miss,'ms')+li('التبس عليك',F.mix,'mx')+(F.next?`<p class="acdp">${acdH(F.next)}</p>`:'')+acdWarn(F):''}`)},
- qz:i=>acdQuiz(i),
+ qz:i=>acdQuiz(i),end:()=>'',/* في 19zzj-acd-end */
  src:i=>(i.lp.src||[]).some(x=>x[2])?acdSrc(i):(i.lp.src||[]).length?`<p class="acdsrc" id="acd_src"><b>المصدر:</b> ${i.lp.src.map(([t,u])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)).join(' ')}</p>`:''};
 /* مصادر الدرس مجموعات، وكل رابط يفتح صفحته في الشاملة */
 const acdSrc=i=>{const G=acdSrG(i.lp.src);return acdCd(i,'src','المصادر، وللتوسع في المسألة',lpCn(i.lp.src.length,'رابط واحد','رابطان','روابط','رابطاً'),(i.lp.src.every(x=>/^https:\/\/shamela\.ws\//.test(x[1]||''))?`<small class="muted acdsn">كل رابط يفتح الصفحة نفسها في الشاملة.</small>`:'')+G.map(([g,a],n)=>`<details class="acdx acdsg" ${n?'':'open'}><summary>${esc(g||'المصدر')} <small>${a.length}</small></summary>${a.map(([t,u])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:`<p class="acdp">${esc(t)}</p>`).join('')}</details>`).join(''))};
@@ -125,7 +127,7 @@ function acdQuiz(i){const L=i.lp,c=L.cur&&L.cur.qz,t=acdLast(i),bk=acdBack(i),n=
  const m=bk&&t?(t.miss||[]).length:n;
  return acdCd(i,'qz','الاختبار',acdQn(m),`<p class="acdp">${bk?'اليوم نعود إلى ما فاتك: '+acdQn(m)+'.':acdQn(n)+' قصيرة. أربع إجابات صحيحة من خمس تعني الإتقان، وما دونها يعيد الدرس إليك غداً بما فاتك.'}</p><button type="button" class="btn w" data-act="acd_qs" data-id="${i.id}">${bk?'ابدأ أسئلة المراجعة':'ابدأ الاختبار'}</button>`)}
 function acdPage(i){const L=i.lp,bk=acdBack(i);
- return `<div class="card acdtop" data-fldx="1"><div class="acdt"><span class="acde">${L.e||'📘'}</span><div><small>${acdLbl(L.d)}</small>${acdSp(i)}<b class="acdttl acdtt">${esc(i.title)}</b>${acdChip(i)}</div></div><p class="acdidea"><small>الفكرة في جملة</small>${acdH(L.idea||'')}</p></div>${bk?ACD_P.qz(i):''}${['exp','exm','rel','lnk','clr','ap','say'].concat(bk?[]:['qz'],['src']).map(k=>ACD_P[k](i)).join('')}`}
+ return `<div class="card acdtop" data-fldx="1"><div class="acdt"><span class="acde">${L.e||'📘'}</span><div><small>${acdLbl(L.d)}</small>${acdSp(i)}<b class="acdttl acdtt">${esc(i.title)}</b>${acdChip(i)}</div></div><p class="acdidea"><small>الفكرة في جملة</small>${acdH(L.idea||'')}</p></div>${bk?ACD_P.qz(i):''}${['exp','exm','rel','lnk','clr','ap','say'].concat(bk?[]:['qz'],['end','src']).map(k=>ACD_P[k](i)).join('')}`}
 /* يعيد رسم جزء واحد، فلا يقفز موضع القراءة ولا يضيع المكتوب */
 function acdPaint(id,k){const i=acdGet(id);if(!i||S.tab!=='learn'||S.lnSec!=='acd'||S.acd!==id)return;const e=document.getElementById('acd_'+k);if(!e){render();return}const a=document.activeElement,kf=a&&a.classList&&a.classList.contains('acdf')&&e.contains(a)?[a.dataset.k,a.selectionStart]:null;
  const w=document.createElement('div');const mo=e.querySelector('.acdmo');if(mo)S.acdMo=mo.open?id:'';w.innerHTML=ACD_P[k](i);const n=w.firstElementChild;if(!n)return;e.replaceWith(n);fldApply();if(kf){const t=n.querySelector(`.acdf[data-k="${kf[0]}"]`);if(t){t.focus({preventScroll:true});try{t.setSelectionRange(kf[1],kf[1])}catch(x){}}}
