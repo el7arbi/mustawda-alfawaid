@@ -70,7 +70,11 @@ function msDeeds(t){try{const st=msState(t),t0=msDay0(t),out=[];
   GR_SC['ms_'+o.s.id]='🌙 '+o.s.n;out.push({id:kid,ic,t:tt,kind:'chk',unit:'',tgt:1,sc:'ms_'+o.s.id,on:true,ms:1})})});return out}catch(e){return []}}
 const msG=t=>nf({day:'numeric',month:'long'}).format(new Date(t));
 const msHj=(o)=>`${msH(o.start).d} ${MS_MN[o.s.m]} ${o.hy||''}`.trim();
-const msDaysTxt=n=>n===0?'اليوم':n===1?'غداً':n===2?'بعد يومين':n<=10?`بعد ${n} أيام`:`بعد ${n} يوماً`;
+/* تمييز العدد: 3 أيام، 39 يوماً، 100 يوم */
+const msDyU=n=>{const m=n%100;return m>=3&&m<=10?'أيام':m>10?'يوماً':'يوم'};
+const msDaysTxt=n=>n===0?'اليوم':n===1?'غداً':n===2?'بعد يومين':`بعد ${n} ${msDyU(n)}`;
+/* الباقي في قائمة المواسم بالكلمات (ملاحظة يحيى، 31 ديسمبر 2026: «الأفضل أن توضح الرقم، مثال: باقي 39 يوم») */
+const msLeft=(n,now)=>now?'الآن':n===0?'اليوم':n===1?'غداً':n===2?'باقي <b>يومان</b>':`باقي <b>${n}</b> ${msDyU(n)}`;
 const msEvH=ev=>(ev||[]).map(([x,s])=>`<p class="msev"><span class="serif">${esc(x)}</span><small>— ${esc(s)}</small></p>`).join('');
 /* سطر الرئيسية */
 function msLine(){if(!msCfg().home)return '';const st=msState();const a=st.act[0];
@@ -88,7 +92,7 @@ function msCard(){const st=msState(),a=st.act[0],L=grLogR(grD());let body='';
    ${st.act.slice(1).map(o=>`<div class="mssub">${o.s.ic} ومعه ${esc(o.s.n)}</div>`).join('')}
    ${nx?`<div class="mssub">${nx.s.ic} ${esc(nx.s.n)} ${msDaysTxt(nx.days)}</div>`:''}</div>`}
  else{const u=st.up[0];if(u){const p=Math.max(4,Math.min(100,Math.round((60-u.days)*100/60)));
-  body=`<div class="msup"><div class="msring" style="--p:${p}%"><b>${u.days}</b><small>${u.days===1?'يوم':u.days===2?'يومان':u.days<=10?'أيام':'يوماً'}</small></div>
+  body=`<div class="msup"><div class="msring" style="--p:${p}%"><b>${u.days}</b><small>${u.days===2?'يومان':msDyU(u.days)}</small></div>
    <div class="msupt"><b>${esc(u.s.n)}</b><small>${esc(msHj(u))} · ${msG(u.start)} تقريباً</small>${msEvH(u.s.ev.slice(0,1))}</div></div>
    ${u.s.prep&&u.days<=45?`<div class="msprep"><b>استعدّ له</b>${u.s.prep.map(([x,ac])=>ac?`<button class="mspl" data-act="${ac}">${esc(x)} ‹</button>`:`<div>• ${esc(x)}</div>`).join('')}</div>`:''}`}}
  const nx0=a?st.up.find(o=>o.start<=a.end+DAY*3):null;const chips=[...st.up.filter(o=>o!==nx0&&o!==(a?null:st.up[0])).slice(0,2).map(o=>`${o.s.n} ${msDaysTxt(o.days)}`)];
@@ -127,10 +131,10 @@ function mmTipCard(){const r=mmTip();if(!r)return '';const k=grD(),D=mmTpLog(),d
 /* كل أشهر السنة */
 function mmYear(){const now=msH(Date.now()).m;return `<div class="card"><b>🗓 أشهر السنة</b><p class="spnote" style="margin:4px 0 10px">أعمال كل شهر وقرباته، وسبب تسميته، وفضله، وأحاديثه، وأهم أحداثه.</p><div class="mmyr">${MM_HAS.map(x=>`<button type="button" class="chip ${x===now?'on':''}" data-act="mm_open" data-v="ab" data-m="${x}">${esc(MS_MN[x])}</button>`).join('')}</div></div>`}
 function msListHTML(){const st=msState(),C=msCfg(),off=msOff();
- const row=(o,dn)=>`<div class="msrow${dn?' dn':''}"><span class="msri">${o.s.ic}</span><span class="msrt"><b>${esc(o.s.n)}</b><small>${esc(msHj(o))} · ${msG(o.start)}${dn?' · '+MS_DNOTE:''}</small></span><span class="msrd">${o.days===0?'اليوم':o.days}</span></div>`;
- const seen=new Set(),L=[...st.act.map(o=>Object.assign({},o,{days:0})),...st.up].filter(o=>!seen.has(o.s.id)&&seen.add(o.s.id));
- return `<p class="spnote">المواسم التي ورد فضلها والطاعات فيها، مرتبة بالأقرب. الرقم عدد الأيام الباقية.</p>
- <div class="card">${L.map(o=>row(o)).join('')}</div>
+ const row=(o,dn)=>`<div class="msrow${dn?' dn':''}"><span class="msri">${o.s.ic}</span><span class="msrt"><b>${esc(o.s.n)}</b><small>${esc(msHj(o))} · ${msG(o.start)}${dn?' · '+MS_DNOTE:''}</small></span><span class="msrd">${msLeft(o.days,o.now)}</span></div>`;
+ const seen=new Set(),L=[...st.act.map(o=>Object.assign({},o,{days:0,now:o.len>1})),...st.up].filter(o=>!seen.has(o.s.id)&&seen.add(o.s.id));
+ return `<p class="spnote">المواسم التي ورد فضلها والطاعات فيها، مرتبة بالأقرب.</p>
+ <div class="card"><b class="msrh">🗓 المواسم القادمة</b>${L.map(o=>row(o)).join('')}</div>
  <details class="c"><summary>مناسبات تُعرض تاريخاً فقط</summary>${st.dates.map(o=>row(o,1)).join('')}</details>
  <div class="card"><b>ضبط التاريخ</b><p class="spnote" style="margin:4px 0 8px">التاريخ بتقويم أم القرى. إذا ثبت دخول الشهر عندك بيوم مختلف فعدّله هنا. اليوم عندك: ${msH(Date.now()).d} ${MS_MN[msH(Date.now()).m]}.</p>
   <div class="easeg msoff">${[[1,'يوم قبل'],[0,'كما هو'],[-1,'يوم بعد']].map(([v,l])=>`<button type="button" class="${off===v?'on':''}" data-act="ms_off" data-v="${v}">${l}</button>`).join('')}</div>

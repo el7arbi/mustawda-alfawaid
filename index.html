@@ -1838,7 +1838,7 @@ html[data-skin=ed] .eap,html[data-skin=ed] .earv{border-color:var(--ink)}
 .mssub{font-size:12.5px;color:var(--muted);margin-top:6px}
 .mshr{font-size:12.5px;line-height:1.8;padding:8px 10px;border-radius:10px;background:var(--surface2);margin-top:6px}.mshr small{color:var(--muted)}
 .mschips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mschips span{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line)}
-.msrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.msrow:first-child{border-top:0}.msri{font-size:20px;width:28px;text-align:center}.msrt{flex:1;display:flex;flex-direction:column;line-height:1.5}.msrt small{font-size:11.5px;color:var(--muted)}.msrd{font-weight:700;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}.msrow.dn .msrd{color:var(--muted);font-weight:400}
+.msrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.msrow:first-child{border-top:0}.msri{font-size:20px;width:28px;text-align:center}.msrt{flex:1;display:flex;flex-direction:column;line-height:1.5}.msrt small{font-size:11.5px;color:var(--muted)}.msrd{flex:none;font-size:13px;color:var(--muted);white-space:nowrap;text-align:end}.msrd b{font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums}.msrh{display:block;margin-bottom:6px}.msrow.dn .msrd b{color:var(--muted);font-weight:400}
 .msoff{display:flex;width:max-content}
 /* مواسم الخيرات: ذهبي هادئ يميزها */
 .mscard{--msg:#C08A1E;--msk:#8A5F0C;background:linear-gradient(155deg,color-mix(in srgb,#E9B949 26%,var(--surface)),color-mix(in srgb,#E9B949 9%,var(--surface)) 62%,color-mix(in srgb,#C77D4F 15%,var(--surface)))!important;border-color:color-mix(in srgb,var(--msg) 48%,transparent)!important}
@@ -5144,8 +5144,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.34';
+const APP_VER='3.35';
 const CHLOG=[
+['3.35','31 ديسمبر 2026','مواسم الخيرات تكتب المدة الباقية بالكلمات',['بدل الرقم وحده صار «باقي 39 يوماً»، و«غداً» و«اليوم»، و«الآن» للموسم الجاري.']],
 ['3.34','31 ديسمبر 2026','أرسل ملف PDF من واتساب إلى معين مباشرة',['طريقتان من زر المشاركة دون تطبيق «الملفات»: تطبيق Google Drive بلا إعداد، واختصار «PDF إلى معين».','كل صفحة تطلب ملف PDF تعرض ما وصل من هاتفك، وملفات درايف مع البحث: كشف الحساب، والشهادات، وملفات المساق والرسالة، ومواد البرامج، والكتب.','الخطوات في الإعدادات ← الربط بالخدمات، وفي أدوات PDF، وعند إضافة كتاب.']],
 ['3.33','31 ديسمبر 2026','أدوات PDF تفتح ملفاتك من درايف مباشرة',['زر «من مكتبتي في درايف» في أدوات PDF: يختار الملف داخل التطبيق دون تطبيق «الملفات».','إصلاح: كتابة «1-3، 7» على الآيفون، إذ كانت لوحة الأرقام بلا شرطة ولا فاصلة.','إصلاح: الملف المجهّز من «ملفاتي» كان يضيع عند اختيار الأداة، وأرقام الصفحات كانت تضيع بعد الخطأ.','على الآيفون يفتح زر التنزيل نافذة المشاركة، فتحفظ الناتج أو ترسله.']],
 ['3.32','31 ديسمبر 2026','كشف الحساب يُقرأ كاملاً، وسداد البطاقة بالمبلغ الذي تختاره',['«استورد كشفاً» يقبل ملف PDF أو صور الصفحات كلها معاً، ولا يضيع إن خرجت من التطبيق أو أُقفلت المالية.','يطابق الكشف مع المسجَّل: يعرض الناقص، والتحويل المسجّل مصروفاً، والقسط الذي لم يخصمه البنك بعد، ثم يحدّث الرصيد.','بطاقات الائتمان: السداد الكامل، أو الحد الأدنى، أو مبلغ آخر، مع الباقي وموعده.','التحويل بين حساباتك من رسائل البنك لا يُحسب مصروفاً.','إصلاح: دخل سُجّل من صورة كان يُحفظ ثانية من رسالة البنك.']],
@@ -15031,7 +15032,11 @@ function msDeeds(t){try{const st=msState(t),t0=msDay0(t),out=[];
   GR_SC['ms_'+o.s.id]='🌙 '+o.s.n;out.push({id:kid,ic,t:tt,kind:'chk',unit:'',tgt:1,sc:'ms_'+o.s.id,on:true,ms:1})})});return out}catch(e){return []}}
 const msG=t=>nf({day:'numeric',month:'long'}).format(new Date(t));
 const msHj=(o)=>`${msH(o.start).d} ${MS_MN[o.s.m]} ${o.hy||''}`.trim();
-const msDaysTxt=n=>n===0?'اليوم':n===1?'غداً':n===2?'بعد يومين':n<=10?`بعد ${n} أيام`:`بعد ${n} يوماً`;
+/* تمييز العدد: 3 أيام، 39 يوماً، 100 يوم */
+const msDyU=n=>{const m=n%100;return m>=3&&m<=10?'أيام':m>10?'يوماً':'يوم'};
+const msDaysTxt=n=>n===0?'اليوم':n===1?'غداً':n===2?'بعد يومين':`بعد ${n} ${msDyU(n)}`;
+/* الباقي في قائمة المواسم بالكلمات (ملاحظة يحيى، 31 ديسمبر 2026: «الأفضل أن توضح الرقم، مثال: باقي 39 يوم») */
+const msLeft=(n,now)=>now?'الآن':n===0?'اليوم':n===1?'غداً':n===2?'باقي <b>يومان</b>':`باقي <b>${n}</b> ${msDyU(n)}`;
 const msEvH=ev=>(ev||[]).map(([x,s])=>`<p class="msev"><span class="serif">${esc(x)}</span><small>— ${esc(s)}</small></p>`).join('');
 /* سطر الرئيسية */
 function msLine(){if(!msCfg().home)return '';const st=msState();const a=st.act[0];
@@ -15049,7 +15054,7 @@ function msCard(){const st=msState(),a=st.act[0],L=grLogR(grD());let body='';
    ${st.act.slice(1).map(o=>`<div class="mssub">${o.s.ic} ومعه ${esc(o.s.n)}</div>`).join('')}
    ${nx?`<div class="mssub">${nx.s.ic} ${esc(nx.s.n)} ${msDaysTxt(nx.days)}</div>`:''}</div>`}
  else{const u=st.up[0];if(u){const p=Math.max(4,Math.min(100,Math.round((60-u.days)*100/60)));
-  body=`<div class="msup"><div class="msring" style="--p:${p}%"><b>${u.days}</b><small>${u.days===1?'يوم':u.days===2?'يومان':u.days<=10?'أيام':'يوماً'}</small></div>
+  body=`<div class="msup"><div class="msring" style="--p:${p}%"><b>${u.days}</b><small>${u.days===2?'يومان':msDyU(u.days)}</small></div>
    <div class="msupt"><b>${esc(u.s.n)}</b><small>${esc(msHj(u))} · ${msG(u.start)} تقريباً</small>${msEvH(u.s.ev.slice(0,1))}</div></div>
    ${u.s.prep&&u.days<=45?`<div class="msprep"><b>استعدّ له</b>${u.s.prep.map(([x,ac])=>ac?`<button class="mspl" data-act="${ac}">${esc(x)} ‹</button>`:`<div>• ${esc(x)}</div>`).join('')}</div>`:''}`}}
  const nx0=a?st.up.find(o=>o.start<=a.end+DAY*3):null;const chips=[...st.up.filter(o=>o!==nx0&&o!==(a?null:st.up[0])).slice(0,2).map(o=>`${o.s.n} ${msDaysTxt(o.days)}`)];
@@ -15088,10 +15093,10 @@ function mmTipCard(){const r=mmTip();if(!r)return '';const k=grD(),D=mmTpLog(),d
 /* كل أشهر السنة */
 function mmYear(){const now=msH(Date.now()).m;return `<div class="card"><b>🗓 أشهر السنة</b><p class="spnote" style="margin:4px 0 10px">أعمال كل شهر وقرباته، وسبب تسميته، وفضله، وأحاديثه، وأهم أحداثه.</p><div class="mmyr">${MM_HAS.map(x=>`<button type="button" class="chip ${x===now?'on':''}" data-act="mm_open" data-v="ab" data-m="${x}">${esc(MS_MN[x])}</button>`).join('')}</div></div>`}
 function msListHTML(){const st=msState(),C=msCfg(),off=msOff();
- const row=(o,dn)=>`<div class="msrow${dn?' dn':''}"><span class="msri">${o.s.ic}</span><span class="msrt"><b>${esc(o.s.n)}</b><small>${esc(msHj(o))} · ${msG(o.start)}${dn?' · '+MS_DNOTE:''}</small></span><span class="msrd">${o.days===0?'اليوم':o.days}</span></div>`;
- const seen=new Set(),L=[...st.act.map(o=>Object.assign({},o,{days:0})),...st.up].filter(o=>!seen.has(o.s.id)&&seen.add(o.s.id));
- return `<p class="spnote">المواسم التي ورد فضلها والطاعات فيها، مرتبة بالأقرب. الرقم عدد الأيام الباقية.</p>
- <div class="card">${L.map(o=>row(o)).join('')}</div>
+ const row=(o,dn)=>`<div class="msrow${dn?' dn':''}"><span class="msri">${o.s.ic}</span><span class="msrt"><b>${esc(o.s.n)}</b><small>${esc(msHj(o))} · ${msG(o.start)}${dn?' · '+MS_DNOTE:''}</small></span><span class="msrd">${msLeft(o.days,o.now)}</span></div>`;
+ const seen=new Set(),L=[...st.act.map(o=>Object.assign({},o,{days:0,now:o.len>1})),...st.up].filter(o=>!seen.has(o.s.id)&&seen.add(o.s.id));
+ return `<p class="spnote">المواسم التي ورد فضلها والطاعات فيها، مرتبة بالأقرب.</p>
+ <div class="card"><b class="msrh">🗓 المواسم القادمة</b>${L.map(o=>row(o)).join('')}</div>
  <details class="c"><summary>مناسبات تُعرض تاريخاً فقط</summary>${st.dates.map(o=>row(o,1)).join('')}</details>
  <div class="card"><b>ضبط التاريخ</b><p class="spnote" style="margin:4px 0 8px">التاريخ بتقويم أم القرى. إذا ثبت دخول الشهر عندك بيوم مختلف فعدّله هنا. اليوم عندك: ${msH(Date.now()).d} ${MS_MN[msH(Date.now()).m]}.</p>
   <div class="easeg msoff">${[[1,'يوم قبل'],[0,'كما هو'],[-1,'يوم بعد']].map(([v,l])=>`<button type="button" class="${off===v?'on':''}" data-act="ms_off" data-v="${v}">${l}</button>`).join('')}</div>
