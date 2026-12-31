@@ -56,7 +56,7 @@ try{SHELF_E[ACD_SH]=SHELF_E[ACD_SH]||'🗓'}catch(e){}
 
 /* ——— حال اليوم ——— */
 function acdNow(){const d=acdDay(),L=acdAll(),wk=acdWk(d),W=L.filter(i=>acdWk(i.lp.d)===wk);
- return {d,L,W,wk,les:L.filter(i=>i.lp.d===d),back:L.filter(i=>acdBack(i)&&i.lp.d!==d),late:L.filter(i=>i.lp.d<d&&['new','run'].includes(acdState(i))),fri:acdWd(d)===5&&W.length>0,next:L.find(i=>i.lp.d>d)||null}}
+ return {d,L,W,wk,les:L.filter(i=>i.lp.d===d),back:L.filter(i=>acdBack(i)&&i.lp.d!==d),late:L.filter(i=>i.lp.d<d&&['new','run'].includes(acdState(i))),fri:acdWd(d)===5&&W.length>0,next:L.find(i=>i.lp.d>d&&!acdDn(i))||null}}/* 3.36: القادم أول درس لم يُنهَ، فلا يعود ما أُنهي مبكراً (ملاحظة يحيى، 1 يناير 2027) */
 const acdChip=i=>{const s=acdState(i);return `<span class="acdst ${s}">${ACD_ST[s][0]} ${ACD_ST[s][1]}</span>`};
 function acdStrip(W,wk,d){return `<div class="acdwk">${[0,1,2,3,4,5,6].map(n=>{const x=acdPlus(wk,n),Q=W.filter(y=>y.lp.d===x),i=Q.find(y=>!acdDn(y))||Q[0],f=n===6,s=i?(Q.length>1&&acdState(i)==='new'&&Q.some(y=>acdState(y)!=='new')?'run':acdState(i)):f?'fri':'none',c=ACD_D[acdWd(x)],t=acdLbl(x,{day:undefined,month:undefined});
  return `<button type="button" class="acdd ${s} ${x===d?'now':''}" ${i?`data-act="acd_open" data-id="${i.id}"`:f&&W.length?`data-act="acd_wk" data-w="${wk}"`:'disabled'} aria-label="${t}${i?'، '+esc(Q.map(y=>y.lp.mj).join('، '))+'، '+ACD_ST[s][1]:f?'، مراجعة الأسبوع':''}"><small>${c}</small><i>${i?ACD_ST[s][0]:f?'📋':'·'}</i></button>`}).join('')}</div>`}
@@ -64,15 +64,18 @@ const acdQn=n=>lpCn(n,'سؤال واحد','سؤالان','أسئلة','سؤال�
 const acdRow=(i,sub)=>`<button type="button" class="acdr" data-act="acd_open" data-id="${i.id}"><span class="acdri">${i.lp.e||'📘'}</span><span class="acdrt"><b>${esc(i.title)}</b><small>${sub}${acdMy(i)?' · 📝 ملاحظة':''}</small></span>${ic('chev')}</button>`;
 /* بطاقة «درس اليوم» في أعلى واجهة التعلّم الذاتي، وفي أعلى صفحة الأكاديمية */
 function acdCard(inPage){const N=acdNow();if(!N.L.length)return '';const i=N.les.find(x=>!acdDn(x))||N.les[0];let h='',sum='';
- if(i){const s=acdState(i);sum=i.lp.mj+': '+ACD_ST[s][1];
+ const nxB=(x,w)=>`<div class="acdt"><span class="acde">${x.lp.e||'📘'}</span><div><small>${w} ${acdLbl(x.lp.d)}</small>${acdSp(x)}<b class="acdtt">${esc(x.title)}</b></div></div><button type="button" class="btn w" data-act="acd_open" data-id="${x.id}">${acdState(x)==='run'?'أكمل الدرس':'ابدأه الآن'}</button>`;let sh=i;
+ if(i&&acdDn(i)&&N.next){sh=N.next;sum='أنهيت درس اليوم ✓ · التالي: '+N.next.lp.mj;h=`<button type="button" class="acdr acdok" data-act="acd_open" data-id="${i.id}"><span class="acdri">✓</span><span class="acdrt"><b>أنهيت درس اليوم</b><small>${esc(i.title)}</small></span>${ic('chev')}</button>${nxB(N.next,'الدرس التالي، موعده')}`}
+ else if(i){const s=acdState(i);sum=i.lp.mj+': '+ACD_ST[s][1];
   h=`<div class="acdt"><span class="acde">${i.lp.e||'📘'}</span><div>${acdSp(i)}<b class="acdtt">${esc(i.title)}</b>${acdChip(i)}</div></div><button type="button" class="btn w" data-act="acd_open" data-id="${i.id}">${s==='new'?'ابدأ الدرس':s==='run'?'أكمل الدرس':'افتح الدرس'}</button>`}
  else if(N.fri){const ok=N.W.filter(x=>acdState(x)==='ok').length;sum='مراجعة الأسبوع';
   h=`<div class="acdt"><span class="acde">📋</span><div><small>الجمعة</small><b>مراجعة الأسبوع</b><small>أتقنت ${ok} من ${N.W.length}</small></div></div><button type="button" class="btn w" data-act="acd_wk" data-w="${N.wk}">ابدأ المراجعة</button>`}
- else if(N.next){sum='القادم: '+N.next.lp.mj;h=`<div class="acdt"><span class="acde">${N.next.lp.e||'📘'}</span><div><small>الدرس القادم ${acdLbl(N.next.lp.d)}</small>${acdSp(N.next)}<b class="acdtt">${esc(N.next.title)}</b></div></div><button type="button" class="btn g w" data-act="acd_open" data-id="${N.next.id}">اطّلع عليه الآن</button>`}
+ else if(N.next){sh=N.next;sum='القادم: '+N.next.lp.mj;h=nxB(N.next,'الدرس القادم')}
  else{const w=acdWk(N.L[N.L.length-1].lp.d);sum='اكتملت الدروس المتاحة';h=`<div class="acdt"><span class="acde">🎓</span><div><b>اكتملت الدروس المتاحة</b><small>تظهر هنا الدروس الجديدة حين تُضاف</small></div></div><button type="button" class="btn g w" data-act="acd_wk" data-w="${w}">مراجعة آخر أسبوع</button>`}
+ const mo=N.L.filter(x=>x!==sh&&x.lp.d>N.d&&!acdDn(x)).slice(0,8),mr=mo.length?`<details class="acdx acdmo"><summary>اختر درساً آخر<small>${lpCn(mo.length,'درس واحد','درسان','دروس','درساً')}</small></summary>${mo.map(x=>acdRow(x,'درس '+esc(acdNm(x))+' · '+acdLbl(x.lp.d))).join('')}</details>`:'';
  const ot=i?N.les.filter(x=>x!==i).map(x=>acdRow(x,'درس '+esc(acdNm(x))+' · '+ACD_ST[acdState(x)][1])).join(''):'',bk=N.back.map(x=>acdRow(x,'يعود اليوم · '+acdQn((acdLast(x).miss||[]).length))).join(''),lt=N.late.filter(x=>!inPage).slice(0,2).map(x=>acdRow(x,ACD_ST[acdState(x)][1]+' · '+acdLbl(x.lp.d))).join('');
  const W=N.W.length?N.W:N.next?N.L.filter(x=>acdWk(x.lp.d)===acdWk(N.next.lp.d)):[],wk=N.W.length?N.wk:N.next?acdWk(N.next.lp.d):N.wk;
- return `<div class="card acdc" data-sdfk="acd:today" data-sdfd="1" data-sdfs="${esc(sum)}"><div class="acdh"><b>درس اليوم</b><small>${acdLbl(N.d)}</small></div>${h}${ot}${bk}${lt}${W.length?acdStrip(W,wk,N.d):''}${inPage?'':`<button type="button" class="lnk acdall" data-act="ln_sec" data-p="acd">كل الدروس ›</button>`}</div>`}
+ return `<div class="card acdc" data-sdfk="acd:today" data-sdfd="1" data-sdfs="${esc(sum)}"><div class="acdh"><b>درس اليوم</b><small>${acdLbl(N.d)}</small></div>${h}${ot}${bk}${lt}${mr}${W.length?acdStrip(W,wk,N.d):''}${inPage?'':`<button type="button" class="lnk acdall" data-act="ln_sec" data-p="acd">كل الدروس ›</button>`}</div>`}
 {const _s=sdLearn;sdLearn=function(){let c='';try{c=acdCard();if(c)setTimeout(()=>{try{acdShelf()}catch(e){}},400)}catch(e){}return c+_s.apply(this,arguments)}}
 
 /* ——— صفحة الأكاديمية: الدروس أسبوعاً أسبوعاً ——— */
