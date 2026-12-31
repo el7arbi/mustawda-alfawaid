@@ -15,7 +15,6 @@ const trkSub=s=>`${lpCn(s.K.length,'برنامج فرعي واحد','برنام�
 const trkBar=s=>s.e?`<i class="grtb"><i style="width:${Math.round(s.d*100/s.e)}%"></i></i>`:'';
 function trkCard(t){const s=trkSt(t),c=(s.K.find(p=>p.lp.cov)||{lp:{}}).lp.cov;return `<div class="card lpc"><button class="lpcb" data-act="trk_open" data-id="${t.id}">${c?`<span class="lpi lpcov">${lpCovImg(c)}</span>`:'<span class="lpi">🧭</span>'}<span class="lpct"><b>${esc(t.title)}</b><small>${s.K.length?trkSub(s):'لا برامج فرعية بعد'}</small>${trkBar(s)}</span></button></div>`}
 {const f=lpList;lpList=function(){const h=f.apply(this,arguments),sh=S.lpSh||'',L=trkAll().filter(t=>!sh||t.lp.sec===sh||trkKids(t).some(p=>lpSecsOf(p).includes(sh))).sort((a,b)=>b.created-a.created);let r=h;
- const i=r.indexOf('data-act="mht_all"');if(i>=0){const j=r.indexOf('</button>',i)+9;r=r.slice(0,j)+'<button type="button" class="chip mht_c_spall" data-act="trk_new">🧭 ＋ برنامج تكويني</button>'+r.slice(j)}
  if(!L.length)return r;const k=r.search(/<div class="lpgh">|<p class="muted lpnone">/),b=`<div class="lpgh">🧭 البرامج التكوينية <small>· ${L.length}</small></div>${L.map(trkCard).join('')}`;return k<0?r+b:r.slice(0,k)+b+r.slice(k)}}
 /* صفحته: كل برنامج فرعي يُفتح عن محاضراته */
 function trkPg(t){const s=trkSt(t),nx=s.K.map(p=>({p,e:lpFin(p)?null:lpNextEp(p)})).find(x=>x.e);S.trkO=S.trkO||{};
@@ -54,5 +53,5 @@ Object.assign(A,{
   if(!t)t=trkMk(n,sec);else if(t.topic!==tp){const o=t.topic;t.title=n;t.text='برنامج تكويني: '+n;t.lp.sec=sec;t.topic=tp;lpSub(sec);lpSub(tp);S.items.forEach(i=>{if(!i.lp&&i.field===LP_LIB&&i.notebook===LP_CRS&&i.topic===o)i.topic=tp});trkKids(t).forEach(p=>lpPlace(p,p.topic));mhtUnsub(o)}
   trkKids(t).filter(p=>!I.has(p.id)).forEach(trkOut);trkAdd(t,lpProgs().filter(p=>I.has(p.id)).reverse().sort((a,b)=>a.created-b.created));prefsSave();save();closeSheet();trkGo(t.id);toast('✓ حُفظ «'+n+'»')},
  trk_del:d=>{const t=trkGet(d.id);if(!t||!confirm('حذف «'+t.title+'»؟ تبقى برامجه الفرعية ومحاضراتها ونقاطها، وتعود برامج مستقلة.'))return;const o=t.topic;trkKids(t).forEach(trkOut);S.items=S.items.filter(i=>i.id!==t.id);mhtUnsub(o);prefsSave();save();closeSheet();trkGo('')}});
-try{HLP.prog.steps.push(['البرنامج التكويني','«🧭 ＋ برنامج تكويني» يجمع برامج فرعية تحت برنامج رئيسي، ولكل برنامج محاضراته. اختر برامجه من القائمة، أو أضفها من صفحته، أو من درايف: المجلد الرئيسي ومجلداته الفرعية مرة واحدة.']);
+try{HLP.prog.steps.push(['البرنامج التكويني','من «＋ إضافة» اختر «برنامج تكويني». يجمع برامج فرعية تحت برنامج رئيسي، ولكل برنامج محاضراته. اختر برامجه من القائمة، أو أضفها من صفحته، أو من درايف: المجلد الرئيسي ومجلداته الفرعية مرة واحدة.']);
  HLP.prog.hidden.push('مجلدات المكتبة تتبع البرامج: إن نقلت برنامجاً أو غيّرت اسمه انتقلت نقاطه معه، وأُزيل المجلد القديم إن خلا.')}catch(e){}

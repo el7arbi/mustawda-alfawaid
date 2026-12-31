@@ -15,14 +15,15 @@ const tqBare=t=>String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
 /* ——— 1) أثناء التدوين ——— */
 const tqF=(id,k)=>((document.getElementById(id)||{}).value||'').trim();
 const tqOn=()=>{const e=$('#tq_o');return new Set(e&&e.value?e.value.split(','):[])};
-function tqFields(D,edu){D=D||{};const on=new Set(String(D.o||'').split(',').filter(Boolean)),T=[['inf','استنباطي'],['deg','درجة الحديث'],['act',edu?'ماذا يفعل المربي؟':'كيف أعمل بها؟'],['q',TQ_Q],['sp',TQ_SP]],h=k=>on.has(k)?'':'hidden',st=D.is||'محتمل';
+function tqFields(D,edu,ks){D=D||{};const on=new Set(String(D.o||'').split(',').filter(Boolean)),T0=[['inf','استنباطي'],['deg','درجة الحديث'],['act',edu?'ماذا يفعل المربي؟':'كيف أعمل بها؟'],['thr',THL_N.thr],['org',THL_N.org],['q',TQ_Q],['sp',TQ_SP]],T=ks?T0.filter(x=>ks.includes(x[0])):T0,h=k=>on.has(k)?'':'hidden',st=D.is||'محتمل';
  return `<div class="tqx" id="tqx"><label class="l">أضف عند الحاجة</label><input type="hidden" id="tq_o" value="${esc([...on].join(','))}"><div class="chips tkag">${T.map(([k,n])=>`<button type="button" class="chip ${on.has(k)?'on':''}" data-act="tq_tg" data-k="${k}" aria-pressed="${on.has(k)}">${n}</button>`).join('')}</div>
  <div data-tq="inf" ${h('inf')}><label class="l" for="tq_inf">استنباطي ومستنده</label><textarea id="tq_inf" class="f" rows="2" placeholder="ما استنبطته، ومن أي لفظ أخذته">${esc(D.inf||'')}</textarea><input type="hidden" id="tq_is" value="${esc(st)}"><div class="chips tkag" role="group" aria-label="حال الاستنباط">${TQ_ST.map(s=>`<button type="button" class="chip ${s===st?'on':''}" data-act="tq_is" data-v="${s}" aria-pressed="${s===st}">${s}</button>`).join('')}</div></div>
  <div data-tq="deg" ${h('deg')}><label class="l" for="tq_deg">درجة الحديث وقائلها</label><input id="tq_deg" class="f" value="${esc(D.deg||'')}" placeholder="كما في الحاشية، مثل: صححه الترمذي"></div>
- <div data-tq="act" ${h('act')}><label class="l" for="tq_act">${T[2][1]}</label><input id="tq_act" class="f" value="${esc(D.act||'')}" placeholder="فعل واحد محدد"></div>
+ <div data-tq="act" ${h('act')}><label class="l" for="tq_act">${T0[2][1]}</label><input id="tq_act" class="f" value="${esc(D.act||'')}" placeholder="فعل واحد محدد"></div>
+ ${thlPanels(D,h)}
  <div data-tq="q" ${h('q')}><label class="l" for="tq_q">${TQ_Q}</label><input id="tq_q" class="f" value="${esc(D.q||'')}" placeholder="السؤال كما خطر لك. يُحفظ بطاقة مستقلة"></div>
  <small class="muted" data-tq="sp" ${h('sp')}>يُضاف وسم «${TQ_SP}» إلى الفائدة.</small></div>`}
-const tqRead=()=>{const o=tqOn(),g=k=>o.has(k)?tqF('tq_'+k):'';return {o:[...o].join(','),inf:tqF('tq_inf'),deg:tqF('tq_deg'),act:tqF('tq_act'),q:tqF('tq_q'),is:tqF('tq_is'),v:{inf:g('inf'),deg:g('deg'),act:g('act'),q:g('q'),sp:o.has('sp')}}};
+const tqRead=()=>{const o=tqOn(),g=k=>o.has(k)?tqF('tq_'+k):'';return {thl:thlRead(o),o:[...o].join(','),inf:tqF('tq_inf'),deg:tqF('tq_deg'),act:tqF('tq_act'),q:tqF('tq_q'),is:tqF('tq_is'),v:{inf:g('inf'),deg:g('deg'),act:g('act'),q:g('q'),sp:o.has('sp')}}};
 /* تنبيه واحد، الأهم أولاً، ولا يمنع الحفظ */
 function tqWarn(i,v){const x=tqBare(v.x),c=tqBare(v.c),V=v.n.v;if(x.trim().length<12)return '';
  if(TQ_HD.test(x)&&!V.deg)return 'في النص حديث. أضف درجته من الحاشية إن وُجدت.';
@@ -36,19 +37,19 @@ function tqWarn(i,v){const x=tqBare(v.x),c=tqBare(v.c),V=v.n.v;if(x.trim().lengt
   $('#tk_c').insertAdjacentHTML('afterend',tqFields(D.tq,tkAgeOn(i)));
   if(F.length&&S.aiOn){const w=$('#sheet .tkfw');if(w)w.insertAdjacentHTML('afterend',`<button type="button" class="btn g w" data-act="tq_rev" data-id="${esc(id)}">🎓 راجع تدويني</button>`)}
   tkKeep(i)}catch(e){}return r}}
-{const f=tkKeep;tkKeep=function(i){if(!$('#tqx'))return f.apply(this,arguments);f.apply(this,arguments);const n=tqRead(),D=tkDr()[i.id],any=n.inf||n.deg||n.act||n.q,v={x:tqF('tk_x'),c:tqF('tk_c'),p:tqF('tk_p'),a:$('#tk_a')?tqF('tk_a'):null,af:tqF('tk_af')};
-  if(D||any){const d=D||v;d.tq={o:n.o,inf:n.inf,deg:n.deg,act:n.act,q:n.q,is:n.is};tkDrSet(i.id,d)}
+{const f=tkKeep;tkKeep=function(i){if(!$('#tk_x'))return;if(!$('#tqx'))return f.apply(this,arguments);f.apply(this,arguments);const n=tqRead(),D=tkDr()[i.id],any=n.inf||n.deg||n.act||n.q||thlAny(n.thl.raw),v={x:tqF('tk_x'),c:tqF('tk_c'),p:tqF('tk_p'),a:$('#tk_a')?tqF('tk_a'):null,af:tqF('tk_af')};
+  if(D||any){const d=D||v;d.tq=Object.assign({o:n.o,inf:n.inf,deg:n.deg,act:n.act,q:n.q,is:n.is},n.thl.raw);tkDrSet(i.id,d)}
   const w=$('#tk_w');if(w&&w.hidden){const t=tqWarn(i,Object.assign({n},v));w.hidden=!t;w.textContent=t?'تنبيه: '+t+' ويمكنك الحفظ.':''}}}
 /* الحفظ: النص المنقول بين « »، ثم التعليق، ثم ما أُضيف. وما فيه قوسان من أصله يبقى كما هو */
 const tqQuote=x=>/[«»﴿]/.test(x)?x:'«'+x+'»';
-{const f=tkSave;tkSave=function(id){const R=$('#tqx')?tqRead():null,n=R&&R.v,x=tqF('tk_x'),k0=S.items.length,r=f.apply(this,arguments);if(!n||!x||S.items.length===k0)return r;
+{const f=tkSave;tkSave=function(id){const R=$('#tqx')?tqRead():null,n=R&&R.v,LK=[...THL.links],x=tqF('tk_x'),k0=S.items.length,r=f.apply(this,arguments);if(!n||!x||S.items.length===k0)return r;
   try{const b=S.items[S.items.length-1],i=S.items.find(q=>q.id===id);if(!b||!(b.links||[]).includes(id)||isTk(b))return r;const edu=i&&tkAgeOn(i);
-   b.text=(b.text.startsWith(x)?tqQuote(x)+b.text.slice(x.length):b.text)+(n.inf?`\n\n**استنباطي (${R.is||'محتمل'}):** ${n.inf}`:'')+(n.deg?`\n\n**درجة الحديث:** ${n.deg}`:'')+(n.act?`\n\n**${edu?'ماذا يفعل المربي':'كيف أعمل بها'}:** ${n.act}`:'');
+   b.text=(b.text.startsWith(x)?tqQuote(x)+b.text.slice(x.length):b.text)+(n.inf?`\n\n**استنباطي (${R.is||'محتمل'}):** ${n.inf}`:'')+(n.deg?`\n\n**درجة الحديث:** ${n.deg}`:'')+(n.act?`\n\n**${edu?'ماذا يفعل المربي':'كيف أعمل بها'}:** ${n.act}`:'')+thlText(R.thl);thlLink(b,LK);THL.links.clear();
    if(n.sp&&!tqTags(b).includes(TQ_SP))b.tags=tqTags(b).concat(TQ_SP).join('، ');
-   if(n.q){const q=fix({text:n.q,title:n.q.replace(/\s+/g,' ').slice(0,110),nat:'idea',srs:'susp',degree:'فكرة | خاطرة',type:'أخرى',field:b.field,notebook:b.notebook,topic:b.topic,tags:tqTags(b).filter(t=>t!==TQ_SP).concat(TQ_Q).join('، '),links:[b.id],ref:b.ref?Object.assign({},b.ref):null,src_state:'local'});S.items.push(q);b.links=[...new Set([...(b.links||[]),q.id])]}
+   if(n.q)masNew({t:n.q,from:b});
    save()}catch(e){}return r}}
 /* المسألة سؤال لا فائدة، فلا تُعدّ مع المدوَّن */
-{const f=tkFw;tkFw=function(){return f.apply(this,arguments).filter(x=>!tqTags(x).some(t=>t===TQ_Q||t===TQ_QD))}}
+{const f=tkFw;tkFw=function(){return f.apply(this,arguments).filter(x=>!masIs(x))}}
 /* في بطاقة الفائدة المنقولة من كتاب: التركيز نفسه في سطر */
 {const f=sheetCapture;sheetCapture=function(id){const r=f.apply(this,arguments);try{const i=id&&S.items.find(x=>x.id===id),t=$('#c_text');if(i&&t&&natOf(i)==='fw'&&i.type==='كتاب'&&!isVault(i)&&!$('#sheet .tqline'))t.insertAdjacentHTML('beforebegin',`<small class="tqline">💡 ${esc(tqFoc()[2])}</small>`)}catch(e){}return r}}
 /* ——— 2) المراجعة ——— */
@@ -58,7 +59,7 @@ const tqSetN=i=>{const r=tkRd(i)||{},b=r.b&&rdB(r.b);return [b?b.t:i.title,tkRan
 let TQ={};try{TQ=JSON.parse(localStorage.getItem('tqDraft')||'{}')||{}}catch(e){}
 const tqKeep=()=>{try{TQ.r?localStorage.setItem('tqDraft',JSON.stringify({id:TQ.id,ids:TQ.ids,r:TQ.r,rd:TQ.rd,t:TQ.t,m:TQ.m})):localStorage.removeItem('tqDraft')}catch(e){}};
 /* أجزاء البطاقة: المنقول وحده، ثم ما كتبه يحيى */
-function tqSplit(t){t=String(t||'');const m=t.search(/\n\s*\*\*[^*\n]{2,40}:\*\*|\n\s*(?:تعليقي|استنباطي)\s*[:(]/);return m<0?[t.trim(),'']:[t.slice(0,m).trim(),t.slice(m).trim()]}
+function tqSplit(t){t=String(t||'');const m=t.search(/\n\s*\*\*[^*\n]{2,70}:\*\*|\n\s*(?:تعليقي|استنباطي)\s*[:(]/);return m<0?[t.trim(),'']:[t.slice(0,m).trim(),t.slice(m).trim()]}
 /* المطابقة: كلمات المنقول بلا تشكيل ولا ترقيم ولا أرقام حواشٍ، في أقرب موضع من نص الصفحة */
 const tqW=t=>tqBare(arDig(String(t||''))).replace(/ﷺ/g,' صلى الله عليه وسلم ').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064Aa-zA-Z]+/g,' ').trim().split(' ').filter(Boolean);
 function tqMatch(q,src){const A0=tqW(q),B=tqW(src),n=A0.length,m=B.length;if(n<3||!m)return {k:'none'};const D=[new Uint16Array(m+1)],F=[];
@@ -81,7 +82,7 @@ const tqAge=x=>agesI(x).map(ageN).join('، ');
 async function tqGo(){const er=$('#tq_er'),b=$('#tq_go'),ids=[...document.querySelectorAll('.tqck input:checked')].map(x=>x.value),src=tqF('tq_src'),i=S.items.find(x=>x.id===TQ_P.id);if(!i||!b)return;
  if(!S.aiOn){er.textContent='الذكاء غير متاح الآن.';return}if(!ids.length){er.textContent='اختر بطاقة واحدة على الأقل.';return}if(ids.length>TQ_MAX){er.textContent='اختر '+TQ_MAX+' بطاقة على الأكثر في المرة.';return}
  er.textContent='';b.disabled=true;b.textContent='يراجع '+tqCds(ids.length)+'…';const L=ids.map(id=>S.items.find(x=>x.id===id)).filter(Boolean),M={};L.forEach(x=>{M[x.id]=src?tqMatch(tqSplit(x.text)[0],src):{k:'no'}});
- const p=tqLog()[0];try{const r=await aiJ('ntrev',{book:tqSetN(i),edu:tkAgeOn(i),foc:tqFoc()[0],prev:p?{cr:p.cr,fix:p.fix,foc:p.foc}:null,cards:L.map(x=>{const [q,c]=tqSplit(x.text);return {q:q.slice(0,1800),c:c.slice(0,1500),p:String((x.ref||{}).page||''),a:tqAge(x),sp:tqTags(x).includes(TQ_SP)}})});
+ const p=tqLog()[0];try{const r=await aiJ('ntrev',{book:tqSetN(i),edu:tkAgeOn(i),foc:tqFoc()[0],prev:p?{cr:p.cr,fix:p.fix,foc:p.foc}:null,cards:L.map(x=>{const [q,c0]=tqSplit(x.text),c=thlMine(c0);return {q:q.slice(0,1800),c:c.slice(0,1500),p:String((x.ref||{}).page||''),a:tqAge(x),sp:tqTags(x).includes(TQ_SP)}})});
   TQ={id:TQ_P.id,ids:L.map(x=>x.id),r,rd:tqSetN(i),t:Date.now(),m:M};tqKeep();if($('#tq_go')===b)sheetNtRes();else toast('اكتملت مراجعة تدوينك. تجدها في «مهارة التقييد»')}
  catch(e){if(b.isConnected){b.disabled=false;b.textContent='أعد المحاولة';er.textContent='لم تكتمل المراجعة: '+(e.message||e)}}}
 /* دقة النقل من المطابقة وحدها */
@@ -94,6 +95,7 @@ function sheetNtRes(){let sn=0;const R=TQ.r;if(!R)return sheetNtPick();const C=T
  openSheet(`<div class="hd"><h2>🎓 مراجعة تدوينك</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
  <div class="card"><b>${tqNb(TQ.rd)}</b><small class="muted tqsm">${tqCds(TQ.ids.length)}</small></div>
  <div class="card">${li('ما يُصحَّح','ca',mx.concat(R.fix))}${li('ما ينقص','ca',R.miss)}${li(tqLog().length?'ما تحسّن':'ما أحسنت فيه','ok',R.good.map(t=>({t})))}${mx.length+R.fix.length+R.miss.length?'':'<p class="acdp">لا تصحيح ولا نقص في هذه البطاقات.</p>'}</div>
+ ${(R.link||[]).length?`<div class="card"><div class="tqg" style="margin:0"><b>🔗 تستحق الربط <small class="muted">(اقتراح، وليس نقصاً)</small></b>${R.link.map(x=>`<div class="tqit">${nm(x.n)}<p class="acdp">${acdH(x.t)}</p>${C[x.n]?`<button type="button" class="btn g" data-act="thl_edit" data-id="${esc(C[x.n].id)}">✏️ أضف الربط</button>`:''}</div>`).join('')}</div></div>`:''}
  <div class="card tqfoc"><b>🎯 للمرة القادمة</b>${R.tips.map(t=>`<span>${acdH(t)}</span>`).join('')}</div>
  ${no?'<div class="card tqfoc"><b>⚠️ لم يُطابق النقل بالكتاب</b><span>لأن الصفحة لم تُفتح لي. صوّرها أو الصق نصها في المراجعة القادمة.</span></div>':`<div class="card tqfoc"><b>📖 مطابقة النقل</b><span>${[ok?'مطابق: '+ok:'',mx.length?'فيه اختلاف: '+mx.length:'',nf0?'لم أجده في الصفحات المصوّرة: '+nf0:''].filter(Boolean).join(' · ')}</span></div>`}
  <button type="button" class="btn w" data-act="tq_save">احفظ المراجعة في السجل</button><button type="button" class="btn g w tqdr" data-act="tq_drop">تجاهلها</button>`)}
@@ -101,15 +103,15 @@ function tqSave(){const R=TQ.r;if(!R)return;const st=tqSt(),t=Date.now();st.log[
 /* من البطاقة إلى المراجعة */
 {const f=sheetItem;sheetItem=function(id){const r=f.apply(this,arguments);try{if(TQ.r&&TQ_P.bk===id){const h=$('#sheet .hd');if(h)h.insertAdjacentHTML('afterend','<button type="button" class="lnk sndbk" data-act="tq_show">↩ ارجع إلى المراجعة</button>')}TQ_P.bk=''}catch(e){}return r}}
 /* ——— 3) الصفحة ——— */
-const tqQs=()=>S.items.filter(i=>!isVault(i)&&!isTk(i)&&tqTags(i).includes(TQ_Q)).sort((a,b)=>(b.created||0)-(a.created||0));
-function vNt(){const L=tqLog(),p=L[0],c=tqFoc(),Q=tqQs(),N=tqSets().reduce((n,x)=>n+x.L.length,0),dt=t=>nf({day:'numeric',month:'long'}).format(new Date(t));
+const tqQs=()=>masAll().filter(masOpen);
+function vNt(){const L=tqLog(),p=L[0],c=tqFoc(),N=tqSets().reduce((n,x)=>n+x.L.length,0),dt=t=>nf({day:'numeric',month:'long'}).format(new Date(t));
  return `<div class="sthd"><button class="ib" data-act="st_sec" data-p="" aria-label="رجوع">${ic('chev')}</button><h2>🖋️ مهارة التقييد</h2></div>
  <div class="card tqhd" data-sdfk="tq:rev" data-sdfd="1" data-sdfs="${esc(N?tqCds(N)+' للمراجعة':'لا بطاقات بعد')}"><div class="grct"><b>راجع تدوينك</b></div><p class="acdp">تقرأ وتستخلص بنفسك، والمعلم يراجع بطلبك.</p>${TQ.r?`<button type="button" class="btn w" data-act="tq_show">أكمل مراجعة لم تُحفظ</button>`:`<button type="button" class="btn w" data-act="tq_pick">🎓 راجع تدويني</button>`}</div>
  <div class="card tqfoc"><b>🎯 تركيزك الآن</b><span>${esc(c[2])}</span></div>
  ${p?`<div class="card" data-sdfk="tq:cmp" data-sdfd="1" data-sdfs="${esc(dt(p.t))}"><div class="grct"><b>${L[1]?'آخر مراجعة مقارنة بسابقتها':'آخر مراجعة'}</b></div><small class="muted tqsm">${esc(p.rd)} · ${dt(p.t)}</small>${tqCmpH(p.cr,(L[1]||{}).cr,p.foc)}</div>`:''}
  <div class="card" data-sdfk="tq:rules" data-sdfs="إحدى عشرة قاعدة بأمثلتها"><div class="grct"><b>📘 قواعد التقييد</b></div>${TQ_R.map((r,n)=>`<details class="acdx"><summary>${n+1}. ${r[0]}</summary><p class="acdp">${r[1]}</p><p class="acdp muted">${n===10?'الأصل: ':'مثال: '}${n===10?`<bdi>${r[2]}</bdi>`:r[2]}</p></details>`).join('')}</div>
  <div class="card" data-sdfk="tq:log" data-sdfs="${esc(L.length?lpCn(L.length,'مراجعة واحدة','مراجعتان','مراجعات','مراجعة'):'لا مراجعات بعد')}"><div class="grct"><b>📅 سجل المراجعات</b></div>${L.slice(0,S.tqAll?999:6).map(l=>`<details class="acdx"><summary>${dt(l.t)} <small>${esc(l.rd||'')}</small></summary>${l.good&&l.good.length?`<p class="acdp"><b>الحسن:</b> ${l.good.map(acdH).join(' ')}</p>`:''}${l.fix&&l.fix.length?`<p class="acdp"><b>ما يُحسَّن:</b> ${l.fix.map(acdH).join(' ')}</p>`:''}<p class="acdp"><b>التركيز القادم:</b> ${tqC(l.foc)[1]}</p></details>`).join('')||'<p class="acdp">تظهر هنا كل مراجعة تحفظها: التاريخ، والمقروء، والحسن، وما يُحسَّن، والتركيز القادم.</p>'}${L.length>6&&!S.tqAll?`<button type="button" class="lnk" data-act="tq_all">اعرض الكل (${L.length})</button>`:''}</div>
- <div class="card" data-sdfk="tq:q" data-sdfs="${esc(Q.length?lpCn(Q.length,'مسألة واحدة','مسألتان','مسائل','مسألة'):'لا مسائل')}"><div class="grct"><b>❓ مسائل للبحث</b></div>${Q.map(q=>`<div class="tqq"><button type="button" class="pdr" data-act="open" data-id="${esc(q.id)}"><span>${esc(q.title||autoTitle(q.text))}<small>${esc([(q.ref||{}).title,(q.ref||{}).page?'ص '+q.ref.page:''].filter(Boolean).join('، '))}</small></span></button><button type="button" class="btn g" data-act="tq_qd" data-id="${esc(q.id)}">أُجيبت</button></div>`).join('')||'<p class="acdp">السؤال الذي تكتبه في خانة «مسألة للبحث» أثناء التدوين يظهر هنا.</p>'}</div>`}
+ ${masCard()}`}
 LAB_SECS.splice(1,0,['tq','🖋️','مهارة التقييد',()=>{try{return 'تركيزك: '+tqFoc()[1]}catch(e){return 'قواعد التدوين ومراجعته'}}]);
 {const f=vStudio;vStudio=function(){return S.stSec==='tq'?vNt():f.apply(this,arguments)}}
 {const f=astKey;astKey=function(){return S.tab==='studio'&&S.stSec==='tq'?'learn':f.apply(this,arguments)}}
@@ -119,7 +121,7 @@ Object.assign(A,{tq_tg:d=>{const o=tqOn();o.has(d.k)?o.delete(d.k):o.add(d.k);$(
  tq_is:d=>{$('#tq_is').value=d.v;document.querySelectorAll('#tqx [data-act=tq_is]').forEach(b=>{const on=b.dataset.v===d.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('#tqx').dispatchEvent(new Event('input',{bubbles:true}))},
  tq_pick:()=>sheetNtPick(),tq_rev:d=>sheetNtRev(d.id),tq_cam:()=>$('#tq_file').click(),tq_go:()=>tqGo(),tq_show:()=>sheetNtRes(),tq_open:d=>{TQ_P.bk=d.id;sheetItem(d.id)},tq_save:()=>tqSave(),
  tq_drop:()=>{if(!confirm('تجاهل هذه المراجعة؟ لن تُحفظ في السجل.'))return;TQ={};tqKeep();closeSheet();if(S.stSec==='tq')render()},tq_go2:()=>{if(S.tab!=='studio'||S.stSec!=='tq'){navPush();S.tab='studio';S.stSec='tq'}render();window.scrollTo(0,0)},tq_all:()=>{S.tqAll=1;const y=window.scrollY;render();window.scrollTo(0,y)},
- tq_qd:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;i.tags=tqTags(i).map(t=>t===TQ_Q?TQ_QD:t).join('، ');save();const y=window.scrollY;render();window.scrollTo(0,y);toast('نُقلت من قائمة المسائل. البطاقة باقية في مكتبتك')}});
-HLP.tq={v:1,sec:'صناعة المعرفة',t:'مهارة التقييد',steps:[['دوّن من مهمة قراءة','في «اقرأ ودوّن» يظهر تركيز واحد. النص يوضع بين « » وحده، والخانات الباقية عند الحاجة.'],['راجع تدويني','اختر البطاقات، فيعرض المعلم ما يُصحَّح، ثم ما ينقص، ثم ما أحسنت فيه، ونصيحة أو اثنتين.'],['طابق النقل','صوّر الصفحة أو الصق نصها قبل المراجعة، فتُقارن كلماتك بكلماتها.'],['احفظها في السجل','يتغير تركيزك في التدوين القادم، وتُقارن المراجعة بسابقتها.']],
- warn:['المعلم لا يعدّل بطاقاتك ولا يحكم على حديث.','إن لم تُفتح الصفحة كتب «لم يُطابق النقل».'],hidden:['السؤال الذي تكتبه في «مسألة للبحث» بطاقة مستقلة، وتجتمع كلها في آخر الصفحة.']};
+ tq_qd:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;masSet(i,'done');save();const y=window.scrollY;render();window.scrollTo(0,y);toast('صارت «محسومة». تجدها في قائمة المسائل بالتصفية')}});
+HLP.tq={v:2,sec:'صناعة المعرفة',t:'مهارة التقييد',steps:[['دوّن من مهمة قراءة','في «اقرأ ودوّن» يظهر تركيز واحد. النص يوضع بين « » وحده، والخانات الباقية عند الحاجة.'],['راجع تدويني','اختر البطاقات، فيعرض المعلم ما يُصحَّح، ثم ما ينقص، ثم ما أحسنت فيه، ونصيحة أو اثنتين.'],['طابق النقل','صوّر الصفحة أو الصق نصها قبل المراجعة، فتُقارن كلماتك بكلماتها.'],['اربط الفكرة بنظرية','المربعان «النظريات» و«أصول التربية والنظرة الشرعية» اختياريان. اكتب محاولتك أولاً، ثم اطلب اقتراحاً أو اختبر ربطك.'],['مسألة للبحث','من بطاقة أي فائدة: «＋ مسألة للبحث». ولكل مسألة حالة، ومنها تنشئ مهمة قراءة.'],['احفظها في السجل','يتغير تركيزك في التدوين القادم، وتُقارن المراجعة بسابقتها.']],
+ warn:['ما تضيفه من اقتراح Claude يُحفظ منسوباً إليه، وما لا مصدر له يُكتب عنده «لم يُتحقق».','المعلم لا يعدّل بطاقاتك ولا يحكم على حديث.','إن لم تُفتح الصفحة كتب «لم يُطابق النقل».'],hidden:['السؤال الذي تكتبه في «مسألة للبحث» بطاقة مستقلة، وتجتمع كلها في آخر الصفحة.']};
 HLP_ORDER.push('tq');{const _k=hlpKey;hlpKey=function(){if(S.tab==='studio'&&S.stSec==='tq')return 'tq';return _k()}}

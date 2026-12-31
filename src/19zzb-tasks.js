@@ -141,7 +141,7 @@ const tkFrom=(k,id,n)=>tkOpenL().find(i=>tkSame(i.task.src,k,id,n));
 const TK_MKL={bk:'✅ اجعل قراءته مهمة',ql:'✅ اجعل قراءته مهمة',crs:'✅ مهمة لهذا المساق',lpe:'✅ اجعلها مهمة'};
 function tkMkBtn(k,id,n,c,s){const o=tkFrom(k,id,n);return o?`<button type="button" class="${c} tkmk" data-act="open" data-id="${esc(o.id)}">${s?'✓ في مهامك':'✓ في مهامك · '+(TSK_ST[o.task.st]||TSK_ST.todo)[1]}</button>`:`<button type="button" class="${c} tkmk" data-act="tk_mk" data-k="${k}" data-id="${esc(id)}"${n==null?'':` data-n="${esc(n)}"`}>${s?'＋ مهمة':TK_MKL[k]||'✅ اجعله مهمة'}</button>`}
 function tkMake(d){const n=d.n===undefined?undefined:d.n,O=tkOrig(d.k,d.id,n);if(!O){toast('تعذّر العثور على الأصل');return}if(d.k==='lpe')try{A.lp_close({id:d.id,n:d.n})}catch(e){}
- const src={k:d.k,id:d.id,t:String(O.l).slice(0,120)};if(n!==undefined)src.n=n;const t={ar:O.ar,src};if(O.due)t.due=O.due;if(O.rd)t.rd=O.rd;sheetTkNew(t,{t:O.t,x:O.x})}
+ const src={k:d.k,id:d.id,t:String(O.l).slice(0,120)};if(n!==undefined)src.n=n;const t={ar:O.ar,src};if(O.due)t.due=O.due;if(O.rd)t.rd=O.rd;if(O.prj&&O.prj.length)t.prj=O.prj;sheetTkNew(t,{t:O.t,x:O.x})}
 function tkGoSrc(id){const i=S.items.find(x=>x.id===id),s=i&&(i.task||{}).src;if(!s)return;if(!tkOrig(s.k,s.id,s.n)){toast('لم يعد الأصل موجوداً');return}closeSheet();
  if(s.k==='acd')return A.acd_open({id:s.id});if(s.k==='bk')return A.rd_open({id:s.id});if(s.k==='ql'){navPush();sprGo('qlb');S.qbk=s.id;render();window.scrollTo(0,0);return}
  if(s.k==='crs'){navPush();const c=(PREFS.courses||[]).find(x=>x.id===s.id);if(c&&c.prog)S.uniP=c.prog;S.uniSec='crs';A.tab({t:'uni'});S.crs=s.id;render();window.scrollTo(0,0);return}

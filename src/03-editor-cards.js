@@ -36,6 +36,7 @@ function md2html(md,edit,id){const B=mdBlocks(md);let h='',i=0;
   if(b.t==='q'){const run=[];while(i<B.length&&B[i].t==='q')run.push(B[i++].x);h+='<blockquote>'+run.map(x=>`<div>${mdInl(x,edit)||'<br>'}</div>`).join('')+'</blockquote>';continue}
   h+=b.t==='hr'?'<hr>':b.t==='h'?`<h${b.l+1}>${mdInl(b.x,edit)||'<br>'}</h${b.l+1}>`:`<div>${mdInl(b.x,edit)||'<br>'}</div>`;i++}
  return h}
+function itBody(t,id){return mdView(t,id)}
 const mdView=(md,id)=>`<div class="md">${md2html(md,false,id)}</div>`;
 function mdInlOf(n){let s='';n.childNodes.forEach(c=>{if(c.nodeType===3){s+=c.data.replace(/\u00a0/g,' ').replace(/\u200b/g,'');return}if(c.nodeType!==1)return;const t=c.tagName;if(t==='BR'){s+='\n';return}const inn=mdInlOf(c);
   if(!inn.trim()||/^(UL|OL|DIV|P|H\d|BLOCKQUOTE|LI)$/.test(t)){s+=inn;return}
@@ -213,7 +214,7 @@ function applySug(k,v){
  const map={type:'c_type',degree:'c_degree',topic:'c_topic',source:'c_source'};set(map[k],v)}
 function saveCapture(lab){
  let text=$('#c_text').value.trim();const nat=capNat||'fw';if(!text){toast(nat==='task'?'اكتب المهمة أولاً':'اكتب النص أولاً');return}
- if($('#c_source').value.trim()||$('#c_volume').value.trim()){const t2=text.replace(/\n\s*[—–-]{1,2}\s*[^\n]+$/,'').trim();if(t2)text=t2}
+ if($('#c_source').value.trim()||$('#c_volume').value.trim()){const t2=(/\n\s*-\s[^\n]*$/.test(text)&&(/\n\s*-\s[^\n]*\n\s*-\s[^\n]*$/.test(text)||/\*\*[^*\n]{2,70}:\*\*/.test(text))?text:text.replace(/\n\s*[—–-]{1,2}\s*[^\n]+$/,'')).trim();if(t2)text=t2}
  const nbv=$('#c_notebook').value;const ttlTyped=!!$('#c_title').value.trim();const ttl=$('#c_title').value.trim()||autoTitle(text);const d={title:ttl,text,field:$('#c_field').value,notebook:nbv==='__new'?'':nbv,degree:$('#c_degree').value,topic:$('#c_topic').value.trim(),type:$('#c_type').value,author:$('#c_author').value.trim(),source:$('#c_source').value.trim(),volume:$('#c_volume').value.trim(),tags:$('#c_tags').value.trim(),subj:subjNorm($('#c_subj')?$('#c_subj').value:''),form:($('#c_form')||{}).value||'',ref:(()=>{const r=readRef();return refHas(r)?r:null})(),src_state:'',idea:nat==='idea',nat,links:[...capLinks],media:withYT(capMedia,text)};if(nat!=='fw')d.degree='فكرة | خاطرة';else if(MINE_DEG.includes(d.degree))d.degree='تأليفي';if(nat==='task'){d.task=readTask();d.type='أخرى'}const wantCal=nat==='task'&&$('#c_tcal')&&$('#c_tcal').checked&&!$('#c_tcal').disabled;d.icon=capIconManual&&capIcon?capIcon:suggestIcon(d);
  if(capUp>0){toast('انتظر حتى يكتمل الرفع');return}
  capNew=[];if(capGone.length&&sb){sb.storage.from('media').remove(capGone);capGone=[]}
@@ -245,7 +246,7 @@ function sheetItem(id){
  <div class="itop"><button data-act="i_edit" data-id="${id}">${ic('edit')}تعديل</button><button data-act="i_copy" data-id="${id}">${ic('copy')}نسخ</button><button data-act="i_fav" data-id="${id}" class="${i.fav?'on':''}">${ic('star')}${i.fav?'مفضّلة':'مفضلة'}</button><button data-act="i_card" data-id="${id}">${ic('img')}بطاقة</button>${isVault(i)?'':`<button data-act="mv_item" data-id="${id}">${ic('fold')}نقل</button>`}</div>
  ${bnRow(i)}${proRow(i)}${itNatRow(i)}
  ${itPubRow(i)}
- ${isBio(i)?bioView(i):`<div class="card">${i.title?`<div class="vttl"><span class="emo">${icoH(i.icon)}</span><span>${esc(i.title)}</span></div>`:''}${mView(mFigs(i))}<div class="serif ${S.proOn===i.id&&i.pro?'spview':''}" style="font-size:24px;line-height:2.05">${S.proOn===i.id&&i.pro?proBody(i):mdView(bodyNoTitle(i).replace(YTRE,'').trim(),i.id)}</div></div>${mView((i.media||[]).filter(m=>m.k!=='fig'))}`}
+ ${isBio(i)?bioView(i):`<div class="card">${i.title?`<div class="vttl"><span class="emo">${icoH(i.icon)}</span><span>${esc(i.title)}</span></div>`:''}${mView(mFigs(i))}<div class="serif ${S.proOn===i.id&&i.pro?'spview':''}" style="font-size:24px;line-height:2.05">${S.proOn===i.id&&i.pro?proBody(i):itBody(bodyNoTitle(i).replace(YTRE,'').trim(),i.id)}</div></div>${mView((i.media||[]).filter(m=>m.k!=='fig'))}`}
  ${(()=>{const kv=[['التوثيق',srcLine(i)],['الدرجة',natOf(i)==='fw'?i.degree:''],['الموضوع',i.topic],['الوسوم',i.tags]].filter(x=>x[1]);return kv.length?`<div class="card" style="padding:6px 16px">${kv.map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>`:''})()}
  ${natOf(i)==='task'?'':stageRow(i)}
  ${natOf(i)==='task'?'':srcSection(i)}
