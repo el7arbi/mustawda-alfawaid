@@ -2695,7 +2695,7 @@ const SET_SECS=[
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
 const APP_VER='3.34';
 const CHLOG=[
-['3.34','31 ديسمبر 2026','أرسل ملف PDF من واتساب إلى معين مباشرة',['ثلاث طرق من زر المشاركة دون تطبيق «الملفات»: اختصار «PDF إلى معين»، وتطبيق Google Drive، والبريد إلى نفسك.','ما يصل يُحفظ في «وارد الكتب» في درايف، ويُستعمل في أدوات PDF مباشرة.','الخطوات في الإعدادات ← الربط بالخدمات، وفي أدوات PDF، وعند إضافة كتاب.']],
+['3.34','31 ديسمبر 2026','أرسل ملف PDF من واتساب إلى معين مباشرة',['ثلاث طرق من زر المشاركة دون تطبيق «الملفات»: اختصار «PDF إلى معين»، وتطبيق Google Drive، والبريد إلى نفسك.','كل صفحة تطلب ملف PDF تعرض ما وصل من هاتفك، وملفات درايف مع البحث: كشف الحساب، والشهادات، وملفات المساق والرسالة، ومواد البرامج، والكتب.','الخطوات في الإعدادات ← الربط بالخدمات، وفي أدوات PDF، وعند إضافة كتاب.']],
 ['3.33','31 ديسمبر 2026','أدوات PDF تفتح ملفاتك من درايف مباشرة',['زر «من مكتبتي في درايف» في أدوات PDF: يختار الملف داخل التطبيق دون تطبيق «الملفات».','إصلاح: كتابة «1-3، 7» على الآيفون، إذ كانت لوحة الأرقام بلا شرطة ولا فاصلة.','إصلاح: الملف المجهّز من «ملفاتي» كان يضيع عند اختيار الأداة، وأرقام الصفحات كانت تضيع بعد الخطأ.','على الآيفون يفتح زر التنزيل نافذة المشاركة، فتحفظ الناتج أو ترسله.']],
 ['3.32','31 ديسمبر 2026','كشف الحساب يُقرأ كاملاً، وسداد البطاقة بالمبلغ الذي تختاره',['«استورد كشفاً» يقبل ملف PDF أو صور الصفحات كلها معاً، ولا يضيع إن خرجت من التطبيق أو أُقفلت المالية.','يطابق الكشف مع المسجَّل: يعرض الناقص، والتحويل المسجّل مصروفاً، والقسط الذي لم يخصمه البنك بعد، ثم يحدّث الرصيد.','بطاقات الائتمان: السداد الكامل، أو الحد الأدنى، أو مبلغ آخر، مع الباقي وموعده.','التحويل بين حساباتك من رسائل البنك لا يُحسب مصروفاً.','إصلاح: دخل سُجّل من صورة كان يُحفظ ثانية من رسالة البنك.']],
 ['3.31','31 ديسمبر 2026','مقاطع الإعلان خارج المحاضرات، وملف كل محاضرة تحتها',['مقطع الإعلان أو الترويج لا يُحسب محاضرة. تجده في «ملفات ومقاطع إضافية»، وتشغّله منها.','أي مقطع آخر تنقله بنفسك من نافذة المحاضرة، وتعيده متى شئت.','إصلاح: ملف «المحاضرة الأولى» لم يكن يظهر تحت محاضرته إن كُتب اسمه على جهاز ماك.','تحت كل محاضرة: هل لها فيديو وصوت، أم أحدهما.','إصلاح: زرّا «ارفع صورة» و«أزلها» في غلاف البرنامج الجديد لم يكونا يعملان.']],
@@ -16934,37 +16934,41 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='lo_rng')lbxKee
 /* ——— 3.34: إضافة PDF من الهاتف بلا نافذة «الملفات» (طلب يحيى 31 ديسمبر 2026: «فعل الطرق الممكنة كلها») ———
    أ) اختصار «PDF إلى معين» من زر المشاركة: يطلب من الخادم رابط رفع مؤقتاً برمز خاص به (لا تُحفظ إلا بصمته)، ثم يرفع الملف إلى مخزن انتظار خاص (pdfin).
    ب) تطبيق Google Drive.  ج) البريد إلى نفسه، ينقله سكربت في حساب يحيى.
-   والطرق كلها تنتهي في «📥 وارد الكتب». ومخزن الانتظار محطة عابرة: يُنقل الملف إلى درايف ويُتحقق من حجمه، ثم تُحذف النسخة العابرة. */
+   ما يصل بالاختصار ينتظر حتى يختار يحيى مكانه: «وارد الكتب» للكتب، أو أي صفحة تطلب ملفاً (19zzw). لا يُنقل وحده إلى الكتب، فقد يكون كشف حساب أو شهادة.
+   وعند الحفظ في درايف يُتحقق من حجم الملف، ثم تُحذف النسخة العابرة. */
 const PDI={L:[],at:0,on:null,busy:0};
 const pdiName=n=>{const m=String(n).match(/^(\d+)_(.*)\.pdf$/);if(!m||m[2]==='x')return 'ملف PDF';try{return new TextDecoder().decode(Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))||'ملف PDF'}catch(e){return 'ملف PDF'}};
 const pdiN=n=>lpCn(n,'ملف','ملفان','ملفات','ملفاً');
 async function pdiLoad(force){if(!cloud||!user||(!force&&Date.now()-PDI.at<45e3))return;PDI.at=Date.now();
  try{const {data,error}=await sb.storage.from('pdfin').list(user.id,{limit:50,sortBy:{column:'name',order:'asc'}});if(error)return;const L=(data||[]).filter(f=>/\.pdf$/.test(f.name)&&f.metadata).map(f=>({k:f.name,n:pdiName(f.name),s:+f.metadata.size||0,t:+f.name.split('_')[0]||0}));
-  const ch=L.map(x=>x.k).join()!==PDI.L.map(x=>x.k).join();PDI.L=L;if(L.length&&elOn())pdiMove(1);else if(ch&&(S.tab==='home'||S.stSec==='pdf'))setRefresh2()}catch(e){}}
+  const ch=L.map(x=>x.k).join()!==PDI.L.map(x=>x.k).join();PDI.L=L;if(ch&&(S.tab==='home'||S.stSec==='pdf'))setRefresh2()}catch(e){}}
 function setRefresh2(){const a=document.activeElement;if(document.querySelector('#sheet.on')||(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))return;render()}
 const pdiBlob=async k=>{const {data,error}=await sb.storage.from('pdfin').download(user.id+'/'+k);if(error||!data)throw new Error('تعذّر تنزيل الملف');return new Blob([data],{type:'application/pdf'})};
 async function pdiRm(k){const {error}=await sb.storage.from('pdfin').remove([user.id+'/'+k]);if(error)throw error;PDI.L=PDI.L.filter(x=>x.k!==k)}
 /* إلى «وارد الكتب» في درايف. ولا تُحذف النسخة العابرة قبل التحقق من وصول الملف بحجمه */
-async function pdiMove(auto){if(PDI.busy||!PDI.L.length)return 0;PDI.busy=1;let n=0,dup=0,er='';
+async function pdiMove(auto,one){if(PDI.busy||!PDI.L.length)return 0;PDI.busy=1;let n=0,dup=0,er='';
  try{await dAuth();if(!DRV.full)throw new Error('امنح التطبيق إذن درايف الكامل عند الربط');await elLoad();const box=await dInbox();
-  for(const f of PDI.L.slice()){try{const b=await pdiBlob(f.k);let had=null;const C=EL.F.filter(x=>x.size===b.size&&x.sha);if(C.length){const h=await elSha(b);had=C.find(x=>x.sha===h)}
+  for(const f of PDI.L.filter(x=>!one||x.k===one)){try{const b=await pdiBlob(f.k);let had=null;const C=EL.F.filter(x=>x.size===b.size&&x.sha);if(C.length){const h=await elSha(b);had=C.find(x=>x.sha===h)}
     if(had)dup++;else{const nm=(f.n==='ملف PDF'?'ملف من الهاتف '+finDM(f.t)+' '+String(f.t).slice(-4):f.n)+'.pdf',j=await dUpload(b,nm,box);const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(j.id)+'?fields=size',{headers:dh()}),z=r.ok?+(await r.json()).size:0;if(z!==b.size)throw new Error('لم يكتمل الحفظ في درايف');n++}
     await pdiRm(f.k)}catch(e){er=e.message||String(e)}}
  }catch(e){er=e.message||String(e)}
  PDI.busy=0;if(n||dup){EL.t=0;RPB.files=null}
  if(n)toast('📥 حُفظ '+pdiN(n)+' في «وارد الكتب»'+(dup?'، و'+pdiN(dup)+' موجود في مكتبتك من قبل':''));else if(dup)toast('موجود في مكتبتك من قبل، فلم يُحفظ ثانية');if(er&&!auto)toast('تعذّر: '+er);
  if(document.querySelector('#sheet.on .pdil'))PDI.L.length?sheetPdi():closeSheet();setRefresh2();return n}
-{const _a=dAuth;dAuth=function(){const was=dReady(),r=_a.apply(this,arguments);if(!was&&PDI.L.length)Promise.resolve(r).then(()=>setTimeout(()=>pdiMove(1),1500)).catch(()=>{});return r}}
-const pdiBar=()=>PDI.L.length?`<button type="button" class="qcsh pdib" data-act="pdi_open"><span>📄</span><span><b>وصل من هاتفك ${pdiN(PDI.L.length)}</b><small>${esc(PDI.L[0].n.slice(0,60))}${PDI.L.length>1?' …':''}</small></span></button>`:'';
+/* ما استُعمل في صفحة يبقى في القائمة بعلامته، ولا يعود إلى التنبيه */
+const pdiUsed=()=>{try{return JSON.parse(localStorage.getItem('pdiU')||'[]')}catch(e){return []}};
+const pdiMark=k=>{try{localStorage.setItem('pdiU',JSON.stringify([...new Set(pdiUsed().concat(k))].slice(-60)))}catch(e){}};
+const pdiNew=()=>{const U=pdiUsed();return PDI.L.filter(f=>!U.includes(f.k))};
+const pdiBar=()=>{const L=pdiNew();return L.length?`<button type="button" class="qcsh pdib" data-act="pdi_open"><span>📄</span><span><b>وصل من هاتفك ${pdiN(L.length)}</b><small>اختر مكانه: وارد الكتب، أو أدوات PDF، أو أي صفحة تطلب ملفاً</small></span></button>`:''};
 {const _q=qcShareBar;qcShareBar=function(){return pdiBar()+_q.apply(this,arguments)}}
-function sheetPdi(){openSheet(`<div class="hd"><h2>📄 ملفات من هاتفك</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
- ${PDI.L.length?`<button class="btn w" data-act="pdi_save">📥 احفظها في «وارد الكتب»</button><div class="card pdil" style="margin-top:10px">${PDI.L.map(f=>`<div class="srow"><div class="stx"><b>${esc(f.n)}</b><small>${fmtSize(f.s)}</small></div><button type="button" class="btn g" data-act="pdi_lab" data-k="${esc(f.k)}">✂️ أدوات PDF</button><button type="button" class="ib" data-act="pdi_del" data-k="${esc(f.k)}" aria-label="حذف">${ic('trash')}</button></div>`).join('')}</div><p class="spnote">تُحفظ وحدها حين يكون درايف مربوطاً.</p>`:'<div class="emp"><b>لا ملفات تنتظر</b></div>'}
+function sheetPdi(){const U=pdiUsed();openSheet(`<div class="hd"><h2>📄 ملفات من هاتفك</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
+ ${PDI.L.length?`<div class="card pdil">${PDI.L.map(f=>`<div class="pdir"><div class="stx"><b>${esc(f.n)}</b><small>${fmtSize(f.s)}${U.includes(f.k)?' · ✓ استُعمل':''}</small></div><div class="pdia"><button type="button" class="btn g" data-act="pdi_save" data-k="${esc(f.k)}">📥 وارد الكتب</button><button type="button" class="btn g" data-act="pdi_lab" data-k="${esc(f.k)}">✂️ أدوات PDF</button><button type="button" class="ib" data-act="pdi_del" data-k="${esc(f.k)}" aria-label="حذف">${ic('trash')}</button></div></div>`).join('')}</div><p class="spnote">وفي أي صفحة تطلب ملفاً (كشف حساب، أو شهادة، أو مادة برنامج) تجد هذه الملفات في نافذة الاختيار.</p>`:'<div class="emp"><b>لا ملفات تنتظر</b></div>'}
  <button class="btn g w" data-act="pdi_help">📲 طرق إضافة PDF من الهاتف</button>`)}
 const pdiUrl=()=>CFG.SUPABASE_URL+'/functions/v1/pdf-in';
 /* صفحة الطرق الثلاث */
 function sheetPdiHelp(tok){const cp=(v,t)=>`<button type="button" class="btn g pdic" data-act="sh_cp" data-v="${esc(v)}">${t}</button>`,mail=(user&&user.email)||'بريدك';
  openSheet(`<div class="hd"><h2>📲 إضافة PDF من الهاتف</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
- <p class="spnote">تبدأ كلها من زر المشاركة في واتساب أو غيره، دون تطبيق «الملفات»، وتنتهي في «وارد الكتب».</p>
+ <p class="spnote">تبدأ كلها من زر المشاركة في واتساب أو غيره، دون تطبيق «الملفات». ثم تختار الملف من داخل معين في أي صفحة تطلب PDF.</p>
  ${tok?`<div class="card pdik"><b>رمزك السري</b><small>يظهر الآن مرة واحدة. ضعه في الاختصار، ولا ترسله لأحد ولا في أي محادثة.</small><code>${esc(tok)}</code>${cp(tok,'نسخ الرمز')}</div>`:''}
  <details class="obg pd pdis" ${tok||PDI.on===false?'open':''}><summary class="obgh"><span>أ) اختصار «PDF إلى معين»</span><small>${PDI.on?'✓ له رمز':'يُعدّ مرة واحدة'} ⌄</small></summary>
   <p>بعد الإعداد: مشاركة ← «PDF إلى معين». حتى 50 ميغابايت للملف.</p>
@@ -16981,9 +16985,9 @@ function sheetPdiHelp(tok){const cp=(v,t)=>`<button type="button" class="btn g p
 async function pdiProbe(){if(PDI.on!==null||!cloud||!user)return;try{const {data,error}=await sb.rpc('pdf_token_on');if(!error)PDI.on=!!data}catch(e){}}
 Object.assign(A,{
  pdi_open:()=>sheetPdi(),pdi_help:async()=>{await pdiProbe();sheetPdiHelp('')},
- pdi_save:(d,el)=>{if(el){el.disabled=true;el.textContent='يحفظ…'}return pdiMove(0).then(()=>{if(el&&el.isConnected){el.disabled=false;el.textContent='📥 احفظها في «وارد الكتب»'}})},
+ pdi_save:(d,el)=>{if(el){el.disabled=true;el.textContent='يحفظ…'}return pdiMove(0,d.k).then(()=>{if(el&&el.isConnected){el.disabled=false;el.textContent='📥 وارد الكتب'}})},
  pdi_del:async d=>{const f=PDI.L.find(x=>x.k===d.k);if(!f||!confirm('حذف «'+f.n+'» من ملفات الانتظار؟ لم يُحفظ في درايف بعد.'))return;try{await pdiRm(d.k);PDI.L.length?sheetPdi():closeSheet();setRefresh2()}catch(e){toast('تعذّر الحذف: '+(e.message||e))}},
- pdi_lab:async d=>{const f=PDI.L.find(x=>x.k===d.k);if(!f||LAB.busy)return;toast('يجهّز الملف…');try{const b=await pdiBlob(d.k),t=S.stSec==='pdf'?labToolDef():null,F=new File([b],f.n+'.pdf',{type:'application/pdf'});closeSheet();if(!t){labReset();LAB.tool=''}LAB.files=t&&t.multi?LAB.files.concat(F):[F];S.tab='studio';S.stSec='pdf';render();window.scrollTo(0,0);if(!t)toast('اختر الأداة، والملف جاهز فيها')}catch(e){toast(e.message||String(e))}},
+ pdi_lab:async d=>{const f=PDI.L.find(x=>x.k===d.k);if(!f||LAB.busy)return;toast('يجهّز الملف…');try{const b=await pdiBlob(d.k),t=S.stSec==='pdf'?labToolDef():null,F=new File([b],f.n+'.pdf',{type:'application/pdf'});pdiMark(d.k);closeSheet();if(!t){labReset();LAB.tool=''}LAB.files=t&&t.multi?LAB.files.concat(F):[F];S.tab='studio';S.stSec='pdf';render();window.scrollTo(0,0);if(!t)toast('اختر الأداة، والملف جاهز فيها')}catch(e){toast(e.message||String(e))}},
  pdi_new:async()=>{if(PDI.on&&!confirm('الرمز الجديد يُبطل القديم، فيتوقف الاختصار حتى تضع فيه الرمز الجديد. متابعة؟'))return;
   try{const tok=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join(''),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tok)))].map(x=>x.toString(16).padStart(2,'0')).join('');const {error}=await sb.rpc('pdf_token_set',{p_hash:h});if(error)throw error;PDI.on=true;sheetPdiHelp(tok)}catch(e){toast('تعذّر إنشاء الرمز: '+(e.message||e))}}});
 /* أبوابها: أدوات PDF، واختيار ملف الكتاب، وإعدادات الخدمات */
@@ -16993,3 +16997,35 @@ const pdiLnk='<button type="button" class="lnk pdiln" data-act="pdi_help">📲 �
 {const _s=sheetRdSrc;sheetRdSrc=function(id,k){const r=_s.apply(this,arguments);if(k==='pdf'){const b=document.querySelector('#sheet .rdsrc');if(b)b.insertAdjacentHTML('afterend',pdiLnk)}return r}}
 {const _c=shareSetCard;shareSetCard=function(){return _c.apply(this,arguments)+'<div class="card"><b>📄 إضافة PDF من الهاتف</b><div class="muted" style="font-size:14px;line-height:1.8;margin:4px 0 10px">ثلاث طرق من زر المشاركة، دون تطبيق «الملفات».</div><button type="button" class="btn g w" data-act="pdi_help">الطرق وخطواتها</button></div>'}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>pdiLoad(),2500)});setTimeout(()=>pdiLoad(),6000);setInterval(()=>{if(!document.hidden)pdiLoad()},12e4);
+/* ——— 3.34: نافذة اختيار واحدة لكل صفحة تطلب PDF (سؤال يحيى 31 ديسمبر 2026: «هل هذه الطرق صالحة في كل الصفحات؟») ———
+   أي حقل ملفات يقبل PDF يعرض أولاً: ما وصل من الهاتف، ودرايف، ثم نافذة الهاتف المعتادة. الملف المختار يُسلَّم للحقل نفسه، فتعمل الصفحة كما هي.
+   تظهر على الآيفون، وعلى غيره إن كان ملف ينتظر. وفي الفواتير والإيصالات (FPK_Q) لا تظهر إلا إن كان ملف ينتظر، حتى لا تزيد خطوة على تصوير كل إيصال. */
+const FPK={i:null,by:0,q:'',L:null,busy:0};
+const FPK_Q=['fbx_f','fbx_af','fv_f','inv_in'],FPK_X=['lab_in','rs_f'];
+function fpkOn(i){if(FPK.by||!i||i.type!=='file'||i.hasAttribute('capture')||i.webkitdirectory||FPK_X.includes(i.id))return false;const a=(i.accept||'').toLowerCase();if(a&&!a.includes('pdf'))return false;
+ const w=pdiNew().length>0;if(FPK_Q.includes(i.id)||/^rd_n?pdff$/.test(i.id))return w;return RD_IOS||w}
+function fpkClose(){const w=$('#fpk');if(w)w.remove();FPK.q=''}
+function fpkOpen(i){FPK.i=i;FPK.q='';FPK.L=null;fpkClose();const w=document.createElement('div');w.id='fpk';w.setAttribute('role','dialog');w.setAttribute('aria-label','اختيار ملف');document.body.appendChild(w);fpkMain();w.onclick=e=>{if(e.target===w)fpkClose()};pdiLoad(1).then(()=>{if($('#fpk .fpkm'))fpkMain()})}
+const fpkBox=(t,h)=>{const w=$('#fpk');if(w)w.innerHTML=`<div class="fpkb sheet"><div class="hd"><h2>${t}</h2><button type="button" class="ib" data-act="fpk_x" aria-label="إغلاق">${ic('x')}</button></div>${h}</div>`};
+function fpkMain(){const U=pdiUsed(),img=/image/.test((FPK.i||{}).accept||'');
+ fpkBox('📎 من أين الملف؟',`<div class="fpkm">${PDI.L.length?`<b class="l">وصل من هاتفك</b>${PDI.L.map(f=>`<button type="button" class="fpkr" data-act="fpk_in" data-k="${esc(f.k)}"><span>📄</span><span><b>${esc(f.n)}</b><small>${fmtSize(f.s)}${U.includes(f.k)?' · ✓ استُعمل':''}</small></span></button>`).join('')}`:''}
+ <button type="button" class="btn g w" data-act="fpk_drv">${RD_GDSVG} من درايف</button><button type="button" class="btn ${PDI.L.length?'g':''} w" data-act="fpk_dev">📱 ${img?'الصور والكاميرا وملفات الهاتف':'ملفات الهاتف'}</button>${pdiLnk}</div>`)}
+/* درايف: ملفات PDF كلها، الأحدث أولاً، مع البحث */
+function fpkList(){const L=FPK.L;if(!L)return '<div class="rpbe">… يقرأ درايف</div>';const nz=t=>String(t).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/_/g,' ').toLowerCase(),q=nz(FPK.q).trim().split(/\s+/).filter(Boolean),R=L.filter(f=>{const n=nz(f.name);return q.every(w=>n.includes(w))});
+ return R.slice(0,60).map(f=>`<button type="button" class="fpkr" data-act="fpk_get" data-k="${esc(f.id)}"><span>📄</span><span><b>${esc(f.name.replace(/\.pdf$/i,''))}</b><small>${esc(elWhere(f))} · ${fmtSize(f.size)}</small></span></button>`).join('')||'<div class="rpbe">لا نتائج</div>'}
+/* تسليم الملف للحقل: إن أُعيد رسم الصفحة أثناء التنزيل يُؤخذ الحقل الحالي بمعرّفه */
+function fpkGive(F){let i=FPK.i;if(i&&i.id&&!i.isConnected)i=document.getElementById(i.id)||i;fpkClose();if(!i)return;const d=new DataTransfer();d.items.add(F);i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))}
+Object.assign(A,{
+ fpk_x:()=>fpkClose(),fpk_back:()=>fpkMain(),
+ fpk_dev:()=>{const i=FPK.i;fpkClose();if(!i)return;FPK.by=1;try{i.click()}finally{FPK.by=0}},
+ fpk_in:async d=>{if(FPK.busy)return;FPK.busy=1;const f=PDI.L.find(x=>x.k===d.k);try{fpkBox('📄 يجهّز الملف',`<p class="spnote">${esc(f.n)}</p>`);const b=await pdiBlob(d.k);pdiMark(d.k);fpkGive(new File([b],f.n+'.pdf',{type:'application/pdf'}))}catch(e){toast(e.message||String(e));if($('#fpk'))fpkMain()}FPK.busy=0},
+ fpk_drv:async()=>{try{await dAuth()}catch(e){toast(e.message||'لم يكتمل الربط بدرايف');return}if(!DRV.full){toast('امنح التطبيق إذن درايف الكامل عند الربط');return}
+  fpkBox('📁 من درايف',`<div class="searchbar">${ic('search')}<input id="fpk_q" type="search" placeholder="ابحث باسم الملف"></div><div class="fpkl">${fpkList()}</div><button type="button" class="btn g w" data-act="fpk_back">رجوع</button>`);
+  try{await elLoad(Date.now()-EL.t>6e4);FPK.L=EL.F.slice().sort((a,b)=>a.at<b.at?1:-1)}catch(e){toast('تعذّر: '+(e.message||e));FPK.L=[]}const l=$('#fpk .fpkl');if(l)l.innerHTML=fpkList()},
+ fpk_get:async d=>{const f=(FPK.L||[]).find(x=>x.id===d.k);if(!f||FPK.busy)return;FPK.busy=1;fpkBox('📄 ينزّل من درايف',`<p class="spnote">${esc(f.name)}${f.size?' · '+fmtSize(f.size):''}</p>`);
+  try{const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media&supportsAllDrives=true',{headers:dh()});if(r.status===401){DRV.tok=null;throw new Error('انتهت جلسة درايف، أعد المحاولة')}if(!r.ok)throw new Error('درايف '+r.status);const b=await r.blob();if($('#fpk'))fpkGive(new File([b],f.name,{type:'application/pdf'}))}catch(e){toast('تعذّر: '+(e.message||e));if($('#fpk'))fpkMain()}FPK.busy=0}});
+{const _h=A.pdi_help;A.pdi_help=function(){fpkClose();return _h.apply(this,arguments)}}
+document.addEventListener('input',e=>{if(!e.target||e.target.id!=='fpk_q')return;FPK.q=e.target.value;const l=$('#fpk .fpkl');if(l)l.innerHTML=fpkList()});
+/* الحقل يُفتح بلمس عنوانه (حدث في الصفحة)، أو من الشيفرة، وقد يكون خارج الصفحة */
+document.addEventListener('click',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&fpkOn(i)){e.preventDefault();e.stopImmediatePropagation();fpkOpen(i)}},true);
+{const _c=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(fpkOn(this))return fpkOpen(this);return _c.apply(this,arguments)}}
