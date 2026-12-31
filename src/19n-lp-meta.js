@@ -9,7 +9,7 @@ function lpMetaIn(){const L=lpTsLines().map(x=>x.t).filter(Boolean),J=S.lpLastJ|
 async function lpMetaGet(){const I=lpMetaIn();if(!I.eps.length&&!I.url)return null;if(!S.aiOn)return {title:'',sec:lpLocalSec(I.title+' '+I.eps.join(' ')),local:1};
  try{const j=await aiJ('lpmeta',I);return j&&(j.title||j.sec)?j:{title:'',sec:lpLocalSec(I.title+' '+I.eps.join(' ')),local:1}}catch(e){return {title:'',sec:lpLocalSec(I.title+' '+I.eps.join(' ')),local:1}}}
 function lpMetaShow(M){if(!M)return;const m=$('#lp_fmsg'),t=$('#lp_t');
- if(M.sec&&!S.lpEdit&&!(S.lpF&&S.lpF.shMan)&&LP_SH.some(x=>x[0]===M.sec)){A.lp_fsh({v:M.sec});const note=$('#lp_shn')||(()=>{const c=$('#lp_shs');if(!c)return null;c.insertAdjacentHTML('afterend','<small class="muted lpshn" id="lp_shn"></small>');return $('#lp_shn')})();if(note)note.textContent='✨ اخترتُ «'+M.sec+'» من عناوين الحلقات'+(M.why?': '+M.why:'')+'. غيّره إن شئت.'}
+ if(M.sec&&!S.lpEdit&&!(S.lpF&&S.lpF.shMan)&&LP_SH.some(x=>x[0]===M.sec)){A.lp_fsh({v:M.sec});const note=$('#sheet #lp_shn')||(()=>{const c=$('#sheet #lp_shs');if(!c)return null;c.insertAdjacentHTML('afterend','<small class="muted lpshn" id="lp_shn"></small>');return $('#sheet #lp_shn')})();if(note)note.textContent='✨ اخترتُ «'+M.sec+'» من عناوين الحلقات'+(M.why?': '+M.why:'')+'. غيّره إن شئت.'}
  if(M.title&&t&&!t.value.trim()){t.placeholder='مقترح: '+M.title+' (يُعتمد إن تركته فارغاً)';S.lpMetaT=M.title}
  {const a=$('#lp_spk'),b=$('#lp_chan'),J=S.lpLastJ||{};let f=0;if(a&&!a.value.trim()&&M.spk){a.value=M.spk;f=1}if(b&&!b.value.trim()&&(M.chan||J.ch)){b.value=M.chan||J.ch;f=1}if(f)lpMoreSum(1)}
  if(m&&M.sec&&!S.lpEdit&&!(S.lpF&&S.lpF.shMan))m.textContent=(m.textContent?m.textContent+' · ':'')+'التخصص المقترح: '+M.sec}

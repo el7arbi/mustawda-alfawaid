@@ -89,9 +89,9 @@ module.exports = async (req, res) => {
     }
     if (b.op === 'ytd') { /* مدة مقطع بالثواني، لتقسيم الطويل عند التلخيص */
       const key = String(process.env.YT_API_KEY || '').replace(/\s+/g, ''), id = String(b.id || ''); if (!key || !/^[\w-]{11}$/.test(id)) return res.status(200).json({ d: 0 });
-      try { const r = await fetch('https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=' + id + '&key=' + encodeURIComponent(key)); const j = await r.json();
-        const m = String(((((j.items || [])[0] || {}).contentDetails) || {}).duration || '').match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
-        return res.status(200).json({ d: m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0 }); } catch (e) { return res.status(200).json({ d: 0 }); }
+      try { const r = await fetch('https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet&id=' + id + '&key=' + encodeURIComponent(key)); const j = await r.json();
+        const sn = ((j.items || [])[0] || {}).snippet || {}, m = String(((((j.items || [])[0] || {}).contentDetails) || {}).duration || '').match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+        return res.status(200).json({ d: m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0, ch: String(sn.channelTitle || '').slice(0, 120), ds: String(sn.description || '').slice(0, 1500) }); } catch (e) { return res.status(200).json({ d: 0 }); }
     }
     if (b.op === 'ytpl') {
       const key = String(process.env.YT_API_KEY || '').replace(/\s+/g, ''); if (!key) return res.status(400).json({ error: 'NO_KEY' });
