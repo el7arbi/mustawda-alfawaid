@@ -1,4 +1,4 @@
-const C='mustawda-v245';
+const C='mustawda-v246';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(['./','index.html','manifest.json','icon-192.png','quill-sm.png','quill.png','logo-full.png','name-ar.png','img/cu-law.png','img/ic-anote.png','img/ic-evernote.png','data/wird.json'].map(u=>c.add(u).catch(()=>0)))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 /* مقاطع درايف (3.18): المشغّل يطلب ./drv/<معرّف الملف>، فيُقرأ من درايف الجزء المطلوب وحده. رمز الدخول يُسأل عنه من الصفحة كل مرة، ولا يُحفظ هنا */

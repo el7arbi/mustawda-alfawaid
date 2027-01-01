@@ -56,7 +56,7 @@ function kstMatch(){const A1=KST.acc,ac=finAcc(A1),used=new Set(),D=864e5,out=[]
   x.s='new';
   if(x.t==='own'){const l=FIN.tx.find(t=>t.kind==='tr'&&t.meta&&(inn?t.meta.to===A1&&t.meta.acc:t.meta.acc===A1&&t.meta.to));x.oth=l?(inn?l.meta.acc:l.meta.to):((own.find(a=>a.t==='cur'&&a.id!=='')||{}).id||'')}
   else if(!inn){const cc=x.c4&&x.t==='card'?finAccs().find(a=>a.t==='cc'&&a.l4===x.c4):null;let o=cc?FIN.ob.find(z=>crpIs(z)&&z.meta.card===cc.id):null;
-   if(!o&&(x.t==='inst'||x.t==='card'))o=FIN.ob.find(z=>z.kind!=='xfer'&&Math.abs(obAed(z)-x.a)<0.011&&(!(z.meta||{}).acc||z.meta.acc===A1));if(o)x.ob=o.id}
+   if(!o&&(x.t==='inst'||x.t==='card'))o=FIN.ob.find(z=>z.kind!=='xfer'&&!dbiIs(z)&&Math.abs(obAed(z)-x.a)<0.011&&(!(z.meta||{}).acc||z.meta.acc===A1));if(o)x.ob=o.id}
   if(!x.cat0){const nm=x.m||x.x||'',kn=!inn&&fmKnown(nm);x.cat0=1;x.cat=inn?(x.t==='sal'?'راتب':FIN_IN.some(c=>c[0]===x.cat)?x.cat:'دخل إضافي'):kn||(FIN_OUT.some(c=>c[0]===x.cat)?x.cat:'أخرى')}});
  function t0(x){return x.t==='inst'||x.t==='card'?6:3.5}
  const a=kstTs(KST.rows[0].d)-D/2,b=kstTs(KST.rows[KST.rows.length-1].d)+D/2;
