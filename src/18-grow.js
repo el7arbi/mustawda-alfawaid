@@ -68,7 +68,7 @@ function grDash(){const G=grSt(),now=Date.now(),L=grLogR(grD()),P=grDayPct(now),
  const hbC=`<div class="card"><div class="grct"><b>🔁 عاداتي اليوم</b><button class="grlnk" data-act="gr_sec" data-p="hab">الكل</button></div>${hb.length?hb.map(h=>grHabRow(h,L)).join(''):`<button class="btn g w" data-act="gr_habnew">＋ أضف عادتك الأولى</button>`}</div>`;
  const glC=`<div class="card"><div class="grct"><b>🎯 أهدافي</b><button class="grlnk" data-act="gr_sec" data-p="goals">الكل</button></div>${goals.length?goals.map(grGoalMini).join(''):`<button class="btn g w" data-act="gr_goalnew">＋ أضف هدفاً</button>`}</div>`;
  const h=new Date().getHours(),jrC=`<div class="card"><div class="grct"><b>📓 ${h<12?'صباحك':'خاتمة يومك'}</b><button class="grlnk" data-act="gr_sec" data-p="jr">اليوميات</button></div><div class="row" style="gap:8px;flex-wrap:wrap">
-  <button class="btn g" data-act="gr_jrnew" data-k="${h<12?'am':'pm'}">${h<12?'☀️ نيّة اليوم وأهم ثلاثة أعمال':'🌙 ما الذي أحسنتُه اليوم؟'}</button><button class="btn g" data-act="gr_jrnew" data-k="gr">🙏 نِعم أشكر الله عليها</button></div></div>`;
+  <button class="btn g" data-act="gr_jrnew" data-k="${h<12?'am':'pm'}">${h<12?'☀️ نيّة اليوم':'🌙 ما الذي أحسنتُه اليوم؟'}</button><button class="btn g" data-act="gr_jrnew" data-k="gr">🙏 نِعم أشكر الله عليها</button></div></div>`;
  const simp=grSimple();return `<div class="sec">🌱 النمو الشخصي</div>${hdr}${rev}${simp||grAge()<7?'':grWeekCard(now)}${simp?'':grTiles(now)}<!--grT-->${spC}${hbC}${glC}${jrC}`}
 /* لوحة النتائج: أسبوعك، وبطاقات الأقسام */
 function grWeekCard(now){const G=grSt(),wd=['ح','ن','ث','ر','خ','ج','س'],day=t=>{const P=grDayPct(t);return P?P.p:null};
@@ -191,7 +191,7 @@ function sheetRev(){const W=grWeekStats();
  <label class="l">٢. ما الذي تعثّر؟ ولماذا؟ وما الذي ستغيّره؟</label><textarea id="gr_b" class="f"></textarea>
  <label class="l">٣. محاسبة النفس: حقّ الله، وحقّ الأهل، وحقّ النفس</label><textarea id="gr_c" class="f" placeholder="ما الذي قصّرتُ فيه، وما الذي أحمد الله عليه؟"></textarea>
  <label class="l">٤. خمس نِعم من هذا الأسبوع</label><textarea id="gr_g" class="f" placeholder="١.\n٢.\n٣.\n٤.\n٥."></textarea>
- <label class="l">٥. الأهم للأسبوع القادم (عمل واحد أو اثنان)</label><textarea id="gr_n" class="f"></textarea>
+ <label class="l">٥. الأهم للأسبوع القادم (عمل واحد، ويظهر أعلى «أسبوعي»)</label><textarea id="gr_n" class="f"></textarea>
  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="gr_tojr" ${VAULT.open?'checked':''} ${VAULT.open?'':'disabled'}> احفظ نسخة في «اليوميات والامتنان»${VAULT.open?'':' (افتح الرفوف الخاصة أولاً)'}</label>
  <button class="btn w" data-act="gr_revsave">✓ احفظ المراجعة</button>`)}
 
@@ -201,7 +201,7 @@ function grJr(){if(!VAULT.open)return `${grEv('jr')}<div class="card"><b>🔒 م
  const L=grJrItems();
  return `${grEv('jr')}<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn g" data-act="gr_jrnew" data-k="am">☀️ صباحي</button><button class="btn g" data-act="gr_jrnew" data-k="pm">🌙 مسائي</button><button class="btn g" data-act="gr_jrnew" data-k="gr">🙏 نِعم</button><button class="btn g" data-act="gr_jrnew" data-k="fr">✍️ تدوينة حرة</button></div>
  <div class="sec" style="margin-top:12px">${L.length} تدوينة</div>${L.slice(0,40).map(i=>itemCard(i)).join('')||'<div class="emp">لا تدوينات بعد.</div>'}`}
-const GR_JRT={am:d=>`☀️ صباح ${d}\nنيّتي اليوم:\nأهم ثلاثة أعمال:\n١.\n٢.\n٣.\n`,pm:d=>`🌙 خاتمة ${d}\nما الذي أحسنتُه اليوم؟\nما الذي كان يمكن أن يكون أفضل؟\nما الذي تعلّمته؟\n`,gr:d=>`🙏 نِعم أشكر الله عليها — ${d}\n١.\n٢.\n٣.\n٤.\n٥.\n`,fr:d=>`✍️ ${d}\n`};
+const GR_JRT={am:d=>`☀️ صباح ${d}\nنيّتي اليوم:\n`,pm:d=>`🌙 خاتمة ${d}\nما الذي أحسنتُه اليوم؟\nما الذي كان يمكن أن يكون أفضل؟\nما الذي تعلّمته؟\n`,gr:d=>`🙏 نِعم أشكر الله عليها — ${d}\n١.\n٢.\n٣.\n٤.\n٥.\n`,fr:d=>`✍️ ${d}\n`};
 function grJrNew(k){if(!VAULT.open){toast('افتح الرفوف الخاصة بالرمز أولاً');A.vault_open&&A.vault_open();return}const d=new Date().toLocaleDateString('ar-AE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  sheetCapture(null,{field:VAULT_LIB,notebook:GR_JR,text:(GR_JRT[k]||GR_JRT.fr)(d),title:({am:'صباح',pm:'خاتمة يوم',gr:'نِعم',fr:'تدوينة'}[k]||'تدوينة')+' '+new Date().toLocaleDateString('ar-AE',{day:'numeric',month:'long'})})}
 
@@ -249,10 +249,10 @@ function setGrowBody(){const C=grSt().cfg,wd=['الأحد','الاثنين','ا�
  const lk=(v,t,d)=>`<div class="card"><b>${t}</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">${d}</div><button class="btn g" data-act="gr_go" data-v="${v}">فتح</button></div>`;
  return `<div class="card"><b>⏰ التذكيرات</b>
   <label class="l">يوم المراجعة الأسبوعية</label><select id="grc_rd" class="f">${wd.map((n,i)=>`<option value="${i}" ${+C.revDay===i?'selected':''}>${n}</option>`).join('')}</select>
-  <label class="l">وقت التذكير المسائي بما بقي من القُربات والعادات</label><select id="grc_eh" class="f">${[18,19,20,21,22].map(h=>`<option value="${h}" ${+C.evH===h?'selected':''}>${h}:00</option>`).join('')}</select>
+  <label class="l">وقت تذكير «خطّط لغدك»</label><select id="grc_eh" class="f">${[18,19,20,21,22].map(h=>`<option value="${h}" ${+C.evH===h?'selected':''}>${h}:00</option>`).join('')}</select>
   <label class="l">وقت تذكير أذكار الصباح والمساء</label><div class="row" style="gap:8px"><input id="grc_am" type="time" class="f" value="${esc(C.amT||'06:30')}"><input id="grc_pm" type="time" class="f" value="${esc(C.pmT||'17:00')}"></div>
   <label class="pchk" style="margin-top:8px"><input type="checkbox" id="grc_adh" ${C.adhRem!==false?'checked':''}> تذكير بأذكار الصباح والمساء إن لم أسجّلها</label>
-  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="grc_rem" ${C.rem?'checked':''}> تذكير مسائي إذا بقي شيء من يومك</label>
+  <label class="pchk" style="margin-top:8px"><input type="checkbox" id="grc_rem" ${C.rem?'checked':''}> ذكّرني مساءً بالتخطيط للغد، إن لم أخطّط له</label>
   <label class="pchk"><input type="checkbox" id="grc_rr" ${C.revRem?'checked':''}> تذكير بالمراجعة الأسبوعية</label>
   <small class="muted">تصل على الهاتف ضمن فئة «⭐ المهم فقط» في إشعارات الهاتف.</small>
   <button class="btn w" style="margin-top:10px" data-act="gr_cfg">✓ احفظ</button></div>
