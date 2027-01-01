@@ -38,11 +38,11 @@ function sheetFinPay(){const P=finPayL(),F=finSet(),C=F.cur,amt=o=>obAed(o),left
 
 /* الالتزام التلقائي: يمضي موعده وحده، ويُربط بخصم البنك إن وُجد، وتُحذف الحركة المؤقتة إن ظهر الخصم الحقيقي بعدها */
 async function finAutoRun(){if(FIN.autoRun)return;FIN.autoRun=1;const t0=new Date().setHours(0,0,0,0),now=Date.now();let ch=0;
- const near=(y,v,t,w)=>y.kind==='out'&&y.src!=='ob'&&!(y.meta&&y.meta.ob)&&Math.abs(finTxA(y)-v)<=Math.max(1,v*.01)&&Math.abs(y.ts-t)<=w;
- try{for(const t of FIN.tx.filter(x=>x.meta&&x.meta.autob&&now-x.ts<25*DAY)){const m=FIN.tx.find(y=>near(y,t.amount,t.ts,(t.meta.via?12:7)*DAY));if(!m)continue;
+ const near=(y,v,t,w,o)=>y.kind==='out'&&sbmOk(y,o,v)&&y.src!=='ob'&&!(y.meta&&y.meta.ob)&&Math.abs(finTxA(y)-v)<=Math.max(1,v*.01)&&Math.abs(y.ts-t)<=w;
+ try{for(const t of FIN.tx.filter(x=>x.meta&&x.meta.autob&&now-x.ts<25*DAY)){const m=FIN.tx.find(y=>near(y,t.amount,t.ts,(t.meta.via?12:7)*DAY,FIN.ob.find(o=>o.id===t.meta.ob)));if(!m)continue;
    if(await finDel('fin_tx',t.id)){FIN.tx=FIN.tx.filter(x=>x!==t);m.meta={...(m.meta||{}),ob:t.meta.ob};await finPut('fin_tx',m);ch++}}
   for(const o of FIN.ob.filter(o=>finDated(o)&&finObAuto(o)&&o.due<t0)){let g=0;
-   while(o.active&&o.due<t0&&g++<12){const m=FIN.tx.find(y=>near(y,finAed(o.amount,o.cur),o.due,5*DAY));
+   while(o.active&&o.due<t0&&g++<12){const m=FIN.tx.find(y=>near(y,finAed(o.amount,o.cur),o.due,5*DAY,o));
     if(!m&&obAsked(o))break;
     if(m){m.meta={...(m.meta||{}),ob:o.id};await finPut('fin_tx',m)}
     else if(now-o.due<40*DAY){const tx={id:finUid(),ts:o.due,amount:o.amount,cur:o.cur,kind:'out',cat:o.cat,ent:o.ent,note:o.title,src:'ob',meta:{ob:o.id,autob:1,...(o.meta&&o.meta.acc?{acc:o.meta.acc}:{})},created:now};if(!(await finPut('fin_tx',tx)))break;FIN.tx.unshift(tx);if(o.kind==='loan'&&o.meta&&o.meta.bal)o.meta.bal=Math.max(0,o.meta.bal-o.amount)}

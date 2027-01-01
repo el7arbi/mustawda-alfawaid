@@ -754,7 +754,7 @@ function heroHTML(d){requestAnimationFrame(clkRing);
   cal=`<div class="hlb">📅 من تقويمك · اليوم <a data-act="tab" data-t="cal" style="float:left;font-size:13px;font-weight:600;color:var(--primary);cursor:pointer">التقويم ‹</a></div>`+(tod.length?tod.slice(0,3).map(e=>`<div class="ev"><b>${tm(e)}</b><span>${esc(e.title)}</span></div>`).join('')+(tod.length>3?`<div class="none">و${tod.length-3} غيرها</div>`:''):`<div class="none">لا مواعيد اليوم</div>`);
   if(up.length)cal+=`<div class="hlb up">القادم</div>`+up.map(e=>`<div class="ev"><b>${nf({weekday:'long'}).format(new Date(e.start))}</b><span>${esc(e.title)}</span></div>`).join('');
  }
- return `<div class="hero"><div class="hd"><div><div class="wd">${wd}</div><div class="gd">${gd}</div>${hj?`<div class="hj">${hj}</div>`:''}</div><div class="hclk"><div class="cglass"><div id="clk" class="ct" data-t='${clkT()}'>${clkT()}</div><svg id="clkb" class="csec" aria-hidden="true"></svg>${tzPill()}</div>${isAway()?homeClock():''}<div class="cbtn"><button data-act="alarm_new" aria-label="منبّه">⏰<span>منبّه</span></button><button data-act="timer_new" aria-label="مؤقّت">⏱️<span>مؤقّت</span></button></div></div></div>${tmrChip()}
+ return `<div class="hero"><div class="hd"><div><div class="wd">${wd}</div><div class="gd">${gd}</div>${hj?`<div class="hj">${hj}</div>`:''}</div><div class="hclk">${(()=>{try{return clkFace()}catch(e){return ''}})()||`<div class="cglass"><div id="clk" class="ct" data-t='${clkT()}'>${clkT()}</div><svg id="clkb" class="csec" aria-hidden="true"></svg>${tzPill()}</div>`}${isAway()?homeClock():''}<div class="cbtn"><button data-act="alarm_new" aria-label="منبّه">⏰<span>منبّه</span></button><button data-act="timer_new" aria-label="مؤقّت">⏱️<span>مؤقّت</span></button></div></div></div>${tmrChip()}
  <div class="hev">${cal}</div>
  ${inboxHTML()}
  <img class="hwm" src="quill.png" alt="" aria-hidden="true"></div>`}
@@ -2704,7 +2704,7 @@ const SET_SECS=[
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
 const APP_VER='3.37';
 const CHLOG=[
-['3.37','1 يناير 2027','الشريط السفلي يبقى في مكانه، والتنبيه يفتح موضعه الصحيح',['الشريط السفلي لا يظهر إلا بعد أن تُغلق النافذة تماماً، فلا يرتفع إلى وسط الشاشة في الآيفون.','تنبيه «حلقة جديدة» يفتح البرنامج نفسه، ولا يذكر الصفحة التي كنت فيها حين وصل.','بطاقة «أعمال يوم الجمعة» أول صفحة الروحانية كل جمعة، وتختفي بغروب الشمس.','«📨 البريد المالي» صار له زر في «الأدوات» داخل المالية.','المستشار المالي يبحث في بريدك إن سألته عن إيصال أو خصم، بإذن للقراءة فقط، ويقول لك هل هو مسجّل عندك.']],
+['3.37','1 يناير 2027','سبعة أشكال لساعة الرئيسية، والمستشار المالي يبحث في بريدك',['سبعة أشكال لساعة الرئيسية، منها الكلاسيكية بعقارب ومسار الشمس. تختارها من الإعدادات ← المظهر.','الشريط السفلي لا يظهر إلا بعد أن تُغلق النافذة تماماً، فلا يرتفع إلى وسط الشاشة في الآيفون.','تنبيه «حلقة جديدة» يفتح البرنامج نفسه، ولا يذكر الصفحة التي كنت فيها حين وصل.','بطاقة «أعمال يوم الجمعة» أول صفحة الروحانية كل جمعة، وتختفي بغروب الشمس.','يعرف التطبيق الاشتراك من نص الرسالة، مثل iCloud+ في إيصال Apple، وصارت الاشتراكات قائمة منسدلة.','«📨 البريد المالي» صار له زر في «الأدوات» داخل المالية.','المستشار المالي يبحث في بريدك إن سألته عن إيصال أو خصم، بإذن للقراءة فقط، ويقول لك هل هو مسجّل عندك.']],
 ['3.36','1 يناير 2027','الأكاديمية تعرض الدرس التالي بعد إنهاء درسك',['بعد أن تنهي درساً، ولو قبل موعده، تعرض بطاقة «درس اليوم» الدرس الذي يليه، ومعها «اختر درساً آخر» من أي تخصص.','إطار الساعة في الرئيسية صار عدّاد الثواني: يبدأ من منتصف الأعلى ويكتمل مع نهاية كل دقيقة، بألوان كل تصميم.']],
 ['3.35','31 ديسمبر 2026','صفحة الفائدة أقصر، ولكل فائدة شكل يناسبها',['صفحة تحرير الفائدة أقصر: «الشكل» و«تفاصيل إضافية» مطويان، ويظهر في العنوان ما كُتب فيهما.','الشكل صار رموزاً مع مثال لكل شكل: مخطط، وجدول، وصورة، وقصة، وتمرين، وورقة عمل تُطبع، واقتباس. ويظهر شكلها في البطاقة.','«شكّلها بالذكاء» يرتّب ما في فائدتك بالشكل الذي اخترته بعد ضغطتك، ويعرض النتيجة قبل اعتمادها.','«أدرج من مصدر»: ابحث عن آية أو حديث أو نص من التراث، ويوضع في فائدتك بتوثيقه.','في مواسم الخيرات: بدل الرقم وحده صار «باقي 39 يوماً»، و«غداً» و«اليوم»، و«الآن» للموسم الجاري.']],
 ['3.34','31 ديسمبر 2026','أرسل ملف PDF من واتساب إلى معين مباشرة',['طريقتان من زر المشاركة دون تطبيق «الملفات»: تطبيق Google Drive بلا إعداد، واختصار «PDF إلى معين».','كل صفحة تطلب ملف PDF تعرض ما وصل من هاتفك، وملفات درايف مع البحث: كشف الحساب، والشهادات، وملفات المساق والرسالة، ومواد البرامج، والكتب.','الخطوات في الإعدادات ← الربط بالخدمات، وفي أدوات PDF، وعند إضافة كتاب.']],
@@ -2966,7 +2966,7 @@ function setSecBody(k){
  <div class="card"><b>🔐 القفل بالبصمة</b><div style="color:var(--muted);font-size:14px;margin-top:4px;line-height:1.8">${LOCK.on()?'مفعّل على هذا الجهاز: يُفتح التطبيق ب'+BIO_N+' عند فتحه أو العودة إليه بعد ثلاث دقائق.':'يبقى دخولك محفوظاً، ويُفتح التطبيق بالبصمة بدل كلمة المرور. يُفعَّل على كل جهاز وحده.'}</div>
  <div class="bio2">${[['and','👆','بصمة اليد','أندرويد',BIO_IS_AND],['ios','🙂','بصمة الوجه','آيفون',BIO_IS_IOS]].map(([k,e,t,d,here])=>{const any=!BIO_IS_AND&&!BIO_IS_IOS,can=here||any;return `<button class="btn ${can&&LOCK.on()?'g':''} bio2b ${can?'':'off'}" ${can?'data-act="lk_toggle"':'disabled'}><span>${e}</span><b>${t}</b><small>${d}${can?(LOCK.on()?' · مفعّلة، اضغط للإيقاف':' · اضغط للتفعيل'):' · تُفعَّل من جهاز '+d}</small></button>`}).join('')}</div></div>
 `;
- if(k==='look')return `${todCard()}
+ if(k==='look')return `${todCard()}${ckCard()}
  <div class="card"><b>🧭 الشريط السفلي</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">اختر الصفحات التي تظهر في الشريط السفلي وترتيبها.</div><button class="btn g" data-act="set_go" data-a="tabs_open" data-s="look" >تخصيص الشريط</button></div>
  <div class="card"><b>🎨 الرموز</b><div style="color:var(--muted);font-size:14px;line-height:1.8;margin:4px 0 10px">الأيقونات والرسوم المستعملة في المكتبات والرفوف والبطاقات.</div><button class="btn g" data-act="set_go" data-a="as_open" data-s="look" >فتح الرموز</button></div>
  <div class="card"><b>التصميم</b><div class="chips" style="margin:10px 0 14px">${[['classic','كلاسيكي'],['ink','كُنّاشة'],['ed','تحرير'],['cosmos','كوكبة']].map(p=>`<span class="chip ${(document.documentElement.dataset.skin||'cosmos')===p[0]?'on':''}" data-act="skin" data-p="${p[0]}">${p[1]}</span>`).join('')}</div><b>الهوية اللونية (للتصميم الكلاسيكي)</b><div class="chips" style="margin-top:10px">${[['indigo','نيلي'],['emerald','زمردي'],['burgundy','عنّابي'],['slate','أردوازي']].map(p=>`<span class="chip ${(document.documentElement.dataset.pal||'indigo')===p[0]?'on':''}" data-act="pal" data-p="${p[0]}">${p[1]}</span>`).join('')}</div></div>
@@ -6653,7 +6653,7 @@ function finActs2(){Object.assign(A,{
  rv_clear:()=>{if(!confirm('تجاهل كل الحركات الواردة؟'))return;FIN.rev=[];render()},
  rv_save:async()=>{const ent=($('#rv_e')||{}).value||finSet().ents[0].id;document.querySelectorAll('.frs').forEach(s=>{const r=FIN.rev.find(x=>x.rid===s.dataset.id);if(r)r.cat=s.value.replace(/^\S+\s/,'')});
   const L=FIN.rev.filter(r=>r.on);if(!L.length){toast('حدّد حركة واحدة على الأقل');return}let ok=0;
-  for(const r of L){const meta={};if(r.card4)meta.card4=r.card4;if(r.acc)meta.acc=r.acc;if(r.dis)meta.dis='open';const tx={id:finUid(),ts:new Date(r.date+'T12:00').getTime(),amount:r.amount,cur:finSet().cur,kind:r.kind,cat:r.cat,ent:r.ent||ent,note:r.note,src:r.src,meta,created:Date.now()};if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);ok++}}
+  for(const r of L){const meta={};if(r.card4)meta.card4=r.card4;if(r.acc)meta.acc=r.acc;if(r.dis)meta.dis='open';if(r.mid)meta.mail=r.mid;{const s=r.cat===SUB_CAT&&subClean(r.sb),t=tyClean(r.ty,r.cat);if(s)meta.subs=s;if(t)meta.ty=t}const tx={id:finUid(),ts:new Date(r.date+'T12:00').getTime(),amount:r.amount,cur:finSet().cur,kind:r.kind,cat:r.cat,ent:r.ent||ent,note:r.note,src:r.src,meta,created:Date.now()};if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);ok++}}
   FIN.rev=FIN.rev.filter(r=>!r.on);FIN.lastEnt=ent;render();toast('حُفظت '+ok+' حركة ✓')},
  rc_pick:()=>{if(!S.aiOn){toast('قراءة الإيصال تحتاج تفعيل الذكاء');return}{docScan({title:'صوّر الإيصال'}).then(async f=>{if(!f)return;toast('📷 يقرأ الإيصال…');try{const img=await imgToJpeg(f);const r=await aiJ('finx',{kind:'receipt',img,cats:FIN_OUT.map(c=>c[0]),today:new Date().toISOString().slice(0,10)});const it=(r.items||[])[0];if(!it){toast('لم أجد مبلغاً واضحاً في الصورة');return}
   if((r.items||[]).length>1){finRevAdd(r.items,'receipt');FIN.sec='dash';render();toast('في الإيصال أكثر من حركة، راجعها في الوارد');return}{const ac=finAccMatch(it.card4);FIN.rcFile=f;FIN.rcAt=Date.now();sheetFinAdd(FIN_OUT.some(c=>c[0]===it.cat)?it.cat:'أخرى',it.kind,{amount:it.amount,note:it.merchant,date:it.date,acc:ac?ac.id:''})}}catch(e){toast('تعذّرت القراءة: '+(e.message||e))}})}},
@@ -7858,11 +7858,11 @@ function sheetFinPay(){const P=finPayL(),F=finSet(),C=F.cur,amt=o=>obAed(o),left
 
 /* الالتزام التلقائي: يمضي موعده وحده، ويُربط بخصم البنك إن وُجد، وتُحذف الحركة المؤقتة إن ظهر الخصم الحقيقي بعدها */
 async function finAutoRun(){if(FIN.autoRun)return;FIN.autoRun=1;const t0=new Date().setHours(0,0,0,0),now=Date.now();let ch=0;
- const near=(y,v,t,w)=>y.kind==='out'&&y.src!=='ob'&&!(y.meta&&y.meta.ob)&&Math.abs(finTxA(y)-v)<=Math.max(1,v*.01)&&Math.abs(y.ts-t)<=w;
- try{for(const t of FIN.tx.filter(x=>x.meta&&x.meta.autob&&now-x.ts<25*DAY)){const m=FIN.tx.find(y=>near(y,t.amount,t.ts,(t.meta.via?12:7)*DAY));if(!m)continue;
+ const near=(y,v,t,w,o)=>y.kind==='out'&&sbmOk(y,o,v)&&y.src!=='ob'&&!(y.meta&&y.meta.ob)&&Math.abs(finTxA(y)-v)<=Math.max(1,v*.01)&&Math.abs(y.ts-t)<=w;
+ try{for(const t of FIN.tx.filter(x=>x.meta&&x.meta.autob&&now-x.ts<25*DAY)){const m=FIN.tx.find(y=>near(y,t.amount,t.ts,(t.meta.via?12:7)*DAY,FIN.ob.find(o=>o.id===t.meta.ob)));if(!m)continue;
    if(await finDel('fin_tx',t.id)){FIN.tx=FIN.tx.filter(x=>x!==t);m.meta={...(m.meta||{}),ob:t.meta.ob};await finPut('fin_tx',m);ch++}}
   for(const o of FIN.ob.filter(o=>finDated(o)&&finObAuto(o)&&o.due<t0)){let g=0;
-   while(o.active&&o.due<t0&&g++<12){const m=FIN.tx.find(y=>near(y,finAed(o.amount,o.cur),o.due,5*DAY));
+   while(o.active&&o.due<t0&&g++<12){const m=FIN.tx.find(y=>near(y,finAed(o.amount,o.cur),o.due,5*DAY,o));
     if(!m&&obAsked(o))break;
     if(m){m.meta={...(m.meta||{}),ob:o.id};await finPut('fin_tx',m)}
     else if(now-o.due<40*DAY){const tx={id:finUid(),ts:o.due,amount:o.amount,cur:o.cur,kind:'out',cat:o.cat,ent:o.ent,note:o.title,src:'ob',meta:{ob:o.id,autob:1,...(o.meta&&o.meta.acc?{acc:o.meta.acc}:{})},created:now};if(!(await finPut('fin_tx',tx)))break;FIN.tx.unshift(tx);if(o.kind==='loan'&&o.meta&&o.meta.bal)o.meta.bal=Math.max(0,o.meta.bal-o.amount)}
@@ -8235,8 +8235,8 @@ async function fmHandle(row){const items=(row.items||[]).filter(it=>+it.amount>0
  for(const it of items){const m=fmTxMatch(it);
   if(m){m.meta={...(m.meta||{}),mail:row.id,bank:1};await finPut('fin_tx',m);dp++;continue}
   const nm=it.merchant||it.note||'',kc=it.kind==='out'?fmKnown(nm):'',ac=finAccMatch(it.card4);
-  if(kc&&ac&&!it.unclear&&!it.own){const tx={id:finUid(),ts:new Date(it.date+'T12:00').getTime(),amount:+it.amount,cur:F.cur,kind:it.kind,cat:kc,ent:ac.ent||'me',note:nm,src:'mail',meta:{acc:ac.id,card4:it.card4,mail:row.id},created:Date.now()};if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);txIds.push(tx.id);sv++;continue}}
-  const n0=FIN.rev.length;finRevAdd([it],'mail');for(let i=n0;i<FIN.rev.length;i++){FIN.rev[i].mid=row.id;if(FIN.rev[i].dup){FIN.rev[i].dup=false;FIN.rev[i].on=true}}rv++}
+  if(kc&&ac&&!it.unclear&&!it.own){const tx={id:finUid(),ts:new Date(it.date+'T12:00').getTime(),amount:+it.amount,cur:F.cur,kind:it.kind,cat:kc,ent:ac.ent||'me',note:nm,src:'mail',meta:{acc:ac.id,card4:it.card4,mail:row.id,...sbmMeta(it,kc,row.text)},created:Date.now()};if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);txIds.push(tx.id);sv++;continue}}
+  const n0=FIN.rev.length;finRevAdd([it],'mail');for(let i=n0;i<FIN.rev.length;i++){FIN.rev[i].mid=row.id;sbmRow(FIN.rev[i],it,row.text);if(FIN.rev[i].dup){FIN.rev[i].dup=false;FIN.rev[i].on=true}}rv++}
  finRevKeep();await fmUpd(row.id,{status:rv?'review':sv?'saved':'dup',tx:txIds.length?txIds:null,note:[sv?'حُفظت '+sv:'',dp?'مطابقة '+dp:'',rv?'للمراجعة '+rv:''].filter(Boolean).join(' · ')});return {sv,dp,rv}}
 /* يحل محل القراءة القديمة من fin_inbox */
 finBillPull=async function(){};
@@ -8279,7 +8279,7 @@ Object.assign(A,{
  fm_back:()=>sheetFinMail(),
  fm_ig:async d=>{await fmUpd(+d.id,{status:'ignored'});sheetFinMail()},
  fm_re:async d=>{await fmUpd(+d.id,{status:'new',items:null,note:null});FM.loadedAt=0;closeSheet();toast('تُقرأ الآن…');await finInboxPull();sheetFinMail()},
- fm_mk:d=>{const r=FM.rows.find(x=>x.id===+d.id),it=r&&(r.items||[]).find(x=>+x.amount>0);FM_PEND=+d.id;sheetFinAdd(it&&it.kind!=='in'?(fmKnown(it.merchant||'')||it.cat||'أخرى'):it?'دخل إضافي':'أخرى',it&&it.kind==='in'?'in':'out',it?{amount:it.amount,note:it.merchant||it.note||'',date:it.date}:{})}});
+ fm_mk:d=>{const r=FM.rows.find(x=>x.id===+d.id),it=r&&(r.items||[]).find(x=>+x.amount>0);FM_PEND=+d.id;sheetFinAdd(it&&it.kind!=='in'?(fmKnown(it.merchant||'')||it.cat||'أخرى'):it?'دخل إضافي':'أخرى',it&&it.kind==='in'?'in':'out',it?{amount:it.amount,note:it.merchant||it.note||'',date:it.date,it,txt:r.text}:{})}});
 {const _f=A.fa_save;A.fa_save=async function(){const id=FM_PEND;FM_PEND=0;const n=FIN.tx.length,r=await _f.apply(this,arguments);if(id&&FIN.tx.length>n)fmUpd(id,{status:'saved',tx:[FIN.tx[0].id]});return r}}
 {const _c=closeSheet;closeSheet=function(){FM_PEND=0;return _c.apply(this,arguments)}}
 /* المداخل: بطاقة الربط الآلي، وبطاقة المراجعة */
@@ -8359,8 +8359,8 @@ const SUB_T=[['ai','🤖','ذكاء اصطناعي',['ChatGPT','Claude','Gemini'
  ['gm','🎮','ألعاب',['PlayStation Plus','Xbox Game Pass','Apple Arcade']]];
 const SUB_ST={};/* fa: إضافة مصروف واحد، tx: تعديل حركة */
 const subNew=()=>({L:[],t:''});
-const subGet=eid=>{if(eid==='fa'||eid==='tx')return SUB_ST[eid]=SUB_ST[eid]||subNew();const r=FBX.rows.find(x=>x.id===eid);return r?(r.sb=r.sb||subNew()):subNew()};
-const subAmt=eid=>{const v=eid==='fa'?($('#fa_a')||{}).value:eid==='tx'?($('#tx_a')||{}).value:(FBX.rows.find(x=>x.id===eid)||{}).amount;const r=eid!=='fa'&&eid!=='tx'&&FBX.rows.find(x=>x.id===eid);if(r)return r.av==='sub'?0:rAed(r);return finAed(parseFloat(finDigits(String(v||'')).replace(/,/g,''))||0,CU[eid])};
+const subGet=eid=>{if(eid==='fa'||eid==='tx')return SUB_ST[eid]=SUB_ST[eid]||subNew();const r=FBX.rows.find(x=>x.id===eid)||FIN.rev.find(x=>x.rid===eid);return r?(r.sb=r.sb||subNew()):subNew()};
+const subAmt=eid=>{const v=eid==='fa'?($('#fa_a')||{}).value:eid==='tx'?($('#tx_a')||{}).value:(FBX.rows.find(x=>x.id===eid)||{}).amount;const r=eid!=='fa'&&eid!=='tx'&&FBX.rows.find(x=>x.id===eid);if(r)return r.av==='sub'?0:rAed(r);{const q=FIN.rev.find(x=>x.rid===eid);if(q)return +q.amount||0}return finAed(parseFloat(finDigits(String(v||'')).replace(/,/g,''))||0,CU[eid])};
 const subPrice=o=>Math.round(o.amount*(o.cur==='USD'&&finSet().cur!=='USD'?3.6725:1)*100)/100;
 const subMine=()=>FIN.ob.filter(o=>o.active&&o.kind==='sub').map(o=>({ob:o.id,n:o.title,p:subPrice(o),a:+o.amount,c:o.cur==='USD'?'USD':''})).sort((a,b)=>a.n.localeCompare(b.n));
 const subSum=e=>{const M=subMine();return Math.round(e.L.reduce((a,x)=>{const m=M.find(y=>y.ob===x.ob);return a+(m?m.p:0)},0)*100)/100};
@@ -8859,6 +8859,38 @@ A.rv_own=d=>{const r=FIN.rev.find(x=>x.rid===d.id);if(!r)return;r.own=r.own?0:1;
  const L=FIN.rev.filter(r=>r.on&&r.own&&r.acc&&r.oacc),M=new Set();let n=0;for(const r of L){const inn=r.kind==='in',tx={id:finUid(),ts:kstTs(r.date),amount:r.amount,cur:finSet().cur,kind:'tr',cat:'تحويل بين حساباتي',ent:r.ent||'me',note:'تحويل بين حساباتي',src:r.src,meta:Object.assign({acc:inn?r.oacc:r.acc,to:inn?r.acc:r.oacc},r.mid?{mail:r.mid,bank:1}:{}),created:Date.now()};if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);n++;if(r.mid)M.add(r.mid);FIN.rev=FIN.rev.filter(x=>x!==r)}}
  M.forEach(id=>{if(!FIN.rev.some(x=>x.mid===id))fmUpd(id,{status:'saved'})});
  if(FIN.rev.some(r=>r.on))return _s.apply(this,arguments);if(n){render();toast('↔️ سُجّل '+(n===1?'التحويل':n+' تحويلات')+'، ولا يُحسب مصروفاً ولا دخلاً')}else if(!D.length)return _s.apply(this,arguments)}}
+/* ——— 3.37: الاشتراك والنوع من نص الرسالة، وقائمة اشتراكات مختصرة (طلب يحيى 1 يناير 2027) ———
+   إيصال Apple فيه «iCloud+ 2TB»، وكان التطبيق يعرض المبلغ ويسأل: أي اشتراك؟ والسعر وحده لا يكفي (iCloud+ وCanva بالسعر نفسه)، فالاسم أولاً ثم السعر.
+   sbmFind: اسم الجهة، ثم وصف الحركة، ثم أول الرسالة. ولا يُختار بالسعر وحده أبداً. */
+function sbmFind(amt,T){for(const t of T.filter(Boolean)){const P=subFind(t),E=P.filter(m=>Math.abs(m.p-amt)<=(m.c==='USD'?Math.max(1,m.p*.03):.06)),m=E.length===1?E[0]:!E.length&&P.length===1?P[0]:null;if(m)return [{n:m.n,ob:m.ob}];if(P.length)continue;
+  const K=new Set(subTok(t)),G=SUB_T.flatMap(x=>x[3]).filter(n=>{const k=subTok(n).filter(w=>!['apple','google','microsoft','amazon'].includes(w));return k.length&&k.every(w=>K.has(w))});if(G.length===1)return [{n:G[0]}]}return null}
+const sbmT=(it,text)=>[it.merchant,(it.merchant||'')+' '+(it.note||''),String(text||'').replace(/https?:\/\/\S+/g,' ').slice(0,700)];
+/* نوع المصروف من كلمات الرسالة: «فندق» و«تأمين» وما شابههما، بشرط أن يظهر نوع واحد */
+function sbmTy(cat,it){const t=' '+((it.merchant||'')+' '+(it.note||'')).replace(/[أإآ]/g,'ا')+' ',L=(FIN_TY[cat]||[]).filter(x=>new RegExp('[^\\u0621-\\u064A](?:و?ال|[وب]|بال|لل)?'+x.replace(/[أإآ]/g,'ا').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[^\\u0621-\\u064A]').test(t));return L.length===1?L:null}
+function sbmMeta(it,cat,text){const o={};if(it.kind==='in')return o;if(cat===SUB_CAT){const L=sbmFind(+it.amount,sbmT(it,text));if(L)o.subs=L}else{const t=sbmTy(cat,it);if(t)o.ty=t}return o}
+function sbmRow(r,it,text){if(!r||r.kind==='in'||r.own)return;const L=(r.cat===SUB_CAT||it.cat===SUB_CAT||r.cat==='أخرى')&&sbmFind(+it.amount,sbmT(it,r.cat===SUB_CAT||it.cat===SUB_CAT?text:''));if(L&&(L[0].ob||r.cat===SUB_CAT)){r.cat=SUB_CAT;r.sb={L,t:'',au:1};r.unk=false}else{const t=sbmTy(r.cat,it);if(t)r.ty=t}}
+/* خصم البنك لا يُربط باشتراك لأن المبلغ قريب منه فقط: رُبط «Noqodi» بمبلغ 40 باشتراك iCloud+ وسعره 39.99 */
+function sbmOk(y,o,v){if(!o||o.kind!=='sub')return true;const S=((y.meta&&y.meta.subs)||[]).filter(s=>s.ob);if(S.length)return S.some(s=>s.ob===o.id);const P=subFind(y.note);if(P.length)return P.some(m=>m.ob===o.id);
+ if(Math.abs(finTxA(y)-v)>.06||!(y.cat===SUB_CAT||/apple|itunes|google|microsoft|paypal|stripe/i.test(y.note||'')))return false;return subMine().filter(m=>Math.abs(m.p-v)<.06).length===1}
+/* ——— القائمة المختصرة: المختار وحده ظاهر، والبقية في قائمة منسدلة بمجموعاتها ——— */
+subBox=function(eid){const e=subGet(eid),amt=subAmt(eid),M=subMine(),sum=subSum(e),known=e.L.some(x=>x.ob),unk=e.L.some(x=>!x.ob),on=x=>e.L.some(y=>x.ob?y.ob===x.ob:!y.ob&&y.n===x.n),low=M.map(m=>m.n.toLowerCase()).join(' | '),G=e.L.length?null:subGuess(amt),pr=x=>{const m=M.find(y=>y.ob===x.ob);return m?m.p:0};
+ const op=(x,p)=>on(x)?'':`<option value="${x.ob?'ob:'+esc(x.ob):'n:'+esc(x.n)}" ${subFits(e,p,amt)?'':'disabled'}>${esc(x.n)}${p?' · '+p:''}</option>`;
+ return `<div class="who subbox" data-eid="${eid}"><div class="whoh"><small>🔁 الاشتراك ${e.au&&e.L.length?'<i>من نص الرسالة</i>':''}</small></div>
+ ${e.L.length?`<div class="chips subon">${e.L.map(x=>`<button type="button" class="chip on" data-act="sub_tg" data-eid="${eid}" data-n="${esc(x.n)}" data-ob="${x.ob||''}" aria-label="أزل ${esc(x.n)}">${esc(x.n)}${pr(x)?` <b><bdi dir="ltr">${pr(x)}</bdi></b>`:''} ✕</button>`).join('')}</div>`:''}
+ ${G?`<button type="button" class="btn g subg" data-act="sub_g" data-eid="${eid}">✓ المبلغ يطابق: ${G.map(x=>esc(x.n)).join(' + ')}</button>`:''}
+ <select class="f subsel" data-eid="${eid}" aria-label="اختر الاشتراك"><option value="">${e.L.length?'＋ أضف آخر':'اختر الاشتراك…'}</option>${M.length?`<optgroup label="اشتراكاتي المسجّلة">${M.map(m=>op(m,m.p)).join('')}</optgroup>`:''}${SUB_T.map(([k,i,t,L])=>`<optgroup label="${i} ${t}">${L.filter(n=>!low.includes(n.toLowerCase())).map(n=>op({n},0)).join('')}</optgroup>`).join('')}<option value="new">＋ اسم آخر…</option></select>
+ ${e.L.length&&amt&&known&&Math.abs(amt-sum)>.05?`<div class="subs ${sum>amt*1.01+.05?'bad':''}">المختار <b>${finFmt(sum)}</b> من <b>${finFmt(amt)}</b>${sum>amt*1.01+.05?' · أكثر من المبلغ':` · ${unk?'والباقي لما اخترته بلا سعر مسجّل':'بقي '+finFmt(Math.round((amt-sum)*100)/100)}`}</div>`:''}</div>`};
+document.addEventListener('change',ev=>{const s=ev.target;if(!s||!s.classList)return;
+ if(s.classList.contains('subsel')){const v=s.value,eid=s.dataset.eid;if(!v)return;subGet(eid).au=0;if(v==='new')A.sub_new({eid});else if(v.startsWith('ob:')){const m=subMine().find(x=>x.ob===v.slice(3));if(m)A.sub_tg({eid,n:m.n,ob:m.ob})}else A.sub_tg({eid,n:v.slice(2),ob:''});return}
+ /* المراجعة: تغيير البند يُظهر قائمة الاشتراك أو يخفيها */
+ if(s.classList.contains('frs')){const r=FIN.rev.find(x=>x.rid===s.dataset.id);if(!r)return;const o=r.cat;r.cat=s.value.replace(/^\S+\s/,'');if(o!==r.cat&&(o===SUB_CAT||r.cat===SUB_CAT)){if(r.cat===SUB_CAT&&!(r.sb&&r.sb.L.length)){const L=sbmFind(+r.amount,[r.note]);if(L)r.sb={L,t:'',au:1}}render()}}});
+{const _d=subDraw;subDraw=function(eid){_d(eid);const o=document.querySelector(`#app .subbox[data-eid="${eid}"]`);if(o){o.outerHTML=subBox(eid);finRevKeep()}}}
+/* بطاقة المراجعة: الاشتراك تحت حركته */
+{const _h=finRevHTML;finRevHTML=function(){let h=_h.apply(this,arguments);FIN.rev.forEach(r=>{if(r.kind==='in'||r.own||r.dis)return;const a=h.indexOf(`<select class="frs" data-id="${r.rid}"`);if(a<0)return;const b=h.indexOf('</select>',a)+9;
+ if(r.cat===SUB_CAT)h=h.slice(0,b)+subBox(r.rid)+h.slice(b);else if(r.ty&&r.ty.length)h=h.slice(0,b)+`<small class="sbty">النوع: ${r.ty.map(esc).join('، ')} · من نص الرسالة</small>`+h.slice(b)});return h}}
+/* «اجعلها حركة» من البريد: النموذج يصل ومعه الاشتراك أو النوع */
+{const _s=sheetFinAdd;sheetFinAdd=function(cat,kind,pre){const r=_s.apply(this,arguments),it=pre&&pre.it;if(!it||kind==='in')return r;const m=sbmMeta(it,cat,pre.txt);
+ if(m.subs){SUB_ST.fa={L:m.subs,t:'',au:1};subDraw('fa')}if(m.ty){TY_ST.fa=m.ty.slice();const b=document.querySelector('#sheet .tybox');if(b)b.outerHTML=tyBox('fa',cat)}return r}}
 /* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
 let LED=null,LEDLP=null;
 function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}
@@ -17197,3 +17229,32 @@ function sheetGmSetup(){openSheet(`<div class="hd"><h2>📨 تفعيل البح�
 Object.assign(A,{gm_on:()=>gmAuth().then(()=>{toast('✓ بريدك متصل للقراءة');gmPaint();if(ASTS.k==='fin')astPaint('fin')},e=>toast(e.message)),
  gm_off:()=>{GM.tok='';GM.exp=0;gmPaint();toast('فُصل البريد')},gm_setup:()=>sheetGmSetup(),
  gm_re:d=>{const C=astL('fin'),i=+d.i;let j=i;while(j>=0&&C[j].r!=='u')j--;const q=j>=0?C[j].t:'';gmAuth().then(()=>{gmPaint();if(q)astSend('fin',q)},e=>toast(e.message))}});
+/* ——— 3.37: أشكال ساعة الرئيسية (طلب يحيى 1 يناير 2027، واعتمد سبعة من ثمانية نماذج وحذف «الوقت بالكلمات») ———
+   الاختيار من الإعدادات ← المظهر، ومحفوظ في PREFS.clkF فيتبعه في كل أجهزته. الشكل الأول (d) هو الرقمية بإطار الثواني ورسمها في 01-home-views.
+   كل شكل دالة (d الوقت، w و h المقاس) تعيد رسماً، ويُعاد كل ثانية على الرئيسية وحدها. والمقاس واحد للأشكال كلها فلا تتحرك البطاقة. */
+const CKF=[['d','الرقمية'],['k','الكلاسيكية'],['a','عقارب بسيطة'],['r','الحلقات الثلاث'],['s','مسار الشمس'],['f','البطاقات المقلوبة'],['t','الرقمان المتراكبان']];
+const ckfOn=()=>{const k=(PREFS&&PREFS.clkF)||'d';return CKF.some(x=>x[0]===k)?k:'d'};
+const CKW=149,CKH=88,ckHM=d=>[String(d.getHours()%12||12).padStart(2,'0'),String(d.getMinutes()).padStart(2,'0')];
+const ckP=(c,r,a)=>{a=(a-90)*Math.PI/180;return [(c+r*Math.cos(a)).toFixed(1),(c+r*Math.sin(a)).toFixed(1)]};
+const ckL=(c,r0,r1,a,w,k)=>{const p=ckP(c,r0,a),q=ckP(c,r1,a);return `<line ${k[0]==='#'?`stroke="${k}" stroke-linecap="round"`:`class="${k}"`} x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke-width="${w}"/>`};
+const ckCity=()=>{const z=tzInfo();return `<div class="cks"><b>${z.flag}${isAway()?' ✈️':''}</b><b class="ckc">${esc(z.name)}</b><span>${clkS()}</span></div>`};
+function ckSun(d){const L=prLoc(),m=prMethodKey(L),T=n=>prTimes(+d+n*DAY,L.lat,L.lng,m),t=T(0),n=+d;if(n<t.sunrise)return [T(-1).maghrib,t.sunrise,0];if(n>=t.maghrib)return [t.maghrib,T(1).sunrise,0];return [t.sunrise,t.maghrib,1]}
+const ckT=ms=>{const d=new Date(ms);return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};
+const CKD={
+ k:d=>{const D=74,c=37,h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),N=(a,t)=>{const p=ckP(c,25.5,a);return `<text x="${p[0]}" y="${(+p[1]+3.6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" style="fill:#2B2A33">${t}</text>`};
+  return `<svg width="${D}" height="${D}" viewBox="0 0 ${D} ${D}"><circle cx="${c}" cy="${c}" r="${c}" fill="#C9A35B"/><circle cx="${c}" cy="${c}" r="${c-2.5}" fill="#FDFBF4"/>${[...Array(60)].map((_,i)=>i%5?ckL(c,32,33,i*6,.6,'#9A968C'):i%15?ckL(c,29.5,33,i*6,1.4,'#2B2A33'):'').join('')}${N(0,12)}${N(90,3)}${N(180,6)}${N(270,9)}${ckL(c,-4,15.5,(h%12)*30+m/2,3.2,'#2B2A33')}${ckL(c,-4,23.5,m*6+s/10,2.2,'#2B2A33')}${ckL(c,-8,26.5,s*6,1,'#C8102E')}<circle cx="${c}" cy="${c}" r="2.6" fill="#C8102E"/></svg>${ckCity()}`},
+ a:d=>{const D=74,c=37,h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+  return `<svg width="${D}" height="${D}" viewBox="0 0 ${D} ${D}"><circle class="ln" cx="${c}" cy="${c}" r="${c-1}" stroke-width="1.5" opacity=".45"/>${[...Array(12)].map((_,i)=>ckL(c,i%3?31:28,33,i*30,i%3?1:2,'ln')).join('')}${ckL(c,0,17.5,(h%12)*30+m/2,3.6,'ln')}${ckL(c,0,26,m*6+s/10,2.4,'ln')}${ckL(c,-7,29,s*6,1.3,'c2')}<circle class="f2" cx="${c}" cy="${c}" r="2.8"/></svg>${ckCity()}`},
+ r:d=>{const D=74,c=37,[hh,mm]=ckHM(d),R=(r,f,k)=>`<circle class="ln" cx="${c}" cy="${c}" r="${r}" stroke-width="4" opacity=".16"/>${f>0?`<circle class="${k}" cx="${c}" cy="${c}" r="${r}" stroke-width="4" pathLength="100" stroke-dasharray="${(f*100).toFixed(1)} 200" transform="rotate(-90 ${c} ${c})"/>`:''}`;
+  return `<svg width="${D}" height="${D}" viewBox="0 0 ${D} ${D}">${R(34,d.getSeconds()/60,'c2')}${R(27,d.getMinutes()/60,'c1')}${R(20,((d.getHours()%12)+d.getMinutes()/60)/12,'ln')}<text x="${c}" y="${c+4}" text-anchor="middle" font-size="11.5" font-weight="700">${hh}:${mm}</text></svg>${ckCity()}`},
+ s:d=>{const [x0,x1,day]=ckSun(d),f=Math.max(0,Math.min(1,(d-x0)/(x1-x0))),w=CKW-22,cx=w/2,rx=w/2-8,ry=42,by=48,an=Math.PI*f,x=(cx+rx*Math.cos(an)).toFixed(1),y=(by-ry*Math.sin(an)).toFixed(1),[hh,mm]=ckHM(d),arc=`M${cx+rx} ${by}A${rx} ${ry} 0 0 0 ${cx-rx} ${by}`,done=`M${cx+rx} ${by}A${rx} ${ry} 0 0 0 ${x} ${y}`;
+  return `<svg width="${w}" height="54" viewBox="0 -4 ${w} 54"><path class="ln" d="${arc}" stroke-width="2" opacity=".28" stroke-dasharray="2 5"/>${f>.01?`<path class="c1" d="${done}" stroke-width="2.6"/>`:''}<line class="ln" x1="0" x2="${w}" y1="${by}" y2="${by}" stroke-width="1" opacity=".3"/>${day?`<circle cx="${x}" cy="${y}" r="10" fill="#FFC53D" opacity=".28"/><circle cx="${x}" cy="${y}" r="6.5" fill="#FFC53D"/>`:`<circle cx="${x}" cy="${y}" r="6.5" fill="#E8ECF8" stroke="#8A93B8" stroke-width="1"/><circle cx="${(+x+2).toFixed(1)}" cy="${(+y-1.5).toFixed(1)}" r="1.5" fill="#AEB6D2"/><circle cx="${(+x-2).toFixed(1)}" cy="${(+y+2).toFixed(1)}" r="1.1" fill="#AEB6D2"/>`}<text x="${cx}" y="${by-7}" text-anchor="middle" font-size="24" font-weight="700">${hh}:${mm}</text></svg><div class="ckl"><span>${day?'الشروق':'الغروب'} <b>${ckT(x0)}</b></span><span>${day?'الغروب':'الشروق'} <b>${ckT(x1)}</b></span></div>`},
+ f:d=>{const [hh,mm]=ckHM(d),z=tzInfo();return `<div><div class="ckf"><span>${hh}</span><span>${mm}</span></div><div class="ckd">${z.flag} ${esc(z.name)} · ${clkS()}${isAway()?' ✈️':''}</div></div>`},
+ t:d=>{const [hh,mm]=ckHM(d),H=62,y=H-2-(H-4)*d.getSeconds()/60;return `<div class="ckn2"><b>${hh}</b><i>${mm}</i></div><svg width="4" height="${H}" viewBox="0 0 4 ${H}"><line class="ln" x1="2" x2="2" y1="2" y2="${H-2}" stroke-width="3.5" opacity=".18"/><line class="c2" x1="2" x2="2" y1="${H-2}" y2="${y.toFixed(1)}" stroke-width="3.5"/></svg>${ckCity()}`}};
+function ckHTML(k,d){if(k==='d'){const [hh,mm]=ckHM(d);return `<div class="ckd0"><b>${hh}:${mm}</b><div class="ckd">${tzInfo().flag} ${esc(tzInfo().name)} · ${clkS()}</div></div>`}return CKD[k](d)}
+/* في الرئيسية: يعيد فارغاً للشكل الأول فيبقى رسمه الأصلي */
+function clkFace(){const k=ckfOn();if(k==='d')return '';const d=new Date();return `<div class="cglass ckg"><div id="clkf" class="ckx f-${k}" role="img" aria-label="الساعة ${ckHM(d).join(':')} ${clkS()}">${ckHTML(k,d)}</div><span id="clkz" data-tz="${esc(devTz())}" hidden></span></div>`}
+let CK_L='';setInterval(()=>{const e=document.getElementById('clkf');if(!e||document.hidden)return;const k=ckfOn();if(k==='d'){return}const d=new Date(),h=ckHTML(k,d);if(h!==CK_L||!e.firstChild){CK_L=h;e.innerHTML=h;e.setAttribute('aria-label','الساعة '+ckHM(d).join(':')+' '+clkS())}},1000);
+/* الإعدادات ← المظهر */
+const ckCard=()=>{const on=ckfOn(),d=new Date();return `<div class="card" id="ck_card"><b>🕒 ساعة الرئيسية</b><small class="muted" style="display:block;margin:4px 0 10px">اختر شكلها. يتبعك اختيارك في كل أجهزتك.</small><div class="hero ckpg">${CKF.map(([k,n])=>`<button type="button" class="ckpb ${k===on?'on':''}" data-act="ck_set" data-k="${k}" aria-pressed="${k===on}"><span class="cglass ckg"><span class="ckx f-${k}">${ckHTML(k,d)}</span></span><small>${k===on?'✓ ':''}${n}</small></button>`).join('')}</div></div>`};
+A.ck_set=d=>{if(!CKF.some(x=>x[0]===d.k))return;PREFS.clkF=d.k;CK_L='';prefsSave();S.pendR=true;const c=document.getElementById('ck_card');if(c){const t=document.createElement('div');t.innerHTML=ckCard();c.replaceWith(t.firstChild)}toast('✓ ساعة الرئيسية: '+CKF.find(x=>x[0]===d.k)[1])};

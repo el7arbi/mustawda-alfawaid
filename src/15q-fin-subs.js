@@ -14,8 +14,8 @@ const SUB_T=[['ai','🤖','ذكاء اصطناعي',['ChatGPT','Claude','Gemini'
  ['gm','🎮','ألعاب',['PlayStation Plus','Xbox Game Pass','Apple Arcade']]];
 const SUB_ST={};/* fa: إضافة مصروف واحد، tx: تعديل حركة */
 const subNew=()=>({L:[],t:''});
-const subGet=eid=>{if(eid==='fa'||eid==='tx')return SUB_ST[eid]=SUB_ST[eid]||subNew();const r=FBX.rows.find(x=>x.id===eid);return r?(r.sb=r.sb||subNew()):subNew()};
-const subAmt=eid=>{const v=eid==='fa'?($('#fa_a')||{}).value:eid==='tx'?($('#tx_a')||{}).value:(FBX.rows.find(x=>x.id===eid)||{}).amount;const r=eid!=='fa'&&eid!=='tx'&&FBX.rows.find(x=>x.id===eid);if(r)return r.av==='sub'?0:rAed(r);return finAed(parseFloat(finDigits(String(v||'')).replace(/,/g,''))||0,CU[eid])};
+const subGet=eid=>{if(eid==='fa'||eid==='tx')return SUB_ST[eid]=SUB_ST[eid]||subNew();const r=FBX.rows.find(x=>x.id===eid)||FIN.rev.find(x=>x.rid===eid);return r?(r.sb=r.sb||subNew()):subNew()};
+const subAmt=eid=>{const v=eid==='fa'?($('#fa_a')||{}).value:eid==='tx'?($('#tx_a')||{}).value:(FBX.rows.find(x=>x.id===eid)||{}).amount;const r=eid!=='fa'&&eid!=='tx'&&FBX.rows.find(x=>x.id===eid);if(r)return r.av==='sub'?0:rAed(r);{const q=FIN.rev.find(x=>x.rid===eid);if(q)return +q.amount||0}return finAed(parseFloat(finDigits(String(v||'')).replace(/,/g,''))||0,CU[eid])};
 const subPrice=o=>Math.round(o.amount*(o.cur==='USD'&&finSet().cur!=='USD'?3.6725:1)*100)/100;
 const subMine=()=>FIN.ob.filter(o=>o.active&&o.kind==='sub').map(o=>({ob:o.id,n:o.title,p:subPrice(o),a:+o.amount,c:o.cur==='USD'?'USD':''})).sort((a,b)=>a.n.localeCompare(b.n));
 const subSum=e=>{const M=subMine();return Math.round(e.L.reduce((a,x)=>{const m=M.find(y=>y.ob===x.ob);return a+(m?m.p:0)},0)*100)/100};

@@ -12,8 +12,8 @@ async function fmHandle(row){const items=(row.items||[]).filter(it=>+it.amount>0
  for(const it of items){const m=fmTxMatch(it);
   if(m){m.meta={...(m.meta||{}),mail:row.id,bank:1};await finPut('fin_tx',m);dp++;continue}
   const nm=it.merchant||it.note||'',kc=it.kind==='out'?fmKnown(nm):'',ac=finAccMatch(it.card4);
-  if(kc&&ac&&!it.unclear&&!it.own){const tx={id:finUid(),ts:new Date(it.date+'T12:00').getTime(),amount:+it.amount,cur:F.cur,kind:it.kind,cat:kc,ent:ac.ent||'me',note:nm,src:'mail',meta:{acc:ac.id,card4:it.card4,mail:row.id},created:Date.now()};if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);txIds.push(tx.id);sv++;continue}}
-  const n0=FIN.rev.length;finRevAdd([it],'mail');for(let i=n0;i<FIN.rev.length;i++){FIN.rev[i].mid=row.id;if(FIN.rev[i].dup){FIN.rev[i].dup=false;FIN.rev[i].on=true}}rv++}
+  if(kc&&ac&&!it.unclear&&!it.own){const tx={id:finUid(),ts:new Date(it.date+'T12:00').getTime(),amount:+it.amount,cur:F.cur,kind:it.kind,cat:kc,ent:ac.ent||'me',note:nm,src:'mail',meta:{acc:ac.id,card4:it.card4,mail:row.id,...sbmMeta(it,kc,row.text)},created:Date.now()};if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);txIds.push(tx.id);sv++;continue}}
+  const n0=FIN.rev.length;finRevAdd([it],'mail');for(let i=n0;i<FIN.rev.length;i++){FIN.rev[i].mid=row.id;sbmRow(FIN.rev[i],it,row.text);if(FIN.rev[i].dup){FIN.rev[i].dup=false;FIN.rev[i].on=true}}rv++}
  finRevKeep();await fmUpd(row.id,{status:rv?'review':sv?'saved':'dup',tx:txIds.length?txIds:null,note:[sv?'حُفظت '+sv:'',dp?'مطابقة '+dp:'',rv?'للمراجعة '+rv:''].filter(Boolean).join(' · ')});return {sv,dp,rv}}
 /* يحل محل القراءة القديمة من fin_inbox */
 finBillPull=async function(){};
@@ -56,7 +56,7 @@ Object.assign(A,{
  fm_back:()=>sheetFinMail(),
  fm_ig:async d=>{await fmUpd(+d.id,{status:'ignored'});sheetFinMail()},
  fm_re:async d=>{await fmUpd(+d.id,{status:'new',items:null,note:null});FM.loadedAt=0;closeSheet();toast('تُقرأ الآن…');await finInboxPull();sheetFinMail()},
- fm_mk:d=>{const r=FM.rows.find(x=>x.id===+d.id),it=r&&(r.items||[]).find(x=>+x.amount>0);FM_PEND=+d.id;sheetFinAdd(it&&it.kind!=='in'?(fmKnown(it.merchant||'')||it.cat||'أخرى'):it?'دخل إضافي':'أخرى',it&&it.kind==='in'?'in':'out',it?{amount:it.amount,note:it.merchant||it.note||'',date:it.date}:{})}});
+ fm_mk:d=>{const r=FM.rows.find(x=>x.id===+d.id),it=r&&(r.items||[]).find(x=>+x.amount>0);FM_PEND=+d.id;sheetFinAdd(it&&it.kind!=='in'?(fmKnown(it.merchant||'')||it.cat||'أخرى'):it?'دخل إضافي':'أخرى',it&&it.kind==='in'?'in':'out',it?{amount:it.amount,note:it.merchant||it.note||'',date:it.date,it,txt:r.text}:{})}});
 {const _f=A.fa_save;A.fa_save=async function(){const id=FM_PEND;FM_PEND=0;const n=FIN.tx.length,r=await _f.apply(this,arguments);if(id&&FIN.tx.length>n)fmUpd(id,{status:'saved',tx:[FIN.tx[0].id]});return r}}
 {const _c=closeSheet;closeSheet=function(){FM_PEND=0;return _c.apply(this,arguments)}}
 /* المداخل: بطاقة الربط الآلي، وبطاقة المراجعة */
