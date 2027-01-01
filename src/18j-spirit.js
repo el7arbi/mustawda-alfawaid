@@ -63,6 +63,10 @@ const isFri=t=>new Date(t||Date.now()).getDay()===5;
 function friLog(){const L=grLog();L.fr=L.fr||{};return L.fr}
 function friSync(){const F=friLog(),G=grSt(),k=G.sp.find(x=>x.id==='kahf');if(k&&k.on){const L=grLog();if(F.khf)L.s.kahf=1;else if(L.s.kahf&&F._k)delete L.s.kahf}}
 function friDone(){const F=(grSt().log[grD()]||{}).fr||{},L=grLogR(grD());return FRI.filter(([k])=>F[k]||(k==='khf'&&L.s.kahf)).length}
+/* 3.37 (طلب يحيى): أول صفحة الروحانية كل جمعة، وتختفي بغروب شمسها (وقت المغرب في مكانه). والتسجيل بعده من «قُرباتي» */
+function friSun(){try{const L=prLoc();return prTimes(Date.now(),L.lat,L.lng,prMethodKey(L)).maghrib}catch(e){const d=new Date();d.setHours(18,0,0,0);return +d}}
+const friTop=()=>new Date().getDay()===5&&Date.now()<friSun()?friCard():'';
+setInterval(()=>{if(S.tab==='spr'&&!S.spSec&&document.visibilityState==='visible'&&!document.documentElement.classList.contains('shon')&&!!document.querySelector('#app .frcard')!==!!friTop())render()},60000);
 function friCard(){if(!isFri())return '';const n=friDone();return `<button class="card grcta frcard" data-act="fri_open"><b>🕌 أعمال يوم الجمعة · ${n} من ${FRI.length}</b><small>${n>=FRI.length?'أتممتها كلها، تقبّل الله':'الغسل والطيب والتبكير والإنصات والكهف والصلاة على النبي ﷺ وساعة الإجابة'}</small><i class="grtb"><i style="width:${Math.round(n*100/FRI.length)}%"></i></i></button>`}
 function sheetFri(){const F=(grSt().log[grD()]||{}).fr||{},L=grLogR(grD()),n=friDone();
  openSheet(`<div class="hd"><h2>🕌 أعمال يوم الجمعة</h2><button class="ib" data-act="close">${ic('x')}</button></div><small class="muted">${isFri()?'اليوم الجمعة · أنجزت '+n+' من '+FRI.length:'تظهر هذه القائمة كل جمعة، ويُحفظ ما أنجزته في يومه.'}</small>

@@ -1301,8 +1301,13 @@ function render(){if(S.tab!=='home')HED=false;if(S.tab!=='lib')S.favV=false;if(L
 /* تثبيت الصفحة خلف النافذة (v2.95): html.shon يمنع التمرير دون إزاحة body، فالإزاحة كانت ترفع الشريط السفلي إلى وسط الشاشة في الآيفون */
 let SHLOCK=null;function bgLock(){if(SHLOCK===null)SHLOCK=window.scrollY||0}
 function bgUnlock(){if(SHLOCK===null)return;const y=SHLOCK;SHLOCK=null;if(Math.abs((window.scrollY||0)-y)>1)window.scrollTo(0,y);setTimeout(()=>{if(typeof vpFix==='function'&&!document.documentElement.classList.contains('shon'))vpFix()},330)}
-function openSheet(html){document.documentElement.classList.add('shon');bgLock();$('#sheet').innerHTML='<div class="grab"></div>'+html;{const x=$('#sheet .hd [data-act=close]');if(x&&!x.previousElementSibling?.classList?.contains('hb')){const b=document.createElement('button');b.className='ib hb';b.dataset.act='go_home';b.setAttribute('aria-label','الرئيسية');b.title='الرئيسية';b.innerHTML=ic('home');x.parentNode.insertBefore(b,x);const w=document.createElement('span');w.className='hdb';x.parentNode.insertBefore(w,b);w.appendChild(b);w.appendChild(x)}}$('#ov').classList.add('on');requestAnimationFrame(()=>$('#sheet').classList.add('on'))}
-function closeSheet(){document.documentElement.classList.remove('shon');bgUnlock();if(S.pendR){S.pendR=false;setTimeout(()=>{if(!$('#sheet').classList.contains('on'))render()},350)}if(capNew.length&&sb){sb.storage.from('media').remove(capNew);capMedia=capMedia.filter(m=>!capNew.includes(m.p));capNew=[]}$('#sheet').classList.remove('on');$('#ov').classList.remove('on')}
+function openSheet(html){clearTimeout(SHCL);document.documentElement.classList.remove('shcl');document.documentElement.classList.add('shon');bgLock();$('#sheet').innerHTML='<div class="grab"></div>'+html;{const x=$('#sheet .hd [data-act=close]');if(x&&!x.previousElementSibling?.classList?.contains('hb')){const b=document.createElement('button');b.className='ib hb';b.dataset.act='go_home';b.setAttribute('aria-label','الرئيسية');b.title='الرئيسية';b.innerHTML=ic('home');x.parentNode.insertBefore(b,x);const w=document.createElement('span');w.className='hdb';x.parentNode.insertBefore(w,b);w.appendChild(b);w.appendChild(x)}}$('#ov').classList.add('on');requestAnimationFrame(()=>$('#sheet').classList.add('on'))}
+/* 3.37: الشريط السفلي يُحذف من الصفحة حتى تنتهي حركة النافذة ثم يُبنى من جديد في مكانه (لقطة يحيى 1 يناير: ظهر في وسط الشاشة والنافذة تنغلق).
+   وعلى الآيفون المثبَّت لا يُبدَّل overflow للصفحة، فهو ما يزيح العناصر الثابتة، ويُمنع تمرير الخلفية باللمس بدلاً منه */
+let SHCL=0;
+function shScr(t){for(let e=t;e&&e.nodeType===1;e=e.parentElement){if(e.matches('input[type=range],canvas,video,audio,iframe'))return true;const s=getComputedStyle(e);if((/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+1)||(/(auto|scroll)/.test(s.overflowX)&&e.scrollWidth>e.clientWidth+1))return true;if(e.id==='sheet')return false}return false}
+document.addEventListener('touchmove',e=>{const H=document.documentElement.classList;if(!H.contains('iosa')||!H.contains('shon')||e.touches.length>1||!e.cancelable)return;const t=e.target&&e.target.closest?e.target:null;if(!t)return;if(t.id==='ov'||(t.closest('#sheet')&&!shScr(t)))e.preventDefault()},{passive:false});
+function closeSheet(){if($('#sheet').classList.contains('on')){clearTimeout(SHCL);document.documentElement.classList.add('shcl');SHCL=setTimeout(()=>document.documentElement.classList.remove('shcl'),360)}document.documentElement.classList.remove('shon');bgUnlock();if(S.pendR){S.pendR=false;setTimeout(()=>{if(!$('#sheet').classList.contains('on'))render()},350)}if(capNew.length&&sb){sb.storage.from('media').remove(capNew);capMedia=capMedia.filter(m=>!capNew.includes(m.p));capNew=[]}$('#sheet').classList.remove('on');$('#ov').classList.remove('on')}
 $('#ov').onclick=()=>closeSheet();
 /* ---------- المحرّر المنسّق (v1.88): تنسيق تلقائي + شريط أدوات، ويُحفظ نصاً نظيفاً ---------- */
 const MD_C={red:'#DC2626',blue:'#2563EB',green:'#16A34A',orange:'#EA580C',purple:'#7C3AED',gold:'#B8860B'};
@@ -2697,8 +2702,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.36';
+const APP_VER='3.37';
 const CHLOG=[
+['3.37','1 يناير 2027','الشريط السفلي يبقى في مكانه، والتنبيه يفتح موضعه الصحيح',['الشريط السفلي لا يظهر إلا بعد أن تُغلق النافذة تماماً، فلا يرتفع إلى وسط الشاشة في الآيفون.','تنبيه «حلقة جديدة» يفتح البرنامج نفسه، ولا يذكر الصفحة التي كنت فيها حين وصل.','بطاقة «أعمال يوم الجمعة» أول صفحة الروحانية كل جمعة، وتختفي بغروب الشمس.']],
 ['3.36','1 يناير 2027','الأكاديمية تعرض الدرس التالي بعد إنهاء درسك',['بعد أن تنهي درساً، ولو قبل موعده، تعرض بطاقة «درس اليوم» الدرس الذي يليه، ومعها «اختر درساً آخر» من أي تخصص.','إطار الساعة في الرئيسية صار عدّاد الثواني: يبدأ من منتصف الأعلى ويكتمل مع نهاية كل دقيقة، بألوان كل تصميم.']],
 ['3.35','31 ديسمبر 2026','صفحة الفائدة أقصر، ولكل فائدة شكل يناسبها',['صفحة تحرير الفائدة أقصر: «الشكل» و«تفاصيل إضافية» مطويان، ويظهر في العنوان ما كُتب فيهما.','الشكل صار رموزاً مع مثال لكل شكل: مخطط، وجدول، وصورة، وقصة، وتمرين، وورقة عمل تُطبع، واقتباس. ويظهر شكلها في البطاقة.','«شكّلها بالذكاء» يرتّب ما في فائدتك بالشكل الذي اخترته بعد ضغطتك، ويعرض النتيجة قبل اعتمادها.','«أدرج من مصدر»: ابحث عن آية أو حديث أو نص من التراث، ويوضع في فائدتك بتوثيقه.','في مواسم الخيرات: بدل الرقم وحده صار «باقي 39 يوماً»، و«غداً» و«اليوم»، و«الآن» للموسم الجاري.']],
 ['3.34','31 ديسمبر 2026','أرسل ملف PDF من واتساب إلى معين مباشرة',['طريقتان من زر المشاركة دون تطبيق «الملفات»: تطبيق Google Drive بلا إعداد، واختصار «PDF إلى معين».','كل صفحة تطلب ملف PDF تعرض ما وصل من هاتفك، وملفات درايف مع البحث: كشف الحساب، والشهادات، وملفات المساق والرسالة، ومواد البرامج، والكتب.','الخطوات في الإعدادات ← الربط بالخدمات، وفي أدوات PDF، وعند إضافة كتاب.']],
@@ -11054,6 +11060,10 @@ const isFri=t=>new Date(t||Date.now()).getDay()===5;
 function friLog(){const L=grLog();L.fr=L.fr||{};return L.fr}
 function friSync(){const F=friLog(),G=grSt(),k=G.sp.find(x=>x.id==='kahf');if(k&&k.on){const L=grLog();if(F.khf)L.s.kahf=1;else if(L.s.kahf&&F._k)delete L.s.kahf}}
 function friDone(){const F=(grSt().log[grD()]||{}).fr||{},L=grLogR(grD());return FRI.filter(([k])=>F[k]||(k==='khf'&&L.s.kahf)).length}
+/* 3.37 (طلب يحيى): أول صفحة الروحانية كل جمعة، وتختفي بغروب شمسها (وقت المغرب في مكانه). والتسجيل بعده من «قُرباتي» */
+function friSun(){try{const L=prLoc();return prTimes(Date.now(),L.lat,L.lng,prMethodKey(L)).maghrib}catch(e){const d=new Date();d.setHours(18,0,0,0);return +d}}
+const friTop=()=>new Date().getDay()===5&&Date.now()<friSun()?friCard():'';
+setInterval(()=>{if(S.tab==='spr'&&!S.spSec&&document.visibilityState==='visible'&&!document.documentElement.classList.contains('shon')&&!!document.querySelector('#app .frcard')!==!!friTop())render()},60000);
 function friCard(){if(!isFri())return '';const n=friDone();return `<button class="card grcta frcard" data-act="fri_open"><b>🕌 أعمال يوم الجمعة · ${n} من ${FRI.length}</b><small>${n>=FRI.length?'أتممتها كلها، تقبّل الله':'الغسل والطيب والتبكير والإنصات والكهف والصلاة على النبي ﷺ وساعة الإجابة'}</small><i class="grtb"><i style="width:${Math.round(n*100/FRI.length)}%"></i></i></button>`}
 function sheetFri(){const F=(grSt().log[grD()]||{}).fr||{},L=grLogR(grD()),n=friDone();
  openSheet(`<div class="hd"><h2>🕌 أعمال يوم الجمعة</h2><button class="ib" data-act="close">${ic('x')}</button></div><small class="muted">${isFri()?'اليوم الجمعة · أنجزت '+n+' من '+FRI.length:'تظهر هذه القائمة كل جمعة، ويُحفظ ما أنجزته في يومه.'}</small>
@@ -14084,8 +14094,8 @@ function sprTile(k){const now=Date.now(),L=grLogR(grD());try{
  if(k==='mws'){const s=msState(),a=s.act[0],u=s.up[0];return a?[a.s.sh||a.s.n,a.len>1?`اليوم ${msDayIdx(a)} من ${a.len}`:'اليوم',100]:u?[msDaysTxt(u.days),u.s.sh||u.s.n,Math.max(4,(60-u.days)*100/60)]:['—','',0]}
  const O=grSpOn(now),n=O.filter(x=>grSpDone(x,L)).length;return [O.length?n+' / '+O.length:'—','قُرباتك اليوم',O.length?n*100/O.length:0]}catch(e){return ['—','',0]}}
 function sprDash(){const now=Date.now();
- return `<div class="sec sprs"><span>💠 الروحانية</span><small>${esc(grHijAr(now))}</small></div>${prayerCard()}${qbCard()}<div class="grtiles sprt">${SPR.filter(x=>x[0]!=='qrb').map(([k,e,n])=>{const t=sprTile(k);return `<button class="grtile" data-act="spr_sec" data-p="${k}"><span class="grti">${e}</span><small>${n}</small><b>${esc(String(t[0]))}</b><em>${esc(t[1])}</em><i class="grtb"><i style="width:${Math.round(Math.max(0,Math.min(100,t[2])))}%"></i></i></button>`}).join('')}<!--yd--></div>
- ${mmTipCard()}${friCard()}${wirdCard()}`}
+ return `<div class="sec sprs"><span>💠 الروحانية</span><small>${esc(grHijAr(now))}</small></div>${friTop()}${prayerCard()}${qbCard()}<div class="grtiles sprt">${SPR.filter(x=>x[0]!=='qrb').map(([k,e,n])=>{const t=sprTile(k);return `<button class="grtile" data-act="spr_sec" data-p="${k}"><span class="grti">${e}</span><small>${n}</small><b>${esc(String(t[0]))}</b><em>${esc(t[1])}</em><i class="grtb"><i style="width:${Math.round(Math.max(0,Math.min(100,t[2])))}%"></i></i></button>`}).join('')}<!--yd--></div>
+ ${mmTipCard()}${wirdCard()}`}
 function vSpr(){grSt();msState();return ({adh:sprAdh,qrn:sprQrn,qlb:sprQlb,mws:sprMws,qrb:sprQrb}[S.spSec]||sprDash)()}
 /* ——— الربط: القائمة، والصفحات، والمسارات القديمة ——— */
 PAGES.spr=['spirit','الروحانية'];MENU_IC['الروحانية']='💠';
@@ -17126,3 +17136,15 @@ Object.assign(A,{
  fsh_undo:()=>{const ta=$('#c_text');if(!ta||FSHE.u==null)return;if(ta.value.trim()!==String(FSHE.now||'').trim()&&!confirm('عدّلت النص بعدها. أأعيد نصك السابق كما كان؟'))return;ta.value=FSHE.u;ta.dispatchEvent(new Event('input'));FSHE.u=null;const e=$('#fsh_rv');if(e)e.innerHTML='<div class="fshu">✓ عاد نصك كما كان</div>'},
  edm_tp:d=>{const e=$('#c_topic');if(!e)return;e.value=e.value.trim()===d.v?'':d.v;dirty.add('c_topic');e.dispatchEvent(new Event('change',{bubbles:true}));edmSum();edmTps()},
  fsh_print:d=>{const i=S.items.find(x=>x.id===d.id);if(!i)return;$('#printArea').innerHTML=`<h2>${esc(i.title||'ورقة عمل')}</h2>${fshView(mdView(bodyNoTitle(i),''),i.form,{})}`;setTimeout(()=>window.print(),150)}});
+/* ——— 3.37: وجهة التنبيه (لقطة يحيى 1 يناير 2027) ———
+   ما يعمل في الخلفية كان يُسجَّل بالصفحة المفتوحة لحظة وصوله: «حلقة جديدة في …» تفتح المالية.
+   NTD: [نمط الرسالة، دالة تعيد {l: الاسم المعروض، f: الفتح} أو null]. وأي رسالة جديدة تأتي من الخلفية تُضاف إليها. */
+const NTD=[[/^🆕.*حلق[ةتا].* في «([^»]+)»/,m=>{const k=lpTnorm(m[1]),p=lpProgs().find(x=>x.title===m[1])||lpProgs().find(x=>lpTnorm(x.title)===k);return p?{l:p.title,f:()=>{S.tab='learn';S.lnSec='lp';A.lp_open({id:p.id})}}:{l:'برامجي التعليمية',f:()=>{S.tab='learn';S.lnSec='lp';S.lpId='';render();window.scrollTo(0,0)}}}]];
+function ntDest(x){for(const [r,g] of NTD){const m=String(x&&x.m||'').match(r);if(m)try{const d=g(m);if(d)return d}catch(e){}}return null}
+/* المكان بأسماء الصفحات لا بمفاتيحها، وبلا ذكر صفحة لا صلة لها بالتنبيه */
+const ntPl=w=>{const P=String(w||'').split(' › ');if(P[1]&&/^[a-z_]+$/i.test(P[1])){const n={};try{FIN_MAP.forEach(([v,,t])=>n['الإدارة المالية|'+v]=t)}catch(e){}try{LN_SECS.forEach(s=>n['التعلّم الذاتي|'+s[0]]=s[2])}catch(e){}try{ST_SECS.forEach(s=>n['الاستوديو|'+s[0]]=s[2])}catch(e){}const t=n[P[0]+'|'+P[1]];if(t)P[1]=t;else P.splice(1,1)}return P.join(' › ')};
+{const f=sheetNtOne;sheetNtOne=function(id){const r=f.apply(this,arguments),x=ntGet().find(y=>y.id===id),d=x&&ntDest(x);if(!x)return r;
+ const s=document.querySelector('#sheet .ntone>small.muted');if(s)s.textContent=ntAgo(x.t)+(d?'':x.w?' · '+ntPl(x.w):'');
+ if(d){const b=document.querySelector('#sheet [data-act=nt_goto]');if(b){const t=b.lastElementChild;t.innerHTML='اذهب إلى مكانه<small>'+esc(d.l)+'</small>'}}return r}}
+{const f=sheetNt;sheetNt=function(){const r=f.apply(this,arguments),L=ntGet();document.querySelectorAll('#sheet .ntr .ntt').forEach(e=>{const x=L.find(y=>y.id===e.dataset.id);if(!x)return;[...e.children].forEach(c=>{if(c.tagName==='SMALL'&&!c.classList.contains('ntmore'))c.textContent=ntAgo(x.t)+(ntDest(x)?'':x.w?' · '+ntPl(x.w):'')})});return r}}
+{const f=A.nt_goto;A.nt_goto=function(d){const x=ntGet().find(y=>y.id===d.id),g=x&&ntDest(x);if(!g)return f.apply(this,arguments);ntSet(ntGet().map(y=>y.id===x.id?Object.assign(y,{r:1}):y));ntBadge();closeSheet();g.f()}}
