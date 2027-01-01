@@ -79,7 +79,7 @@ async function astSend(k,q,rq0){q=String(q||'').trim();if(!q||ASTS.busy[k])retur
  /* ضيق شديد في الكلام: وضع العناية القائم في الكوتش، من أي مساعد */
  if(GC_RISK.test(q)){const G=gsG();G.coach={kind:'build',gid:'',msgs:[{r:'u',t:q}],stage:'G',done:false,care:true,at:Date.now()};ASTS.draft[k]='';grSave();gcAsk(false);return}
  const C=astL(k),hist=C.slice(-8).map(m=>({r:m.r,t:m.t}));C.push({r:'u',t:q});const rq=rq0||astRAdd(k,q),bySnd=!!(rq&&rq.by==='snd');ASTS.draft[k]='';ASTS.busy[k]=1;astPaint(k);let a;
- try{if(k==='fin'){const r=await aiJ('finadv',{q,ctx:finCtx(),hist:hist.slice(-6)});if(!String(r.text||'').trim())throw new Error('لم يكتمل الجواب');a={r:'a',t:r.text,go:r.snd&&!bySnd?[{c:'to_snd',q}]:[]}}
+ try{if(k==='fin'){let r;try{r=await finAsk(q,hist.slice(-6))}catch(e){if(!e.setup)throw e;r={text:'لم أستطع البحث في بريدك: '+e.message+'. التفعيل مرة واحدة.',gms:1}}if(!String(r.text||'').trim())throw new Error('لم يكتمل الجواب');a={r:'a',t:r.text,src:r.src||[],gmq:r.gmq||'',gml:r.gml||0,gms:r.gms||0,go:r.snd&&!bySnd?[{c:'to_snd',q}]:[]}}
   else if(k==='lib'){const r=await retrieve(q,16);if(!r.L.length)a={r:'a',t:'لم أجد في مكتبتك فوائد قريبة من هذا السؤال. جرّب كلمات أخرى.',go:bySnd?[]:[{c:'to_snd',q}]};else a={r:'a',t:await ai('ask',{q,items:r.L.map(i=>({h:i.title||'',t:bodyNoTitle(i).replace(/\s+/g,' ').slice(0,1200)}))}),ids:r.L.map(i=>i.id)}}
   else{const X=await astCtx(k,q),r=await aiJ('asst',{k,q,hist,ctx:X.t,now:qcNow().now,tools:astTools(k).filter(t=>!(bySnd&&t[0]==='to_snd')).map(t=>[t[0],t[2],t[3]])});a={r:'a',t:r.text,go:r.go||[],src:r.src||[],ids:X.ids}}}
  catch(e){a={r:'a',t:'تعذّر الرد: '+(e.message||e),er:1,q}}
