@@ -22,29 +22,27 @@ async function gsAsk(kind,f){const k=kind+':'+f,box=$('#gsai_'+kind+'_'+f);const
  const b2=$('#gsai_'+kind+'_'+f);if(b2)b2.innerHTML=gsAIin(kind,f,S.gsAI[k])}
 function gsApply(kind,f,txt){const T=GS_FT[f]||['','set'],parts=txt.split('|').map(x=>x.trim());
  if(T[1]==='plan'){const i=parts[0]||'',t=(parts[1]||'').replace(/^فسوف\s*/,'');let r=[0,1].find(n=>{const a=$('#gw_i'+n);return a&&!a.value.trim()});if(r==null)r=1;const a=$('#gw_i'+r),b=$('#gw_th'+r);if(a)a.value=i;if(b)b.value=t?'فسوف '+t:'';toast('✓ وُضعت في الخطة');return}
- if(T[1]==='val'){vsRead();const V=vsSt(),v=(parts[0]||'').slice(0,40);if(v&&!V.values.some(x=>x.v===v)){if(V.values.length>=7){toast('القيم الجوهرية 7 على الأكثر');return}V.values.push({v,b:parts[1]||''})}sheetVsRefresh();return}
- if(T[1]==='role'){vsRead();const V=vsSt(),v=(parts[0]||'').slice(0,40);if(v&&!V.roles.includes(v))V.roles.push(v);sheetVsRefresh();return}
+ if(T[1]==='val'){vsRead();const V=vsSt(),v=(parts[0]||'').slice(0,40);if(v&&!vsHas(v)){if(V.values.length>=VS_MAX){toast('القيم الجوهرية 7 على الأكثر');return}V.values.push({v,b:parts[1]||''});vsSave();toast('✓ أُضيفت «'+v+'» وحُفظت')}sheetVsRefresh();return}
+ if(T[1]==='role'){vsRead();const V=vsSt(),v=(parts[0]||'').slice(0,40);if(v&&!V.roles.includes(v)){V.roles.push(v);vsSave()}sheetVsRefresh();return}
  if(T[1]==='hab'){const t=$('#gh_t'),c=$('#gh_cue'),y=$('#gh_tiny');if(t)t.value=parts[0]||'';if(c)c.value=(parts[1]||'').replace(/^المرسى:\s*/,'').replace(/^بعد أن\s*/,'');if(y)y.value=(parts[2]||'').replace(/^النسخة الصغيرة:\s*/,'');toast('✓ وُضعت في العادة');return}
  if(T[1]==='note'||!T[0]){try{navigator.clipboard.writeText(txt.replace(/\s*\|\s*/g,' ← '))}catch(e){}toast('✓ نُسخت، أضفها خطوةً في هدفك');return}
- const e=$('#'+T[0]);if(!e)return;const v=txt.replace(/\s*\|\s*/g,' ');if(T[1]==='set'||!e.value.trim())e.value=v;else e.value=e.value.trim()+(T[1]==='line'?'\n':' ')+v;e.focus()}
+ const e=$('#'+T[0]);if(!e)return;const v=txt.replace(/\s*\|\s*/g,' ');if(T[1]==='set'||!e.value.trim())e.value=v;else e.value=e.value.trim()+(T[1]==='line'?'\n':' ')+v;e.focus();if(kind==='vis')vsKeep(0)}
 function gwVals(D){const V=(grSt().vis||{}).values||[];if(!V.length)return `<small class="muted gsnote">🧭 حدّد قيمك الجوهرية في صفحة «الرؤية والرسالة والقيم» لتربط بها أهدافك. <button type="button" class="lnk" data-act="gr_sec" data-p="vis">افتحها ›</button></small>`;
  return `<label class="l">أي قيمك يخدم؟</label><div class="grchips">${V.map(x=>`<button type="button" class="grchip ${(D.vals||[]).includes(x.v)?'on':''}" data-act="gw_val" data-v="${esc(x.v)}">${esc(x.v)}</button>`).join('')}</div>`}
 /* ——— الرؤية والرسالة والقيم ——— */
-const VS_VALS=['الإيمان','الإحسان','الإتقان','العلم','الحكمة','الأسرة','البر','الرحمة','العدل','الصدق','الأمانة','المسؤولية','خدمة الناس','العطاء','الأثر','الصبر','الشكر','التواضع','الشجاعة','الانضباط','النمو','الإبداع','الاستقلال','الصحة','التوازن','الطمأنينة','الصداقة','الريادة','الوفاء','الجمال'];
+const VS_VALS=['الإيمان','الإخلاص','الكرامة','الأمان','المودة','الثبات على المبدأ','الإحسان','الإتقان','العلم','الحكمة','الأسرة','البر','الرحمة','العدل','الصدق','الأمانة','المسؤولية','خدمة الناس','العطاء','الأثر','الصبر','الشكر','التواضع','الشجاعة','الانضباط','النمو','الإبداع','الاستقلال','الصحة','التوازن','الطمأنينة','الصداقة','الريادة','الوفاء','الجمال'];
 function vsSt(){const G=grSt();G.vis=G.vis||{};const V=G.vis;V.values=V.values||[];V.roles=V.roles||[];return V}
-function vsRead(){if(!$('#vs_vis'))return;const V=vsSt();V.vision=$('#vs_vis').value.trim();V.mission=$('#vs_mis').value.trim();V.values.forEach((x,i)=>{const e=$('#vs_vb'+i);if(e)x.b=e.value.trim()});const r=$('#vs_rn');if(r&&r.value.trim()){r.value.split(/[،,]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!V.roles.includes(x))V.roles.push(x)});r.value=''}}
+function vsRead(){if(!$('#vs_vis'))return;const V=vsSt();V.vision=$('#vs_vis').value.trim();V.mission=$('#vs_mis').value.trim();const r=$('#vs_rn');if(r&&r.value.trim()){r.value.split(/[،,]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!V.roles.includes(x))V.roles.push(x)});r.value=''}}
 function grVis(){const V=vsSt(),G=grSt(),gN=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop').length,hN=G.habits.filter(h=>!h.arch).length;
  const lvl=[['🌅','الرؤية',V.vision?'✓':'—'],['📜','الرسالة',V.mission?'✓':'—'],['💎','القيم',V.values.length||'—'],['🎯','الأهداف',gN||'—'],['🔁','العادات',hN||'—']];
  return `<div class="card vspy"><b>هرم النمو</b><small class="muted">الرؤية تحدد الاتجاه، والرسالة تحدد الدور، والقيم تحكم الطريق، ثم تأتي الأهداف، وتثبّتها العادات.</small><div class="vsl">${lvl.map((x,i)=>`<span style="--w:${100-i*12}%"><b>${x[0]} ${x[1]}</b><small>${x[2]}</small></span>`).join('')}</div>
   <button class="btn s w" data-act="gc_start" data-k="vision">🧑‍🏫 صُغها مع الكوتش في جلسة واحدة</button></div>
  <div class="card"><b>🌅 رؤيتي</b><small class="muted">كيف تريد أن تكون حياتك بعد عشر سنوات؟ ماذا تريد أن يُقال عنك؟</small><textarea id="vs_vis" class="f" placeholder="مثال: أسرة مطمئنة، وعلم نافع يصل إلى المحاكم والأسر…">${esc(V.vision||'')}</textarea>${gsAI('vis','vision')}</div>
  <div class="card"><b>📜 رسالتي</b><small class="muted">لماذا أنا هنا؟ ماذا أقدّم، ولمن، وكيف؟ مثال الصيغة: «أن أفعل… لـ… من خلال…»</small><textarea id="vs_mis" class="f">${esc(V.mission||'')}</textarea>${gsAI('vis','mission')}</div>
- <div class="card"><b>💎 قيمي الجوهرية</b><small class="muted">اختر من 3 إلى 7 قيم تحكم قراراتك، ثم اكتب لكل قيمة سلوكاً يظهرها. القيمة التي لا تظهر في سلوك شعار.</small>
-  <div class="grchips vsvc">${VS_VALS.map(v=>`<button type="button" class="grchip ${V.values.some(x=>x.v===v)?'on':''}" data-act="vs_val" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
-  <div class="row" style="gap:6px"><input id="vs_vn" class="f" placeholder="قيمة أخرى…"><button class="btn g" data-act="vs_valadd">＋</button></div>
-  ${V.values.map((x,i)=>`<div class="vsvr"><b>${esc(x.v)}</b><input id="vs_vb${i}" class="f" value="${esc(x.b||'')}" placeholder="كيف تظهر في سلوكي؟"><button class="ib" data-act="vs_valdel" data-i="${i}" aria-label="احذف">${ic('x')}</button></div>`).join('')}${gsAI('vis','values')}</div>
- <div class="card"><b>👥 أدواري</b><small class="muted">الأدوار التي تحمل فيها رسالتك: أب، وزوج، وابن، وباحث، وموجّه…</small><div class="grchips">${V.roles.map((r,i)=>`<button type="button" class="grchip on" data-act="vs_roledel" data-i="${i}">${esc(r)} ✕</button>`).join('')}</div><input id="vs_rn" class="f" placeholder="أضف أدواراً (افصل بفاصلة)">${gsAI('vis','roles')}</div>
+ ${vsValsCard()}
+ <div class="card"><b>👥 أدواري</b><small class="muted">الأدوار التي تحمل فيها رسالتك: أب، وزوج، وابن، وباحث، وموجّه…</small><div class="grchips" id="vs_rl">${vsRolesHTML()}</div><input id="vs_rn" class="f" placeholder="أضف أدواراً (افصل بفاصلة)">${gsAI('vis','roles')}</div>
  <button class="btn w" data-act="vs_save">✓ احفظ الرؤية والرسالة والقيم</button>
+ <small class="muted" style="display:block;margin-top:6px">يُحفظ ما تكتبه وحده أيضاً، ولو خرجت من التطبيق قبل الضغط.</small>
  <small class="muted gsev" style="display:block;margin-top:8px">📖 «ابدأ والغاية في ذهنك» (Covey, 1989). والأهداف المنسجمة مع القيم يُبذل فيها جهد أدوم وتُبلغ أكثر (Sheldon & Elliot, 1999)، وارتبط الانسجام بجهد وبلوغ أكبر في تحليل 77 دراسة (Sezer et al., 2025).${V.upd?' · آخر تحديث: '+ymdAr(new Date(V.upd)):''}</small>`}
 function sheetVsRefresh(){if(S.tab==='grow'&&S.grSec==='vis'){render()}}
 /* ——— منظومة العادات ——— */
@@ -64,11 +62,6 @@ Object.assign(A,{
  gs_ais:d=>{const R=S.gsAI[d.k+':'+d.f];if(!R||!R.sugg)return;gsApply(d.k,d.f,R.sugg[+d.i]||'')},
  gs_better:d=>{const R=S.gsAI[d.k+':review'];if(!R||!R.better)return;const e=$('#gw_t');if(S.gw){gwRead();S.gw.t=R.better;toast('✓ عُدّلت صياغة الهدف');if(e)e.value=R.better}},
  gw_val:d=>{gwRead();const D=S.gw;D.vals=D.vals||[];const i=D.vals.indexOf(d.v);if(i<0)D.vals.push(d.v);else D.vals.splice(i,1);document.querySelectorAll('#sheet [data-act=gw_val]').forEach(b=>b.classList.toggle('on',D.vals.includes(b.dataset.v)))},
- vs_val:d=>{vsRead();const V=vsSt(),i=V.values.findIndex(x=>x.v===d.v);if(i>=0)V.values.splice(i,1);else{if(V.values.length>=7){toast('القيم الجوهرية 7 على الأكثر');return}V.values.push({v:d.v,b:''})}render()},
- vs_valadd:()=>{const e=$('#vs_vn'),v=(e&&e.value||'').trim();if(!v)return;vsRead();const V=vsSt();if(V.values.length>=7){toast('القيم الجوهرية 7 على الأكثر');return}if(!V.values.some(x=>x.v===v))V.values.push({v,b:''});render()},
- vs_valdel:d=>{vsRead();vsSt().values.splice(+d.i,1);render()},
- vs_roledel:d=>{vsRead();vsSt().roles.splice(+d.i,1);render()},
- vs_save:()=>{vsRead();const V=vsSt();V.upd=new Date().toISOString();grSave();toast('✓ حُفظت');render()},
  vs_acceptc:()=>{const C=gcSess();if(!C||!C.res||!C.res.vis)return;const V=vsSt(),R=C.res.vis;if(R.vision)V.vision=R.vision;if(R.mission)V.mission=R.mission;if(R.values&&R.values.length)V.values=R.values.slice(0,7);if(R.roles&&R.roles.length)V.roles=[...new Set(V.roles.concat(R.roles))];V.upd=new Date().toISOString();C.res.saved=1;grSave();closeSheet();S.tab='grow';S.grSec='vis';render();toast('✓ اعتُمدت الرؤية والرسالة والقيم')},
  hab_fromgoal:d=>{const A1=grSt().goals.filter(g=>g.st!=='done'&&g.st!=='drop');if(d&&d.id){S.habGoal=d.id;delete S.gsAI['habit:habits'];sheetHabit('');return}
   if(!A1.length){toast('ابنِ هدفاً أولاً، أو أضف عادة مستقلة');return}openSheet(`<div class="hd"><h2>🎯 من أي هدف؟</h2><button class="ib" data-act="close">${ic('x')}</button></div>${A1.map(g=>`<button class="grrow" data-act="hab_fromgoal" data-id="${g.id}"><span class="gri">🎯</span><span class="grt"><b>${esc(g.t)}</b><small>${esc(g.area||'')}</small></span></button>`).join('')}`)}});

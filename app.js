@@ -123,18 +123,37 @@ applyPrefs();applyEdits();libOrderApply();
 const prIsObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 function prefsMerge(base,over){if(!prIsObj(base)||!prIsObj(over))return over===undefined?base:over;const o=Object.assign({},base);Object.keys(over).forEach(k=>{o[k]=prIsObj(base[k])&&prIsObj(over[k])?prefsMerge(base[k],over[k]):over[k]});
  if(Array.isArray(base.libs)&&Array.isArray(over.libs)){const gone=new Set([].concat(base.libGone||[],over.libGone||[]));o.libs=over.libs.concat(base.libs.filter(L=>L&&!over.libs.some(x=>x.n===L.n))).filter(L=>L&&!gone.has(L.n));if(gone.size)o.libGone=[...gone]}return o}
+/* 3.40: الدمج الثلاثي. PR_SNAP آخر نسخة اتفق عليها هذا الجهاز والسحابة، فيُعرف ما تغيّر هنا وما تغيّر هناك:
+   ما لم يتغيّر هنا يُؤخذ من السحابة، وما تغيّر هنا يبقى ولو لم يُحفظ بعد، والقوائم تُجمع عنصراً عنصراً. وقبله كان التغيير غير المحفوظ يُمحى عند العودة إلى التطبيق،
+   وكانت قائمة قديمة في جهاز تُكتب فوق ما أُضيف في جهاز آخر. المكتبات وt3 وwk لها قواعدها في prefsMerge. */
+const prClone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+function prEq(a,b){if(a===b)return true;const z=x=>x==null||x!==x;if(z(a)||z(b)||typeof a!=='object'||typeof b!=='object')return z(a)&&z(b);if(Array.isArray(a)!==Array.isArray(b))return false;
+ if(Array.isArray(a))return a.length===b.length&&a.every((x,i)=>prEq(x,b[i]));const k=Object.keys(a).filter(x=>a[x]!==undefined),m=Object.keys(b).filter(x=>b[x]!==undefined);return k.length===m.length&&k.every(x=>b[x]!==undefined&&prEq(a[x],b[x]))}
+/* سجل يوم فارغ ينشئه العرض وحده، فلا يُعد تغييراً يستحق الحفظ */
+const prNorm=P=>{const g=P&&P.grow,L=g&&g.log;if(!L||typeof L!=='object')return P;const o={};Object.keys(L).forEach(k=>{const x=L[k];if(!(prIsObj(x)&&Object.keys(x).every(f=>(f==='h'||f==='s')&&(!x[f]||!Object.keys(x[f]).length))))o[k]=x});return {...P,grow:{...g,log:o}}};
+const prSame=(a,b)=>prEq(prNorm(a),prNorm(b));
+function prMergeArr(b,r,l){const all=b.concat(r,l);let key=null;if(all.every(x=>x===null||typeof x!=='object'))key=x=>typeof x+':'+x;else if(all.every(prIsObj)){const f=['id','k','n','v'].find(f=>all.every(x=>(typeof x[f]==='string'||typeof x[f]==='number')&&x[f]!==''));if(f)key=x=>String(x[f])}
+ if(!key||[b,r,l].some(L=>new Set(L.map(key)).size!==L.length))return l;const B=new Map(b.map(x=>[key(x),x])),R=new Map(r.map(x=>[key(x),x])),L=new Map(l.map(x=>[key(x),x])),out=[];
+ l.forEach(x=>{const k=key(x);if(R.has(k))out.push(prMerge3(B.get(k),R.get(k),x));else if(!B.has(k)||!prEq(B.get(k),x))out.push(x)});
+ let top=0;r.forEach((x,i)=>{const k=key(x);if(L.has(k)||(B.has(k)&&prEq(B.get(k),x)))return;if(i===top&&!B.has(k)){out.splice(top,0,x);top++}else out.push(x)});return out}
+function prMerge3(b,r,l){if(prEq(l,b))return r;if(prEq(r,b)||prEq(r,l))return l;if(l===undefined)return r;if(r===undefined)return l;
+ if(prIsObj(r)&&prIsObj(l)){const B=prIsObj(b)?b:{},o={};new Set(Object.keys(r).concat(Object.keys(l))).forEach(k=>{const v=prMerge3(B[k],r[k],l[k]);if(v!==undefined)o[k]=v});return o}
+ if(Array.isArray(r)&&Array.isArray(l))return prMergeArr(Array.isArray(b)?b:[],r,l);return l}
+function prMix(remote){const D={libs:[],shelves:{},subs:{}};if(!PR_SNAP)return Object.assign(D,prefsMerge(remote,PREFS));const m=Object.assign(D,prMerge3(PR_SNAP,remote,PREFS)),L=prefsMerge({libs:remote.libs,libGone:remote.libGone},{libs:PREFS.libs,libGone:PREFS.libGone});if(Array.isArray(L.libs))m.libs=L.libs;if(L.libGone)m.libGone=L.libGone;
+ const g=remote.grow,h=PREFS.grow;if(prIsObj(g)&&prIsObj(h)&&prIsObj(m.grow)){const x=prefsMerge({grow:{t3:g.t3||{},wk:g.wk||{}}},{grow:{t3:h.t3||{},wk:h.wk||{}}}).grow;if(g.t3||h.t3)m.grow.t3=x.t3;if(g.wk||h.wk)m.grow.wk=x.wk}return m}
 const prPend=v=>{try{if(v===undefined)return localStorage.getItem('prefsPend')==='1';v?localStorage.setItem('prefsPend','1'):localStorage.removeItem('prefsPend')}catch(e){return false}};
+let PR_SNAP=prPend()?null:prClone(PREFS);
 const prAt=v=>{try{if(v===undefined)return localStorage.getItem('prefsAt')||'';localStorage.setItem('prefsAt',v)}catch(e){return ''}};
 function prefsApplyAll(){try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs();applyEdits();libOrderApply()}
-async function prefsLoad(){if(!cloud||!user)return;try{const {data,error}=await sb.from('user_prefs').select('data,updated_at').maybeSingle();if(error)throw error;
- if(data&&data.data){if(prPend()){PREFS=Object.assign({libs:[],shelves:{},subs:{}},prefsMerge(data.data,PREFS));prAt(data.updated_at||'');prefsApplyAll();prefsSave()}
-  else{PREFS=Object.assign({libs:[],shelves:{},subs:{}},data.data);prAt(data.updated_at||'');prefsApplyAll()}}
+async function prefsLoad(){if(!cloud||!user)return;const a0=prAt();try{const {data,error}=await sb.from('user_prefs').select('data,updated_at').maybeSingle();if(error)throw error;
+ if(prBusy||prAt()!==a0){prefsApplyAll();return} /* حُفظ شيء أثناء الجلب: ما وصل أقدم مما في الجهاز، والحفظ نفسه يدمج */
+ if(data&&data.data){const pn=prPend(),ch=pn||(PR_SNAP&&!prSame(PR_SNAP,PREFS));PREFS=ch?prMix(data.data):Object.assign({libs:[],shelves:{},subs:{}},data.data);PR_SNAP=prClone(data.data);prAt(data.updated_at||'');prefsApplyAll();if(pn||(ch&&!prSame(PREFS,data.data)))prefsSave()}
  else if(prPend())prefsSave()}catch(e){console.warn('prefs',e)}}
 let prBusy=false,prAgain=false;
 async function prefsSave(){prPend(1);try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}if(!cloud||!user)return;if(prBusy){prAgain=true;return}prBusy=true;
  try{const q=await sb.from('user_prefs').select('updated_at').maybeSingle();if(q.error)throw q.error;const remote=q.data&&q.data.updated_at||'';
-  if(remote&&Date.parse(remote)!==Date.parse(prAt()||0)){const f=await sb.from('user_prefs').select('data,updated_at').maybeSingle();if(f.error)throw f.error;if(f.data&&f.data.data){PREFS=Object.assign({libs:[],shelves:{},subs:{}},prefsMerge(f.data.data,PREFS));try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}}}
-  const at=new Date().toISOString();const {error}=await sb.from('user_prefs').upsert({user_id:user.id,data:PREFS,updated_at:at});if(error)throw error;prAt(at);if(!prAgain)prPend(0)}
+  if(remote&&Date.parse(remote)!==Date.parse(prAt()||0)){const f=await sb.from('user_prefs').select('data,updated_at').maybeSingle();if(f.error)throw f.error;if(f.data&&f.data.data){PREFS=prMix(f.data.data);PR_SNAP=prClone(f.data.data);try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}}}
+  const at=new Date().toISOString(),sent=prClone(PREFS);const {error}=await sb.from('user_prefs').upsert({user_id:user.id,data:sent,updated_at:at});if(error)throw error;PR_SNAP=sent;prAt(at);if(!prAgain)prPend(0)}
  catch(e){toast('حُفظ على هذا الجهاز، ويُرفع عند عودة الاتصال: '+(e.message||e))}
  finally{prBusy=false;if(prAgain){prAgain=false;prefsSave()}}}
 function sheetNewLib(){openSheet(`<div class="hd"><h2>مكتبة جديدة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -363,7 +382,9 @@ let LAST_PULL=0,REFR=false;
 async function refreshNow(force){if(REFR||!cloud||!user||!navigator.onLine)return;if(!force&&Date.now()-LAST_PULL<45000)return;REFR=true;
  try{let w=0;while(busy&&w<40){await new Promise(r=>setTimeout(r,250));w++}if(S.items.some(i=>sig(i)!==synced[i.id]))await sync();await pull();
   const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName),sheet=$('#sheet')&&$('#sheet').classList.contains('on');
-  if(!typing&&!sheet){const y=window.scrollY;render();requestAnimationFrame(()=>window.scrollTo(0,y))}else S.pendR=true}catch(e){}REFR=false}
+  /* نص مكتوب في الصفحة لم يُحفظ بعد: لا يُعاد الرسم فوقه (3.40) */
+  const draft=[...document.querySelectorAll('#app textarea,#app input:not([type]),#app input[type=text]')].some(e=>e.value!==e.defaultValue&&e.value.trim());
+  if(!typing&&!sheet&&!draft){const y=window.scrollY;render();requestAnimationFrame(()=>window.scrollTo(0,y))}else S.pendR=true}catch(e){}REFR=false}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNow()});window.addEventListener('pageshow',e=>{if(e.persisted)refreshNow()});
 async function login(signup){
  const email=$('#a_email').value.trim(),password=$('#a_pass').value;
@@ -376,7 +397,7 @@ async function login(signup){
 }
 function authMsg(t,err){const el=$('#a_msg');if(el){el.textContent=t;el.style.display='block';el.style.borderColor=err?'#f87171':'#34d399'}else toast(t)}
 async function resendConf(){const email=$('#a_email').value.trim();if(!email){authMsg('اكتب بريدك أولاً',true);return}const r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin}});authMsg(r.error?(/rate|security/i.test(r.error.message)?'انتظر دقيقة ثم أعد المحاولة.':r.error.message):'أُعيد إرسال رسالة التأكيد إلى '+email+'.',!!r.error)}
-async function logout(){/* تسجيل الخروج يمسح بيانات النمو والإعدادات من الجهاز بعد رفع ما لم يُرفع، ويبقيها إن تعذّر الرفع حتى لا تضيع (v2.48) */try{if(prPend())await prefsSave()}catch(e){}await sb.auth.signOut();try{vaultLock(false);FIN.chat=[];ASTS.draft.fin=''}catch(e){}if(!prPend()){try{['prefs','prefsAt'].forEach(k=>localStorage.removeItem(k))}catch(e){}PREFS={libs:[],shelves:{},subs:{}}}user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
+async function logout(){/* تسجيل الخروج يمسح بيانات النمو والإعدادات من الجهاز بعد رفع ما لم يُرفع، ويبقيها إن تعذّر الرفع حتى لا تضيع (v2.48) */try{if(prPend())await prefsSave()}catch(e){}await sb.auth.signOut();try{vaultLock(false);FIN.chat=[];ASTS.draft.fin=''}catch(e){}if(!prPend()){try{['prefs','prefsAt'].forEach(k=>localStorage.removeItem(k))}catch(e){}PREFS={libs:[],shelves:{},subs:{}};PR_SNAP=prClone(PREFS)}user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
 /* ---------- AI (via /api/ai) ---------- */
 async function probeAI(){try{const r=await fetch('/api/ai');const j=await r.json();S.aiOn=!!(j&&j.configured&&cloud&&user)}catch(e){S.aiOn=false}}
 /* إذا خرج التطبيق إلى الخلفية أثناء طلب الذكاء قطع iOS الاتصال («Load failed»)؛ نعيد المحاولة تلقائياً عند العودة */
@@ -2704,8 +2725,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.39';
+const APP_VER='3.40';
 const CHLOG=[
+['3.40','2 يناير 2027','قيمك لا تختفي بعد إضافتها، وثلاث طرق لإضافتها',['كل قيمة تضيفها أو تعدّلها تُحفظ فوراً. وما تكتبه في الرؤية والرسالة والأدوار يُحفظ وحده، ولو خرجت من التطبيق قبل الضغط.','«＋ أضف قيمة» بثلاث طرق: قيمة واحدة، أو تلصق قائمة جاهزة، أو تجيب عن أربعة أسئلة من مواقفك فيقترح الكوتش قيماً تختار منها.','صُحّح الخطأ نفسه في الخطة الشخصية: صور المجالات وغايات السنة كانت لا تُرفع بعد حفظها.','إن أضفت شيئاً في جهاز وشيئاً في آخر اجتمعا، ولا يمحو أحدهما الآخر.']],
 ['3.39','1 يناير 2027','أسبوعي في صفحة واحدة، وخطّط لغدك بثلاثة أعمال',['«أسبوعي» في النمو الشخصي يجمع وحده مهام الأسبوع، وخطوات أهدافك، ودروس الأكاديمية، ومواعيد التقويم، وما تضيفه بنفسك.','لكل عمل علامة: مهم، أو عاجل، أو عادي. المسها لتغيّرها. واختر عملاً واحداً هو أهم ما في الأسبوع.','«🌙 خطّط لغدك»: اختر ثلاثة أعمال للغد في دقيقة. وتذكير واحد مساءً بدل التذكير السابق.','«أهم ثلاثة اليوم» في لوحة النمو وفي «سند» قائمة واحدة، وإنجاز العمل منها ينجزه في أصله. وما لم يُنجز يعود إلى أسبوعك.','اربط المهمة بهدفها من محررها أو من صفحة الهدف. ومجالات المهام صارت مجالات حياتك الثمانية.']],
 ['3.38','1 يناير 2027','لكل دين شخصي صفحة ببنوده: سدّد بنداً أو بعضه، وزد عليه',['اضغط على الدين في «الالتزامات» أو «الديون» فتفتح صفحته: المتبقي، والبنود القائمة، وما سُدّد بتاريخه.','«سدّدت» لكل بند، كامل الباقي أو جزءاً منه. و«✓ سدّد مبلغاً» لأكثر من بند بدفعة واحدة: تختار البنود، أو يوزّع التطبيق المبلغ على الأقرب إليه ويعرضه عليك قبل الحفظ.','«＋ بند جديد» و«زد عليه» لأي سلفة جديدة، وإن وصلت إلى حسابك زاد رصيده ولا تُحسب دخلاً.','«↶» يتراجع عن آخر سداد فيعود المبلغ إلى بنوده.']],
 ['3.37','1 يناير 2027','اختر بطاقات كل صفحة، وسبعة أشكال للساعة، والمستشار المالي يبحث في بريدك',['«⚙ إعدادات الصفحة» أعلى كل صفحة فيها أكثر من بطاقة: أظهر البطاقة أو أخفها بمفتاح. والصفحات التي أخفيت منها شيئاً مجموعة في الإعدادات ← بطاقات الصفحات.','صورة الدماغ أمام اسمك في الرئيسية، والضغط عليها يفتح بطاقة «دماغ معرفتك».','سبعة أشكال لساعة الرئيسية، منها الكلاسيكية بعقارب ومسار الشمس. تختارها من الإعدادات ← المظهر.','الشريط السفلي لا يظهر إلا بعد أن تُغلق النافذة تماماً، فلا يرتفع إلى وسط الشاشة في الآيفون.','تنبيه «حلقة جديدة» يفتح البرنامج نفسه، ولا يذكر الصفحة التي كنت فيها حين وصل.','بطاقة «أعمال يوم الجمعة» أول صفحة الروحانية كل جمعة، وتختفي بغروب الشمس.','يعرف التطبيق الاشتراك من نص الرسالة، مثل iCloud+ في إيصال Apple، وصارت الاشتراكات قائمة منسدلة.','«📨 البريد المالي» صار له زر في «الأدوات» داخل المالية.','المستشار المالي يبحث في بريدك إن سألته عن إيصال أو خصم، بإذن للقراءة فقط، ويقول لك هل هو مسجّل عندك.']],
@@ -9925,7 +9947,7 @@ function grSt(){PREFS.grow=PREFS.grow||{};const G=PREFS.grow;G.goals=G.goals||[]
  if(!G.sp){G.sp=GR_SP.map(([id,ic,t,kind,unit,tgt,sc])=>({id,ic,t,kind,unit,tgt,sc,on:GR_SP_DEF.includes(id)}))}
  G.kh=G.kh||{on:false,cur:1,end:'',start:''};return G}
 function grLog(d){const G=grSt(),k=d||grD();G.log[k]=G.log[k]||{h:{},s:{}};G.log[k].h=G.log[k].h||{};G.log[k].s=G.log[k].s||{};return G.log[k]}
-function grSave(){const G=grSt();Object.keys(G.log).forEach(k=>{const L=G.log[k];if(grLogEmpty(L)&&Object.keys(L).every(x=>['h','s'].includes(x)))delete G.log[k]});const ks=Object.keys(G.log).sort();if(ks.length>420)ks.slice(0,ks.length-420).forEach(k=>delete G.log[k]);prefsSave()}
+function grSave(){const G=grSt();Object.keys(G.log).forEach(k=>{const L=G.log[k];if(grLogEmpty(L)&&Object.keys(L).every(x=>['h','s'].includes(x)))delete G.log[k]});const ks=Object.keys(G.log).sort();if(ks.length>420)ks.slice(0,ks.length-420).forEach(k=>delete G.log[k]);return prefsSave()}
 function grHij(t){try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(new Date(t));return {d:+f.find(x=>x.type==='day').value,m:+f.find(x=>x.type==='month').value}}catch(e){return {d:0,m:0}}}
 function grHijAr(t){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long'}).format(new Date(t))}catch(e){return ''}}
 function grDue(x,t){const d=new Date(t||Date.now()),wd=d.getDay();if(x.created){const c=Date.parse(x.created);if(c&&grD(d.getTime())<grD(c))return false}if(x.archAt&&grD(d.getTime())>=x.archAt)return false;if(x.sc==='fri')return wd===5;if(x.sc==='mt')return wd===1||wd===4;if(x.sc==='bd'){const h=grHij(d);return h.d>=13&&h.d<=15}if(x.sc==='w')return (x.days||[]).includes(wd);return true}
@@ -10668,29 +10690,27 @@ async function gsAsk(kind,f){const k=kind+':'+f,box=$('#gsai_'+kind+'_'+f);const
  const b2=$('#gsai_'+kind+'_'+f);if(b2)b2.innerHTML=gsAIin(kind,f,S.gsAI[k])}
 function gsApply(kind,f,txt){const T=GS_FT[f]||['','set'],parts=txt.split('|').map(x=>x.trim());
  if(T[1]==='plan'){const i=parts[0]||'',t=(parts[1]||'').replace(/^فسوف\s*/,'');let r=[0,1].find(n=>{const a=$('#gw_i'+n);return a&&!a.value.trim()});if(r==null)r=1;const a=$('#gw_i'+r),b=$('#gw_th'+r);if(a)a.value=i;if(b)b.value=t?'فسوف '+t:'';toast('✓ وُضعت في الخطة');return}
- if(T[1]==='val'){vsRead();const V=vsSt(),v=(parts[0]||'').slice(0,40);if(v&&!V.values.some(x=>x.v===v)){if(V.values.length>=7){toast('القيم الجوهرية 7 على الأكثر');return}V.values.push({v,b:parts[1]||''})}sheetVsRefresh();return}
- if(T[1]==='role'){vsRead();const V=vsSt(),v=(parts[0]||'').slice(0,40);if(v&&!V.roles.includes(v))V.roles.push(v);sheetVsRefresh();return}
+ if(T[1]==='val'){vsRead();const V=vsSt(),v=(parts[0]||'').slice(0,40);if(v&&!vsHas(v)){if(V.values.length>=VS_MAX){toast('القيم الجوهرية 7 على الأكثر');return}V.values.push({v,b:parts[1]||''});vsSave();toast('✓ أُضيفت «'+v+'» وحُفظت')}sheetVsRefresh();return}
+ if(T[1]==='role'){vsRead();const V=vsSt(),v=(parts[0]||'').slice(0,40);if(v&&!V.roles.includes(v)){V.roles.push(v);vsSave()}sheetVsRefresh();return}
  if(T[1]==='hab'){const t=$('#gh_t'),c=$('#gh_cue'),y=$('#gh_tiny');if(t)t.value=parts[0]||'';if(c)c.value=(parts[1]||'').replace(/^المرسى:\s*/,'').replace(/^بعد أن\s*/,'');if(y)y.value=(parts[2]||'').replace(/^النسخة الصغيرة:\s*/,'');toast('✓ وُضعت في العادة');return}
  if(T[1]==='note'||!T[0]){try{navigator.clipboard.writeText(txt.replace(/\s*\|\s*/g,' ← '))}catch(e){}toast('✓ نُسخت، أضفها خطوةً في هدفك');return}
- const e=$('#'+T[0]);if(!e)return;const v=txt.replace(/\s*\|\s*/g,' ');if(T[1]==='set'||!e.value.trim())e.value=v;else e.value=e.value.trim()+(T[1]==='line'?'\n':' ')+v;e.focus()}
+ const e=$('#'+T[0]);if(!e)return;const v=txt.replace(/\s*\|\s*/g,' ');if(T[1]==='set'||!e.value.trim())e.value=v;else e.value=e.value.trim()+(T[1]==='line'?'\n':' ')+v;e.focus();if(kind==='vis')vsKeep(0)}
 function gwVals(D){const V=(grSt().vis||{}).values||[];if(!V.length)return `<small class="muted gsnote">🧭 حدّد قيمك الجوهرية في صفحة «الرؤية والرسالة والقيم» لتربط بها أهدافك. <button type="button" class="lnk" data-act="gr_sec" data-p="vis">افتحها ›</button></small>`;
  return `<label class="l">أي قيمك يخدم؟</label><div class="grchips">${V.map(x=>`<button type="button" class="grchip ${(D.vals||[]).includes(x.v)?'on':''}" data-act="gw_val" data-v="${esc(x.v)}">${esc(x.v)}</button>`).join('')}</div>`}
 /* ——— الرؤية والرسالة والقيم ——— */
-const VS_VALS=['الإيمان','الإحسان','الإتقان','العلم','الحكمة','الأسرة','البر','الرحمة','العدل','الصدق','الأمانة','المسؤولية','خدمة الناس','العطاء','الأثر','الصبر','الشكر','التواضع','الشجاعة','الانضباط','النمو','الإبداع','الاستقلال','الصحة','التوازن','الطمأنينة','الصداقة','الريادة','الوفاء','الجمال'];
+const VS_VALS=['الإيمان','الإخلاص','الكرامة','الأمان','المودة','الثبات على المبدأ','الإحسان','الإتقان','العلم','الحكمة','الأسرة','البر','الرحمة','العدل','الصدق','الأمانة','المسؤولية','خدمة الناس','العطاء','الأثر','الصبر','الشكر','التواضع','الشجاعة','الانضباط','النمو','الإبداع','الاستقلال','الصحة','التوازن','الطمأنينة','الصداقة','الريادة','الوفاء','الجمال'];
 function vsSt(){const G=grSt();G.vis=G.vis||{};const V=G.vis;V.values=V.values||[];V.roles=V.roles||[];return V}
-function vsRead(){if(!$('#vs_vis'))return;const V=vsSt();V.vision=$('#vs_vis').value.trim();V.mission=$('#vs_mis').value.trim();V.values.forEach((x,i)=>{const e=$('#vs_vb'+i);if(e)x.b=e.value.trim()});const r=$('#vs_rn');if(r&&r.value.trim()){r.value.split(/[،,]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!V.roles.includes(x))V.roles.push(x)});r.value=''}}
+function vsRead(){if(!$('#vs_vis'))return;const V=vsSt();V.vision=$('#vs_vis').value.trim();V.mission=$('#vs_mis').value.trim();const r=$('#vs_rn');if(r&&r.value.trim()){r.value.split(/[،,]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!V.roles.includes(x))V.roles.push(x)});r.value=''}}
 function grVis(){const V=vsSt(),G=grSt(),gN=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop').length,hN=G.habits.filter(h=>!h.arch).length;
  const lvl=[['🌅','الرؤية',V.vision?'✓':'—'],['📜','الرسالة',V.mission?'✓':'—'],['💎','القيم',V.values.length||'—'],['🎯','الأهداف',gN||'—'],['🔁','العادات',hN||'—']];
  return `<div class="card vspy"><b>هرم النمو</b><small class="muted">الرؤية تحدد الاتجاه، والرسالة تحدد الدور، والقيم تحكم الطريق، ثم تأتي الأهداف، وتثبّتها العادات.</small><div class="vsl">${lvl.map((x,i)=>`<span style="--w:${100-i*12}%"><b>${x[0]} ${x[1]}</b><small>${x[2]}</small></span>`).join('')}</div>
   <button class="btn s w" data-act="gc_start" data-k="vision">🧑‍🏫 صُغها مع الكوتش في جلسة واحدة</button></div>
  <div class="card"><b>🌅 رؤيتي</b><small class="muted">كيف تريد أن تكون حياتك بعد عشر سنوات؟ ماذا تريد أن يُقال عنك؟</small><textarea id="vs_vis" class="f" placeholder="مثال: أسرة مطمئنة، وعلم نافع يصل إلى المحاكم والأسر…">${esc(V.vision||'')}</textarea>${gsAI('vis','vision')}</div>
  <div class="card"><b>📜 رسالتي</b><small class="muted">لماذا أنا هنا؟ ماذا أقدّم، ولمن، وكيف؟ مثال الصيغة: «أن أفعل… لـ… من خلال…»</small><textarea id="vs_mis" class="f">${esc(V.mission||'')}</textarea>${gsAI('vis','mission')}</div>
- <div class="card"><b>💎 قيمي الجوهرية</b><small class="muted">اختر من 3 إلى 7 قيم تحكم قراراتك، ثم اكتب لكل قيمة سلوكاً يظهرها. القيمة التي لا تظهر في سلوك شعار.</small>
-  <div class="grchips vsvc">${VS_VALS.map(v=>`<button type="button" class="grchip ${V.values.some(x=>x.v===v)?'on':''}" data-act="vs_val" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
-  <div class="row" style="gap:6px"><input id="vs_vn" class="f" placeholder="قيمة أخرى…"><button class="btn g" data-act="vs_valadd">＋</button></div>
-  ${V.values.map((x,i)=>`<div class="vsvr"><b>${esc(x.v)}</b><input id="vs_vb${i}" class="f" value="${esc(x.b||'')}" placeholder="كيف تظهر في سلوكي؟"><button class="ib" data-act="vs_valdel" data-i="${i}" aria-label="احذف">${ic('x')}</button></div>`).join('')}${gsAI('vis','values')}</div>
- <div class="card"><b>👥 أدواري</b><small class="muted">الأدوار التي تحمل فيها رسالتك: أب، وزوج، وابن، وباحث، وموجّه…</small><div class="grchips">${V.roles.map((r,i)=>`<button type="button" class="grchip on" data-act="vs_roledel" data-i="${i}">${esc(r)} ✕</button>`).join('')}</div><input id="vs_rn" class="f" placeholder="أضف أدواراً (افصل بفاصلة)">${gsAI('vis','roles')}</div>
+ ${vsValsCard()}
+ <div class="card"><b>👥 أدواري</b><small class="muted">الأدوار التي تحمل فيها رسالتك: أب، وزوج، وابن، وباحث، وموجّه…</small><div class="grchips" id="vs_rl">${vsRolesHTML()}</div><input id="vs_rn" class="f" placeholder="أضف أدواراً (افصل بفاصلة)">${gsAI('vis','roles')}</div>
  <button class="btn w" data-act="vs_save">✓ احفظ الرؤية والرسالة والقيم</button>
+ <small class="muted" style="display:block;margin-top:6px">يُحفظ ما تكتبه وحده أيضاً، ولو خرجت من التطبيق قبل الضغط.</small>
  <small class="muted gsev" style="display:block;margin-top:8px">📖 «ابدأ والغاية في ذهنك» (Covey, 1989). والأهداف المنسجمة مع القيم يُبذل فيها جهد أدوم وتُبلغ أكثر (Sheldon & Elliot, 1999)، وارتبط الانسجام بجهد وبلوغ أكبر في تحليل 77 دراسة (Sezer et al., 2025).${V.upd?' · آخر تحديث: '+ymdAr(new Date(V.upd)):''}</small>`}
 function sheetVsRefresh(){if(S.tab==='grow'&&S.grSec==='vis'){render()}}
 /* ——— منظومة العادات ——— */
@@ -10710,11 +10730,6 @@ Object.assign(A,{
  gs_ais:d=>{const R=S.gsAI[d.k+':'+d.f];if(!R||!R.sugg)return;gsApply(d.k,d.f,R.sugg[+d.i]||'')},
  gs_better:d=>{const R=S.gsAI[d.k+':review'];if(!R||!R.better)return;const e=$('#gw_t');if(S.gw){gwRead();S.gw.t=R.better;toast('✓ عُدّلت صياغة الهدف');if(e)e.value=R.better}},
  gw_val:d=>{gwRead();const D=S.gw;D.vals=D.vals||[];const i=D.vals.indexOf(d.v);if(i<0)D.vals.push(d.v);else D.vals.splice(i,1);document.querySelectorAll('#sheet [data-act=gw_val]').forEach(b=>b.classList.toggle('on',D.vals.includes(b.dataset.v)))},
- vs_val:d=>{vsRead();const V=vsSt(),i=V.values.findIndex(x=>x.v===d.v);if(i>=0)V.values.splice(i,1);else{if(V.values.length>=7){toast('القيم الجوهرية 7 على الأكثر');return}V.values.push({v:d.v,b:''})}render()},
- vs_valadd:()=>{const e=$('#vs_vn'),v=(e&&e.value||'').trim();if(!v)return;vsRead();const V=vsSt();if(V.values.length>=7){toast('القيم الجوهرية 7 على الأكثر');return}if(!V.values.some(x=>x.v===v))V.values.push({v,b:''});render()},
- vs_valdel:d=>{vsRead();vsSt().values.splice(+d.i,1);render()},
- vs_roledel:d=>{vsRead();vsSt().roles.splice(+d.i,1);render()},
- vs_save:()=>{vsRead();const V=vsSt();V.upd=new Date().toISOString();grSave();toast('✓ حُفظت');render()},
  vs_acceptc:()=>{const C=gcSess();if(!C||!C.res||!C.res.vis)return;const V=vsSt(),R=C.res.vis;if(R.vision)V.vision=R.vision;if(R.mission)V.mission=R.mission;if(R.values&&R.values.length)V.values=R.values.slice(0,7);if(R.roles&&R.roles.length)V.roles=[...new Set(V.roles.concat(R.roles))];V.upd=new Date().toISOString();C.res.saved=1;grSave();closeSheet();S.tab='grow';S.grSec='vis';render();toast('✓ اعتُمدت الرؤية والرسالة والقيم')},
  hab_fromgoal:d=>{const A1=grSt().goals.filter(g=>g.st!=='done'&&g.st!=='drop');if(d&&d.id){S.habGoal=d.id;delete S.gsAI['habit:habits'];sheetHabit('');return}
   if(!A1.length){toast('ابنِ هدفاً أولاً، أو أضف عادة مستقلة');return}openSheet(`<div class="hd"><h2>🎯 من أي هدف؟</h2><button class="ib" data-act="close">${ic('x')}</button></div>${A1.map(g=>`<button class="grrow" data-act="hab_fromgoal" data-id="${g.id}"><span class="gri">🎯</span><span class="grt"><b>${esc(g.t)}</b><small>${esc(g.area||'')}</small></span></button>`).join('')}`)}});
@@ -11068,7 +11083,7 @@ function plCtx(only){const G=plG(),pv=G.cfg.cprv||{},V=G.vis||{},W=(G.wheel||[])
  return {years:plYears(G.plan),vision:pv.vis?V.vision||'':'',mission:pv.vis?V.mission||'':'',values:pv.vis?(V.values||[]).map(x=>x.v):[],roles:pv.vis?V.roles||[]:[],areas:A,
   season:s&&pv.goals?{wk:s.wk,goals:s.goals.map(g=>({t:g.t,p:(g.steps||[]).length?Math.round((g.steps.filter(x=>x.done).length)*100/g.steps.length):0}))}:null}}
 async function plSuggest(only,kind){if(S.plBusy)return;if(!S.aiOn){toast('الذكاء غير متاح الآن');return}S.plBusy=only||'all';only?sheetPlArea(only):render();
- try{const j=await aiJ('plan',Object.assign(plCtx(only),{kind:kind||'',only:only||''}));const G=plG();let n=0;(j.areas||[]).forEach(r=>{if(!GR_AREAS.includes(r.a)||(plSkip(r.a)&&r.a!==only))return;G.plan.sug[r.a]={y3:r.y3||'',y1:r.y1||'',why:r.why||'',goal:r.goal||'',habit:r.habit||'',at:Date.now()};n++});save();
+ try{const j=await aiJ('plan',Object.assign(plCtx(only),{kind:kind||'',only:only||''}));const G=plG();let n=0;(j.areas||[]).forEach(r=>{if(!GR_AREAS.includes(r.a)||(plSkip(r.a)&&r.a!==only))return;G.plan.sug[r.a]={y3:r.y3||'',y1:r.y1||'',why:r.why||'',goal:r.goal||'',habit:r.habit||'',at:Date.now()};n++});grSave();
   toast(n?'✨ صاغ الكوتش اقتراحاً لـ'+(n===1?'مجال واحد':n===2?'مجالين':n+' مجالات')+'. راجعها واعتمد ما يناسبك':'لم يقترح الكوتش شيئاً جديداً')}catch(e){toast('تعذّر الاقتراح: '+(e.message||e))}
  S.plBusy=null;if(only&&$('#pl_y3'))sheetPlArea(only);else render()}
 Object.assign(A,{
@@ -11076,19 +11091,19 @@ Object.assign(A,{
  pl_area:d=>sheetPlArea(d.a),
  pl_view:()=>sheetPlView(),
  pl_copy:()=>{try{navigator.clipboard.writeText(plText());toast('✓ نُسخت الخطة')}catch(e){toast('تعذّر النسخ')}},
- pl_years:()=>{const G=plG(),v=prompt('سنة بداية الخطة (ثلاث سنوات)',G.plan.start);if(!v||!/^\d{4}$/.test(v.trim()))return;G.plan.start=v.trim();save();render()},
- pl_save:d=>{const G=plG(),a=d.a,y3=($('#pl_y3')||{}).value||'',y1=($('#pl_y1')||{}).value||'';G.plan.areas[a]=Object.assign({},G.plan.areas[a],{y3:y3.trim(),y1:y1.trim(),at:Date.now()});G.plan.upd=Date.now();save();closeSheet();toast('✓ حُفظ المجال '+plAreaN(a));render()},
+ pl_years:()=>{const G=plG(),v=prompt('سنة بداية الخطة (ثلاث سنوات)',G.plan.start);if(!v||!/^\d{4}$/.test(v.trim()))return;G.plan.start=v.trim();grSave();render()},
+ pl_save:d=>{const G=plG(),a=d.a,y3=($('#pl_y3')||{}).value||'',y1=($('#pl_y1')||{}).value||'';G.plan.areas[a]=Object.assign({},G.plan.areas[a],{y3:y3.trim(),y1:y1.trim(),at:Date.now()});G.plan.upd=Date.now();grSave();closeSheet();toast('✓ حُفظ المجال '+plAreaN(a));render()},
  pl_sug:d=>plSuggest(d.a),
  pl_allsug:d=>{closeSheet();S.grSec='plan';plSuggest('',d&&d.k==='season'?'season':'')},
- pl_sugok:d=>{const G=plG(),a=d.a,sg=G.plan.sug[a];if(!sg)return;const x=G.plan.areas[a]=Object.assign({},G.plan.areas[a]);if(sg.y3)x.y3=sg.y3;if(sg.y1)x.y1=sg.y1;x.at=Date.now();sg.ok=1;G.plan.upd=Date.now();save();sheetPlArea(a);toast('✓ اعتُمد. وإن أعجبك الهدف المقترح فأضفه من «＋ هدف من الغاية»')},
- pl_sugedit:d=>{const G=plG(),sg=G.plan.sug[d.a];if(!sg)return;if(sg.y3)$('#pl_y3').value=sg.y3;if(sg.y1)$('#pl_y1').value=sg.y1;sg.ok=1;save();toast('عدّل الصياغة ثم «احفظ المجال»');$('#pl_y1').focus()},
- pl_sugno:d=>{const G=plG();if(G.plan.sug[d.a])G.plan.sug[d.a].ok=1;save();sheetPlArea(d.a)},
+ pl_sugok:d=>{const G=plG(),a=d.a,sg=G.plan.sug[a];if(!sg)return;const x=G.plan.areas[a]=Object.assign({},G.plan.areas[a]);if(sg.y3)x.y3=sg.y3;if(sg.y1)x.y1=sg.y1;x.at=Date.now();sg.ok=1;G.plan.upd=Date.now();grSave();sheetPlArea(a);toast('✓ اعتُمد. وإن أعجبك الهدف المقترح فأضفه من «＋ هدف من الغاية»')},
+ pl_sugedit:d=>{const G=plG(),sg=G.plan.sug[d.a];if(!sg)return;if(sg.y3)$('#pl_y3').value=sg.y3;if(sg.y1)$('#pl_y1').value=sg.y1;sg.ok=1;grSave();toast('عدّل الصياغة ثم «احفظ المجال»');$('#pl_y1').focus()},
+ pl_sugno:d=>{const G=plG();if(G.plan.sug[d.a])G.plan.sug[d.a].ok=1;grSave();sheetPlArea(d.a)},
  pl_goalnew:d=>{const G=plG(),a=d.a,x=G.plan.areas[a]||{},sg=G.plan.sug[a]||{};closeSheet();S.gw=gwFrom(null);S.gw.area=a;S.gw.t=sg.goal&&!(plGoals(a).some(g=>g.t===sg.goal))?sg.goal:'';S.gw.why=x.y1?'يخدم غاية السنة: '+x.y1:'';sheetGW()},
  pl_habnew:d=>{S.plHabArea=d.a;closeSheet();sheetHabit('')},
- pl_hablink:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;h.area=d.a;save();sheetPlArea(d.a)},
- pl_habun:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;delete h.area;save();sheetPlArea(d.a)}});
+ pl_hablink:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;h.area=d.a;grSave();sheetPlArea(d.a)},
+ pl_habun:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;delete h.area;grSave();sheetPlArea(d.a)}});
 /* العادة الجديدة من صفحة المجال تُربط به */
-{const _s=A.gr_habsave;A.gr_habsave=function(d){const n0=grSt().habits.length,a=S.plHabArea;const r=_s.apply(this,arguments);if(a){const G=grSt();if(G.habits.length>n0){G.habits[G.habits.length-1].area=a;save()}S.plHabArea=null}return r}}
+{const _s=A.gr_habsave;A.gr_habsave=function(d){const n0=grSt().habits.length,a=S.plHabArea;const r=_s.apply(this,arguments);if(a){const G=grSt();if(G.habits.length>n0){G.habits[G.habits.length-1].area=a;grSave()}S.plHabArea=null}return r}}
 /* ——— دمجها في النمو الشخصي ——— */
 GR_SECS.unshift(['plan','📘','الخطة الشخصية',()=>{const p=plPct().p;return p?'اكتملت '+p+'%':'الرؤية والقيم ومجالات حياتك وأهدافك'}]);
 {const _vg=vGrow;vGrow=function(){if(S.grSec==='plan')return `<div class="sthd"><button class="ib" data-act="gr_sec" data-p="">${ic('chev')}</button><h2>📘 الخطة الشخصية</h2></div>${grPlan()}`;
@@ -11113,7 +11128,7 @@ async function plCheck(force){const G=plG(),P=G.plan,h=plHash();if(S.plChkBusy)r
  const A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop');if(!A1.length&&!G.habits.filter(x=>!x.arch).length&&!Object.keys(P.areas).length){if(force)toast('أضف غايات أو أهدافاً أولاً');return}
  S.plChkBusy=1;if(S.grSec==='plan')render();
  try{const pv=G.cfg.cprv||{},V=G.vis||{};const ctx=Object.assign(plCtx(),{valuesB:pv.vis?(V.values||[]).map(x=>({v:x.v,b:x.b||''})):[],goalsAll:pv.goals?A1.slice(0,20).map(g=>({id:g.id,t:g.t,a:g.area||'🌱 ذاتي',due:g.due||'',why:g.why||''})):[],habitsAll:pv.habits?G.habits.filter(x=>!x.arch).slice(0,20).map(x=>({id:x.id,t:x.t,a:x.area||''})):[]});
-  const j=await aiJ('planchk',ctx);P.chk={at:Date.now(),h,items:(j.items||[]).slice(0,8).map((x,i)=>Object.assign({k:'a:'+i+':'+String(x.t||'').slice(0,30)},x)),dis:(P.chk&&P.chk.dis)||{}};save();
+  const j=await aiJ('planchk',ctx);P.chk={at:Date.now(),h,items:(j.items||[]).slice(0,8).map((x,i)=>Object.assign({k:'a:'+i+':'+String(x.t||'').slice(0,30)},x)),dis:(P.chk&&P.chk.dis)||{}};grSave();
   const n=P.chk.items.filter(x=>x.lvl==='conflict').length;if(n)toast('⚠️ الكوتش وجد '+(n===1?'تعارضاً واحداً':n===2?'تعارضين':n+' تعارضات')+' في خطتك')}catch(e){if(force)toast('تعذّر الفحص: '+(e.message||e))}
  S.plChkBusy=0;if(S.grSec==='plan'||S.tab==='grow')render()}
 function plIssues(){const G=plG(),P=G.plan,dis=(P.chk&&P.chk.dis)||{};return plLocal().concat((P.chk&&P.chk.items)||[]).filter(x=>!dis[x.k])}
@@ -11124,7 +11139,7 @@ function plIssuesCard(){const L=plIssues(),P=plG().plan;if(!L.length&&!S.plChkBu
   ${L.map(x=>{const lv=PL_LV[x.lvl]||PL_LV.gap;return `<div class="plis ${x.lvl}"><b>${lv[0]} ${esc(x.t||'')}</b><small class="muted">${esc(lv[1])}${x.a?' · '+esc(plAreaN(x.a)):''}</small>${x.why?`<p>${esc(x.why)}</p>`:''}${x.fix?`<p class="plfix">💡 ${esc(x.fix)}</p>`:''}<div class="row" style="gap:6px">${x.a&&GR_AREAS.includes(x.a)?`<button class="btn g sm" data-act="pl_area" data-a="${esc(x.a)}">افتح المجال</button>`:x.go?`<button class="btn g sm" data-act="gr_sec" data-p="${x.go}">${x.go==="hab"?"افتح العادات":"افتح الأهداف"}</button>`:''}<button class="btn g sm" data-act="pl_chkno" data-k="${esc(x.k)}">تجاهله</button></div></div>`}).join('')}</div>`}
 Object.assign(A,{
  pl_chk:()=>plCheck(true),
- pl_chkno:d=>{const P=plG().plan;P.chk=P.chk||{at:0,items:[]};P.chk.dis=P.chk.dis||{};P.chk.dis[d.k]=1;save();render()}});
+ pl_chkno:d=>{const P=plG().plan;P.chk=P.chk||{at:0,items:[]};P.chk.dis=P.chk.dis||{};P.chk.dis[d.k]=1;grSave();render()}});
 {const _g=grPlan;grPlan=function(){const h=_g(),i=h.indexOf('<div class="pltitle">');setTimeout(()=>plCheck(false),1200);return i<0?h+plIssuesCard():h.slice(0,i)+plIssuesCard()+h.slice(i)}}
 /* تنبيه في لوحة النمو إن وُجد تعارض */
 {const _d=grDash;grDash=function(){const h=_d(),P=plG().plan,c=((P.chk&&P.chk.items)||[]).filter(x=>x.lvl==='conflict'&&!(P.chk.dis||{})[x.k]).length;if(!c)return h;const m='<div class="sec">🌱 النمو الشخصي</div>',i=h.indexOf(m);if(i<0)return h;
@@ -11167,7 +11182,7 @@ Object.assign(A,{
 function plFlexNote(pc){const w=plWalk(),miss=pc.miss.length,sk=pc.sk,AC=GR_AREAS.length-sk;
  const st=miss||sk?`<small class="muted">${miss?'الخطة غير مكتملة: '+(miss===1?'مجال واحد':miss===2?'مجالان':miss+' مجالات')+' بلا صورة أو غاية':'اكتملت مجالاتك المختارة'}${sk?' · '+(sk===1?'مجال واحد مؤجل':sk===2?'مجالان مؤجلان':sk+' مجالات مؤجلة')+' باختيارك':''}. لا بأس؛ العبرة بالسير والاستمرار لا بالكمال ${plI('flex')}</small>`:`<small class="muted">اكتملت المجالات الثمانية ${plI('flex')}</small>`;
  return st+`<div class="plwalk"><span>🚶 سيرك في آخر 7 أيام</span><b>${w.st} ${w.st===1?'خطوة':w.st===2?'خطوتان':w.st>=3&&w.st<=10?'خطوات':'خطوة'} · ${w.hb} ${w.hb===1?'تكرار عادة':'تكرارات عادات'}</b>${!w.st&&!w.hb?'<small class="muted">ابدأ بخطوة صغيرة واحدة من أي مجال؛ هذا ما يحرّك الخطة.</small>':''}</div>`}
-Object.assign(A,{pl_skip:d=>{const P=plG().plan;P.skip=P.skip||{};if(P.skip[d.a])delete P.skip[d.a];else P.skip[d.a]=1;P.upd=Date.now();save();toast(P.skip[d.a]?'⏸ أُجّل المجال '+plAreaN(d.a)+'؛ يبقى كما هو ولا تنبيه عليه':'↩ عاد المجال '+plAreaN(d.a)+' إلى خطتك');sheetPlArea(d.a);render()}});
+Object.assign(A,{pl_skip:d=>{const P=plG().plan;P.skip=P.skip||{};if(P.skip[d.a])delete P.skip[d.a];else P.skip[d.a]=1;P.upd=Date.now();grSave();toast(P.skip[d.a]?'⏸ أُجّل المجال '+plAreaN(d.a)+'؛ يبقى كما هو ولا تنبيه عليه':'↩ عاد المجال '+plAreaN(d.a)+' إلى خطتك');sheetPlArea(d.a);render()}});
 /* في اللوحة المبسّطة لا تظهر البطاقات، فهذا باب ثابت إلى الخطة */
 {const _d=grDash;grDash=function(){const h=_d();if(!grSimple())return h;const m='<div class="sec">🌱 النمو الشخصي</div>',i=h.indexOf(m);if(i<0)return h;const pc=plPct();
  return h.slice(0,i+m.length)+`<button class="card grcta plent" data-act="gr_sec" data-p="plan"><b>📘 الخطة الشخصية · ${pc.p}%</b><small>رؤيتك وقيمك ومجالات حياتك وأهدافها. اكتب ما يهمك الآن، واترك الباقي.</small></button>`+h.slice(i+m.length)}}
@@ -17695,3 +17710,75 @@ HLP.osb={v:1,sec:'النمو الشخصي',t:'أسبوعي وخطّط لغدك',
  warn:['الدرس يُنهى من صفحته، ثم يظهر هنا منجزاً.','مواعيد التقويم للعرض فقط.','ما لم يُنجز يعود إلى أسبوعك، ولا ينقص من نسبة يومك.'],hidden:['أهم ما في الأسبوع يأتي من السؤال الخامس في المراجعة الأسبوعية.','يمكن وضع «أسبوعي» في الشريط السفلي من «تخصيص الشريط السفلي».','«الأسبوع القادم ›» أعلى الصفحة للتخطيط يوم الجمعة.']};
 HLP_ORDER.push('osb');
 {const _k=hlpKey;hlpKey=function(){return S.tab==='grow'&&S.grSec==='wk'?'osb':_k.apply(this,arguments)}}
+/* ——— 3.40: القيم: حفظ فوري، وطريقة جديدة لإضافتها (بلاغ يحيى واعتماده 1 يناير 2027، «مواصفات النمو الشخصي والتخطيط» القسم 3: ط) ———
+   القيم في grow.vis.values: [{v الاسم, b السلوك}]، سبع على الأكثر. ولا يبقى تغيير في الذاكرة بلا حفظ.
+   نافذة الإضافة بثلاث طرق: قيمة واحدة، وألصق قائمة (تُفرَّق على الجهاز بلا ذكاء)، ومن مواقفي (أربعة أسئلة ثم اقتراح الكوتش).
+   ما يُكتب في النافذة ولم يُعتمد يبقى على هذا الجهاز وحده (localStorage vsDraft) حتى الاعتماد. */
+const VS_MAX=7;
+const VSA={tab:'one',v:'',b:'',txt:'',q:0,ans:['','','',''],res:null,busy:0,pick:{}};
+const VSA_Q=[['ما الذي يوجعك حين تراه في الناس أو في بيت من البيوت؟','مثال: أن يُهان أحد أمام أولاده.'],['متى تشعر أنك على حقيقتك؟','موقف بعينه، أين كنت ومع من؟'],['أي خسارة تقبلها ولا تتراجع؟','مال، أو منصب، أو رضا أحد: ما الذي دافعت عنه حينها؟'],['ماذا تتمنى أن يقول عنك أقرب الناس إليك؟','الجملة التي تكفيك لو قيلت بصدق.']];
+/* مطابقة الأسماء: بلا تشكيل ولا «ال» ولا فرق بين الهمزات */
+const vsKey=s=>String(s||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().replace(/^ال(?=\S{3})/,'');
+const vsHas=v=>vsSt().values.find(x=>vsKey(x.v)===vsKey(v));
+const vsFree=()=>Math.max(0,VS_MAX-vsSt().values.length);
+/* ——— الحفظ ——— */
+function vsSave(){vsSt().upd=new Date().toISOString();S.vsSv=Date.now();const p=grSave();vsMark();if(p&&p.then)p.then(vsMark,vsMark);return p}
+const vsMarkT=()=>!S.vsSv||Date.now()-S.vsSv>9e4?'':prPend()&&!navigator.onLine?'✓ حُفظت على هذا الجهاز، وتُرفع عند عودة الاتصال':'✓ حُفظت الآن';
+function vsMark(){document.querySelectorAll('.vsmk').forEach(e=>e.textContent=vsMarkT())}
+/* ما كُتب في الرؤية والرسالة والأدوار ولم يُضغط حفظه */
+function vsKeep(roles){if(!$('#vs_vis'))return false;const V=vsSt(),r=$('#vs_rn'),rv=r?r.value:'';if(!roles&&r)r.value='';const b=JSON.stringify([V.vision||'',V.mission||'',V.roles]);vsRead();if(!roles&&r)r.value=rv;['#vs_vis','#vs_mis'].forEach(q=>{const e=$(q);if(e)e.defaultValue=e.value});if(JSON.stringify([V.vision||'',V.mission||'',V.roles])===b)return false;vsSave();return true}
+{let T=0;document.addEventListener('input',e=>{if(!e.target||!/^vs_(vis|mis)$/.test(e.target.id))return;clearTimeout(T);T=setTimeout(()=>vsKeep(0),1500)})}
+document.addEventListener('focusout',e=>{const id=e.target&&e.target.id;if(!/^vs_(vis|mis|rn)$/.test(id||''))return;if(vsKeep(1)&&id==='vs_rn')setTimeout(vsRolesDraw,350)});
+const vsHide=()=>{try{if(vsKeep(1))vsRolesDraw()}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)vsHide()});window.addEventListener('pagehide',vsHide);
+const vsRolesHTML=()=>vsSt().roles.map((r,i)=>`<button type="button" class="grchip on" data-act="vs_roledel" data-i="${i}" aria-label="احذف الدور: ${esc(r)}">${esc(r)} ✕</button>`).join('');
+function vsRolesDraw(){const e=$('#vs_rl');if(e)e.innerHTML=vsRolesHTML()}
+/* ——— البطاقة ——— */
+function vsValsCard(){const L=vsSt().values;return `<div class="card vscd"><b>💎 قيمي الجوهرية</b><div class="vsct"><small>${L.length} من ${VS_MAX}</small><small class="vsmk" role="status">${vsMarkT()}</small></div>
+ ${L.map(x=>`<div class="vsv"><span><b>${esc(x.v)}</b><small>${x.b?esc(x.b):'كيف تظهر في سلوكك؟ القيمة بلا سلوك شعار.'}</small></span><button type="button" class="btn g vsed" data-act="vs_ed" data-v="${esc(x.v)}" aria-label="عدّل: ${esc(x.v)}">عدّل</button></div>`).join('')||'<small class="muted">من 3 إلى 7 قيم تحكم قراراتك، ولكل قيمة سلوك يظهرها.</small>'}
+ <button type="button" class="btn w vsad" data-act="vs_add">＋ أضف قيمة</button>${gsAI('vis','values')}</div>`}
+function sheetVsEd(v){const x=vsSt().values.find(y=>y.v===v);if(!x)return;openSheet(`<div class="hd"><h2>💎 تعديل القيمة</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
+ <label class="l" for="vse_v">القيمة</label><input id="vse_v" class="f" maxlength="40" value="${esc(x.v)}"><label class="l" for="vse_b">كيف تظهر في سلوكي؟</label><textarea id="vse_b" class="f vsta" placeholder="مثال: أسمع الطرفين قبل أن أحكم.">${esc(x.b||'')}</textarea>
+ <button type="button" class="btn w" style="margin-top:12px" data-act="vs_edok" data-v="${esc(x.v)}">✓ احفظ</button><button type="button" class="btn g w" style="margin-top:8px" data-act="vs_del" data-v="${esc(x.v)}">🗑 احذف القيمة</button>`)}
+/* ——— إضافة مجموعة: الجديد، وما كان بلا سلوك فيُملأ سلوكه ——— */
+function vsAddMany(L){const V=vsSt();let n=0,f=0;L.forEach(x=>{const v=String(x.v||'').trim().slice(0,40),b=String(x.b||'').trim().slice(0,300),h=vsHas(v);if(!v)return;if(h){if(!h.b&&b){h.b=b;f++}return}if(V.values.length>=VS_MAX)return;V.values.push({v,b});n++});if(n||f)vsSave();return {n,f}}
+const vsN=(n,o)=>lpCn(n,'قيمة واحدة',o?'قيمتين':'قيمتان','قيم','قيمة'); /* o: منصوبة أو مجرورة */
+const vsAddMsg=r=>r.n?'✓ أُضيفت '+vsN(r.n)+(r.f?'، واكتمل سلوك '+vsN(r.f,1):''):r.f?'✓ اكتمل سلوك '+vsN(r.f,1):'لم يُضف شيء';
+/* تفريق القائمة: «القيمة: السلوك» في كل سطر. والسطر الطويل بلا نقطتين سلوكُ القيمة التي قبله */
+function vsParse(t){const R=[];String(t||'').split(/\r?\n/).forEach(l=>{l=l.replace(/[*_`#]+/g,'').replace(/^[\s\-–—•▪◦·●○■□✓✔▶➤]+/,'').replace(/^\(?[\d٠-٩]+\s*[.)\-–ـ:]\s*/,'').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,'').trim();if(!l)return;
+  const m=l.match(/^([^:：|؛=]{2,40}?)\s*(?:[:：|؛=]|\s[-–—]\s|←|→)\s*(.*)$/),w=s=>s.trim().split(/\s+/).length,cl=s=>s.replace(/^[«"“'(]+|[»"”')،,.]+$/g,'').trim();
+  if(m&&w(m[1])<=5){const v=cl(m[1]);if(v)R.push({v,b:m[2].trim()});return}const p=R[R.length-1];if(w(l)<=3&&l.length<=40){const v=cl(l);if(v)R.push({v,b:''})}else if(p&&!p.b)p.b=l});
+ const S1=new Set();return R.filter(x=>{const k=vsKey(x.v);if(!k||S1.has(k))return false;S1.add(k);return true}).slice(0,20)}
+/* حال كل سطر، وما هو مختار منه. والأصل: الجديد حتى تكتمل السبع */
+function vsRows(L){let fr=vsFree();return L.map(x=>{const k=vsKey(x.v),h=vsHas(x.v),st=!h?'new':!h.b&&x.b?'fill':'dup';let on=st==='fill';if(st==='new'&&fr>0){on=true;fr--}if(st!=='dup'&&k in VSA.pick)on=VSA.pick[k];return {...x,k,st,on}})}
+const VS_ST={new:'جديدة',fill:'يُضاف سلوكها',dup:'موجودة'};
+function vsRowsHTML(L){const R=vsRows(L),nw=R.filter(x=>x.st==='new'),on=nw.filter(x=>x.on).length,fr=vsFree();return `${nw.length>fr?`<div class="osb-a" role="status">${fr?`عندك ${vsN(vsSt().values.length)}، والحد سبع. اختر ${vsN(fr,1)} من ${nw.length}.`:'اكتملت سبع قيم. احذف قيمة أو عدّلها لتضيف غيرها.'}</div>`:''}<div class="card osb-l">${R.map(x=>`<button type="button" class="osb-r osb-k" data-act="vsa_pk" data-k="${esc(x.k)}" ${x.st==='dup'?'disabled':''} aria-pressed="${x.on}"><span class="osb-c ${x.on?'on':''}" aria-hidden="true"><i>${x.on?'✓':''}</i></span><span class="osb-t"><b>${esc(x.v)}</b><small>${esc(x.b||'بلا سلوك')}</small>${x.s?`<small class="vsrc">من: ${esc(x.s)}</small>`:''}</span><span class="osb-g ${x.st==='new'?'i':''}">${VS_ST[x.st]}</span></button>`).join('')}</div>
+ <button type="button" class="btn w" style="margin-top:12px" data-act="vsa_ok" ${on||R.some(x=>x.st==='fill'&&x.on)?'':'disabled'}>✓ أضف ${on?vsN(on,1):'المختار'}</button>`}
+/* ——— النافذة ——— */
+const vsDr=w=>{try{if(w)localStorage.setItem('vsDraft',JSON.stringify({txt:VSA.txt,ans:VSA.ans,b:VSA.b,v:VSA.v}));else{const d=JSON.parse(localStorage.getItem('vsDraft')||'null');if(d)Object.assign(VSA,{txt:d.txt||'',ans:[0,1,2,3].map(i=>(d.ans||[])[i]||''),b:d.b||'',v:d.v||''})}}catch(e){}};
+const vsDrX=()=>{VSA.txt='';VSA.ans=['','','',''];VSA.v=VSA.b='';VSA.res=null;VSA.q=0;VSA.pick={};try{localStorage.removeItem('vsDraft')}catch(e){}};
+function sheetVsAdd(tab){vsDr(0);VSA.tab=tab||'one';VSA.pick={};openSheet(`<div class="hd"><h2>💎 أضف قيمة</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div><div class="chips vstb" role="group" aria-label="طريقة الإضافة">${[['one','قيمة واحدة'],['list','ألصق قائمة'],['sit','من مواقفي']].map(([k,t])=>`<button type="button" class="chip" data-act="vsa_tab" data-k="${k}">${t}</button>`).join('')}</div><div id="vsa_w"></div>`);vsaDraw()}
+const vsaL=()=>VSA.tab==='list'?vsParse(VSA.txt):VSA.res||[];
+function vsaDraw(){const w=$('#vsa_w');if(!w)return;document.querySelectorAll('#sheet .vstb .chip').forEach(b=>{const o=b.dataset.k===VSA.tab;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});const fr=vsFree(),now=vsSt().values;
+ if(VSA.tab==='one'){w.innerHTML=`<p class="osb-e">${now.length?'قيمك الآن: '+esc(now.map(x=>x.v).join('، '))+' ('+now.length+' من '+VS_MAX+').':'من 3 إلى 7 قيم تحكم قراراتك.'}</p>${fr?`<label class="l" for="vsa_v">القيمة</label><input id="vsa_v" class="f" maxlength="40" value="${esc(VSA.v)}" placeholder="اكتبها، أو اختر من القائمة"><div class="grchips vscp">${VS_VALS.filter(v=>!vsHas(v)).map(v=>`<button type="button" class="grchip ${VSA.v===v?'on':''}" data-act="vsa_c" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+  <label class="l" for="vsa_b">كيف تظهر في سلوكي؟</label><textarea id="vsa_b" class="f vsta" placeholder="مثال: أسمع الطرفين قبل أن أحكم.">${esc(VSA.b)}</textarea><button type="button" class="btn w" style="margin-top:12px" data-act="vsa_one">✓ أضفها</button>`:'<div class="osb-a">اكتملت سبع قيم. احذف قيمة أو عدّلها لتضيف غيرها.</div>'}`;const a=$('#vsa_v'),b=$('#vsa_b');if(a){a.oninput=()=>{VSA.v=a.value;vsDr(1);document.querySelectorAll('.vscp .grchip').forEach(c=>c.classList.toggle('on',c.dataset.v===a.value.trim()))};b.oninput=()=>{VSA.b=b.value;vsDr(1)}}return}
+ if(VSA.tab==='list'){w.innerHTML=`<label class="l" for="vsa_t">كل قيمة في سطر: «القيمة: السلوك»</label><textarea id="vsa_t" class="f vsta big" placeholder="الأمانة: أقول ما أعلم وأسكت عما لا أعلم&#10;الرحمة: أسمع قبل أن أحكم">${esc(VSA.txt)}</textarea><div id="vsa_r"></div>`;const t=$('#vsa_t');t.oninput=()=>{VSA.txt=t.value;VSA.pick={};vsDr(1);vsaR()};vsaR();return}
+ if(VSA.busy){w.innerHTML='<p class="osb-e" role="status">🧑‍🏫 الكوتش يقرأ مواقفك…</p>';return}
+ if(VSA.res){w.innerHTML=`<p class="osb-e">ما فهمه الكوتش من مواقفك. لا يُحفظ إلا ما تختاره، وتعدّل نصه بعد إضافته.</p>${vsRowsHTML(VSA.res)}<div class="osb-b"><button type="button" class="btn g" data-act="vsa_re">↻ غيرها</button><button type="button" class="btn g" data-act="vsa_back">عدّل أجوبتي</button></div>`;return}
+ const i=VSA.q,Q=VSA_Q[i],an=VSA.ans.filter(x=>x.trim()).length;w.innerHTML=`<p class="osb-e">${i+1} من ${VSA_Q.length}</p><label class="l vsq" for="vsa_a">${Q[0]}</label><textarea id="vsa_a" class="f vsta big" placeholder="${esc(Q[1])}">${esc(VSA.ans[i])}</textarea><div class="osb-b"><button type="button" class="btn g" data-act="vsa_q" data-d="-1" ${i?'':'disabled'}>السابق</button>${i<VSA_Q.length-1?'<button type="button" class="btn" data-act="vsa_q" data-d="1">التالي</button>':`<button type="button" class="btn" data-act="vsa_re" id="vsa_go" ${an?'':'disabled'}>✨ اقترح القيم</button>`}</div><small class="muted">يكفي جواب واحد. تبقى أجوبتك على هذا الجهاز، ولا تُرسل إلى الكوتش إلا حين تضغط «اقترح القيم».</small>`;
+ const a=$('#vsa_a');a.oninput=()=>{VSA.ans[i]=a.value;vsDr(1);const g=$('#vsa_go');if(g)g.disabled=!VSA.ans.some(x=>x.trim())}}
+function vsaR(){const r=$('#vsa_r');if(!r)return;const L=vsParse(VSA.txt);r.innerHTML=L.length?`<div class="sec"><span>هكذا ستُضاف</span></div>${vsRowsHTML(L)}`:VSA.txt.trim()?'<p class="osb-e">لم أجد قيمة في النص. اكتب كل قيمة في سطر، وبعدها نقطتان ثم سلوكها.</p>':''}
+async function vsaAsk(){if(!VSA.ans.some(x=>x.trim()))return;VSA.busy=1;VSA.pick={};vsaDraw();let L=[],er='';try{const r=await aiJ('gstep',{kind:'vis',field:'valsit',draft:{مواقفه:VSA_Q.map((q,i)=>({السؤال:q[0],جوابه:VSA.ans[i].trim()})).filter(x=>x.جوابه),قيمه_الحالية:vsSt().values.map(x=>x.v)},ctx:'',extra:VSA.res?'اقترح قيماً غير هذه: '+VSA.res.map(x=>x.v).join('، '):'',today:ymd(Date.now())});const S1=new Set();L=(r.sugg||[]).map(s=>{const p=String(s).split('|').map(x=>x.trim());return {v:(p[0]||'').slice(0,40),b:p[1]||'',s:p[2]||''}}).filter(x=>{const k=vsKey(x.v);if(!k||S1.has(k))return false;S1.add(k);return true}).slice(0,5)}catch(e){er=e.message||String(e)}
+ VSA.busy=0;if(L.length)VSA.res=L;else toast(er?'تعذّر الاتصال بالكوتش: '+er+'. أجوبتك باقية':'لم يصل اقتراح، أعد المحاولة. أجوبتك باقية');vsaDraw()}
+Object.assign(A,{
+ vs_add:()=>{vsKeep(1);sheetVsAdd('one')},vs_ed:d=>{vsKeep(1);sheetVsEd(d.v)},
+ vs_edok:d=>{const V=vsSt(),x=V.values.find(y=>y.v===d.v),v=$('#vse_v').value.replace(/\s+/g,' ').trim().slice(0,40),b=$('#vse_b').value.trim().slice(0,300);if(!x)return;if(!v){toast('اكتب اسم القيمة');return}const o=vsHas(v);if(o&&o!==x){toast('هذه القيمة موجودة');return}if(v!==x.v){const G=grSt();G.goals.concat(G.habits).forEach(g=>{if(Array.isArray(g.vals))g.vals=g.vals.map(y=>y===x.v?v:y)})}x.v=v;x.b=b;vsSave();closeSheet();render();toast('✓ حُفظت')},
+ vs_del:d=>{const V=vsSt(),i=V.values.findIndex(y=>y.v===d.v);if(i<0||!confirm('حذف قيمة «'+d.v+'»؟'))return;V.values.splice(i,1);vsSave();closeSheet();render();toast('حُذفت «'+d.v+'»')},
+ vs_roledel:d=>{vsKeep(1);vsSt().roles.splice(+d.i,1);vsSave();render()},
+ vs_save:()=>{vsRead();vsSave();toast('✓ حُفظت');render()},
+ vsa_tab:d=>{VSA.tab=d.k;VSA.pick={};vsaDraw()},vsa_c:d=>{VSA.v=VSA.v===d.v?'':d.v;vsDr(1);const a=$('#vsa_v');a.value=VSA.v;a.oninput()},
+ vsa_one:()=>{const v=VSA.v.trim();if(!v){toast('اكتب القيمة أو اخترها');return}if(vsHas(v)){toast('هذه القيمة موجودة');return}vsAddMany([{v,b:VSA.b}]);VSA.v=VSA.b='';vsDr(1);render();vsaDraw();$('#sheet').scrollTop=0;toast('✓ أُضيفت «'+v+'» وحُفظت')},
+ vsa_pk:d=>{const R=vsRows(vsaL()),x=R.find(y=>y.k===d.k);if(!x||x.st==='dup')return;if(!x.on&&x.st==='new'&&R.filter(y=>y.st==='new'&&y.on).length>=vsFree()){toast('الحد سبع قيم. أزل واحدة لتختار غيرها');return}R.forEach(y=>VSA.pick[y.k]=y.on);VSA.pick[d.k]=!x.on;const y=$('#sheet').scrollTop;VSA.tab==='list'?vsaR():vsaDraw();$('#sheet').scrollTop=y},
+ vsa_ok:()=>{const r=vsAddMany(vsRows(vsaL()).filter(x=>x.on&&x.st!=='dup'));if(!r.n&&!r.f)return;if(VSA.tab==='list')VSA.txt='';else{VSA.ans=['','','',''];VSA.res=null;VSA.q=0}VSA.pick={};vsDr(1);closeSheet();render();toast(vsAddMsg(r))},
+ vsa_q:d=>{VSA.q=Math.max(0,Math.min(VSA_Q.length-1,VSA.q+ +d.d));vsaDraw()},vsa_re:()=>vsaAsk(),vsa_back:()=>{VSA.res=null;VSA.q=0;vsaDraw()}});
+['vs_val','vs_valadd','vs_valdel'].forEach(k=>delete A[k]);

@@ -79,7 +79,7 @@ function plCtx(only){const G=plG(),pv=G.cfg.cprv||{},V=G.vis||{},W=(G.wheel||[])
  return {years:plYears(G.plan),vision:pv.vis?V.vision||'':'',mission:pv.vis?V.mission||'':'',values:pv.vis?(V.values||[]).map(x=>x.v):[],roles:pv.vis?V.roles||[]:[],areas:A,
   season:s&&pv.goals?{wk:s.wk,goals:s.goals.map(g=>({t:g.t,p:(g.steps||[]).length?Math.round((g.steps.filter(x=>x.done).length)*100/g.steps.length):0}))}:null}}
 async function plSuggest(only,kind){if(S.plBusy)return;if(!S.aiOn){toast('الذكاء غير متاح الآن');return}S.plBusy=only||'all';only?sheetPlArea(only):render();
- try{const j=await aiJ('plan',Object.assign(plCtx(only),{kind:kind||'',only:only||''}));const G=plG();let n=0;(j.areas||[]).forEach(r=>{if(!GR_AREAS.includes(r.a)||(plSkip(r.a)&&r.a!==only))return;G.plan.sug[r.a]={y3:r.y3||'',y1:r.y1||'',why:r.why||'',goal:r.goal||'',habit:r.habit||'',at:Date.now()};n++});save();
+ try{const j=await aiJ('plan',Object.assign(plCtx(only),{kind:kind||'',only:only||''}));const G=plG();let n=0;(j.areas||[]).forEach(r=>{if(!GR_AREAS.includes(r.a)||(plSkip(r.a)&&r.a!==only))return;G.plan.sug[r.a]={y3:r.y3||'',y1:r.y1||'',why:r.why||'',goal:r.goal||'',habit:r.habit||'',at:Date.now()};n++});grSave();
   toast(n?'✨ صاغ الكوتش اقتراحاً لـ'+(n===1?'مجال واحد':n===2?'مجالين':n+' مجالات')+'. راجعها واعتمد ما يناسبك':'لم يقترح الكوتش شيئاً جديداً')}catch(e){toast('تعذّر الاقتراح: '+(e.message||e))}
  S.plBusy=null;if(only&&$('#pl_y3'))sheetPlArea(only);else render()}
 Object.assign(A,{
@@ -87,19 +87,19 @@ Object.assign(A,{
  pl_area:d=>sheetPlArea(d.a),
  pl_view:()=>sheetPlView(),
  pl_copy:()=>{try{navigator.clipboard.writeText(plText());toast('✓ نُسخت الخطة')}catch(e){toast('تعذّر النسخ')}},
- pl_years:()=>{const G=plG(),v=prompt('سنة بداية الخطة (ثلاث سنوات)',G.plan.start);if(!v||!/^\d{4}$/.test(v.trim()))return;G.plan.start=v.trim();save();render()},
- pl_save:d=>{const G=plG(),a=d.a,y3=($('#pl_y3')||{}).value||'',y1=($('#pl_y1')||{}).value||'';G.plan.areas[a]=Object.assign({},G.plan.areas[a],{y3:y3.trim(),y1:y1.trim(),at:Date.now()});G.plan.upd=Date.now();save();closeSheet();toast('✓ حُفظ المجال '+plAreaN(a));render()},
+ pl_years:()=>{const G=plG(),v=prompt('سنة بداية الخطة (ثلاث سنوات)',G.plan.start);if(!v||!/^\d{4}$/.test(v.trim()))return;G.plan.start=v.trim();grSave();render()},
+ pl_save:d=>{const G=plG(),a=d.a,y3=($('#pl_y3')||{}).value||'',y1=($('#pl_y1')||{}).value||'';G.plan.areas[a]=Object.assign({},G.plan.areas[a],{y3:y3.trim(),y1:y1.trim(),at:Date.now()});G.plan.upd=Date.now();grSave();closeSheet();toast('✓ حُفظ المجال '+plAreaN(a));render()},
  pl_sug:d=>plSuggest(d.a),
  pl_allsug:d=>{closeSheet();S.grSec='plan';plSuggest('',d&&d.k==='season'?'season':'')},
- pl_sugok:d=>{const G=plG(),a=d.a,sg=G.plan.sug[a];if(!sg)return;const x=G.plan.areas[a]=Object.assign({},G.plan.areas[a]);if(sg.y3)x.y3=sg.y3;if(sg.y1)x.y1=sg.y1;x.at=Date.now();sg.ok=1;G.plan.upd=Date.now();save();sheetPlArea(a);toast('✓ اعتُمد. وإن أعجبك الهدف المقترح فأضفه من «＋ هدف من الغاية»')},
- pl_sugedit:d=>{const G=plG(),sg=G.plan.sug[d.a];if(!sg)return;if(sg.y3)$('#pl_y3').value=sg.y3;if(sg.y1)$('#pl_y1').value=sg.y1;sg.ok=1;save();toast('عدّل الصياغة ثم «احفظ المجال»');$('#pl_y1').focus()},
- pl_sugno:d=>{const G=plG();if(G.plan.sug[d.a])G.plan.sug[d.a].ok=1;save();sheetPlArea(d.a)},
+ pl_sugok:d=>{const G=plG(),a=d.a,sg=G.plan.sug[a];if(!sg)return;const x=G.plan.areas[a]=Object.assign({},G.plan.areas[a]);if(sg.y3)x.y3=sg.y3;if(sg.y1)x.y1=sg.y1;x.at=Date.now();sg.ok=1;G.plan.upd=Date.now();grSave();sheetPlArea(a);toast('✓ اعتُمد. وإن أعجبك الهدف المقترح فأضفه من «＋ هدف من الغاية»')},
+ pl_sugedit:d=>{const G=plG(),sg=G.plan.sug[d.a];if(!sg)return;if(sg.y3)$('#pl_y3').value=sg.y3;if(sg.y1)$('#pl_y1').value=sg.y1;sg.ok=1;grSave();toast('عدّل الصياغة ثم «احفظ المجال»');$('#pl_y1').focus()},
+ pl_sugno:d=>{const G=plG();if(G.plan.sug[d.a])G.plan.sug[d.a].ok=1;grSave();sheetPlArea(d.a)},
  pl_goalnew:d=>{const G=plG(),a=d.a,x=G.plan.areas[a]||{},sg=G.plan.sug[a]||{};closeSheet();S.gw=gwFrom(null);S.gw.area=a;S.gw.t=sg.goal&&!(plGoals(a).some(g=>g.t===sg.goal))?sg.goal:'';S.gw.why=x.y1?'يخدم غاية السنة: '+x.y1:'';sheetGW()},
  pl_habnew:d=>{S.plHabArea=d.a;closeSheet();sheetHabit('')},
- pl_hablink:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;h.area=d.a;save();sheetPlArea(d.a)},
- pl_habun:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;delete h.area;save();sheetPlArea(d.a)}});
+ pl_hablink:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;h.area=d.a;grSave();sheetPlArea(d.a)},
+ pl_habun:d=>{const h=grSt().habits.find(x=>x.id===d.id);if(!h)return;delete h.area;grSave();sheetPlArea(d.a)}});
 /* العادة الجديدة من صفحة المجال تُربط به */
-{const _s=A.gr_habsave;A.gr_habsave=function(d){const n0=grSt().habits.length,a=S.plHabArea;const r=_s.apply(this,arguments);if(a){const G=grSt();if(G.habits.length>n0){G.habits[G.habits.length-1].area=a;save()}S.plHabArea=null}return r}}
+{const _s=A.gr_habsave;A.gr_habsave=function(d){const n0=grSt().habits.length,a=S.plHabArea;const r=_s.apply(this,arguments);if(a){const G=grSt();if(G.habits.length>n0){G.habits[G.habits.length-1].area=a;grSave()}S.plHabArea=null}return r}}
 /* ——— دمجها في النمو الشخصي ——— */
 GR_SECS.unshift(['plan','📘','الخطة الشخصية',()=>{const p=plPct().p;return p?'اكتملت '+p+'%':'الرؤية والقيم ومجالات حياتك وأهدافك'}]);
 {const _vg=vGrow;vGrow=function(){if(S.grSec==='plan')return `<div class="sthd"><button class="ib" data-act="gr_sec" data-p="">${ic('chev')}</button><h2>📘 الخطة الشخصية</h2></div>${grPlan()}`;
@@ -124,7 +124,7 @@ async function plCheck(force){const G=plG(),P=G.plan,h=plHash();if(S.plChkBusy)r
  const A1=G.goals.filter(g=>g.st!=='done'&&g.st!=='drop');if(!A1.length&&!G.habits.filter(x=>!x.arch).length&&!Object.keys(P.areas).length){if(force)toast('أضف غايات أو أهدافاً أولاً');return}
  S.plChkBusy=1;if(S.grSec==='plan')render();
  try{const pv=G.cfg.cprv||{},V=G.vis||{};const ctx=Object.assign(plCtx(),{valuesB:pv.vis?(V.values||[]).map(x=>({v:x.v,b:x.b||''})):[],goalsAll:pv.goals?A1.slice(0,20).map(g=>({id:g.id,t:g.t,a:g.area||'🌱 ذاتي',due:g.due||'',why:g.why||''})):[],habitsAll:pv.habits?G.habits.filter(x=>!x.arch).slice(0,20).map(x=>({id:x.id,t:x.t,a:x.area||''})):[]});
-  const j=await aiJ('planchk',ctx);P.chk={at:Date.now(),h,items:(j.items||[]).slice(0,8).map((x,i)=>Object.assign({k:'a:'+i+':'+String(x.t||'').slice(0,30)},x)),dis:(P.chk&&P.chk.dis)||{}};save();
+  const j=await aiJ('planchk',ctx);P.chk={at:Date.now(),h,items:(j.items||[]).slice(0,8).map((x,i)=>Object.assign({k:'a:'+i+':'+String(x.t||'').slice(0,30)},x)),dis:(P.chk&&P.chk.dis)||{}};grSave();
   const n=P.chk.items.filter(x=>x.lvl==='conflict').length;if(n)toast('⚠️ الكوتش وجد '+(n===1?'تعارضاً واحداً':n===2?'تعارضين':n+' تعارضات')+' في خطتك')}catch(e){if(force)toast('تعذّر الفحص: '+(e.message||e))}
  S.plChkBusy=0;if(S.grSec==='plan'||S.tab==='grow')render()}
 function plIssues(){const G=plG(),P=G.plan,dis=(P.chk&&P.chk.dis)||{};return plLocal().concat((P.chk&&P.chk.items)||[]).filter(x=>!dis[x.k])}
@@ -135,7 +135,7 @@ function plIssuesCard(){const L=plIssues(),P=plG().plan;if(!L.length&&!S.plChkBu
   ${L.map(x=>{const lv=PL_LV[x.lvl]||PL_LV.gap;return `<div class="plis ${x.lvl}"><b>${lv[0]} ${esc(x.t||'')}</b><small class="muted">${esc(lv[1])}${x.a?' · '+esc(plAreaN(x.a)):''}</small>${x.why?`<p>${esc(x.why)}</p>`:''}${x.fix?`<p class="plfix">💡 ${esc(x.fix)}</p>`:''}<div class="row" style="gap:6px">${x.a&&GR_AREAS.includes(x.a)?`<button class="btn g sm" data-act="pl_area" data-a="${esc(x.a)}">افتح المجال</button>`:x.go?`<button class="btn g sm" data-act="gr_sec" data-p="${x.go}">${x.go==="hab"?"افتح العادات":"افتح الأهداف"}</button>`:''}<button class="btn g sm" data-act="pl_chkno" data-k="${esc(x.k)}">تجاهله</button></div></div>`}).join('')}</div>`}
 Object.assign(A,{
  pl_chk:()=>plCheck(true),
- pl_chkno:d=>{const P=plG().plan;P.chk=P.chk||{at:0,items:[]};P.chk.dis=P.chk.dis||{};P.chk.dis[d.k]=1;save();render()}});
+ pl_chkno:d=>{const P=plG().plan;P.chk=P.chk||{at:0,items:[]};P.chk.dis=P.chk.dis||{};P.chk.dis[d.k]=1;grSave();render()}});
 {const _g=grPlan;grPlan=function(){const h=_g(),i=h.indexOf('<div class="pltitle">');setTimeout(()=>plCheck(false),1200);return i<0?h+plIssuesCard():h.slice(0,i)+plIssuesCard()+h.slice(i)}}
 /* تنبيه في لوحة النمو إن وُجد تعارض */
 {const _d=grDash;grDash=function(){const h=_d(),P=plG().plan,c=((P.chk&&P.chk.items)||[]).filter(x=>x.lvl==='conflict'&&!(P.chk.dis||{})[x.k]).length;if(!c)return h;const m='<div class="sec">🌱 النمو الشخصي</div>',i=h.indexOf(m);if(i<0)return h;
@@ -178,7 +178,7 @@ Object.assign(A,{
 function plFlexNote(pc){const w=plWalk(),miss=pc.miss.length,sk=pc.sk,AC=GR_AREAS.length-sk;
  const st=miss||sk?`<small class="muted">${miss?'الخطة غير مكتملة: '+(miss===1?'مجال واحد':miss===2?'مجالان':miss+' مجالات')+' بلا صورة أو غاية':'اكتملت مجالاتك المختارة'}${sk?' · '+(sk===1?'مجال واحد مؤجل':sk===2?'مجالان مؤجلان':sk+' مجالات مؤجلة')+' باختيارك':''}. لا بأس؛ العبرة بالسير والاستمرار لا بالكمال ${plI('flex')}</small>`:`<small class="muted">اكتملت المجالات الثمانية ${plI('flex')}</small>`;
  return st+`<div class="plwalk"><span>🚶 سيرك في آخر 7 أيام</span><b>${w.st} ${w.st===1?'خطوة':w.st===2?'خطوتان':w.st>=3&&w.st<=10?'خطوات':'خطوة'} · ${w.hb} ${w.hb===1?'تكرار عادة':'تكرارات عادات'}</b>${!w.st&&!w.hb?'<small class="muted">ابدأ بخطوة صغيرة واحدة من أي مجال؛ هذا ما يحرّك الخطة.</small>':''}</div>`}
-Object.assign(A,{pl_skip:d=>{const P=plG().plan;P.skip=P.skip||{};if(P.skip[d.a])delete P.skip[d.a];else P.skip[d.a]=1;P.upd=Date.now();save();toast(P.skip[d.a]?'⏸ أُجّل المجال '+plAreaN(d.a)+'؛ يبقى كما هو ولا تنبيه عليه':'↩ عاد المجال '+plAreaN(d.a)+' إلى خطتك');sheetPlArea(d.a);render()}});
+Object.assign(A,{pl_skip:d=>{const P=plG().plan;P.skip=P.skip||{};if(P.skip[d.a])delete P.skip[d.a];else P.skip[d.a]=1;P.upd=Date.now();grSave();toast(P.skip[d.a]?'⏸ أُجّل المجال '+plAreaN(d.a)+'؛ يبقى كما هو ولا تنبيه عليه':'↩ عاد المجال '+plAreaN(d.a)+' إلى خطتك');sheetPlArea(d.a);render()}});
 /* في اللوحة المبسّطة لا تظهر البطاقات، فهذا باب ثابت إلى الخطة */
 {const _d=grDash;grDash=function(){const h=_d();if(!grSimple())return h;const m='<div class="sec">🌱 النمو الشخصي</div>',i=h.indexOf(m);if(i<0)return h;const pc=plPct();
  return h.slice(0,i+m.length)+`<button class="card grcta plent" data-act="gr_sec" data-p="plan"><b>📘 الخطة الشخصية · ${pc.p}%</b><small>رؤيتك وقيمك ومجالات حياتك وأهدافها. اكتب ما يهمك الآن، واترك الباقي.</small></button>`+h.slice(i+m.length)}}

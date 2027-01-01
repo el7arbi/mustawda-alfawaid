@@ -23,7 +23,7 @@ function grSt(){PREFS.grow=PREFS.grow||{};const G=PREFS.grow;G.goals=G.goals||[]
  if(!G.sp){G.sp=GR_SP.map(([id,ic,t,kind,unit,tgt,sc])=>({id,ic,t,kind,unit,tgt,sc,on:GR_SP_DEF.includes(id)}))}
  G.kh=G.kh||{on:false,cur:1,end:'',start:''};return G}
 function grLog(d){const G=grSt(),k=d||grD();G.log[k]=G.log[k]||{h:{},s:{}};G.log[k].h=G.log[k].h||{};G.log[k].s=G.log[k].s||{};return G.log[k]}
-function grSave(){const G=grSt();Object.keys(G.log).forEach(k=>{const L=G.log[k];if(grLogEmpty(L)&&Object.keys(L).every(x=>['h','s'].includes(x)))delete G.log[k]});const ks=Object.keys(G.log).sort();if(ks.length>420)ks.slice(0,ks.length-420).forEach(k=>delete G.log[k]);prefsSave()}
+function grSave(){const G=grSt();Object.keys(G.log).forEach(k=>{const L=G.log[k];if(grLogEmpty(L)&&Object.keys(L).every(x=>['h','s'].includes(x)))delete G.log[k]});const ks=Object.keys(G.log).sort();if(ks.length>420)ks.slice(0,ks.length-420).forEach(k=>delete G.log[k]);return prefsSave()}
 function grHij(t){try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(new Date(t));return {d:+f.find(x=>x.type==='day').value,m:+f.find(x=>x.type==='month').value}}catch(e){return {d:0,m:0}}}
 function grHijAr(t){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long'}).format(new Date(t))}catch(e){return ''}}
 function grDue(x,t){const d=new Date(t||Date.now()),wd=d.getDay();if(x.created){const c=Date.parse(x.created);if(c&&grD(d.getTime())<grD(c))return false}if(x.archAt&&grD(d.getTime())>=x.archAt)return false;if(x.sc==='fri')return wd===5;if(x.sc==='mt')return wd===1||wd===4;if(x.sc==='bd'){const h=grHij(d);return h.d>=13&&h.d<=15}if(x.sc==='w')return (x.days||[]).includes(wd);return true}

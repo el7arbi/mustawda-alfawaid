@@ -123,18 +123,37 @@ applyPrefs();applyEdits();libOrderApply();
 const prIsObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 function prefsMerge(base,over){if(!prIsObj(base)||!prIsObj(over))return over===undefined?base:over;const o=Object.assign({},base);Object.keys(over).forEach(k=>{o[k]=prIsObj(base[k])&&prIsObj(over[k])?prefsMerge(base[k],over[k]):over[k]});
  if(Array.isArray(base.libs)&&Array.isArray(over.libs)){const gone=new Set([].concat(base.libGone||[],over.libGone||[]));o.libs=over.libs.concat(base.libs.filter(L=>L&&!over.libs.some(x=>x.n===L.n))).filter(L=>L&&!gone.has(L.n));if(gone.size)o.libGone=[...gone]}return o}
+/* 3.40: الدمج الثلاثي. PR_SNAP آخر نسخة اتفق عليها هذا الجهاز والسحابة، فيُعرف ما تغيّر هنا وما تغيّر هناك:
+   ما لم يتغيّر هنا يُؤخذ من السحابة، وما تغيّر هنا يبقى ولو لم يُحفظ بعد، والقوائم تُجمع عنصراً عنصراً. وقبله كان التغيير غير المحفوظ يُمحى عند العودة إلى التطبيق،
+   وكانت قائمة قديمة في جهاز تُكتب فوق ما أُضيف في جهاز آخر. المكتبات وt3 وwk لها قواعدها في prefsMerge. */
+const prClone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+function prEq(a,b){if(a===b)return true;const z=x=>x==null||x!==x;if(z(a)||z(b)||typeof a!=='object'||typeof b!=='object')return z(a)&&z(b);if(Array.isArray(a)!==Array.isArray(b))return false;
+ if(Array.isArray(a))return a.length===b.length&&a.every((x,i)=>prEq(x,b[i]));const k=Object.keys(a).filter(x=>a[x]!==undefined),m=Object.keys(b).filter(x=>b[x]!==undefined);return k.length===m.length&&k.every(x=>b[x]!==undefined&&prEq(a[x],b[x]))}
+/* سجل يوم فارغ ينشئه العرض وحده، فلا يُعد تغييراً يستحق الحفظ */
+const prNorm=P=>{const g=P&&P.grow,L=g&&g.log;if(!L||typeof L!=='object')return P;const o={};Object.keys(L).forEach(k=>{const x=L[k];if(!(prIsObj(x)&&Object.keys(x).every(f=>(f==='h'||f==='s')&&(!x[f]||!Object.keys(x[f]).length))))o[k]=x});return {...P,grow:{...g,log:o}}};
+const prSame=(a,b)=>prEq(prNorm(a),prNorm(b));
+function prMergeArr(b,r,l){const all=b.concat(r,l);let key=null;if(all.every(x=>x===null||typeof x!=='object'))key=x=>typeof x+':'+x;else if(all.every(prIsObj)){const f=['id','k','n','v'].find(f=>all.every(x=>(typeof x[f]==='string'||typeof x[f]==='number')&&x[f]!==''));if(f)key=x=>String(x[f])}
+ if(!key||[b,r,l].some(L=>new Set(L.map(key)).size!==L.length))return l;const B=new Map(b.map(x=>[key(x),x])),R=new Map(r.map(x=>[key(x),x])),L=new Map(l.map(x=>[key(x),x])),out=[];
+ l.forEach(x=>{const k=key(x);if(R.has(k))out.push(prMerge3(B.get(k),R.get(k),x));else if(!B.has(k)||!prEq(B.get(k),x))out.push(x)});
+ let top=0;r.forEach((x,i)=>{const k=key(x);if(L.has(k)||(B.has(k)&&prEq(B.get(k),x)))return;if(i===top&&!B.has(k)){out.splice(top,0,x);top++}else out.push(x)});return out}
+function prMerge3(b,r,l){if(prEq(l,b))return r;if(prEq(r,b)||prEq(r,l))return l;if(l===undefined)return r;if(r===undefined)return l;
+ if(prIsObj(r)&&prIsObj(l)){const B=prIsObj(b)?b:{},o={};new Set(Object.keys(r).concat(Object.keys(l))).forEach(k=>{const v=prMerge3(B[k],r[k],l[k]);if(v!==undefined)o[k]=v});return o}
+ if(Array.isArray(r)&&Array.isArray(l))return prMergeArr(Array.isArray(b)?b:[],r,l);return l}
+function prMix(remote){const D={libs:[],shelves:{},subs:{}};if(!PR_SNAP)return Object.assign(D,prefsMerge(remote,PREFS));const m=Object.assign(D,prMerge3(PR_SNAP,remote,PREFS)),L=prefsMerge({libs:remote.libs,libGone:remote.libGone},{libs:PREFS.libs,libGone:PREFS.libGone});if(Array.isArray(L.libs))m.libs=L.libs;if(L.libGone)m.libGone=L.libGone;
+ const g=remote.grow,h=PREFS.grow;if(prIsObj(g)&&prIsObj(h)&&prIsObj(m.grow)){const x=prefsMerge({grow:{t3:g.t3||{},wk:g.wk||{}}},{grow:{t3:h.t3||{},wk:h.wk||{}}}).grow;if(g.t3||h.t3)m.grow.t3=x.t3;if(g.wk||h.wk)m.grow.wk=x.wk}return m}
 const prPend=v=>{try{if(v===undefined)return localStorage.getItem('prefsPend')==='1';v?localStorage.setItem('prefsPend','1'):localStorage.removeItem('prefsPend')}catch(e){return false}};
+let PR_SNAP=prPend()?null:prClone(PREFS);
 const prAt=v=>{try{if(v===undefined)return localStorage.getItem('prefsAt')||'';localStorage.setItem('prefsAt',v)}catch(e){return ''}};
 function prefsApplyAll(){try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs();applyEdits();libOrderApply()}
-async function prefsLoad(){if(!cloud||!user)return;try{const {data,error}=await sb.from('user_prefs').select('data,updated_at').maybeSingle();if(error)throw error;
- if(data&&data.data){if(prPend()){PREFS=Object.assign({libs:[],shelves:{},subs:{}},prefsMerge(data.data,PREFS));prAt(data.updated_at||'');prefsApplyAll();prefsSave()}
-  else{PREFS=Object.assign({libs:[],shelves:{},subs:{}},data.data);prAt(data.updated_at||'');prefsApplyAll()}}
+async function prefsLoad(){if(!cloud||!user)return;const a0=prAt();try{const {data,error}=await sb.from('user_prefs').select('data,updated_at').maybeSingle();if(error)throw error;
+ if(prBusy||prAt()!==a0){prefsApplyAll();return} /* حُفظ شيء أثناء الجلب: ما وصل أقدم مما في الجهاز، والحفظ نفسه يدمج */
+ if(data&&data.data){const pn=prPend(),ch=pn||(PR_SNAP&&!prSame(PR_SNAP,PREFS));PREFS=ch?prMix(data.data):Object.assign({libs:[],shelves:{},subs:{}},data.data);PR_SNAP=prClone(data.data);prAt(data.updated_at||'');prefsApplyAll();if(pn||(ch&&!prSame(PREFS,data.data)))prefsSave()}
  else if(prPend())prefsSave()}catch(e){console.warn('prefs',e)}}
 let prBusy=false,prAgain=false;
 async function prefsSave(){prPend(1);try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}if(!cloud||!user)return;if(prBusy){prAgain=true;return}prBusy=true;
  try{const q=await sb.from('user_prefs').select('updated_at').maybeSingle();if(q.error)throw q.error;const remote=q.data&&q.data.updated_at||'';
-  if(remote&&Date.parse(remote)!==Date.parse(prAt()||0)){const f=await sb.from('user_prefs').select('data,updated_at').maybeSingle();if(f.error)throw f.error;if(f.data&&f.data.data){PREFS=Object.assign({libs:[],shelves:{},subs:{}},prefsMerge(f.data.data,PREFS));try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}}}
-  const at=new Date().toISOString();const {error}=await sb.from('user_prefs').upsert({user_id:user.id,data:PREFS,updated_at:at});if(error)throw error;prAt(at);if(!prAgain)prPend(0)}
+  if(remote&&Date.parse(remote)!==Date.parse(prAt()||0)){const f=await sb.from('user_prefs').select('data,updated_at').maybeSingle();if(f.error)throw f.error;if(f.data&&f.data.data){PREFS=prMix(f.data.data);PR_SNAP=prClone(f.data.data);try{localStorage.setItem('prefs',JSON.stringify(PREFS))}catch(e){}}}
+  const at=new Date().toISOString(),sent=prClone(PREFS);const {error}=await sb.from('user_prefs').upsert({user_id:user.id,data:sent,updated_at:at});if(error)throw error;PR_SNAP=sent;prAt(at);if(!prAgain)prPend(0)}
  catch(e){toast('حُفظ على هذا الجهاز، ويُرفع عند عودة الاتصال: '+(e.message||e))}
  finally{prBusy=false;if(prAgain){prAgain=false;prefsSave()}}}
 function sheetNewLib(){openSheet(`<div class="hd"><h2>مكتبة جديدة</h2><button class="ib" data-act="close">${ic('x')}</button></div>
@@ -363,7 +382,9 @@ let LAST_PULL=0,REFR=false;
 async function refreshNow(force){if(REFR||!cloud||!user||!navigator.onLine)return;if(!force&&Date.now()-LAST_PULL<45000)return;REFR=true;
  try{let w=0;while(busy&&w<40){await new Promise(r=>setTimeout(r,250));w++}if(S.items.some(i=>sig(i)!==synced[i.id]))await sync();await pull();
   const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName),sheet=$('#sheet')&&$('#sheet').classList.contains('on');
-  if(!typing&&!sheet){const y=window.scrollY;render();requestAnimationFrame(()=>window.scrollTo(0,y))}else S.pendR=true}catch(e){}REFR=false}
+  /* نص مكتوب في الصفحة لم يُحفظ بعد: لا يُعاد الرسم فوقه (3.40) */
+  const draft=[...document.querySelectorAll('#app textarea,#app input:not([type]),#app input[type=text]')].some(e=>e.value!==e.defaultValue&&e.value.trim());
+  if(!typing&&!sheet&&!draft){const y=window.scrollY;render();requestAnimationFrame(()=>window.scrollTo(0,y))}else S.pendR=true}catch(e){}REFR=false}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNow()});window.addEventListener('pageshow',e=>{if(e.persisted)refreshNow()});
 async function login(signup){
  const email=$('#a_email').value.trim(),password=$('#a_pass').value;
@@ -376,7 +397,7 @@ async function login(signup){
 }
 function authMsg(t,err){const el=$('#a_msg');if(el){el.textContent=t;el.style.display='block';el.style.borderColor=err?'#f87171':'#34d399'}else toast(t)}
 async function resendConf(){const email=$('#a_email').value.trim();if(!email){authMsg('اكتب بريدك أولاً',true);return}const r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin}});authMsg(r.error?(/rate|security/i.test(r.error.message)?'انتظر دقيقة ثم أعد المحاولة.':r.error.message):'أُعيد إرسال رسالة التأكيد إلى '+email+'.',!!r.error)}
-async function logout(){/* تسجيل الخروج يمسح بيانات النمو والإعدادات من الجهاز بعد رفع ما لم يُرفع، ويبقيها إن تعذّر الرفع حتى لا تضيع (v2.48) */try{if(prPend())await prefsSave()}catch(e){}await sb.auth.signOut();try{vaultLock(false);FIN.chat=[];ASTS.draft.fin=''}catch(e){}if(!prPend()){try{['prefs','prefsAt'].forEach(k=>localStorage.removeItem(k))}catch(e){}PREFS={libs:[],shelves:{},subs:{}}}user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
+async function logout(){/* تسجيل الخروج يمسح بيانات النمو والإعدادات من الجهاز بعد رفع ما لم يُرفع، ويبقيها إن تعذّر الرفع حتى لا تضيع (v2.48) */try{if(prPend())await prefsSave()}catch(e){}await sb.auth.signOut();try{vaultLock(false);FIN.chat=[];ASTS.draft.fin=''}catch(e){}if(!prPend()){try{['prefs','prefsAt'].forEach(k=>localStorage.removeItem(k))}catch(e){}PREFS={libs:[],shelves:{},subs:{}};PR_SNAP=prClone(PREFS)}user=null;try{localStorage.removeItem('lastUser')}catch(e){};S.cal=null;try{localStorage.removeItem('calCache')}catch(e){};S.items=[];closeSheet();render()}
 /* ---------- AI (via /api/ai) ---------- */
 async function probeAI(){try{const r=await fetch('/api/ai');const j=await r.json();S.aiOn=!!(j&&j.configured&&cloud&&user)}catch(e){S.aiOn=false}}
 /* إذا خرج التطبيق إلى الخلفية أثناء طلب الذكاء قطع iOS الاتصال («Load failed»)؛ نعيد المحاولة تلقائياً عند العودة */

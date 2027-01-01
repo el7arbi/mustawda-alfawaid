@@ -1441,13 +1441,14 @@ const GSTEP_SYS = `أنت «الكوتش» في قسم النمو الشخصي �
 - field=steps: كل اقتراح خطوة واحدة.
 - field=habits: كل اقتراح بصيغة «العادة | المرسى: بعد أن … | النسخة الصغيرة: …».
 - field=values: كل اقتراح قيمة واحدة (كلمة أو كلمتان) مع «|» ثم سلوك يظهرها.
+- field=valsit: في المسودة مواقف حكاها يحيى بأجوبته. sugg من 3 إلى 5 قيم تدل عليها مواقفه هو، كل اقتراح بصيغة «القيمة | سلوك يظهرها بضمير المتكلم في جملة | الموقف الذي دلّ عليها في كلمات من جوابه». المطلوب قيم إنسانية عميقة (مثل الكرامة والرحمة والأمانة)، لا صفات مهنية (مثل الإنتاجية والاحتراف والقيادة). لا تكرر قيمة من «قيمه_الحالية»، ولا تحلل شخصيته ولا تشخّصه، ولا تنسب إليه ما لم يقله. وإن دلّت الأجوبة على أقل من ثلاث فاكتف بها. وq وtip فارغان.
 - field=review: لا sugg؛ أعد notes (من 2 إلى 5 ملاحظات تحسين محددة مرتبة بالأهمية) وbetter (صياغة محسّنة لنص الهدف إن لزم، أو فارغ) وq.
 أعد JSON فقط: {"q":"…","sugg":["…"],"tip":"…","notes":["…"],"better":"…"}`;
 async function gstep(key, p) {
   const field = String(p.field || '').slice(0, 30), kind = String(p.kind || 'goal').slice(0, 10);
   let draft = ''; try { draft = JSON.stringify(p.draft || {}).slice(0, 5000); } catch (e) {}
   const content = `نوع العمل: ${kind}\nالحقل المطلوب: ${field}\nاليوم: ${String(p.today || '').slice(0, 30)}\n\nالمسودة الحالية:\n${draft}\n\nالسياق (أهدافه وقيمه وعاداته):\n${String(p.ctx || '').slice(0, 4000) || '(لا شيء)'}${p.extra ? '\n\nملاحظة يحيى: ' + String(p.extra).slice(0, 500) : ''}`;
-  const { text } = await claudeOnce(key, DEEP, GR_EXPERT + '\n\n' + GSTEP_SYS, content, 2000);
+  const { text } = await claudeOnce(key, DEEP, GR_EXPERT + '\n\n' + GSTEP_SYS, content, field === 'valsit' ? 3500 : 2000);
   let j = {}; try { const m = String(text || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
   const S = (v, n) => String(v == null ? '' : v).slice(0, n);
   return { status: 200, body: { q: S(j.q, 300), tip: S(j.tip, 300), sugg: (Array.isArray(j.sugg) ? j.sugg : []).slice(0, 5).map(x => S(x, 300)).filter(Boolean), notes: (Array.isArray(j.notes) ? j.notes : []).slice(0, 6).map(x => S(x, 300)).filter(Boolean), better: S(j.better, 250) } };
