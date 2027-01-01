@@ -254,8 +254,10 @@ const HB=[['hero','📅 التاريخ والتقويم والوارد'],['post'
 let HED=false,HBDRAG=null,HBLP=null,HBSWALLOW=0;
 const hbLbl=k=>(HB.find(b=>b[0]===k)||[,k])[1];
 function hbOrder(){const o=(PREFS.homeOrder||[]).filter(k=>HB.some(b=>b[0]===k));HB.forEach((b,ix)=>{if(!o.includes(b[0]))o.splice(Math.min(ix,o.length),0,b[0])});return o}
-const hbHid=k=>(PREFS.homeHide||[]).includes(k),hbSm=k=>(PREFS.homeSm||[]).includes(k);
+/* بطاقة الدماغ الكبيرة تنطوي خلف صورتها أمام الاسم (19zzzzb) */
+const hbHid=k=>k==='cons'&&brmOn()?!PREFS.brLow:(PREFS.homeHide||[]).includes(k),hbSm=k=>(PREFS.homeSm||[]).includes(k);
 function hbTog(key,k){const a=(PREFS[key]||[]).slice(),i=a.indexOf(k);if(i<0)a.push(k);else a.splice(i,1);PREFS[key]=a;prefsSave()}
+function hbHide(k){if(k==='cons'&&brmOn()){PREFS.brLow=PREFS.brLow?0:1;prefsSave()}else hbTog('homeHide',k)}
 function hbBody(k,d,sm){const wk=()=>S.items.filter(i=>i.created>Date.now()-7*864e5).length;
  switch(k){
  case 'hero':return heroHTML(d);
@@ -286,8 +288,8 @@ document.addEventListener('pointermove',e=>{if(!HBDRAG||e.pointerId!==HBDRAG.id)
  if(y<70)window.scrollBy(0,-14);else if(y>innerHeight-90)window.scrollBy(0,14)},{passive:false});
 const hbDrop=()=>{if(!HBDRAG)return;const {r,list,moved}=HBDRAG;HBDRAG=null;r.classList.remove('drg');if(moved){r.classList.add('lofl');setTimeout(()=>r.classList.remove('lofl'),700);PREFS.homeOrder=[...list.querySelectorAll('.hb')].map(x=>x.dataset.hb);prefsSave()}};
 document.addEventListener('pointerup',hbDrop);document.addEventListener('pointercancel',hbDrop);
-function hbActs(){Object.assign(A,{hb_done:()=>{HED=false;render();toast('حُفظ ترتيب الرئيسية ✓')},hb_sz:d=>{hbTog('homeSm',d.k);render()},hb_hide:d=>{hbTog('homeHide',d.k);render()},
- hb_reset:()=>{if(!confirm('إعادة الرئيسية إلى ترتيبها الافتراضي وإظهار كل الأقسام بحجمها الكامل؟'))return;PREFS.homeOrder=[];PREFS.homeHide=[];PREFS.homeSm=[];prefsSave();render()}});}
+function hbActs(){Object.assign(A,{hb_done:()=>{HED=false;render();toast('حُفظ ترتيب الرئيسية ✓')},hb_sz:d=>{hbTog('homeSm',d.k);render()},hb_hide:d=>{hbHide(d.k);render()},
+ hb_reset:()=>{if(!confirm('إعادة الرئيسية إلى ترتيبها الافتراضي وإظهار كل الأقسام بحجمها الكامل؟'))return;PREFS.homeOrder=[];PREFS.homeHide=[];PREFS.homeSm=[];PREFS.brLow=0;PREFS.brMini=1;prefsSave();render()}});}
 function vHome(){
  setTimeout(()=>{loadCal();loadUsage();qnWire();S.items.filter(isQuick).forEach(i=>{const q=QSUG[i.id];if(!q)qnClassify(i.id);else if(q.src!=='manual'&&q.src!=='rule'){const r=clsRule(i.text);if(r){QSUG[i.id]=r;qsSave();qnRefresh()}}})},0);
  const d=due();
