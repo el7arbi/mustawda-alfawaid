@@ -2,7 +2,7 @@
    مكان الكتب واحد: «مكتبة يحيى الحربي الإلكترونية ← مكتبة الكتب ← القسم»، والاسم «العنوان - المؤلف». و«📥 وارد الكتب» داخل المكتبة (طلب يحيى): يوضع فيه الجديد، ثم يُنقل إلى قسمه.
    التطابق ببصمة المحتوى (md5) لا بالاسم. ولا يُحذف شيء إلا بضغطة من يحيى بعد أن يرى القائمة، ويذهب إلى سلة درايف (30 يوماً).
    لا يُمس: مجلد الكندل، ومكتبة التشريعات (استثناء يحيى)، والدورات بملفاتها، وما في «مشاريعي في كلود» (إلا مجلدات الكتب والمصادر فيها)، وما ارتبط بفائدة أو مشروع في التطبيق. وما يُحذف من مجلد مشروع يُترك مكانه اختصار للنسخة الباقية (قرار يحيى أ)، والسائب وحده (DUP_LOOSE) يُحذف بلا اختصار. كل هذا بإذن درايف الكامل، وبدونه تبقى الطريقة السابقة. */
-const EL_N='مكتبة يحيى الحربي الإلكترونية',EL={t:0,D:{},F:[],lib:'',books:'',inbox:'',rep:'',root:'',p:null};
+const EL_N='مكتبة يحيى الحربي الإلكترونية',EL={t:0,D:{},F:[],lib:'',books:'',inbox:'',vin:'',vin2:'',rep:'',root:'',p:null};
 const EL_BKN=/^(\d+\s*[-.·]?\s*)?الكتب الإلكترونية$/,EL_MDN=/^(\d+\s*[-.·]?\s*)?الدورات والوسائط$/;
 const EL_PROT=[[/لا ت[\u064B-\u0652]*ح[\u064B-\u0652]*ذ[\u064B-\u0652]*ف/,'مجلد لا يُحذف'],[/كندل|kind(le|el)/i,'مجلد الكندل'],[/مكتبة التشريعات/,'مكتبة التشريعات'],[/^(\d+\s*)?(مشاريعي في كلود|إنتاجي ومشاريعي|.*المشاريع والإنتاج.*)$/,'مشاريعي في كلود'],[/^\d{1,2}98 الدورات/,'الدورات'],[EL_MDN,'الدورات'],[/^نسخة الملفات$/,'نسخة ملفات التطبيق']];
 const elOn=()=>!!(DRV.full&&dReady());
@@ -11,7 +11,7 @@ async function elGet(q,fields,max){let L=[],tok='';for(let i=0;i<(max||12);i++){
 async function elLoad(force){if(!force&&EL.t&&Date.now()-EL.t<6e5)return EL;if(EL.p)return EL.p;
  EL.p=(async()=>{const [D,F]=await Promise.all([elGet("mimeType='application/vnd.google-apps.folder' and trashed=false and 'me' in owners",'id,name,parents'),elGet("mimeType='application/pdf' and trashed=false and 'me' in owners",'id,name,size,parents,md5Checksum,sha256Checksum,createdTime,webViewLink')]);
   EL.D={};D.forEach(d=>{EL.D[d.id]={n:d.name,p:(d.parents||[])[0]||''}});const kid=(p,rx)=>(D.find(d=>(d.parents||[])[0]===p&&rx.test(d.name))||{}).id||'';
-  EL.lib=(D.find(d=>d.name.replace(/^\d+\s*[-.·]?\s*/,'').trim()===EL_N)||{}).id||'';/* الكتب والدورات في مجلدين (فكرة يحيى، 30 ديسمبر، 3.20). يُعتمد مجلد الكتب متى صارت الأقسام فيه، وقبلها يبقى المكان السابق */{const nb=EL.lib&&kid(EL.lib,EL_BKN);EL.nw=nb&&kid(nb,/^0\d\d /)?1:0;EL.med=EL.lib&&kid(EL.lib,EL_MDN)||'';EL.books=EL.nw?nb:EL.lib?(kid(EL.lib,/^00\d /)&&!(nb&&!D.some(d=>(d.parents||[])[0]===EL.lib&&d.id!==nb&&d.id!==EL.med&&/^00\d /.test(d.name)))?EL.lib:kid(EL.lib,/مكتبة الكتب/)):''}EL.rep=localStorage.getItem('drive_books')||(PREFS.drv||{}).books||'';EL.inbox=EL.lib&&kid(EL.lib,/وارد الكتب|^📥\s*الوارد$/)||(EL.rep?kid(EL.rep,/وارد الكتب/):'');
+  EL.lib=(D.find(d=>d.name.replace(/^\d+\s*[-.·]?\s*/,'').trim()===EL_N)||{}).id||'';/* الكتب والدورات في مجلدين (فكرة يحيى، 30 ديسمبر، 3.20). يُعتمد مجلد الكتب متى صارت الأقسام فيه، وقبلها يبقى المكان السابق */{const nb=EL.lib&&kid(EL.lib,EL_BKN);EL.nw=nb&&kid(nb,/^0\d\d /)?1:0;EL.med=EL.lib&&kid(EL.lib,EL_MDN)||'';EL.books=EL.nw?nb:EL.lib?(kid(EL.lib,/^00\d /)&&!(nb&&!D.some(d=>(d.parents||[])[0]===EL.lib&&d.id!==nb&&d.id!==EL.med&&/^00\d /.test(d.name)))?EL.lib:kid(EL.lib,/مكتبة الكتب/)):''}EL.rep=localStorage.getItem('drive_books')||(PREFS.drv||{}).books||'';EL.inbox=EL.lib&&kid(EL.lib,/وارد الكتب|^📥\s*الوارد$/)||(EL.rep?kid(EL.rep,/وارد الكتب/):'');/* «📥 وارد الفيديو» (طلب يحيى، 2 يناير 2027): محطة استقبال وإعادة توزيع للمقاطع والدورات. ومعه «وارد الدورات» القديم إن بقي فيه شيء */EL.vin=EL.lib&&kid(EL.lib,/وارد (الفيديو|المقاطع)/)||'';EL.vin2=EL.med&&kid(EL.med,/^(\d+\s*)?(📥\s*)?وارد/)||'';
   EL.F=F.map(f=>({id:f.id,name:f.name||'',size:+f.size||0,md5:f.md5Checksum||'',sha:f.sha256Checksum||'',par:(f.parents||[])[0]||'',at:f.createdTime||'',url:f.webViewLink||''}));EL.t=Date.now();return EL})();
  try{return await EL.p}finally{EL.p=null}}
 function elPath(id){const P=[];let k=id,i=0;while(k&&EL.D[k]&&i++<20){P.unshift({id:k,n:EL.D[k].n});k=EL.D[k].p}return P}
@@ -19,7 +19,9 @@ const elIn=(par,top)=>!!top&&elPath(par).some(x=>x.id===top);
 /* داخل أقسام الكتب. وإن كانت الأقسام في واجهة المكتبة مباشرة، فالوارد والكندل والوسائط ليست منها */
 const elSecN=n=>/^0\d\d /.test(n)&&!EL_BKN.test(n)&&!EL_MDN.test(n);
 const elInB=par=>{if(!EL.books)return false;const P=elPath(par),i=P.findIndex(x=>x.id===EL.books);return i>=0&&(EL.books!==EL.lib&&!EL.nw||!!P[i+1]&&elSecN(P[i+1].n.trim()))};
-const elProt=f=>{const P=elPath(f.par);const m=EL_PROT.find(([rx])=>P.some(x=>rx.test(x.n)));return m?m[1]:''};
+const elVins=()=>[EL.vin,EL.vin2].filter(Boolean),elInV=par=>!!par&&elVins().some(v=>elIn(par,v));
+/* ملفات الدورة داخل مجلدها في وارد الفيديو جزء منها */
+const elProt=f=>{const P=elPath(f.par);const m=EL_PROT.find(([rx])=>P.some(x=>rx.test(x.n)));return m?m[1]:elInV(f.par)&&!elVins().includes(f.par)?'الدورات':''};
 const elWhere=f=>{const P=elPath(f.par).map(x=>x.n);return P.length?P.slice(-2).join(' ← '):'أصل درايف'};
 const elSecOf=f=>{const P=elPath(f.par),i=P.findIndex(x=>x.id===EL.books);return i>=0&&P[i+1]?P[i+1].n:''};
 /* أقسام يحيى (28 ديسمبر): التاريخ والسيرة 010، والاقتصاد والسياسة 011، والإدارة وريادة الأعمال 012، والأدب واللغة 013، والعلوم والتقنية 014 */

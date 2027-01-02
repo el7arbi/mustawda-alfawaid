@@ -22,7 +22,7 @@ function sheetQC(o){o=o||{};if(o.ctx!==undefined)QC.ctx=o.ctx;if(o.reset){QC={te
   <div id="qc_img">${qcImgHTML()}</div>
   <div class="qcb"><button class="qmic ${REC?'on':''}" data-act="qc_mic" aria-label="تكلّم">${ic('mic')}</button><button class="qcam" data-act="qc_cam" aria-label="صورة">📷</button><span class="qhint" id="qc_h">${esc(QC.busy||'')}</span></div></div>
  ${ai?`<button class="btn s w qcgo" data-act="qc_go" ${QC.busy?'disabled':''}>✨ افهم وصنّف</button>`:`<div class="spnote">الذكاء غير مفعّل، فيُحفظ ما تكتبه في صندوق الالتقاط كما هو.</div>`}
- <div class="qcrow"><button class="btn g" data-act="qc_raw">📥 احفظ دون تصنيف</button><a class="lnk" data-act="qc_full">✍️ المحرر الكامل</a></div>
+ <div class="qcrow"><button class="btn g" data-act="qc_raw">📥 احفظ دون تصنيف</button><span class="qclk">${ai?'<a class="lnk" data-act="lab_open_list">🧪 مختبر الأفكار</a>':''}<a class="lnk" data-act="qc_full">✍️ المحرر الكامل</a></span></div>
  <div id="qc_res">${qcResHTML()}</div>
  <input type="file" id="qc_file" accept="image/*" hidden>`);
  const t=$('#qc_x');t.oninput=()=>{QC.text=t.value;if(!QC.src)S.qdraft=t.value};if(QC.src&&S.aiOn&&!QC.res&&QC.text)setTimeout(()=>qcGo(),120);if(!QC.res&&!o.cam)setTimeout(()=>{try{t.focus()}catch(e){}},200);
@@ -35,9 +35,9 @@ function qcHint(t){QC.busy=t||'';const h=$('#qc_h');if(h)h.textContent=QC.busy;c
 /* البطاقات */
 function qcResHTML(){const R=QC.res;if(!R)return '';const open=R.filter(x=>!x.st);
  if(!R.length)return `<div class="spnote">لم أفهم أمراً واضحاً، فاحفظه دون تصنيف أو أعد صياغته.</div>`;
- return `<div class="qch"><b>فهمتُ ${R.length===1?'أمراً واحداً':R.length+' أمور'}</b>${open.length>1?`<button class="btn s sm" data-act="qc_all">✓ نفّذ الكل (${open.length})</button>`:''}</div>${R.map((x,i)=>qcCard(x,i)).join('')}`}
+ return `<div class="qch"><b>فهمتُ ${R.length===1?'أمراً واحداً':R.length===2?'أمرين':R.length+(R.length>10?' أمراً':' أمور')}</b>${open.length>1?`<button class="btn s sm" data-act="qc_all">✓ نفّذ الكل (${open.length})</button>`:''}</div>${R.map((x,i)=>qcCard(x,i)).join('')}`}
 function qcCard(x,i){const [e,n]=QCK[x.k]||QCK.note;
- if(x.st)return `<div class="card qcc ${x.st}"><div class="qcct"><span>${e}</span><b>${esc(x.t||n)}</b></div><div class="qcdone">${x.st==='skip'?'تُرك':'✓ '+esc(x.msg||'نُفّذ')}</div></div>`;
+ if(x.st)return `<div class="card qcc ${x.st}"><div class="qcct"><span>${e}</span><b>${esc(x.t||n)}</b></div><div class="qcdone">${x.st==='skip'?'تُرك':'✓ '+esc(x.msg||'نُفّذ')}${x.lab&&x.iid?` · <a class="lnk" data-act="open" data-id="${x.iid}">🧪 التقييم</a>`:''}</div></div>`;
  const sel=`<select class="qck" id="qc_k${i}" data-i="${i}">${Object.entries(QCK).map(([k,v])=>`<option value="${k}" ${k===x.k?'selected':''}>${v[0]} ${v[1]}</option>`).join('')}</select>`;
  const w=qcWhen(x.when),dv=w?qcYmd(w.d):'',tv=w&&w.time?qcPad(w.d.getHours())+':'+qcPad(w.d.getMinutes()):'';
  let f='';
@@ -52,7 +52,7 @@ function qcCard(x,i){const [e,n]=QCK[x.k]||QCK.note;
  return `<div class="card qcc" id="qc_c${i}"><div class="qcct">${sel}${x.why?`<small>${esc(x.why)}</small>`:''}</div>
  <input class="f qct" id="qc_t${i}" value="${esc(x.t||'')}" placeholder="العنوان">
  ${QC_NOTE.has(x.k)||(x.body&&x.body!==x.t)?`<textarea class="f qcbd" id="qc_b${i}" rows="${QC_NOTE.has(x.k)?4:2}">${esc(x.body||'')}</textarea>`:''}
- ${f}<div class="qcf"><span class="spnote">${dest}</span><span><button class="btn g sm" data-act="qc_skip" data-i="${i}">تجاهل</button><button class="btn s sm" data-act="qc_do" data-i="${i}">${go}</button></span></div></div>`}
+ ${f}<div class="qcf"><span class="spnote">${dest}</span><span><button class="btn g sm" data-act="qc_skip" data-i="${i}">تجاهل</button><button class="btn s sm" data-act="qc_do" data-i="${i}">${go}</button></span></div>${S.aiOn&&(x.k==='idea'||x.k==='kh')?`<button class="btn ai w qclab" data-act="qc_lab" data-i="${i}">🧪 نفّذ واختبرها في مختبر الأفكار</button>`:''}</div>`}
 function qcSync(i){const x=QC.res&&QC.res[i];if(!x||x.st)return x;const v=id=>{const e=$('#'+id+i);return e?e.value:null};
  const k=v('qc_k');if(k)x.k=k;const t=v('qc_t');if(t!==null)x.t=t.trim();const b=v('qc_b');if(b!==null)x.body=b.trim();
  const d=v('qc_d'),h=v('qc_h');if(d!==null)x.when=d?(h?d+'T'+h:d):'';const r=v('qc_r');if(r!==null)x.rr=r;const u=v('qc_u');if(u!==null)x.dur=+u;
@@ -92,7 +92,7 @@ async function qcCal(x,remind){const w=qcWhen(x.when,remind?9:10);if(!w){toast('
 async function qcExec(i){const x=qcSync(i);if(!x||x.st)return true;
  if(x.k==='fin_ob'&&!(VAULT.open&&FIN.loaded)){if(!VAULT.open){QC.pend=i;sheetVault();return false}if(!(await finReady())){toast('تعذّر فتح المالية');return false}}
  try{let msg='';
-  if(QC_NOTE.has(x.k)){if(!(x.body||x.t)){toast('النص فارغ');return false}const it=qcNoteItem(x);const p=await qcImgUp().catch(()=>null);if(p&&!QC.imgUsed){it.media=[{k:'img',p,n:'صورة الالتقاط',s:QC.img.blob.size}];QC.imgUsed=1}if(it.__reuse)delete it.__reuse;else S.items.push(it);save();try{qnClassify(it.id)}catch(e){}msg='حُفظ'+(x.k==='note'?'ت':'')+' في صندوق الالتقاط'}
+  if(QC_NOTE.has(x.k)){if(!(x.body||x.t)){toast('النص فارغ');return false}const it=qcNoteItem(x);const p=await qcImgUp().catch(()=>null);if(p&&!QC.imgUsed){it.media=[{k:'img',p,n:'صورة الالتقاط',s:QC.img.blob.size}];QC.imgUsed=1}if(it.__reuse)delete it.__reuse;else S.items.push(it);x.iid=it.id;save();try{qnClassify(it.id)}catch(e){}msg='حُفظ'+(x.k==='note'?'ت':'')+' في صندوق الالتقاط'}
   else if(x.k==='task'){const w=qcWhen(x.when,23);const it=fix({text:x.body||x.t,title:x.t||autoTitle(x.body||''),field:'صندوق الأفكار',notebook:TASK_NB,nat:'task',task:{st:'todo',due:w?(w.time?w.d.getTime():new Date(w.d.getFullYear(),w.d.getMonth(),w.d.getDate()).getTime()):0,time:!!(w&&w.time)}});S.items.push(it);save();msg='أُضيفت إلى «المهام»'+(w?' · '+nf({weekday:'long',day:'numeric',month:'long'}).format(w.d):'')}
   else if(x.k==='remind'||x.k==='event'){msg=await qcCal(x,x.k==='remind');if(!msg)return false}
   else if(x.k==='fin_out'||x.k==='fin_in'){if(!(x.amt>0)){toast('اكتب المبلغ');return false}const d=(x.when||qcYmd(new Date())).slice(0,10);
@@ -105,7 +105,7 @@ async function qcExec(i){const x=qcSync(i);if(!x||x.st)return true;
  catch(e){toast('تعذّر التنفيذ: '+e.message);return false}}
 function qcAfter(){qcPaint();const R=QC.res||[];if(R.length&&R.every(x=>x.st)){const n=R.filter(x=>x.st==='done').length;QC.text='';S.qdraft='';const t=$('#qc_x');if(t)t.value='';if(QC.img&&QC.img.url)URL.revokeObjectURL(QC.img.url);QC.img=null;const w=$('#qc_img');if(w)w.innerHTML='';
   const src=QC.src;if(src){qcShareDone(src);QC.src=null}
-  setTimeout(()=>{const R2=QC.res;if(R2===R){closeSheet();QC.res=null;QC.imgPath='';QC.imgUsed=0;render();toast(n?'✓ نُفّذ '+(n===1?'أمر واحد':n+' أمور'):'تُرك كل شيء');if(src){const nx=qcShares()[0];if(nx)setTimeout(()=>sheetQC({src:nx.id}),700)}}},n?1100:300)}}
+  setTimeout(()=>{const R2=QC.res;if(R2===R){closeSheet();QC.res=null;QC.imgPath='';QC.imgUsed=0;render();toast(n?'✓ نُفّذ '+(n===1?'أمر واحد':n===2?'أمران':n+(n>10?' أمراً':' أمور')):'تُرك كل شيء');if(src){const nx=qcShares()[0];if(nx)setTimeout(()=>sheetQC({src:nx.id}),700)}}},n?1100:300)}}
 /* انتظر تحميل المالية حتى لو بدأه جزء آخر من التطبيق قبلنا (إصلاح v2.42: كان الالتزام لا يُضاف) */
 async function finReady(){await finLoad();for(let k=0;k<60&&FIN.loading;k++)await new Promise(r=>setTimeout(r,200));if(!FIN.loaded){await finLoad();for(let k=0;k<60&&FIN.loading;k++)await new Promise(r=>setTimeout(r,200))}return !!FIN.loaded}
 /* المشاركات النصية الواردة من اختصار iOS: تمر بالالتقاط السريع عند فتح التطبيق (v2.41) */
@@ -127,6 +127,8 @@ Object.assign(A,{
  qc_imgx:()=>{if(QC.img&&QC.img.url)URL.revokeObjectURL(QC.img.url);QC.img=null;QC.imgPath='';const w=$('#qc_img');if(w)w.innerHTML=''},
  qc_full:()=>{const t=$('#qc_x');const tx=(t?t.value:QC.text||'').trim();const c=QC.ctx||{};closeSheet();sheetCapture(null,{...c,text:tx})},
  qc_do:async d=>{const b=$(`#qc_c${d.i} [data-act=qc_do]`);if(b)b.disabled=true;if(await qcExec(+d.i))qcAfter();else{const b2=$(`#qc_c${d.i} [data-act=qc_do]`);if(b2)b2.disabled=false}},
+ /* حفظ الفكرة ثم حكم أولي عليها، ومنه إلى المختبر (طلب يحيى، 2 يناير 2027). وإن بقيت بطاقات أخرى جرى التقييم في الخلفية */
+ qc_lab:async(d,el)=>{const i=+d.i,x=QC.res&&QC.res[i];if(!x)return;if(el)el.disabled=true;if(!(await qcExec(i))){if(el&&el.isConnected)el.disabled=false;return}x.lab=1;const last=(QC.res||[]).every(y=>y.st);qcAfter();if(!x.iid)return;labQuick(x.iid);if(last){QC.res=null;QC.imgPath='';QC.imgUsed=0;closeSheet();render();sheetItem(x.iid);setTimeout(()=>{const q=document.querySelector('#sheet .labq');if(q)q.scrollIntoView({block:'center'})},350)}},
  qc_skip:d=>{qcSync(+d.i);const x=QC.res[+d.i];if(x)x.st='skip';qcAfter()},
  qc_all:async()=>{const R=QC.res||[];R.forEach((x,i)=>qcSync(i));const order=R.map((x,i)=>i).filter(i=>!R[i].st).sort((a,b)=>(R[a].k==='fin_ob')-(R[b].k==='fin_ob'));
   for(const i of order){if(!(await qcExec(i)))break}qcAfter()}
