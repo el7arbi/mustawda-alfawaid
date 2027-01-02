@@ -36,7 +36,7 @@ function sheetFinVar(id,pre){const o=FIN.ob.find(x=>x.id===id);if(!o)return;FIN.
  <input type="file" id="fv_f" accept="image/*,application/pdf" hidden>${FIN.varD?'<span class="bd" style="margin-top:8px;display:inline-block">🧾 الفاتورة مرفقة، وتُحفظ في الأرشيف</span>':''}
  <button class="btn w" style="margin-top:14px" data-act="fv_ok" data-id="${o.id}">✓ سجّل الدفع</button>`);
  const f=$('#fv_f');if(f)f.onchange=()=>{const x=(f.files||[])[0];f.value='';if(x)finVarRead(o.id,x)};const i=$('#fv_a');if(i&&!pre)setTimeout(()=>i.focus(),80)}
-async function finVarRead(id,f){toast('🧾 يقرأ الفاتورة…');try{const D=await invProcess(f),a=D.ai&&!D.ai.err?D.ai:{};sheetFinVar(id,{D,a:+a.amount>0?+a.amount:(($('#fv_a')||{}).value||'')});if(!(+a.amount>0))toast('لم أقرأ المبلغ، اكتبه بنفسك')}catch(e){toast('تعذّرت قراءة الملف')}}
+async function finVarRead(id,f){toast('🧾 يقرأ الفاتورة…');try{const D=await invProcess(f),a=D.ai&&!D.ai.err?D.ai:{};sheetFinVar(id,{D,a:+a.amount>0?+a.amount:(($('#fv_a')||{}).value||'')});if(!(+a.amount>0))toast('لم أقرأ المبلغ، اكتبه بنفسك');{const o=FIN.ob.find(x=>x.id===id),z=a.acct4&&obA4(o)&&a.acct4!==obA4(o);if(z){const w=ubObA4(a.acct4);toast('⚠️ الفاتورة لحساب '+ubDots(a.acct4)+(w?' ('+ubNm(w)+')':'')+'، لا لهذا الالتزام')}}}catch(e){toast('تعذّرت قراءة الملف')}}
 
 /* نموذج الالتزام: الحسابان للتحويل، والفاتورة المتغيّرة */
 {const _o=sheetFinOb;sheetFinOb=function(id,pre){_o(id,pre);const k=$('#ob_k');if(!k)return;const o=id?FIN.ob.find(x=>x.id===id):null,m=(o&&o.meta)||{},A0=finAccs().filter(a=>!finOwe(a));

@@ -1907,6 +1907,7 @@ html.wide .toast{bottom:28px;left:calc(50% - 43px)}
 .osb-3>div:not(.grct){display:flex;align-items:center;gap:10px;min-height:46px;border-radius:12px;padding:2px 12px;margin-top:8px;background:color-mix(in srgb,currentColor 7%,transparent)}.osb-3>div>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.5}.osb-3>div.no>span{color:var(--muted)}.osb-3 .ib{flex:none}.osb-a{border-radius:14px;padding:10px 14px;margin:10px 0;font-size:13.5px;line-height:1.7;background:color-mix(in srgb,#F97316 20%,transparent)}.osb-a.ok{background:color-mix(in srgb,#22C55E 18%,transparent)}#osb_ok:disabled{opacity:.5}
 .card.osb-tk,.card.osb-gl{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;color:inherit;font:inherit;cursor:pointer;min-height:52px}.osb-tk small,.osb-gl small{color:var(--muted)}.osb-rc{margin-top:8px}.osb-sn{border-bottom:1px solid var(--line);margin-bottom:10px;padding-bottom:10px}html[data-skin=ink] :is(.osb-b,.osb-q,.osb-z,.osb-v) .btn:not(.g) .em,html[data-skin=ink] #osb_ok .em{color:#F7EDD5!important}
 .vsct{display:flex;justify-content:space-between;gap:10px;margin:2px 0 6px;color:var(--muted)}.vsmk{font-weight:600}.vsv{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;border-radius:14px;background:color-mix(in srgb,currentColor 6%,transparent)}.vsv>span{flex:1;min-width:0}.vsv b{display:block;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}.vsv small{display:block;color:var(--muted);line-height:1.65;overflow-wrap:anywhere}.btn.vsed{flex:none;min-height:44px;padding:6px 14px;font-size:13.5px}.btn.vsad{margin:12px 0 8px}.vstb{margin:4px 0 8px}.vstb .chip{min-height:44px;display:inline-flex;align-items:center}.vsta{min-height:84px;line-height:1.7}.vsta.big{min-height:140px}.vscp{margin-top:8px;max-height:178px;overflow:auto}.vscp .grchip{min-height:40px}#sheet label.vsq{color:inherit;font-size:17px;line-height:1.7;font-weight:600}.osb-t small.vsrc{opacity:.85;font-style:normal}#sheet .osb-k:disabled{opacity:.6}#vsa_w .btn:disabled{opacity:.5}
+#sheet .chips+.chips{margin-top:10px}.btn.ubqb{margin-top:10px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.btn.ubqb small{opacity:.85;font-weight:400}.oba4[hidden]{display:none}
 #pgset{display:block;margin:0 0 6px;padding:8px 4px;min-height:36px;font-size:13px;background:none;border:0;cursor:pointer;white-space:nowrap}#app>#fldbar+#pgset{margin-top:-42px}#pgset small{opacity:.75;font-size:12px}html.wide #top #pgset{margin:0 4px;flex:none}.pgx{display:none!important}
 .pgsl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden}.pgsr{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 14px;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:start;cursor:pointer}.pgsr:last-child{border-bottom:0}.pgsr>span{flex:1;min-width:0;display:flex;flex-direction:column}.pgsr b{font-weight:600;font-size:15px;overflow-wrap:anywhere}.pgsr small{color:var(--muted);font-size:12px}.pgsr.off b{color:var(--muted);font-weight:500}.pgsw{position:relative;flex:none;width:48px;height:28px;border-radius:99px;background:var(--primary);transition:background .18s}.pgsw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .18s}.pgsr.off .pgsw{background:color-mix(in srgb,var(--muted) 45%,transparent)}.pgsr.off .pgsw::after{transform:translateX(20px)}.setrow.pgsx{margin-top:12px;width:100%;border:1px solid var(--line);border-radius:16px}
 .hmb{position:relative}.hmb>div:nth-of-type(1){min-height:80px;padding-left:124px!important;display:flex;flex-direction:column;justify-content:center}.brmini{position:absolute;left:0;top:0;width:116px;height:86px;padding:0;border:0;background:none;cursor:pointer;z-index:1}.brmini svg{width:100%;height:100%;display:block;overflow:visible}.brmini .bml{fill:none;stroke:#E6EDFA;stroke-opacity:.62;stroke-width:1.5}.brmini .bmn{fill:#fff;fill-opacity:.9}.brmini .bmg{opacity:.75;animation:bmgk 6s ease-in-out infinite;animation-delay:var(--w)}html[data-skin=cosmos][data-tod=day] .brmini .bml{stroke:#3B4A7A;stroke-opacity:.5}html[data-skin=cosmos][data-tod=day] .brmini .bmn{fill:#2F3D6B}.brmini:active{transform:scale(.96)}@keyframes bmgk{50%{opacity:.35}}html.scr .brmini *{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.brmini *{animation:none!important}}.brmx .sec{margin-top:0}.brmx .sec>span:first-child{display:none}
@@ -5207,8 +5208,9 @@ const SET_SECS=[
  ['finset','💰','الإدارة المالية',()=>VAULT.open?'الإعداد والتذكيرات والربط بالبريد والفواتير':'🔒 تُفتح بالرمز كما في صفحة المالية','sec'],
  ['grow','🌱','النمو الشخصي',()=>'التذكيرات والأذكار ويوم المراجعة','sec'],
  ['subj','🏷️','الموضوعات',()=>{const n=Object.values(PREFS.vocab||{}).reduce((a,v)=>a+v.length,0);return n?n+' موضوعاً في '+Object.keys(PREFS.vocab||{}).length+' رفاً · تعديل وإضافة وحذف':'قوائم الموضوعات لكل رف'},'hide']];
-const APP_VER='3.40';
+const APP_VER='3.41';
 const CHLOG=[
+['3.41','2 يناير 2027','فاتورة كل بيت تصل إلى بيتها برقم الحساب',['لكل فاتورة خانة «آخر 4 أرقام من رقم الحساب عند الجهة». فإن كان لك حسابان عند جهة واحدة، كُتبت قيمة كل فاتورة في التزام بيتها.','إن وصلت فاتورة بحساب لا يعرفه التطبيق سألك عنها في «يحتاج انتباهك»، ولم يكتبها في أي التزام حتى تجيب.','قيمة فاتورة طاقة تُقرأ من رسالتها، وتأكيد الدفع من طاقة يُربط ببيته، وخصم البنك الواحد عن فاتورتين لا يُسجَّل مرة ثانية.','في أرشيف الفواتير: زر «راجع» يختار البيت من رقم الحساب في الفاتورة.','صُحّح رصيد الحساب بعد رفع كشف ينتهي في اليوم نفسه.']],
 ['3.40','2 يناير 2027','قيمك لا تختفي بعد إضافتها، وثلاث طرق لإضافتها',['كل قيمة تضيفها أو تعدّلها تُحفظ فوراً. وما تكتبه في الرؤية والرسالة والأدوار يُحفظ وحده، ولو خرجت من التطبيق قبل الضغط.','«＋ أضف قيمة» بثلاث طرق: قيمة واحدة، أو تلصق قائمة جاهزة، أو تجيب عن أربعة أسئلة من مواقفك فيقترح الكوتش قيماً تختار منها.','صُحّح الخطأ نفسه في الخطة الشخصية: صور المجالات وغايات السنة كانت لا تُرفع بعد حفظها.','إن أضفت شيئاً في جهاز وشيئاً في آخر اجتمعا، ولا يمحو أحدهما الآخر.']],
 ['3.39','1 يناير 2027','أسبوعي في صفحة واحدة، وخطّط لغدك بثلاثة أعمال',['«أسبوعي» في النمو الشخصي يجمع وحده مهام الأسبوع، وخطوات أهدافك، ودروس الأكاديمية، ومواعيد التقويم، وما تضيفه بنفسك.','لكل عمل علامة: مهم، أو عاجل، أو عادي. المسها لتغيّرها. واختر عملاً واحداً هو أهم ما في الأسبوع.','«🌙 خطّط لغدك»: اختر ثلاثة أعمال للغد في دقيقة. وتذكير واحد مساءً بدل التذكير السابق.','«أهم ثلاثة اليوم» في لوحة النمو وفي «سند» قائمة واحدة، وإنجاز العمل منها ينجزه في أصله. وما لم يُنجز يعود إلى أسبوعك.','اربط المهمة بهدفها من محررها أو من صفحة الهدف. ومجالات المهام صارت مجالات حياتك الثمانية.']],
 ['3.38','1 يناير 2027','لكل دين شخصي صفحة ببنوده: سدّد بنداً أو بعضه، وزد عليه',['اضغط على الدين في «الالتزامات» أو «الديون» فتفتح صفحته: المتبقي، والبنود القائمة، وما سُدّد بتاريخه.','«سدّدت» لكل بند، كامل الباقي أو جزءاً منه. و«✓ سدّد مبلغاً» لأكثر من بند بدفعة واحدة: تختار البنود، أو يوزّع التطبيق المبلغ على الأقرب إليه ويعرضه عليك قبل الحفظ.','«＋ بند جديد» و«زد عليه» لأي سلفة جديدة، وإن وصلت إلى حسابك زاد رصيده ولا تُحسب دخلاً.','«↶» يتراجع عن آخر سداد فيعود المبلغ إلى بنوده.']],
@@ -9826,7 +9828,7 @@ function invPick(cam,o){if(cam){docScan({title:'صوّر الفاتورة'}).the
 
 /* ---- نموذج المراجعة ---- */
 function sheetInvForm(){const D=FIN.invD;if(!D)return;const a=D.ai&&!D.ai.err?D.ai:{},tx=D.txId&&FIN.tx.find(t=>t.id===D.txId);
- const v={m:a.merchant||(tx&&tx.note)||'',a:a.amount||(tx&&tx.amount)||'',d:a.date||(tx?new Date(tx.ts).toISOString().slice(0,10):finToday()),n:a.inv_no||'',k:INV_K.some(k=>k[0]===a.kind)?a.kind:(tx&&INV_FROM_CAT[tx.cat])||'oth',e:(tx&&tx.ent)||FIN.ent||'me',x:a.items||''};
+ const v={m:a.merchant||(tx&&tx.note)||'',a:a.amount||(tx&&tx.amount)||'',d:a.date||(tx?new Date(tx.ts).toISOString().slice(0,10):finToday()),n:a.inv_no||'',k:INV_K.some(k=>k[0]===a.kind)?a.kind:(tx&&INV_FROM_CAT[tx.cat])||'oth',e:(tx&&tx.ent)||(ubObA4(a.acct4)||{}).ent||FIN.ent||'me',x:a.items||''};
  const bad=!D.pdf&&((D.ai&&!D.ai.err&&D.ai.readable===false)||D.blur<35);const url=D.pdf?'':URL.createObjectURL(D.use==='orig'?D.orig:D.enh);
  openSheet(`<div class="hd"><h2>🧾 فاتورة للأرشيف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${D.pdf?`<div class="card invpdf">📄 <b>${esc(D.name)}</b><small>يُحفظ الملف كما وصل</small></div>`:`<div class="invpv"><img src="${url}" alt="معاينة الفاتورة"></div>
@@ -9836,7 +9838,7 @@ function sheetInvForm(){const D=FIN.invD;if(!D)return;const a=D.ai&&!D.ai.err?D.
  <label class="l">الجهة أو المتجر</label><input id="iv_m" class="f" value="${esc(v.m)}">
  <div class="two"><div><label class="l">المبلغ</label><input id="iv_a" class="f" inputmode="decimal" value="${v.a}"></div><div><label class="l">التاريخ</label><input id="iv_d" class="f" type="date" value="${v.d}"></div></div>
  <label class="l">نوع الشراء</label><div class="chips">${INV_K.map(([k,t,e])=>`<button type="button" class="chip ${v.k===k?'on':''}" data-act="chs" data-t="iv_k" data-v="${k}">${e} ${t}</button>`).join('')}</div><input type="hidden" id="iv_k" value="${v.k}">
- <label class="l">البيت</label><div class="chips">${finSet().ents.map(e=>`<button type="button" class="chip ${v.e===e.id?'on':''}" data-act="chs" data-t="iv_e" data-v="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div><input type="hidden" id="iv_e" value="${v.e}">
+ <label class="l">البيت</label><div class="chips">${finSet().ents.map(e=>`<button type="button" class="chip ${v.e===e.id?'on':''}" data-act="chs" data-t="iv_e" data-v="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div><input type="hidden" id="iv_e" value="${v.e}">${!(tx&&tx.ent)&&ubObA4(a.acct4)?`<small class="muted ivbt">عُرف البيت من رقم الحساب ${ubDots(a.acct4)} في الفاتورة.</small>`:''}
  <details class="srcd"><summary>رقم الفاتورة وملاحظة</summary><label class="l">رقم الفاتورة</label><input id="iv_n" class="f" value="${esc(v.n)}"><label class="l">ملاحظة</label><input id="iv_x" class="f" value="${esc(v.x)}"></details>
  <button class="btn w" style="margin-top:14px" data-act="inv_save">✓ احفظ في الأرشيف</button>`)}
 
@@ -10571,7 +10573,7 @@ function sheetFinVar(id,pre){const o=FIN.ob.find(x=>x.id===id);if(!o)return;FIN.
  <input type="file" id="fv_f" accept="image/*,application/pdf" hidden>${FIN.varD?'<span class="bd" style="margin-top:8px;display:inline-block">🧾 الفاتورة مرفقة، وتُحفظ في الأرشيف</span>':''}
  <button class="btn w" style="margin-top:14px" data-act="fv_ok" data-id="${o.id}">✓ سجّل الدفع</button>`);
  const f=$('#fv_f');if(f)f.onchange=()=>{const x=(f.files||[])[0];f.value='';if(x)finVarRead(o.id,x)};const i=$('#fv_a');if(i&&!pre)setTimeout(()=>i.focus(),80)}
-async function finVarRead(id,f){toast('🧾 يقرأ الفاتورة…');try{const D=await invProcess(f),a=D.ai&&!D.ai.err?D.ai:{};sheetFinVar(id,{D,a:+a.amount>0?+a.amount:(($('#fv_a')||{}).value||'')});if(!(+a.amount>0))toast('لم أقرأ المبلغ، اكتبه بنفسك')}catch(e){toast('تعذّرت قراءة الملف')}}
+async function finVarRead(id,f){toast('🧾 يقرأ الفاتورة…');try{const D=await invProcess(f),a=D.ai&&!D.ai.err?D.ai:{};sheetFinVar(id,{D,a:+a.amount>0?+a.amount:(($('#fv_a')||{}).value||'')});if(!(+a.amount>0))toast('لم أقرأ المبلغ، اكتبه بنفسك');{const o=FIN.ob.find(x=>x.id===id),z=a.acct4&&obA4(o)&&a.acct4!==obA4(o);if(z){const w=ubObA4(a.acct4);toast('⚠️ الفاتورة لحساب '+ubDots(a.acct4)+(w?' ('+ubNm(w)+')':'')+'، لا لهذا الالتزام')}}}catch(e){toast('تعذّرت قراءة الملف')}}
 
 /* نموذج الالتزام: الحسابان للتحويل، والفاتورة المتغيّرة */
 {const _o=sheetFinOb;sheetFinOb=function(id,pre){_o(id,pre);const k=$('#ob_k');if(!k)return;const o=id?FIN.ob.find(x=>x.id===id):null,m=(o&&o.meta)||{},A0=finAccs().filter(a=>!finOwe(a));
@@ -10735,7 +10737,7 @@ Object.assign(A,{obl_paid:async d=>{const b=document.querySelector(`#sheet [data
    كل رسالة تصل تُحفظ في fin_mail بحالتها، ولا يُحذف شيء بصمت:
    new (لم تُقرأ) → parsed (قرأها الخادم أو التطبيق) → saved (حُفظت حركة) | dup (مطابقة لحركة مسجلة) | review (للمراجعة) | notfin (ليست مالية) | bill (مشكلة دفع) | ignored | error.
    ويقرأ الخادم الرسائل كل ساعة حين تستدعيه شيفرة Gmail؛ وإن لم يفعل قرأها التطبيق عند فتح المالية. */
-const FM_ST={new:['⏳','لم تُقرأ بعد'],parsed:['📖','قُرئت'],saved:['✅','حُفظت حركة'],dup:['🔗','مطابقة لحركة مسجلة'],review:['📥','للمراجعة'],notfin:['📭','ليست حركة مالية'],bill:['⚠️','مشكلة في الدفع'],ignored:['🙈','تجاهلتها'],error:['❌','تعذّرت قراءتها']};
+const FM_ST={new:['⏳','لم تُقرأ بعد'],parsed:['📖','قُرئت'],saved:['✅','حُفظت حركة'],dup:['🔗','مطابقة لحركة مسجلة'],review:['📥','للمراجعة'],notfin:['📭','ليست حركة مالية'],bill:['🧾','فاتورة أو تنبيه دفع'],ignored:['🙈','تجاهلتها'],error:['❌','تعذّرت قراءتها']};
 const FM={rows:[],busy:0};
 const fmUpd=(id,p)=>sb.from('fin_mail').update(Object.assign({handled:new Date().toISOString()},p)).eq('id',id).then(()=>{const r=FM.rows.find(x=>x.id===id);if(r)Object.assign(r,p)}).catch(()=>{});
 function fmTxMatch(it){const t=new Date(it.date+'T12:00').getTime();return FIN.tx.filter(x=>finKindEq(x,it.own?'tr':it.kind)&&Math.abs(finTxA(x)-it.amount)<0.011&&Math.abs(x.ts-t)<=2.5*864e5&&!(x.meta&&x.meta.mail)).sort((a,b)=>Math.abs(a.ts-t)-Math.abs(b.ts-t))[0]||null}
@@ -11007,22 +11009,23 @@ Object.assign(A,{ob_cv:(d,el)=>el.classList.toggle('on'),
 /* ——— الفاتورة الصادرة في البريد (يحيى 29 ديسمبر 2026: «كل الفواتير الآن تأتي على بريد جيميل») ———
    رسالة الفاتورة ليست حركة، فكانت تُهمل أو تُحسب مصروفاً قبل دفعها. الآن تُربط بالتزامها: تُكتب قيمتها فيه، ويقال «وصلت فاتورتك».
    وفشل الدفع (مثل Stripe) كان الخادم يهمله قبل أن يراه التطبيق، فتُراجع الرسائل المهملة لآخر أسبوعين. */
-const UB_ISS=[['e&',/etisalat|e&(?:amp;)?|\beand\b|اتصالات من/i,/e&|اتصالات/i],['دو',/\bdu\b|@du\.ae|شركة دو/i,/(^|\s)دو(\s|$)|\bdu\b/i],['طاقة',/taqa|addc|aadc|أبوظبي للتوزيع|العين للتوزيع/i,/طاقة|كهرباء/]];
+const UB_ISS=[['e&',/etisalat|e&(?:amp;)?|\beand\b|اتصالات من/i,/e&|اتصالات/i],['دو',/\bdu\b|@du\.ae|شركة دو/i,/(^|\s)دو(\s|$)|\bdu\b/i],['طاقة',/taqa|addc|aadc|أبوظبي للتوزيع|العين للتوزيع/i,/(^|[\s«(])(ال)?طاقة(?=$|[\s»)،—-])|كهرباء|taqa|addc|aadc|للتوزيع/i]];
 const UB_HEAD=t=>{const L=String(t||'').split('\n');return (L.find(x=>/^من:/.test(x))||'')+' '+(L.find(x=>/^الموضوع:/.test(x))||'')};
 const UB_NOT=/verification|رمز التحقق|\bOTP\b|contact details|autopay|offer|عرض خاص|خصم \d/i;
 const UB_PAID=/payment (received|successful|confirmation)|received your payment|thank you for your payment|تم (استلام|سداد|دفع)|شكرا?ً? (لسداد|لدفع)|إيصال/i;
 function ubIssuer(text){const h=UB_HEAD(text);if(UB_NOT.test(h)||UB_PAID.test(h)||(UB_PAID.test(String(text||'').replace(/^(من|التاريخ|الموضوع):.*$/gm,'').trim().slice(0,160))&&!/amount due|due date|total due|المستحق|الاستحقاق/i.test(text)))return null;const b=UB_ISS.find(x=>x[1].test(h));return b&&/\bbill\b|invoice|statement|فاتور|كشف/i.test(h)?b:null}
 const ubNum=s=>parseFloat(finDigits(s).replace(/,/g,''));
 /* القيمة بجانب عبارتها فقط، ولا تُخمَّن */
-function ubAmt(text){const t=finDigits(String(text||'')).replace(/[|*]/g,' ').replace(/[ \t]+/g,' ');
- for(const k of ['total amount due','amount due','total due','amount payable','total payable','bill amount','إجمالي المبلغ المستحق','المبلغ المستحق','إجمالي المستحق','المبلغ الإجمالي','قيمة الفاتورة','مبلغ الفاتورة','total amount']){const i=t.toLowerCase().indexOf(k);if(i<0)continue;
+function ubAmt(text){const t=finDigits(String(text||'')).replace(/<[^>]*>/g,' ').replace(/[|*]/g,' ').replace(/\s+/g,' ');
+ for(const k of ['total amount due','amount due','total due','amount payable','total payable','bill amount','إجمالي المبلغ المستحق','الإجمالي المستحق','المبلغ المستحق','إجمالي المستحق','المبلغ الإجمالي','قيمة الفاتورة','مبلغ الفاتورة','total amount']){const i=t.toLowerCase().indexOf(k);if(i<0)continue;
   const m=t.slice(i+k.length,i+k.length+90).match(/(?:AED|د\.?إ\.?|درهم)\s*([0-9][0-9,]*(?:\.[0-9]+)?)|([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:AED|د\.?إ|درهم)|([0-9][0-9,]*\.[0-9]{2})/i);if(m){const v=ubNum(m[1]||m[2]||m[3]);if(v>0&&v<50000)return v}}return 0}
 const ubDate=r=>(String(r.text||'').match(/التاريخ:\s*(20\d\d-\d\d-\d\d)/)||[])[1]||String(r.created||'').slice(0,10);
-async function ubTake(r){const b=ubIssuer(r.text);if(!b)return false;const L=FIN.ob.filter(o=>o.active&&o.kind==='bill'&&b[2].test(o.title||''));if(!L.length)return false;
- const h=String(r.text||''),o=L[0],v=ubAmt(h),d=ubDate(r),l=obLastTx(o);if(o.meta&&o.meta.bill&&o.meta.bill.d>d){await fmUpd(r.id,{status:'bill'});return true}
+async function ubTake(r,to){const b=ubIssuer(r.text);if(!b)return false;const L=ubObs(b);if(!L.length)return false;
+ const h=String(r.text||''),p=to?{o:to}:ubPick(h,L);if(p.ask){if(r.status==='billq')return false;await fmUpd(r.id,{status:'billq',note:'فاتورة '+b[0]+(p.ac?' '+ubDots(p.ac):'')+' · لأي التزام؟'});return true}
+ const o=p.o,v=ubAmt(h),d=ubDate(r),l=obLastTx(o);if(o.meta&&o.meta.bill&&o.meta.bill.d>d){r.status='bill';await fmUpd(r.id,{status:'bill'});return true}
  const paid=l&&l.ts>new Date(d+'T00:00').getTime();
  if(!paid){const n={...o,amount:v||o.amount,meta:{...(o.meta||{}),bill:{a:v,d,id:r.id}}};if(await finPut('fin_ob',n))Object.assign(o,n)}
- await fmUpd(r.id,{status:'bill',note:'فاتورة '+b[0]+(v?' · '+finFmt(v):' · لم تُذكر قيمتها في الرسالة')});return paid?true:o}
+ r.status='bill';await fmUpd(r.id,{status:'bill',text:ubMask(h),note:'فاتورة '+ubNm(o)+(v?' · '+finFmt(v):' · لم تُذكر قيمتها في الرسالة')});return paid?true:o}
 const obBill=o=>o&&o.meta&&o.meta.bill&&!(obLastTx(o)&&obLastTx(o).ts>new Date(o.meta.bill.d+'T00:00').getTime())?o.meta.bill:null;
 {const _h=fmHandle;fmHandle=async function(row){const u=await ubTake(row).catch(()=>false);if(u){if(u!==true){FM.ub=(FM.ub||[]).concat(u)}return {nf:1}}return _h.apply(this,arguments)}}
 /* الرسائل التي أُهملت: فاتورة صادرة أو فشل دفع */
@@ -11275,6 +11278,7 @@ function kstMatch(){const A1=KST.acc,ac=finAcc(A1),used=new Set(),D=864e5,out=[]
  KST.rows.forEach(x=>{if(x.void){x.s='void';return}const inn=x.dir==='in';x.tx='';x.ob='';x.oth='';
   let m=near(x,t=>t.kind==='tr'&&(inn?(t.meta||{}).to===A1:(t.meta||{}).acc===A1),3.5)||near(x,t=>t.kind===(inn?'in':'out')&&same(t),t0(x))||(x.t==='inst'&&near(x,t=>t.meta&&t.meta.autob&&same(t),12));
   if(m){used.add(m.id);x.s='ok';x.tx=m.id;return}
+  {const g=!inn&&ubGrpTx(x.a,kstTs(x.d),used);if(g){g.forEach(t=>used.add(t.id));x.s='ok';x.tx=g[0].id;x.txs=g.map(t=>t.id);return}}
   if(x.t==='own'){const w=near(x,t=>t.kind===(inn?'out':'in')&&t.meta&&t.meta.acc&&t.meta.acc!==A1&&!t.meta.ob&&finAcc(t.meta.acc),2.5);if(w){used.add(w.id);x.s='fix';x.tx=w.id;x.oth=w.meta.acc;return}}
   x.s='new';
   if(x.t==='own'){const l=FIN.tx.find(t=>t.kind==='tr'&&t.meta&&(inn?t.meta.to===A1&&t.meta.acc:t.meta.acc===A1&&t.meta.to));x.oth=l?(inn?l.meta.acc:l.meta.to):((own.find(a=>a.t==='cur'&&a.id!=='')||{}).id||'')}
@@ -11325,7 +11329,7 @@ function kstShow(){if(!VAULT.open||S.tab!=='fin')return;const hd=t=>`<div class=
  if(top)$('#sheet').scrollTop=top}
 /* الحفظ */
 async function kstSave(){const L=KST.rows.filter(x=>KST.sel.has(x.id)&&(x.s==='new'||x.s==='fix')),A1=KST.acc,ac=finAcc(A1),F=finSet();let n=0;KST.busy=1;
- for(const x of L){const ts=kstTs(x.d),inn=x.dir==='in';let done=null;
+ for(const x of L){const ts=Math.min(kstTs(x.d),Date.now()),inn=x.dir==='in';let done=null;
   if(x.s==='fix'){const t=FIN.tx.find(z=>z.id===x.tx);if(!t)continue;const from=inn?t.meta.acc:A1,to=inn?A1:t.meta.acc,r={...t,kind:'tr',cat:'تحويل بين حساباتي',note:'تحويل بين حساباتي',meta:{...t.meta,acc:from,to,bank:1}};delete r.meta.card4;delete r.meta.dis;if(await finPut('fin_tx',r)){Object.assign(t,r);n++;x.s='ok'}continue}
   if(x.t==='own'&&x.oth){done={kind:'tr',cat:'تحويل بين حساباتي',note:'تحويل بين حساباتي',meta:{acc:inn?x.oth:A1,to:inn?A1:x.oth,bank:1}}}
   else if(x.ob){const o=FIN.ob.find(z=>z.id===x.ob);if(o){const old=kstOld(x,o);if(crpIs(o)){const V=crpV(o);if(await crpPay(o,{v:x.a,acc:A1,ts,old,bank:1,keep:1,mode:Math.abs(x.a-V.full)<0.011?'full':V.min&&Math.abs(x.a-V.min)<0.011?'min':'oth'})){n++;x.s='ok'}continue}
@@ -11334,6 +11338,9 @@ async function kstSave(){const L=KST.rows.filter(x=>KST.sel.has(x.id)&&(x.s==='n
   if(!done)done={kind:inn?'in':'out',cat:x.cat,note:kstNm(x),meta:Object.assign({acc:A1,bank:1},x.c4?{card4:x.c4}:{})};
   if(!done.meta.acc)delete done.meta.acc;const tx={id:finUid(),ts,amount:x.a,cur:F.cur,ent:done.ent||(ac&&ac.ent)||'me',src:'stmt',created:Date.now(),kind:done.kind,cat:done.cat,note:done.note,meta:done.meta};
   if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);n++;x.s='ok'}}
+ /* 3.41: حركة في الكشف سُجّلت هنا بتاريخ بعد آخر أيامه تُطرح من رصيده مرة ثانية، فتأخذ تاريخ البنك.
+    وحركة اليوم لا تُختم بالظهر قبل أن يحين (ts في الحلقة أعلاه)، للسبب نفسه */
+ if(ac&&KST.close!=null&&KST.rows.length){const e=new Date(KST.rows[KST.rows.length-1].d+'T23:59:59').getTime();for(const x of KST.rows)if(x.s==='ok')for(const id of x.txs||[x.tx]){const t=id&&FIN.tx.find(z=>z.id===id);if(t&&t.ts>e&&t.meta&&t.meta.acc===ac.id){t.ts=Math.min(kstTs(x.d),Date.now());await finPut('fin_tx',t)}}}
  if(ac){ac.lastSt=Date.now();if(KST.close!=null){const ld=KST.rows[KST.rows.length-1].d,e=new Date(ld+'T23:59:59').getTime();ac.bal=ac.t==='cc'?Math.abs(KST.close):KST.close;ac.bts=ld===finToday()?Date.now():Math.min(e,Date.now())}prefsSave()}
  const it=KST.rows.filter(x=>!x.void).map(x=>({date:x.d,amount:x.a,kind:x.dir==='in'?'in':'out',merchant:kstNm(x),note:x.x||'',cat:x.cat||x.t}));FIN.lastStmt={acc:A1,name:ac?finAccName(ac):'كشف حساب',ts:Date.now(),items:it};
  kstClear();KST.busy=0;render();
@@ -11541,6 +11548,84 @@ const dbiTx=x=>{const m=x&&x.meta||{},o=FIN.ob.find(z=>z.id===(m.db?m.ob:m.ob_de
  if(z.pid){const N=dbiNorm(z.o),p=N.pays.find(q=>q.id===z.pid);if(p){const t=new Date(x.ts),nd=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10),na=(x.meta||{}).acc||'';if(p.d!==nd||(p.acc||'')!==na){p.d=nd;if(na)p.acc=na;else delete p.acc;p.its.forEach(y=>{const i=N.items.find(q=>q.id===y.id);if(i)i.pd=N.pays.filter(q=>q.its.some(w=>w.id===i.id)).map(q=>q.d).filter(Boolean).sort().pop()});await dbiSave(z.o,N)}}}return r}}
 {const _t=sheetFinTx;sheetFinTx=function(id){const r=_t.apply(this,arguments),x=FIN.tx.find(t=>t.id===id),z=x&&dbiTx(x),c=z&&$('#sheet .card');if(c)c.insertAdjacentHTML('beforebegin',`<button type="button" class="btn g w" style="margin-bottom:10px" data-act="dbi_go" data-id="${z.o.id}">🤝 افتح صفحة «${esc(z.o.title)}»</button>`);return r}}
 A.dbi_go=d=>{DBI.from='';sheetDbi(d.id)};
+/* ——— الفاتورة لبيتها برقم الحساب (اعتمده يحيى 2 يناير 2027، «مواصفات الإدارة المالية» القسم 3) ———
+   لكل التزام فاتورة آخر أربعة أرقام من رقم حسابه عند الجهة: meta.acct4. فإن تعددت التزامات الجهة الواحدة (طاقة لبيتين)
+   اختير ما يطابق رقمه رقم الحساب في الرسالة، وإن لم يُعرف بقيت الرسالة بحالة billq وسُئل يحيى. ولا تُكتب قيمة بيت في التزام الآخر.
+   ومعه: تأكيد الدفع من الجهة يُربط ببيته، وخصم البنك الواحد الذي يجمع فاتورتين يطابق السدادين معاً. ولا تُسجَّل حركة إلا بموافقته. */
+const ubFlat=t=>finDigits(String(t||'')).replace(/<[^>]*>/g,' ').replace(/https?:\S+/g,' ').replace(/\s+/g,' ');
+/* أرقام الحساب المكتوبة بجانب اسمها في الرسالة (آخر أربعة) */
+function ubAccs(text){const t=ubFlat(text),R=[],rx=/(?:رقم الحساب|الحساب|account (?:number|no\.?|#)|contract account(?: number)?)\s*[:#]?\s*(\d{2,4}(?:[ -]\d{2,4}){2,5}(?!\d)|[•*xX\d]{4,20})/gi;let m;
+ while(m=rx.exec(t)){const d=m[1].replace(/\D/g,'');if(d.length>=4&&(d.length>=6||/[•*xX]/.test(m[1])))R.push(d.slice(-4))}return [...new Set(R)]}
+/* معزول الاتجاه، فلا تنقلب النقطتان إلى ما بعد الرقم */
+const ubDots=a=>'\u2066••'+a+'\u2069';
+const obA4=o=>String(o&&o.meta&&o.meta.acct4||'');
+/* الالتزام صاحب آخر أربعة أرقام، إن كان واحداً */
+function ubObA4(a){const L=a?FIN.ob.filter(o=>o.active&&obA4(o)===String(a)):[];return L.length===1?L[0]:null}
+/* o: التزامه، أو ask: لا يُعرف، ومعه ac إن ذُكر رقم */
+function ubPick(text,L){const A4=ubAccs(text),hit=L.filter(o=>obA4(o)&&A4.includes(obA4(o)));if(hit.length===1)return {o:hit[0],sure:1};
+ if(A4.length)return L.length===1&&!obA4(L[0])?{o:L[0]}:{ask:1,ac:A4[0]};
+ if(L.length===1)return {o:L[0]};
+ const N=(ubFlat(text).match(/\d{6,20}/g)||[]),h=L.filter(o=>obA4(o)&&N.some(n=>n.endsWith(obA4(o))));return h.length===1?{o:h[0],sure:1}:{ask:1,ac:''}}
+const ubObs=b=>FIN.ob.filter(o=>o.active&&o.kind==='bill'&&b[2].test(o.title||''));
+/* رقم الحساب الكامل لا يبقى في نص الرسالة المحفوظ بعد معرفة صاحبه */
+const ubMask=t=>String(t||'').replace(/((?:رقم الحساب|الحساب|account (?:number|no\.?)|contract account(?: number)?)\s*[:#]?\s*)(\d{2,16})(\d{4})(?!\d)/gi,'$1••$3');
+/* ——— تأكيد الدفع من الجهة نفسها ——— */
+function ubPaidOf(r){const t=String(r.text||''),h=UB_HEAD(t),b=UB_ISS.find(x=>x[1].test(h));if(!b||/fail|declin|unsuccess|فشل|تعذ/i.test(t.slice(0,600))||!(UB_PAID.test(h)||/payment success|successful ?payment/i.test(ubFlat(t))))return null;
+ const it=(r.items||[]).find(x=>+x.amount>0&&x.kind!=='in');if(!it)return null;const L=ubObs(b),p=ubPick(t,L);let o=p.sure&&p.o;if(!o&&it.card4)o=L.find(x=>obA4(x)===it.card4);return o?{o,it,b}:null}
+{const _h=fmHandle;fmHandle=async function(row){const P=ubPaidOf(row);if(!P)return _h.apply(this,arguments);const {o,it}=P,t=new Date(it.date+'T12:00').getTime(),near=x=>Math.abs(finTxA(x)-it.amount)<.011&&Math.abs(x.ts-t)<=4*864e5,tx=ubMask(row.text);
+ const x=FIN.tx.find(x=>x.meta&&x.meta.ob===o.id&&x.kind!=='in'&&near(x));
+ /* meta.conf لا meta.mail: حتى تجد رسالة البنك بعده حركتها فتطابقها ولا تُعرض مصروفاً جديداً */
+ if(x){x.meta={...x.meta,conf:row.id};await finPut('fin_tx',x);await fmUpd(row.id,{status:'dup',text:tx,note:'تأكيد سداد '+ubNm(o)});return {dp:1}}
+ if(FIN.tx.some(x=>x.kind==='out'&&near(x)))return _h.apply(this,arguments);
+ if(!FIN.rev.some(r=>r.mid===row.id)){const n0=FIN.rev.length;finRevAdd([{...it,cat:o.cat,merchant:ubNm(o),note:'',unclear:false}],'mail');for(let i=n0;i<FIN.rev.length;i++)Object.assign(FIN.rev[i],{mid:row.id,ob:o.id,ent:o.ent,cat:o.cat,card4:'',dup:false,on:true,unk:false});finRevKeep()}
+ await fmUpd(row.id,{status:'review',text:tx,note:'سداد '+ubNm(o)});return {rv:1}}}
+const ubNm=o=>String(o.title||'').replace(/^فاتورة\s*/,'').replace(/\s*\([^)]*\)/,'').trim();
+/* حفظ ما يخص التزاماً من «حركات للمراجعة» يسجّله سداداً له، فينتقل موعده */
+{const _s=A.rv_save;A.rv_save=async function(){const L=FIN.rev.filter(r=>r.on&&r.ob&&FIN.ob.some(o=>o.id===r.ob));let n=0;
+ for(const r of L){const o=FIN.ob.find(z=>z.id===r.ob),k=new Set(FIN.tx.map(x=>x.id));if(!(await A.fn_ob_paid({id:o.id,v:r.amount,q:1})))continue;const x=FIN.tx.find(z=>!k.has(z.id)&&z.meta&&z.meta.ob===o.id);if(!x)continue;
+  x.ts=new Date(r.date+'T12:00').getTime();x.meta={...x.meta,conf:r.mid};if(r.acc)x.meta.acc=r.acc;await finPut('fin_tx',x);FIN.rev=FIN.rev.filter(z=>z!==r);if(r.mid)await fmUpd(r.mid,{status:'saved'});n++}
+ if(n){finRevKeep();if(!FIN.rev.some(r=>r.on)){render();toast(n===1?'✓ سُجّل سداد '+ubNm(FIN.ob.find(o=>o.id===L[0].ob)):'✓ سُجّل سداد '+n);return}}return _s.apply(this,arguments)}}
+/* ——— خصم واحد لفاتورتين أو أكثر من الجهة نفسها ——— */
+function ubGrpTx(v,ts,used){if(!(v>0))return null;for(const b of UB_ISS){const ids=new Set(FIN.ob.filter(o=>o.kind==='bill'&&b[2].test(o.title||'')).map(o=>o.id));if(ids.size<2)continue;
+  const P=FIN.tx.filter(x=>x.kind==='out'&&x.meta&&ids.has(x.meta.ob)&&!x.meta.bgrp&&!(used&&used.has(x.id))&&Math.abs(x.ts-ts)<=3.5*864e5).slice(0,6);
+  for(let m=1;m<1<<P.length;m++){const G=P.filter((_,i)=>m>>i&1);if(G.length>1&&new Set(G.map(x=>x.meta.ob)).size===G.length&&Math.abs(G.reduce((a,x)=>a+(+x.amount),0)-v)<.011)return G}}return null}
+{const _d=finIsDup;finIsDup=function(it){return _d.apply(this,arguments)||(it.kind==='out'&&!!ubGrpTx(+it.amount,new Date(it.date+'T12:00').getTime()))}}
+{const _h=fmHandle;fmHandle=async function(row){const I=(row.items||[]).filter(x=>+x.amount>0),it=I[0];if(I.length===1&&it.kind==='out'&&!it.own&&!ubIssuer(row.text)&&!ubPaidOf(row)){const t=new Date(it.date+'T12:00').getTime(),ib=UB_ISS.find(b=>b[1].test(it.merchant||'')||b[2].test(it.merchant||'')),
+  /* سداد أكّدته الجهة من قبل، ثم وصل خصمه من البنك باسمها */
+  sg=ib&&FIN.tx.find(x=>x.kind==='out'&&x.meta&&!x.meta.bgrp&&Math.abs(x.amount-it.amount)<.011&&Math.abs(x.ts-t)<=3.5*864e5&&FIN.ob.some(o=>o.id===x.meta.ob&&o.kind==='bill'&&ib[2].test(o.title||''))),G=!fmTxMatch(it)&&(sg?[sg]:ubGrpTx(+it.amount,t));
+  if(G){for(const x of G){x.meta={...x.meta,bgrp:row.id,bank:1};await finPut('fin_tx',x)}await fmUpd(row.id,{status:'dup',note:G.length===1?'خصم فاتورة مسجّلة':'خصم واحد لـ'+(G.length===2?'فاتورتين':G.length+' فواتير')+' مسجّلة'});return {dp:G.length}}
+  /* وصل خصم البنك قبل أن يُحفظ السداد: لا يُعرض مرتين */
+  const R=FIN.rev.filter(r=>r.ob&&r.mid!==row.id&&Math.abs(new Date(r.date+'T12:00').getTime()-t)<=3.5*864e5),s=R.reduce((a,r)=>a+(+r.amount),0),one=R.find(r=>Math.abs(r.amount-it.amount)<.011&&UB_ISS.some(b=>b[1].test(it.merchant||'')||b[2].test(it.merchant||''))),H=one?[one]:R.length>1&&Math.abs(s-it.amount)<.011?R:null;
+  if(H){const ac=finAccMatch(it.card4);if(ac)H.forEach(r=>r.acc=ac.id);finRevKeep();await fmUpd(row.id,{status:'dup',note:'خصم '+(H.length>1?'الفواتير التي':'الفاتورة التي')+' تنتظر مراجعتك'});return {dp:1}}}
+ return _h.apply(this,arguments)}}
+/* ——— السؤال حين لا يُعرف الحساب ——— */
+FM.bq=[];FM_ST.billq=['❓','فاتورة تنتظر أن تحدد التزامها'];
+const ubQs=()=>(FM.bq||[]).map(r=>{const b=ubIssuer(r.text);if(!b)return null;const L=ubObs(b);return {r,b,L,ac:ubPick(r.text,L).ac||'',a:ubAmt(r.text),d:ubDate(r)}}).filter(Boolean);
+async function ubQLoad(){if(!VAULT.open||!cloud||!user)return;const {data,error}=await sb.from('fin_mail').select('id,text,created,status').eq('status','billq').order('id').limit(20);if(error||!data)return;FM.bq=data;let n=0;for(const r of data.slice()){if(await ubTake(r).catch(()=>false)){n++}}if(n)FM.bq=FM.bq.filter(r=>r.status==='billq');return n}
+{const _p=finInboxPull;finInboxPull=async function(){const n0=(FM.bq||[]).length,r=await _p.apply(this,arguments);try{const n=await ubQLoad();const Q=ubQs();if(Q.length>n0)toast('❓ وصلت فاتورة '+Q[Q.length-1].b[0]+(Q[Q.length-1].ac?' '+ubDots(Q[Q.length-1].ac):'')+': لأي التزام هي؟');if((n||Q.length!==n0)&&S.tab==='fin')render()}catch(e){console.warn('ubq',e)}return r}}
+{const _r=finAttRows;finAttRows=function(){const R=_r.apply(this,arguments),Q=ubQs();if(!Q.length)return R;const q=Q[0],t=Q.length===1?'لأي التزام فاتورة '+q.b[0]+(q.ac?' '+ubDots(q.ac):'')+'؟':lpCn(Q.length,'فاتورة واحدة','فاتورتان','فواتير','فاتورة')+' لم يُعرف التزامها';
+ return [{t,k:'ubq:'+q.r.id,bill:false,h:`<div class="fhr ubqr"><span>❓</span><span data-act="ubq"><b>${esc(t)}</b><small><em class="fhg">فاتورة</em> ${q.a?finFmt(q.a)+' · ':''}وصلت ${esc(finDM(q.d))}</small></span><button data-act="ubq">حدّد</button></div>`},...R]}}
+function sheetUbq(){const q=ubQs()[0];if(!q){closeSheet();return}
+ openSheet(`<div class="hd"><h2>🧾 لأي التزام هذه الفاتورة؟</h2><button class="ib" data-act="close" aria-label="إغلاق">${ic('x')}</button></div>
+ <div class="card"><div class="kv"><span>الجهة</span><b>${esc(q.b[0])}</b></div><div class="kv"><span>آخر أرقام الحساب</span><b>${q.ac?ubDots(q.ac):'لم يُذكر في الرسالة'}</b></div><div class="kv"><span>القيمة</span><b>${q.a?finFmt(q.a):'لم تُذكر'}</b></div><div class="kv"><span>وصلت</span><b>${esc(finDM(q.d))}</b></div></div>
+ ${q.L.map(o=>`<button type="button" class="btn w ubqb" data-act="ubq_ok" data-id="${o.id}"><span>${esc(ubNm(o))}</span>${obA4(o)?`<small>حسابه ${ubDots(obA4(o))}</small>`:''}</button>`).join('')}
+ <button type="button" class="btn g w ubqb" data-act="ubq_new">＋ التزام جديد لهذا الحساب</button><button type="button" class="btn g w ubqb" data-act="ubq_no">ليست لي، تجاهلها</button>
+ <p class="spnote">${q.ac?'يُحفظ آخر أربعة أرقام مع الالتزام إن لم يكن له رقم، فلا يتكرر السؤال.':'أضف آخر أربعة أرقام من رقم الحساب في الالتزام حتى لا يتكرر السؤال.'} ولا يُسجَّل بهذا أي دفع.</p>`)}
+const ubQNext=()=>{render();if(ubQs().length)sheetUbq();else closeSheet()};
+Object.assign(A,{ubq:()=>sheetUbq(),
+ ubq_ok:async d=>{const q=ubQs()[0],o=FIN.ob.find(x=>x.id===d.id);if(!q||!o)return;if(q.ac&&!obA4(o)){const n={...o,meta:{...o.meta,acct4:q.ac}};if(await finPut('fin_ob',n))Object.assign(o,n)}await ubTake(q.r,o);FM.bq=FM.bq.filter(r=>r!==q.r);toast('✓ كُتبت في '+ubNm(o));ubQNext()},
+ ubq_no:async()=>{const q=ubQs()[0];if(!q)return;await fmUpd(q.r.id,{status:'ignored'});FM.bq=FM.bq.filter(r=>r!==q.r);ubQNext()},
+ ubq_new:()=>{const q=ubQs()[0];if(!q)return;const c=(q.L[0]||{}).cat||'كهرباء وماء';sheetFinOb('',{title:'فاتورة '+q.b[0]+' — ',amount:q.a||'',cat:c,kind:'bill',freq:'monthly',remind:1,meta:{pay:'me',var:1,acct4:q.ac||undefined}});FIN.obPre={pay:'me',var:1};const vr=$('#ob_var');if(vr)vr.checked=true;const t=$('#ob_t');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}});
+/* ——— آخر أربعة أرقام في نموذج الالتزام وسطره ——— */
+const ubA4V=v=>finDigits(String(v||'')).replace(/\D/g,'').slice(-4);
+{const _o=sheetFinOb;sheetFinOb=function(id,pre){const r=_o.apply(this,arguments),k=$('#ob_k'),t=$('#ob_why')||$('#ob_t');if(!k||!t)return r;const o=id?FIN.ob.find(x=>x.id===id):pre;
+ t.insertAdjacentHTML('afterend',`<div class="oba4" ${k.value==='bill'?'':'hidden'}><label class="l" for="ob_a4">آخر 4 أرقام من رقم الحساب عند الجهة</label><input id="ob_a4" class="f" inputmode="numeric" autocomplete="off" placeholder="مثل 1234" value="${esc(obA4(o))}"><small class="muted">يميّز فاتورة كل بيت حين تصل إلى بريدك. اكتب الأربعة الأخيرة وحدها.</small></div>`);
+ const i=$('#ob_a4');i.addEventListener('change',()=>{i.value=ubA4V(i.value)});const sy=()=>{$('.oba4').hidden=k.value!=='bill'};k.addEventListener('change',sy);document.querySelectorAll('[data-act=ob_tpl]').forEach(b=>b.addEventListener('click',()=>setTimeout(sy,0)));return r}}
+{const _s=A.ob_save;A.ob_save=async function(d){const i=$('#ob_a4');if(!i)return _s.apply(this,arguments);const v=$('#ob_k').value==='bill'?ubA4V(i.value):'';if(v&&v.length<4){toast('اكتب الأرقام الأربعة الأخيرة كاملة');i.focus();return}
+ const ok=$('#ob_a').value,tt=$('#ob_t').value.trim(),m=FIN.ob.find(o=>o.active&&o.id!==d.id&&v&&obA4(o)===v&&o.kind==='bill');if(m&&!confirm('الرقم '+ubDots(v)+' مسجّل في «'+m.title+'». هل تريد حفظه هنا أيضاً؟'))return;
+ const put=x=>{if(v)x.acct4=v;else delete x.acct4;return x};const old=d.id&&FIN.ob.find(o=>o.id===d.id);if(old)old.meta=put({...(old.meta||{})});else FIN.obPre=put({...(FIN.obPre||{})});
+ const r=await _s.apply(this,arguments);if((FM.bq||[]).length&&await ubQLoad())render();return r}}
+{const _r=obRow;obRow=function(o){const h=_r.apply(this,arguments);return obA4(o)?h.replace('</small></span><i>',` · ${ubDots(esc(obA4(o)))}</small></span><i>`):h}}
 /* ---------- تعديل المكتبات والرفوف والمجلدات بالضغطة المطولة (v2.01) ---------- */
 let LED=null,LEDLP=null;
 function edReturn(){if(LED){closeSheet();Object.assign(ED,LED);render()}else{sheetEd();render()}}

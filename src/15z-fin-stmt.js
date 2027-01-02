@@ -52,6 +52,7 @@ function kstMatch(){const A1=KST.acc,ac=finAcc(A1),used=new Set(),D=864e5,out=[]
  KST.rows.forEach(x=>{if(x.void){x.s='void';return}const inn=x.dir==='in';x.tx='';x.ob='';x.oth='';
   let m=near(x,t=>t.kind==='tr'&&(inn?(t.meta||{}).to===A1:(t.meta||{}).acc===A1),3.5)||near(x,t=>t.kind===(inn?'in':'out')&&same(t),t0(x))||(x.t==='inst'&&near(x,t=>t.meta&&t.meta.autob&&same(t),12));
   if(m){used.add(m.id);x.s='ok';x.tx=m.id;return}
+  {const g=!inn&&ubGrpTx(x.a,kstTs(x.d),used);if(g){g.forEach(t=>used.add(t.id));x.s='ok';x.tx=g[0].id;x.txs=g.map(t=>t.id);return}}
   if(x.t==='own'){const w=near(x,t=>t.kind===(inn?'out':'in')&&t.meta&&t.meta.acc&&t.meta.acc!==A1&&!t.meta.ob&&finAcc(t.meta.acc),2.5);if(w){used.add(w.id);x.s='fix';x.tx=w.id;x.oth=w.meta.acc;return}}
   x.s='new';
   if(x.t==='own'){const l=FIN.tx.find(t=>t.kind==='tr'&&t.meta&&(inn?t.meta.to===A1&&t.meta.acc:t.meta.acc===A1&&t.meta.to));x.oth=l?(inn?l.meta.acc:l.meta.to):((own.find(a=>a.t==='cur'&&a.id!=='')||{}).id||'')}
@@ -102,7 +103,7 @@ function kstShow(){if(!VAULT.open||S.tab!=='fin')return;const hd=t=>`<div class=
  if(top)$('#sheet').scrollTop=top}
 /* الحفظ */
 async function kstSave(){const L=KST.rows.filter(x=>KST.sel.has(x.id)&&(x.s==='new'||x.s==='fix')),A1=KST.acc,ac=finAcc(A1),F=finSet();let n=0;KST.busy=1;
- for(const x of L){const ts=kstTs(x.d),inn=x.dir==='in';let done=null;
+ for(const x of L){const ts=Math.min(kstTs(x.d),Date.now()),inn=x.dir==='in';let done=null;
   if(x.s==='fix'){const t=FIN.tx.find(z=>z.id===x.tx);if(!t)continue;const from=inn?t.meta.acc:A1,to=inn?A1:t.meta.acc,r={...t,kind:'tr',cat:'تحويل بين حساباتي',note:'تحويل بين حساباتي',meta:{...t.meta,acc:from,to,bank:1}};delete r.meta.card4;delete r.meta.dis;if(await finPut('fin_tx',r)){Object.assign(t,r);n++;x.s='ok'}continue}
   if(x.t==='own'&&x.oth){done={kind:'tr',cat:'تحويل بين حساباتي',note:'تحويل بين حساباتي',meta:{acc:inn?x.oth:A1,to:inn?A1:x.oth,bank:1}}}
   else if(x.ob){const o=FIN.ob.find(z=>z.id===x.ob);if(o){const old=kstOld(x,o);if(crpIs(o)){const V=crpV(o);if(await crpPay(o,{v:x.a,acc:A1,ts,old,bank:1,keep:1,mode:Math.abs(x.a-V.full)<0.011?'full':V.min&&Math.abs(x.a-V.min)<0.011?'min':'oth'})){n++;x.s='ok'}continue}
@@ -111,6 +112,9 @@ async function kstSave(){const L=KST.rows.filter(x=>KST.sel.has(x.id)&&(x.s==='n
   if(!done)done={kind:inn?'in':'out',cat:x.cat,note:kstNm(x),meta:Object.assign({acc:A1,bank:1},x.c4?{card4:x.c4}:{})};
   if(!done.meta.acc)delete done.meta.acc;const tx={id:finUid(),ts,amount:x.a,cur:F.cur,ent:done.ent||(ac&&ac.ent)||'me',src:'stmt',created:Date.now(),kind:done.kind,cat:done.cat,note:done.note,meta:done.meta};
   if(await finPut('fin_tx',tx)){FIN.tx.unshift(tx);n++;x.s='ok'}}
+ /* 3.41: حركة في الكشف سُجّلت هنا بتاريخ بعد آخر أيامه تُطرح من رصيده مرة ثانية، فتأخذ تاريخ البنك.
+    وحركة اليوم لا تُختم بالظهر قبل أن يحين (ts في الحلقة أعلاه)، للسبب نفسه */
+ if(ac&&KST.close!=null&&KST.rows.length){const e=new Date(KST.rows[KST.rows.length-1].d+'T23:59:59').getTime();for(const x of KST.rows)if(x.s==='ok')for(const id of x.txs||[x.tx]){const t=id&&FIN.tx.find(z=>z.id===id);if(t&&t.ts>e&&t.meta&&t.meta.acc===ac.id){t.ts=Math.min(kstTs(x.d),Date.now());await finPut('fin_tx',t)}}}
  if(ac){ac.lastSt=Date.now();if(KST.close!=null){const ld=KST.rows[KST.rows.length-1].d,e=new Date(ld+'T23:59:59').getTime();ac.bal=ac.t==='cc'?Math.abs(KST.close):KST.close;ac.bts=ld===finToday()?Date.now():Math.min(e,Date.now())}prefsSave()}
  const it=KST.rows.filter(x=>!x.void).map(x=>({date:x.d,amount:x.a,kind:x.dir==='in'?'in':'out',merchant:kstNm(x),note:x.x||'',cat:x.cat||x.t}));FIN.lastStmt={acc:A1,name:ac?finAccName(ac):'كشف حساب',ts:Date.now(),items:it};
  kstClear();KST.busy=0;render();

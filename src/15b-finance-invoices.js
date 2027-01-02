@@ -49,7 +49,7 @@ function invPick(cam,o){if(cam){docScan({title:'صوّر الفاتورة'}).the
 
 /* ---- نموذج المراجعة ---- */
 function sheetInvForm(){const D=FIN.invD;if(!D)return;const a=D.ai&&!D.ai.err?D.ai:{},tx=D.txId&&FIN.tx.find(t=>t.id===D.txId);
- const v={m:a.merchant||(tx&&tx.note)||'',a:a.amount||(tx&&tx.amount)||'',d:a.date||(tx?new Date(tx.ts).toISOString().slice(0,10):finToday()),n:a.inv_no||'',k:INV_K.some(k=>k[0]===a.kind)?a.kind:(tx&&INV_FROM_CAT[tx.cat])||'oth',e:(tx&&tx.ent)||FIN.ent||'me',x:a.items||''};
+ const v={m:a.merchant||(tx&&tx.note)||'',a:a.amount||(tx&&tx.amount)||'',d:a.date||(tx?new Date(tx.ts).toISOString().slice(0,10):finToday()),n:a.inv_no||'',k:INV_K.some(k=>k[0]===a.kind)?a.kind:(tx&&INV_FROM_CAT[tx.cat])||'oth',e:(tx&&tx.ent)||(ubObA4(a.acct4)||{}).ent||FIN.ent||'me',x:a.items||''};
  const bad=!D.pdf&&((D.ai&&!D.ai.err&&D.ai.readable===false)||D.blur<35);const url=D.pdf?'':URL.createObjectURL(D.use==='orig'?D.orig:D.enh);
  openSheet(`<div class="hd"><h2>🧾 فاتورة للأرشيف</h2><button class="ib" data-act="close">${ic('x')}</button></div>
  ${D.pdf?`<div class="card invpdf">📄 <b>${esc(D.name)}</b><small>يُحفظ الملف كما وصل</small></div>`:`<div class="invpv"><img src="${url}" alt="معاينة الفاتورة"></div>
@@ -59,7 +59,7 @@ function sheetInvForm(){const D=FIN.invD;if(!D)return;const a=D.ai&&!D.ai.err?D.
  <label class="l">الجهة أو المتجر</label><input id="iv_m" class="f" value="${esc(v.m)}">
  <div class="two"><div><label class="l">المبلغ</label><input id="iv_a" class="f" inputmode="decimal" value="${v.a}"></div><div><label class="l">التاريخ</label><input id="iv_d" class="f" type="date" value="${v.d}"></div></div>
  <label class="l">نوع الشراء</label><div class="chips">${INV_K.map(([k,t,e])=>`<button type="button" class="chip ${v.k===k?'on':''}" data-act="chs" data-t="iv_k" data-v="${k}">${e} ${t}</button>`).join('')}</div><input type="hidden" id="iv_k" value="${v.k}">
- <label class="l">البيت</label><div class="chips">${finSet().ents.map(e=>`<button type="button" class="chip ${v.e===e.id?'on':''}" data-act="chs" data-t="iv_e" data-v="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div><input type="hidden" id="iv_e" value="${v.e}">
+ <label class="l">البيت</label><div class="chips">${finSet().ents.map(e=>`<button type="button" class="chip ${v.e===e.id?'on':''}" data-act="chs" data-t="iv_e" data-v="${e.id}">${e.e} ${esc(finEntS(e))}</button>`).join('')}</div><input type="hidden" id="iv_e" value="${v.e}">${!(tx&&tx.ent)&&ubObA4(a.acct4)?`<small class="muted ivbt">عُرف البيت من رقم الحساب ${ubDots(a.acct4)} في الفاتورة.</small>`:''}
  <details class="srcd"><summary>رقم الفاتورة وملاحظة</summary><label class="l">رقم الفاتورة</label><input id="iv_n" class="f" value="${esc(v.n)}"><label class="l">ملاحظة</label><input id="iv_x" class="f" value="${esc(v.x)}"></details>
  <button class="btn w" style="margin-top:14px" data-act="inv_save">✓ احفظ في الأرشيف</button>`)}
 
